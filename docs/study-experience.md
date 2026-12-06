@@ -52,3 +52,13 @@ can earn Applied. Another successful, delayed answer earns Remembered.
 Path recommends the newest saved draft first, then an available recall
 check, then the next chapter. Recall is optional. No cloud profile or
 streak is needed.
+
+
+## Type practice starter sets
+
+Path opens the Type drill picker, also accessible from Drills. The 36
+original prompts (12 per Type) give feedback and link to EPA or eCFR
+references. Progress is local, separate from Core and retained through
+reload and Proctor. The drill header links out to ESCO’s free practice
+sets without copying their questions. These starter sets do not constitute
+complete Type lessons or a Universal exam simulator.

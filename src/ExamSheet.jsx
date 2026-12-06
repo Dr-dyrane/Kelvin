@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Award, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
@@ -6,12 +6,15 @@ import { FIG6_ROWS } from './LearningVisual.jsx';
 import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
+import { useIso, useStore } from './appHooks.js';
+import { OFFICIAL_PRACTICE, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
 
 export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [idx, setIdx] = useState(0);
   const [ans, setAns] = useState({});
+  const [typeAnswers, setTypeAnswers] = useStore('kelvin_type_practice_v41', {});
   const [conf, setConf] = useState('sure');
   const [flags, setFlags] = useState([]);
   const [showGrid, setShowGrid] = useState(false);
@@ -23,17 +26,29 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
   const [cOp, setCOp] = useState(null);
   const [cFresh, setCFresh] = useState(true);
 
-  useEffect(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(0); } } }, [open, initialMode, initialDomain]);
-  const domains = ['All', 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
+  useIso(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(initialMode === 'proctor' ? 0 : nextTypeQuestion(initialDomain, typeAnswers)); } } }, [open, initialMode, initialDomain]);
+  const domains = ['All', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
+  const typeBank = mode === 'practice' && Object.hasOwn(TYPE_PRACTICE, dom) ? TYPE_PRACTICE[dom] : null;
   const pool = useMemo(() => {
     if (mode === 'proctor') return shuffleDet(EXAM_BANK, `proc_${seed}`).slice(0, 25).map((x) => x.item);
+    if (typeBank) return typeBank;
     if (dom === 'Focus') { const m = EXAM_BANK.filter((q) => missedIds.includes(q.id)); return m.length ? m : EXAM_BANK.filter((q) => q.dom === 'PT & Math'); }
     return dom === 'All' ? EXAM_BANK : EXAM_BANK.filter((q) => q.dom === dom);
-  }, [mode, dom, missedIds, seed]);
+  }, [mode, dom, missedIds, seed, typeBank]);
 
   const q = pool[Math.min(idx, pool.length - 1)] || EXAM_BANK[0];
-  const opts = useMemo(() => shuffleDet(q.opts, `${q.id}_${seed}`), [q, seed]);
+  const opts = useMemo(() => shuffleDet(q.opts, typeBank ? q.id + '_type-v1' : `${q.id}_${seed}`), [q, seed, typeBank]);
+  const picked = (typeBank ? typeAnswers : ans)[q.id];
+  const typedCount = typeBank?.filter(({ id }) => Number.isInteger(typeAnswers[id])).length ?? 0;
+
+  const resetTypeSet = () => {
+    if (!typeBank) return;
+    const ids = new Set(typeBank.map(({ id }) => id));
+    setTypeAnswers((previous) => Object.fromEntries(Object.entries(previous).filter(([id]) => !ids.has(id))));
+    setIdx(0);
+    sfx.tap();
+  };
   const resetProctor = () => { sfx.tap(); setMode('proctor'); setSeed((s) => s + 1); setIdx(0); setAns({}); setFlags([]); setSubmitted(false); setShowGrid(false); setTool(null); };
   const rightCount = useMemo(() => pool.reduce((acc, item) => acc + (ans[item.id] !== undefined && shuffleDet(item.opts, `${item.id}_${seed}`)[ans[item.id]]?.ok ? 1 : 0), 0), [pool, ans, seed]);
 
@@ -70,7 +85,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
         <div className="space-y-2.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
-              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(0); setSubmitted(false); clearReference(); }}
+              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(nextTypeQuestion(dom, typeAnswers)); setSubmitted(false); clearReference(); }}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Drills</button>
               <button type="button" aria-pressed={mode === 'proctor'} onClick={resetProctor}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Proctor</button>
@@ -83,8 +98,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           </div>
           {mode === 'practice' ? (
             <StudyPicker T={T} label="Practice topic" value={dom}
-              onChange={(d) => { sfx.tap(); setDom(d); setIdx(0); clearReference(); }}
-              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${missedIds.length})` : d])} />
+              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextTypeQuestion(d, typeAnswers)); clearReference(); }}
+              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${missedIds.length})` : d === 'All' ? 'Core · all topics' : d])} />
           ) : !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
@@ -92,6 +107,11 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
                 className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
+          {typeBank && <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{typedCount}/{typeBank.length} answered</span>
+            <a href={OFFICIAL_PRACTICE} target="_blank" rel="noopener noreferrer"
+              className={`kelvin-type-small inline-flex min-h-11 items-center rounded-full px-2.5 ${T.chip}`}>ESCO’s free practice ↗</a>
+          </div>}
         </div>
       }
       footer={
@@ -151,7 +171,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
         <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
-            {mode === 'practice' ? (
+            {typeBank ? null : mode === 'practice' ? (
               <div className={`flex rounded-full p-0.5 ${T.well}`}>
                 <button type="button" onClick={() => setConf('sure')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
                 <button type="button" onClick={() => setConf('guess')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'guess' ? T.C.amber.solid : ''}`}>Guessing</button>
@@ -166,11 +186,16 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           <h3 className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
           <div className="space-y-2">
             {opts.map((o, i) => {
-              const sel = ans[q.id] === i, reveal = mode === 'practice' && ans[q.id] !== undefined;
+              const sel = picked === i, reveal = mode === 'practice' && picked !== undefined;
               const cls = reveal ? (o.ok ? T.C.emerald.solid : sel ? T.C.red.solid : T.well) : sel ? T.C.blue.solid : T.well;
               return (
                 <button key={o.item} type="button" aria-pressed={sel} onClick={() => {
                   if (reveal) return;
+                  if (typeBank) {
+                    setTypeAnswers((previous) => Object.hasOwn(previous, q.id) ? previous : ({ ...previous, [q.id]: i }));
+                    o.ok ? sfx.ok() : sfx.err();
+                    return;
+                  }
                   setAns((a) => ({ ...a, [q.id]: i }));
                   if (mode === 'practice') {
                     if (o.ok && conf === 'sure') { sfx.ok(); setMissedIds((m) => m.filter((x) => x !== q.id)); }
@@ -182,12 +207,16 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
               );
             })}
           </div>
-          {mode === 'practice' && ans[q.id] !== undefined && (
+          {mode === 'practice' && picked !== undefined && (
             <div className={`rounded-2xl p-3.5 space-y-2 text-xs font-bold ${T.C.amber.soft}`}>
               <div>{q.trap}</div>
-              <button type="button" onClick={() => { onClose(); onJumpCh(`ch${q.chNum}`); }} className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold ${T.C.blue.solid}`}>Open Chapter {q.chNum}</button>
+              {typeBank ? <a href={q.source.url} target="_blank" rel="noopener noreferrer"
+                className="kelvin-type-small inline-flex min-h-11 items-center underline-offset-4 hover:underline">{q.source.label} ↗</a>
+                : <button type="button" onClick={() => { onClose(); onJumpCh(`ch${q.chNum}`); }} className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold ${T.C.blue.solid}`}>Open Chapter {q.chNum}</button>}
             </div>
           )}
+          {typeBank && typedCount === typeBank.length && <button type="button" onClick={resetTypeSet}
+            className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>Practice this set again</button>}
         </div>
       ))}
     </NativeSheet>

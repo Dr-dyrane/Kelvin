@@ -342,6 +342,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex min-w-0 flex-wrap gap-2">
               <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Fridge warm-up</button>
               <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
+              <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('Type I'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Type I–III practice</button>
             </div>
 
             <section className="kelvin-rail justify-between [--kelvin-rail-gap:.5rem]" aria-label="Story decks">
