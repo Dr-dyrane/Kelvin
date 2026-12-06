@@ -276,7 +276,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <section className={`rounded-[32px] p-5 space-y-3.5 ${T.card}`}>
+            <section className={`rounded-[32px] p-5 space-y-3.5 ${T.canvasCard}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>
                   {resumed ? 'Pick up here' : doneCount ? 'Your next lesson' : 'Start here'}
@@ -300,7 +300,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
             </section>}
 
-            {(nextReview || reviewChapter) && <section className={`rounded-[24px] p-4 space-y-2 ${T.card}`} aria-label="Quick Memory Refresh">
+            {(nextReview || reviewChapter) && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Quick Memory Refresh">
               <h2 className="kelvin-type-title ">Quick Memory Refresh</h2>
               {reviewChapter ? <>
                 <p className="kelvin-type-callout ">{reviewWords.stem}</p>
@@ -311,7 +311,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </> : <button type="button" onClick={() => { sfx.tap(); setReviewId(nextReview.id); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
             </section>}
 
-            <details className={`rounded-[24px] p-3 ${T.card}`}>
+            <details className={`rounded-[24px] p-3 ${T.canvasCard}`}>
               <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">About the ESCO Exam &amp; Certification</summary>
               <div className="space-y-2 px-2 pb-2">
                 <p className={`kelvin-type-caption ${T.sub}`}>Chapter 1 of the manual is here whenever you want it. You don’t need to finish it to keep learning.</p>
@@ -390,7 +390,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               ))}
             </div>
             {reelFeed.length === 0 ? (
-              <div className={`rounded-[32px] p-8 text-center space-y-3 ${T.card}`}>
+              <div className={`rounded-[32px] p-8 text-center space-y-3 ${T.canvasCard}`}>
                 <Bookmark className="w-8 h-8 mx-auto opacity-60" />
                 <h3 className="kelvin-type-headline ">No Saved Reels Yet</h3>
                 <button type="button" onClick={() => changeReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
@@ -401,7 +401,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                   if (entry.type === 'gate') {
                     const [prompt, a, b] = human ? HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)] : entry.gate, picked = solvedGates[entry.gateId];
                     return (
-                      <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.card}`}>
+                      <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.canvasCard}`}>
                         <span className={`kelvin-weight-medium px-3.5 py-1 rounded-full text-xs ${T.C.amber.solid}`}>Quick check</span>
                         <h3 className="kelvin-type-headline max-w-[26ch] ">{prompt}</h3>
                         <div className="w-full max-w-xs space-y-2.5">
@@ -416,7 +416,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                   const b = entry.beat, saved = savedBeats.includes(b.id), flipped = reelQuizId === b.id;
                   const chObj = CHAPTERS.find((c) => c.id === b.chId), rOpts = shuffleDet(b.qOpts, b.id);
                   return (
-                    <article key={b.id} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-5 flex flex-col justify-between relative ${T.card}`}>
+                    <article key={b.id} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-5 flex flex-col justify-between relative ${T.canvasCard}`}>
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
                           <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[b.tone].soft}`}>Ch {b.num} • {b.page}</span>
