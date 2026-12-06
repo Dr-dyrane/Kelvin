@@ -93,3 +93,7 @@ Path keeps Core as the first recommendation. Under **Choose your equipment**, le
 The lessons open with everyday explanations. Six original SVG equipment diagrams show cause and effect on tap, with a static reduced-motion state. Each lesson has a short recall check and a primary reference. Each Type has 27 independent practice questions. Kelvin does not bundle the ESCO manual or copy its art or questions into this expansion.
 
 The separate Universal simulator draws 25 questions per section, requires 18 in each section, and saves flags, answers, and position locally. The P/T chart and basic calculator are its only reference tools. It does not change the existing Core practice test or its score history.
+
+### Quick round
+
+`Path → Study options → Core practice → Quick round` opens three short, source-linked Core cases in the phone bottom sheet. It picks across different topics and gives recently missed topics priority, using a different case when available. A completed set doesn't repeat its exact questions in the immediately following round. Explanations appear after an answer; feedback doesn't certify mastery. In-progress answers and recent attempts are stored on the device. No streaks, timers, or changes to either practice exam.

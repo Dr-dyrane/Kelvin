@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 
 const groupList = [
-  { id: 'core', label: 'Core practice', hint: 'Drills and the 25-question test', Icon: Zap,
-    items: [['drills', 'Core drills'], ['proctor', '25-Q Proctor']] },
+  { id: 'core', label: 'Core practice', hint: 'Quick rounds, drills, and the Core test', Icon: Zap,
+    items: [['round', 'Quick round · 3 questions'], ['drills', 'Core drills'], ['proctor', '25-Q Proctor']] },
   { id: 'types', label: 'Types I–III and Universal', hint: 'Specialty lessons, drills, and the full test', Icon: LayoutGrid,
     items: [['typeLessons', 'Types I–III lessons'], ['typeDrills', 'Type I–III practice'], ['universal', 'Universal practice exam']] },
   { id: 'start', label: 'Getting started', hint: 'A warm-up and what to expect on test day', Icon: BookOpen,

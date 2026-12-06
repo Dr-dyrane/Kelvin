@@ -1,0 +1,97 @@
+import { CORE_CASES } from './corePracticeCases.js';
+import { EXAM_BANK, shuffleDet } from './examBank.js';
+
+export const QUICK_ROUND_KEY = 'kelvin_quick_round_v41';
+export const ROUND_SIZE = 3;
+const HISTORY_LIMIT = 60;
+const validQ = q => q?.id && q.dom && Array.isArray(q.opts) && q.opts.length === 4 && new Set(q.opts).size === 4;
+
+// The shorter, already sourced Core practice items fit the compact sheet.
+// No changes to either proctored bank or its scoring.
+export const QUICK_ROUND_BANK = CORE_CASES.filter(q =>
+  validQ(q) && q.stem.length <= 170 && q.opts.every(answer => answer.length <= 95));
+export const QUICK_LOOKUP = new Map(QUICK_ROUND_BANK.map(q => [q.id, q]));
+const allCore = new Map([...CORE_CASES, ...EXAM_BANK].map(q => [q.id, q]));
+
+export function restoreRoundState(value) {
+  const history = Array.isArray(value?.history)
+    ? value.history.filter(e => QUICK_LOOKUP.has(e?.id) && typeof e.correct === 'boolean').slice(-HISTORY_LIMIT) : [];
+  const previous = Array.isArray(value?.previous)
+    ? value.previous.filter(id => QUICK_LOOKUP.has(id)).slice(-ROUND_SIZE) : [];
+  const attempt = value?.attempt;
+  const ids = Array.isArray(attempt?.ids) ? attempt.ids : [];
+  if (ids.length !== ROUND_SIZE || new Set(ids).size !== ROUND_SIZE ||
+      !ids.every(id => QUICK_LOOKUP.has(id)) || typeof attempt.seed !== 'string') {
+    return { history, previous, attempt: null };
+  }
+  const selected = Array.isArray(attempt.selected) ? attempt.selected : [];
+  const picks = [];
+  for (let i = 0; i < ids.length; i++) {
+    if (!QUICK_LOOKUP.get(ids[i]).opts.includes(selected[i])) break;
+    picks.push(selected[i]);
+  }
+  const step = Math.min(picks.length, Math.max(0, Number.isInteger(attempt.step) ? attempt.step : 0));
+  return { history, previous, attempt: { ids, seed: attempt.seed, selected: picks, step } };
+}
+
+export function startQuickRound(state, missedIds, seed) {
+  const { history, previous } = state;
+  const lastSeen = new Map();
+  const recentConcern = new Map();
+  history.forEach(({ id, correct }, i) => {
+    const question = QUICK_LOOKUP.get(id);
+    if (!question) return;
+    lastSeen.set(id, i);
+    recentConcern.set(question.dom, !correct);
+  });
+  const knownMisses = new Set(missedIds);
+  const flagged = new Set([...recentConcern].filter(([, needsWork]) => needsWork).map(([dom]) => dom));
+  for (const id of knownMisses) {
+    const q = allCore.get(id);
+    if (q && recentConcern.get(q.dom) !== false) flagged.add(q.dom);
+  }
+  const excluded = new Set(previous);
+  const bank = shuffleDet(QUICK_ROUND_BANK, 'quick:' + seed).map(({ item }) => item);
+  const chosen = [];
+  const usedTopics = new Set();
+  const candidates = bank
+    .filter(q => !excluded.has(q.id))
+    .sort((a, b) => (lastSeen.get(a.id) ?? -1) - (lastSeen.get(b.id) ?? -1));
+  const select = q => { chosen.push(q.id); usedTopics.add(q.dom); };
+
+  // Up to two missed topics, always with another topic in the mix. When a
+  // fresh example is available, don't simply repeat the missed question.
+  for (const domain of flagged) {
+    if (chosen.length >= ROUND_SIZE - 1) break;
+    const pool = candidates.filter(q => q.dom === domain);
+    const candidate = pool.find(q => !knownMisses.has(q.id)) ?? pool[0];
+    if (candidate) select(candidate);
+  }
+  for (const q of candidates) {
+    if (chosen.length >= ROUND_SIZE) break;
+    if (!usedTopics.has(q.dom)) select(q);
+  }
+
+  return { ...state, attempt: { ids: chosen, seed, selected: [], step: 0 } };
+}
+
+export function answerRound(state, choice) {
+  const attempt = state.attempt;
+  const id = attempt?.ids[attempt.step];
+  const q = QUICK_LOOKUP.get(id);
+  if (!q || attempt.selected.length !== attempt.step || !q.opts.includes(choice)) return state;
+  const selected = [...attempt.selected, choice];
+  const history = [...state.history, { id, correct: choice === q.opts[0] }].slice(-HISTORY_LIMIT);
+  return { ...state, history, attempt: { ...attempt, selected } };
+}
+
+export function advanceRound(state) {
+  const attempt = state.attempt;
+  if (!attempt || attempt.step >= attempt.selected.length) return state;
+  const step = attempt.step + 1;
+  return {
+    ...state,
+    previous: step === ROUND_SIZE ? attempt.ids : state.previous,
+    attempt: { ...attempt, step },
+  };
+}

@@ -29,6 +29,7 @@ import ReelFeed from './ReelFeed.jsx';
 import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import CourseMission from './CourseMission.jsx';
@@ -112,6 +113,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [verbatimCh, setVerbatimCh] = useState(null);
   const [universal, setUniversal] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
+  const [quickRoundOpen, setQuickRoundOpen] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   const [examMode, setExamMode] = useState('practice');
   const [examDom, setExamDom] = useState('All');
@@ -129,7 +131,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || trailChapter || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
   useGlobalScrollLock(anyModal);
 
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
@@ -545,6 +547,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         onSelect={id => {
           setStudyOptions(false);
           switch (id) {
+            case 'round': sfx.tap(); setQuickRoundOpen(true); break;
             case 'drills': openTypePractice('All'); break;
             case 'proctor': openProctor(); break;
             case 'typeLessons': openUniversal('study'); break;
@@ -554,6 +557,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
+      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} onClose={() => setQuickRoundOpen(false)}
+        onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens}
         onClose={() => setUniversal(null)} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
       {universal === 'exam' && <UniversalExam open T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
