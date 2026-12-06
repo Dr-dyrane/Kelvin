@@ -158,3 +158,64 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
     </section>
   );
 }
+
+// Reel is a short exercise, not a second copy of the Lab sorter.
+export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState(null);
+  const heading = useRef(null);
+  const moved = useRef(false);
+  const titleId = useId();
+  const item = EQUIPMENT[index];
+  const exam = lens === 'exam';
+  const correct = answer === item.type;
+
+  useEffect(() => {
+    if (moved.current) heading.current?.focus({ preventScroll: true });
+  }, [index]);
+
+  function next() {
+    sfx?.tap?.();
+    moved.current = true;
+    setAnswer(null);
+    setIndex((i) => (i + 1) % EQUIPMENT.length);
+  }
+
+  return (
+    <section aria-labelledby={titleId} className="min-w-0 space-y-2">
+      <div className="mx-auto max-w-[220px]">
+        <Artwork item={item} T={T} />
+      </div>
+      <div className="space-y-1">
+        <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title">
+          {item.label}: Which Type covers it?
+        </h2>
+        <p className={`kelvin-type-caption ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+      </div>
+      <div role="group" aria-label="Certification answers" className="grid min-w-0 grid-cols-2 gap-1.5">
+        {ANSWERS.map((type) => (
+          <button type="button" key={type} aria-pressed={answer === type}
+            disabled={answer !== null}
+            onClick={() => {
+              if (type === item.type) sfx?.ok?.();
+              else sfx?.err?.();
+              setAnswer(type);
+            }}
+            className={`kelvin-type-label min-h-11 min-w-0 rounded-full px-2 text-center ${LINE} ${answer === null ? T.chip : type === item.type ? T.C.emerald.solid : answer === type ? T.C.amber.solid : T.chip}`}>
+            {type}
+          </button>
+        ))}
+      </div>
+      <div role="status">
+        {answer !== null && <p className={`kelvin-type-caption ${T.sub}`}>
+          <strong>{correct ? 'Correct.' : answer === 'Universal' ? `Universal also covers it; the specific Type is ${item.type}.` : `It's ${item.type}.`}</strong>{' '}
+          {exam ? item.exam : item.simple}
+        </p>}
+      </div>
+      {answer !== null && <button type="button" onClick={next}
+        className={`kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
+        {index === EQUIPMENT.length - 1 ? 'Start again' : 'Next machine'}
+      </button>}
+    </section>
+  );
+}

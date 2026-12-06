@@ -4,7 +4,7 @@ import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './CourseMission.jsx';
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, pct, remembered, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, recallChapter, draft }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, recallChapter, draft }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -40,7 +40,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
           : first ? 'Make a call, then see what the pipes give away.'
           : `Chapter ${chapter.num} · ${chapter.page}`}
       </p>
-      <button type="button" onClick={recall ? onRecall : onOpen}
+      <button ref={actionRef} type="button" onClick={recall ? onRecall : onOpen}
         className={`kelvin-type-label min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
         {recall ? 'Try one question' : complete ? 'Take the Core practice test' : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
         <ChevronRight size={16} className="shrink-0" aria-hidden="true" />
@@ -51,7 +51,6 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         className={`kelvin-type-label min-h-11 rounded-full px-3 flex items-center gap-2 ${T.chip}`}>
         <RotateCcw size={15} aria-hidden="true" /> Try the mission again
       </button>}
-      {done > 0 && <p className={`kelvin-type-caption tabular-nums ${T.muted}`}>{pct}% finished · {remembered} remembered later</p>}
     </section>
   );
 }

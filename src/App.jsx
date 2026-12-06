@@ -1,7 +1,7 @@
 import { Component, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, X, Check, ChevronRight, Play, Pause,
-  Volume2, Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
+  Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
   ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme, SCRIM_BLUR } from './kelvinTheme.js';
@@ -13,7 +13,6 @@ import UniversalExam from './UniversalExam.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import LessonModal from './LessonPlayer.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
-import { renderStem } from './questionText.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
 import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, selectStudyProgress, STUDY_UNITS } from './studySelectors.js';
@@ -21,17 +20,18 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { PageFrame, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
+import { PageFrame, LensSwitch } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
-import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
+import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard from './PathMissionCard.jsx';
+import ReelFeed from './ReelFeed.jsx';
 import CourseMission from './CourseMission.jsx';
 import { getCourseMission, recommendPath, usesCourseMission } from './courseMissions.js';
 import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMission.js';
 import LabPage from './LabPage.jsx';
 import { lessonStatus, finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
-import { HUMAN_CHAPTERS, HUMAN_UNITS, HUMAN_REEL_CHECKS } from './humanPractice.js';
+import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { StudyNotes, BoilingPointReference } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
@@ -91,6 +91,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
 
   const reelScrollRef = useRef(null);
+  const pathAction = useRef(null);
+  const [pathActionVisible, setPathActionVisible] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [searchScope, setSearchScope] = useState('All');
@@ -106,8 +108,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [examDom, setExamDom] = useState('All');
 
   const [reelFilter, setReelFilter] = useState('All');
-  const [reelQuizId, setReelQuizId] = useState(null);
-  const [reelPick, setReelPick] = useState(null);
   const [solvedGates, setSolvedGates] = useState({});
   const [chartFilter, setChartFilter] = useState('All');
   const [chartQ, setChartQ] = useState('');
@@ -137,12 +137,22 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     return () => clearTimeout(id);
   }, [storyState, storyQuiz]);
 
-  const { doneCount, rememberedCount, dueList, reviewChapter, resumed, missionTarget, completionPct } =
+  const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
   const recommendation = recommendPath({ resumed, dueList, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
   const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall' || Boolean(reviewChapter && !resumed);
+  const hasPathAction = !(primaryRecall && reviewChapter);
+  useEffect(() => {
+    if (tab !== 'path' || !hasPathAction) { setPathActionVisible(true); return undefined; }
+    const button = pathAction.current;
+    if (!button || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setPathActionVisible(entry.isIntersecting),
+      { rootMargin: '0px 0px -72px 0px', threshold: 0 });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [tab, hasPathAction]);
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
     : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
       ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
@@ -172,8 +182,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     if (filter === reelFilter) return;
     sfx.tap();
     setReelFilter(filter);
-    setReelQuizId(null);
-    setReelPick(null);
     reelScrollRef.current?.scrollTo(0, 0);
   }
   function openCompare() { sfx.tap(); setCompareOpen(true); }
@@ -319,7 +327,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <PageFrame tab="path">
             {!(primaryRecall && reviewChapter) && <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
-              done={doneCount} total={CORE_PATH.length} pct={completionPct} remembered={rememberedCount}
+              done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
               result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]}
               onRetry={() => { sfx.tap(); setActiveChId(result?.id ?? FIRST_MISSION.id); }} />}
@@ -341,32 +349,29 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </> : <button type="button" onClick={startRecall} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
             </section>}
 
-            <details className={`rounded-[24px] p-3 ${T.canvasCard}`}>
-              <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">About the ESCO Exam &amp; Certification</summary>
-              <div className="space-y-2 px-2 pb-2">
-                <p className={`kelvin-type-caption ${T.sub}`}>Chapter 1 of the manual is here whenever you want it. You don’t need to finish it to keep learning.</p>
-                <button type="button" onClick={() => { sfx.tap(); setActiveChId('ch1'); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{drafts.ch1 ? 'Continue Chapter 1' : 'Open Chapter 1'}</button>
-              </div>
-            </details>
-
-            <div className="flex min-w-0 flex-wrap gap-2">
-              <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Core drills</button>
-              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Fridge warm-up</button>
-              <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
-            </div>
-            <section aria-label="After Core" className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-              <h2 className="kelvin-type-headline">Choose your equipment</h2>
-              <p className={`kelvin-type-caption ${T.sub}`}>Go from a dorm fridge to the chiller that cools a whole building. Pick up with Types I, II, or III.</p>
-              <div className="flex min-w-0 flex-wrap gap-2">
-                <button type="button" onClick={() => openUniversal('study')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Types I–III lessons</button>
-                <button type="button" onClick={() => openUniversal('exam')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Universal practice exam</button>
-              </div>
-            </section>
-            <details className={`rounded-[20px] px-3 ${T.canvasCard}`}>
-              <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">More practice</summary>
-              <div className="min-w-0 flex flex-wrap gap-2 px-2 pb-2">
-                <button type="button" onClick={() => openTypePractice('Type I')}
-                  className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Type I–III practice</button>
+            <details className={`rounded-[24px] px-4 ${T.canvasCard}`}>
+              <summary className="kelvin-type-label min-h-11 cursor-pointer py-3 focus-visible:underline">Study options</summary>
+              <div className="min-w-0 space-y-4 pb-4">
+                <section aria-label="Core practice" className="space-y-2">
+                  <h2 className={`kelvin-type-caption ${T.sub}`}>Core practice</h2>
+                  <div className="flex min-w-0 flex-wrap gap-2">
+                    <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Core drills</button>
+                    <button type="button" onClick={openProctor} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>25-Q Proctor</button>
+                  </div>
+                </section>
+                <section aria-label="Types I–III and Universal" className="space-y-2">
+                  <h2 className={`kelvin-type-caption ${T.sub}`}>Types I–III and Universal</h2>
+                  <div className="flex min-w-0 flex-wrap gap-2">
+                    <button type="button" onClick={() => openUniversal('study')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Types I–III lessons</button>
+                    <button type="button" onClick={() => openTypePractice('Type I')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Type I–III practice</button>
+                    <button type="button" onClick={() => openUniversal('exam')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Universal practice exam</button>
+                  </div>
+                </section>
+                <section aria-label="Getting started" className="space-y-2">
+                  <h2 className={`kelvin-type-caption ${T.sub}`}>Getting started</h2>
+                  <button type="button" onClick={() => { sfx.tap(); setActiveChId('ch1'); }} className={`kelvin-type-label min-h-11 rounded-full px-4 text-left ${T.chip}`}>About the ESCO Exam &amp; Certification</button>
+                  <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Fridge warm-up</button>
+                </section>
               </div>
             </details>
 
@@ -429,78 +434,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <div role="group" aria-label="Reel filters" className="kelvin-rail">
-              {['All', 'Saved', 'Intro', 'Core'].map((f) => (
-                <button key={f} type="button" aria-pressed={reelFilter === f} onClick={() => changeReelFilter(f)}
-                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1.5 rounded-full text-xs kelvin-rail-choice kelvin-glass-choice`}>
-                  {f === 'Saved' ? `Saved (${savedBeats.length})` : f}
-                </button>
-              ))}
-            </div>
-            {reelFeed.length === 0 ? (
-              <div className={`rounded-[32px] p-8 text-center space-y-3 ${T.canvasCard}`}>
-                <Bookmark className="w-8 h-8 mx-auto opacity-60" />
-                <h3 className="kelvin-type-headline ">No Saved Reels Yet</h3>
-                <button type="button" onClick={() => changeReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
-              </div>
-            ) : (
-              <div ref={reelScrollRef} className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
-                {reelFeed.map((entry) => {
-                  if (entry.type === 'gate') {
-                    const [prompt, a, b] = human ? HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)] : entry.gate, picked = solvedGates[entry.gateId];
-                    return (
-                      <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.canvasCard}`}>
-                        <span className={`kelvin-weight-medium px-3.5 py-1 rounded-full text-xs ${T.C.amber.solid}`}>Quick check</span>
-                        <h3 className="kelvin-type-headline max-w-[26ch] ">{prompt}</h3>
-                        <div className="w-full max-w-xs space-y-2.5">
-                          {[a, b].map((choice, cIdx) => (
-                            <button key={choice} type="button" onClick={() => { setSolvedGates((s) => ({ ...s, [entry.gateId]: cIdx })); cIdx === 0 ? sfx.ok() : sfx.err(); }}
-                              className={`kelvin-weight-semibold w-full h-12 rounded-full px-5 text-sm ${picked === undefined ? T.orb : cIdx === 0 ? T.C.emerald.solid : picked === cIdx ? T.C.red.solid : T.well}`}>{choice}</button>
-                          ))}
-                        </div>
-                      </article>
-                    );
-                  }
-                  const b = entry.beat, saved = savedBeats.includes(b.id), flipped = reelQuizId === b.id;
-                  const chObj = CHAPTERS.find((c) => c.id === b.chId), rOpts = shuffleDet(b.qOpts, b.id);
-                  return (
-                    <article key={b.id} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-5 flex flex-col justify-between relative ${T.canvasCard}`}>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[b.tone].soft}`}>Ch {b.num} • {b.page}</span>
-                          <span className="kelvin-weight-medium text-[11px] opacity-60">Swipe ↑↓</span>
-                        </div>
-                        {!flipped ? (
-                          <>
-                            <div className="min-w-0 space-y-2 pt-1">
-                              <BeatCopy beat={b} lens={lens} />
-                            </div>
-                            <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
-                          </>
-                        ) : (
-                          <div className="kelvin-motion-reel min-w-0 space-y-2 pt-1">
-                            <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C.amber.solid}`}>Quiz Flip</span>
-                            <h3 className="kelvin-type-headline ">{renderStem(b.qStem, true)}</h3>
-                            {rOpts.map((o, i) => (
-                              <button key={o.item} type="button" onClick={() => { setReelPick(i); o.ok ? sfx.ok() : sfx.err(); }}
-                                className={`kelvin-weight-semibold w-full p-3 rounded-2xl text-left text-xs ${reelPick !== null ? (o.ok ? T.C.emerald.solid : reelPick === i ? T.C.red.solid : T.well) : T.well}`}>
-                                {o.item}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <div className={`mt-4 flex w-fit max-w-full self-end gap-0.5 rounded-full p-1 ${T.glass}`} aria-label="Reel actions" role="group">
-                        <button type="button" aria-label="Quiz flip" aria-pressed={flipped} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Zap className="size-4" /></button>
-                        <button type="button" aria-label="Manual notes" onClick={() => setVerbatimCh(chObj)} className="kelvin-motion-touch size-11 rounded-full grid place-items-center"><BookOpen className="size-4" /></button>
-                        <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} aria-pressed={saved} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Bookmark className={`size-4 ${saved ? 'fill-current' : ''}`} /></button>
-                        <button type="button" aria-label="Speak reel" aria-pressed={sfx.speaking === b.id} onClick={() => sfx.speak(b.id, beatCopy(b, lens).join('. '))} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Volume2 className="size-4" /></button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+            <ReelFeed feed={reelFeed} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
+              T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
+              onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
+              onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
+              onManual={id => setVerbatimCh(CHAPTERS.find(chapter => chapter.id === id))} />
           </PageFrame>
         )}
 
@@ -521,8 +459,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
         <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
           setTab={(id) => { if (tab !== id) { sfx.tap(); setTab(id); } }}
-          action={dockShortcut}
-          expandedAccessory={tab === 'path' && resumed ? { label: `Continue: ${missionLabel}`, onPress: openMission, onGuide: () => { sfx.tap(); setShowWarmup(true); } } : undefined}
+          action={tab === 'path' && pathActionVisible ? null : dockShortcut}
           onSearch={() => { sfx.tap(); setSearchOpen(true); }} />
       </div>
 
