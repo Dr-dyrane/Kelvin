@@ -8,6 +8,7 @@ import {
 import StudyFigures from './StudyFigures.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import FirstLesson from './FirstLesson.jsx';
+import CoreTransfer, { hasCoreTransfer } from './CoreTransfer.jsx';
 import { lessonStatus, readyForReview, finishLesson, reviewLesson, EQUIPMENT_CHECK, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS, HUMAN_MATCHES, HUMAN_NUMBERS, HUMAN_REEL_CHECKS } from './humanPractice.js';
@@ -745,6 +746,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
   const [picked, setPicked] = useState(draft?.picked ?? null);
   const [missed, setMissed] = useState(draft?.missed ?? false);
   const [visualChoice, setVisualChoice] = useState(draft?.visualChoice ?? null);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const scroller = useRef(null);
 
   const beat = guided && step === 2 ? ch.beats[3] : ch.beats[step];
@@ -776,6 +778,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
     }
     setStep(step + 1);
     setVisualChoice(null);
+    setToolsOpen(false);
     setDeep(false);
     scroller.current?.scrollTo(0, 0);
   };
@@ -821,8 +824,14 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
                   </div>
                 )}
               </div>
-              <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
-                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
+              {hasCoreTransfer(ch.num, step) ? <>
+                <CoreTransfer chapter={ch.num} step={step} selected={visualChoice} onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />
+                {ch.num >= 5 && ch.num !== 13 && <details key={ch.num + ':' + step} onToggle={(event) => setToolsOpen(event.currentTarget.open)} className={`min-w-0 rounded-[22px] p-2 ${T.card}`}>
+                  <summary className={`flex min-h-11 cursor-pointer items-center rounded-full px-4 text-xs font-extrabold focus-visible:underline ${T.chip}`}>Try the controls</summary>
+                  {toolsOpen && <div className="pt-2"><LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} /></div>}
+                </details>}
+              </> : <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
+                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />}
               {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
