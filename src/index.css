@@ -99,3 +99,11 @@ body,
 @keyframes kelvin-flow-dashes {
   to { stroke-dashoffset: -100; }
 }
+
+.kelvin-first-screen {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.kelvin-first-screen > div {
+  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
