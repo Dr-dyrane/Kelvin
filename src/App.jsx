@@ -5,6 +5,9 @@ import {
   Calculator, Thermometer, ShieldAlert, Sun, Moon, Contrast, Monitor, Flag,
   Award, ArrowLeftRight, WifiOff, BookOpen, Clock, HelpCircle, Lock, Wrench, Delete
 } from 'lucide-react';
+import StudyFigures from './StudyFigures.jsx';
+import { StudyPtTable, StudyNotes, BoilingPointReference, CredentialFigure, OfficialPtChart } from './StudyReference.jsx';
+import { STUDY_NOTES, SUPPLEMENT_QUESTIONS, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
 // ============================================================================
 // 1. STORAGE, SCROLL LOCK, SYNTH AUDIO & CRASH SHIELD
@@ -22,14 +25,14 @@ function useStore(k, fb) {
   useEffect(() => { db.set(k, v); }, [k, v]);
   return [v, setV];
 }
-function useOnlineStatus(simOff) {
+function useOnlineStatus() {
   const [on, setOn] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   useEffect(() => {
     const a = () => setOn(true), b = () => setOn(false);
     window.addEventListener('online', a); window.addEventListener('offline', b);
     return () => { window.removeEventListener('online', a); window.removeEventListener('offline', b); };
   }, []);
-  return !simOff && on;
+  return on;
 }
 function useSystemDark() {
   const [d, setD] = useState(false);
@@ -96,7 +99,7 @@ function useAudio(muted) {
 }
 
 class KelvinErrorBoundary extends Component {
-  constructor(p) { super(p); this.state = { err: null, open: false }; }
+  constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   render() {
     if (!this.state.err) return this.props.children;
@@ -107,14 +110,12 @@ class KelvinErrorBoundary extends Component {
           <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center bg-[#DC2626] text-white">
             <ShieldAlert className="w-7 h-7 text-white" />
           </div>
-          <h2 className="text-xl font-black tracking-tight">Kelvin Shield Active</h2>
-          <p className="text-xs opacity-80 leading-relaxed">All 16 Core pages, 48h decay rings, and Proctor scores remain safely cached offline.</p>
-          {this.state.open && <pre className="text-left text-[11px] p-3 rounded-2xl overflow-x-auto bg-black/15">{String(this.state.err?.message || 'Error')}</pre>}
-          <button type="button" onClick={() => { this.props.onReset?.(); this.setState({ err: null, open: false }); }}
+          <h2 className="text-xl font-black tracking-tight">Kelvin couldn’t load this screen</h2>
+          <p className="text-xs opacity-80 leading-relaxed">Try opening your study session again.</p>
+          <button type="button" onClick={() => this.setState({ err: null })}
             className="w-full h-11 rounded-full bg-[#0066CC] text-white text-sm font-extrabold flex items-center justify-center gap-2">
-            <RotateCcw className="w-4 h-4 text-white" /><span>Resume Safely</span>
+            <RotateCcw className="w-4 h-4 text-white" /><span>Try again</span>
           </button>
-          <button type="button" onClick={() => this.setState((s) => ({ open: !s.open }))} className="text-xs font-bold opacity-70">{this.state.open ? 'Hide Trace' : 'Show Diagnostic'}</button>
         </div>
       </div>
     );
@@ -126,8 +127,8 @@ class KelvinErrorBoundary extends Component {
 // ============================================================================
 function getTheme(dark, tinted) {
   const C = dark ? {
-    blue:    { solid: 'bg-[#0A84FF] text-white', soft: 'bg-[#0A84FF]/20 text-[#DBEAFE]', hex: '#0A84FF' },
-    emerald: { solid: 'bg-[#16A34A] text-white', soft: 'bg-[#16A34A]/22 text-[#DCFCE7]', hex: '#16A34A' },
+    blue:    { solid: 'bg-[#0066CC] text-white', soft: 'bg-[#0A84FF]/20 text-[#DBEAFE]', hex: '#0A84FF' },
+    emerald: { solid: 'bg-[#15803D] text-white', soft: 'bg-[#16A34A]/22 text-[#DCFCE7]', hex: '#16A34A' },
     amber:   { solid: 'bg-[#F59E0B] text-[#111827]', soft: 'bg-[#F59E0B]/20 text-[#FEF3C7]', hex: '#F59E0B' },
     red:     { solid: 'bg-[#DC2626] text-white', soft: 'bg-[#DC2626]/22 text-[#FEE2E2]', hex: '#DC2626' }
   } : {
@@ -138,7 +139,7 @@ function getTheme(dark, tinted) {
   };
   const ring = tinted ? (dark ? 'ring-2 ring-white/40' : 'ring-2 ring-black/25') : '';
   return dark ? {
-    dark: true, C,
+    dark: true, contrast: tinted, C,
     bg: 'bg-[#000000] text-[#F5F5F7]',
     card: `bg-[#16161A] text-[#F5F5F7] ${ring} shadow-[0_12px_32px_rgba(0,0,0,0.72)]`,
     sheetCard: `bg-[#1D1D24] text-[#F5F5F7] ${ring} shadow-[0_8px_24px_rgba(0,0,0,0.55)]`,
@@ -151,7 +152,7 @@ function getTheme(dark, tinted) {
     topMask: 'bg-gradient-to-b from-black/92 via-black/50 to-transparent',
     sheetShell: `bg-[#121217]/98 text-[#F5F5F7] ${ring || 'shadow-[0_24px_70px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.2)]'}`
   } : {
-    dark: false, C,
+    dark: false, contrast: tinted, C,
     bg: 'bg-[#F2F3F7] text-[#111114]',
     card: `bg-[#FFFFFF] text-[#111114] ${ring} shadow-[0_8px_26px_-6px_rgba(17,24,39,0.08)]`,
     sheetCard: `bg-[#FFFFFF] text-[#111114] ${ring} shadow-[0_6px_20px_-4px_rgba(17,24,39,0.09)]`,
@@ -202,14 +203,41 @@ function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, ch
 // 3. ESCO 10TH EDITION SYLLABUS (PP. 1–16 + 26 GASES + 36 EXAM QUESTIONS)
 // ============================================================================
 const TP_ROWS = [
-  [0,'24.0','48.6','49.2','45.3','42.7'],[5,'28.2','55.2','56.1','51.6','48.8'],[10,'32.8','62.3','63.5','58.5','55.4'],
-  [15,'37.7','70.0','71.5','66.0','62.6'],[20,'43.0','78.3','80.1','74.1','70.4'],[25,'48.8','87.3','89.2','82.9','78.9'],
-  [30,'54.9','96.8','99.1','92.4','88.1'],[35,'61.5','107','109.7','102.7','98.0'],[40,'68.5','118','121.1','113.8','108.7'],
-  [45,'76.0','130','133.1','125.7','120.2'],[50,'84.0','142','145.9','138.5','132.6'],[55,'92.6','155','159.6','152.2','145.9'],
-  [60,'102','170','174.2','166.8','160.1'],[65,'111','185','189.6','182.5','175.3'],[70,'121','201','206.0','199.2','191.5'],
-  [75,'132','217','223.4','217.0','208.8']
+  [0,'24.0','48.6','49.2'],[5,'28.2','55.2','56.1'],[10,'32.8','62.3','63.5'],[15,'37.7','70.0','71.5'],
+  [20,'43.0','78.3','80'],[25,'48.8','87.3','89.2'],[30,'54.9','96.8','99.1'],[35,'61.5','107','109.7'],
+  [40,'68.5','118','121'],[45,'76.0','130','133.1'],[50,'84.0','142','145.9'],[55,'92.6','155','159.6'],
+  [60,'102','170','174.2'],[65,'111','185','189.6'],[70,'121','201','206'],[75,'132','217','223.4']
 ];
 const FIG6_ROWS = [[-25,'20.1','18.5'],[-20,'24.3','22.6'],[-15,'28.9','27.0'],[-10,'33.9','31.8'],[-5,'39.4','37.0'],[0,'45.3','42.7'],[2,'47.8','45.1'],[4,'50.3','47.6'],[6,'53.0','50.1'],[8,'55.7','52.7']];
+
+const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
+  [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];
+
+function ChapterFigure({ chapter, T, lens, sfx, surface = 'page' }) {
+  if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
+  if (chapter === 6 || chapter === 11) {
+    return <StudyPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS} variant={chapter === 11 ? 'blend' : 'saturation'} T={T} surface={surface} />;
+  }
+  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} />;
+}
+
+function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
+  const [mode, setMode] = useState('diagram');
+  if (!useFigure) return <InteractiveStage kind={stage} T={T} sfx={sfx} />;
+  const choose = (m) => { sfx.tap(); setMode(m); };
+  return (
+    <section className="min-w-0 space-y-2" aria-label="Lesson visual">
+      <div role="group" aria-label="Diagram or practice" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
+        <button type="button" aria-pressed={mode === 'diagram'} onClick={() => choose('diagram')}
+          className={'min-h-11 rounded-full text-xs font-extrabold ' + (mode === 'diagram' ? T.C.blue.solid : '')}>Diagram</button>
+        <button type="button" aria-pressed={mode === 'practice'} onClick={() => choose('practice')}
+          className={'min-h-11 rounded-full text-xs font-extrabold ' + (mode === 'practice' ? T.C.blue.solid : '')}>Practice</button>
+      </div>
+      <div hidden={mode !== 'diagram'}><ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} /></div>
+      <div hidden={mode !== 'practice'}><InteractiveStage kind={stage} T={T} sfx={sfx} /></div>
+    </section>
+  );
+}
 
 const CHART_TUPLES = [
   ['R-11','CFC','Trichlorofluoromethane','1 (Base)','4750',4750,'Low','A1','Centrifugal Chillers','Low-pressure CFC (≤30 psig @ 104°F); ODP baseline = 1.0.'],
@@ -267,7 +295,7 @@ const CHAPTER_TUPLES = [
     ['70% Pass Bar','Four 25-question sections — score at least 18 out of 25 (70%) per group.','25-Q Sections & 18/25 Bar','Core, I, II & III each have 25 multiple-choice questions requiring ≥70% (retake failed only).'],
     ['Core + One Type','Passing Type II alone gives ZERO cert until Core is also passed!','Core + 1 Type Exception','A technician MUST pass Core plus any one Type to earn any certification.'],
     [['Questions / Group','25 multiple-choice'],['70% Pass Score','18 out of 25'],['Failed Section','Retake failed only'],['Mandatory Base','Core + ≥1 Type']],
-    ['Minimum correct answers out of 25 required to pass any 608 section (70%)?','18','correct / 25',25,'70% of 25 questions = 18 correct answers.'],
+    ['Minimum correct answers out of 25 required to pass any 608 section (70%)?','18','correct / 25',25,'18 is the smallest whole-number score that reaches the 70% minimum.'],
     '91C Bay Cue: Scoring 24/25 on Type II earns zero credentials if Core sits at 17/25 — lock Core down first.',
     'To receive ANY EPA Section 608 certification, a technician must achieve:',
     ['At least 70% (18/25) on Core PLUS at least 70% (18/25) on at least one Type section','18/25 on Type II alone without Core','A 70% combined average across 100 questions','All four sections on the first try'],
@@ -430,33 +458,36 @@ const REFLEX_GATES = [
 
 const EXTRA_QS = [
   ['Rules & Certs',1,'Paper Scantron Section 608 exams require how long for grading center processing?',['7–10 business days','24 hours','30 calendar days','3 years'],'Allow 7–10 business days for paper Scantron sheets.'],
-  ['Rules & Certs',2,'Which equipment is NOT covered under Type II certification?',['Small appliances and motor vehicle air-conditioning (MVAC) systems','Field-charged split-systems over 5 lbs.','Commercial rooftops holding 15 lbs.','Walk-in coolers holding 12 lbs.'],'Negation Check: Type II excludes small appliances and MVAC systems.'],
-  ['Rules & Certs',4,'All of the following are kept out of the public 608 lookup registry EXCEPT:',['Technician name, city, state, and certification achieved','Social Security Number','Home mailing address and phone','Date of birth and email'],'Negation Check: Name, city, state & cert are public unless you opt out.'],
+  ['Rules & Certs',2,'Which equipment is NOT covered under Type II certification?',['Small appliances and motor vehicle air-conditioning (MVAC) systems','Field-charged split-systems over 5 lbs.','Commercial rooftops holding 15 lbs.','Walk-in coolers holding 12 lbs.'],'Type II excludes small appliances and MVAC systems.'],
+  ['Rules & Certs',4,'All of the following are kept out of the public 608 lookup registry EXCEPT:',['Technician name, city, state, and certification achieved','Social Security Number','Home mailing address and phone','Date of birth and email'],'Name, city, state & cert are public unless you opt out.'],
   ['Cycle & Gauges',5,'Refrigerant leaves the condenser and enters the metering device as a:',['High-pressure, subcooled liquid','Low-pressure, superheated vapor','High-pressure, superheated vapor','Low-temperature flash-gas'],'Condenser removes heat and subcools liquid before the metering device.'],
-  ['PT & Math',6,'PT + Calc Math: An R-32 condenser operates at 206 psig with a liquid line temperature of 58°F. What is condenser subcooling?',['12°F (70°F saturation minus 58°F liquid line)','22°F','70°F','4°F'],'206.0 psig in R-32 = 70°F condensing temp; 70 − 58 = 12°F subcooling.'],
-  ['PT & Math',6,'PT + Calc Math: An R-410A evaporator runs at 118 psig with a suction line temperature of 51°F. What is evaporator superheat?',['11°F (51°F suction minus 40°F saturation)','40°F','67°F','5°F'],'118 psig in R-410A = 40°F boiling temp; 51 − 40 = 11°F superheat.'],
-  ['PT & Math',11,'PT + Calc Math: An R-454B condenser runs at 166.8 psig with a liquid line temperature of 49°F. Using Bubble point, what is subcooling?',['11°F (60°F Bubble temp minus 49°F liquid line)','15°F (using Dew by mistake)','60°F','6.7°F'],'Subcooling ALWAYS uses Bubble: 166.8 psig Bubble = 60°F; 60 − 49 = 11°F.'],
-  ['PT & Math',11,'PT + Calc Math: An R-454B suction line is at 108.7 psig and 52°F. Using Dew point, what is suction superheat?',['12°F (52°F suction minus 40°F Dew temp)','17°F (using Bubble by mistake)','40°F','8°F'],'Superheat ALWAYS uses Dew: 108.7 psig Dew = 40°F; 52 − 40 = 12°F.'],
+  ['PT & Math',6,'An R-32 condenser operates at 205.8 psig with a liquid line temperature of 58°F. What is condenser subcooling?',['12°F (70°F saturation minus 58°F liquid line)','22°F','70°F','4°F'],'205.8 psig in R-32 = 70°F condensing temp; 70 − 58 = 12°F subcooling.'],
+  ['PT & Math',6,'An R-410A evaporator runs at 118 psig with a suction line temperature of 51°F. What is evaporator superheat?',['11°F (51°F suction minus 40°F saturation)','40°F','67°F','5°F'],'118 psig in R-410A = 40°F boiling temp; 51 − 40 = 11°F superheat.'],
+  ['PT & Math',11,'An R-454B condenser runs at 161.1 psig with a liquid line temperature of 49°F. Using Bubble point, what is subcooling?',['11°F (60°F Bubble temp minus 49°F liquid line)','15°F (using Dew by mistake)','60°F','6.7°F'],'Subcooling ALWAYS uses Bubble: 161.1 psig Bubble = 60°F; 60 − 49 = 11°F.'],
+  ['PT & Math',11,'An R-454B suction line is at 107.0 psig and 52°F. Using Dew point, what is suction superheat?',['12°F (52°F suction minus 40°F Dew temp)','17°F (using Bubble by mistake)','40°F','8°F'],'Superheat ALWAYS uses Dew: 107.0 psig Dew = 40°F; 52 − 40 = 12°F.'],
   ['PT & Math',11,'Using Figure 6 for R-454B at 6°F, what are the Bubble and Dew pressures?',['Bubble = 53.0 psig (subcooling) and Dew = 50.1 psig (superheat)','Bubble = 50.1 psig and Dew = 53.0 psig','Both equal 54.9 psig','Bubble = 47.8 psig and Dew = 45.1 psig'],'On Figure 6 at 6°F, R-454B Bubble = 53.0 psig and Dew = 50.1 psig.'],
-  ['Cycle & Gauges',7,'Which statement is NOT true regarding gauge manifold sets?',['A standard compound gauge measures deep dehydration in microns','The blue compound gauge reads psig and inches of mercury (Hg)','Most red high-pressure gauges read 0 to 800 psig','Digital manifolds use line probes for superheat and subcooling'],'Negation Check: Only a dedicated micron gauge reads deep vacuum in microns.'],
+  ['Cycle & Gauges',7,'Which statement is NOT true regarding gauge manifold sets?',['A standard compound gauge measures deep dehydration in microns','The blue compound gauge reads psig and inches of mercury (Hg)','Most red high-pressure gauges read 0 to 800 psig','Digital manifolds use line probes for superheat and subcooling'],'Only a dedicated micron gauge reads deep vacuum in microns.'],
   ['Ozone & ASHRAE',9,'Which gas is the baseline for Global Warming Potential (GWP = 1)?',['Carbon Dioxide (CO₂ / R-744)','CFC-11','HFC-134a','Propane (R-290)'],'R-744 (CO₂) is the GWP = 1 baseline; R-11 is the ODP = 1 baseline.'],
-  ['Ozone & ASHRAE',10,'All of the following HFO refrigerants are classified as non-flammable (A1) EXCEPT:',['R-1234yf (classified as A2L mildly flammable)','R-1224yd(Z)','R-1233zd(E)','R-1336mzz(Z)'],'Negation Check: R-1234yf is A2L; 1224yd(Z), 1233zd(E) & 1336mzz(Z) are A1.'],
+  ['Ozone & ASHRAE',10,'All of the following HFO refrigerants are classified as non-flammable (A1) EXCEPT:',['R-1234yf (classified as A2L mildly flammable)','R-1224yd(Z)','R-1233zd(E)','R-1336mzz(Z)'],'R-1234yf is A2L; 1224yd(Z), 1233zd(E) & 1336mzz(Z) are A1.'],
   ['Blends & Oils',12,'At 104°F liquid-phase temperature, high-pressure refrigerants (R-22, R-410A, R-454B) sit:',['Between 155 psig and 340 psig (Very High >340 psig is R-744)','30 psig or lower','Between 30 psig and 155 psig','Under 15 psig'],'104°F bands: Low ≤30, Med 30–155, High 155–340, Very High >340 (R-744).'],
   ['Law & 3 R’s',13,'If your Section 608 certification card is lost, where must you request a replacement?',['From your certifying organization (NOT the U.S. EPA)','Directly from the U.S. EPA','From your distributor','By retaking Core'],'Replacement cards are issued by your certifying organization, not the EPA.'],
   ['Law & 3 R’s',13,'Under Section 608 Safe Disposal Requirements, who ensures refrigerant was removed?',['The final person in the disposal chain','The original equipment manufacturer','The electric utility','Only MVAC shops'],'The final person in the disposal chain bears Safe Disposal responsibility.'],
-  ['Law & 3 R’s',14,'When disposing of 5–50 lb appliances, which item is NOT required in 3-year records?',['Model and serial number of the appliance','Type of refrigerant recovered','Monthly quantity recovered from disposed appliances','Quantity sent for reclamation or destruction'],'Negation Check: EPA does NOT require model/serial numbers on 5–50 lb disposal logs.'],
+  ['Law & 3 R’s',14,'When disposing of 5–50 lb appliances, which item is NOT required in 3-year records?',['Model and serial number of the appliance','Type of refrigerant recovered','Monthly quantity recovered from disposed appliances','Quantity sent for reclamation or destruction'],'EPA does NOT require model/serial numbers on 5–50 lb disposal logs.'],
   ['Vacuum & Safety',15,'Where should a micron gauge be connected, and how is final vacuum verified?',['As far from the vacuum pump as possible; read with system isolated and pump OFF','Directly on the pump intake while running','Through a long 1/4-inch hose while running','On a compound gauge in inches of Hg'],'Place micron gauge far from pump; isolate system and turn pump OFF.'],
-  ['Vacuum & Safety',15,'Which practice is NEVER permitted when leak-testing or servicing refrigeration circuits?',['Pressurizing with oxygen or compressed air, or adding odorants to flammable refrigerants','Pressurizing with regulated dry nitrogen plus a trace gas','Using alcohol spray to remove ice from sight glasses','Installing relief valves in parallel rather than series'],'Negation Check: Oxygen/compressed air explodes with oil; odorants are banned.'],
+  ['Vacuum & Safety',15,'Which practice is NEVER permitted when leak-testing or servicing refrigeration circuits?',['Pressurizing with oxygen or compressed air, or adding odorants to flammable refrigerants','Pressurizing with regulated dry nitrogen plus a trace gas','Using alcohol spray to remove ice from sight glasses','Installing relief valves in parallel rather than series'],'Oxygen/compressed air explodes with oil; odorants are banned.'],
   ['Vacuum & Safety',15,'Which elastomer is NOT compatible with HFOs, and what is the major cause of fatal refrigerant accidents?',['Silicone elastomers are incompatible; oxygen deprivation (asphyxia) is #1','Neoprene is incompatible; frostbite is #1','Silicone is preferred; phosgene is #1 in A1 leaks','Butyl is banned; UV exposure is #1'],'Silicone fails with HFOs (check SDS); asphyxia requires SCBA or evacuation.'],
-  ['Tanks & DOT',16,'Which method does NOT control the 80% maximum fill level of a recovery cylinder?',['The pitch of the recovery device','An internal mechanical float device','An electronic shut-off device','Measuring gross weight on an accurate scale'],'Negation Check: Recovery pitch NEVER controls cylinder fill; hydro-test >15 psig every 5 yrs.']
+  ['Tanks & DOT',16,'Which method does NOT control the 80% maximum fill level of a recovery cylinder?',['The pitch of the recovery device','An internal mechanical float device','An electronic shut-off device','Measuring gross weight on an accurate scale'],'Recovery pitch NEVER controls cylinder fill; hydro-test >15 psig every 5 yrs.']
 ];
 
 const EXAM_BANK = [
   ...CHAPTERS.map((c, i) => ({
     id: `q_ch${c.num}`, dom: i < 4 ? 'Rules & Certs' : i < 8 ? 'Cycle & Gauges' : i < 10 ? 'Ozone & ASHRAE' : i < 12 ? 'Blends & Oils' : i < 14 ? 'Law & 3 R’s' : i < 15 ? 'Vacuum & Safety' : 'Tanks & DOT',
-    chNum: c.num, stem: c.qStem, opts: c.qOpts, trap: c.trap
+    chNum: c.num, stem: c.num === 6 ? c.qStem.replace("Using Figure 2", "Using the P/T chart") : c.qStem, opts: c.qOpts, trap: c.trap
   })),
-  ...EXTRA_QS.map(([dom, chNum, stem, opts, trap], i) => ({ id: `q_ex${i}`, dom, chNum, stem, opts, trap }))
+  ...EXTRA_QS.map(([dom, chNum, stem, opts, trap], i) => ({ id: `q_ex${i}`, dom, chNum, stem, opts, trap })),
+  ...SUPPLEMENT_QUESTIONS.map(([dom, chNum, stem, opts, trap], i) => ({
+    id: 'q_sup' + i, dom, chNum, stem, opts, trap
+  }))
 ];
 
 const STORY_DECKS = [
@@ -640,25 +671,27 @@ function InteractiveStage({ kind, T, sfx }) {
     );
   }
   if (kind === 'pt') {
-    const row = TP_ROWS[Math.min(15, Math.max(0, slider))];
+    const rows = toggle ? FIG6_ROWS : TP_ROWS;
+    const index = Math.min(rows.length - 1, Math.max(0, slider));
+    const row = rows[index];
     return (
       <div className={`rounded-[28px] p-4 space-y-3 min-w-0 ${T.card}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => { sfx.tap(); setToggle(false); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${!toggle ? T.C.blue.solid : T.chip}`}>Fig. 2 Sat.</button>
-            <button type="button" onClick={() => { sfx.tap(); setToggle(true); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${toggle ? T.C.emerald.solid : T.chip}`}>R-454B Glide</button>
+            <button type="button" onClick={() => { sfx.tap(); setToggle(false); setSlider(0); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${!toggle ? T.C.blue.solid : T.chip}`}>Fig. 2 Sat.</button>
+            <button type="button" onClick={() => { sfx.tap(); setToggle(true); setSlider(0); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${toggle ? T.C.emerald.solid : T.chip}`}>R-454B Glide</button>
           </div>
           <span className="text-sm font-black tabular-nums">{row[0]}°F</span>
         </div>
-        <input type="range" min={0} max={15} value={slider} onChange={(e) => setSlider(Number(e.target.value))} className="w-full accent-[#0066CC]" />
+        <input type="range" aria-label="Temperature row" min={0} max={rows.length - 1} value={index} onChange={(e) => setSlider(Number(e.target.value))} className="w-full min-w-0 accent-[#0066CC]" />
         {!toggle ? (
           <div className={`rounded-2xl p-3 flex items-center justify-between text-xs font-extrabold tabular-nums ${T.well}`}>
             <span>R-22: {row[1]}</span><span>R-410A: {row[2]}</span><span className={`px-2.5 py-1 rounded-full ${T.C.blue.solid}`}>R-32: {row[3]} psig</span>
           </div>
         ) : (
           <div className={`rounded-2xl p-3 space-y-1 text-xs font-extrabold tabular-nums ${T.well}`}>
-            <div className="flex justify-between"><span>Bubble (Subcool Liquid):</span><span className="font-black">{row[4]} psig</span></div>
-            <div className="flex justify-between"><span>Dew (Superheat Vapor):</span><span className="font-black">{row[5]} psig</span></div>
+            <div className="flex justify-between"><span>Bubble (Subcool Liquid):</span><span className="font-black">{row[1]} psig</span></div>
+            <div className="flex justify-between"><span>Dew (Superheat Vapor):</span><span className="font-black">{row[2]} psig</span></div>
           </div>
         )}
       </div>
@@ -802,7 +835,7 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
           <span className="absolute text-lg font-black tabular-nums">{val || '—'}</span>
         </div>
         <div className="flex-1 min-w-0 space-y-1">
-          <div className="text-xs font-bold opacity-75">Target Unit</div>
+          <div className="text-xs font-bold opacity-75">Unit</div>
           <div className="text-base font-black truncate">{unit}</div>
           {showHint && status !== 'ok' && <div className="text-xs font-bold">{hint}</div>}
           <button type="button" onClick={() => setShowHint(!showHint)} className="text-[11px] font-extrabold underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>
@@ -845,7 +878,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
           <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
           <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
         </div>
-        <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Verbatim"><BookOpen className="w-4 h-4" /></button>
+        <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
       <div className="max-w-xl w-full mx-auto px-4 grid grid-cols-4 gap-1.5 pb-2">
         {[0, 1, 2, 3].map((i) => <div key={i} className={`h-2 rounded-full transition-all ${i <= step ? T.C.blue.solid : T.well}`} />)}
@@ -854,11 +887,12 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
         <div className="max-w-xl mx-auto space-y-4">
           {beat.kind === 'teach' && (
             <>
-              <InteractiveStage kind={ch.stage} T={T} sfx={sfx} />
+              <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
+                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
               <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
-                  {ch.aimNote && <span className={`px-3 py-1 rounded-full text-[10px] font-black ${T.C.amber.solid}`}>Not Tested on 608 Exam</span>}
+                  {ch.aimNote && <span className={`px-3 py-1 rounded-full text-[10px] font-black ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">{lens === 'simple' ? beat.sTitle : beat.eTitle}</h2>
                 <p className="text-sm sm:text-base font-bold leading-relaxed">{lens === 'simple' ? beat.sHook : beat.eHook}</p>
@@ -877,6 +911,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
                   </div>
                 )}
               </div>
+              {step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
           {beat.kind === 'link' && <RapidLinkBeat pairs={ch.pairs} T={T} sfx={sfx} onDone={() => setLinkDone(true)} />}
@@ -936,7 +971,6 @@ function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedId
   const [showGrid, setShowGrid] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [tool, setTool] = useState(null);
-  const [rulerRow, setRulerRow] = useState(null);
   const [seed, setSeed] = useState(1);
   const [cDisp, setCDisp] = useState('0');
   const [cMem, setCMem] = useState(null);
@@ -1003,7 +1037,7 @@ function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedId
             </div>
           ) : (
             <div className="flex items-center justify-between text-xs font-extrabold">
-              <span>Closed-Book Pass: 18/25 (70%)</span>
+              <span>Core practice • Pass mark: 18/25</span>
               <button type="button" onClick={() => setShowGrid(!showGrid)} className={`px-3 py-1 rounded-full ${T.chip}`}>{showGrid ? 'Hide Grid' : `Grid • ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
@@ -1027,26 +1061,10 @@ function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedId
         )
       }>
       {tool === 'pt' && (
-        <div className="rounded-2xl p-3 space-y-2 bg-white text-[#111114] shadow-md text-[11px] tabular-nums">
-          <div className="flex items-center justify-between">
-            <span className="font-black uppercase">Official PT Chart (Tap Row for Straightedge)</span>
-            {rulerRow !== null && <button type="button" onClick={() => setRulerRow(null)} className="text-[10px] font-bold underline">Clear</button>}
-          </div>
-          <div className="max-h-44 overflow-y-auto">
-            <table className="w-full text-right border-collapse">
-              <thead><tr className="font-black bg-[#E5E7EB] text-[10px]"><th className="p-1 text-left">°F</th><th className="p-1">R-22</th><th className="p-1">R-410A</th><th className="p-1">R-32</th><th className="p-1">454B Bub</th><th className="p-1">454B Dew</th></tr></thead>
-              <tbody>
-                {TP_ROWS.map((r, rIdx) => (
-                  <tr key={r[0]} onClick={() => { sfx.tap(); setRulerRow(rulerRow === rIdx ? null : rIdx); }}
-                    className={`cursor-pointer font-semibold ${rulerRow === rIdx ? 'bg-[#FEF08A] font-black' : rIdx % 2 === 1 ? 'bg-[#F3F4F6]' : ''}`}>
-                    <td className="p-1 text-left font-black">{r[0]}°</td><td className="p-1">{r[1]}</td><td className="p-1">{r[2]}</td><td className="p-1">{r[3]}</td><td className="p-1">{r[4]}</td><td className="p-1">{r[5]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="text-[10px] font-bold pt-1">Fig. 6 R-454B Low-Temp: {FIG6_ROWS.slice(5).map((g) => `${g[0]}°F=${g[1]}/${g[2]}`).join(' • ')}</div>
-        </div>
+        <section className="space-y-3">
+          <OfficialPtChart T={T} />
+          <StudyPtTable rows={FIG6_ROWS} variant="blend" T={T} surface="sheet" />
+        </section>
       )}
       {tool === 'calc' && (
         <div className={`rounded-2xl p-3 space-y-2 ${T.well}`}>
@@ -1073,8 +1091,8 @@ function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedId
         <div className={`rounded-[28px] p-5 space-y-4 text-center ${T.sheetCard}`}>
           <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${rightCount >= 18 ? T.C.emerald.solid : T.C.red.solid}`}><Award className="w-8 h-8 text-white" /></div>
           <div className="text-3xl font-black tabular-nums">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
-          <p className="text-xs font-extrabold">{rightCount >= 18 ? 'CORE PASSED — Exceeds 18/25 (70%) Federal Standard!' : 'Below 18/25 — Drill Focus & PT Math'}</p>
-          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>New 25-Q Proctor Draw</button>
+          <p className="text-xs font-extrabold">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
+          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>Start a new practice test</button>
         </div>
       ) : (
         <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
@@ -1126,15 +1144,21 @@ function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedId
 // ============================================================================
 // 6. MAIN APP (`KelvinApp` — iOS 26 NAVIGATION + ZERO HORIZONTAL OVERFLOW)
 // ============================================================================
-function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest }) {
-  const online = useOnlineStatus(simOff);
+function KelvinApp({ themeMode, setThemeMode, T }) {
+  const online = useOnlineStatus();
   const [, setWelcomed] = useStore('kelvin_welcomed_v41', false);
   const [stackOpen, setStackOpen] = useState(() => !db.get('kelvin_welcomed_v41', false));
   const [stackIdx, setStackIdx] = useState(0);
   const [tab, setTab] = useStore('kelvin_tab_v41', 'path');
   const [lens, setLens] = useStore('kelvin_lens_v41', 'simple');
   const [mastery, setMastery] = useStore('kelvin_mastery_v41', {});
-  const [timeOffset, setTimeOffset] = useStore('kelvin_warp_v41', 0);
+  const [nowMs, setNowMs] = useState(Date.now);
+  useEffect(() => {
+    const tick = () => setNowMs(Date.now());
+    const id = window.setInterval(tick, 60000);
+    window.addEventListener('focus', tick);
+    return () => { window.clearInterval(id); window.removeEventListener('focus', tick); };
+  }, []);
   const [savedBeats, setSavedBeats] = useStore('kelvin_saved_v41', []);
   const [missedIds, setMissedIds] = useStore('kelvin_missed_v41', []);
   const [streak, setStreak] = useStore('kelvin_streak_v41', 3);
@@ -1166,6 +1190,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('vac');
+  const [labFigure, setLabFigure] = useState(5);
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
@@ -1196,11 +1221,10 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
     return () => clearTimeout(id);
   }, [storyState, storyQuiz]);
 
-  const nowMs = Date.now() + timeOffset;
   const doneCount = Object.keys(mastery).length;
   const dueList = CHAPTERS.filter((c) => { const st = getDecayState(mastery[c.id], nowMs); return st === 'due' || st === 'cooling'; });
   const missionTarget = dueList[0] || CHAPTERS.find((c) => !mastery[c.id]) || CHAPTERS[0];
-  const readinessPct = Math.min(100, Math.round((doneCount / 16) * 75 + (bestProctor / 25) * 25));
+  const completionPct = Math.round((doneCount / 16) * 100);
 
   const allStories = useMemo(() => {
     const focus = dueList.slice(0, 3).map((c) => [`Recall Ch ${c.num}`, c.trap, c.num]);
@@ -1230,7 +1254,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
   const searchHits = useMemo(() => {
     const q = searchQ.trim().toLowerCase();
     const chs = (searchScope === 'All' || searchScope === 'Chapters')
-      ? CHAPTERS.filter((c) => !q || `${c.label} ${c.source} ${c.bayCue}`.toLowerCase().includes(q)).map((c) => ({ kind: 'ch', id: c.id, badge: `Ch ${c.num}`, title: `${c.label} (${c.page})`, sub: c.trap })) : [];
+      ? CHAPTERS.filter((c) => !q || `${c.label} ${c.source} ${c.bayCue} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q)).map((c) => ({ kind: 'ch', id: c.id, badge: `Ch ${c.num}`, title: `${c.label} (${c.page})`, sub: c.trap })) : [];
     const gases = (searchScope === 'All' || searchScope === 'Gases')
       ? CHART_TUPLES.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: `${r.ref} • GWP ${r.gwp}`, sub: r.rule })) : [];
     const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
@@ -1316,7 +1340,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
             <div className="flex items-center justify-between gap-2">
               <button type="button" onClick={() => { sfx.tap(); setStackIdx(0); setStackOpen(true); }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${T.chip}`}>
-                <Layers className="w-3.5 h-3.5" /><span>Welcome Stack</span>
+                <Layers className="w-3.5 h-3.5" /><span>Getting started</span>
               </button>
               <span className={`px-3 py-1 rounded-full text-xs font-black tabular-nums flex items-center gap-1 ${T.C.amber.soft}`}>
                 <Flame className="w-3.5 h-3.5" /><span>{streak} Streak</span>
@@ -1328,13 +1352,13 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
                 <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${dueList.length ? T.C.amber.solid : T.C.blue.soft}`}>
                   {dueList.length ? `${dueList.length} Recall Due (48h)` : 'Today’s Mission'}
                 </span>
-                <span className="text-xs font-black tabular-nums">{readinessPct}% Core Ready</span>
+                <span className="text-xs font-black tabular-nums">{completionPct}% of lessons complete</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
                 Ch {missionTarget.num}: {missionTarget.label} ({missionTarget.page})
               </h1>
               <p className={`text-xs font-semibold ${T.sub}`}>
-                {doneCount}/16 chapters mastered • {bestProctor ? `Best Proctor: ${bestProctor}/25` : 'Pass Bar: 18/25 (70%) Closed-Book'}
+                {doneCount}/16 chapters mastered • {bestProctor ? `Best Proctor: ${bestProctor}/25` : 'Core practice pass mark: 18/25'}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => { sfx.ok(); setActiveChId(missionTarget.id); }}
@@ -1423,7 +1447,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
                     const [prompt, a, b] = entry.gate, picked = solvedGates[entry.gateId];
                     return (
                       <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.card}`}>
-                        <span className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${T.C.amber.solid}`}>2-Choice Reflex Gate</span>
+                        <span className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${T.C.amber.solid}`}>Quick check</span>
                         <h3 className="text-xl sm:text-2xl font-black max-w-[26ch] leading-tight">{prompt}</h3>
                         <div className="w-full max-w-xs space-y-2.5">
                           {[a, b].map((choice, cIdx) => (
@@ -1513,6 +1537,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
                 );
               })}
             </div>
+            <BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />
           </main>
         )}
 
@@ -1520,27 +1545,25 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
         {tab === 'lab' && (
           <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-36 space-y-4 min-w-0">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
-              {[['vac','500µm Valve'],['compare','Gas Delta'],['tank','80% & A2L'],['cycle','Cycle Loop'],['ozone','Ozone & 34'],['sys','+48h & Shield']].map(([id, lbl]) => (
+              {[['figures','Study diagrams'],['vac','Vacuum'],['compare','Compare gases'],['tank','Cylinder fill'],['cycle','Cycle'],['ozone','Ozone & ASHRAE']].map(([id, lbl]) => (
                 <button key={id} type="button" onClick={() => { sfx.tap(); setLabTab(id); }}
                   className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
             {labTab === 'compare' ? (
               <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} />
-            ) : labTab === 'sys' ? (
-              <div className={`rounded-[28px] p-5 space-y-3.5 ${T.card}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase opacity-75">48h Ebbinghaus &amp; Resilience</span>
-                  <span className="text-xs font-extrabold tabular-nums">+{Math.round(timeOffset / 3600000)}h</span>
+            ) : labTab === 'figures' ? (
+              <section className="space-y-3">
+                <h2 className="text-xl font-black">Study diagrams</h2>
+                <p className="text-xs opacity-80">Kelvin illustrations based on the ESCO manual.</p>
+                <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
+                  {FIGURE_CHAPTERS.map(([chapter, title]) => (
+                    <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
+                      className={'min-h-11 shrink-0 rounded-full px-3 text-xs font-bold ' + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
+                  ))}
                 </div>
-                <p className={`text-xs font-semibold ${T.sub}`}>Simulate 48 hours passing to test cooling/due decay rings on Path, or test offline &amp; crash recovery.</p>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => { sfx.tap(); setTimeOffset((t) => t + 2 * DAY_MS + 3600000); }} className={`px-4 py-2.5 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>+48h Decay Warp</button>
-                  {timeOffset > 0 && <button type="button" onClick={() => setTimeOffset(0)} className={`px-3.5 py-2.5 rounded-full text-xs font-extrabold ${T.chip}`}>Reset Clock</button>}
-                  <button type="button" onClick={() => setSimOff(!simOff)} className={`px-3.5 py-2.5 rounded-full text-xs font-extrabold ${simOff ? T.C.amber.solid : T.chip}`}>{simOff ? 'Exit Offline' : 'Sim Offline'}</button>
-                  <button type="button" onClick={onCrashTest} className={`px-3.5 py-2.5 rounded-full text-xs font-extrabold ${T.C.red.soft}`}>Test Crash Shield</button>
-                </div>
-              </div>
+                <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
+              </section>
             ) : (
               <InteractiveStage kind={labTab} T={T} sfx={sfx} />
             )}
@@ -1555,7 +1578,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
                 Continue Ch {missionTarget.num} • {missionTarget.label}
               </button>
               <button type="button" onClick={() => { sfx.tap(); setStackIdx(0); setStackOpen(true); }} className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black ${T.chip}`}>
-                Stack
+                Guide
               </button>
             </div>
           )}
@@ -1591,13 +1614,13 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
             </div>
             {stackIdx === 0 && (
               <div className="space-y-2.5">
-                <h2 className="text-2xl font-black tracking-tight">1. Zero PDF Overwhelm</h2>
-                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>We turned all 16 dense ESCO Core &amp; Intro pages into calm, one-screen-at-a-time visual lessons, Reels, and 91C shop cues.</p>
+                <h2 className="text-2xl font-black tracking-tight">1. Study one topic at a time</h2>
+                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Work through 16 quick lessons based on the ESCO introduction and Core material, with diagrams and 91C shop examples.</p>
               </div>
             )}
             {stackIdx === 1 && (
               <div className="space-y-3">
-                <h2 className="text-xl font-black tracking-tight">2. Live Simple ⇄ Exam Lens</h2>
+                <h2 className="text-xl font-black tracking-tight">2. Plain English or exam wording</h2>
                 <div className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
                   <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
                   <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
@@ -1612,7 +1635,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
             {stackIdx === 2 && (
               <div className="space-y-2.5">
                 <h2 className="text-2xl font-black tracking-tight">3. Start Chapter 1</h2>
-                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Master 4 quick steps per chapter, watch 48-hour recall rings stay green, and crush the 18/25 Closed-Book Proctor Sim.</p>
+                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Work through four quick steps per chapter, then try a 25-question Core practice test.</p>
               </div>
             )}
             <div className="flex items-center justify-between pt-2 gap-2">
@@ -1666,9 +1689,9 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
         ))}
       </NativeSheet>
 
-      {/* 3. Morphing Refrigerant Delta Sheet */}
+      {/* 3. Refrigerant comparison Sheet */}
       <NativeSheet open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Morphing Refrigerant Delta</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Refrigerant comparison</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} inSheet />
       </NativeSheet>
 
@@ -1703,7 +1726,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
 
       {/* 5. Verbatim Manual Sheet */}
       <NativeSheet open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-sm font-black">ESCO 10th Ed. • {verbatimCh?.page}</span><button type="button" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         {verbatimCh && (
           <div className="space-y-3 text-xs sm:text-sm">
             <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
@@ -1711,6 +1734,8 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
               {verbatimCh.aimNote && <div className={`rounded-xl p-2.5 text-xs font-black ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
               <p className="leading-relaxed font-semibold">{verbatimCh.source}</p>
             </div>
+            <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
+            <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
             <div className={`rounded-2xl p-3.5 text-xs font-bold ${T.C.blue.soft}`}>{verbatimCh.bayCue}</div>
           </div>
         )}
@@ -1746,7 +1771,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
             ) : (
               <div className="rounded-[28px] p-5 bg-[#1D1D24] text-left space-y-2.5">
                 <div className="text-sm font-black">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qStem}</div>
-                <div className="p-3 rounded-2xl bg-[#16A34A] text-white text-xs font-extrabold">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
+                <div className="p-3 rounded-2xl bg-[#15803D] text-white text-xs font-extrabold">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
               </div>
             )}
             </div>
@@ -1754,7 +1779,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
           <div className="shrink-0 max-w-md w-full mx-auto flex gap-2">
             <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => ({ ...s, idx: Math.max(0, s.idx - 1) })); }} className="h-11 px-4 rounded-full bg-white/15 text-xs font-extrabold">Prev</button>
             <button type="button" onClick={() => { const n = storyState.deck.items[storyState.idx][2]; setStoryState(null); setActiveChId(`ch${n}`); }}
-              className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-xs font-extrabold">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
+              className="flex-1 h-11 rounded-full bg-[#0066CC] text-white text-xs font-extrabold">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
             <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => (s.idx + 1 < s.deck.items.length ? { ...s, idx: s.idx + 1 } : null)); }} className="h-11 px-4 rounded-full bg-white/15 text-xs font-extrabold">Next</button>
           </div>
         </div>
@@ -1763,7 +1788,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
       {/* 7. Active 4-Step Lesson */}
       {activeChId && (
         <LessonModal ch={CHAPTERS.find((c) => c.id === activeChId)} T={T} sfx={sfx} lens={lens} setLens={setLens} setStreak={setStreak}
-          onFinish={(id, guessed) => { setMastery((m) => ({ ...m, [id]: { ts: nowMs, guessed } })); setActiveChId(null); }}
+          onFinish={(id, guessed) => { setMastery((m) => ({ ...m, [id]: { ts: Date.now(), guessed } })); setActiveChId(null); }}
           onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
           onClose={() => setActiveChId(null)} onShowVerbatim={(c) => setVerbatimCh(c)} />
       )}
@@ -1776,12 +1801,8 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
   );
 }
 
-function CrashTrigger({ armed }) { if (armed) throw new Error('Simulated Crash — Kelvin v4.1 Shield Active'); return null; }
-
 export default function App() {
   const [themeMode, setThemeMode] = useStore('kelvin_theme_v41', 'auto');
-  const [simOff, setSimOff] = useState(false);
-  const [crash, setCrash] = useState(false);
   const sysDark = useSystemDark();
   const dark = themeMode === 'dark' || themeMode === 'tinted' || (themeMode === 'auto' && sysDark);
   const T = useMemo(() => getTheme(dark, themeMode === 'tinted'), [dark, themeMode]);
@@ -1793,9 +1814,8 @@ export default function App() {
   }, [dark]);
 
   return (
-    <KelvinErrorBoundary dark={dark} onReset={() => setCrash(false)}>
-      <CrashTrigger armed={crash} />
-      <KelvinApp themeMode={themeMode} setThemeMode={setThemeMode} T={T} simOff={simOff} setSimOff={setSimOff} onCrashTest={() => setCrash(true)} />
+    <KelvinErrorBoundary dark={dark}>
+      <KelvinApp themeMode={themeMode} setThemeMode={setThemeMode} T={T} />
     </KelvinErrorBoundary>
   );
 }

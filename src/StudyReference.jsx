@@ -1,0 +1,102 @@
+import React, { useState } from 'react';
+import { ESCO_PT_TABLES } from './escoPt2026.js';
+
+function referenceCard(T, surface = 'page') {
+  return surface === 'sheet' ? T.sheetCard : T.card;
+}
+
+export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels, caption }) {
+  const [selected, setSelected] = useState(null);
+  const blend = variant === 'blend';
+  const columns = columnLabels ?? (blend ? ['°F', 'Bubble (psig)', 'Dew (psig)'] : ['°F', 'R-22', 'R-410A', 'R-32']);
+  const title = caption ?? (blend ? 'Figure 6: R-454B bubble and dew points' : 'Figure 2: Saturation pressure (psig)');
+
+  const wideChart = Boolean(columnLabels);
+  const surfaceFill = T.dark ? (surface === 'sheet' ? 'bg-[#1D1D24]' : 'bg-[#16161A]') : 'bg-white';
+
+  return (
+    <div data-study-surface={surface} className={'min-w-0 rounded-2xl p-3 ' + referenceCard(T, surface)}>
+      <div role={wideChart ? 'region' : undefined} tabIndex={wideChart ? 0 : undefined}
+        aria-label={wideChart ? 'Scrollable chart' : undefined}
+        className={'min-w-0 overflow-x-auto ' + (wideChart ? 'max-h-[43dvh] overflow-y-auto overscroll-contain' : '')}>
+        <table className={'w-full text-right text-xs tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
+          <caption className="mb-2 text-left text-xs font-extrabold">{title}</caption>
+          <thead data-reference-inset className={T.well}><tr>{columns.map((label, i) => (
+            <th key={label} scope="col" className={(i ? 'px-2 py-1.5' : 'px-2 py-1.5 text-left') +
+              (wideChart ? ' sticky top-0 ' + (i ? 'z-10 ' : 'left-0 z-20 ') + T.well : '')}>{label}</th>
+          ))}</tr></thead>
+          <tbody>{rows.map((row, i) => {
+            const active = selected === row[0];
+            const rowStyle = active ? T.C.amber.solid + ' font-bold' : i % 2 === 1 ? T.well : surfaceFill;
+            return <tr key={row[0]} className={rowStyle}>
+              <th scope="row" className={'px-2 py-1 text-left ' + (wideChart ? 'sticky left-0 z-5 ' + rowStyle : '')}>
+                <button type="button" aria-pressed={active} onClick={() => setSelected(active ? null : row[0])}
+                  className="min-h-11 min-w-9 rounded-full text-left focus-visible:underline">{row[0]}°</button>
+              </th>
+              {row.slice(1, columns.length).map((pressure, i) => <td key={i} className="px-2 py-1">{pressure}</td>)}
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      {blend && <p className="mt-2 text-xs">Use bubble for subcooling and dew for superheat.</p>}
+    </div>
+  );
+}
+
+export function StudyNotes({ notes, T, surface = 'page' }) {
+  if (!notes?.length) return null;
+  return (
+    <section data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
+      <h3 className="mb-2 text-sm font-extrabold">Key study points</h3>
+      <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">{notes.map(note => <li key={note}>{note}</li>)}</ul>
+    </section>
+  );
+}
+
+export function BoilingPointReference({ rows, T }) {
+  return (
+    <details data-study-surface="page" className={'rounded-2xl p-4 ' + referenceCard(T)}>
+      <summary className="min-h-8 cursor-pointer font-extrabold">Normal boiling points</summary>
+      <p className="mb-3 text-xs opacity-85">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
+      <table className="w-full text-sm tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
+        <thead data-reference-inset className={T.well}><tr><th scope="col" className="px-2 py-1 text-left">Refrigerant</th><th scope="col" className="px-2 py-1 text-right">°F</th></tr></thead>
+        <tbody>{rows.map(([name, temp], i) => (
+          <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
+        ))}</tbody>
+      </table>
+    </details>
+  );
+}
+
+export function CredentialFigure({ T, surface = 'page' }) {
+  return (
+    <figure data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
+      <figcaption className="mb-3 text-sm font-extrabold">Figure 7: Technician certification</figcaption>
+      <div data-reference-inset className={'mx-auto max-w-xs rounded-xl p-4 ' + T.well}>
+        <div className="mb-2 text-[11px] font-black uppercase tracking-wide">Illustration only · Not a credential</div>
+        <div className="text-base font-black">EPA Section 608</div>
+        <div className="mt-2 pt-2 text-sm">Technician’s name<br />Certification type</div>
+      </div>
+      <p className="mt-3 text-xs">Need a replacement? Contact the organization that certified you.</p>
+    </figure>
+  );
+}
+
+
+export function OfficialPtChart({ T }) {
+  const [group, setGroup] = useState(1);
+  const table = ESCO_PT_TABLES[group];
+  return (
+    <section className="min-w-0 space-y-3" aria-label="ESCO 2026 pressure–temperature chart">
+      <div role="group" aria-label="Pressure group" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
+        {ESCO_PT_TABLES.map(({ label }, i) => (
+          <button key={label} type="button" aria-pressed={group === i} onClick={() => setGroup(i)}
+            className={'min-h-11 min-w-0 rounded-full px-2 text-[11px] font-extrabold focus-visible:underline ' + (group === i ? T.C.blue.solid : '')}>{label}</button>
+        ))}
+      </div>
+      <p className="text-xs leading-relaxed">Swipe for more columns. Tap a temperature to place the straightedge. Values are psig unless marked Hg; Hg means inches of mercury. * means no value given.</p>
+      <StudyPtTable key={group} rows={table.rows} columnLabels={['°F', ...table.columns]}
+        caption={'ESCO 2026 P/T chart: ' + table.label} T={T} surface="sheet" />
+    </section>
+  );
+}

@@ -85,3 +85,17 @@ body,
     max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - .5rem);
   }
 }
+
+.kelvin-flow {
+  stroke-dasharray: 7 18;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kelvin-flow {
+    animation: kelvin-flow-dashes 1.8s linear infinite;
+  }
+}
+
+@keyframes kelvin-flow-dashes {
+  to { stroke-dashoffset: -100; }
+}
