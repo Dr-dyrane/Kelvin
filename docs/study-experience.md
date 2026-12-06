@@ -14,11 +14,17 @@ For the first game prototype, work with one short lesson end to end. Track what 
 ## Surface rules
 
 - Keep the plum and burgundy canvas continuous. Lesson copy, illustrations,
-  answer choices, charts, and result cards use solid content surfaces.
+  answer choices and reference charts preserve readable content surfaces.
+  The canvas cards use shared frosted material in Light and Dark, with
+  a solid tonal counterpart in Contrast and Reduce Transparency.
 - Use regular glass for floating navigation and actions (dock, lesson
   continuation, Search field and dismissal). Prefer one material per group.
   Keep keypad and gauge controls within the content surface.
 - Keep the sheet body dense enough to read. Let content scroll beneath the
   lesson action, with space at the end and a scroll-edge fade for legibility.
 - Reduce Transparency and the contrast theme fall back to solid controls.
-  Closed-book Proctor does not share the study action or toolbar styles.
+  Proctor uses the shared toolbar and surfaces, but keeps the same question
+  bank, no answer hints, the same aids, and the same scoring.
+- Lab and Chart use native pickers for choices that don't need to be visible
+  all the time. Lab initially mounts one visual, with P/T math behind a
+  disclosure. Proctor mounts only the question or one reference panel.

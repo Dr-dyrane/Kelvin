@@ -18,10 +18,11 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { PageFrame, PhasePane, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
+import { PageFrame, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
-import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisual.jsx';
+import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
+import LabPage from './LabPage.jsx';
 import { lessonStatus, finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS, HUMAN_REEL_CHECKS } from './humanPractice.js';
 import { StudyNotes, BoilingPointReference } from './StudyReference.jsx';
@@ -467,36 +468,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           </PageFrame>
         )}
 
-        {/* TAB 4: LAB */}
-        {tab === 'lab' && (
-          <PageFrame tab="lab">
-            <div role="group" aria-label="Lab tools" className="kelvin-rail">
-              {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
-                <button key={id} type="button" aria-pressed={labTab === id} onClick={() => changeLabTool(id)}
-                  className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs kelvin-rail-choice kelvin-glass-choice`}>{lbl}</button>
-              ))}
-            </div>
-            <PhasePane phase={labTab === 'figures' ? `figure:${labFigure}` : labTab}>
-              {labTab === 'compare' ? (
-                <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} />
-              ) : labTab === 'figures' ? (
-                <section className="space-y-3">
-                  <h2 className="kelvin-type-title ">Study Diagrams</h2>
-                  <p className="kelvin-type-caption opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
-                  <div role="group" className="kelvin-rail [--kelvin-rail-gap:.5rem]" aria-label="Diagram topics">
-                    {FIGURE_CHAPTERS.map(([chapter, title]) => (
-                      <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
-                        className={`kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs kelvin-glass-choice kelvin-rail-choice`}>{title}</button>
-                    ))}
-                  </div>
-                  <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
-                </section>
-              ) : (
-                <InteractiveStage kind={labTab} T={T} sfx={sfx} lens={lens} />
-              )}
-            </PhasePane>
-          </PageFrame>
-        )}
+        {tab === 'lab' && <LabPage T={T} tool={labTab} onTool={changeLabTool}
+          figure={labFigure} onFigure={setLabFigure} lens={lens} sfx={sfx}
+          pair={comparePair} onPair={setComparePair} />}
 
         <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
           setTab={(id) => { if (tab !== id) { sfx.tap(); setTab(id); } }}

@@ -1,0 +1,31 @@
+import { PageFrame, PhasePane } from './learningUI.jsx';
+import { StudyPicker } from './StudyControls.jsx';
+import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisual.jsx';
+import SmartCompareCard from './SmartCompareCard.jsx';
+
+const TOOLS = [
+  ['pt', 'Boiling & pipe temperatures', 'P/T and pipe temperatures'],
+  ['cycle', 'How cooling works'],
+  ['vac', 'Moisture or leak?'],
+  ['ozone', 'Earth’s shield', 'Ozone & ASHRAE'],
+  ['tank', 'Fill a tank', 'Cylinder fill'],
+  ['rules', 'Which machine?', 'Certification types'],
+  ['compare', 'Compare gases'],
+  ['figures', 'Study diagrams'],
+];
+
+export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, pair, onPair }) {
+  return (
+    <PageFrame tab="lab">
+      <StudyPicker T={T} label="Lab tool" value={tool} onChange={onTool}
+        options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
+      {tool === 'figures' && <StudyPicker T={T} label="Diagram topic" value={figure}
+        onChange={(chapter) => { sfx.tap(); onFigure(Number(chapter)); }} options={FIGURE_CHAPTERS} />}
+      <PhasePane phase={tool === 'figures' ? `figure:${figure}` : tool}>
+        {tool === 'compare' ? <SmartCompareCard pair={pair} setPair={onPair} T={T} sfx={sfx} lens={lens} />
+          : tool === 'figures' ? <ChapterFigure key={figure} chapter={figure} T={T} lens={lens} sfx={sfx} />
+          : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused />}
+      </PhasePane>
+    </PageFrame>
+  );
+}

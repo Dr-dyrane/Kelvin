@@ -1,3 +1,4 @@
+import { StudyPicker } from './StudyControls.jsx';
 import { useId } from 'react';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
 
@@ -88,13 +89,8 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2"><X size={16} aria-hidden="true" /></button>}
       </div>
-      <div aria-label="Refrigerant filters" role="group" className="flex min-w-0 flex-wrap gap-1.5">
-        {FILTERS.map(([value, label]) => (
-          <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
-            aria-label={value === 'A2L' ? '2L: A2L and B2L' : label}
-            className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${filter === value ? T.chipOn : T.chip}`}>{label}</button>
-        ))}
-      </div>
+      <StudyPicker T={T} label="Filter gases" value={filter} onChange={setFilter}
+        options={FILTERS.map(([value, label]) => [value, value === 'A2L' ? '2L: A2L and B2L' : label])} />
       <details className={`rounded-2xl px-3 ${T.well}`}>
         <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-xl py-3 focus-visible:outline-2 focus-visible:outline-offset-2">How to read the chart</summary>
         <div className={`space-y-2 pb-3 text-xs leading-relaxed ${T.sub}`}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SCRIM_BLUR, GLASS_BLUR, SPRING } from './kelvinTheme.js';
 
-export default function NativeSheet({ open, defaultFull = false, motion = false, frost = false, onClose, T, header, footer, children, className = '', viewportStyle, label, showHandle = true }) {
+export default function NativeSheet({ open, defaultFull = false, motion = false, frost = false, onClose, T, header, footer, children, className = '', viewportStyle, contentKey, label, showHandle = true }) {
   const [full, setFull] = useState(defaultFull);
   useEffect(() => { if (open) setFull(defaultFull); }, [open, defaultFull]);
   if (!open) return null;
@@ -21,7 +21,7 @@ export default function NativeSheet({ open, defaultFull = false, motion = false,
           </div>}
           {header}
         </div>
-        <div onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}
+        <div key={contentKey} onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}
           className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-clip overscroll-contain px-4 sm:px-5 py-2 space-y-3">
           {children}
         </div>

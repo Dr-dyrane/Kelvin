@@ -131,3 +131,9 @@
     }
   }
 }
+
+@layer components {
+  .kelvin-picker select:focus-visible { outline-color: currentColor; }
+  .kelvin-disclosure > summary::-webkit-details-marker { display: none; }
+  .kelvin-disclosure[open] > summary .kelvin-disclosure-chevron { transform: rotate(180deg); }
+}

@@ -5,6 +5,7 @@ import { renderStem } from './questionText.jsx';
 import { FIG6_ROWS } from './LearningVisual.jsx';
 import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
+import { StudyPicker } from './StudyControls.jsx';
 
 export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
   const [mode, setMode] = useState(initialMode || 'practice');
@@ -22,7 +23,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
   const [cOp, setCOp] = useState(null);
   const [cFresh, setCFresh] = useState(true);
 
-  useEffect(() => { if (open) { if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(0); } } }, [open, initialMode, initialDomain]);
+  useEffect(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(0); } } }, [open, initialMode, initialDomain]);
   const domains = ['All', 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
   const pool = useMemo(() => {
@@ -33,7 +34,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
 
   const q = pool[Math.min(idx, pool.length - 1)] || EXAM_BANK[0];
   const opts = useMemo(() => shuffleDet(q.opts, `${q.id}_${seed}`), [q, seed]);
-  const resetProctor = () => { sfx.tap(); setMode('proctor'); setSeed((s) => s + 1); setIdx(0); setAns({}); setFlags([]); setSubmitted(false); setShowGrid(false); };
+  const resetProctor = () => { sfx.tap(); setMode('proctor'); setSeed((s) => s + 1); setIdx(0); setAns({}); setFlags([]); setSubmitted(false); setShowGrid(false); setTool(null); };
   const rightCount = useMemo(() => pool.reduce((acc, item) => acc + (ans[item.id] !== undefined && shuffleDet(item.opts, `${item.id}_${seed}`)[ans[item.id]]?.ok ? 1 : 0), 0), [pool, ans, seed]);
 
   const pressCalc = (k) => {
@@ -54,56 +55,63 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
     setCMem(cur); setCOp(k); setCFresh(true);
   };
 
+  const openTool = (id) => {
+    sfx.tap();
+    setShowGrid(false);
+    setTool((current) => current === id ? null : id);
+  };
+  const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
+  const clearReference = () => { setTool(null); setShowGrid(false); };
+
   return (
-    <NativeSheet open={open} defaultFull onClose={onClose} T={T}
+    <NativeSheet open={open} defaultFull frost showHandle={false} onClose={onClose} T={T} contentKey={tool ?? (showingReference ? 'grid' : submitted ? 'result' : q.id)}
+      label={mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       header={
         <div className="space-y-2.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <div className={`flex rounded-full p-1 ${T.well}`}>
-              <button type="button" onClick={() => { sfx.tap(); setMode('practice'); setIdx(0); setSubmitted(false); }}
-                className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${mode === 'practice' ? T.C.blue.solid : ''}`}>Drills ({EXAM_BANK.length})</button>
-              <button type="button" onClick={resetProctor}
-                className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${mode === 'proctor' ? T.C.amber.solid : ''}`}>25-Q Proctor</button>
+            <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
+              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(0); setSubmitted(false); clearReference(); }}
+                className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Drills</button>
+              <button type="button" aria-pressed={mode === 'proctor'} onClick={resetProctor}
+                className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Proctor</button>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button type="button" onClick={() => { sfx.tap(); setTool(tool === 'pt' ? null : 'pt'); }} className={`w-9 h-9 rounded-full flex items-center justify-center ${tool === 'pt' ? T.C.blue.solid : T.chip}`} title="PT Chart"><Thermometer className="w-4 h-4" /></button>
-              <button type="button" onClick={() => { sfx.tap(); setTool(tool === 'calc' ? null : 'calc'); }} className={`w-9 h-9 rounded-full flex items-center justify-center ${tool === 'calc' ? T.C.emerald.solid : T.chip}`} title="Calculator"><Calculator className="w-4 h-4" /></button>
-              <button type="button" onClick={onClose} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
+            <div className={`flex items-center rounded-full ${T.glass}`}>
+              <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={() => openTool('pt')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Thermometer className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={() => openTool('calc')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Calculator className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Close assessment" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full"><X className="size-4" aria-hidden="true" /></button>
             </div>
           </div>
           {mode === 'practice' ? (
-            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {domains.map((d) => (
-                <button key={d} type="button" onClick={() => { sfx.tap(); setDom(d); setIdx(0); }}
-                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-extrabold ${dom === d ? T.chipOn : T.chip}`}>
-                  {d === 'Focus' ? `Focus (${missedIds.length})` : d}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="flex items-center justify-between text-xs font-extrabold">
-              <span>Core practice • Pass mark: 18/25</span>
-              <button type="button" onClick={() => setShowGrid(!showGrid)} className={`px-3 py-1 rounded-full ${T.chip}`}>{showGrid ? 'Hide Grid' : `Grid • ${Object.keys(ans).length}/25`}</button>
+            <StudyPicker T={T} label="Practice topic" value={dom}
+              onChange={(d) => { sfx.tap(); setDom(d); setIdx(0); clearReference(); }}
+              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${missedIds.length})` : d])} />
+          ) : !submitted && (
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
+              <button type="button" aria-expanded={showGrid} aria-label={showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25 answered`} onClick={() => { setTool(null); setShowGrid(!showGrid); }}
+                className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
         </div>
       }
       footer={
-        mode === 'proctor' && !submitted ? (
+        showingReference ? (
+          <button type="button" onClick={clearReference} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.glass}`}>{submitted && mode === 'proctor' ? 'Back to results' : 'Back to question'}</button>
+        ) : mode === 'proctor' && !submitted ? (
           <div className="flex gap-2">
-            <button type="button" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.chip}`}><ChevronLeft className="w-5 h-5" /></button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
             <button type="button" onClick={() => {
               if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); if (rightCount > bestProctor) setBestProctor(rightCount); }
-            }} className={`flex-1 h-11 rounded-full text-xs font-extrabold ${idx < 24 ? T.C.blue.solid : T.C.emerald.solid}`}>
+            }} className={`flex-1 h-11 rounded-full kelvin-type-label ${idx < 24 ? T.C.blue.solid : T.C.emerald.solid}`}>
               {idx < 24 ? 'Next Question' : `Submit Proctor Exam (${Object.keys(ans).length}/25)`}
             </button>
           </div>
-        ) : (
+        ) : mode === 'practice' ? (
           <div className="flex gap-2">
-            <button type="button" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.chip}`}><ChevronLeft className="w-5 h-5" /></button>
-            <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`flex-1 h-11 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>Next ({idx + 1}/{pool.length})</button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
+            <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`flex-1 h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Next ({idx + 1}/{pool.length})</button>
           </div>
-        )
+        ) : null
       }>
       {tool === 'pt' && (
         <section className="space-y-3">
@@ -113,12 +121,12 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
       )}
       {tool === 'calc' && (
         <div className={`rounded-2xl p-3 space-y-2 ${T.well}`}>
-          <div className="px-3 py-2 rounded-xl bg-black/15 text-right text-lg font-black tabular-nums">{cDisp}</div>
+          <div className="px-3 py-2 rounded-xl bg-black/15 text-right kelvin-type-value tabular-nums">{cDisp}</div>
           <div className="grid grid-cols-4 gap-1.5">
             {['7','8','9','÷','4','5','6','×','1','2','3','-','C','0','.','+'].map((k) => (
-              <button key={k} type="button" onClick={() => pressCalc(k)} className={`h-9 rounded-full text-xs font-black ${T.sheetCard}`}>{k}</button>
+              <button key={k} type="button" onClick={() => pressCalc(k)} className={`h-9 rounded-full kelvin-type-small ${T.sheetCard}`}>{k}</button>
             ))}
-            <button type="button" onClick={() => pressCalc('=')} className={`col-span-4 h-9 rounded-full text-xs font-black ${T.C.emerald.solid}`}>=</button>
+            <button type="button" onClick={() => pressCalc('=')} className={`col-span-4 h-9 rounded-full kelvin-type-small ${T.C.emerald.solid}`}>=</button>
           </div>
         </div>
       )}
@@ -126,23 +134,23 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
         <div className="grid grid-cols-5 gap-1.5">
           {pool.map((item, i) => (
             <button key={item.id} type="button" onClick={() => { sfx.tap(); setIdx(i); setShowGrid(false); }}
-              className={`h-9 rounded-full text-xs font-black tabular-nums ${idx === i ? T.C.blue.solid : flags.includes(item.id) ? T.C.amber.solid : ans[item.id] !== undefined ? T.C.emerald.soft : T.well}`}>
+              className={`h-9 rounded-full kelvin-type-small tabular-nums ${idx === i ? T.C.blue.solid : flags.includes(item.id) ? T.C.amber.solid : ans[item.id] !== undefined ? T.C.emerald.soft : T.well}`}>
               {i + 1}{flags.includes(item.id) ? '⚑' : ''}
             </button>
           ))}
         </div>
       )}
-      {mode === 'proctor' && submitted ? (
+      {!showingReference && (mode === 'proctor' && submitted ? (
         <div className={`rounded-[28px] p-5 space-y-4 text-center ${T.sheetCard}`}>
           <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${rightCount >= 18 ? T.C.emerald.solid : T.C.red.solid}`}><Award className="w-8 h-8 text-white" /></div>
           <div className="text-3xl font-black tabular-nums">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
-          <p className="text-xs font-extrabold">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
-          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>Start a new practice test</button>
+          <p className="kelvin-type-label">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
+          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Start a new practice test</button>
         </div>
       ) : (
         <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
+            <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
             {mode === 'practice' ? (
               <div className={`flex rounded-full p-0.5 ${T.well}`}>
                 <button type="button" onClick={() => setConf('sure')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
@@ -155,20 +163,20 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
               </button>
             )}
           </div>
-          <h3 className="text-base font-black leading-snug">{renderStem(q.stem, mode === 'practice')}</h3>
+          <h3 className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
           <div className="space-y-2">
             {opts.map((o, i) => {
               const sel = ans[q.id] === i, reveal = mode === 'practice' && ans[q.id] !== undefined;
               const cls = reveal ? (o.ok ? T.C.emerald.solid : sel ? T.C.red.solid : T.well) : sel ? T.C.blue.solid : T.well;
               return (
-                <button key={o.item} type="button" onClick={() => {
+                <button key={o.item} type="button" aria-pressed={sel} onClick={() => {
                   if (reveal) return;
                   setAns((a) => ({ ...a, [q.id]: i }));
                   if (mode === 'practice') {
                     if (o.ok && conf === 'sure') { sfx.ok(); setMissedIds((m) => m.filter((x) => x !== q.id)); }
                     else { o.ok ? sfx.pair() : sfx.err(); setMissedIds((m) => (m.includes(q.id) ? m : [...m, q.id])); }
                   } else sfx.tap();
-                }} className={`w-full p-3.5 rounded-2xl text-left text-xs font-extrabold flex items-center justify-between gap-2 ${cls}`}>
+                }} className={`w-full min-h-11 p-3.5 rounded-2xl text-left kelvin-type-callout flex items-center justify-between gap-2 ${cls}`}>
                   <span>{o.item}</span>{reveal && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
                 </button>
               );
@@ -181,7 +189,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
             </div>
           )}
         </div>
-      )}
+      ))}
     </NativeSheet>
   );
 }

@@ -1,3 +1,4 @@
+import { StudyDisclosure, StudyPicker } from './StudyControls.jsx';
 import { useId, useMemo, useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
 import { PT_SERIES_TONE, ptStroke } from './ptVisuals.js';
@@ -65,7 +66,7 @@ function Choice({ children, T, selected, onClick, tone }) {
   );
 }
 
-export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
+export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focused = false }) {
   const focusGlide = Number(chapter) === 11;
   const [fluid, setFluid] = useState(focusGlide ? 'R-454B' : 'R-32');
   const [cold, setCold] = useState(focusGlide);
@@ -163,18 +164,89 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
     setTemp(Math.abs(value - closest) < 0.65 ? closest : round(value));
   }
 
+  const calculation = <>
+      <div role="group" aria-label="Calculation mode" className="flex min-w-0 flex-wrap gap-1.5">
+        {options.map(([value, title, context, humanTitle, humanContext]) => (
+          <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
+            onClick={() => selectMode(value)}>
+            {lensExam ? title : humanTitle}<span className="kelvin-type-small block mt-0.5 ">{lensExam ? context : humanContext}</span>
+          </Choice>
+        ))}
+      </div>
+      <div className="min-w-0 space-y-2 px-1 py-1 tabular-nums">
+        {!focused && <dl className="space-y-1">
+          <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
+            <dt className="kelvin-weight-medium text-xs ">{lensExam ? 'Gauge pressure' : 'On the pressure gauge'}</dt>
+            <dd className="kelvin-weight-medium text-base ">{fixed(pressure)} psig</dd>
+          </div>
+          {!lensExam && <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
+            <dt className="kelvin-weight-medium text-xs ">Changing state on the chart</dt>
+            <dd className="kelvin-weight-medium text-base ">{fixed(sat)}°F</dd>
+          </div>}
+        </dl>}
+        <label htmlFor={key + '-pt-line'} className="kelvin-weight-semibold block text-xs ">
+          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'On the pipe thermometer'} · °F
+        </label>
+        <div className="flex min-w-0 items-center gap-2">
+          <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
+            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>−</button>
+          <input id={key + '-pt-line'} type="number" inputMode="decimal" min="-100" max="300" step="0.1" value={line}
+            onChange={(event) => setLine(event.target.value)} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) setLine(String(round(clamp(Number(line), -100, 300)))); }}
+            aria-invalid={line.trim() !== '' && !validLine ? true : undefined}
+            className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.chip} />
+          <button type="button" aria-label="Raise line temperature by one degree" onClick={() => changeClamp(1)}
+            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>+</button>
+        </div>
+      </div>
+      <div className={'rounded-[24px] min-w-0 p-3 ' + (subcool ? T.C.blue.solid : T.C.emerald.solid)}>
+        <p className="kelvin-type-caption ">{lensExam
+          ? (subcool
+            ? (blend ? 'Bubble saturation − liquid line' : 'Saturation temperature − liquid line')
+            : (blend ? 'Suction line − dew saturation' : 'Suction line − saturation temperature'))
+          : (subcool ? 'How much cooler is the liquid?' : 'How much warmer is the vapor?')}</p>
+        {validLine
+          ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
+            <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
+            <output key={result} className="kelvin-type-value motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode + ' result'}>= {fixed(result)}°F</output>
+          </div>
+          : <p className="kelvin-type-callout ">Enter a line temperature from −100°F to 300°F.</p>}
+        {result != null && (
+          result < 0
+            ? <p className="kelvin-type-caption mt-1 ">{lensExam ? 'A negative result: check your phase, clamp location and readings.' : 'The temperatures went the opposite way. Check the coil and pipe reading.'}</p>
+            : !lensExam && <p className="kelvin-type-caption mt-1 ">{subcool
+              ? 'Lower the pipe reading by 1° to add 1° of cooling after it turns to liquid.'
+              : 'Raise the pipe reading by 1° to add 1° of warmth after it turns to vapor.'}</p>
+        )}
+      </div>
+      {blend && (
+        <p className={"kelvin-type-caption tabular-nums " + T.sub}>
+          {lensExam ? <>
+            <strong>Why not {subcool ? 'dew' : 'bubble'}?</strong> At this gauge pressure,
+            {counterpart == null ? ' the other saturation temperature falls outside this view. Move inward to compare.'
+              : ' the ' + (subcool ? 'dew' : 'bubble') + ' curve gives ' + fixed(counterpart) + '°F'
+                + (wrong == null ? '.' : ', making the wrong result ' + fixed(wrong) + '°F.')}
+          </> : <><strong>Follow the {subcool ? 'liquid' : 'vapor'} edge.</strong> {subcool
+            ? 'It shows where the blend finishes turning into liquid.'
+            : 'It shows where the blend finishes turning into vapor.'}</>}
+        </p>
+      )}
+      <p className={"kelvin-type-small " + T.muted}>
+        {lowRange ? 'ESCO Manual · Figure 6' : blend ? 'ESCO 2026 P/T reference' : 'ESCO Manual · Figure 2'} · Practice estimates between printed rows.
+      </p>
+  </>;
+
   return (
     <section aria-label="Live PT and math" className={'min-w-0 w-full max-w-full rounded-[28px] p-3 sm:p-4 space-y-3 ' + T.card}>
       <div>
         {lensExam && <p className={"kelvin-type-small " + T.muted}>Pressure × temperature</p>}
         <h3 className="kelvin-type-headline ">{lensExam ? 'Read the curve' : 'Think pressure cooker'}</h3>
         <p className={"kelvin-type-caption " + T.sub}>
-          {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the temperature where liquid boils.'}
+          {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
       </div>
-      <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
+      {focused ? <StudyPicker T={T} label="Refrigerant" value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
         {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
-      </div>
+      </div>}
       {blend && (
         <div role="group" aria-label="Chart range" className="flex flex-wrap gap-1.5">
           <Choice T={T} selected={!cold} onClick={() => selectRange(false)}>0° to 75°F</Choice>
@@ -251,7 +323,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           type="range" min={first} max={last} step="0.1" value={round(sat)}
           onChange={(event) => setTemp(Number(event.target.value))}
           className="block m-0 h-11 w-full min-w-0 accent-[#0066CC]" />
-        {fluid === 'R-32' && (
+        {fluid === 'R-32' && (!focused || sat !== 45) && (
           <Choice T={T} selected={sat === 45} onClick={() => { sfx?.tap(); setTemp(45); }}>
             Try 45°F · 133.1 psig
           </Choice>
@@ -264,74 +336,9 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           </p>
         )}
       </div>
-      <div role="group" aria-label="Calculation mode" className="flex min-w-0 flex-wrap gap-1.5">
-        {options.map(([value, title, context, humanTitle, humanContext]) => (
-          <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
-            onClick={() => selectMode(value)}>
-            {lensExam ? title : humanTitle}<span className="kelvin-type-small block mt-0.5 ">{lensExam ? context : humanContext}</span>
-          </Choice>
-        ))}
-      </div>
-      <div className="min-w-0 space-y-2 px-1 py-1 tabular-nums">
-        <dl className="space-y-1">
-          <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
-            <dt className="kelvin-weight-medium text-xs ">{lensExam ? 'Gauge pressure' : 'On the pressure gauge'}</dt>
-            <dd className="kelvin-weight-medium text-base ">{fixed(pressure)} psig</dd>
-          </div>
-          {!lensExam && <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
-            <dt className="kelvin-weight-medium text-xs ">Changing state on the chart</dt>
-            <dd className="kelvin-weight-medium text-base ">{fixed(sat)}°F</dd>
-          </div>}
-        </dl>
-        <label htmlFor={key + '-pt-line'} className="kelvin-weight-semibold block text-xs ">
-          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'On the pipe thermometer'} · °F
-        </label>
-        <div className="flex min-w-0 items-center gap-2">
-          <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
-            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>−</button>
-          <input id={key + '-pt-line'} type="number" inputMode="decimal" min="-100" max="300" step="0.1" value={line}
-            onChange={(event) => setLine(event.target.value)} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) setLine(String(round(clamp(Number(line), -100, 300)))); }}
-            aria-invalid={line.trim() !== '' && !validLine ? true : undefined}
-            className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.chip} />
-          <button type="button" aria-label="Raise line temperature by one degree" onClick={() => changeClamp(1)}
-            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>+</button>
-        </div>
-      </div>
-      <div className={'rounded-[24px] min-w-0 p-3 ' + (subcool ? T.C.blue.solid : T.C.emerald.solid)}>
-        <p className="kelvin-type-caption ">{lensExam
-          ? (subcool
-            ? (blend ? 'Bubble saturation − liquid line' : 'Saturation temperature − liquid line')
-            : (blend ? 'Suction line − dew saturation' : 'Suction line − saturation temperature'))
-          : (subcool ? 'How much cooler is the liquid?' : 'How much warmer is the vapor?')}</p>
-        {validLine
-          ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
-            <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
-            <output key={result} className="kelvin-type-value motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode + ' result'}>= {fixed(result)}°F</output>
-          </div>
-          : <p className="kelvin-type-callout ">Enter a line temperature from −100°F to 300°F.</p>}
-        {result != null && (
-          result < 0
-            ? <p className="kelvin-type-caption mt-1 ">{lensExam ? 'A negative result: check your phase, clamp location and readings.' : 'The temperatures went the opposite way. Check the coil and pipe reading.'}</p>
-            : !lensExam && <p className="kelvin-type-caption mt-1 ">{subcool
-              ? 'Lower the pipe reading by 1° to add 1° of cooling after it turns to liquid.'
-              : 'Raise the pipe reading by 1° to add 1° of warmth after it turns to vapor.'}</p>
-        )}
-      </div>
-      {blend && (
-        <p className={"kelvin-type-caption tabular-nums " + T.sub}>
-          {lensExam ? <>
-            <strong>Why not {subcool ? 'dew' : 'bubble'}?</strong> At this gauge pressure,
-            {counterpart == null ? ' the other saturation temperature falls outside this view. Move inward to compare.'
-              : ' the ' + (subcool ? 'dew' : 'bubble') + ' curve gives ' + fixed(counterpart) + '°F'
-                + (wrong == null ? '.' : ', making the wrong result ' + fixed(wrong) + '°F.')}
-          </> : <><strong>Follow the {subcool ? 'liquid' : 'vapor'} edge.</strong> {subcool
-            ? 'It shows where the blend finishes turning into liquid.'
-            : 'It shows where the blend finishes turning into vapor.'}</>}
-        </p>
-      )}
-      <p className={"kelvin-type-small " + T.muted}>
-        {lowRange ? 'ESCO Manual · Figure 6' : blend ? 'ESCO 2026 P/T reference' : 'ESCO Manual · Figure 2'} · Practice estimates between printed rows.
-      </p>
+      {focused
+        ? <StudyDisclosure T={T} label="Try pipe temperature math">{calculation}</StudyDisclosure>
+        : calculation}
       <style>{'@keyframes pt-value-reveal{from{transform:translateY(3px);opacity:.7}to{transform:translateY(0);opacity:1}}'}</style>
     </section>
   );
