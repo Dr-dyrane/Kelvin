@@ -38,6 +38,11 @@ export const REEL_CUES = {
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A thick red stripe on a short tube beside a warning flame.', 'stripe', warm],
   c16_1: ['Leave expansion room. Check with a scale.', 'A cylinder with empty space above the liquid sits on a scale.', 'tank', cool],
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
+  c14_recover: ['Collect before cleaning.', 'A hose leads from a fridge into a recovery cylinder.', 'recovery', green],
+  c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
+  c14_reclaim: ['Confirm purity.', 'A laboratory flask sits beside a verified purity check.', 'reclaim', green],
+  c9_odp: ['Ozone reference.', 'A shield represents ozone protection; an R-11 reference tile is marked 1.', 'odp', cool],
+  c9_gwp: ['Warming reference.', 'Heat waves sit beside a CO₂ reference tile marked 1.', 'gwp', warm],
 };
 
 function Arrow({ x = 0, y = 0, turn = 0, color = neutral }) {
@@ -97,6 +102,16 @@ function Panel({ kind, tone }) {
     case 'recovery': return <><rect x="31" y="18" width="66" height="62" rx="10" stroke={cool}/><path d="M31 40h66m-50-7v-8m0 25v16" stroke={cool}/><path d="M98 58h47q20 0 20-20h22" stroke={green}/><Arrow x={181} y={38} color={green}/><Bottle x={207} y={57} color={green} size={.8} tank/></>;
     case 'vent': return <><path d="M34 25h55l38 25h64M34 75h55l38-25" stroke={cool}/><Arrow x={186} y={50} color={cool}/><circle cx="205" cy="50" r="23" stroke={warm}/><path d="m189 67 33-34" stroke={warm}/></>;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
+    case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
+    case 'reclaim': return <><path d="M76 15h34m-25 0v25l-24 36q-4 7 6 7h56q10 0 6-7l-25-36V15Z" stroke={cool}/><path d="M70 68h47l10 14H62Z" fill={cool} fillOpacity=".18" stroke="none"/><path d="M73 66h45" stroke={cool}/><circle cx="181" cy="49" r="25" stroke={green}/><path d="m168 50 9 8 15-18" stroke={green}/></>;
+    case 'odp':
+    case 'gwp': return <>
+      {kind === 'odp' ? <><path d="m82 18 28 10v20q0 19-28 34-28-15-28-34V28Z" stroke={cool}/><path d="m69 47 9 9 16-18" stroke={cool}/></>
+        : <><path d="M58 78q-5-12 3-25t0-28m19 53q-5-12 3-25t0-28m19 53q-5-12 3-25t0-28" stroke={warm}/></>}
+      <rect x="132" y="17" width="72" height="61" rx="15" stroke={tone} fill={tone} fillOpacity=".09"/>
+      <text x="168" y="42" textAnchor="middle" fill={tone} stroke="none" fontSize="16" fontWeight="650">{kind === 'odp' ? 'R-11' : 'CO₂'}</text>
+      <text x="168" y="64" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">1</text>
+    </>;
     case 'three': return <><Bottle x={45} y={56} color={green} size={.78} tank/><Arrow x={85} y={48} color={green}/><path d="M103 23h50l-19 31v22h-12V54Z" stroke={cool}/><Arrow x={176} y={48} color={green}/><circle cx="207" cy="49" r="25" stroke={green}/><path d="m195 50 8 8 15-18" stroke={green}/></>;
     case 'vacuum': return <><path d="M39 16v65h178" opacity=".48"/><path d="M50 73q29-35 67-35h83" stroke={cool}/><path d="M50 73 199 13" stroke={warm} strokeDasharray="5 5"/><circle cx="200" cy="38" r="4" fill={cool} stroke="none"/><Arrow x={199} y={13} turn={-22} color={warm}/></>;
     case 'stripe': return <><path d="M34 35h146v26H34a13 13 0 1 1 0-26Z" opacity=".65"/><path d="M93 35h19v26H93Z" fill={warm} stroke={warm}/><Flame x={207} y={44} size={.75}/></>;

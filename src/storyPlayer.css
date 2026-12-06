@@ -28,7 +28,7 @@
   overscroll-behavior: contain;
 }
 .kelvin-story:is([data-deck="nums"], [data-deck="tools"]) { --story-accent: #b9dcff; --story-glow: rgb(45 102 172 / 38%); }
-.kelvin-story[data-deck="glide"] { --story-accent: #b6f3e2; --story-glow: rgb(31 124 111 / 35%); }
+.kelvin-story:is([data-deck="glide"], [data-deck="recovery"], [data-deck="climate"]) { --story-accent: #b6f3e2; --story-glow: rgb(31 124 111 / 35%); }
 .kelvin-story:is([data-deck="a2l"], [data-deck="heat"]) { --story-accent: #ffcf8e; --story-glow: rgb(155 59 41 / 38%); }
 .kelvin-story[data-deck="focus"] { --story-accent: #e9cbff; }
 .kelvin-story[data-contrast] { background-image: none; --story-accent: #fff; }
@@ -109,5 +109,7 @@
 @keyframes kelvin-story-enter { from { opacity: .86; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes kelvin-story-exit { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px); } }
 
-.kelvin-story-rail-title { margin-bottom: .125rem; }
 .kelvin-story-rail { --kelvin-rail-gap: .875rem; }
+
+.kelvin-story-ring > .kelvin-identity-orb { inline-size: 100%; block-size: 100%; }
+.kelvin-story-ring > .kelvin-identity-orb svg { inline-size: 1.25rem; block-size: 1.25rem; }

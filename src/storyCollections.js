@@ -1,5 +1,5 @@
-// The new short decks have their own Learn and Exam copy. Their questions
-// continue to come from the referenced Core chapter, not the proctor bank.
+// Core stories have their own Learn and Exam copy. Optional recall prompts
+// belong to the story, never the Proctor bank.
 const COLLECTIONS = [
   {
     id: 'heat',
@@ -31,11 +31,49 @@ const COLLECTIONS = [
         ['Recovery cylinder fill', 'Do not exceed 80% by volume. Use a scale to monitor fill, not a change in machine pitch.']],
     ],
   },
+  {
+    id: 'recovery',
+    label: 'The Three R’s',
+    ring: 'from-[#15803D] via-[#0F766E] to-[#0A84FF]',
+    cards: [
+      [14, 'c14_recover', ['Get it into a tank', 'You moved the refrigerant out of the system. You haven’t cleaned it yet.'],
+        ['Recover: collect', 'Recovery removes refrigerant and stores it in an external container without necessarily testing or processing it.'],
+        { prompt: 'You moved the refrigerant into a recovery cylinder without cleaning it. Which R is that?', answer: 'Recover.' }],
+      [14, 'c14_recycle', ['Clean it for the same owner', 'The gas gets cleaned so the same owner can use it again.'],
+        ['Recycle: same owner', 'Recycling cleans refrigerant for reuse in equipment of the same owner, without meeting all reclamation requirements.'],
+        { prompt: 'You clean refrigerant for another unit owned by the same customer. Which R is that?', answer: 'Recycle. The owner is the same.' }],
+      [14, 'c14_reclaim', ['Purity has to be proven', 'Looking clean isn’t enough. The refrigerant has to pass a purity test.'],
+        ['Reclaim: verify purity', 'Reclamation reprocesses refrigerant to applicable AHRI 700-based specifications and verifies it by analysis.'],
+        { prompt: 'Which R requires checking that the refrigerant meets the purity specifications?', answer: 'Reclaim. Purity has to be verified.' }],
+      [14, 'c14_2', ['The buyer is someone new', 'Same owner is one thing. Selling used refrigerant to a new owner is different.'],
+        ['Resale to a new owner', 'Before used refrigerant is resold to a new owner, it must be reclaimed by an EPA-certified reclaimer.'],
+        { prompt: 'You want to resell recovered refrigerant to a new owner. Is just cleaning it enough?', answer: 'No. It must be reclaimed by an EPA-certified reclaimer.' }],
+    ],
+  },
+  {
+    id: 'climate',
+    label: 'Ozone & warming',
+    ring: 'from-[#0066CC] via-[#15803D] to-[#7C3AED]',
+    cards: [
+      [9, 'c9_1', ['Earth’s sunscreen', 'High above Earth, ozone absorbs much of the Sun’s harmful UV.'],
+        ['Stratospheric ozone', 'The stratospheric ozone layer absorbs harmful ultraviolet radiation.'],
+        { prompt: 'Which layer helps shield the surface from harmful UV?', answer: 'The stratospheric ozone layer.' }],
+      [9, 'c9_odp', ['Compare damage to ozone', 'Use R-11 as the reference. Its ozone-damage score is 1.'],
+        ['ODP: R-11 is the baseline', 'Ozone depletion potential compares equal masses against CFC-11 (R-11), which has an ODP of 1.'],
+        { prompt: 'Which refrigerant is the ODP reference at 1?', answer: 'CFC-11, also called R-11.' }],
+      [9, 'c9_gwp', ['Compare heat trapped', 'For warming, the reference changes to carbon dioxide. Its score is 1.'],
+        ['GWP: CO₂ is the baseline', 'Global warming potential compares warming from equal masses over a specified period. CO₂ has a GWP of 1.'],
+        { prompt: 'Which gas has a GWP of 1 by definition?', answer: 'Carbon dioxide (CO₂).' }],
+      [9, 'c9_2', ['Two scores, two jobs', 'A gas can leave the ozone layer alone and still trap heat.'],
+        ['Zero ODP ≠ zero GWP', 'A refrigerant with no ozone depletion potential can still have a significant global warming potential.'],
+        { prompt: 'A refrigerant has zero ODP. Does that tell you it has zero GWP?', answer: 'No. ODP measures ozone damage; GWP measures warming.' }],
+    ],
+  },
 ];
 
 export function getStoryCollections(human) {
   return COLLECTIONS.map(({ cards, ...deck }) => ({
     ...deck,
-    items: cards.map(([chapter, art, learn, exam]) => [...(human ? learn : exam), chapter, art]),
+    items: cards.map(([chapter, art, learn, exam, retrieval]) => [...(human ? learn : exam), chapter, art, retrieval]),
   }));
 }

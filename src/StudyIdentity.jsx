@@ -1,20 +1,25 @@
 import { useId } from 'react';
 import {
-  ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, Check, ChevronRight, ClipboardCheck, ClipboardList, Cylinder,
-  Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, History, Layers3,
+  ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
+  Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, Recycle, RotateCcw,
   LayoutGrid, Leaf, ShieldCheck, Snowflake, Thermometer, Volume2, Zap,
 } from 'lucide-react';
 import { STUDY_IDENTITY } from './studyIdentity.js';
 
-const GLYPHS = { ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, ClipboardCheck, ClipboardList, Cylinder,
-  Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, History, Layers3, LayoutGrid, Leaf,
+const GLYPHS = { ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
+  Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Leaf, Recycle, RotateCcw,
   ShieldCheck, Snowflake, Thermometer, Volume2, Zap };
 
-export function IdentityOrb({ identity, icon, T, compact = false }) {
+export function IdentityGlyph({ identity, ...props }) {
+  const Glyph = GLYPHS[STUDY_IDENTITY[identity]?.[0]] ?? BookOpen;
+  return <Glyph {...props} />;
+}
+
+export function IdentityOrb({ identity, icon, T, compact = false, className = '' }) {
   const registered = STUDY_IDENTITY[identity];
   const [Glyph, tone] = registered ? [GLYPHS[registered[0]], registered[1]] : (icon ?? [Droplets, 'blue']);
   return <span aria-hidden="true" data-identity={identity}
-    className={`kelvin-identity-orb ${compact ? 'kelvin-identity-orb--small ' : ''}${T.C[tone].soft}`}>
+    className={`kelvin-identity-orb ${compact ? 'kelvin-identity-orb--small ' : ''}${T.C[tone].soft} ${className}`}>
     <Glyph strokeWidth={1.8} />
   </span>;
 }

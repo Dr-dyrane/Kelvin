@@ -5,6 +5,8 @@ import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { renderStem } from './questionText.jsx';
 import ReelIllustration from './ReelIllustration.jsx';
+import { IdentityGlyph } from './StudyIdentity.jsx';
+import { storyIdentity } from './studyIdentity.js';
 
 const CARD_TIME = 8500;
 const EXIT_FALLBACK = 265;
@@ -32,14 +34,14 @@ function useStoryPlayback(index, playing, onAdvance) {
   return fill;
 }
 
-export default function StoryPlayer({ deck, chapters, opener, icon: Icon, onClose, onChapter, tap, contrast }) {
+export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter, tap, contrast }) {
   const [index, setIndex] = useState(0);
   const [check, setCheck] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [closing, setClosing] = useState(false);
   const max = deck.items.length - 1;
-  const [title, note, number, art] = deck.items[index];
+  const [title, note, number, art, retrieval] = deck.items[index];
   const chapter = chapters[number - 1];
   const dialog = useRef(null);
   const header = useRef(null);
@@ -191,18 +193,18 @@ export default function StoryPlayer({ deck, chapters, opener, icon: Icon, onClos
         <div ref={face} className="kelvin-story-face">
           {!check ? <>
             {art ? <div className="kelvin-story-art"><ReelIllustration id={art} /></div>
-              : <div className="kelvin-story-emblem" aria-hidden="true"><Icon size={42} strokeWidth={1.55} /></div>}
+              : <div className="kelvin-story-emblem" aria-hidden="true"><IdentityGlyph identity={storyIdentity(deck.id)} size={42} strokeWidth={1.55} /></div>}
             <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
             <h3 className="kelvin-type-display">{title}</h3>
             <p className="kelvin-story-note kelvin-type-body">{note}</p>
           </> : <section className="kelvin-story-question" aria-labelledby={answerId + '-title'}>
-            <h3 id={answerId + '-title'} className="kelvin-type-headline">{renderStem(chapter.qStem, true)}</h3>
+            <h3 id={answerId + '-title'} className="kelvin-type-headline">{renderStem(retrieval?.prompt ?? chapter.qStem, true)}</h3>
             <button type="button" className="kelvin-story-control kelvin-motion-touch kelvin-type-label"
               aria-expanded={revealed} aria-controls={answerId} onClick={() => { tap(); setRevealed(!revealed); }}>
               <Eye size={16} aria-hidden="true" />{revealed ? 'Hide answer' : 'Reveal answer'}
             </button>
             <div id={answerId} aria-live="polite">
-              {revealed && <p className="kelvin-story-answer kelvin-motion-answer kelvin-type-body">{chapter.qOpts[0]}</p>}
+              {revealed && <p className="kelvin-story-answer kelvin-motion-answer kelvin-type-body">{retrieval?.answer ?? chapter.qOpts[0]}</p>}
             </div>
           </section>}
         </div>

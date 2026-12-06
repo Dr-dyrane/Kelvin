@@ -33,6 +33,12 @@ export const STUDY_IDENTITY = Object.freeze({
   saved: ['Bookmark', 'violet'],
   audio: ['Volume2', 'blue'],
   badge: ['Award', 'amber'],
+  storyTrap: ['CircleAlert', 'amber'],
+  storyNumbers: ['Hash', 'blue'],
+  storyOil: ['Droplets', 'emerald'],
+  storyFocus: ['RotateCcw', 'violet'],
+  storyHeat: ['Thermometer', 'amber'],
+  storyRecovery: ['Recycle', 'emerald'],
 });
 
 const FAMILIES = Object.freeze({
@@ -50,6 +56,12 @@ export const REFRIGERANT_FILTER_IDENTITIES = Object.freeze({
   All: 'refrigerantCollection', A2L: 'flame', A3: 'higherFlame', HFO: 'hfo', HFC: 'hfc',
   'CFC/HCFC': 'legacyGas', Natural: 'naturalGas',
 });
+
+const STORY_IDENTITIES = Object.freeze({
+  traps: 'storyTrap', nums: 'storyNumbers', a2l: 'flame', glide: 'storyOil',
+  focus: 'storyFocus', heat: 'storyHeat', tools: 'pressure', recovery: 'storyRecovery', climate: 'warming',
+});
+export const storyIdentity = id => STORY_IDENTITIES[id] ?? 'chapter';
 
 export const REEL_FILTER_IDENTITIES = Object.freeze({
   All: 'reelCollection', Saved: 'saved', Intro: 'chapter', Core: 'question',

@@ -2,7 +2,7 @@ import { Component, useState, useEffect, useMemo, useRef, useCallback } from 're
 import {
   Sparkles, Zap, Search, X, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, CircleAlert, Droplets, Flame, Gauge, Hash, Thermometer
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
@@ -34,6 +34,7 @@ import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
 import StoryPlayer from './StoryPlayer.jsx';
+import { StoryShelf, StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
 import { isQuickEntry, stripQuickEntry } from './quickEntry.js';
 import CourseMission from './CourseMission.jsx';
@@ -74,7 +75,6 @@ class KelvinErrorBoundary extends Component {
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
-const STORY_ICONS = { traps: CircleAlert, nums: Hash, a2l: Flame, glide: Droplets, focus: RotateCcw, heat: Thermometer, tools: Gauge };
 const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
 function KelvinApp({ themeMode, setThemeMode, T }) {
@@ -114,6 +114,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
+  const [storyCatalog, setStoryCatalog] = useState(null);
   const [verbatimCh, setVerbatimCh] = useState(null);
   const [universal, setUniversal] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
@@ -138,7 +139,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -273,6 +274,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   }
 
   const allStories = useMemo(() => selectStories(dueList, missedIds, human), [dueList, missedIds, human]);
+  const openStory = (deck, opener) => {
+    sfx.tap();
+    setStoryCatalog(null);
+    setStoryState({ deck, opener });
+  };
   const reelFeed = useMemo(() => selectReelFeed(reelFilter, savedBeats), [reelFilter, savedBeats]);
   const filteredChart = useMemo(() => selectRefrigerants(chartFilter, chartQ), [chartFilter, chartQ]);
   const searchHits = useMemo(() => selectSearchHits(searchScope, searchQ, human), [searchScope, searchQ, human]);
@@ -392,24 +398,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <ChevronRight size={17} className="shrink-0" aria-hidden="true" />
             </button>
 
-            <section aria-labelledby="kelvin-stories-title">
-              <h2 className={`kelvin-story-rail-title kelvin-type-label ${T.sub}`} id="kelvin-stories-title">Stories</h2>
-              <div className="kelvin-rail kelvin-story-rail" role="group" aria-label="Story decks">
-              {allStories.map((deck) => {
-                const StoryGlyph = STORY_ICONS[deck.id] ?? BookOpen;
-                return (
-                  <button key={deck.id} type="button" aria-label={`${deck.label}, ${deck.items.length} cards`}
-                    onClick={event => { sfx.tap(); setStoryState({ deck, opener: event.currentTarget }); }}
-                    className="kelvin-motion-touch shrink-0 flex flex-col items-center gap-1.5">
-                    <span aria-hidden="true" className={`size-14 rounded-full p-[3px] bg-gradient-to-tr ${deck.ring}`}>
-                      <span className={`size-full rounded-full grid place-items-center ${T.card}`}><StoryGlyph size={20} /></span>
-                    </span>
-                    <span className="kelvin-type-caption">{deck.label}</span>
-                  </button>
-                );
-              })}
-              </div>
-            </section>
+            <StoryShelf T={T} decks={allStories} onOpenStory={openStory} catalogOpen={Boolean(storyCatalog)}
+              onOpenCatalog={opener => { sfx.tap(); opener.focus({ preventScroll: true }); setStoryCatalog(opener); }} />
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
@@ -497,8 +487,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         )}
       </NativeSheet>
 
+      {storyCatalog && <StoryCatalog T={T} decks={allStories} onClose={() => setStoryCatalog(null)}
+        onChoose={deck => openStory(deck, storyCatalog)} />}
+
       {storyState && <StoryPlayer deck={storyState.deck} chapters={CHAPTERS} opener={storyState.opener}
-        icon={STORY_ICONS[storyState.deck.id] ?? BookOpen} tap={sfx.tap} contrast={T.contrast}
+        tap={sfx.tap} contrast={T.contrast}
         onClose={() => setStoryState(null)}
         onChapter={id => { openPathLesson(id, storyState.opener); setStoryState(null); }} />}
 
