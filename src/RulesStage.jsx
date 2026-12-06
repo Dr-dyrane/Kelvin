@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 const EQUIPMENT = [
-  { id: 'window', label: 'Window unit', type: 'Type I', color: 'blue', cue: 'Factory sealed · ≤5 lb', title: 'Sealed at the factory', simple: 'Everything arrived sealed in one box, with five pounds or less inside.', exam: 'A small appliance is fully manufactured, charged, and hermetically sealed at the factory with five pounds or less of refrigerant.' },
-  { id: 'split', label: 'Mini-split', type: 'Type II', color: 'amber', cue: '4 lb · Field-connected lines', title: 'Look at the lines', simple: 'Four pounds is small, but the lines are connected on site.', exam: 'This high-pressure split system is not a small appliance: its refrigerant circuit is connected in the field. Charge weight alone does not qualify it for Type I.', trap: true },
-  { id: 'roof', label: 'Rooftop unit', type: 'Type II', color: 'blue', cue: 'High-pressure · >5 lb', title: 'Check the pressure class', simple: 'This rooftop uses high-pressure refrigerant and carries more than five pounds.', exam: 'Type II covers high- and very-high-pressure appliances, excluding small appliances and motor vehicle A/C. The >5 lb charge is a clue, not the definition.' },
-  { id: 'chiller', label: 'Chiller', type: 'Type III', color: 'emerald', cue: 'Low-pressure · <45 psia at 104°F', title: 'A low-pressure chiller', simple: 'This chiller uses low-pressure refrigerant, even though the machine is huge.', exam: 'This centrifugal chiller uses a refrigerant with liquid saturation pressure below 45 psia at 104°F (about 30 psig at sea level). Type III covers low-pressure appliances.' },
+  { id: 'window', label: 'Window unit', type: 'Type I', color: 'blue', cue: 'Factory sealed · ≤5 lb', humanCue: 'One sealed box · 5 pounds or less', title: 'Sealed before it arrived', simple: 'The factory sealed the whole cooling loop with five pounds or less inside.', exam: 'A small appliance is fully manufactured, charged, and hermetically sealed at the factory with five pounds or less of refrigerant.' },
+  { id: 'split', label: 'Mini-split', type: 'Type II', color: 'amber', cue: '4 lb · Field-connected lines', humanCue: '4 pounds · Lines connected on site', title: 'Follow the lines', simple: 'Four pounds sounds small, but someone had to connect the cooling lines on site.', exam: 'This high-pressure split system is not a small appliance: its refrigerant circuit is connected in the field. Charge weight alone does not qualify it for Type I.', trap: true },
+  { id: 'roof', label: 'Rooftop unit', type: 'Type II', color: 'blue', cue: 'High-pressure · >5 lb', humanCue: 'High pressure · More than 5 pounds', title: 'Pressure is the clue', simple: 'The cooling fluid runs at high pressure; the weight is just an extra clue.', exam: 'Type II covers high- and very-high-pressure appliances, excluding small appliances and motor vehicle A/C. The >5 lb charge is a clue, not the definition.' },
+  { id: 'chiller', label: 'Chiller', type: 'Type III', color: 'emerald', cue: 'Low-pressure · <45 psia at 104°F', humanCue: 'Big machine · Low-pressure refrigerant', title: 'Size can fool you', simple: 'This huge machine uses a cooling fluid that boils at relatively low pressure.', exam: 'This centrifugal chiller uses a refrigerant with liquid saturation pressure below 45 psia at 104°F (about 30 psig at sea level). Type III covers low-pressure appliances.' },
 ];
 const ANSWERS = ['Type I', 'Type II', 'Type III', 'Universal'];
 const LINE = 'transition-[transform,opacity,color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
@@ -80,7 +80,7 @@ function Artwork({ item, T }) {
   );
 }
 
-function PassRing({ T, universal }) {
+function PassRing({ T, universal, exam }) {
   const radius = 32;
   const circ = 2 * Math.PI * radius;
   const arc = (18 / 25) * circ;
@@ -94,7 +94,7 @@ function PassRing({ T, universal }) {
       </svg>
       <div className="min-w-0 flex-[1_1_148px]">
         <div className="text-sm font-black">{universal ? 'Core + all three Types' : 'Core + your chosen Type'}</div>
-        <p className={`text-xs leading-snug ${T.sub}`}>70% minimum per section; 18 correct is the first passing score (72%).</p>
+        <p className={`text-xs leading-snug ${T.sub}`}>{exam ? '70% minimum per section; 18 correct is the first passing score (72%).' : 'Get at least 18 right in each section you need. Scores don’t average out.'}</p>
       </div>
     </div>
   );
@@ -115,23 +115,24 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
   return (
     <section aria-label="Appliance certification sorter" className={`min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className={`text-[11px] font-black tracking-wider uppercase ${T.muted}`}>Certification sorter</p>
-        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`min-h-11 rounded-full px-3 text-xs font-black ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>Universal path</button>
+        <p className={`text-[11px] font-black tracking-wider uppercase ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
+        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`min-h-11 rounded-full px-3 text-xs font-black ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
       </div>
+      {!exam && <p className={`text-sm leading-snug ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
       {!universal && <>
         <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
           <Artwork item={item} T={T}/>
           <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5 px-1 pb-2 text-center">
-            <button type="button" aria-label="Previous appliance" onClick={() => step(-1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
+            <button type="button" aria-label={exam ? 'Previous appliance' : 'Previous machine'} onClick={() => step(-1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
             <div aria-live="polite" className="min-w-0">
               <h3 className="text-base leading-tight font-black tracking-tight">{item.label}</h3>
-              <p className={`break-words text-[11px] leading-tight font-bold tabular-nums ${T.sub}`}>{item.cue} · {selected + 1}/{EQUIPMENT.length}</p>
+              <p className={`break-words text-[11px] leading-tight font-bold tabular-nums ${T.sub}`}>{exam ? item.cue : item.humanCue} · {selected + 1}/{EQUIPMENT.length}</p>
             </div>
-            <button type="button" aria-label="Next appliance" onClick={() => step(1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
+            <button type="button" aria-label={exam ? 'Next appliance' : 'Next machine'} onClick={() => step(1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
           </div>
         </div>
         <div role="group" aria-label="Which certificate covers this appliance?" className="flex min-w-0 flex-wrap gap-1.5">
-          <p className="basis-full text-sm font-black">What’s the specific Type?</p>
+          <p className="basis-full text-sm font-black">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
             <button key={type} type="button" aria-pressed={answer === type} onClick={() => { sfx?.tap?.(); setAnswer(type); }}
               className={`min-h-11 min-w-0 flex-1 rounded-full px-2.5 text-xs font-black ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
@@ -141,7 +142,7 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
         </div>
         <div aria-live="polite">
           {answer && <div className={`space-y-1 rounded-[20px] p-3 ${T.well}`}>
-            {item.trap && <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-black ${T.C.amber.solid}`}>Exam trap · Never Type I</span>}
+            {item.trap && <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-black ${T.C.amber.solid}`}>{exam ? 'Exam trap · Never Type I' : 'Don’t go by weight alone'}</span>}
             <p className="text-sm font-black">{correct ? `Correct: ${item.type}` : `Specific answer: ${item.type}`} · {item.title}</p>
             <p className={`text-xs leading-relaxed ${T.sub}`}>{exam ? item.exam : item.simple}</p>
             {answer === 'Universal' && <p className={`text-xs font-semibold ${T.sub}`}>Universal covers this unit too, but it includes all three Types.</p>}
@@ -152,7 +153,7 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
         <h3 className="text-base font-black">One credential, three Types</h3>
         <p className={`text-xs leading-relaxed ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
       </div>}
-      <PassRing T={T} universal={universal}/>
+      <PassRing T={T} universal={universal} exam={exam}/>
     </section>
   );
 }

@@ -84,11 +84,11 @@ const figures = {
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
   cycle: [[145, 38, 90, 51], [240, 72, 130, 78], [145, 148, 90, 51], [8, 77, 130, 78]],
-  manifold: [[63, 14, 75, 86], [242, 14, 75, 86], [161, 103, 59, 84]],
+  manifold: [[83, 14, 78, 86], [219, 14, 78, 86], [161, 103, 59, 84]],
   ozone: [[76, 64, 92, 88], [212, 64, 92, 88], [77, 154, 226, 44]],
   classes: [[130, 143, 102, 31], [247, 143, 102, 31], [130, 106, 102, 31], [130, 32, 102, 31]],
-  recovery: [[36, 36, 178, 47], [48, 83, 155, 56], [259, 24, 95, 147]],
-  vacuum: [[124, 24, 134, 52], [24, 130, 119, 52], [236, 130, 119, 52]],
+  recovery: [[45, 30, 179, 53], [95, 84, 50, 80], [259, 24, 95, 147]],
+  vacuum: [[124, 19, 134, 63], [24, 111, 124, 80], [248, 104, 92, 86]],
   mark: [[111, 25, 158, 57], [86, 92, 209, 67]],
   cylinder: [[12, 22, 96, 147], [142, 22, 96, 147], [272, 22, 96, 147]],
   shipping: [[15, 20, 92, 149], [125, 56, 120, 74], [252, 40, 116, 108]],
@@ -213,21 +213,38 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <g>
       <path d={d} fill="none" stroke={color} strokeWidth={highlighted ? 5 : 3} strokeOpacity={highlighted || contrast ? '1' : dark ? '.72' : '.88'}
         strokeLinecap="round" strokeLinejoin="round" markerEnd={arrow ? 'url(#' + id + '-arrow)' : undefined} />
-      {kind === 'cycle' && highlighted && arrow &&
+      {['cycle', 'vacuum', 'ozone'].includes(kind) && highlighted && arrow &&
         <path d={d} pathLength="100" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" className="kelvin-flow" />}
     </g>
   );
   const note = (x, y, label) => <text x={x} y={y} fill={sub} textAnchor="middle" fontSize="11" fontWeight="600">{label}</text>;
-  const tank = (x, y, top, active) => <g>
-    <path d={`M ${x} ${y + 30} v 71 q 0 12 12 12 h 51 q 12 0 12 -12 v -71 q 0 -18 -20 -22 h -35 q -20 4 -20 22Z`} fill="#94A3B8" fillOpacity={active ? '.54' : '.22'} stroke={active ? top : MUTED} strokeWidth={active ? '3' : '1.5'} />
-    <path d={`M ${x} ${y + 30} q 0 -18 20 -22 h 35 q 20 4 20 22Z`} fill={top} />
-    <rect x={x + 28} y={y} width="19" height="10" rx="3" fill={top} />
+  const shell = (color, active) => ({ fill: color, fillOpacity: active ? '.31' : '.14', stroke: color, strokeWidth: active ? 2.8 : 1.5 });
+  const tank = (x, y, top, active) => <g transform={`translate(${x} ${y})`}>
+    <path d="M1 38c0-17 14-25 37-25s37 8 37 25v66q0 10-11 10H12Q1 114 1 104Z" {...shell(MUTED, active)} stroke={active ? top : MUTED} />
+    <path d="M2 38C2 22 16 14 38 14s36 8 36 24Z" fill={top} fillOpacity=".78"/>
+    <path d="M8 104h60M12 42v48" fill="none" stroke={ink} strokeOpacity=".23" strokeWidth="2"/>
+    <path d="M21 20V3h34v17M29 5v8h18V5" fill="none" stroke={top} strokeWidth="4" strokeLinejoin="round"/>
+    <path d="M34 12V0h8v12M34 2h-8m16 0h8" fill="none" stroke={ink} strokeWidth="2.5"/>
   </g>;
   const gauge = (x, color, active, name, angle) => <g>
-    <circle cx={x} cy="54" r="33" fill={color} fillOpacity={active ? '.26' : '.1'} stroke={color} strokeWidth={active ? '3' : '1.5'} />
-    <path d={`M ${x-22} 61 a22 22 0 1 1 44 0`} fill="none" stroke={ink} strokeWidth="2" strokeOpacity=".72" />
-    <path d={`M ${x} 58 l 0 -17`} stroke={ink} strokeWidth="3" strokeLinecap="round" transform={`rotate(${angle} ${x} 58)`} />
+    <circle cx={x} cy="54" r="36" {...shell(color, active)} />
+    <circle cx={x} cy="54" r="29" fill={dark ? '#1e293b' : '#fff'} stroke={color} strokeWidth="2"/>
+    {[-117,-90,-63,-36,-9,18,45,72,99].map(n => <path key={n} d={`M ${x} 30 v 4`} stroke={ink} transform={`rotate(${n} ${x} 54)`} />)}
+    <path d={`M ${x-21} 58 a21 21 0 1 1 42 0`} fill="none" stroke={color} strokeWidth="1.5" strokeOpacity=".75" />
+    <path d={`M ${x} 58 l 0 -19`} stroke={ink} strokeWidth="3" strokeLinecap="round" transform={`rotate(${angle} ${x} 58)`} />
     <circle cx={x} cy="58" r="3" fill={ink} />{note(x, 74, name)}
+  </g>;
+  const pump = (x,y,active) => <g transform={`translate(${x} ${y})`}>
+    <path d="M3 56h119v8H3zM15 49v-28q0-10 10-10h43v45H25q-10 0-10-7Z" {...shell(WARM,active)} />
+    <path d="M65 20h33q15 0 15 15v8q0 13-15 13H65Z" {...shell(MUTED,active)} />
+    <path d="M31 12V2h55v14M78 29h18m-18 7h18m-18 7h18M38 16V7m-5 0h10" fill="none" stroke={ink} strokeWidth="2.4" strokeLinecap="round"/>
+    <circle cx="37" cy="37" r="8" fill={COLD} fillOpacity=".35" stroke={ink} strokeWidth="1.5"/>
+  </g>;
+  const micron = (x,y,active) => <g transform={`translate(${x} ${y})`}>
+    <path d="M12 50V25Q12 6 33 6h11q19 0 19 19v26q0 10-10 10H23q-11 0-11-11Z" {...shell(GREEN,active)} />
+    <rect x="22" y="19" width="31" height="16" rx="2" fill={GREEN} fillOpacity=".36" stroke={GREEN}/>
+    <path d="M32 61v10h11V61m-14 9h17" fill="none" stroke={ink} strokeWidth="2.3"/>
+    <circle cx="38" cy="46" r="3" fill={GREEN}/>
   </g>;
   let art;
   if (kind === 'cycle') {
@@ -247,7 +264,9 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
       <circle cx="246" cy="166" r="5.5" fill={ink} stroke={WARM} strokeWidth="2" />
       {note(276, 191, 'Receiver')}
       {note(252, 151, 'Sight glass')}
-      {K(152, 47, 'Compressor', WARM, step === 0, { w: 78, h: 37, titleSize: 11 })}
+      <ellipse cx="191" cy="67" rx="39" ry="18" {...shell(WARM, step === 0)} />
+      <path d="M156 61v13q0 12 35 12t35-12v-13M172 83v5m38-5v5" fill="none" stroke={WARM} strokeWidth="2" />
+      {note(191, 70, 'Compressor')}
       {K(148, 151, 'Metering', COLD, step === 2, { w: 84, h: 41, detail: 'device', titleSize: 12, detailY: 31, labelY: 17 })}
       {note(74, 140, 'Evaporator')}
       {note(302, 116, 'Condenser')}
@@ -256,35 +275,51 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     </>;
   } else if (kind === 'manifold') {
     art = step === 3 ? <>
-      <rect x="117" y="20" width="146" height="102" rx="20" fill={GREEN} fillOpacity=".12" stroke={GREEN} strokeWidth="2.5" />
-      <rect x="132" y="36" width="116" height="44" rx="8" fill={GREEN} fillOpacity=".22" />
-      <text x="190" y="55" fill={ink} textAnchor="middle" fontSize="15" fontWeight="700">Digital manifold</text>
-      {note(190, 71, 'Pressure + temperature')}
-      <circle cx="175" cy="101" r="5" fill={COLD} /><circle cx="205" cy="101" r="5" fill={RED} />
-      {line('M117 94 H83 V144', COLD, true)}
-      {line('M263 94 H297 V144', RED, true)}
-      {K(33, 144, 'Line probe', COLD, true, { w: 100, h: 37 })}
-      {K(247, 144, 'Line probe', RED, true, { w: 100, h: 37 })}
+      <path d="M157 24v-8h66v8" fill="none" stroke={ink} strokeWidth="3"/>
+      <rect x="127" y="22" width="126" height="99" rx="13" {...shell(GREEN, true)} />
+      <rect x="139" y="35" width="102" height="42" rx="4" fill={GREEN} fillOpacity=".24" stroke={GREEN} />
+      <path d="M190 42v27" stroke={GREEN} />
+      {note(165, 59, 'LOW')}{note(216, 59, 'HIGH')}
+      {[160,175,190,205,220].map(x => <circle key={x} cx={x} cy="94" r="3.5" fill={ink} fillOpacity=".66" />)}
+      <rect x="139" y="110" width="102" height="21" rx="6" {...shell(MUTED, true)}/>
+      <circle cx="138" cy="120" r="8" fill={COLD}/><circle cx="242" cy="120" r="8" fill={RED}/>
+      {line('M153 131 C150 166 72 120 72 159', COLD, true)}
+      {line('M227 131 C230 166 308 120 308 159', RED, true)}
+      {line('M190 131 V164', YELLOW, true)}
+      {note(72, 180, 'Low-side hose')}{note(191, 180, 'Service')}{note(308, 180, 'High-side hose')}
     </> : <>
-      {gauge(100, COLD, step === 0, 'Low side', -46)}
-      {gauge(280, RED, step === 1, 'High side', 48)}
-      {line('M100 87 V103 M280 87 V103', MUTED, false)}
-      <rect x="79" y="103" width="222" height="25" rx="9" fill={ink} fillOpacity=".13" stroke={MUTED} />
-      {line('M100 128 C100 157 66 153 66 172', COLD, step === 0)}
-      {line('M280 128 C280 157 314 153 314 172', RED, step === 1)}
-      {line('M190 128 V170', YELLOW, step === 2)}
+      {gauge(122, COLD, step === 0, 'Low side', -46)}
+      {gauge(258, RED, step === 1, 'High side', 48)}
+      {line('M122 90 V104 M258 90 V104 M190 104 V92 Q190 80 199 83', MUTED, false)}
+      <rect x="108" y="102" width="164" height="23" rx="7" {...shell(MUTED, false)} />
+      <path d="M95 109h16v10H95zm174 0h16v10h-16z" fill={dark ? '#475569' : '#64748b'} />
+      <circle cx="104" cy="114" r="10" {...shell(COLD, step===0)} /><circle cx="276" cy="114" r="10" {...shell(RED, step===1)} />
+      {line('M122 125 C122 151 71 144 71 170', COLD, step === 0)}
+      {line('M258 125 C258 151 309 144 309 170', RED, step === 1)}
+      {line('M190 125 V170', YELLOW, step === 2)}
       {note(190, 188, 'Center service port')}
     </>;
   } else if (kind === 'ozone') {
-    const atoms = step === 0 ? [['Cl', GREEN], ['O₃', COLD]] : step === 1 ? [['ClO', GREEN], ['O₂', COLD]] : [['Cl', GREEN], ['O₂', COLD]];
+    const atom = (x,y,name,active) => <g key={x + ':' + y} className={active ? 'motion-safe:animate-pulse' : undefined}>
+      <circle cx={x} cy={y} r="14" {...shell(name === 'Cl' ? GREEN : COLD, active)} />
+      <circle cx={x-4} cy={y-5} r="3" fill={ink} fillOpacity=".25" />
+      <text x={x} y={y+4} fill={ink} textAnchor="middle" fontSize="11" fontWeight="800">{name}</text>
+    </g>;
+    const rows = [
+      [[78,82,'Cl'],[142,82,'O'],[166,67,'O'],[166,96,'O']],
+      [[229,82,'Cl'],[253,82,'O'],[303,70,'O'],[303,95,'O']],
+      [[229,82,'Cl'],[291,82,'O'],[317,82,'O']]
+    ];
     art = <>
-      {note(190, 38, ['Chlorine meets ozone', 'Chlorine monoxide and oxygen form', 'Chlorine is available again'][step])}
-      {atoms.map(([name, color], index) => <g key={name} transform={`translate(${index ? 258 : 122} 108)`}>
-        <circle r="44" fill={color} fillOpacity=".18" stroke={color} strokeWidth="3" className="motion-safe:animate-pulse" />
-        <text y="10" textAnchor="middle" fill={ink} fontSize="26" fontWeight="800">{name}</text>
-      </g>)}
-      <text x="190" y="116" textAnchor="middle" fill={sub} fontSize="22">+</text>
-      {note(190, 177, 'One chlorine atom can take part in repeated reactions.')}
+      {note(190, 32, ['Chlorine meets ozone', 'Chlorine takes an oxygen atom', 'Free chlorine can start over'][step])}
+      <path d="M50 82h280" stroke={MUTED} strokeOpacity=".17"/>
+      {(step === 2 ? [[63,82,'Cl'],[89,82,'O'],[143,82,'O']] : rows[0]).map(([x,y,n]) => atom(x,y,n,step===0))}
+      <text x="112" y="87" textAnchor="middle" fill={sub} fontSize="19">+</text>
+      {line('M184 82h22',MUTED, step > 0, true)}
+      {rows[step === 2 ? 2 : 1].map(([x,y,n],i) => atom(x,y,n,step>0 && (step===2 ? i===0 : i===1)))}
+      {note(113, 130, step === 2 ? 'ClO + O' : 'Cl + O₃')}
+      {note(281, 130, step === 2 ? 'Cl + O₂' : 'ClO + O₂')}
+      {note(190, 174, step === 2 ? 'The second reaction makes another oxygen pair.' : 'Watch where the oxygen atom goes.')}
     </>;
   } else if (kind === 'classes') {
     art = <>
@@ -301,29 +336,40 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     </>;
   } else if (kind === 'recovery') {
     art = <>
-      {line('M207 118 C248 116 250 147 280 145', GREEN, step === 2)}
-      <rect x="36" y="40" width="178" height="111" rx="17" fill={COLD} fillOpacity=".12" stroke={COLD} strokeWidth={step === 0 ? 3 : 1} />
-      <path d="M72 41 v-12 h57 v12" fill="none" stroke={MUTED} strokeWidth="3" />
-      <text x="125" y="71" fill={ink} textAnchor="middle" fontSize="14" fontWeight="700">Recovery machine</text>
-      {K(56, 86, 'Certification label', YELLOW, step === 1, { w: 138, h: 38 })}
-      {tank(272, 28, YELLOW, step === 2)}{note(310, 162, 'Separate cylinder')}
+      {line('M219 118 C250 116 251 147 280 145', GREEN, step === 2)}
+      <path d="M47 61l27-21h131l19 16v90H47Z" {...shell(COLD,step===0)} />
+      <path d="M80 43V30h80v13M47 65h177M63 80v49m8-49v49m8-49v49m8-49v49" fill="none" stroke={ink} strokeOpacity=".68" strokeWidth="2.5"/>
+      <circle cx="169" cy="87" r="10" {...shell(COLD,step===0)} /><circle cx="194" cy="87" r="10" {...shell(RED,step===0)} />
+      <path d="M143 114h9m42 0h14M58 147v7m150-7v7" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+      <path d="M100 86h41v36h-41z" {...shell(YELLOW,step===1)} />
+      {[94,100,106,112].map(y=><path key={y} d={`M106 ${y}h29`} stroke={YELLOW} strokeOpacity=".8"/>)}
+      {tank(274, 29, YELLOW, step === 2)}
+      {note(110, 178, 'Certification label')}{note(311, 170, 'Recovery cylinder')}
+      {line('M122 126v35', YELLOW, step === 1)}
     </>;
   } else if (kind === 'vacuum') {
     art = <>
-      {line('M191 81 V106 H84 V133 M191 106 H296 V133', COLD, step === 0)}
-      {K(124, 26, 'System', COLD, step === 0, { w: 134 })}
-      {K(24, 132, 'Vacuum pump', WARM, step === 1, { w: 119 })}
-      {K(236, 132, 'Micron gauge', GREEN, step === 2, { w: 119 })}
-      {note(191, 124, 'Gauge away from pump')}
+      <rect x="125" y="19" width="132" height="58" rx="8" {...shell(COLD,step===0)} />
+      <path d="M138 48h16l9-10 10 21 12-21 12 21 12-21 10 10h25M154 77v13m74-13v13" fill="none" stroke={COLD} strokeWidth="2.5"/>
+      {line('M154 90 C154 117 64 80 64 116', COLD, step !== 2, true)}
+      {line('M228 90 C228 107 294 79 294 109', GREEN, step === 2, true)}
+      {note(191, 33, 'System')}
+      {pump(26, 111, step === 1)}
+      {micron(257, 103, step === 2)}
+      {note(90, 191, 'Vacuum pump')}{note(294, 191, 'Micron gauge')}
+      {note(191, 132, 'Read the system,')}
+      {note(191, 148, 'not the pump')}
     </>;
   } else if (kind === 'mark') {
     art = <>
-      {line('M31 107 H349', MUTED, false)}
-      <rect x="94" y="100" width="192" height="14" rx="7" fill={RED} fillOpacity={step === 1 ? '1' : '.66'} />
-      {line('M190 103 V81', ink, step === 0)}
-      {K(111, 30, 'Service connection', COLD, step === 0, { w: 158 })}
-      {line('M99 133 H180 M200 133 H281', RED, step === 1)}
-      {note(140, 157, '≥1 in')}{note(240, 157, '≥1 in')}
+      <rect x="18" y="84" width="112" height="44" rx="9" {...shell(MUTED,false)}/>
+      <path d="M130 99h217q9 0 9 8t-9 8H130Z" fill={dark?'#635043':'#dad1c6'} stroke={MUTED} strokeWidth="1.5"/>
+      <path d="M139 100h150v14H139z" fill={RED} fillOpacity={step === 1 ? '1' : '.72'} />
+      <path d="M190 105V79h19v26zm-5-35h29v11h-29z" {...shell(COLD,step===0)} />
+      {note(199, 58, 'Service connection')}
+      {line('M140 135h46 M213 135h73', RED, step === 1)}
+      <path d="M141 130v11m45-11v11m27-11v11m73-11v11" stroke={RED} strokeWidth="1.5"/>
+      {note(163, 161, '≥1 in')}{note(249, 161, '≥1 in')}
     </>;
   } else if (kind === 'cylinder') {
     art = <>
@@ -363,11 +409,23 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
   const secondary = theme?.sub ?? (dark ? 'text-slate-300' : 'text-slate-600');
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
   const choose = (i) => { onTap?.(); setStep(i); };
+  const humanPrompts = {
+    cycle: 'Follow the refrigerant. Where does the heat go?',
+    manifold: 'You walk up to a unit and see two dials. What is each one telling you?',
+    ozone: 'One chlorine atom leaves the reaction free to do it again. Watch how.',
+    classes: 'Two questions: how toxic is it, and how easily can it catch fire?',
+    recovery: 'Before trusting the machine, find the label that tells you what it was tested for.',
+    vacuum: 'A pump can pull a vacuum at its own inlet while the system reading is still different.',
+    mark: 'You spot red paint by the service connection. What is it telling you?',
+    cylinder: 'Three cylinders, different jobs. Look at the hardware before making assumptions.',
+    shipping: 'The cylinder color can catch your eye, but what actually identifies its contents?',
+  };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
     <div>
       <p className={'text-[11px] font-bold ' + secondary}>{figure.source} · Kelvin illustration</p>
       <h3 className="text-base font-extrabold">{figure.title}</h3>
+      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={'mt-1 text-sm leading-snug ' + secondary}>{humanPrompts[figure.kind]}</p>}
     </div>
     <div data-figure-canvas className={'rounded-2xl p-1 ' + well}>
       <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />

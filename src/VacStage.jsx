@@ -4,9 +4,9 @@ const DURATION = 8;
 const LIMIT = 4800;
 const VALVE = { x: 104, y: 103 };
 const LESSONS = [
-  { label: 'Tight & dry', why: 'The trace stays nearly flat and below 500 µm.' },
-  { label: 'Trapped moisture', why: 'The pressure rises and then levels off as trapped moisture boils off.' },
-  { label: 'System leak', why: 'Pressure keeps rising without a plateau as air enters the system.' }
+  { label: 'Tight & dry', human: 'Sealed and dry', shape: 'Stays low and flat', why: 'The trace stays nearly flat and below 500 µm.', plain: 'No new air gets in and there’s no water inside to turn to vapor.' },
+  { label: 'Trapped moisture', human: 'Water left inside', shape: 'Rises, then levels off', why: 'The pressure rises and then levels off as trapped moisture boils off.', plain: 'Water left in the lines gives off vapor. The pressure climbs, then levels off.' },
+  { label: 'System leak', human: 'Air leaking in', shape: 'Keeps climbing', why: 'Pressure keeps rising without a plateau as atmospheric air enters the system.', plain: 'A gap keeps letting fresh air in. The pressure keeps rising.' }
 ];
 
 function pressure(sample, seconds) {
@@ -32,6 +32,7 @@ export default function VacStage({ T, lens, sfx }) {
   const exam = lens === 'exam';
   const completed = seconds >= DURATION;
   const microns = Math.round(pressure(sample, seconds));
+  const solution = LESSONS[sample];
   const ink = T.dark ? '#F4F4F5' : '#111827';
   const muted = T.dark ? '#D4D4D8' : '#374151';
   const surface = T.dark ? '#16161A' : '#FFFFFF';
@@ -93,12 +94,15 @@ export default function VacStage({ T, lens, sfx }) {
       <div>
         <p className={'text-[10px] font-black uppercase tracking-[0.15em] ' + T.muted}>Standing vacuum</p>
         <h3 className="text-lg font-black tracking-tight">Close. Watch. Diagnose.</h3>
-        <p className={'text-xs font-semibold ' + T.sub}>{exam ? 'Isolate the system and observe the absolute pressure rise on a remote micron gauge.' : 'Close the valve. How the pressure rises tells you what’s inside.'}</p>
+        <p className={'text-xs font-semibold ' + T.sub}>{exam ? 'Isolate the system and observe the absolute pressure rise on a remote micron gauge.' : 'Wet lines release vapor like a wet sponge drying; a leak keeps letting air in.'}</p>
       </div>
-      <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
+      <div className="space-y-1.5">
+        <p className={'text-xs font-bold ' + T.sub}>{exam ? 'Select a simulated system' : 'Try a mystery system'}</p>
+        <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
         {['Sample A', 'Sample B', 'Sample C'].map((label, index) => (
           <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
         ))}
+        </div>
       </div>
       <div className={'relative min-w-0 rounded-[22px] ' + T.well}>
         <svg viewBox="0 0 360 150" className="block h-auto w-full select-none" role="img" aria-labelledby={rigLabel} style={{ fontFamily: 'inherit' }}>
@@ -110,13 +114,16 @@ export default function VacStage({ T, lens, sfx }) {
           <rect x="23" y="85" width="40" height="32" rx="8" fill={closed ? steel : '#0066CC'}/>
           <path d="M34 85v-8h16v8m-17 21h20m-20-7h20" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
           <rect x="166" y="79" width="70" height="44" rx="10" fill={steel}/>
-          <path d="M177 101h10l7-8 8 16 7-8h17" fill="none" stroke={surface} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+          {answer === null && <path d="M177 101h10l7-8 8 16 7-8h17" fill="none" stroke={surface} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
+          {answer !== null && sample === 0 && <path d="m191 101 6 6 13-13" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>}
+          {answer !== null && sample === 1 && <g fill="#FFFFFF"><path d="M194 88c-3 6-7 9-7 13a7 7 0 1 0 14 0c0-4-4-7-7-13Z"/><path d="M211 97c-2 5-5 7-5 10a5 5 0 1 0 10 0c0-3-3-5-5-10Z"/></g>}
+          {answer !== null && sample === 2 && <g fill="none" stroke={red} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M193 68l2-9m7 10 7-9m-8 14 4 8-5 8 5 8"/><path d="m200 95 5 4 4-4"/></g>}
           <rect x="244" y="25" width="91" height="52" rx="13" fill={surface}/>
           <text x="289.5" y="44" textAnchor="middle" fontSize="10" fontWeight="800" fill={muted}>MICRON GAUGE</text>
           <text x="289.5" y="62" textAnchor="middle" fontSize="17" fontWeight="900" fill={ink} className="tabular-nums">{microns.toLocaleString('en-US')} µm</text>
           <text x="43" y="136" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>Pump {closed ? 'off' : 'on'}</text>
           <text x="201" y="139" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>System</text>
-          <text x="104" y="57" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>{closed ? 'Isolated' : 'Isolation valve'}</text>
+          <text x="104" y="57" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>{closed ? (exam ? 'Isolated' : 'Valve closed') : (exam ? 'Isolation valve' : 'Turn valve')}</text>
         </svg>
         <button type="button" aria-label={closed ? 'Open isolation valve and reset' : 'Close isolation valve'} aria-pressed={closed}
           onClick={(event) => { if (event.detail === 0 || !moved.current) turnValve(); moved.current = false; }}
@@ -148,32 +155,34 @@ export default function VacStage({ T, lens, sfx }) {
         <svg viewBox="0 0 360 205" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
           <title id={chartLabel}>Simulated absolute pressure in microns over time, with a 500 micron reference and 1,300 micron moisture zone.</title>
           <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={blue} stopOpacity=".35"/><stop offset="1" stopColor={blue} stopOpacity=".04"/></linearGradient></defs>
-          <text x="51" y="18" fill={muted} fontSize="12" fontWeight="800">Pressure (µm Hg absolute)</text>
+          <text x="51" y="18" fill={muted} fontSize="12" fontWeight="800">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
           <path d="M51 26v128h282" stroke={muted} strokeOpacity=".65" strokeWidth="1.5" fill="none"/>
           <rect x="51" y={yAt(1470)} width="282" height={yAt(1150) - yAt(1470)} rx="4" fill={amber} fillOpacity=".14"/>
           <path d={'M51 ' + yAt(500) + 'H333'} stroke={blue} strokeWidth="1.7" strokeDasharray="5 4"/>
           <path d={'M51 ' + yAt(4000) + 'H333'} stroke={muted} strokeOpacity=".35" strokeWidth="1.4" strokeDasharray="2 6"/>
           {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + 3.6} textAnchor="end" fill={color} fontSize="11" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
-          <text x="330" y={yAt(1300) - 10} textAnchor="end" fill={amber} fontSize="10.5" fontWeight="850">Example moisture zone</text>
+          <text x="330" y={yAt(1300) - 10} textAnchor="end" fill={amber} fontSize="10.5" fontWeight="850">{exam ? 'Example moisture zone' : 'Water vapor may level off here'}</text>
           <path d={area} fill={'url(#' + fillId + ')'}/>
           <path d={trace} fill="none" stroke={blue} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
           {closed && <path d={'M' + currentX + ' ' + currentY + 'V154'} stroke={blue} strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="4 4"/>}
           <circle cx={currentX} cy={currentY} r="5.5" fill={blue} stroke={surface} strokeWidth="2"/>
           {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="11" fontWeight="800" className="tabular-nums">{sec}</text>)}
-          <text x="192" y="191" textAnchor="middle" fill={muted} fontSize="11.5" fontWeight="800">Time since isolation (simulated seconds)</text>
+          <text x="192" y="191" textAnchor="middle" fill={muted} fontSize="11.5" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
+        <p className={'px-3 pb-2.5 text-xs font-bold tabular-nums ' + T.sub}>{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</p>
       </div>
       {closed ? (
         <div className="space-y-2">
           <p className="text-sm font-black" role="status">{completed ? 'What does the curve show?' : 'Watch the shape of the line…'}</p>
-          {completed && LESSONS.map(({ label }, index) => (
+          {completed && !exam && <p className={'text-xs font-bold ' + T.sub}>{solution.shape}.</p>}
+          {completed && LESSONS.map(({ label, human }, index) => (
             <button key={label} type="button" aria-pressed={answer === index} onClick={() => diagnose(index)}
-              className={capsule + ' w-full text-left ' + (answer !== null && index === sample ? T.C.emerald.solid : answer === index ? T.C.red.solid : T.chip)}>{label}</button>
+              className={capsule + ' w-full text-left ' + (answer !== null && index === sample ? T.C.emerald.solid : answer === index ? T.C.red.solid : T.chip)}>{exam ? label : human}</button>
           ))}
-          {answer !== null && <p role="status" className={'rounded-2xl p-3 text-xs font-bold ' + (answer === sample ? T.C.emerald.soft : T.C.amber.soft)}>{answer === sample ? 'Correct. ' : 'Compare the shapes. '}{LESSONS[sample].why}</p>}
+          {answer !== null && <p role="status" className={'rounded-2xl p-3 text-xs font-bold ' + (answer === sample ? T.C.emerald.soft : T.C.amber.soft)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
         </div>
       ) : (
-        <p className={'text-xs font-semibold ' + T.sub}>Tap or drag the blue valve to isolate the system and start the trace.</p>
+        <p className={'text-xs font-semibold ' + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>
       )}
       <details className={'rounded-2xl p-3 ' + T.well}>
         <summary className="cursor-pointer text-xs font-extrabold">Dive deeper</summary>

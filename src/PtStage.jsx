@@ -3,8 +3,8 @@ import { ESCO_PT_TABLES } from './escoPt2026.js';
 
 const fluids = ['R-22', 'R-410A', 'R-32', 'R-454B'];
 const options = [
-  ['subcool', 'Subcooling', 'Condenser liquid'],
-  ['superheat', 'Superheat', 'Evaporator vapor'],
+  ['subcool', 'Subcooling', 'Condenser liquid', 'Warm coil', 'Liquid leaving the coil'],
+  ['superheat', 'Superheat', 'Evaporator vapor', 'Cold coil', 'Vapor leaving the coil'],
 ];
 const frame = { left: 57, right: 339, top: 21, base: 184 };
 const spring = 'transition motion-reduce:transition-none duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100';
@@ -164,10 +164,10 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
   return (
     <section aria-label="Live PT and math" className={'min-w-0 w-full max-w-full rounded-[28px] p-3 sm:p-4 space-y-3 ' + T.card}>
       <div>
-        <p className={'text-[10px] uppercase tracking-[0.14em] font-black ' + T.muted}>Pressure × temperature</p>
-        <h3 className="text-xl font-black tracking-tight">Read the curve</h3>
+        {lensExam && <p className={'text-[10px] uppercase tracking-[0.14em] font-black ' + T.muted}>Pressure × temperature</p>}
+        <h3 className="text-xl font-black tracking-tight">{lensExam ? 'Read the curve' : 'Think pressure cooker'}</h3>
         <p className={'text-xs font-semibold ' + T.sub}>
-          {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Warmer refrigerant pushes harder. Drag the dot to see pressure rise.'}
+          {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the temperature where liquid boils.'}
         </p>
       </div>
       <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
@@ -184,10 +184,10 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           {blend
             ? (
               <div className="flex min-w-0 flex-wrap gap-1.5 text-[11px] font-black">
-                <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>Bubble · liquid</span>
-                <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>Dew · vapor</span>
+                <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>{lensExam ? 'Bubble · liquid' : 'Liquid edge'}</span>
+                <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>{lensExam ? 'Dew · vapor' : 'Vapor edge'}</span>
               </div>
-            ) : <span className={'rounded-full px-2 py-1 text-[11px] font-black ' + T.C.blue.soft}>One saturation curve</span>}
+            ) : <span className={'rounded-full px-2 py-1 text-[11px] font-black ' + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
           <span className="text-[11px] font-black tabular-nums">{fixed(pressure)} psig · {fixed(sat)}°F</span>
         </div>
         <svg viewBox="0 0 354 224" className="block h-auto w-full select-none cursor-ew-resize touch-pan-y"
@@ -222,7 +222,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
               </g>
             ))}
             <text x="13" y="111" transform="rotate(-90 13 111)" textAnchor="middle">Pressure · psig</text>
-            <text x="198" y="220" textAnchor="middle">Saturation temp · °F</text>
+            <text x="198" y="220" textAnchor="middle">{lensExam ? 'Saturation temp · °F' : 'Chart temperature · °F'}</text>
           </g>
           <path d={'M' + frame.left + ' ' + frame.top + ' V' + frame.base + ' H' + frame.right} fill="none" stroke={colors.grid} strokeWidth="2" />
           {blend && <path d={'M ' + bubbleLine + ' L ' + series(dew, true) + ' Z'} fill={'url(#' + key + '-pt-glide)'} />}
@@ -243,7 +243,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           <circle cx={px} cy={py} r="6.6" fill={liveColor} stroke="#FFFFFF" strokeWidth="2" />
         </svg>
         <label htmlFor={key + '-pt-range'} className="block pt-1 text-[11px] font-extrabold">
-          Drag the curve or scrub here
+          {lensExam ? 'Drag the curve or scrub here' : 'Slide right. Watch both pressure and temperature rise.'}
         </label>
         <input id={key + '-pt-range'} aria-valuetext={fixed(sat) + ' degrees Fahrenheit, ' + fixed(pressure) + ' psig'}
           type="range" min={first} max={last} step="0.1" value={round(sat)}
@@ -256,24 +256,34 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
         )}
         {counterpart != null && (
           <p className={'mt-1.5 text-xs font-semibold tabular-nums ' + T.sub}>
-            <strong>{fixed(horizontalGlide)}°F glide:</strong> the two curves give different temperatures at the same pressure.
+            {lensExam
+              ? <><strong>{fixed(horizontalGlide)}°F glide:</strong> the two curves give different temperatures at the same pressure.</>
+              : <><strong>Same pressure, {fixed(horizontalGlide)}°F apart.</strong> This blend starts and finishes boiling at different temperatures.</>}
           </p>
         )}
       </div>
       <div role="group" aria-label="Calculation mode" className={'flex min-w-0 flex-wrap gap-1.5 rounded-[24px] p-1.5 ' + T.well}>
-        {options.map(([value, title, context]) => (
+        {options.map(([value, title, context, humanTitle, humanContext]) => (
           <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
             onClick={() => selectMode(value)}>
-            {title}<span className="block mt-0.5 text-[10px] font-bold">{context}</span>
+            {lensExam ? title : humanTitle}<span className="block mt-0.5 text-[10px] font-bold">{lensExam ? context : humanContext}</span>
           </Choice>
         ))}
       </div>
       <div className={'rounded-[24px] min-w-0 space-y-2 p-2.5 tabular-nums ' + T.well}>
-        <dl className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
-          <dt className="text-xs font-extrabold">Gauge pressure</dt>
-          <dd className="text-base font-black">{fixed(pressure)} psig</dd>
+        <dl className="space-y-1">
+          <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
+            <dt className="text-xs font-extrabold">{lensExam ? 'Gauge pressure' : 'On the pressure gauge'}</dt>
+            <dd className="text-base font-black">{fixed(pressure)} psig</dd>
+          </div>
+          {!lensExam && <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
+            <dt className="text-xs font-extrabold">Changing state on the chart</dt>
+            <dd className="text-base font-black">{fixed(sat)}°F</dd>
+          </div>}
         </dl>
-        <label htmlFor={key + '-pt-line'} className="block text-xs font-extrabold">{subcool ? 'Measured liquid line' : 'Measured suction line'} · °F</label>
+        <label htmlFor={key + '-pt-line'} className="block text-xs font-extrabold">
+          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'On the pipe thermometer'} · °F
+        </label>
         <div className="flex min-w-0 items-center gap-2">
           <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
             className={'grid size-11 shrink-0 place-content-center rounded-full text-xl font-black ' + T.orb + ' ' + spring}>−</button>
@@ -286,23 +296,35 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
         </div>
       </div>
       <div className={'rounded-[24px] min-w-0 p-3 ' + (subcool ? T.C.blue.solid : T.C.emerald.solid)}>
-        <p className="text-[11px] font-extrabold">{subcool
-          ? (blend ? 'Bubble saturation − liquid line' : 'Saturation temperature − liquid line')
-          : (blend ? 'Suction line − dew saturation' : 'Suction line − saturation temperature')}</p>
+        <p className="text-xs font-extrabold">{lensExam
+          ? (subcool
+            ? (blend ? 'Bubble saturation − liquid line' : 'Saturation temperature − liquid line')
+            : (blend ? 'Suction line − dew saturation' : 'Suction line − saturation temperature'))
+          : (subcool ? 'How much cooler is the liquid?' : 'How much warmer is the vapor?')}</p>
         {validLine
           ? <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-extrabold tabular-nums">
             <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
             <output key={result} className="text-lg font-black motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode + ' result'}>= {fixed(result)}°F</output>
           </div>
           : <p className="text-sm font-black">Enter a line temperature from −100°F to 300°F.</p>}
-        {result != null && result < 0 && <p className="mt-1 text-xs font-semibold">A negative result: check your phase, clamp location and readings.</p>}
+        {result != null && (
+          result < 0
+            ? <p className="mt-1 text-xs font-semibold">{lensExam ? 'A negative result: check your phase, clamp location and readings.' : 'The temperatures went the opposite way. Check the coil and pipe reading.'}</p>
+            : !lensExam && <p className="mt-1 text-xs font-semibold">{subcool
+              ? 'Lower the pipe reading by 1° to add 1° of cooling after it turns to liquid.'
+              : 'Raise the pipe reading by 1° to add 1° of warmth after it turns to vapor.'}</p>
+        )}
       </div>
       {blend && (
         <p className={'text-xs font-semibold tabular-nums ' + T.sub}>
-          <strong>Why not {subcool ? 'dew' : 'bubble'}?</strong> At this gauge pressure,
-          {counterpart == null ? ' the other saturation temperature falls outside this view. Move inward to compare.'
-            : ' the ' + (subcool ? 'dew' : 'bubble') + ' curve gives ' + fixed(counterpart) + '°F'
-              + (wrong == null ? '.' : ', making the wrong result ' + fixed(wrong) + '°F.')}
+          {lensExam ? <>
+            <strong>Why not {subcool ? 'dew' : 'bubble'}?</strong> At this gauge pressure,
+            {counterpart == null ? ' the other saturation temperature falls outside this view. Move inward to compare.'
+              : ' the ' + (subcool ? 'dew' : 'bubble') + ' curve gives ' + fixed(counterpart) + '°F'
+                + (wrong == null ? '.' : ', making the wrong result ' + fixed(wrong) + '°F.')}
+          </> : <><strong>Follow the {subcool ? 'liquid' : 'vapor'} edge.</strong> {subcool
+            ? 'It shows where the blend finishes turning into liquid.'
+            : 'It shows where the blend finishes turning into vapor.'}</>}
         </p>
       )}
       <p className={'text-[11px] font-semibold ' + T.muted}>

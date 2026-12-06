@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 const STEPS = [
-  { label: 'UV splits CFC', simple: 'Sunlight frees a chlorine atom from a CFC.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
-  { label: 'Chlorine hits ozone', simple: 'Chlorine pulls one oxygen atom off an ozone molecule.', exam: 'A chlorine radical reacts with ozone to form chlorine monoxide and molecular oxygen.', equation: 'Cl + O₃ → ClO + O₂' },
-  { label: 'Chlorine released', simple: 'A free oxygen atom sets chlorine loose again.', exam: 'An oxygen atom reacts with chlorine monoxide, regenerating the chlorine radical.', equation: 'ClO + O → Cl + O₂' },
-  { label: 'Cycle repeats', simple: 'The same chlorine atom can break down more ozone.', exam: 'Regenerated chlorine can react again. Net reaction: atomic oxygen plus ozone produces two oxygen molecules.', equation: 'O + O₃ → 2 O₂' },
+  { short: 'Release', humanTitle: 'Sunlight frees chlorine', label: 'UV splits CFC', simple: 'High above us, strong sunlight breaks a bond in a CFC and releases chlorine.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
+  { short: 'Take', humanTitle: 'Chlorine takes one oxygen', label: 'Chlorine hits ozone', simple: 'Ozone is three oxygen atoms. Chlorine takes one, leaving an ordinary oxygen pair.', exam: 'A chlorine radical reacts with ozone to form chlorine monoxide and molecular oxygen.', equation: 'Cl + O₃ → ClO + O₂' },
+  { short: 'Free', humanTitle: 'Chlorine goes free again', label: 'Chlorine released', simple: 'A free oxygen atom takes that oxygen back, forming a pair and freeing chlorine.', exam: 'An oxygen atom reacts with chlorine monoxide, regenerating the chlorine radical.', equation: 'ClO + O → Cl + O₂' },
+  { short: 'Repeat', humanTitle: 'One atom can keep going', label: 'Cycle repeats', simple: 'The same chlorine atom is free to take oxygen from another ozone molecule.', exam: 'Regenerated chlorine can react again. Net reaction: atomic oxygen plus ozone produces two oxygen molecules.', equation: 'O + O₃ → 2 O₂' },
 ];
+
+const HUMAN_FIRE = ['Flame does not spread', 'Flame spreads slowly', 'Flame can spread', 'Higher fire hazard'];
 
 const SAFETY = [
   ['A1', 'Lower toxicity', 'No flame propagation', 'R-134a • R-410A', 0],
@@ -38,7 +40,7 @@ function Atom({ x, y, element, r = 14 }) {
   );
 }
 
-function ChemistryCanvas({ step, moving, T }) {
+function ChemistryCanvas({ step, moving, T, exam }) {
   const grad = useId();
   const foreground = T.dark ? '#F5F5F7' : '#111827';
   const quiet = T.dark ? '#A1A1AA' : '#4B5563';
@@ -85,7 +87,7 @@ function ChemistryCanvas({ step, moving, T }) {
         <Atom x={249} y={69} element="O" r={12} /><Atom x={273} y={69} element="O" r={12} />
       </>}
       <g fontSize="11" fontWeight="800" fill={foreground} textAnchor="middle">
-        <text x="74" y="109">REACTANTS</text><text x="237" y="109">PRODUCTS</text>
+        <text x="74" y="109">{exam ? 'REACTANTS' : 'BEFORE'}</text><text x="237" y="109">{exam ? 'PRODUCTS' : 'AFTER'}</text>
       </g>
     </svg>
   );
@@ -114,10 +116,10 @@ function FlameCanvas({ level, T }) {
   );
 }
 
-function ChemistryCues({ T }) {
+function ChemistryCues({ T, exam }) {
   return (
     <details className={'rounded-[22px] px-3 py-2 ' + T.well}>
-      <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ HFO bond, seals &amp; oil</summary>
+      <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ {exam ? 'HFO bond, seals & oil' : 'Why seals and oil matter'}</summary>
       <div className="space-y-2 pb-1 text-xs font-semibold leading-relaxed">
         <div className={'flex items-center gap-3 rounded-[18px] p-2 ' + T.sheetCard}>
           <svg viewBox="0 0 100 46" className="w-24 h-auto shrink-0" role="img" aria-label="Carbon-to-carbon double bond">
@@ -141,6 +143,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [group, setGroup] = useState(1);
   const stage = useRef(null);
+  const exam = lens === 'exam';
   const moving = visible && playing && !reduced && mode === 'ozone';
   const note = STEPS[step];
   const [code, toxicity, flame, examples, level] = SAFETY[group];
@@ -173,29 +176,42 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
 
   return (
     <section ref={stage} aria-label="Ozone and refrigerant safety" className={'w-full min-w-0 space-y-2.5 rounded-[28px] p-3 ' + T.card}>
+      {!exam && <div className="min-w-0 space-y-1 px-1">
+        <h3 className="text-base font-black tracking-tight">{mode === 'ozone' ? 'A leak can reach the sky' : 'Read the label before you open a line'}</h3>
+        <p className={'text-xs font-semibold leading-relaxed ' + T.sub}>
+          {mode === 'ozone'
+            ? 'Imagine an old cooler leaks a CFC. Far above us, sunlight frees chlorine that can damage Earth’s UV shield again and again.'
+            : 'Two cylinders can look alike and carry different hazards. Read the letter for toxicity, then the number for how readily flame spreads.'}
+        </p>
+      </div>}
       <div role="group" aria-label="Illustration mode" className="grid grid-cols-2 gap-1.5 min-w-0">
         <button type="button" aria-pressed={mode === 'ozone'} onClick={() => { tap(); setMode('ozone'); }}
-          className={control + ' ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>Ozone cycle</button>
+          className={control + ' ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
         <button type="button" aria-pressed={mode === 'safety'} onClick={() => { tap(); setMode('safety'); }}
-          className={control + ' ' + (mode === 'safety' ? T.C.blue.solid : T.chip)}>ASHRAE 34</button>
+          className={control + ' ' + (mode === 'safety' ? T.C.blue.solid : T.chip)}>{exam ? 'ASHRAE 34' : 'Read a safety label'}</button>
       </div>
       {mode === 'ozone' ? <>
-        <ChemistryCanvas step={step} moving={moving} T={T} />
+        <ChemistryCanvas step={step} moving={moving} T={T} exam={exam} />
         <div className={'min-w-0 rounded-[20px] px-3 py-2 ' + T.well}>
-          <div className="text-sm font-black">{note.label}</div>
-          <div className="mt-0.5 text-xs font-bold leading-relaxed">{lens === 'exam' ? note.exam : note.simple}</div>
-          <div className={'mt-1 break-words text-xs font-bold tabular-nums ' + T.sub}>{note.equation}</div>
+          <div className="text-sm font-black">{exam ? note.label : note.humanTitle}</div>
+          <div className="mt-0.5 text-xs font-bold leading-relaxed">{exam ? note.exam : note.simple}</div>
+          {exam
+            ? <div className={'mt-1 break-words text-xs font-bold tabular-nums ' + T.sub}>{note.equation}</div>
+            : <details className={'mt-1 text-xs font-semibold ' + T.sub}>
+              <summary className="min-h-11 flex cursor-pointer items-center font-extrabold">＋ See the chemical reaction</summary>
+              <p className="break-words pb-1 tabular-nums">{note.equation}</p>
+            </details>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
-          <div className="flex flex-wrap gap-1">
-            {STEPS.map((beat, idx) => <button key={beat.label} type="button" aria-label={'Step ' + (idx + 1) + ': ' + beat.label} aria-pressed={step === idx}
+          <div className={exam ? 'flex flex-wrap gap-1' : 'grid w-full min-w-0 grid-cols-4 gap-1'}>
+            {STEPS.map((beat, idx) => <button key={beat.label} type="button" aria-label={'Step ' + (idx + 1) + ': ' + (exam ? beat.label : beat.humanTitle)} aria-pressed={step === idx}
               onClick={() => { tap(); setPlaying(false); setStep(idx); }}
-              className={control + ' w-11 !px-1 tabular-nums ' + (step === idx ? T.C.blue.solid : T.chip)}>{idx + 1}</button>)}
+              className={control + (exam ? ' w-11 !px-1 tabular-nums ' : ' !px-0 text-[11px] ') + (step === idx ? T.C.blue.solid : T.chip)}>{exam ? idx + 1 : beat.short}</button>)}
           </div>
-          {!reduced && <button type="button" onClick={() => { tap(); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? 'Pause' : 'Play'}</button>}
+          {!reduced && <button type="button" onClick={() => { tap(); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? (exam ? 'Pause' : 'Pause animation') : (exam ? 'Play' : 'Play animation')}</button>}
         </div>
         <details className={'rounded-[20px] px-3 py-1 ' + T.well}>
-          <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ ODP vs. GWP</summary>
+          <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ {exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}</summary>
           <div className="space-y-2 pb-2 text-xs font-semibold leading-relaxed">
             <p>EPA: one chlorine atom can destroy over 100,000 ozone molecules before removal. Stable CFCs persist low in the atmosphere and reach the stratosphere.</p>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CFC-11 (R-11) • ODP 1</strong><br />Ozone depletion benchmark.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#0066CC]" /></div>
@@ -204,7 +220,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         </details>
       </> : <>
         <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications">
-          {['Lower toxicity (A)', 'Higher toxicity (B)'].map((row, rowIdx) => <div key={row} className="min-w-0">
+          {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">
             <div className={'mb-1 text-[11px] font-extrabold ' + T.sub}>{row}</div>
             <div className="grid grid-cols-4 gap-1">
               {SAFETY.slice(rowIdx * 4, rowIdx * 4 + 4).map(([label, tox, description], col) => {
@@ -217,13 +233,13 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         </div>
         <div aria-live="polite" className={'min-w-0 rounded-[22px] px-3 pb-2 ' + T.well}>
           <FlameCanvas level={level} T={T} />
-          <div className="text-sm font-black">{code} · {flame}</div>
+          <div className="text-sm font-black">{code} · {exam ? flame : HUMAN_FIRE[level]}</div>
           <p className="mt-0.5 text-xs font-bold">{examples}</p>
-          <p className={'mt-1 text-[11px] font-semibold leading-relaxed ' + T.sub}>{lens === 'exam'
+          <p className={'mt-1 text-[11px] font-semibold leading-relaxed ' + T.sub}>{exam
             ? toxicity + '. Flame illustration is qualitative; classifications use standardized tests.'
             : level === 0 ? 'The flame does not spread under the test conditions.' : level === 1 ? 'If it ignites, the flame spreads more slowly.' : 'The flame can spread. Higher classes mean greater flammability hazards.'}</p>
         </div>
-        <ChemistryCues T={T} />
+        <ChemistryCues T={T} exam={exam} />
       </>}
     </section>
   );

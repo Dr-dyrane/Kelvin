@@ -109,27 +109,31 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
   const [a2l, setA2l] = useState(false);
   const [turning, setTurning] = useState(0);
   const simple = lens?.toLowerCase() !== 'exam';
-  const status = fill > 80 ? 'Overfill demonstration' : fill === 80 ? 'Float shutoff' : 'Below limit';
+  const status = fill > 80 ? (simple ? 'Too full' : 'Overfill demonstration') : fill === 80 ? (simple ? 'Flow stops' : 'Float shutoff') : (simple ? 'Room to spare' : 'Below limit');
   const labelId = useId();
   return (
     <section aria-label="Cylinder simulator" className={`min-w-0 space-y-3 rounded-[26px] p-3 sm:p-4 ${T.card}`}>
       <div role="group" aria-label="Choose a cylinder simulator" className={`flex min-w-0 gap-1 rounded-full p-1 ${T.well}`}>
-        <button type="button" aria-pressed={section === 'recovery'} onClick={() => selectSection('recovery')} className={`${BUTTON} ${section === 'recovery' ? T.chipOn : ''}`}>Recovery tank</button>
-        <button type="button" aria-pressed={section === 'disposable'} onClick={() => selectSection('disposable')} className={`${BUTTON} ${section === 'disposable' ? T.chipOn : ''}`}>Disposable</button>
+        <button type="button" aria-pressed={section === 'recovery'} onClick={() => selectSection('recovery')} className={`${BUTTON} ${section === 'recovery' ? T.chipOn : ''}`}>{simple ? 'Refillable tank' : 'Recovery tank'}</button>
+        <button type="button" aria-pressed={section === 'disposable'} onClick={() => selectSection('disposable')} className={`${BUTTON} ${section === 'disposable' ? T.chipOn : ''}`}>{simple ? 'Single-use tank' : 'Disposable'}</button>
       </div>
       {section === 'recovery' ? <>
+        <div className="space-y-1">
+          <h3 className="text-lg font-black">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
+          <p className={`text-sm ${T.sub}`}>{simple ? 'Like a toilet float, the yellow arm rises with the liquid and shuts off flow.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
+        </div>
         <div className={`min-w-0 overflow-clip rounded-[22px] px-2 pt-2 ${T.well}`}>
           <RecoveryDrawing T={T} fill={fill} animate={animate}/>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-black">Leave room to expand</h3>
+          <span className="text-sm font-bold">{simple ? 'What the arm does' : 'Float status'}</span>
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${(fill > 80 ? T.C.red : fill === 80 ? T.C.amber : T.C.emerald).solid}`}>{status}</span>
         </div>
-        <p className={`text-sm ${T.sub}`}>{simple ? 'Think of a toilet float: the rising liquid pushes the arm up until flow stops.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
-        <label htmlFor={labelId} className="block text-sm font-bold">Simulated fill <span className="tabular-nums">{fill}%</span></label>
+        <p className={`text-sm ${T.sub}`}>{simple ? (fill > 80 ? 'Red liquid shows what happens if the cutoff is ignored.' : fill === 80 ? 'The arm reaches the dashed line and the inlet shuts.' : 'The yellow arm rides on the liquid; the inlet is still open.') : (fill > 80 ? 'Overfill is shown for training only.' : fill === 80 ? 'The mechanical float has reached the simulated shutoff point.' : 'The mechanical float is below the shutoff point.')}</p>
+        <label htmlFor={labelId} className="block text-sm font-bold">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
         <input id={labelId} type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-11 w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
         <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[18px] px-3 py-2.5 ${T.well}`}>
-          <span className="text-xs font-bold">Demo scale · gross weight</span>
+          <span className="text-xs font-bold">{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</span>
           <strong className="font-mono text-lg tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</strong>
         </div>
         <p className={`text-xs leading-relaxed ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant.</p>
@@ -143,14 +147,17 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
           <p aria-live="polite" className={`mt-2 text-sm ${T.sub}`}>{route === 'recycle' ? 'Recover → recycle to clean → reuse for the same owner. AHRI 740 is the equipment standard.' : 'Recover → EPA-certified reclaimer → verify AHRI 700 purity before resale to a new owner.'}</p>
         </details>
       </> : <>
+        <div className="space-y-1">
+          <h3 className="text-lg font-black">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
+          <p className={`text-sm ${T.sub}`}>{simple ? 'Think jar lids: the regular fitting tightens one way and the red-striped one turns backward.' : 'Compare a typical A1 rupture disc and right-hand fitting with A2L pressure relief and left-hand threads.'}</p>
+        </div>
         <div role="group" aria-label="Choose disposable cylinder type" className="flex min-w-0 gap-1">
-          <button type="button" aria-pressed={!a2l} className={`${BUTTON} ${!a2l ? T.C.blue.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(false); setTurning(0); }}>A1</button>
-          <button type="button" aria-pressed={a2l} className={`${BUTTON} ${a2l ? T.C.red.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(true); setTurning(0); }}>A2L</button>
+          <button type="button" aria-pressed={!a2l} className={`${BUTTON} ${!a2l ? T.C.blue.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(false); setTurning(0); }}>{simple ? 'Regular (A1)' : 'A1'}</button>
+          <button type="button" aria-pressed={a2l} className={`${BUTTON} ${a2l ? T.C.red.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(true); setTurning(0); }}>{simple ? 'Red stripe (A2L)' : 'A2L'}</button>
         </div>
         <div className={`min-w-0 overflow-clip rounded-[22px] p-2 ${T.well}`}><DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/></div>
-        <h3 className="text-lg font-black">{a2l ? 'Turn the other way' : 'The familiar turn'}</h3>
-        <p className={`text-sm ${T.sub}`}>{a2l ? (simple ? 'Spot the red stripe, the spring, and a fitting that tightens the opposite way.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'A typical A1 cylinder has a burst disc and a fitting that tightens clockwise.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
-        <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${a2l ? T.C.red.solid : T.C.blue.solid}`}>{a2l ? 'Show counterclockwise tightening' : 'Show clockwise tightening'}</button>
+        <p className={`text-sm ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'The disc can burst to relieve pressure; the fitting tightens to the right.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
+        <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${a2l ? T.C.red.solid : T.C.blue.solid}`}>{a2l ? (simple ? 'Watch it tighten left' : 'Show counterclockwise tightening') : (simple ? 'Watch it tighten right' : 'Show clockwise tightening')}</button>
         <p className={`text-xs leading-relaxed ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>
       </>}
     </section>

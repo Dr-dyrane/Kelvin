@@ -6,6 +6,8 @@ import {
   Award, ArrowLeftRight, WifiOff, BookOpen, Clock, HelpCircle, Lock, Wrench, Delete
 } from 'lucide-react';
 import StudyFigures from './StudyFigures.jsx';
+import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
+import { HUMAN_CHAPTERS, HUMAN_UNITS, HUMAN_MATCHES, HUMAN_NUMBERS, HUMAN_REEL_CHECKS } from './humanPractice.js';
 import PtStage from './PtStage.jsx';
 import CycleStage from './CycleStage.jsx';
 import VacStage from './VacStage.jsx';
@@ -222,7 +224,12 @@ const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'O
 function ChapterFigure({ chapter, T, lens, sfx, surface = 'page' }) {
   if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
   if (chapter === 6 || chapter === 11) {
-    return <StudyPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS} variant={chapter === 11 ? 'blend' : 'saturation'} T={T} surface={surface} />;
+    return <div className="min-w-0 space-y-2">
+      {lens === 'simple' && <p className={`rounded-2xl p-3 text-sm font-semibold leading-relaxed ${surface === 'sheet' ? T.sheetCard : T.card}`}>
+        {chapter === 11 ? 'Like a mix in a pot, this blend starts and finishes boiling at different temperatures.' : 'Like a pressure cooker, more pressure makes the liquid boil at a higher temperature.'} Tap a row to follow it across.
+      </p>}
+      <StudyPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS} variant={chapter === 11 ? 'blend' : 'saturation'} T={T} surface={surface} />
+    </div>;
   }
   return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} />;
 }
@@ -360,8 +367,8 @@ const CHAPTER_TUPLES = [
   ['u3','Unit 3: Ozone & Blends','amber',9,'pp. 5–6','Ozone Cl','ozone',
     ['1 Cl = 100k O₃','Chlorine rips O₃ → ClO + O₂, never rains out, lasting 120 yrs / 100,000 O₃!','Stratospheric Cl Chain','CFC/HCFC chlorine is water-insoluble; raises skin cancer, cataracts & crop/marine damage.'],
     ['CO₂ Baseline = 1','CO₂ (R-744) GWP = 1; HFCs have 0 ODP but high GWP; HFOs/HCs are lowest.','GWP Baseline & HFO/HC','HFCs (410A=2088, 404A=3920) trap heat; HCs (290/600a=3) & HFOs (1234yf <1) slash GWP.'],
-    [['1 Chlorine Atom','Destroys 100,000 O₃'],['Cl Lifespan','120 Years Aloft'],['CO₂ (R-744)','GWP = 1 Baseline'],['HFOs & HCs','0 ODP & Lowest GWP']],
-    ['How many years can a single CFC chlorine atom survive in the stratosphere?','120','years aloft',200,'1 chlorine atom lasts 120 years destroying 100,000 O₃.'],
+    [['1 Chlorine Atom','Destroys 100,000 O₃'],['ClO + O','Regenerates Chlorine'],['CO₂ (R-744)','GWP = 1 Baseline'],['HFOs & HCs','0 ODP & Lowest GWP']],
+    ['What is the 100-year global warming potential baseline for CO₂?','1','GWP baseline',10,'Carbon dioxide is the reference gas: GWP = 1.'],
     '91C Bay Cue: Lock in both baselines: CFC-11 = ODP baseline of 1.0; CO₂ (R-744) = GWP baseline of 1.',
     'The chlorine in CFCs and HCFCs:',
     ['Neither dissolves in water nor rains out, lasting 120 years and destroying 100,000 O₃ molecules','Dissolves quickly in rainwater','Is present inside HFC-410A and HFC-134a','Has a GWP baseline of 1'],
@@ -443,8 +450,8 @@ const CHAPTER_TUPLES = [
 const CHAPTERS = CHAPTER_TUPLES.map(([uId, uTitle, tone, num, page, label, stage, b1, b2, pairs, numGate, bayCue, qStem, qOpts, trap, source, aimNote]) => ({
   id: `ch${num}`, uId, uTitle, tone, num, page, label, stage, pairs, numGate, bayCue, qStem, qOpts, trap, source, aimNote,
   beats: [
-    { id: `c${num}_1`, chId: `ch${num}`, num, page, kind: 'teach', stage, tone, sTitle: b1[0], sHook: b1[1], eTitle: b1[2], eHook: b1[3], bayCue, trap, aimNote, qStem, qOpts },
-    { id: `c${num}_2`, chId: `ch${num}`, num, page, kind: 'teach', stage, tone, sTitle: b2[0], sHook: b2[1], eTitle: b2[2], eHook: b2[3], bayCue, trap, aimNote, qStem, qOpts },
+    { id: `c${num}_1`, chId: `ch${num}`, num, page, kind: 'teach', stage, tone, sTitle: HUMAN_BEATS[num][0][0], sHook: HUMAN_BEATS[num][0][1], eTitle: b1[2], eHook: b1[3], bayCue, trap, aimNote, qStem, qOpts },
+    { id: `c${num}_2`, chId: `ch${num}`, num, page, kind: 'teach', stage, tone, sTitle: HUMAN_BEATS[num][1][0], sHook: HUMAN_BEATS[num][1][1], eTitle: b2[2], eHook: b2[3], bayCue, trap, aimNote, qStem, qOpts },
     { id: `c${num}_3`, chId: `ch${num}`, num, page, kind: 'link', pairs },
     { id: `c${num}_4`, chId: `ch${num}`, num, page, kind: 'final', numGate, qStem, qOpts, trap }
   ]
@@ -503,7 +510,7 @@ const STORY_DECKS = [
     ['Full-Charge N₂','Adding nitrogen to a FULL charge & venting = >$40k/day fine.',13]
   ]},
   { id: 'nums', label: 'Numbers', ring: 'from-[#0066CC] via-[#15803D] to-[#0A84FF]', items: [
-    ['18 / 25 Pass','70% minimum score required on each 25-question section.',3],['100k Ozone Hit','1 CFC chlorine atom lasts 120 yrs destroying 100,000 O₃.',9],
+    ['18 / 25 Pass','70% minimum score required on each 25-question section.',3],['100k Ozone Hit','A chlorine atom can destroy over 100,000 ozone molecules before removal.',9],
     ['AHRI 700 Resale','Virgin chemical analysis spec required to sell used gas.',14],['500 Microns','Plateau rise = Moisture left; Steady rise = System leak.',15],
     ['80% • 5 Years','Max recovery cylinder weight fill & hydro-test (>15 psig).',16]
   ]},
@@ -545,7 +552,7 @@ function getDecayState(rec, nowMs) {
 // ============================================================================
 // 4. SINGLE-FOCUS MORPHING DELTA + INTERACTIVE STAGES + RAPID LINK + KEYPAD
 // ============================================================================
-function SmartCompareCard({ pair, setPair, T, sfx, inSheet = false }) {
+function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
   const [focusIdx, setFocusIdx] = useState(1);
   const gA = CHART_TUPLES.find((r) => r.ref === pair[0]) || CHART_TUPLES[9];
   const gB = CHART_TUPLES.find((r) => r.ref === pair[1]) || CHART_TUPLES[12];
@@ -553,9 +560,11 @@ function SmartCompareCard({ pair, setPair, T, sfx, inSheet = false }) {
   const maxGwp = Math.max(gA.gwpNum, gB.gwpNum, 10);
   const pctDelta = gA.gwpNum > 0 ? Math.round(((gB.gwpNum - gA.gwpNum) / gA.gwpNum) * 100) : 0;
   const surface = inSheet ? T.sheetCard : T.card;
+  const human = lens !== 'exam';
 
   return (
     <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 min-w-0 ${surface}`}>
+      {human && <p className={`text-sm font-semibold leading-relaxed ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
         {COMPARE_PRESETS.map(([a, b]) => (
           <button key={`${a}_${b}`} type="button" onClick={() => { sfx.tap(); setPair([a, b]); setFocusIdx(1); }}
@@ -570,7 +579,7 @@ function SmartCompareCard({ pair, setPair, T, sfx, inSheet = false }) {
           {CHART_TUPLES.map((r) => <option key={r.ref} value={r.ref} className="text-black bg-white">{r.ref} ({r.ashrae})</option>)}
         </select>
         <button type="button" onClick={() => { sfx.pair(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
-          className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.amber.solid}`} title="Flip Spotlight">
+          className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.amber.solid}`} title="Switch which gas to look at" aria-label="Switch which gas to look at">
           <ArrowLeftRight className="w-4 h-4 text-[#111827]" />
         </button>
         <select aria-label="Gas B" value={gB.ref} onChange={(e) => { sfx.tap(); setPair([gA.ref, e.target.value]); setFocusIdx(1); }}
@@ -580,36 +589,37 @@ function SmartCompareCard({ pair, setPair, T, sfx, inSheet = false }) {
       </div>
       <div className={`rounded-2xl p-3.5 space-y-2 ${T.well}`}>
         <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
-          <span>100-Yr GWP Delta</span>
+          <span>{human ? 'Heat trapped over 100 years' : '100-year global warming potential (GWP)'}</span>
           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black tabular-nums ${pctDelta <= 0 ? T.C.emerald.solid : T.C.amber.solid}`}>
             {gA.gwp} → {gB.gwp} ({pctDelta <= 0 ? `${pctDelta}%` : `+${pctDelta}%`})
           </span>
         </div>
         {[[gA, 'bg-[#0066CC]'], [gB, 'bg-[#16A34A]']].map(([g, bar]) => (
           <div key={g.ref} className="space-y-1">
-            <div className="flex justify-between text-[11px] font-bold tabular-nums"><span>{g.ref} ({g.family})</span><span>GWP {g.gwp}</span></div>
+            <div className="flex justify-between text-[11px] font-bold tabular-nums"><span>{g.ref}{human ? '' : ' (' + g.family + ')'}</span><span>{human ? g.gwp + '× CO₂' : 'GWP ' + g.gwp}</span></div>
             <div className="h-2.5 rounded-full bg-black/15 overflow-hidden">
               <div style={{ width: `${Math.max(4, Math.round((g.gwpNum / maxGwp) * 100))}%`, transition: `width 300ms ${SPRING}` }} className={`h-full rounded-full ${bar}`} />
             </div>
           </div>
         ))}
       </div>
-      <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-2 ${T.well}`}>
+      {!human && <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-2 ${T.well}`}>
         <div className="min-w-0">
           <div className="text-[10px] font-black uppercase opacity-70">ASHRAE 34 &amp; 104°F Tier</div>
           <div className="text-xs font-black mt-0.5 truncate">{gA.ashrae} → {gB.ashrae} • {gB.pressure} PSI</div>
         </div>
         <span className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-black ${gB.ashrae === 'A3' ? T.C.red.solid : gB.ashrae.includes('2') ? T.C.amber.solid : T.C.emerald.solid}`}>
-          {gB.ashrae.includes('2L') ? '<10 cm/s' : gB.ashrae === 'A3' ? 'High Flam.' : 'ODP ' + gB.odp}
+          {gB.ashrae.includes('2L') ? '≤10 cm/s' : gB.ashrae === 'A3' ? 'High Flam.' : 'ODP ' + gB.odp}
         </span>
-      </div>
-      <button type="button" onClick={() => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
+      </div>}
+      {human && <div className={`rounded-2xl p-3 text-xs font-semibold ${T.well}`}>{active.ref} is used in {active.use.toLowerCase()}. In Exam, see the safety label and service rule.</div>}
+      {!human && <button type="button" onClick={() => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
         className={`w-full rounded-2xl p-3.5 text-left transition-all ${focusIdx === 0 ? T.C.blue.soft : T.C.emerald.soft}`}>
         <div className="flex items-center justify-between text-[10px] font-black uppercase opacity-80">
           <span>Charging &amp; Service Rule • {active.ref}</span><span>Tap to Flip ⇄</span>
         </div>
         <p className="text-xs font-extrabold mt-1 leading-relaxed">{active.rule}</p>
-      </button>
+      </button>}
     </div>
   );
 }
@@ -632,7 +642,7 @@ function RapidLinkBeat({ pairs, T, sfx, onDone }) {
   return (
     <div className={`rounded-[30px] p-5 space-y-4 min-w-0 ${T.card}`}>
       <div className="flex items-center justify-between">
-        <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>Spotlight Link • Step 3/4</span>
+        <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>Quick Match • Step 3 of 4</span>
         <div className="flex gap-1.5">
           {pairs.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i < step ? 'w-2.5 bg-[#16A34A]' : i === step ? 'w-6 bg-[#0066CC]' : `w-2.5 ${T.well}`}`} />)}
         </div>
@@ -640,12 +650,12 @@ function RapidLinkBeat({ pairs, T, sfx, onDone }) {
       {step >= pairs.length ? (
         <div className={`rounded-2xl p-6 text-center space-y-2 ${T.C.emerald.soft}`}>
           <Check className="w-8 h-8 mx-auto" />
-          <div className="text-base font-black">All 4 ESCO Links Locked!</div>
+          <div className="text-base font-black">You matched all four.</div>
         </div>
       ) : (
         <>
           <div className={`rounded-2xl p-5 text-center space-y-1 ${T.C.blue.soft}`}>
-            <div className="text-[10px] font-black uppercase opacity-75">Prompt {step + 1} of 4</div>
+            <div className="text-[10px] font-black uppercase opacity-75">Match {step + 1} of 4</div>
             <div className="text-xl sm:text-2xl font-black tracking-tight">{cur[0]}</div>
           </div>
           <div className="space-y-2">
@@ -715,6 +725,18 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
 // ============================================================================
 // 5. LESSON PLAYER & OPAQUE FROSTED DRILL / PROCTOR SHEET
 // ============================================================================
+function WordsUnlocked({ words, T }) {
+  return <details className={`rounded-[22px] p-2 ${T.card}`}>
+    <summary className={`flex min-h-11 cursor-pointer items-center rounded-full px-4 text-xs font-extrabold focus-visible:underline ${T.chip}`}>+ Plain-English Words</summary>
+    <div className="px-3 pb-2 pt-3">
+      <h3 className="mb-2 text-sm font-black">Words to know</h3>
+      <dl className="space-y-2">{words.map(([word, meaning]) => <div key={word} className={`rounded-xl px-3 py-2 ${T.well}`}>
+        <dt className="text-xs font-black">{word}</dt><dd className={`mt-0.5 text-xs font-semibold leading-relaxed ${T.sub}`}>{meaning}</dd>
+      </div>)}</dl>
+    </div>
+  </details>;
+}
+
 function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, onClose, onShowVerbatim }) {
   const [step, setStep] = useState(0);
   const [deep, setDeep] = useState(false);
@@ -725,6 +747,13 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
   const [picked, setPicked] = useState(null);
 
   const beat = ch.beats[step];
+  const human = lens === 'simple';
+  const numberGate = useMemo(() => {
+    if (!human) return ch.numGate;
+    const [question, unit, hint] = HUMAN_NUMBERS[ch.num - 1];
+    return [question, ch.numGate[1], unit, ch.numGate[3], hint];
+  }, [human, ch]);
+  const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
   useEffect(() => { setDeep(false); setLinkDone(false); setNumDone(false); setPicked(null); setConf('sure'); setFinalSub('num'); }, [step, ch.id]);
   const canNext = beat.kind === 'teach' || (beat.kind === 'link' && linkDone) || (beat.kind === 'final' && (numDone || picked !== null));
@@ -733,21 +762,19 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
     <div className={`kelvin-lesson fixed inset-0 z-40 flex flex-col overflow-x-clip ${T.bg}`}>
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Close"><X className="w-5 h-5" /></button>
-        <div className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-          <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
-          <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+        <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
+          <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+          <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
         </div>
         <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
       <div className="max-w-xl w-full mx-auto px-4 grid grid-cols-4 gap-1.5 pb-2">
         {[0, 1, 2, 3].map((i) => <div key={i} className={`h-2 rounded-full transition-all ${i <= step ? T.C.blue.solid : T.well}`} />)}
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-clip px-4 py-2">
+      <div className="flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 py-2">
         <div className="max-w-xl mx-auto space-y-4">
           {beat.kind === 'teach' && (
             <>
-              <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
-                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
               <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
@@ -756,13 +783,13 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">{lens === 'simple' ? beat.sTitle : beat.eTitle}</h2>
                 <p className="text-sm sm:text-base font-bold leading-relaxed">{lens === 'simple' ? beat.sHook : beat.eHook}</p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`px-3.5 py-2 rounded-full text-xs font-extrabold ${T.chip}`}>{deep ? '− Hide Deeper' : '+ Dive Deeper'}</button>
-                  <button type="button" onClick={() => sfx.speak(beat.id, `${beat.eTitle}. ${beat.eHook}. ${beat.bayCue}`)}
+                  {!human && <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`px-3.5 py-2 rounded-full text-xs font-extrabold ${T.chip}`}>{deep ? '− Hide shop notes' : '+ Shop notes'}</button>}
+                  <button type="button" onClick={() => sfx.speak(beat.id, human ? `${beat.sTitle}. ${beat.sHook}` : `${beat.eTitle}. ${beat.eHook}. ${beat.bayCue}`)}
                     className={`px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
                     <Volume2 className="w-3.5 h-3.5" /><span>{sfx.speaking === beat.id ? 'Stop' : 'Speak'}</span>
                   </button>
                 </div>
-                {deep && (
+                {!human && deep && (
                   <div className="space-y-2 pt-1">
                     <div className={`rounded-2xl p-3.5 text-xs font-bold flex items-start gap-2 ${T.C.blue.soft}`}><Wrench className="w-4 h-4 shrink-0 mt-0.5" /><span>{ch.bayCue}</span></div>
                     <div className={`rounded-2xl p-3.5 text-xs font-bold ${T.C.amber.soft}`}>{ch.trap}</div>
@@ -770,16 +797,19 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
                   </div>
                 )}
               </div>
-              {step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
+              <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
+                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
+              {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
-          {beat.kind === 'link' && <RapidLinkBeat pairs={ch.pairs} T={T} sfx={sfx} onDone={() => setLinkDone(true)} />}
+          <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />
+          {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx} onDone={() => setLinkDone(true)} />}
           {beat.kind === 'final' && (
             <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className={`flex rounded-full p-0.5 ${T.well}`}>
                   <button type="button" onClick={() => { sfx.tap(); setFinalSub('num'); }} className={`px-3 py-1 rounded-full text-xs font-extrabold ${finalSub === 'num' ? T.C.blue.solid : ''}`}>Keypad</button>
-                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('quiz'); }} className={`px-3 py-1 rounded-full text-xs font-extrabold ${finalSub === 'quiz' ? T.C.amber.solid : ''}`}>ESCO Check</button>
+                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('quiz'); }} className={`px-3 py-1 rounded-full text-xs font-extrabold ${finalSub === 'quiz' ? T.C.amber.solid : ''}`}>Exam check</button>
                 </div>
                 {finalSub === 'quiz' && (
                   <div className={`flex rounded-full p-0.5 ${T.well}`}>
@@ -789,9 +819,10 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
                 )}
               </div>
               {finalSub === 'num' ? (
-                <NumericRecallGate gate={ch.numGate} T={T} sfx={sfx} onSolved={() => { setNumDone(true); setTimeout(() => setFinalSub('quiz'), 320); }} />
+                <NumericRecallGate gate={numberGate} T={T} sfx={sfx} onSolved={() => { setNumDone(true); setTimeout(() => setFinalSub('quiz'), 320); }} />
               ) : (
                 <div className="space-y-3">
+                  {human && <p className={`text-xs font-semibold ${T.sub}`}>Try it the way it’s asked on test day.</p>}
                   <h2 className="text-base sm:text-lg font-black leading-snug">{renderStem(ch.qStem, true)}</h2>
                   <div className="space-y-2">
                     {quizOpts.map((o, i) => (
@@ -1010,6 +1041,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [stackIdx, setStackIdx] = useState(0);
   const [tab, setTab] = useStore('kelvin_tab_v41', 'path');
   const [lens, setLens] = useStore('kelvin_lens_v41', 'simple');
+  const human = lens === 'simple';
   const [mastery, setMastery] = useStore('kelvin_mastery_v41', {});
   const [nowMs, setNowMs] = useState(Date.now);
   useEffect(() => {
@@ -1092,8 +1124,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       ['No Silicone w/ HFO','Silicone elastomer gaskets fail with HFOs — check SDS!',15],['Pitch ≠ 80% Fill','Recovery pitch NEVER controls cylinder fill — use scale/float.',16],
       ['5–50 lb Disposal','Model & serial numbers are NOT required on 5–50 lb logs.',14],['Lost 608 Card','Request replacement cards from your certifying org — NOT EPA.',13]
     ];
-    return [...STORY_DECKS, { id: 'focus', label: 'Focus', ring: 'from-[#0A84FF] via-[#E11D48] to-[#F59E0B]', items }];
-  }, [dueList, missedIds]);
+    const decks = [...STORY_DECKS, { id: 'focus', label: 'Focus', ring: 'from-[#0A84FF] via-[#E11D48] to-[#F59E0B]', items }];
+    if (!human) return decks;
+    const names = { traps: 'Easy mix-ups', nums: 'Worth knowing', a2l: 'Read the label', glide: 'Mixes & oil', focus: 'Refresh' };
+    return decks.map((deck) => ({
+      ...deck, label: names[deck.id],
+      items: deck.items.map(([, , chapter], index) => [...HUMAN_BEATS[chapter][index % 2], chapter])
+    }));
+  }, [dueList, missedIds, human]);
 
   const reelFeed = useMemo(() => {
     const base = reelFilter === 'Intro' ? REEL_BEATS.filter((b) => b.num <= 8) : reelFilter === 'Core' ? REEL_BEATS.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? REEL_BEATS.filter((b) => savedBeats.includes(b.id)) : REEL_BEATS;
@@ -1113,13 +1151,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const searchHits = useMemo(() => {
     const q = searchQ.trim().toLowerCase();
     const chs = (searchScope === 'All' || searchScope === 'Chapters')
-      ? CHAPTERS.filter((c) => !q || `${c.label} ${c.source} ${c.bayCue} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q)).map((c) => ({ kind: 'ch', id: c.id, badge: `Ch ${c.num}`, title: `${c.label} (${c.page})`, sub: c.trap })) : [];
+      ? CHAPTERS.filter((c) => !q || `${c.label} ${c.source} ${c.bayCue} ${HUMAN_CHAPTERS[c.num - 1]} ${LESSON_WORDS[c.num].flat().join(' ')} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q)).map((c) => ({ kind: 'ch', id: c.id, badge: `Ch ${c.num}`, title: `${human ? HUMAN_CHAPTERS[c.num - 1] : c.label} (${c.page})`, sub: human ? c.beats[0].sHook : c.trap })) : [];
     const gases = (searchScope === 'All' || searchScope === 'Gases')
-      ? CHART_TUPLES.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: `${r.ref} • GWP ${r.gwp}`, sub: r.rule })) : [];
+      ? CHART_TUPLES.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
     const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
       ? EXAM_BANK.filter((x) => !q || `${x.stem} ${x.trap}`.toLowerCase().includes(q)).map((x) => ({ kind: 'q', dom: x.dom, badge: x.dom, title: x.stem, sub: x.trap })) : [];
     return [...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6)];
-  }, [searchQ, searchScope]);
+  }, [searchQ, searchScope, human]);
 
   const cycleTheme = () => { const order = ['auto', 'light', 'dark', 'tinted']; sfx.tap(); setThemeMode(order[(order.indexOf(themeMode) + 1) % 4]); };
   const ThemeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : themeMode === 'tinted' ? Contrast : Monitor;
@@ -1154,9 +1192,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </nav>
           </div>
           <div className="space-y-2">
-            <div className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
-              <button type="button" onClick={() => setLens('simple')} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
-              <button type="button" onClick={() => setLens('exam')} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+            <div role="group" aria-label="Learn or Exam" className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
+              <button type="button" onClick={() => setLens('simple')} aria-pressed={human} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+              <button type="button" onClick={() => setLens('exam')} aria-pressed={!human} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
             </div>
             <button type="button" onClick={() => setMuted(!muted)} className={`w-full h-9 rounded-full text-xs font-extrabold ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
@@ -1176,13 +1214,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <ThemeIcon className="w-4 h-4" />
             </button>
             {!online ? (
-              <div className={`w-[152px] mx-auto h-10 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold ${T.C.amber.solid}`}>
+              <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold ${T.C.amber.solid}`}>
                 <WifiOff className="w-3.5 h-3.5 text-[#111827]" /><span>Offline</span>
               </div>
             ) : (
-              <div style={GLASS_BLUR} className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-                <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
-                <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+              <div role="group" aria-label="Learn or Exam" style={GLASS_BLUR} className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
+                <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+                <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
               </div>
             )}
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
@@ -1199,7 +1237,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex items-center justify-between gap-2">
               <button type="button" onClick={() => { sfx.tap(); setStackIdx(0); setStackOpen(true); }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${T.chip}`}>
-                <Layers className="w-3.5 h-3.5" /><span>Getting started</span>
+                <Layers className="w-3.5 h-3.5" /><span>How This Works</span>
               </button>
               <span className={`px-3 py-1 rounded-full text-xs font-black tabular-nums flex items-center gap-1 ${T.C.amber.soft}`}>
                 <Flame className="w-3.5 h-3.5" /><span>{streak} Streak</span>
@@ -1209,12 +1247,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <section className={`rounded-[32px] p-5 space-y-3.5 ${T.card}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${dueList.length ? T.C.amber.solid : T.C.blue.soft}`}>
-                  {dueList.length ? `${dueList.length} Recall Due (48h)` : 'Today’s Mission'}
+                  {dueList.length ? 'Quick Memory Refresh' : 'Pick up here'}
                 </span>
                 <span className="text-xs font-black tabular-nums">{completionPct}% of lessons complete</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
-                Ch {missionTarget.num}: {missionTarget.label} ({missionTarget.page})
+                Ch {missionTarget.num}: {human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label} ({missionTarget.page})
               </h1>
               <p className={`text-xs font-semibold ${T.sub}`}>
                 {doneCount}/16 chapters mastered • {bestProctor ? `Best Proctor: ${bestProctor}/25` : 'Core practice pass mark: 18/25'}
@@ -1246,7 +1284,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               return (
                 <section key={u.uId} className="space-y-5">
                   <div className={`rounded-full px-4 py-2 flex items-center justify-between ${T.C[u.tone].soft}`}>
-                    <span className="text-xs font-black">{u.title}</span>
+                    <span className="text-xs font-black">{human ? HUMAN_UNITS[u.uId] : u.title}</span>
                     <span className="text-xs font-black tabular-nums">{doneU}/{u.chs.length}</span>
                   </div>
                   <div className="flex flex-col items-center space-y-5">
@@ -1264,12 +1302,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                               {decay === 'fresh' ? <Check className="w-6 h-6 text-white" /> : decay === 'cooling' ? <Clock className="w-5 h-5 text-[#111827]" /> : decay === 'due' ? <RotateCcw className="w-5 h-5 text-white" /> : <span>{c.num}</span>}
                             </button>
                           </div>
-                          <span className="mt-1.5 text-xs font-extrabold">{c.label}</span>
+                          <span className="mt-1.5 text-xs font-extrabold">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
                           {pop && (
                             <div style={GLASS_BLUR} className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
                               <span className="text-[11px] font-extrabold">{c.page}</span>
                               <button type="button" onClick={() => { sfx.ok(); setPopChId(null); setActiveChId(c.id); }}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>{decay === 'none' ? 'Start' : 'Verify'}</button>
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>{decay === 'none' ? 'Start' : 'Refresh'}</button>
                             </div>
                           )}
                         </div>
@@ -1303,7 +1341,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <div className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
                 {reelFeed.map((entry) => {
                   if (entry.type === 'gate') {
-                    const [prompt, a, b] = entry.gate, picked = solvedGates[entry.gateId];
+                    const [prompt, a, b] = human ? HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)] : entry.gate, picked = solvedGates[entry.gateId];
                     return (
                       <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.card}`}>
                         <span className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${T.C.amber.solid}`}>Quick check</span>
@@ -1328,11 +1366,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                         </div>
                         {!flipped ? (
                           <>
-                            <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
                             <div className="min-w-0 space-y-2 pt-1">
                               <h2 className="text-xl sm:text-2xl font-black tracking-tight">{lens === 'simple' ? b.sTitle : b.eTitle}</h2>
-                              <p className="text-sm font-bold leading-relaxed">{lens === 'simple' ? b.sHook : b.eHook}</p>
+                              <p className="text-sm font-bold leading-relaxed">{human ? b.sHook : b.eHook}</p>
                             </div>
+                            <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
                           </>
                         ) : (
                           <div className="min-w-0 space-y-2 pt-1">
@@ -1351,7 +1389,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                         <button type="button" aria-label="Quiz flip" style={GLASS_BLUR} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${flipped ? T.C.amber.solid : T.orb}`}><Zap className={`w-4 h-4 ${flipped ? 'text-[#111827]' : ''}`} /></button>
                         <button type="button" aria-label="Manual notes" style={GLASS_BLUR} onClick={() => setVerbatimCh(chObj)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}><BookOpen className="w-4 h-4" /></button>
                         <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} style={GLASS_BLUR} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${saved ? T.C.blue.solid : T.orb}`}><Bookmark className={`w-4 h-4 ${saved ? 'text-white fill-white' : ''}`} /></button>
-                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, `${b.eTitle}. ${b.eHook}`)} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
+                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, human ? `${b.sTitle}. ${b.sHook}` : `${b.eTitle}. ${b.eHook}`)} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
                       </div>
                     </article>
                   );
@@ -1367,11 +1405,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex items-center gap-2 min-w-0">
               <div className={`flex-1 min-w-0 h-11 rounded-full px-4 flex items-center gap-2 ${T.card}`}>
                 <Search className="w-4 h-4 opacity-60 shrink-0" />
-                <input value={chartQ} onChange={(e) => setChartQ(e.target.value)} placeholder="Filter 26 gases (R-454B, A2L, GWP)…" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
+                <input value={chartQ} onChange={(e) => setChartQ(e.target.value)} placeholder={human ? 'Find a cooling gas…' : 'Filter 26 gases (R-454B, A2L, GWP)…'} aria-label="Find a cooling gas" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
               </div>
               <button type="button" onClick={() => { sfx.tap(); setCompareOpen(true); }}
                 className={`shrink-0 h-11 px-4 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${T.C.blue.solid}`}>
-                <ArrowLeftRight className="w-4 h-4 text-white" /><span>+ Compare</span>
+                <ArrowLeftRight className="w-4 h-4 text-white" /><span>Compare Gases</span>
               </button>
             </div>
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
@@ -1387,11 +1425,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                   <button key={r.ref} type="button" onClick={() => { sfx.tap(); setDetailRef(r); }}
                     className={`w-full rounded-[26px] p-4 text-left space-y-1.5 ${T.card}`}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-lg font-black">{r.ref} <span className="text-xs font-bold opacity-70">• {r.family}</span></span>
+                      <span className="text-lg font-black">{r.ref} {!human && <span className="text-xs font-bold opacity-70">• {r.family}</span>}</span>
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${T.C[sTone].soft}`}>{r.ashrae}</span>
                     </div>
-                    <div className="text-xs font-bold truncate opacity-85">{r.name}</div>
-                    <div className="text-[11px] font-extrabold tabular-nums opacity-90">ODP {r.odp} • GWP {r.gwp} • 104°F: {r.pressure}</div>
+                    <div className="text-xs font-bold truncate opacity-85">{human ? r.use : r.name}</div>
+                    <div className="text-[11px] font-extrabold tabular-nums opacity-90">{human ? (r.gwp + '× CO₂ warming over 100 years') : ('ODP ' + r.odp + ' • GWP ' + r.gwp + ' • 104°F: ' + r.pressure)}</div>
                   </button>
                 );
               })}
@@ -1404,17 +1442,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {tab === 'lab' && (
           <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-36 space-y-4 min-w-0">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
-              {[['pt','Live PT & Math'],['cycle','Cycle'],['vac','Vacuum'],['ozone','Ozone & ASHRAE'],['tank','Cylinder fill'],['rules','Cert types'],['compare','Compare gases'],['figures','Study diagrams']].map(([id, lbl]) => (
+              {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
                 <button key={id} type="button" aria-pressed={labTab === id} onClick={() => { sfx.tap(); setLabTab(id); }}
                   className={`min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
             {labTab === 'compare' ? (
-              <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} />
+              <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} />
             ) : labTab === 'figures' ? (
               <section className="space-y-3">
-                <h2 className="text-xl font-black">Study diagrams</h2>
-                <p className="text-xs opacity-80">Kelvin illustrations based on the ESCO manual.</p>
+                <h2 className="text-xl font-black">Study Diagrams</h2>
+                <p className="text-xs opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
                 <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
                   {FIGURE_CHAPTERS.map(([chapter, title]) => (
                     <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
@@ -1434,7 +1472,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           {!hideAccessory && tab === 'path' && (
             <div style={GLASS_BLUR} className={`h-10 rounded-full px-3 flex items-center justify-between gap-2 min-w-0 pointer-events-auto ${T.glass}`}>
               <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }} className="text-xs font-extrabold truncate min-w-0 text-left flex-1">
-                Continue Ch {missionTarget.num} • {missionTarget.label}
+                Continue Ch {missionTarget.num} • {human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label}
               </button>
               <button type="button" onClick={() => { sfx.tap(); setStackIdx(0); setStackOpen(true); }} className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black ${T.chip}`}>
                 Guide
@@ -1464,49 +1502,49 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 1. Smart Stack Welcome Deck (1 Sculptural Card at a Time + Live Lens Test) */}
       {stackOpen && (
-        <div role="dialog" aria-modal="true" onClick={() => { setWelcomed(true); setStackOpen(false); }} style={SCRIM_BLUR}
+        <div role="dialog" aria-modal="true" aria-label="How This Works" onClick={() => { setWelcomed(true); setStackOpen(false); }} style={SCRIM_BLUR}
           className={`kelvin-welcome fixed inset-0 z-50 flex items-center justify-center ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'}`}>
-          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-sm max-h-full overflow-y-auto rounded-[34px] p-6 space-y-4 ${T.card}`}>
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-sm max-h-full overscroll-contain overflow-y-auto rounded-[34px] p-6 space-y-4 ${T.sheetShell}`}>
             <div className="flex items-center justify-between">
-              <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>Kelvin v4.1 • {stackIdx + 1}/3</span>
-              <button type="button" onClick={() => { setWelcomed(true); setStackOpen(false); }} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
+              <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>How This Works · {stackIdx + 1}/3</span>
+              <button type="button" onClick={() => { setWelcomed(true); setStackOpen(false); }} aria-label="Close introduction" className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
             </div>
             {stackIdx === 0 && (
               <div className="space-y-2.5">
-                <h2 className="text-2xl font-black tracking-tight">1. Study one topic at a time</h2>
-                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Work through 16 quick lessons based on the ESCO introduction and Core material, with diagrams and 91C shop examples.</p>
+                <h2 className="text-2xl font-black tracking-tight">New to this? Good.</h2>
+                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Never opened an air conditioner? You’re in the right place. We’ll start with things you already know, like a fridge or a bicycle pump.</p>
               </div>
             )}
             {stackIdx === 1 && (
               <div className="space-y-3">
-                <h2 className="text-xl font-black tracking-tight">2. Plain English or exam wording</h2>
-                <div className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
-                  <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Simple</button>
-                  <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+                <h2 className="text-xl font-black tracking-tight">Same idea, two ways</h2>
+                <div role="group" aria-label="Learn or Exam" className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
+                  <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+                  <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
                 </div>
                 <div className={`rounded-2xl p-3.5 text-xs font-extrabold leading-relaxed ${T.C.blue.soft}`}>
                   {lens === 'simple'
-                    ? 'Plain English: Recovery uses psig or inches of Hg; deep vacuum pump dehydration uses 500 Microns!'
-                    : 'Exam Wording: EPA lists recovery evacuation levels in psig or in./mm Hg, and system vacuum pump evacuation in microns.'}
+                    ? 'Think of a pressure cooker: the tighter it holds pressure, the hotter the water gets before it boils.'
+                    : 'Higher saturation pressure corresponds to a higher saturation temperature for the same refrigerant.'}
                 </div>
               </div>
             )}
             {stackIdx === 2 && (
               <div className="space-y-2.5">
-                <h2 className="text-2xl font-black tracking-tight">3. Start Chapter 1</h2>
-                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>Work through four quick steps per chapter, then try a 25-question Core practice test.</p>
+                <h2 className="text-2xl font-black tracking-tight">Let’s start with a fridge.</h2>
+                <p className={`text-xs sm:text-sm font-semibold leading-relaxed ${T.sub}`}>See what happens when a fridge moves heat, try a quick match, and give yourself time to get it wrong and try again.</p>
               </div>
             )}
             <div className="flex items-center justify-between pt-2 gap-2">
               <div className="flex gap-1.5">
-                {[0, 1, 2].map((i) => <button key={i} type="button" onClick={() => setStackIdx(i)} className={`h-2 rounded-full transition-all ${stackIdx === i ? 'w-6 bg-[#0066CC]' : 'w-2 bg-current/25'}`} />)}
+                {[0, 1, 2].map((i) => <button key={i} type="button" aria-label={`Introduction card ${i + 1}`} aria-current={stackIdx === i ? 'step' : undefined} onClick={() => setStackIdx(i)} className={`h-2 rounded-full transition-all ${stackIdx === i ? 'w-6 bg-[#0066CC]' : 'w-2 bg-current/25'}`} />)}
               </div>
               <button type="button" onClick={() => {
                 sfx.tap();
                 if (stackIdx < 2) setStackIdx(stackIdx + 1);
                 else { setWelcomed(true); setStackOpen(false); setActiveChId('ch1'); }
               }} className={`px-5 h-11 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>
-                {stackIdx < 2 ? 'Next' : 'Start Ch 1'}
+                {stackIdx < 2 ? 'Next' : 'Start Chapter 1'}
               </button>
             </div>
           </div>
@@ -1521,7 +1559,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <div className={`flex-1 min-w-0 h-11 rounded-full px-3.5 flex items-center gap-2 ${T.sheetCard}`}>
                 <Search className="w-4 h-4 opacity-65 shrink-0" />
                 <input autoFocus value={searchQ} onChange={(e) => setSearchQ(e.target.value)}
-                  placeholder="Search 500 microns, R-454B, AHRI 700…" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
+                  placeholder={human ? 'Try “leak” or “fridge”…' : 'Search 500 microns, R-454B, AHRI 700…'} aria-label="Search Kelvin" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
                 {searchQ && <button type="button" onClick={() => setSearchQ('')} className="shrink-0"><X className="w-4 h-4 opacity-60" /></button>}
               </div>
               <button type="button" onClick={() => setSearchOpen(false)} className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
@@ -1550,8 +1588,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 3. Refrigerant comparison Sheet */}
       <NativeSheet open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Refrigerant comparison</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
-        <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} inSheet />
+        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Compare Gases</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
       {/* 4. Gas Detail Sheet */}
@@ -1619,7 +1657,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </div>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto flex flex-col max-w-md w-full mx-auto text-center px-3">
+          <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto flex flex-col max-w-md w-full mx-auto text-center px-3">
             <div className="my-auto space-y-4">
             {!storyQuiz ? (
               <>
