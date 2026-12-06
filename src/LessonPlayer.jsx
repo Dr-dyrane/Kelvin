@@ -150,7 +150,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
   useIso(() => {
-    onSave(ch.id, { step, links, finalSub, numDone, conf, picked, missed, visualChoice,
+    onSave(ch.id, { kind: 'classic', step, links, finalSub, numDone, conf, picked, missed, visualChoice,
       ...(guided ? { missionVersion: 1, missionFirstPass: firstPass } : {}) });
   }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, guided, firstPass, onSave]);
   const canNext = beat.kind === 'teach' ? !guided || visualChoice !== null

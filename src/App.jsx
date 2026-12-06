@@ -23,6 +23,8 @@ import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard from './PathMissionCard.jsx';
+import CourseMission from './CourseMission.jsx';
+import { getCourseMission, recommendPath, usesCourseMission } from './courseMissions.js';
 import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMission.js';
 import LabPage from './LabPage.jsx';
 import { lessonStatus, finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
@@ -72,6 +74,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [result, setResult] = useState(null);
   const [reviewId, setReviewId] = useState(null);
   const [reviewPick, setReviewPick] = useState(null);
+  const [deferred, setDeferred] = useState([]);
   const [nowMs, setNowMs] = useState(Date.now);
   useEffect(() => {
     const tick = () => setNowMs(Date.now());
@@ -130,12 +133,15 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     return () => clearTimeout(id);
   }, [storyState, storyQuiz]);
 
-  const { doneCount, rememberedCount, dueList, nextReview, reviewChapter, resumed, missionTarget, completionPct } =
+  const { doneCount, rememberedCount, dueList, reviewChapter, resumed, missionTarget, completionPct } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
-  const focus = firstMissionFocus({ resumed, nextReview, missionTarget });
-  const primaryRecall = focus === 'recall' || reviewChapter?.id === FIRST_MISSION.id && !resumed;
+  const recommendation = recommendPath({ resumed, dueList, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
+  const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
+  const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
+  const primaryRecall = focus === 'recall' || Boolean(reviewChapter && !resumed);
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
-    : human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label;
+    : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
+      ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
   function startRecall() {
     if (!nextReview) return;
     sfx.tap();
@@ -143,7 +149,15 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setReviewPick(null);
     window.scrollTo(0, 0);
   }
-  function openMission() { sfx.tap(); setActiveChId(missionTarget.id); }
+  function openProctor() { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
+  function openMission() {
+    if (!resumed && doneCount === CORE_PATH.length) { openProctor(); return; }
+    sfx.tap(); setActiveChId(missionTarget.id);
+  }
+  function skipRecall() {
+    if (nextReview) setDeferred((prior) => [...prior, nextReview.id]);
+    openMission();
+  }
   function changeReelFilter(filter) {
     if (filter === reelFilter) return;
     sfx.tap();
@@ -161,12 +175,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     if (resetScroll) window.scrollTo(0, 0);
   }
   const action = dockAction(tab, { resumed: Boolean(resumed), doneCount, total: CORE_PATH.length, missionLabel,
-    reelFilter, labTab, lastLabTool: lastLabTool.current, recall: focus === 'recall' && !reviewChapter });
+    reelFilter, labTab, lastLabTool: lastLabTool.current, recall: focus === 'recall' && !reviewChapter, complete: focus === 'complete' });
   const dockShortcut = action ? {
     ...action,
     Icon: DOCK_ICONS[action.icon],
     onPress: () => {
-      if (action.command === 'lesson') openMission();
+      if (action.command === 'lesson' || action.command === 'proctor') openMission();
       else if (action.command === 'recall') startRecall();
       else if (action.command === 'reelFilter') changeReelFilter(action.value);
       else if (action.command === 'compare') openCompare();
@@ -177,14 +191,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const saveDraft = useCallback((id, state) => {
     setDrafts((previous) => ({ ...previous, [id]: { ...state, updatedAt: Date.now() } }));
   }, [setDrafts]);
-  const completeLesson = (id, needsPractice, applied = false) => {
+  const completeLesson = (id, needsPractice, applied = false, courseMission = false) => {
     const now = Date.now();
     needsPractice = Boolean(needsPractice);
-    setMastery((all) => ({ ...all, [id]: id === FIRST_MISSION.id
+    setMastery((all) => ({ ...all, [id]: id === FIRST_MISSION.id || courseMission
       ? finishFirstMission(all[id], now, needsPractice, applied)
       : finishLesson(all[id], now, needsPractice) }));
     setDrafts((all) => { const { [id]: removed, ...rest } = all; return removed ? rest : all; });
-    setResult({ id, needsPractice, applied: applied && !needsPractice && !mastery[id]?.appliedAt });
+    setResult({ id, needsPractice, courseMission, applied: applied && !needsPractice && !mastery[id]?.appliedAt });
     if (!needsPractice) setMissedIds((all) => all.filter((qid) => qid !== `q_${id}`));
     setTab('path');
     setActiveChId(null);
@@ -195,10 +209,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setTab('path');
     if (start) setActiveChId('ch2');
   };
-  const reviewWords = reviewChapter ? (reviewChapter.num === 2
-    ? { stem: EQUIPMENT_REVIEW.stem[human ? 0 : 1], options: EQUIPMENT_REVIEW.options.map((o, index) => ({ item: o[human ? 0 : 1], ok: index === 0 })).reverse(), why: EQUIPMENT_REVIEW.why[human ? 0 : 1] }
-    : { stem: reviewChapter.qStem, options: shuffleDet(reviewChapter.qOpts, 'later-' + reviewChapter.id), why: reviewChapter.trap })
-    : null;
+  const missionRecall = reviewChapter && getCourseMission(reviewChapter.id)?.recall;
+  const reviewWords = !reviewChapter ? null : missionRecall
+    ? { stem: missionRecall.prompt, options: missionRecall.options.map((item, index) => ({ item, ok: index === missionRecall.answer })), why: missionRecall.why }
+    : reviewChapter.num === 2
+      ? { stem: EQUIPMENT_REVIEW.stem[human ? 0 : 1], options: EQUIPMENT_REVIEW.options.map((o, index) => ({ item: o[human ? 0 : 1], ok: index === 0 })).reverse(), why: EQUIPMENT_REVIEW.why[human ? 0 : 1] }
+      : { stem: reviewChapter.qStem, options: shuffleDet(reviewChapter.qOpts, 'later-' + reviewChapter.id), why: reviewChapter.trap };
   function answerReview(index) {
     if (reviewPick !== null || !reviewChapter) return;
     const ok = reviewWords.options[index].ok;
@@ -294,23 +310,24 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             {!(primaryRecall && reviewChapter) && <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} pct={completionPct} remembered={rememberedCount}
-              result={result} onOpen={openMission} onRecall={startRecall}
-              onRetry={() => { sfx.tap(); setActiveChId(FIRST_MISSION.id); }} />}
+              result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
+              recallChapter={nextReview} draft={drafts[missionTarget.id]}
+              onRetry={() => { sfx.tap(); setActiveChId(result?.id ?? FIRST_MISSION.id); }} />}
 
-            {result && result.id !== FIRST_MISSION.id && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
+            {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
               <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
               <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
               {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
             </section>}
 
             {(reviewChapter || nextReview && !primaryRecall) && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Quick Memory Refresh">
-              <h2 className="kelvin-type-title ">{reviewChapter?.id === FIRST_MISSION.id ? 'One fresh example' : 'Quick Memory Refresh'}</h2>
+              <h2 className="kelvin-type-title ">{reviewChapter?.id === FIRST_MISSION.id || missionRecall ? 'One fresh example' : 'Quick Memory Refresh'}</h2>
               {reviewChapter ? <>
                 <p className="kelvin-type-callout ">{reviewWords.stem}</p>
                 {reviewWords.options.map((option, index) => <button key={option.item} type="button" disabled={reviewPick !== null}
                   onClick={() => answerReview(index)} className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-xs ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
-                {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? reviewChapter.id === FIRST_MISSION.id ? 'Remembered. ' : 'Remembered later. ' : 'Worth another look. '}{reviewWords.why}</p>}
-                <button type="button" onClick={() => { setReviewId(null); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>
+                {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ' : 'Worth another look. '}{reviewWords.why}</p>}
+                <button type="button" onClick={() => { if (reviewPick === null && reviewId) setDeferred((prior) => [...prior, reviewId]); setReviewId(null); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>
               </> : <button type="button" onClick={startRecall} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
             </section>}
 
@@ -352,7 +369,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                       const shift = [0, -34, 0, 34][idx % 4];
                       const state = lessonStatus(mastery[c.id], nowMs);
                       const isTarget = missionTarget.id === c.id, pop = popChId === c.id;
-                      const applied = c.id === FIRST_MISSION.id && Boolean(mastery[c.id]?.appliedAt);
+                      const applied = Boolean(mastery[c.id]?.appliedAt);
                       const earned = state === 'remembered' || applied;
                       const cls = earned ? T.C.emerald.solid : state === 'practice' ? T.C.amber.solid : isTarget ? T.C[u.tone].solid : T.card;
                       return (
@@ -365,7 +382,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                             </button>
                           </div>
                           <span className="kelvin-weight-medium mt-1.5 text-xs ">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
-                          {state !== 'new' && <span className={`kelvin-weight-medium text-[10px] ${T.sub}`}>{state === 'remembered' ? 'Remembered' : applied ? 'Clue found' : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
+                          {state !== 'new' && <span className={`kelvin-weight-medium text-[10px] ${T.sub}`}>{state === 'remembered' ? 'Remembered' : applied ? (c.id === FIRST_MISSION.id ? 'Clue found' : 'Applied') : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
                           {pop && (
                             <div className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
                               <span className="kelvin-weight-medium text-[11px] ">{c.page}</span>
@@ -577,12 +594,16 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       )}
 
       {/* 7. Active 4-Step Lesson */}
-      {activeChId && (
+      {activeChId && (usesCourseMission(activeChId, drafts[activeChId]) ? (
+        <CourseMission key={activeChId} chapter={CHAPTERS.find((c) => c.id === activeChId)}
+          T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} attempt={mastery[activeChId]?.transferRuns ?? 0}
+          onSave={saveDraft} onFinish={completeLesson} onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh}
+          onClassic={() => saveDraft(activeChId, { kind: 'classic', step: 0 })} />
+      ) : (
         <LessonModal key={activeChId} ch={CHAPTERS.find((c) => c.id === activeChId)} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
-          onFinish={completeLesson}
-          onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
-          onClose={() => setActiveChId(null)} onShowVerbatim={(c) => setVerbatimCh(c)} />
-      )}
+          onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
+          onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh} />
+      ))}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} initialMode={examMode} initialDomain={examDom} onClose={() => setExamOpen(false)} T={T} sfx={sfx}

@@ -1,11 +1,11 @@
 {
   "name": "Kelvin \u2014 EPA 608 Prep",
   "short_name": "Kelvin",
-  "description": "ESCO EPA Section 608 10th Edition Interactive Study & Closed-Book Proctor Simulator",
+  "description": "Independent EPA Section 608 Core study and closed-book practice",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#0066CC",
+  "background_color": "#201225",
+  "theme_color": "#201225",
   "icons": [
     {
       "src": "/favicon.svg",

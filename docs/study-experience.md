@@ -42,3 +42,13 @@ For the first game prototype, work with one short lesson end to end. Track what 
   over the suggestion to recall, and recall can be skipped.
 - Small-appliance examples follow the EPA Section 608 definitions. The
   Proctor bank, assessment tools and scoring are outside this pilot.
+
+## Core missions beyond Chapter 2
+
+Chapters 3–16 default to a short prediction, a clue, and a separate check.
+Existing full-chapter drafts resume in the original player; new missions
+also offer the full chapter. Only the first attempt at a transfer case
+can earn Applied. Another successful, delayed answer earns Remembered.
+Path recommends the newest saved draft first, then an available recall
+check, then the next chapter. Recall is optional. No cloud profile or
+streak is needed.

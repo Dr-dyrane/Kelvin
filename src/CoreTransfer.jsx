@@ -48,3 +48,21 @@ export default function CoreTransfer({ chapter, step, lens, T, selected, onSelec
     {selected !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${ok ? T.C.emerald.soft : T.C.amber.soft}`}>{ok ? 'That’s it. ' : 'Take another look. '}{isExam ? examWhy : why}</p>}
   </section>;
 }
+
+// A mission prediction is a choice before the explanation, not a scored quiz.
+export function CoreMissionScenario({ chapter, title, hook, lens, T, selected, onSelect }) {
+  const id = useId();
+  const row = cases[`${chapter}:1`] ?? cases[`${chapter}:0`];
+  const [, learn, exam, answer, distractor] = row;
+  const choices = chapter % 2 ? [distractor, answer] : [answer, distractor];
+  return <section aria-labelledby={id} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
+    <h2 id={id} className="kelvin-type-title">{title}</h2>
+    <p className={`kelvin-type-caption ${T.sub}`}>{hook}</p>
+    <p className="kelvin-type-body">{lens === 'exam' ? exam : learn}</p>
+    <div className="grid gap-2" role="group" aria-labelledby={id}>
+      {choices.map((label, i) => <button type="button" key={label}
+        aria-pressed={selected === i} aria-disabled={selected !== null} onClick={() => { if (selected === null) onSelect(i); }}
+        className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${selected === i ? T.C.violet.soft : T.well}`}>{label}</button>)}
+    </div>
+  </section>;
+}

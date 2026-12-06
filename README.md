@@ -1,12 +1,8 @@
 # Kelvin v4.1 — EPA Section 608 Core & Intro
 
-Apple Liquid Glass micro-learning companion & 25-Question Closed-Book Proctor Simulator aligned with the **ESCO Institute EPA Section 608 Certification Exam Preparatory Manual (10th Edition, Pages 1–16 + Page 16 Master Chart)**.
+Kelvin is an independent EPA Section 608 Core study app. It covers the introductory and Core topics from the first 16 printed pages of the ESCO 10th Edition reference, with original missions, interactive visuals, and a 25-question closed-book practice test. It is not affiliated with EPA or ESCO and is not a complete Universal course.
 
-## Zero-Terminal GitHub + Vercel Deploy
-1. Create a new blank repository at [github.com/new](https://github.com/new) (leave **Add a README** unchecked).
-2. Click **uploading an existing file**, drag **all files and folders inside this unzipped directory** (`package.json`, `vite.config.js`, `vercel.json`, `index.html`, `public/`, `src/`) directly into GitHub, and click **Commit changes**.
-3. Open [vercel.com/new](https://vercel.com/new), import your repository, keep the auto-detected **Vite** preset, and click **Deploy**.
-4. On iPhone or iPad Safari, open your `.vercel.app` link and tap **Share → Add to Home Screen** for full-screen native standalone mode with offline caching.
+The live web app is served by Vercel and can be installed on iPhone or iPad from Safari’s **Add to Home Screen** action. See [Apple release readiness](docs/apple-release.md) for the native App Store path and [Study experience](docs/study-experience.md) for the mission and recall rules.
 
 ## Local Development
 ```bash

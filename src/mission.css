@@ -17,3 +17,11 @@
 }
 @keyframes kelvin-trace-line { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes kelvin-mission-earned { from { opacity: .55; scale: .9; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .kelvin-heat-particle { animation: kelvin-send-heat 2s ease-in-out infinite; }
+}
+@keyframes kelvin-send-heat {
+  from { transform: translateX(0); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  to { transform: translateX(73px); opacity: 0; }
+}
