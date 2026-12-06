@@ -288,13 +288,13 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
         </label>
         <div className="flex min-w-0 items-center gap-2">
           <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
-            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.orb + " " + spring}>−</button>
+            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>−</button>
           <input id={key + '-pt-line'} type="number" inputMode="decimal" min="-100" max="300" step="0.1" value={line}
             onChange={(event) => setLine(event.target.value)} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) setLine(String(round(clamp(Number(line), -100, 300)))); }}
             aria-invalid={line.trim() !== '' && !validLine ? true : undefined}
             className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.chip} />
           <button type="button" aria-label="Raise line temperature by one degree" onClick={() => changeClamp(1)}
-            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.orb + " " + spring}>+</button>
+            className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>+</button>
         </div>
       </div>
       <div className={'rounded-[24px] min-w-0 p-3 ' + (subcool ? T.C.blue.solid : T.C.emerald.solid)}>

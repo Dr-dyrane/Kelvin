@@ -95,7 +95,7 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
       <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
         {['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
-            className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : k === 'del' ? T.chip : T.orb}`}>
+            className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : T.chip}`}>
             {k === 'del' ? <Delete className="w-4 h-4" /> : k === 'ok' ? <Check className="w-4 h-4 text-white" /> : k}
           </button>
         ))}
@@ -181,7 +181,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
         className={`max-w-xl w-full mx-auto px-4 grid gap-1.5 pb-2 ${guided ? 'grid-cols-3' : 'grid-cols-4'}`}>
         {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
       </div>
-      <div ref={scroller} tabIndex={-1} className="flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 py-2">
+      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 pt-2">
         <div ref={lessonBody} className="max-w-xl mx-auto space-y-4">
           {guided && step < 2 && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice} />}
           {beat.kind === 'teach' && !guided && (
@@ -272,13 +272,13 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
           )}
         </div>
       </div>
-      <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-2 pb-5">
+      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
         <button type="button" disabled={!canNext}
           onClick={advance}
-          className={`kelvin-weight-semibold w-full h-12 rounded-full text-sm flex items-center justify-center gap-2 ${canNext ? T.C.blue.solid : `${T.well} opacity-50`}`}>
+          className={`kelvin-lesson-next kelvin-motion-touch kelvin-weight-semibold pointer-events-auto min-h-12 rounded-full px-5 text-sm flex items-center justify-center gap-2 ${T.glass}`}>
           <span>{step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
         </button>
-      </div>
+      </footer>
     </div>
   );
 }

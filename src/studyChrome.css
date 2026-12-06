@@ -46,3 +46,40 @@
     color: var(--kelvin-glass-selected-ink);
   }
 }
+
+@layer components {
+  /* Keep study content scrollable under the floating action, but leave enough
+     space to read and focus the last item above it. */
+  .kelvin-lesson {
+    --kelvin-lesson-action-height: calc(4.75rem + var(--safe-bottom));
+    --kelvin-lesson-edge: rgb(244 238 247 / 80%);
+  }
+  .kelvin-lesson-scroll {
+    padding-bottom: var(--kelvin-lesson-action-height);
+    scroll-padding-bottom: var(--kelvin-lesson-action-height);
+  }
+  .kelvin-lesson-actions {
+    padding: .75rem calc(var(--kelvin-gutter) + var(--safe-right))
+      calc(1rem + var(--safe-bottom)) calc(var(--kelvin-gutter) + var(--safe-left));
+    background-image: linear-gradient(transparent, var(--kelvin-lesson-edge));
+  }
+  .kelvin-lesson-next {
+    min-inline-size: min(100%, 11rem);
+    max-inline-size: 100%;
+    color: var(--kelvin-glass-selected-ink);
+  }
+  .kelvin-lesson-next:not(:disabled) {
+    background-image: linear-gradient(var(--kelvin-glass-selected), var(--kelvin-glass-selected));
+  }
+  .kelvin-lesson-next:disabled { color: var(--kelvin-muted); }
+  .kelvin-search-field:has(input:focus-visible) {
+    outline: 2px solid var(--kelvin-glass-selected-ink);
+    outline-offset: 2px;
+  }
+  :root[data-kelvin-appearance="dark"] .kelvin-lesson { --kelvin-lesson-edge: rgb(19 13 24 / 86%); }
+  :root[data-kelvin-appearance="contrast"] .kelvin-lesson { --kelvin-lesson-edge: #000; }
+  :root[data-kelvin-appearance="contrast"] .kelvin-search-field:has(input:focus-visible) { outline-color: var(--kelvin-ink); }
+  :root[data-kelvin-appearance="contrast"] .kelvin-lesson-next:not(:disabled) {
+    background: var(--kelvin-glass-selected);
+  }
+}
