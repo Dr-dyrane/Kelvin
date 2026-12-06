@@ -74,3 +74,10 @@ landing page, the independent online Core set, and the third-party mock
 PDF (Core is its first section). Publisher pages show their own questions;
 all Kelvin drills remain original. Type starter drills are under More
 practice on Path and remain selectable in Drills.
+
+
+Core Drills includes a 25-item **New Core cases** set in its selector and
+in the full Core practice pool. The cases are original, cover the first
+16 chapters, and link to a primary source and the relevant Kelvin lesson
+after answering. The separate 25-question closed-book Core Proctor
+continues to draw from its original 44-item pool.

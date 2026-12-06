@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Award, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
+import { CORE_CASES } from './corePracticeCases.js';
 import { renderStem } from './questionText.jsx';
 import { FIG6_ROWS } from './LearningVisual.jsx';
 import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
@@ -8,6 +9,8 @@ import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
 import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
+
+const CORE_DRILLS = [...CORE_CASES, ...EXAM_BANK];
 
 export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
   const [mode, setMode] = useState(initialMode || 'practice');
@@ -27,14 +30,15 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
   const [cFresh, setCFresh] = useState(true);
 
   useIso(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(initialMode === 'proctor' ? 0 : nextTypeQuestion(initialDomain, typeAnswers)); } } }, [open, initialMode, initialDomain]);
-  const domains = ['All', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
+  const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
   const typeBank = mode === 'practice' && Object.hasOwn(TYPE_PRACTICE, dom) ? TYPE_PRACTICE[dom] : null;
   const pool = useMemo(() => {
     if (mode === 'proctor') return shuffleDet(EXAM_BANK, `proc_${seed}`).slice(0, 25).map((x) => x.item);
     if (typeBank) return typeBank;
-    if (dom === 'Focus') { const m = EXAM_BANK.filter((q) => missedIds.includes(q.id)); return m.length ? m : EXAM_BANK.filter((q) => q.dom === 'PT & Math'); }
-    return dom === 'All' ? EXAM_BANK : EXAM_BANK.filter((q) => q.dom === dom);
+    if (dom === 'New Core cases') return CORE_CASES;
+    if (dom === 'Focus') { const m = CORE_DRILLS.filter((q) => missedIds.includes(q.id)); return m.length ? m : CORE_DRILLS.filter((q) => q.dom === 'PT & Math'); }
+    return dom === 'All' ? CORE_DRILLS : CORE_DRILLS.filter((q) => q.dom === dom);
   }, [mode, dom, missedIds, seed, typeBank]);
 
   const q = pool[Math.min(idx, pool.length - 1)] || EXAM_BANK[0];
@@ -220,9 +224,11 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           {mode === 'practice' && picked !== undefined && (
             <div className={`rounded-2xl p-3.5 space-y-2 text-xs font-bold ${T.C.amber.soft}`}>
               <div>{q.trap}</div>
-              {typeBank ? <a href={q.source.url} target="_blank" rel="noopener noreferrer"
-                className="kelvin-type-small inline-flex min-h-11 items-center underline-offset-4 hover:underline">{q.source.label} ↗</a>
-                : <button type="button" onClick={() => { onClose(); onJumpCh(`ch${q.chNum}`); }} className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold ${T.C.blue.solid}`}>Open Chapter {q.chNum}</button>}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"
+                  className="kelvin-type-small inline-flex min-h-11 items-center underline underline-offset-4">{q.source.label} ↗</a>}
+                {q.chNum && <button type="button" onClick={() => { onClose(); onJumpCh(`ch${q.chNum}`); }} className={`min-h-11 px-3.5 rounded-full kelvin-type-small ${T.C.blue.solid}`}>Open Chapter {q.chNum}</button>}
+              </div>
             </div>
           )}
           {typeBank && typedCount === typeBank.length && <button type="button" onClick={resetTypeSet}
