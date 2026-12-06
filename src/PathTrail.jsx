@@ -61,7 +61,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
               <li key={chapter.id} className="kelvin-trail-stop" data-side={index % 2 === 0 ? 'left' : 'right'}>
                 <button type="button" aria-label={`Chapter ${chapter.num}: ${label}`}
                   aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
-                  aria-describedby={status ? gradient + chapter.id : undefined} onClick={() => onChapter(chapter)}>
+                  aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className={`kelvin-trail-waypoint ${toneClass}`} aria-hidden="true">
                     {done ? <Check size={22} /> : state === 'practice' ? <RotateCcw size={20} /> : current ? <Compass size={23} /> : <span>{chapter.num}</span>}
                   </span>

@@ -1,3 +1,4 @@
+import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -121,7 +122,7 @@ function WordsUnlocked({ words, T }) {
   </StudyDisclosure>;
 }
 
-export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, onShowVerbatim }) {
+export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, depth, onShowVerbatim }) {
   const guided = ch.num === 2;
   const total = guided ? 3 : 4;
   const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
@@ -176,7 +177,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   };
 
   return (
-    <div ref={overlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">
+    <LessonSurface ref={overlay} depth={depth} label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`}>
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Save and close"><X className="w-5 h-5" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
@@ -274,6 +275,6 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
           <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
         </button>
       </footer>
-    </div>
+    </LessonSurface>
   );
 }

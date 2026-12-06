@@ -13,6 +13,7 @@ import UniversalExam from './UniversalExam.jsx';
 import { UniversalBadgesSheet } from './UniversalRewards.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import LessonModal from './LessonPlayer.jsx';
+import { useLessonDepth } from './lessonDepth.jsx';
 import { CompareGasSheet } from './SmartCompareCard.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
@@ -109,6 +110,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const [activeChId, setActiveChId] = useState(null);
   const [trailChapter, setTrailChapter] = useState(null);
+  const trailOpener = useRef(null);
+  const dismissLesson = useCallback(() => setActiveChId(null), []);
+  const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
   const storyOverlay = useRef(null);
   useLegacyOverlay(Boolean(storyState), storyOverlay, () => setStoryState(null));
@@ -201,13 +205,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     sfx.tap(); setUniversal(which);
   }
   function openProctor() { setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
-  function openMission() {
-    if (!resumed && doneCount === CORE_PATH.length) { openProctor(); return; }
-    sfx.tap(); setActiveChId(missionTarget.id);
+  function openPathLesson(id, opener) {
+    lessonDepth.liftFrom(opener);
+    setActiveChId(id);
   }
-  function skipRecall() {
+  function openMission(event) {
+    if (!resumed && doneCount === CORE_PATH.length) { openProctor(); return; }
+    sfx.tap(); openPathLesson(missionTarget.id, event?.currentTarget ?? pathAction.current);
+  }
+  function skipRecall(event) {
     if (nextReview) setDeferred((prior) => [...prior, nextReview.id]);
-    openMission();
+    openMission(event);
   }
   function changeReelFilter(filter) {
     if (filter === reelFilter) return;
@@ -228,8 +236,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const dockShortcut = action ? {
     ...action,
     Icon: DOCK_ICONS[action.icon],
-    onPress: () => {
-      if (action.command === 'lesson' || action.command === 'proctor') openMission();
+    onPress: event => {
+      if (action.command === 'lesson' || action.command === 'proctor') openMission(event);
       else if (action.command === 'recall') startRecall();
       else if (action.command === 'reelFilter') changeReelFilter(action.value);
       else if (action.command === 'compare') openCompare();
@@ -361,7 +369,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
               result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]}
-              onRetry={() => { sfx.tap(); setActiveChId(result?.id ?? FIRST_MISSION.id); }} />}
+              onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />}
 
             {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
               <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
@@ -408,7 +416,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
-              onChapter={chapter => { sfx.tap(); setTrailChapter(chapter); }} />
+              onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
           </PageFrame>
         )}
 
@@ -540,12 +548,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {activeChId && (usesCourseMission(activeChId, drafts[activeChId]) ? (
         <CourseMission key={activeChId} chapter={CHAPTERS.find((c) => c.id === activeChId)}
           T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} attempt={mastery[activeChId]?.transferRuns ?? 0}
-          onSave={saveDraft} onFinish={completeLesson} onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh}
+          onSave={saveDraft} onFinish={completeLesson} onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={setVerbatimCh}
           onClassic={() => saveDraft(activeChId, { kind: 'classic', step: 0 })} />
       ) : (
         <LessonModal key={activeChId} ch={CHAPTERS.find((c) => c.id === activeChId)} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
           onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
-          onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh} />
+          onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={setVerbatimCh} />
       ))}
 
       {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
@@ -557,7 +565,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             ? (REEL_CUES[trailChapter.num === 2 ? 'c2_2' : trailChapter.beats[0].id]?.[0] ?? trailChapter.beats[0].sHook)
             : beatCopy(trailChapter.beats[0], lens)[1]}</p>
         </div>
-        <button type="button" onClick={() => { sfx.tap(); setActiveChId(trailChapter.id); setTrailChapter(null); }}
+        <button type="button" onClick={() => { sfx.tap(); openPathLesson(trailChapter.id, trailOpener.current); setTrailChapter(null); }}
           className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
           {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
         </button>

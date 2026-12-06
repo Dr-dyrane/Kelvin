@@ -1,0 +1,25 @@
+/* Only the foreground moves. The trail, touch targets, and dock never scale. */
+@layer components {
+  .kelvin-lesson[data-depth] {
+    transform-origin: var(--kelvin-lift-x, 50%) var(--kelvin-lift-y, 65%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-lesson[data-depth="lift"] {
+      animation: kelvin-lesson-lift 210ms var(--kelvin-ease-settle);
+    }
+    .kelvin-lesson[data-depth="return"] {
+      animation: kelvin-lesson-return var(--kelvin-lift-return, 180ms) cubic-bezier(.4,0,.7,1) both;
+    }
+  }
+}
+
+@keyframes kelvin-lesson-lift {
+  from { transform: translateY(1rem) scale(.97); opacity: .48; border-radius: 1.375rem; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+
+@keyframes kelvin-lesson-return {
+  from { transform: none; opacity: 1; border-radius: 0; }
+  to { transform: translateY(.875rem) scale(.975); opacity: 0; border-radius: 1.25rem; }
+}

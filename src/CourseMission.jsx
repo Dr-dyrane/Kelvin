@@ -1,3 +1,4 @@
+import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Calculator, ClipboardCheck, Droplets, Earth, Gauge, RefreshCw, Shield, Tag, Thermometer, TrendingUp, Weight, Wind, X } from 'lucide-react';
@@ -51,7 +52,7 @@ export function CourseMissionArt({ mission, T, compact = false }) {
   </div>;
 }
 
-export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, onClassic, onShowVerbatim }) {
+export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
   const mission = getCourseMission(chapter.id);
   const [step, setStep] = useState(draft?.step ?? 0);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
@@ -74,7 +75,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
     else onFinish(chapter.id, !correct, correct && attempt === 0, true);
   }
   return (
-    <div ref={overlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Chapter ${chapter.num}: ${mission.title}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">
+    <LessonSurface ref={overlay} depth={depth} label={`Chapter ${chapter.num}: ${mission.title}`}>
       <header className="mx-auto grid w-full max-w-xl shrink-0 grid-cols-[44px_1fr_44px] items-center px-4 pb-2 pt-3">
         <button type="button" onClick={onClose} aria-label="Save and close" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><X size={20} aria-hidden="true" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
@@ -116,6 +117,6 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           {step === 0 ? 'Spot the clue' : step === 1 ? 'Try it elsewhere' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
         </button>
       </footer>
-    </div>
+    </LessonSurface>
   );
 }

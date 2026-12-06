@@ -13,3 +13,5 @@ The order is canvas → sticky header and dock → lesson → legacy overlay →
 - Phone sheet backgrounds are flush with the left, right, and bottom edges; only inner controls use safe-area padding. The shared 75dvh cap applies before keyboard constraints. Compact tools fit without a scrolling body at standard text sizes, while lengthy reference/exam content remains keyboard- and zoom-accessible inside the sheet.
 
 - Compare Gases uses one named sheet: overview → gas picker → the same overview. Escape or Back returns from the picker, with focus at the triggering row. The Lab reuses the picker as a single sheet over its page.
+
+- Path-to-lesson depth is a foreground transition only. The lesson surface lifts from the launch control, using the same surface for guided missions and chapter reading. Path and its fixed dock do not transform. Save/close preserves the scroll lock through the return motion and restores focus to the launch control without scrolling. Reduced Motion keeps the same return behavior without animation; finishing a lesson still takes the learner to the next Path action.
