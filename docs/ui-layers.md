@@ -15,3 +15,5 @@ The order is canvas → sticky header and dock → lesson → legacy overlay →
 - Compare Gases uses one named sheet: overview → gas picker → the same overview. Escape or Back returns from the picker, with focus at the triggering row. The Lab reuses the picker as a single sheet over its page.
 
 - Path-to-lesson depth is a foreground transition only. The lesson surface lifts from the launch control, using the same surface for guided missions and chapter reading. Path and its fixed dock do not transform. Save/close preserves the scroll lock through the return motion and restores focus to the launch control without scrolling. Reduced Motion keeps the same return behavior without animation; finishing a lesson still takes the learner to the next Path action.
+
+- Path's scroll-depth effect uses the static waypoint slot as its view timeline. Only the decorative face and contact shadow change near the center of the viewport. The SVG trail, labels, hit targets, and dock stay still. Pages without scroll timelines, or with Reduced Motion, use flat waypoints and the same navigation.

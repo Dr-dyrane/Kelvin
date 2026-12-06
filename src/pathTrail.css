@@ -58,17 +58,24 @@
     inset-block-start: 16px;
     inset-inline-start: 28%;
     margin-inline-start: calc(var(--trail-waypoint-size) / -2);
-    display: grid;
-    place-items: center;
     inline-size: var(--trail-waypoint-size);
     block-size: var(--trail-waypoint-size);
+    pointer-events: none;
+    isolation: isolate;
+  }
+  .kelvin-trail-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
     border-radius: 50%;
     font-weight: var(--kelvin-weight-semibold);
     font-variant-numeric: tabular-nums;
     box-shadow: 0 7px 14px -8px rgb(0 0 0 / 48%), inset 0 1px 0 rgb(255 255 255 / 17%);
   }
   .kelvin-trail-stop[data-side="right"] .kelvin-trail-waypoint { inset-inline-start: 72%; }
-  .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-waypoint {
+  .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-face {
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--trail-accent) 21%, transparent), 0 9px 14px -8px rgb(0 0 0 / 52%);
   }
   .kelvin-trail-caption {
@@ -93,19 +100,45 @@
   .kelvin-trail-title > svg { flex: none; opacity: .55; }
   .kelvin-trail-stop[data-side="right"] .kelvin-trail-title { justify-content: end; }
   @media (prefers-reduced-motion: no-preference) {
-    .kelvin-trail-waypoint { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
+    .kelvin-trail-face { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
-    @supports (animation-timeline: view()) {
+
+    /* The stationary slot is the scroll sensor. Only its decorative face and
+       contact shadow move, so the caption and chapter button never jitter. */
+    @supports (animation-timeline: --kelvin-waypoint-view) and (view-timeline-inset: 36%) {
       .kelvin-trail-waypoint {
-        animation: kelvin-waypoint-depth auto linear both;
-        animation-timeline: view(block);
-        animation-range: entry 0% exit 100%;
+        view-timeline-name: --kelvin-waypoint-view;
+        view-timeline-axis: block;
+        view-timeline-inset: 36% 36%;
+      }
+      .kelvin-trail-waypoint::before {
+        content: '';
+        position: absolute;
+        inset: 56% -18% -28%;
+        background: radial-gradient(ellipse at 50% 55%, var(--kelvin-trail-lift-shadow), transparent 68%);
+        opacity: 0;
+        transform-origin: 50% 75%;
+        animation: kelvin-waypoint-shadow auto ease-in-out both;
+        animation-timeline: --kelvin-waypoint-view;
+      }
+      .kelvin-trail-face {
+        animation: kelvin-waypoint-depth auto ease-in-out both;
+        animation-timeline: --kelvin-waypoint-view;
       }
     }
   }
 }
 
+:root { --kelvin-trail-lift-shadow: rgb(42 26 54 / 36%); }
+:root[data-kelvin-appearance="dark"] { --kelvin-trail-lift-shadow: rgb(0 0 0 / 72%); }
+:root[data-kelvin-appearance="contrast"] { --kelvin-trail-lift-shadow: transparent; }
+
 @keyframes kelvin-waypoint-depth {
-  0%, 100% { transform: perspective(300px) translateZ(-16px) rotateX(11deg); }
-  36%, 64% { transform: perspective(300px) translateZ(0) rotateX(0deg); }
+  0%, 100% { transform: perspective(360px) translate3d(0, 1px, -22px); }
+  50% { transform: perspective(360px) translate3d(0, -4px, 28px); }
+}
+
+@keyframes kelvin-waypoint-shadow {
+  0%, 100% { opacity: 0; transform: scale(.82); }
+  50% { opacity: 1; transform: scale(1.12); }
 }
