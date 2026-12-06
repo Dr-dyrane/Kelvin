@@ -1,6 +1,7 @@
 // Independently written study items keyed to published EPA topics and rules.
 // This file is intentionally not imported into the closed-book Core question pool.
 export const OFFICIAL_PRACTICE = 'https://www.escogroup.org/Practice/Default.aspx';
+export const PUBLISHER_MOCK_PDF = 'https://epa608practicetest.net/downloads/epa-608-practice-questions-and-answers.pdf';
 const EPA = 'https://www.epa.gov/section608/';
 const CFR = 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.';
 const refs = {

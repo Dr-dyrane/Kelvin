@@ -62,3 +62,8 @@ references. Progress is local, separate from Core and retained through
 reload and Proctor. The drill header links out to ESCO’s free practice
 sets without copying their questions. These starter sets do not constitute
 complete Type lessons or a Universal exam simulator.
+
+Drills links to a third-party 100-question mock hosted on the author's
+site. The PDF opens externally; Kelvin does not store or reproduce it.
+The mock is independent practice, not part of ESCO's question sets or
+Kelvin's closed-book Proctor.

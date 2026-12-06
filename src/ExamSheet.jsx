@@ -7,7 +7,7 @@ import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
-import { OFFICIAL_PRACTICE, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
+import { OFFICIAL_PRACTICE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
 
 export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
   const [mode, setMode] = useState(initialMode || 'practice');
@@ -107,11 +107,13 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
                 className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
-          {typeBank && <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{typedCount}/{typeBank.length} answered</span>
+          {mode === 'practice' && !showingReference && <nav aria-label="External practice resources" className="flex flex-wrap items-center gap-1.5">
             <a href={OFFICIAL_PRACTICE} target="_blank" rel="noopener noreferrer"
               className={`kelvin-type-small inline-flex min-h-11 items-center rounded-full px-2.5 ${T.chip}`}>ESCO’s free practice ↗</a>
-          </div>}
+            <a href={PUBLISHER_MOCK_PDF} target="_blank" rel="noopener noreferrer"
+              aria-label="Third-party 100-question practice mock (PDF, opens in a new tab)"
+              className={`kelvin-type-small inline-flex min-h-11 items-center rounded-full px-2.5 ${T.chip}`}>100-question mock PDF ↗</a>
+          </nav>}
         </div>
       }
       footer={
@@ -171,7 +173,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
         <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
-            {typeBank ? null : mode === 'practice' ? (
+            {typeBank ? <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{typedCount}/{typeBank.length} answered</span> : mode === 'practice' ? (
               <div className={`flex rounded-full p-0.5 ${T.well}`}>
                 <button type="button" onClick={() => setConf('sure')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
                 <button type="button" onClick={() => setConf('guess')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'guess' ? T.C.amber.solid : ''}`}>Guessing</button>
