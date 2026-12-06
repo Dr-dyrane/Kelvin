@@ -1,0 +1,61 @@
+/* Kelvin's brand lighting lives on the canvas, not on content or data colors. */
+:root {
+  --kelvin-ambient-plum: rgb(139 73 185 / 16%);
+  --kelvin-ambient-wine: rgb(165 61 103 / 14%);
+  --kelvin-ambient-base: #f1edf5;
+  --kelvin-ambient-edge: #f4edf1;
+  --kelvin-ambient-mask: rgb(244 238 247 / 92%);
+  --kelvin-ambient-mask-mid: rgb(244 238 247 / 52%);
+  --kelvin-brand-fill: #713b82;
+  --kelvin-brand-edge: #813755;
+  --kelvin-brand-ink: #fff;
+}
+
+:root[data-kelvin-appearance="dark"] {
+  --kelvin-ambient-plum: rgb(136 66 189 / 27%);
+  --kelvin-ambient-wine: rgb(158 44 91 / 24%);
+  --kelvin-ambient-base: #0c0910;
+  --kelvin-ambient-edge: #110a10;
+  --kelvin-ambient-mask: rgb(19 13 24 / 94%);
+  --kelvin-ambient-mask-mid: rgb(19 13 24 / 56%);
+  --kelvin-brand-fill: #864796;
+  --kelvin-brand-edge: #964662;
+}
+
+@layer components {
+  .kelvin-atmosphere {
+    --kelvin-ambient-origin: 18%;
+    --kelvin-ambient-echo: 88%;
+    --kelvin-mask-top: var(--kelvin-ambient-mask);
+    --kelvin-mask-mid: var(--kelvin-ambient-mask-mid);
+    background-image:
+      radial-gradient(ellipse clamp(18rem, 48vw, 46rem) 35rem at var(--kelvin-ambient-origin) 3rem, var(--kelvin-ambient-plum), transparent),
+      radial-gradient(ellipse clamp(18rem, 52vw, 50rem) 39rem at var(--kelvin-ambient-echo) min(65dvh, 35rem), var(--kelvin-ambient-wine), transparent),
+      linear-gradient(148deg, var(--kelvin-ambient-base), var(--kelvin-ambient-edge));
+    background-repeat: no-repeat;
+  }
+
+  /* Change where the light lands, not what a color means. */
+  .kelvin-first-screen { --kelvin-ambient-origin: 30%; }
+  .kelvin-lesson { --kelvin-ambient-origin: 46%; --kelvin-ambient-echo: 86%; }
+  [data-kelvin-destination="reel"] { --kelvin-ambient-origin: 72%; --kelvin-ambient-echo: 12%; }
+  [data-kelvin-destination="chart"] { --kelvin-ambient-origin: 12%; --kelvin-ambient-echo: 72%; }
+  [data-kelvin-destination="lab"] { --kelvin-ambient-origin: 82%; --kelvin-ambient-echo: 26%; }
+
+  .kelvin-brand-action {
+    background-color: var(--kelvin-brand-fill);
+    background-image: linear-gradient(125deg, var(--kelvin-brand-fill), var(--kelvin-brand-edge));
+    color: var(--kelvin-brand-ink);
+  }
+
+  :root[data-kelvin-appearance="contrast"] .kelvin-atmosphere {
+    --kelvin-mask-top: rgb(0 0 0 / 92%);
+    --kelvin-mask-mid: rgb(0 0 0 / 50%);
+    background-image: none;
+  }
+
+  :root[data-kelvin-appearance="contrast"] .kelvin-brand-action {
+    background: var(--kelvin-active-fill);
+    color: var(--kelvin-active-ink);
+  }
+}

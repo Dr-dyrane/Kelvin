@@ -211,7 +211,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   );
 
   return (
-    <div className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
+    <div data-kelvin-destination={tab} className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside inert={activeChId ? '' : undefined} className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
         <div style={GLASS_BLUR} className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
@@ -290,7 +290,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 {resumed ? `Chapter ${missionTarget.num} · Step ${drafts[missionTarget.id].step + 1}` : !doneCount ? 'Look at two machines. Spot one difference.' : `Chapter ${missionTarget.num} · ${missionTarget.page}`}
               </p>
               <button type="button" onClick={openMission}
-                className={`kelvin-weight-semibold min-h-11 w-full rounded-full px-4 py-2 text-sm flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
+                className={`kelvin-weight-semibold min-h-11 w-full rounded-full px-4 py-2 text-sm flex items-center justify-center gap-1.5 ${T.primary}`}>
                 <span>{resumed ? 'Continue lesson' : !doneCount ? 'Start first lesson' : `Start Chapter ${missionTarget.num}`}</span><ChevronRight className="w-4 h-4 shrink-0" />
               </button>
               {doneCount > 0 && <p className={`kelvin-type-caption tabular-nums ${T.muted}`}>{completionPct}% finished · {rememberedCount} remembered later</p>}

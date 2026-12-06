@@ -12,6 +12,7 @@ const cues = Object.fromEntries(['blue', 'emerald', 'amber', 'red', 'violet'].ma
 const surfaces = {
   bg: 'kelvin-canvas',
   card: 'kelvin-card',
+  primary: 'kelvin-brand-action',
   sheetCard: 'kelvin-sheet-card',
   flatCard: 'kelvin-flat-card',
   flatSheet: 'kelvin-flat-sheet',

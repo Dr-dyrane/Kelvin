@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./atmosphere.css";
 @import "./typography.css";
 @import "./motion.css";
 @import "./mobileDock.css";

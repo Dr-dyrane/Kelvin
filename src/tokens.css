@@ -55,13 +55,6 @@
   --kelvin-section-gap: 1rem;
   --kelvin-mask-top: rgb(242 243 247 / 95%);
   --kelvin-mask-mid: rgb(242 243 247 / 55%);
-  --kelvin-halo-blue-y: 2rem;
-  --kelvin-halo-blue-depth: 13rem;
-  --kelvin-halo-violet-y: 4rem;
-  --kelvin-halo-violet-depth: 13rem;
-  --kelvin-halo-blue: rgb(56 135 237 / 13%);
-  --kelvin-halo-violet: rgb(147 101 240 / 10%);
-  --kelvin-halo-mint: transparent;
 }
 
 :root[data-kelvin-appearance="dark"], :root[data-kelvin-appearance="contrast"] {
@@ -104,22 +97,12 @@
   --kelvin-violet-soft-ink: #ede9fe;
   --kelvin-mask-top: rgb(0 0 0 / 92%);
   --kelvin-mask-mid: rgb(0 0 0 / 50%);
-  --kelvin-halo-blue-y: 3rem;
-  --kelvin-halo-blue-depth: 23rem;
-  --kelvin-halo-violet-y: 12rem;
-  --kelvin-halo-violet-depth: 22rem;
-  --kelvin-halo-blue: rgb(26 91 202 / 33%);
-  --kelvin-halo-violet: rgb(101 51 208 / 27%);
-  --kelvin-halo-mint: rgb(17 118 128 / 18%);
 }
 
 :root[data-kelvin-appearance="contrast"] {
   --kelvin-chip: var(--kelvin-inset);
   --kelvin-glass: #1a1a22;
   --kelvin-orb: #24242e;
-  --kelvin-halo-blue: transparent;
-  --kelvin-halo-violet: transparent;
-  --kelvin-halo-mint: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -174,13 +157,6 @@
   .kelvin-tone--soft { background-color: var(--tone-soft); color: var(--tone-ink); }
   .kelvin-tone--solid { background-color: var(--tone-solid); color: var(--kelvin-solid-ink); }
   .kelvin-tone--amber.kelvin-tone--solid { color: var(--kelvin-amber-solid-ink); }
-
-  .kelvin-atmosphere {
-    background-image: radial-gradient(ellipse 25rem var(--kelvin-halo-blue-depth) at 8% var(--kelvin-halo-blue-y), var(--kelvin-halo-blue), transparent 83%),
-      radial-gradient(ellipse 25rem var(--kelvin-halo-violet-depth) at 93% var(--kelvin-halo-violet-y), var(--kelvin-halo-violet), transparent 82%),
-      radial-gradient(ellipse 24rem 18rem at 53% 29rem, var(--kelvin-halo-mint), transparent 86%);
-    background-repeat: no-repeat;
-  }
 
   .kelvin-page {
     width: 100%;
