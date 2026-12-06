@@ -520,13 +520,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         }} />
 
       {/* 3. Refrigerant comparison Sheet */}
-      <NativeSheet motion open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
+      <NativeSheet motion frost open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
         header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">Compare Gases</h2><button type="button" aria-label="Close comparison" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
       {/* 4. Gas Detail Sheet */}
-      <NativeSheet motion open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
+      <NativeSheet motion frost open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
         header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">{detailRef?.ref}</h2><button type="button" aria-label="Close refrigerant details" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
         footer={detailRef && (
           <button type="button" onClick={() => { const r = detailRef.ref; setDetailRef(null); setComparePair([r === 'R-410A' ? 'R-454B' : 'R-410A', r]); setCompareOpen(true); }}
@@ -538,7 +538,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       </NativeSheet>
 
       {/* 5. Verbatim Manual Sheet */}
-      <NativeSheet motion open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
+      <NativeSheet motion frost open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
         header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         {verbatimCh && (
           <div className="space-y-3 text-xs sm:text-sm">
@@ -556,8 +556,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 6. Heavy Blurred Story Ring Player */}
       {storyState && (
-        <div role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={SCRIM_BLUR}
-          className="kelvin-story fixed inset-0 z-50 bg-black/78 text-white flex flex-col gap-3">
+        <div role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={T.dark && !T.contrast ? undefined : SCRIM_BLUR}
+          className={`kelvin-story fixed inset-0 z-50 text-white flex flex-col gap-3 ${T.dark && !T.contrast ? 'kelvin-frost-overlay' : 'bg-black/78'}`}>
           <div className="shrink-0 max-w-md w-full mx-auto space-y-3">
             <div className="flex gap-1.5">
               {storyState.deck.items.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= storyState.idx ? 'bg-white' : 'bg-white/25'}`} />)}

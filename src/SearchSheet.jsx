@@ -89,7 +89,7 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
   }, [open, close]);
 
   return (
-    <NativeSheet motion open={open} onClose={close} T={T} label="Search Kelvin"
+    <NativeSheet motion frost open={open} onClose={close} T={T} label="Search Kelvin"
       className="kelvin-search-sheet" viewportStyle={viewportStyle} showHandle={false}
       header={
         <div className="space-y-2 min-w-0">
@@ -131,7 +131,7 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
           {hits.map((hit, index) => (
             <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
               <button type="button" onClick={() => onChoose(hit)}
-                className={'min-w-0 w-full rounded-2xl px-3.5 py-3 text-left space-y-1 ' + focusStyle + ' ' + T.sheetCard}>
+                className={'min-w-0 w-full rounded-2xl px-3.5 py-3 text-left space-y-1 kelvin-search-result ' + focusStyle + ' ' + T.sheetCard}>
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className={'kelvin-type-small rounded-full px-2 py-0.5 ' + T.C.blue.soft}>{hit.badge}</span>
                   <span className="kelvin-type-headline min-w-0 [overflow-wrap:anywhere]">{hit.title}</span>
