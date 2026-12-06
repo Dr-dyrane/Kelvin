@@ -3,6 +3,7 @@
 @import "./atmosphere.css";
 @import "./typography.css";
 @import "./motion.css";
+@import "./studyChrome.css";
 @import "./mobileDock.css";
 @import "./searchSheet.css";
 
@@ -61,10 +62,6 @@ body,
 }
 
 @media (width < 48rem) {
-  .kelvin-mobile-header {
-    padding-top: var(--safe-top);
-  }
-
   .kelvin-mobile-dock {
     bottom: calc(.75rem + var(--safe-bottom));
     left: calc(1rem + var(--safe-left));

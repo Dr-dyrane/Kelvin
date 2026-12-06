@@ -4,8 +4,8 @@
   --kelvin-ambient-wine: rgb(165 61 103 / 14%);
   --kelvin-ambient-base: #f1edf5;
   --kelvin-ambient-edge: #f4edf1;
-  --kelvin-ambient-mask: rgb(244 238 247 / 92%);
-  --kelvin-ambient-mask-mid: rgb(244 238 247 / 52%);
+  --kelvin-ambient-mask: rgb(244 238 247 / 67%);
+  --kelvin-ambient-mask-mid: rgb(244 238 247 / 29%);
   --kelvin-brand-fill: #713b82;
   --kelvin-brand-edge: #813755;
   --kelvin-brand-ink: #fff;
@@ -16,8 +16,8 @@
   --kelvin-ambient-wine: rgb(158 44 91 / 24%);
   --kelvin-ambient-base: #0c0910;
   --kelvin-ambient-edge: #110a10;
-  --kelvin-ambient-mask: rgb(19 13 24 / 94%);
-  --kelvin-ambient-mask-mid: rgb(19 13 24 / 56%);
+  --kelvin-ambient-mask: rgb(19 13 24 / 73%);
+  --kelvin-ambient-mask-mid: rgb(19 13 24 / 35%);
   --kelvin-brand-fill: #864796;
   --kelvin-brand-edge: #964662;
 }

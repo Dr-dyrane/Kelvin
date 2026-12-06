@@ -16,7 +16,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
   return (
     <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 min-w-0 ${surface}`}>
       {human && <p className={`kelvin-type-callout ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
-      <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+      <div role="group" aria-label="Gas comparison presets" className="kelvin-rail kelvin-card-rail">
         {COMPARE_PRESETS.map(([a, b]) => (
           <button key={`${a}_${b}`} type="button" onClick={() => { sfx.tap(); setPair([a, b]); setFocusIdx(1); }}
             className={`kelvin-weight-semibold shrink-0 px-3 py-1.5 rounded-full text-[11px] ${pair[0] === a && pair[1] === b ? T.C.blue.solid : T.chip}`}>

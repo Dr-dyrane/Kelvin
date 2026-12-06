@@ -4,7 +4,7 @@ import {
   Volume2, Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
   ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
-import { getTheme, GLASS_BLUR, SCRIM_BLUR } from './kelvinTheme.js';
+import { getTheme, SCRIM_BLUR } from './kelvinTheme.js';
 import { db, useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
 import NativeSheet from './NativeSheet.jsx';
 import ExamSheet from './ExamSheet.jsx';
@@ -214,7 +214,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     <div data-kelvin-destination={tab} className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside inert={activeChId ? '' : undefined} className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
-        <div style={GLASS_BLUR} className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
+        <div className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1 pt-1 pb-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -251,9 +251,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {/* Main Content Column */}
       <div inert={activeChId ? '' : undefined} className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`kelvin-mobile-header md:hidden sticky top-0 z-30 pointer-events-none ${T.topMask} pb-2.5`}>
-          <div className="max-w-xl mx-auto px-4 pt-3 grid grid-cols-[44px_1fr_44px] items-center pointer-events-auto">
-            <button type="button" onClick={cycleTheme} aria-label="Appearance" style={GLASS_BLUR} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 z-30 ${T.topMask}`}>
+            <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <ThemeIcon className="w-4 h-4" />
             </button>
             {!online ? (
@@ -264,7 +263,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
             )}
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
-              aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined} style={GLASS_BLUR}
+              aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
               className={`kelvin-motion-touch relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <Zap className="w-4 h-4" aria-hidden="true" />
               {dueBadge > 0 && <>
@@ -272,7 +271,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <span className="sr-only" id="kelvin-review-count">{dueBadge} to review</span>
               </>}
             </button>
-          </div>
         </header>
 
         {/* TAB 1: PATH */}
@@ -326,7 +324,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
             </div>
 
-            <section className="flex items-center justify-between gap-2 overflow-x-auto py-1 no-scrollbar">
+            <section className="kelvin-rail justify-between [--kelvin-rail-gap:.5rem]" aria-label="Story decks">
               {allStories.map((deck) => (
                 <button key={deck.id} type="button" onClick={() => { sfx.tap(); setStoryQuiz(false); setStoryState({ deck, idx: 0, paused: false }); }}
                   className="shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
@@ -364,7 +362,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                           <span className="kelvin-weight-medium mt-1.5 text-xs ">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
                           {state !== 'new' && <span className={`kelvin-weight-medium text-[10px] ${T.sub}`}>{state === 'remembered' ? 'Remembered later' : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
                           {pop && (
-                            <div style={GLASS_BLUR} className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
+                            <div className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
                               <span className="kelvin-weight-medium text-[11px] ">{c.page}</span>
                               <button type="button" onClick={() => { sfx.ok(); setPopChId(null); setActiveChId(c.id); }}
                                 className={`kelvin-weight-semibold px-3.5 py-1.5 rounded-full text-xs ${T.C.blue.solid}`}>{drafts[c.id] ? 'Continue' : state === 'new' ? 'Start' : 'Review'}</button>
@@ -383,10 +381,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
+            <div role="group" aria-label="Reel filters" className="kelvin-rail">
               {['All', 'Saved', 'Intro', 'Core'].map((f) => (
                 <button key={f} type="button" aria-pressed={reelFilter === f} onClick={() => changeReelFilter(f)}
-                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1.5 rounded-full text-xs ${reelFilter === f ? T.chipOn : T.chip}`}>
+                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1.5 rounded-full text-xs kelvin-rail-choice kelvin-glass-choice`}>
                   {f === 'Saved' ? `Saved (${savedBeats.length})` : f}
                 </button>
               ))}
@@ -444,11 +442,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                           </div>
                         )}
                       </div>
-                      <div className="mt-4 flex flex-wrap justify-end gap-2.5" aria-label="Reel actions" role="group">
-                        <button type="button" aria-label="Quiz flip" style={GLASS_BLUR} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${flipped ? T.C.amber.solid : T.orb}`}><Zap className={`w-4 h-4 ${flipped ? 'text-[#111827]' : ''}`} /></button>
-                        <button type="button" aria-label="Manual notes" style={GLASS_BLUR} onClick={() => setVerbatimCh(chObj)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}><BookOpen className="w-4 h-4" /></button>
-                        <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} style={GLASS_BLUR} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${saved ? T.C.blue.solid : T.orb}`}><Bookmark className={`w-4 h-4 ${saved ? 'text-white fill-white' : ''}`} /></button>
-                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, beatCopy(b, lens).join('. '))} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
+                      <div className={`mt-4 flex w-fit max-w-full self-end gap-0.5 rounded-full p-1 ${T.glass}`} aria-label="Reel actions" role="group">
+                        <button type="button" aria-label="Quiz flip" aria-pressed={flipped} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Zap className="size-4" /></button>
+                        <button type="button" aria-label="Manual notes" onClick={() => setVerbatimCh(chObj)} className="kelvin-motion-touch size-11 rounded-full grid place-items-center"><BookOpen className="size-4" /></button>
+                        <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} aria-pressed={saved} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Bookmark className={`size-4 ${saved ? 'fill-current' : ''}`} /></button>
+                        <button type="button" aria-label="Speak reel" aria-pressed={sfx.speaking === b.id} onClick={() => sfx.speak(b.id, beatCopy(b, lens).join('. '))} className="kelvin-glass-choice kelvin-motion-touch size-11 rounded-full grid place-items-center"><Volume2 className="size-4" /></button>
                       </div>
                     </article>
                   );
@@ -472,10 +470,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 4: LAB */}
         {tab === 'lab' && (
           <PageFrame tab="lab">
-            <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
+            <div role="group" aria-label="Lab tools" className="kelvin-rail">
               {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
                 <button key={id} type="button" aria-pressed={labTab === id} onClick={() => changeLabTool(id)}
-                  className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
+                  className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs kelvin-rail-choice kelvin-glass-choice`}>{lbl}</button>
               ))}
             </div>
             <PhasePane phase={labTab === 'figures' ? `figure:${labFigure}` : labTab}>
@@ -485,10 +483,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <section className="space-y-3">
                   <h2 className="kelvin-type-title ">Study Diagrams</h2>
                   <p className="kelvin-type-caption opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
-                  <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
+                  <div role="group" className="kelvin-rail [--kelvin-rail-gap:.5rem]" aria-label="Diagram topics">
                     {FIGURE_CHAPTERS.map(([chapter, title]) => (
                       <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
-                        className={"kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs " + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
+                        className={`kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs kelvin-glass-choice kelvin-rail-choice`}>{title}</button>
                     ))}
                   </div>
                   <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />

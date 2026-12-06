@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
-import { GLASS_BLUR } from './kelvinTheme.js';
 import { GlassSelection } from './learningUI.jsx';
 
 const START = 68;
@@ -46,7 +45,6 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
 }
 
 export default function MobileDock({ T, items, tab, setTab, minimized, expand, onSearch, action, expandedAccessory }) {
-  const navId = useId();
   const navRef = useRef(null);
   const focusTabs = useRef(false);
   const currentIndex = Math.max(0, items.findIndex(({ id }) => id === tab));
@@ -63,7 +61,7 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
     <div className="kelvin-mobile-dock md:hidden fixed inset-x-4 bottom-3 z-30 mx-auto max-w-md pointer-events-none"
       data-minimized={minimized ? 'true' : 'false'}>
       {expandedAccessory && !minimized && (
-        <div style={GLASS_BLUR} className={`kelvin-dock-accessory mb-2 flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 pointer-events-auto ${T.glass}`}>
+        <div className={`kelvin-dock-accessory mb-2 flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 pointer-events-auto ${T.glass}`}>
           <button type="button" onClick={expandedAccessory.onPress} className="kelvin-type-label flex-1 min-w-0 truncate text-left min-h-11">
             {expandedAccessory.label}
           </button>
@@ -72,31 +70,33 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
       )}
       <div className="kelvin-dock-row flex items-center min-w-0">
         <div className="kelvin-dock-primary">
-          <nav ref={navRef} id={navId} aria-label="Kelvin tabs" aria-hidden={minimized || undefined} inert={minimized ? '' : undefined}
-            style={{ ...GLASS_BLUR, '--kelvin-switch-inset': '.375rem', '--kelvin-switch-count': items.length, '--kelvin-switch-index': currentIndex }}
-            className={`kelvin-dock-expanded kelvin-glass-switch grid grid-cols-4 p-1.5 rounded-full items-stretch ${T.glass}`}>
-            <GlassSelection T={T} />
-            {items.map(({ id, label, Icon }) => (
-              <button key={id} type="button" tabIndex={minimized ? -1 : undefined} aria-label={label} aria-current={tab === id && !minimized ? 'page' : undefined}
-                onClick={() => setTab(id)}
-                className="kelvin-glass-button kelvin-type-small min-h-11 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5">
-                <Icon className="size-4 shrink-0" aria-hidden="true" /><span aria-hidden="true" className="max-w-full truncate">{label}</span>
-              </button>
-            ))}
-          </nav>
-          <button type="button" aria-label={`Show tabs, current page ${current.label}`} aria-controls={navId} aria-expanded={!minimized}
-            aria-hidden={!minimized || undefined} tabIndex={minimized ? 0 : -1}
-            onClick={(event) => { focusTabs.current = event.detail === 0; expand(); }} style={GLASS_BLUR}
-            className={`kelvin-dock-current kelvin-motion-touch grid size-12 place-items-center rounded-full ${T.orb}`}>
-            <CurrentIcon className="size-5" aria-hidden="true" />
-          </button>
+          {minimized ? (
+            <button type="button" aria-label={`Show tabs, current page ${current.label}`} aria-expanded={false}
+              onClick={(event) => { focusTabs.current = event.detail === 0; expand(); }}
+              className={`kelvin-dock-current kelvin-motion-touch grid size-12 place-items-center rounded-full ${T.orb}`}>
+              <CurrentIcon className="size-5" aria-hidden="true" />
+            </button>
+          ) : (
+            <nav ref={navRef} aria-label="Kelvin tabs"
+              style={{ '--kelvin-switch-inset': '.375rem', '--kelvin-switch-count': items.length, '--kelvin-switch-index': currentIndex }}
+              className={`kelvin-dock-expanded kelvin-glass-switch grid grid-cols-4 p-1.5 rounded-full items-stretch ${T.glass}`}>
+              <GlassSelection />
+              {items.map(({ id, label, Icon }) => (
+                <button key={id} type="button" aria-label={label} aria-current={tab === id ? 'page' : undefined}
+                  onClick={() => setTab(id)}
+                  className="kelvin-glass-button kelvin-type-small min-h-11 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5">
+                  <Icon className="size-4 shrink-0" aria-hidden="true" /><span aria-hidden="true" className="max-w-full truncate">{label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
-        {action && minimized && <button type="button" onClick={action.onPress} aria-label={action.ariaLabel ?? action.label} style={GLASS_BLUR}
+        {action && minimized && <button type="button" onClick={action.onPress} aria-label={action.ariaLabel ?? action.label}
           className={`kelvin-dock-inline kelvin-type-label kelvin-motion-touch flex flex-1 items-center justify-center gap-1.5 min-w-0 min-h-12 rounded-full px-3 ${T.glass}`}>
           {ActionIcon && <ActionIcon className="size-4 shrink-0" aria-hidden="true" />}
           <span className="min-w-0 truncate">{action.label}</span>
         </button>}
-        <button type="button" aria-label="Search Sheet" onClick={onSearch} style={GLASS_BLUR}
+        <button type="button" aria-label="Search Sheet" onClick={onSearch}
           className={`kelvin-motion-touch ml-auto size-12 shrink-0 rounded-full grid place-items-center pointer-events-auto ${T.orb}`}>
           <Search className="size-5" aria-hidden="true" />
         </button>

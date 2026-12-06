@@ -1,14 +1,13 @@
 import { useRef } from 'react';
 import { usePhaseReveal } from './usePhaseReveal.js';
-import { GLASS_BLUR } from './kelvinTheme.js';
 
 export function PageFrame({ children, tab }) {
   return <main className="kelvin-page kelvin-motion-page" data-kelvin-tab={tab}>{children}</main>;
 }
 
 // A decorative marker only; the real buttons own state, focus and hit areas.
-export function GlassSelection({ T }) {
-  return <span aria-hidden="true" className={`kelvin-glass-selection ${T.C.blue.solid}`} />;
+export function GlassSelection() {
+  return <span aria-hidden="true" className="kelvin-glass-selection" />;
 }
 
 export function PhasePane({ phase, children }) {
@@ -20,12 +19,11 @@ export function PhasePane({ phase, children }) {
 export function SegmentedSwitch({ T, label, options, active, onChange, surface = 'mobile' }) {
   const desk = surface === 'desktop';
   const inset = surface === 'inset';
-  const glass = surface === 'mobile' ? GLASS_BLUR : undefined;
-  const style = { ...glass, '--kelvin-switch-inset': '.25rem', '--kelvin-switch-count': options.length,
+  const style = { '--kelvin-switch-inset': '.25rem', '--kelvin-switch-count': options.length,
     '--kelvin-switch-index': Math.max(0, options.findIndex(([value]) => value === active)) };
   return <div role="group" aria-label={label} style={style}
     className={`kelvin-glass-switch rounded-full p-1 grid grid-cols-2 items-center ${desk || inset ? `text-center ${T.well}` : `mx-auto w-[152px] h-10 ${T.orb}`}`}>
-    <GlassSelection T={T} />
+    <GlassSelection />
     {options.map(([value, name]) => (
       <button key={value} type="button" onClick={() => { if (active !== value) onChange(value); }}
         aria-pressed={active === value} className={`kelvin-glass-button kelvin-weight-semibold rounded-full text-xs min-w-0 ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'h-full'}`}>{name}</button>
