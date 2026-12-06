@@ -67,3 +67,10 @@ Drills links to a third-party 100-question mock hosted on the author's
 site. The PDF opens externally; Kelvin does not store or reproduce it.
 The mock is independent practice, not part of ESCO's question sets or
 Kelvin's closed-book Proctor.
+
+Core is the default study route through printed page 16. Core Drills names
+the external sources separately: ESCO’s official 10th-edition practice
+landing page, the independent online Core set, and the third-party mock
+PDF (Core is its first section). Publisher pages show their own questions;
+all Kelvin drills remain original. Type starter drills are under More
+practice on Path and remain selectable in Drills.

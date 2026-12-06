@@ -340,10 +340,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </details>
 
             <div className="flex min-w-0 flex-wrap gap-2">
+              <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Core drills</button>
               <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Fridge warm-up</button>
               <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
-              <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('Type I'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Type I–III practice</button>
             </div>
+            <details className={`rounded-[20px] px-3 ${T.canvasCard}`}>
+              <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">More practice</summary>
+              <div className="px-2 pb-2">
+                <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('Type I'); setExamOpen(true); }}
+                  className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Type I–III practice</button>
+              </div>
+            </details>
 
             <section className="kelvin-rail justify-between [--kelvin-rail-gap:.5rem]" aria-label="Story decks">
               {allStories.map((deck) => (

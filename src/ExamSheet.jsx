@@ -7,7 +7,7 @@ import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
-import { OFFICIAL_PRACTICE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
+import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
 
 export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
   const [mode, setMode] = useState(initialMode || 'practice');
@@ -107,13 +107,21 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
                 className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
-          {mode === 'practice' && !showingReference && <nav aria-label="External practice resources" className="flex flex-wrap items-center gap-1.5">
-            <a href={OFFICIAL_PRACTICE} target="_blank" rel="noopener noreferrer"
-              className={`kelvin-type-small inline-flex min-h-11 items-center rounded-full px-2.5 ${T.chip}`}>ESCO’s free practice ↗</a>
-            <a href={PUBLISHER_MOCK_PDF} target="_blank" rel="noopener noreferrer"
-              aria-label="Third-party 100-question practice mock (PDF, opens in a new tab)"
-              className={`kelvin-type-small inline-flex min-h-11 items-center rounded-full px-2.5 ${T.chip}`}>100-question mock PDF ↗</a>
-          </nav>}
+          {mode === 'practice' && !showingReference && (
+            <nav aria-label="External practice resources" className={`grid min-w-0 gap-1.5 ${typeBank ? 'grid-cols-2' : 'grid-cols-3'}`}>
+              <a href={OFFICIAL_PRACTICE} target="_blank" rel="noopener noreferrer"
+                aria-label={typeBank ? 'ESCO’s free practice exams' : 'ESCO’s free practice exams. Choose Core under 10th Edition.'}
+                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>
+                {typeBank ? 'ESCO practice ↗' : 'ESCO · pick Core ↗'}
+              </a>
+              {!typeBank && <a href={INDEPENDENT_CORE} target="_blank" rel="noopener noreferrer"
+                aria-label="Independent Core practice, EPA608PracticeTest.net"
+                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>Independent Core ↗</a>}
+              <a href={PUBLISHER_MOCK_PDF} target="_blank" rel="noopener noreferrer"
+                aria-label="Third-party 100-question practice mock (PDF, opens in a new tab)"
+                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>100-Q PDF ↗</a>
+            </nav>
+          )}
         </div>
       }
       footer={
