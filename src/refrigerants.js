@@ -1,0 +1,30 @@
+export const REFRIGERANTS = [
+  ['R-11','CFC','Trichlorofluoromethane','1 (Base)','4750',4750,'Low','A1','Centrifugal Chillers','Low-pressure CFC (≤30 psig @ 104°F); ODP baseline = 1.0.'],
+  ['R-12','CFC','Dichlorodifluoromethane','1','10900',10900,'Medium','A1','Auto & Domestic/Comm. Refrig.','Phased-out CFC; service only with recovered/reclaimed supply.'],
+  ['R-22','HCFC','Monochlorodifluoromethane','0.055','1810',1810,'High','A1','Comfort Cooling','Single-component HCFC; NEVER top off with R-410A or drop-ins.'],
+  ['R-123','HCFC','Dichlorotrifluoroethane','0.012','77',77,'Low','B1','Commercial Chillers','Higher-toxicity (B1) low-pressure chiller refrigerant.'],
+  ['R-502','CFC/HCFC','R-115 (51.2%) / R-22 (48.8%)','0.283','4657',4657,'High','A1','Low-Temp Commercial Refrig.','500-series azeotropic blend: constant boiling temp & CAN be topped off.'],
+  ['R-32','HFC','Difluoromethane','0','675',675,'Very High','A2L','Comfort Cooling','Single-component A2L (<10 cm/s); 133.1 psig = 45°F on Fig. 2.'],
+  ['R-134a','HFC','Tetrafluoroethane','0','1430',1430,'Medium','A1','Auto, Domestic & Comm. Refrig.','Medium-pressure A1 HFC (30–155 psig @ 104°F) using POE/PAG oil.'],
+  ['R-404A','HFC','R-143a (52%) / R-125 (44%) / R-134a (4%)','0','3920',3920,'High','A1','Med/Low-Temp Commercial','400-series blend with high GWP (3920); throttle in as LIQUID only.'],
+  ['R-407C','HFC','R-32 (23%) / R-125 (25%) / R-134a (52%)','0','1770',1770,'High','A1','Comfort Cooling R-22 Retrofit','400-series zeotrope with high glide; strip mineral oil for POE.'],
+  ['R-410A','HFC','R-32 (50%) / R-125 (50%)','0','2088',2088,'High','A1','Comfort Cooling','Near-azeotropic 400-series A1 HFC; high pressure requiring rated gauges.'],
+  ['R-422D','HFC','R-125 (65.1%) / R-134a (31.5%) / R-600a (3.4%)','0','2729',2729,'High','A1','Med/Low-Temp HCFC Retrofit','SNAP retrofit blend; EPA approves ZERO direct drop-in replacements.'],
+  ['R-454A','HFC/HFO','R-32 (35%) / R-1234yf (65%)','0','238',238,'High','A2L','Med-Temp Comm./Ind. Refrig.','A2L zeotropic HFC/HFO blend: charge liquid; 1/4" LH cylinder thread.'],
+  ['R-454B','HFC/HFO','R-32 (68.9%) / R-1234yf (31.1%)','0','466',466,'High','A2L','Comfort Cooling','A2L blend: charge liquid; Bubble = Subcool, Dew = Superheat, LH thread.'],
+  ['R-454C','HFC/HFO','R-32 (21.5%) / R-1234yf (78.5%)','0','146',146,'High','A2L','Med-Temp & Comfort Cooling','Low-GWP A2L HFC/HFO blend; requires ≥1" red process-tube band.'],
+  ['R-441A','HC','Ethane / Propane / Butane / Isobutane','0','<5',4,'High','A3','Domestic Fridges & Vending','Higher-flammability A3 hydrocarbon blend; leak-test before ≤500 µm.'],
+  ['R-170','HC','Ethane','0','3',3,'Very High','A3','Ultra-Low Temp Refrigeration','Natural A3 hydrocarbon (GWP 3); ground recovery gear & zero odorants.'],
+  ['R-290','HC','Propane','0','3',3,'High','A3','Commercial & Process Refrig.','Exempt A3 HC; NEVER substitute grilling propane (impurities ruin gear).'],
+  ['R-600','HC','Butane','0','3',3,'Medium','A3','Blended with HC Refrigerants','Medium-pressure A3 hydrocarbon component (GWP 3, ODP 0).'],
+  ['R-600a','HC','Isobutane','0','3',3,'Medium','A3','Domestic Small Appliances','Exempt A3 HC in household freezers; ≥1" red band on service tubes.'],
+  ['R-744','Inorganic','Carbon Dioxide (CO₂)','0','1 (Base)',1,'Very High','A1','Comm. & Ind. Process Refrig.','GWP = 1.0 baseline; Very High pressure (>340 psig @ 104°F); venting-exempt.'],
+  ['R-717','Inorganic','Ammonia (NH₃)','0','0',0,'High','B2L','Industrial Process & Chillers','Exempt natural refrigerant; higher toxicity & mildly flammable (B2L).'],
+  ['R-1234yf','HFO','2,3,3,3-tetrafluoropropene','0','<1',1,'Medium','A2L','Auto, Chillers & New Blends','C=C double-bond A2L HFO; POE-miscible; NO silicone elastomer seals!'],
+  ['R-1234ze(E)','HFO','trans-1,3,3,3-tetrafluoro-1-propene','0','6',6,'Medium','A2L','Chillers, Heat Pumps & Vending','Medium-pressure A2L HFO; incompatible with silicone gaskets.'],
+  ['R-1233zd(E)','HFO (HCFO)','trans-1-chloro-3,3,3-trifluoropropene','0.00034','1-4.5',3,'Low','A1','Chillers and Foam Blowing','Non-flammable (A1) low-pressure chiller HFO/HCFO.'],
+  ['R-1336mzz(Z)','HFO','1,1,1,4,4,4-hexafluoro-2-butene','0','2',2,'Low','A1','Data Center Direct-To-Chip','Non-flammable (A1) low-pressure HFO (≤30 psig @ 104°F).'],
+  ['R-1224yd(Z)','HFO (HCFO)','1-chloro-2,3,3,3-tetrafluoropropene','0.00023','<1',1,'Low','A1','Industrial Chillers & Heat Pumps','Non-flammable (A1) low-pressure HCFO for centrifugal chillers.']
+].map(([ref, family, name, odp, gwp, gwpNum, pressure, ashrae, use, rule]) => ({ ref, family, name, odp, gwp, gwpNum, pressure, ashrae, use, rule }));
+
+export const COMPARE_PRESETS = [['R-410A','R-454B'],['R-22','R-407C'],['R-134a','R-1234yf'],['R-502','R-404A']];

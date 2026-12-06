@@ -32,3 +32,5 @@ export function getTheme(dark, contrast) {
 
 export const SCRIM_BLUR = Object.freeze({ backdropFilter: 'blur(26px) saturate(160%)', WebkitBackdropFilter: 'blur(26px) saturate(160%)' });
 export const GLASS_BLUR = Object.freeze({ backdropFilter: 'blur(28px) saturate(180%)', WebkitBackdropFilter: 'blur(28px) saturate(180%)' });
+
+export const SPRING = 'cubic-bezier(0.22, 1, 0.36, 1)';
