@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import ChoiceSheet from './ChoiceSheet.jsx';
 import { Search, X } from 'lucide-react';
 import { PhasePane } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -6,7 +7,6 @@ import { searchIdentity } from './studyIdentity.js';
 
 const scopes = ['All', 'Chapters', 'Gases', 'Exam Qs'];
 const focusStyle = 'focus-visible:outline-2 focus-visible:outline-offset-2';
-const focusables = 'button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
 function useSearchViewport(open) {
   const [viewport, setViewport] = useState(null);
@@ -44,57 +44,16 @@ function useSearchViewport(open) {
   return open ? viewport : null;
 }
 
-export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, human = true }) {
+export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, human = true, returnFocusRef }) {
   const viewportStyle = useSearchViewport(open);
   const inputRef = useRef(null);
-  const launchRef = useRef(null);
-
-  useLayoutEffect(() => {
-    if (open) {
-      launchRef.current = document.activeElement;
-      inputRef.current?.focus({ preventScroll: true });
-    }
-  }, [open]);
-
-  const close = useCallback(() => {
-    onClose();
-    const launch = launchRef.current;
-    window.requestAnimationFrame(() => {
-      if (launch?.isConnected && document.activeElement === document.body) {
-        launch.focus({ preventScroll: true });
-      }
-    });
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.isComposing || event.defaultPrevented) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-      }
-      if (event.key === 'Tab') {
-        const sheet = inputRef.current?.closest('[role="dialog"]');
-        if (!sheet) return;
-        const controls = [...sheet.querySelectorAll(focusables)].filter((el) => el.getClientRects().length > 0 && el.tabIndex >= 0);
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (!first) return;
-        if (!sheet.contains(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, close]);
-
   return (
-    <NativeSheet motion frost open={open} onClose={close} T={T} label="Search Kelvin"
-      className="kelvin-search-sheet" viewportStyle={viewportStyle} showHandle={false}
-      header={
+    <ChoiceSheet studyHeight open={open} onClose={onClose} T={T} label="Search Kelvin"
+      className="kelvin-search-sheet" viewportStyle={viewportStyle} initialFocusRef={inputRef} returnFocusRef={returnFocusRef}
+      onShortcut={(event, dismiss) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); dismiss(); }
+      }}
+      header={(dismiss) =>
         <div className="space-y-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <form role="search" onSubmit={(event) => { event.preventDefault(); inputRef.current?.blur(); }}
@@ -111,7 +70,7 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
                 </button>
               )}
             </form>
-            <button type="button" aria-label="Close search" onClick={close}
+            <button type="button" aria-label="Close search" onClick={() => { inputRef.current?.blur(); dismiss(); }}
               className={'grid size-11 shrink-0 place-items-center rounded-full ' + T.orb + ' ' + focusStyle}>
               <X size={18} aria-hidden="true" />
             </button>
@@ -147,6 +106,6 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
           </div>
         )}
       </PhasePane>
-    </NativeSheet>
+    </ChoiceSheet>
   );
 }

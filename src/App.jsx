@@ -105,6 +105,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const pathAction = useRef(null);
   const [pathActionVisible, setPathActionVisible] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchLaunch = useRef(null);
+  const assessmentLaunch = useRef(null);
+  const studyOptionsLaunch = useRef(null);
   const [searchQ, setSearchQ] = useState('');
   const [searchScope, setSearchScope] = useState('All');
 
@@ -143,7 +146,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
-  useGlobalScrollLock(Boolean(activeChId || verbatimCh || examOpen || (universal && universal !== 'badges')));
+  useGlobalScrollLock(Boolean(activeChId || verbatimCh || universal === 'study'));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
@@ -158,10 +161,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
   useEffect(() => {
-    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]') && (!anyModal || searchOpen)) { e.preventDefault(); setSearchOpen((s) => !s); } };
+    const onKey = (e) => {
+      if (!e.defaultPrevented && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'
+        && !anyModal && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        searchLaunch.current = document.activeElement;
+        setSearchOpen(true);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [anyModal, searchOpen]);
+  }, [anyModal]);
 
 
   const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
@@ -190,20 +200,30 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setReviewPick(null);
     window.scrollTo(0, 0);
   }
+  function openSearch(event) {
+    searchLaunch.current = event?.currentTarget ?? document.activeElement;
+    sfx.tap();
+    setSearchOpen(true);
+  }
   function openTypePractice(section) {
+    assessmentLaunch.current = studyOptionsLaunch.current;
     setInitialQuestionId(null);
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which) {
+    if (which === 'exam') assessmentLaunch.current = studyOptionsLaunch.current ?? assessmentLaunch.current;
     sfx.tap(); setUniversal(which);
   }
-  function openProctor() { setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
+  function openProctor(opener = studyOptionsLaunch.current) {
+    assessmentLaunch.current = opener;
+    setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
+  }
   function openPathLesson(id, opener) {
     lessonDepth.liftFrom(opener);
     setActiveChId(id);
   }
   function openMission(event) {
-    if (!resumed && doneCount === CORE_PATH.length) { openProctor(); return; }
+    if (!resumed && doneCount === CORE_PATH.length) { openProctor(event?.currentTarget ?? pathAction.current); return; }
     sfx.tap(); openPathLesson(missionTarget.id, event?.currentTarget ?? pathAction.current);
   }
   function skipRecall(event) {
@@ -308,7 +328,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </div>
               <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Theme: ${themeMode}`}><ThemeIcon className="w-4 h-4" /></button>
             </div>
-            <button type="button" onClick={() => { sfx.tap(); setSearchOpen(true); }}
+            <button type="button" onClick={openSearch}
               className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
               <Search className="w-4 h-4 shrink-0" /><span className="truncate">Search (⌘K)</span>
             </button>
@@ -327,7 +347,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
             <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
-            <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
+            <button type="button" onClick={e => { assessmentLaunch.current = e.currentTarget; sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
               <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /><span>Drills &amp; Proctor</span>
               {dueBadge > 0 && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${T.C.amber.solid}`} aria-label={`${dueBadge} to review`}>{dueBadge}</span>}
@@ -350,7 +370,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </span>}
             </div>
             <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
-            <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
+            <button type="button" onClick={e => { assessmentLaunch.current = e.currentTarget; sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
               aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
               className={`kelvin-motion-touch relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <Zap className="w-4 h-4" aria-hidden="true" />
@@ -388,7 +408,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </> : <button type="button" onClick={startRecall} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
             </section>}
 
-            <button type="button" onClick={() => { sfx.tap(); setStudyOptions(true); }}
+            <button type="button" onClick={e => { studyOptionsLaunch.current = e.currentTarget; sfx.tap(); setStudyOptions(true); }}
               className={`kelvin-choice-press flex w-full min-w-0 items-center gap-3 rounded-[24px] px-4 py-3 text-left ${T.canvasCard}`}>
               <BookOpen size={18} className="shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1">
@@ -437,21 +457,21 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
           setTab={(id) => { if (tab !== id) { sfx.tap(); navigateTab(id); } }}
           action={tab === 'path' && pathActionVisible ? null : dockShortcut}
-          onSearch={() => { sfx.tap(); setSearchOpen(true); }} />
+          onSearch={openSearch} />
       </div>
 
       {/* ==================================================================== */}
       {/* HEAVY BLURRED OVERLAYS & OPAQUE LEGIBLE SHEETS                        */}
       {/* ==================================================================== */}
 
-      <SearchSheet NativeSheet={NativeSheet} open={searchOpen} onClose={() => setSearchOpen(false)}
+      <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
         onChoose={(hit) => {
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') setActiveChId(hit.id);
           else if (hit.kind === 'ref') { detailFromSearch.current = true; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
-          else { setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+          else { assessmentLaunch.current = searchLaunch.current; setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
@@ -541,11 +561,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens}
         onClose={() => setUniversal(null)} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
-      {universal === 'exam' && <UniversalExam open T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
+      {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
         onClose={() => setUniversal(null)} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
-      <ExamSheet open={examOpen} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
+      <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
         onClose={() => { setExamOpen(false); setInitialQuestionId(null); }} T={T} sfx={sfx}
         missedIds={missedIds} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />

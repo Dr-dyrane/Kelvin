@@ -119,3 +119,31 @@
   from { opacity: 1; transform: translate(0, 0) scale(1); }
   to { opacity: 0; transform: translate(var(--choice-x, 0px), var(--choice-out-y)) scale(var(--choice-exit-scale)); }
 }
+
+/* Assessment and Search have a stable viewport and independent footer.
+   Compact pickers still size to their content. */
+.kelvin-choice-sheet-custom { display: block; }
+.kelvin-choice-sheet[data-study-height] > .kelvin-choice-sheet-custom {
+  max-block-size: 52%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.kelvin-choice-sheet[data-study-height] > .kelvin-choice-sheet-body { flex: 1 1 auto; }
+.kelvin-choice-sheet-footer {
+  flex: none;
+  max-block-size: 30%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-inline-size: 0;
+  padding: .375rem 1rem .875rem;
+}
+.kelvin-choice-sheet[data-has-footer] > .kelvin-choice-sheet-body { padding-block-end: .5rem; }
+@media (width < 48rem) {
+  .kelvin-choice-sheet[data-study-height][data-side] { block-size: var(--kelvin-phone-sheet-max); }
+  /* Leave room for the input's focus ring within the scrollable header. */
+  .kelvin-choice-sheet[data-study-height] > .kelvin-choice-sheet-custom { padding-block-start: .25rem; }
+  .kelvin-choice-sheet-footer {
+    padding-inline: calc(1rem + var(--safe-left)) calc(1rem + var(--safe-right));
+    padding-block-end: calc(.75rem + var(--safe-bottom));
+  }
+}

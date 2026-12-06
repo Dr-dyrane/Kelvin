@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Award, Calculator, ChevronLeft, Flag, List, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { OfficialPtChart } from './StudyReference.jsx';
-import NativeSheet from './NativeSheet.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { db, useStore } from './appHooks.js';
 import { BADGES, BADGES_KEY, REVIEW_LOG_KEY, awardResults, earnBadge, getUniversalReview, recordFirstReview } from './universalReview.js';
@@ -18,7 +18,7 @@ const iconButton = 'grid size-11 shrink-0 place-items-center rounded-full kelvin
 const fullButton = 'kelvin-type-label min-h-11 rounded-full px-3';
 const card = 'min-w-0 space-y-3 rounded-[28px] p-4 sm:p-5';
 
-export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks }) {
+export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks, returnFocusRef }) {
   const banks = useMemo(() => ({ ...typeBanks, Core: EXAM_BANK }), [typeBanks]);
   const [saved, setSaved] = useState(() => db.get(UNIVERSAL_KEY, null));
   const [panel, setPanel] = useState(null);
@@ -28,7 +28,6 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const [gridSection, setGridSection] = useState(0);
   const [calc, setCalc] = useState(INITIAL_CALCULATOR);
   const titleRef = useRef(null);
-  const restoreRef = useRef(null);
   const data = useMemo(() => hydrateUniversal(banks, saved), [banks, saved]);
   const { attempt, pools } = data ?? {};
   const position = attempt?.position ?? 0;
@@ -60,12 +59,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const contentKey = panel ?? (results ? 'results' : qKey || 'intro');
 
   useEffect(() => {
-    if (!open) { setPanel(null); setCalc(INITIAL_CALCULATOR); return undefined; }
-    restoreRef.current = document.activeElement;
-    return () => {
-      const previous = restoreRef.current;
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
-    };
+    if (!open) { setPanel(null); setCalc(INITIAL_CALCULATOR); }
   }, [open]);
 
   useEffect(() => {
@@ -94,36 +88,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
     sfx?.tap();
   };
 
-  const onKeyDown = (event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      if (panel) setPanel(null); else onClose();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const dialog = event.currentTarget.closest('[role="dialog"]');
-    const controls = [...(dialog?.querySelectorAll('button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], summary, [tabindex="0"]') ?? [])]
-      .filter((element) => element.getClientRects().length);
-    if (!controls.length) return;
-    const first = controls[0], last = controls.at(-1);
-    if ((event.shiftKey && (document.activeElement === first || document.activeElement === titleRef.current)) ||
-        (!event.shiftKey && document.activeElement === last)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    }
-  };
-
-  // Handle keyboard events from the header, controls, and footer without changing NativeSheet for Core.
-  useEffect(() => {
-    if (!open) return undefined;
-    const dialog = titleRef.current?.closest('[role="dialog"]');
-    if (!dialog) return undefined;
-    const handle = (event) => onKeyDown(event);
-    dialog.addEventListener('keydown', handle);
-    return () => dialog.removeEventListener('keydown', handle);
-  }, [open, panel, onClose]);
-
-  const header = (
+  const header = (dismiss) => (
     <div className="flex min-w-0 items-center justify-between gap-2">
       <div className="min-w-0">
         <p className="kelvin-type-label">Universal practice</p>
@@ -135,7 +100,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
           <button type="button" className={iconButton} aria-label="Calculator" title="Calculator" aria-pressed={panel === 'calculator'} onClick={() => changePanel('calculator')}><Calculator size={16} aria-hidden="true" /></button>
           <button type="button" className={iconButton} aria-label="Question list" title="Question list" aria-pressed={panel === 'grid'} onClick={() => changePanel('grid')}><List size={16} aria-hidden="true" /></button>
         </>}
-        <button type="button" className={iconButton} aria-label={q && !results ? 'Save and close Universal practice' : 'Close Universal practice'} onClick={onClose}><X size={16} aria-hidden="true" /></button>
+        <button type="button" className={iconButton} aria-label={q && !results ? 'Save and close Universal practice' : 'Close Universal practice'} onClick={dismiss}><X size={16} aria-hidden="true" /></button>
       </div>
     </div>
   );
@@ -163,7 +128,8 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
 
   return (
     <>
-    <NativeSheet open={open} defaultFull frost showHandle={false} onClose={onClose} T={T} header={header} footer={footer}
+    <ChoiceSheet open={open} studyHeight onClose={onClose} onEscape={panel ? () => setPanel(null) : undefined}
+      returnFocusRef={returnFocusRef} T={T} header={header} footer={footer}
       contentKey={contentKey} label="Universal practice exam">
       {panel === 'pt' ? (
         <section className="space-y-3 min-w-0">
@@ -259,7 +225,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
           <p className={`kelvin-type-callout ${T.sub}`}>Use the P/T chart and basic calculator. Your answers stay on this device if you need a break.</p>
         </section>
       )}
-    </NativeSheet>
+    </ChoiceSheet>
     {open && results && review && resultsSheet === 'review' && <UniversalReviewSheet review={review}
       T={T} seed={attempt.seed} sfx={sfx} picked={pickedReview} onAnswer={onReviewAnswer} onClose={() => setResultsSheet(null)} />}
     {open && results && resultsSheet === 'badges' && <UniversalBadgesSheet badges={badges} T={T} onClose={() => setResultsSheet(null)} />}

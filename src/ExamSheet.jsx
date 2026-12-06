@@ -5,14 +5,14 @@ import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from 
 import { renderStem } from './questionText.jsx';
 import { FIG6_ROWS } from './LearningVisual.jsx';
 import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
-import NativeSheet from './NativeSheet.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
 import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -179,9 +179,9 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const clearReference = () => { setTool(null); setShowGrid(false); };
 
   return (
-    <NativeSheet open={open} defaultFull frost showHandle={false} onClose={confirmRestart ? keepAttempt : onClose} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
+    <ChoiceSheet open={open} studyHeight returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
-      header={!confirmRestart && (
+      header={(dismiss) => !confirmRestart && (
         <div className="space-y-2.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
@@ -193,7 +193,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             <div className={`flex items-center rounded-full ${T.glass}`}>
               <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={() => openTool('pt')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Thermometer className="size-4" aria-hidden="true" /></button>
               <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={() => openTool('calc')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Calculator className="size-4" aria-hidden="true" /></button>
-              <button type="button" aria-label="Close assessment" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full"><X className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Close assessment" onClick={dismiss} className="grid size-11 shrink-0 place-items-center rounded-full"><X className="size-4" aria-hidden="true" /></button>
             </div>
           </div>
           {mode === 'practice' ? (
@@ -361,7 +361,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           </div>
         ))}
       </>}
-    </NativeSheet>
+    </ChoiceSheet>
   );
 }
 

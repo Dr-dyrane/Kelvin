@@ -1,20 +1,16 @@
-/* Sized against the visible iPhone viewport, not the area covered by the
-   keyboard. The variables are only supplied at normal page zoom. */
-.kelvin-search-sheet {
-  top: var(--kelvin-search-offset, 0px);
-  bottom: auto;
-  height: var(--kelvin-search-height, 100dvh);
-}
+/* The visual viewport, not the layout viewport, is the part left above
+   Safari's keyboard. At page zoom normal document panning stays in charge. */
 @media (width < 48rem) {
-  .kelvin-sheet-overlay.kelvin-search-sheet .kelvin-sheet-panel {
-    height: min(var(--kelvin-phone-sheet-max), calc(var(--kelvin-search-height, 100dvh) - var(--safe-top)));
-    max-height: min(var(--kelvin-phone-sheet-max), calc(var(--kelvin-search-height, 100dvh) - var(--safe-top)));
-    transition: none !important;
+  .kelvin-choice-sheet.kelvin-search-sheet[data-side] {
+    --kelvin-search-visible-height: var(--kelvin-search-height, 100dvh);
+    --kelvin-search-sheet-size: min(var(--kelvin-phone-sheet-max), max(0px, calc(var(--kelvin-search-visible-height) - var(--safe-top))));
+    inset-block-start: calc(var(--kelvin-search-offset, 0px) + var(--kelvin-search-visible-height) - var(--kelvin-search-sheet-size));
+    inset-block-end: auto;
+    margin-block: 0;
+    block-size: var(--kelvin-search-sheet-size);
+    max-block-size: var(--kelvin-search-sheet-size);
   }
 }
 @media (width >= 48rem) {
-  .kelvin-sheet-overlay.kelvin-search-sheet .kelvin-sheet-panel {
-    height: 100%;
-    max-height: 100%;
-  }
+  .kelvin-choice-sheet.kelvin-search-sheet[data-side] { --choice-width: 31.25rem; }
 }
