@@ -3,20 +3,19 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
 import TypeVisual from './TypeVisual.jsx';
-import { useStore } from './appHooks.js';
+import { db, useStore } from './appHooks.js';
+import { normalizeTypeLessonDraft, openTypeLessonDraft, TYPE_LESSON_DRAFT_KEY } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam }) {
   const [completed, setCompleted] = useStore('kelvin_type_lessons_v41', {});
-  const [draft, setDraft] = useStore('kelvin_type_lesson_draft_v41', null);
+  const [draft, setDraft] = useState(() => normalizeTypeLessonDraft(db.get(TYPE_LESSON_DRAFT_KEY, null)));
   const [section, setSection] = useState(null);
   const [lessonId, setLessonId] = useState(null);
-  const [stage, setStage] = useState('learn');
-  const [active, setActive] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const { stage = 'learn', active = false, selected = null, optionOrder = [] } = draft ?? {};
   const group = UNIVERSAL_LESSONS[section];
   const item = group?.lessons.find(l => l.id === lessonId);
-  const options = item ? [0, 1, 2].map((_, i) => (i + item.id.length) % 3).map(i => ({ id: i, text: item.options[i] })) : [];
+  const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;
   const titleId = useId();
   const heading = useRef(null);
@@ -52,14 +51,21 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     return () => dialog.removeEventListener('keydown', fn);
   }, [onClose]);
 
+  function saveDraft(value) {
+    // Persist in the interaction so closing the sheet immediately cannot drop the last step.
+    db.set(TYPE_LESSON_DRAFT_KEY, value);
+    setDraft(value);
+  }
   function openLesson(which, id) {
+    const restored = openTypeLessonDraft(draft, which, id);
+    if (!restored) return;
     sfx.tap();
     setSection(which);
     setLessonId(id);
-    setDraft({ section: which, lessonId: id });
-    setStage('learn');
-    setActive(false);
-    setSelected(null);
+    saveDraft(restored);
+  }
+  function updateDraft(change) {
+    saveDraft(normalizeTypeLessonDraft({ ...draft, ...change }));
   }
   function openSection(which) {
     sfx.tap();
@@ -88,9 +94,9 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         className={`min-h-11 w-full rounded-full px-4 kelvin-type-label disabled:opacity-50 ${T.primary}`}
         onClick={() => {
           sfx.tap();
-          if (stage === 'learn') { setStage('check'); return; }
+          if (stage === 'learn') { updateDraft({ stage: 'check' }); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
-          setDraft(null);
+          saveDraft(null);
           openSection(section);
         }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</button>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
@@ -113,7 +119,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">{group.label}</h3>
         <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>
         {next && <button type="button" onClick={() => openLesson(section, next)}
-          className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.primary}`}>Start next lesson</button>}
+          className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.primary}`}>{resume?.id === next ? 'Continue lesson' : 'Start next lesson'}</button>}
         {group.lessons.map((l, index) => (
           <button key={l.id} type="button" onClick={() => openLesson(section, l.id)}
             className={`min-h-11 w-full flex min-w-0 items-center gap-3 rounded-[20px] p-3 text-left ${T.sheetCard}`}>
@@ -130,7 +136,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           {item.variant && <>
             <TypeVisual domain={group.domain} variant={item.variant} active={active} />
             <button type="button" aria-pressed={active} className={`min-h-11 rounded-full px-4 kelvin-type-label ${T.chip}`}
-              onClick={() => { sfx.tap(); setActive(x => !x); }}>{active ? 'Reset diagram' : item.action}</button>
+              onClick={() => { sfx.tap(); updateDraft({ active: !active }); }}>{active ? 'Reset diagram' : item.action}</button>
           </>}
           {lens === 'exam' ? <p className={`kelvin-type-callout ${T.sub}`}>{item.exam}</p>
             : <StudyDisclosure T={T} label="Exam wording" side="center">
@@ -142,13 +148,13 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         </> : <>
           <p className="kelvin-type-body">{item.prompt}</p>
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
-            onClick={() => { setSelected(option.id); if (option.id === 0) sfx.ok(); else sfx.tap(); }}
+            onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else sfx.tap(); }}
             className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
             {option.text}
           </button>)}
           {selected !== null && <div role="status" className={`rounded-[20px] p-3 ${T.well}`}>
             <p className="kelvin-type-callout">{correct ? item.reason : 'Not quite. Try another answer, or go back to the lesson.'}</p>
-            {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={() => setStage('learn')}>Review the lesson</button>}
+            {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={() => updateDraft({ stage: 'learn' })}>Review the lesson</button>}
           </div>}
         </>}
         <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Source ↗</a>

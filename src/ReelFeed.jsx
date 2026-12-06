@@ -4,6 +4,7 @@ import { beatCopy } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { HUMAN_REEL_CHECKS } from './humanPractice.js';
+import { REEL_ANSWER_WHY, reelGateWhy } from './reelFeedback.js';
 import { InteractiveStage } from './LearningVisual.jsx';
 import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
@@ -14,15 +15,25 @@ const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
 const choice = 'min-h-11 min-w-0 w-full rounded-2xl px-3 py-2 text-left kelvin-type-callout';
 
+function ReelFeedback({ T, answered, correct, why }) {
+  return <div role="status" aria-atomic="true" className={answered ? undefined : "sr-only"}>
+    {answered && <p className={`kelvin-type-callout ${T.sub}`}>
+      <strong>{correct ? 'That’s right.' : 'Not quite.'}</strong> {why}
+    </p>}
+  </div>;
+}
+
 function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
+  const gateIndex = Math.floor(Number(entry.gateId.slice(2)) / 4);
   const [prompt, ...options] = lens === 'exam'
-    ? entry.gate : HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)];
+    ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
   return <article className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
     <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
     <h2 className={titleClass}>{prompt}</h2>
     {options.map((label, index) => <button type="button" key={label} aria-pressed={selected === index}
       onClick={() => { onChoose(index); index === 0 ? sfx.ok() : sfx.err(); }}
       className={`${choice} ${selected === undefined ? T.well : index === 0 ? T.C.emerald.solid : selected === index ? T.C.amber.soft : T.well}`}>{label}</button>)}
+    <ReelFeedback T={T} answered={selected !== undefined} correct={selected === 0} why={reelGateWhy(gateIndex)} />
   </article>;
 }
 
@@ -32,14 +43,16 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const [actions, setActions] = useState(false);
   const [diagram, setDiagram] = useState(false);
   const [title, hook] = beatCopy(beat, lens);
+  const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
   return <article className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
-      <button type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
+      {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
+        : <button type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
         className={`size-11 shrink-0 rounded-full grid place-items-center ${actions ? T.well : ''}`}
-        onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
+        onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>}
     </div>
     <ChoiceSheet T={T} open={diagram} side="right" roomy onClose={() => setDiagram(false)} label="Live diagram">
       <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused />
@@ -56,12 +69,12 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       </div>
     </ChoiceSheet>
     {quiz ? <section className="space-y-2">
-      <h2 className={titleClass}>{renderStem(beat.qStem, true)}</h2>
-      {shuffleDet(beat.qOpts, beat.id).map((option, index) =>
+      <h2 className="kelvin-type-headline">{renderStem(beat.qStem, true)}</h2>
+      {options.map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
-      <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
+      <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="space-y-3 my-auto pb-3">
       <ReelIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>

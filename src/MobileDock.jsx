@@ -9,8 +9,14 @@ const UP = 16;
 
 export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
   const [minimized, setMinimized] = useState(false);
+  const keepOpenUntil = useRef(0);
 
-  useEffect(() => { setMinimized(false); }, [tab, reelFilter]);
+  useEffect(() => {
+    // A restored tab position can fire a late scroll event. Keep the tabs
+    // reachable when entering a tab or explicitly expanding the dock.
+    keepOpenUntil.current = performance.now() + 280;
+    setMinimized(false);
+  }, [tab, reelFilter]);
   useEffect(() => {
     if (paused) return undefined;
     const target = (tab === 'reel' && reelScrollRef.current) || window;
@@ -29,7 +35,7 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       if (travel <= -UP) { travel = 0; setMinimized(false); }
       else if (next >= START && travel >= DOWN) {
         travel = 0;
-        if (!document.activeElement?.matches('.kelvin-dock-expanded button:focus-visible')) setMinimized(true);
+        if (performance.now() >= keepOpenUntil.current && !document.activeElement?.matches('.kelvin-dock-expanded button:focus-visible')) setMinimized(true);
       }
     };
     const requestCheck = () => {
@@ -41,7 +47,7 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [tab, paused, reelScrollRef, reelFilter]);
-  return [minimized, () => setMinimized(false)];
+  return [minimized, () => { keepOpenUntil.current = performance.now() + 600; setMinimized(false); }];
 }
 
 export default function MobileDock({ T, items, tab, setTab, minimized, expand, onSearch, action, expandedAccessory }) {

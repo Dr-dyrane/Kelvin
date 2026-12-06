@@ -26,6 +26,11 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect }) {
         </button>
         <h3 ref={title} tabIndex={-1} className="kelvin-type-title">{section.label}</h3>
       </>}
+      {!section && <button type="button" onClick={() => onSelect('round')}
+        className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-full px-3 text-left ${T.well}`}>
+        <Zap size={16} className="shrink-0" aria-hidden="true" />
+        <span className="flex-1 min-w-0">Start a Quick Round</span><ChevronRight size={16} className="shrink-0" aria-hidden="true" />
+      </button>}
       {section ? section.items.map(([id, label]) => <button key={id} type="button"
         className={`kelvin-choice-press kelvin-type-label flex w-full min-w-0 items-center justify-between gap-2 rounded-[20px] p-4 text-left ${T.sheetCard}`}
         onClick={() => onSelect(id)}><span>{label}</span><ChevronRight size={18} className="shrink-0" aria-hidden="true" /></button>)

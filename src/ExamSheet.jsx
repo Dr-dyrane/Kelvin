@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Award, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
-import { CORE_CASES } from './corePracticeCases.js';
+import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from './coreDrills.js';
 import { renderStem } from './questionText.jsx';
 import { FIG6_ROWS } from './LearningVisual.jsx';
 import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
@@ -12,13 +12,14 @@ import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS }
 
 import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-const CORE_DRILLS = [...CORE_CASES, ...EXAM_BANK];
-
-export default function ExamSheet({ open, initialMode, initialDomain, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [idx, setIdx] = useState(0);
   const [ans, setAns] = useState({});
+  const [practiceAnswers, setPracticeAnswers] = useState({});
+  const [missingQuestion, setMissingQuestion] = useState(false);
+  const [attemptReview, setAttemptReview] = useState(null);
   const [typeAnswers, setTypeAnswers] = useStore('kelvin_type_practice_v41', {});
   const [conf, setConf] = useState('sure');
   const [flags, setFlags] = useState([]);
@@ -31,21 +32,44 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
   const [cOp, setCOp] = useState(null);
   const [cFresh, setCFresh] = useState(true);
 
-  useIso(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(initialMode === 'proctor' ? 0 : nextExpandedTypeQuestion(initialDomain, typeAnswers)); } } }, [open, initialMode, initialDomain]);
+  useIso(() => {
+    if (!open) return;
+    setTool(null);
+    setShowGrid(false);
+    setMissingQuestion(false);
+    setAttemptReview(null);
+    if (initialMode === 'practice' && initialQuestionId != null) {
+      const launch = findCoreDrillLaunch(initialQuestionId);
+      setMode('practice');
+      setDom(launch?.domain ?? 'All');
+      setIdx(launch?.index ?? 0);
+      setMissingQuestion(!launch);
+      setConf('sure');
+      setPracticeAnswers((previous) => {
+        if (!Object.hasOwn(previous, initialQuestionId)) return previous;
+        const next = { ...previous };
+        delete next[initialQuestionId];
+        return next;
+      });
+      return;
+    }
+    if (initialMode) setMode(initialMode);
+    if (initialDomain) {
+      setDom(initialDomain);
+      setIdx(initialMode === 'proctor' ? 0 : nextExpandedTypeQuestion(initialDomain, typeAnswers));
+    }
+  }, [open, initialMode, initialDomain, initialQuestionId]);
   const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
   const typeBank = mode === 'practice' && Object.hasOwn(ALL_TYPE_PRACTICE, dom) ? ALL_TYPE_PRACTICE[dom] : null;
   const pool = useMemo(() => {
     if (mode === 'proctor') return shuffleDet(EXAM_BANK, `proc_${seed}`).slice(0, 25).map((x) => x.item);
-    if (typeBank) return typeBank;
-    if (dom === 'New Core cases') return CORE_CASES;
-    if (dom === 'Focus') { const m = CORE_DRILLS.filter((q) => missedIds.includes(q.id)); return m.length ? m : CORE_DRILLS.filter((q) => q.dom === 'PT & Math'); }
-    return dom === 'All' ? CORE_DRILLS : CORE_DRILLS.filter((q) => q.dom === dom);
-  }, [mode, dom, missedIds, seed, typeBank]);
+    return typeBank ?? corePracticePool(dom, attemptReview ?? missedIds);
+  }, [mode, dom, missedIds, seed, typeBank, attemptReview]);
 
   const q = pool[Math.min(idx, pool.length - 1)] || EXAM_BANK[0];
   const opts = useMemo(() => shuffleDet(q.opts, typeBank ? q.id + '_type-v1' : `${q.id}_${seed}`), [q, seed, typeBank]);
-  const picked = (typeBank ? typeAnswers : ans)[q.id];
+  const picked = (typeBank ? typeAnswers : mode === 'practice' ? practiceAnswers : ans)[q.id];
   const typedCount = typeBank?.filter(({ id }) => Number.isInteger(typeAnswers[id])).length ?? 0;
 
   const resetTypeSet = () => {
@@ -55,8 +79,28 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
     setIdx(0);
     sfx.tap();
   };
-  const resetProctor = () => { sfx.tap(); setMode('proctor'); setSeed((s) => s + 1); setIdx(0); setAns({}); setFlags([]); setSubmitted(false); setShowGrid(false); setTool(null); };
+  const resetProctor = () => { sfx.tap(); setMode('proctor'); setSeed((s) => s + 1); setIdx(0); setAns({}); setFlags([]); setSubmitted(false); setShowGrid(false); setTool(null); setMissingQuestion(false); };
   const rightCount = useMemo(() => pool.reduce((acc, item) => acc + (ans[item.id] !== undefined && shuffleDet(item.opts, `${item.id}_${seed}`)[ans[item.id]]?.ok ? 1 : 0), 0), [pool, ans, seed]);
+
+  const attemptMistakes = mode === 'proctor' && submitted && rightCount < 18
+    ? answeredIncorrectCoreIds(pool, ans, seed)
+    : [];
+  const reviewAttemptMistakes = () => {
+    const ids = attemptMistakes;
+    sfx.tap();
+    setAttemptReview(ids);
+    setMissingQuestion(false);
+    setMode('practice');
+    setDom('Focus');
+    setIdx(0);
+    setConf('sure');
+    setPracticeAnswers((previous) => {
+      const next = { ...previous };
+      ids.forEach((id) => { delete next[id]; });
+      return next;
+    });
+    clearReference();
+  };
 
   const pressCalc = (k) => {
     sfx.tap();
@@ -81,17 +125,19 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
     setShowGrid(false);
     setTool((current) => current === id ? null : id);
   };
+  const canReviewMissed = attemptMistakes.length > 0;
+  const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
   const clearReference = () => { setTool(null); setShowGrid(false); };
 
   return (
-    <NativeSheet open={open} defaultFull frost showHandle={false} onClose={onClose} T={T} contentKey={tool ?? (showingReference ? 'grid' : submitted ? 'result' : q.id)}
+    <NativeSheet open={open} defaultFull frost showHandle={false} onClose={onClose} T={T} contentKey={tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       header={
         <div className="space-y-2.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
-              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(nextExpandedTypeQuestion(dom, typeAnswers)); setSubmitted(false); clearReference(); }}
+              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(nextExpandedTypeQuestion(dom, typeAnswers)); setSubmitted(false); setMissingQuestion(false); clearReference(); }}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Drills</button>
               <button type="button" aria-pressed={mode === 'proctor'} onClick={resetProctor}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Proctor</button>
@@ -104,8 +150,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           </div>
           {mode === 'practice' ? (
             <StudyPicker T={T} label="Practice topic" value={dom}
-              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); clearReference(); }}
-              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${missedIds.length})` : d === 'All' ? 'Core · all topics' : d])} />
+              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
+              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
           ) : !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
@@ -142,7 +188,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
               {idx < 24 ? 'Next Question' : `Submit Proctor Exam (${Object.keys(ans).length}/25)`}
             </button>
           </div>
-        ) : mode === 'practice' ? (
+        ) : mode === 'practice' && !missingQuestion ? (
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
             <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`flex-1 h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Next ({idx + 1}/{pool.length})</button>
@@ -181,7 +227,19 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${rightCount >= 18 ? T.C.emerald.solid : T.C.red.solid}`}><Award className="w-8 h-8 text-white" /></div>
           <div className="text-3xl font-black tabular-nums">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
           <p className="kelvin-type-label">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
-          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Start a new practice test</button>
+          {canReviewMissed ? (
+            <button type="button" onClick={reviewAttemptMistakes} className={`w-full min-h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Review missed questions</button>
+          ) : canStartTypeI && (
+            <button type="button" onClick={() => { onClose(); onNextType(); }} className={`w-full min-h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Choose a Type to study</button>
+          )}
+          <button type="button" onClick={resetProctor} className={`w-full h-11 rounded-full kelvin-type-label ${canReviewMissed || canStartTypeI ? T.chip : T.C.blue.solid}`}>Start a new practice test</button>
+        </div>
+      ) : missingQuestion ? (
+        <div className={`rounded-[28px] p-4 space-y-3 ${T.sheetCard}`}>
+          <h3 className="kelvin-type-headline">Question not available</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>This question may have moved. Choose a topic or browse all Core drills.</p>
+          <button type="button" onClick={() => { sfx.tap(); setDom('All'); setIdx(0); setMissingQuestion(false); }}
+            className={`min-h-11 w-full rounded-full kelvin-type-label ${T.C.blue.solid}`}>Browse Core drills</button>
         </div>
       ) : (
         <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
@@ -212,11 +270,14 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
                     o.ok ? sfx.ok() : sfx.err();
                     return;
                   }
-                  setAns((a) => ({ ...a, [q.id]: i }));
                   if (mode === 'practice') {
+                    setPracticeAnswers((a) => ({ ...a, [q.id]: i }));
                     if (o.ok && conf === 'sure') { sfx.ok(); setMissedIds((m) => m.filter((x) => x !== q.id)); }
                     else { o.ok ? sfx.pair() : sfx.err(); setMissedIds((m) => (m.includes(q.id) ? m : [...m, q.id])); }
-                  } else sfx.tap();
+                  } else {
+                    setAns((a) => ({ ...a, [q.id]: i }));
+                    sfx.tap();
+                  }
                 }} className={`w-full min-h-11 p-3.5 rounded-2xl text-left kelvin-type-callout flex items-center justify-between gap-2 ${cls}`}>
                   <span>{o.item}</span>{reveal && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
                 </button>

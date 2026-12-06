@@ -136,7 +136,7 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
                   <span className={'kelvin-type-small rounded-full px-2 py-0.5 ' + T.C.blue.soft}>{hit.badge}</span>
                   <span className="kelvin-type-headline min-w-0 [overflow-wrap:anywhere]">{hit.title}</span>
                 </div>
-                <p className={'kelvin-type-callout line-clamp-2 [overflow-wrap:anywhere] ' + T.sub}>{hit.sub}</p>
+                {hit.kind !== 'q' && hit.sub && <p className={'kelvin-type-callout line-clamp-2 [overflow-wrap:anywhere] ' + T.sub}>{hit.sub}</p>}
               </button>
             </li>
           ))}

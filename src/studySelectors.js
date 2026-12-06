@@ -1,6 +1,6 @@
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
 import { EXAM_BANK } from './examBank.js';
-import { CORE_CASES } from './corePracticeCases.js';
+import { searchCoreDrills } from './coreDrills.js';
 import { REFRIGERANTS } from './refrigerants.js';
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS } from './humanPractice.js';
@@ -57,8 +57,6 @@ export function selectRefrigerants(chartFilter, chartQ) {
   });
 }
 
-const SEARCH_DRILLS = [...CORE_CASES, ...EXAM_BANK];
-
 export function selectSearchHits(searchScope, searchQ, human) {
   const q = searchQ.trim().toLowerCase();
   const chs = (searchScope === 'All' || searchScope === 'Chapters')
@@ -66,6 +64,6 @@ export function selectSearchHits(searchScope, searchQ, human) {
   const gases = (searchScope === 'All' || searchScope === 'Gases')
     ? REFRIGERANTS.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
-    ? SEARCH_DRILLS.filter((x) => !q || `${x.stem} ${x.trap}`.toLowerCase().includes(q)).map((x) => ({ kind: 'q', dom: x.dom, badge: x.dom, title: x.stem, sub: x.trap })) : [];
+    ? searchCoreDrills(q) : [];
   return [...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6)];
 }

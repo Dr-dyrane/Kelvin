@@ -103,3 +103,9 @@ The separate Universal simulator draws 25 questions per section, requires 18 in 
 After submitting, the results offer one review. A lower-scoring section with answered misses takes priority; repeated misses on a mapped topic direct the learner to that topic's existing lessons and a separate practice question. Skipped questions affect scores but don't count as evidence of a misconception. Review feedback never appears during the closed-book run and doesn't change the score.
 
 Badges mark a passed practice section, all four passed in one attempt, or a first-try correction on a fresh review question. They stay on the device and are available under Universal results or Study options. They aren't certification or evidence of delayed retention.
+
+### Reliability pass
+
+Phone tabs keep their own scroll positions for the current session. Open a new tab at its top; return to the place left in a visited tab. Search opens the specific question and keeps the answer out of the search listing. Learn and Exam remain available offline after the app is cached. Type lesson drafts preserve the diagram, question order, and selected feedback.
+
+Share `/?quick=1` to open the existing Quick Round sheet directly over Path. The link is consumed once; closing the sheet or refreshing does not reopen it. Quick Round is also available from the first Study options view.

@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { shuffleDet } from '../src/examBank.js';
+import { selectSearchHits } from '../src/studySelectors.js';
+import { answeredIncorrectCoreIds, CORE_DRILLS, corePracticePool, findCoreDrillLaunch } from '../src/coreDrills.js';
+
+test('Core question search shows stems without hints and launches the matching question, not the first topic item', () => {
+  const hits = selectSearchHits('Exam Qs', ' laboratory absolute-pressure sensor ', true);
+  assert.equal(hits.length, 1);
+  const hit = hits[0];
+  assert.equal(hit.id, 'core-case-7');
+  assert.equal(hit.kind, 'q');
+  assert.deepEqual(Object.keys(hit).sort(), ['badge', 'dom', 'id', 'kind', 'title']);
+  const launch = findCoreDrillLaunch(hit.id);
+  assert.equal(launch.domain, 'Cycle & Gauges');
+  assert.ok(launch.index > 0);
+  assert.equal(corePracticePool(launch.domain)[launch.index].stem, hit.title);
+});
+
+test('every searchable Core question has one stable identity and an exact pool position', () => {
+  assert.equal(new Set(CORE_DRILLS.map(({ id }) => id)).size, CORE_DRILLS.length);
+  for (const question of CORE_DRILLS) {
+    const launch = findCoreDrillLaunch(question.id);
+    assert.equal(corePracticePool(launch.domain)[launch.index], question);
+  }
+  assert.equal(findCoreDrillLaunch('missing-id'), null);
+});
+
+test('post-Core review identifies answered mistakes only, excluding skipped and correct answers', () => {
+  const seed = 42;
+  const [wrong, right, skipped] = CORE_DRILLS;
+  const answers = {
+    [wrong.id]: shuffleDet(wrong.opts, `${wrong.id}_${seed}`).findIndex((choice) => !choice.ok),
+    [right.id]: shuffleDet(right.opts, `${right.id}_${seed}`).findIndex((choice) => choice.ok),
+  };
+  const review = answeredIncorrectCoreIds([wrong, right, skipped], answers, seed);
+  assert.deepEqual(review, [wrong.id]);
+  assert.deepEqual(corePracticePool('Focus', review), [wrong]);
+});

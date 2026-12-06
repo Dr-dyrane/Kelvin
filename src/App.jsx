@@ -33,6 +33,8 @@ import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
+import { useTabScroll } from './useTabScroll.js';
+import { isQuickEntry, stripQuickEntry } from './quickEntry.js';
 import CourseMission from './CourseMission.jsx';
 import { getCourseMission, recommendPath, usesCourseMission } from './courseMissions.js';
 import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMission.js';
@@ -114,7 +116,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [verbatimCh, setVerbatimCh] = useState(null);
   const [universal, setUniversal] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
-  const [quickRoundOpen, setQuickRoundOpen] = useState(false);
+  const quickEntry = useRef(typeof window !== 'undefined' && isQuickEntry(window.location.search));
+  const [quickRoundOpen, setQuickRoundOpen] = useState(quickEntry.current);
+  const [initialQuestionId, setInitialQuestionId] = useState(null);
   const [examOpen, setExamOpen] = useState(false);
   const [examMode, setExamMode] = useState('practice');
   const [examDom, setExamDom] = useState('All');
@@ -134,6 +138,16 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   useEffect(() => { document.title = 'Kelvin'; }, []);
   const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
   useGlobalScrollLock(anyModal);
+  const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
+  // An incoming class link opens one sheet over Path, not a new navigation
+  // state that reappears every time the learner hits Back or reloads.
+  useIso(() => {
+    if (!quickEntry.current) return;
+    quickEntry.current = false;
+    navigateTab('path', { top: true });
+    window.history.replaceState(window.history.state, '', stripQuickEntry(window.location.href));
+  });
+
 
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
@@ -176,12 +190,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     window.scrollTo(0, 0);
   }
   function openTypePractice(section) {
+    setInitialQuestionId(null);
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which) {
     sfx.tap(); setUniversal(which);
   }
-  function openProctor() { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
+  function openProctor() { setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
   function openMission() {
     if (!resumed && doneCount === CORE_PATH.length) { openProctor(); return; }
     sfx.tap(); setActiveChId(missionTarget.id);
@@ -230,13 +245,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setDrafts((all) => { const { [id]: removed, ...rest } = all; return removed ? rest : all; });
     setResult({ id, needsPractice, courseMission, applied: applied && !needsPractice && !mastery[id]?.appliedAt });
     if (!needsPractice) setMissedIds((all) => all.filter((qid) => qid !== `q_${id}`));
-    setTab('path');
+    navigateTab('path', { top: true });
     setActiveChId(null);
-    window.requestAnimationFrame(() => window.scrollTo(0, 0));
   };
   const exitWarmup = (start) => {
     setShowWarmup(false);
-    setTab('path');
+    navigateTab('path', { top: true });
     if (start) setActiveChId('ch2');
   };
   const missionRecall = reviewChapter && getCourseMission(reviewChapter.id)?.recall;
@@ -290,7 +304,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </button>
             <nav className="space-y-1 pt-1">
               {NAV_ITEMS.map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); setTab(id); }}
+                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); navigateTab(id); }}
                   className={`kelvin-weight-semibold w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-xs ${tab === id ? T.C.blue.solid : T.chip}`}>
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
@@ -299,6 +313,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           </div>
           <div className="space-y-2">
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
+            {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
             <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
@@ -313,16 +328,16 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
-            <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
-              <ThemeIcon className="w-4 h-4" />
-            </button>
-            {!online ? (
-              <div role="group" aria-label="Learn or Exam" className={`kelvin-weight-medium w-[152px] mx-auto h-10 rounded-full flex items-center justify-center gap-1.5 text-xs ${T.C.amber.solid}`}>
-                <WifiOff className="w-3.5 h-3.5 text-[#111827]" /><span>Offline</span>
-              </div>
-            ) : (
-              <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
-            )}
+            <div className="relative size-11">
+              <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+                <ThemeIcon className="w-4 h-4" />
+              </button>
+              {!online && <span role="status" title="Offline; your study material is still available"
+                className={`pointer-events-none absolute -bottom-0.5 -right-0.5 size-5 grid place-items-center rounded-full ${T.C.amber.soft}`}>
+                <WifiOff size={12} aria-hidden="true" /><span className="sr-only">Offline</span>
+              </span>}
+            </div>
+            <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
               aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
               className={`kelvin-motion-touch relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
@@ -410,7 +425,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
               onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
-              onOpenPressureChart={() => { sfx.tap(); setLabFigure(6); setLabTab('figures'); setTab('lab'); window.scrollTo(0, 0); }} />
+              onOpenPressureChart={() => { sfx.tap(); setLabFigure(6); setLabTab('figures'); navigateTab('lab', { top: true }); }} />
             <BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />
           </PageFrame>
         )}
@@ -420,7 +435,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           pair={comparePair} onPair={setComparePair} />}
 
         <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
-          setTab={(id) => { if (tab !== id) { sfx.tap(); setTab(id); } }}
+          setTab={(id) => { if (tab !== id) { sfx.tap(); navigateTab(id); } }}
           action={tab === 'path' && pathActionVisible ? null : dockShortcut}
           onSearch={() => { sfx.tap(); setSearchOpen(true); }} />
       </div>
@@ -435,8 +450,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') setActiveChId(hit.id);
-          else if (hit.kind === 'ref') { setTab('chart'); setDetailRef(hit.ref); }
-          else { setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+          else if (hit.kind === 'ref') { navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
+          else { setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {/* 3. Refrigerant comparison Sheet */}
@@ -568,9 +583,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         onClose={() => setUniversal(null)} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
-      <ExamSheet open={examOpen} initialMode={examMode} initialDomain={examDom} onClose={() => setExamOpen(false)} T={T} sfx={sfx}
+      <ExamSheet open={examOpen} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
+        onClose={() => { setExamOpen(false); setInitialQuestionId(null); }} T={T} sfx={sfx}
         missedIds={missedIds} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
-        onJumpCh={(id) => setActiveChId(id)} />
+        onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
     </div>
   );
 }
