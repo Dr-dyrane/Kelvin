@@ -16,6 +16,10 @@
   --kelvin-ambient-wine: rgb(158 44 91 / 24%);
   --kelvin-ambient-base: #0c0910;
   --kelvin-ambient-edge: #110a10;
+  --kelvin-home-edge: #201225;
+  --kelvin-home-plum: rgba(104, 52, 144, .34);
+  --kelvin-home-wine: rgba(124, 43, 76, .27);
+  --kelvin-home-veil: rgba(35, 20, 43, .78);
   --kelvin-ambient-mask: rgb(19 13 24 / 73%);
   --kelvin-ambient-mask-mid: rgb(19 13 24 / 35%);
   --kelvin-brand-fill: #864796;
@@ -29,6 +33,8 @@
     --kelvin-mask-top: var(--kelvin-ambient-mask);
     --kelvin-mask-mid: var(--kelvin-ambient-mask-mid);
     background-image:
+      radial-gradient(ellipse 68% 9rem at 24% 100%, var(--kelvin-atmosphere-floor-plum, transparent), transparent),
+      radial-gradient(ellipse 72% 10rem at 90% 100%, var(--kelvin-atmosphere-floor-wine, transparent), transparent),
       radial-gradient(ellipse clamp(18rem, 48vw, 46rem) 35rem at var(--kelvin-ambient-origin) 3rem, var(--kelvin-ambient-plum), transparent),
       radial-gradient(ellipse clamp(18rem, 52vw, 50rem) 39rem at var(--kelvin-ambient-echo) min(65dvh, 35rem), var(--kelvin-ambient-wine), transparent),
       linear-gradient(148deg, var(--kelvin-ambient-base), var(--kelvin-ambient-edge));
@@ -38,6 +44,10 @@
   /* Change where the light lands, not what a color means. */
   .kelvin-first-screen { --kelvin-ambient-origin: 30%; }
   .kelvin-lesson { --kelvin-ambient-origin: 46%; --kelvin-ambient-echo: 86%; }
+  :root[data-kelvin-appearance="dark"] .kelvin-lesson {
+    --kelvin-atmosphere-floor-plum: var(--kelvin-home-plum);
+    --kelvin-atmosphere-floor-wine: var(--kelvin-home-wine);
+  }
   [data-kelvin-destination="reel"] { --kelvin-ambient-origin: 72%; --kelvin-ambient-echo: 12%; }
   [data-kelvin-destination="chart"] { --kelvin-ambient-origin: 12%; --kelvin-ambient-echo: 72%; }
   [data-kelvin-destination="lab"] { --kelvin-ambient-origin: 82%; --kelvin-ambient-echo: 26%; }

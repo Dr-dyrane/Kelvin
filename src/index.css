@@ -41,7 +41,7 @@ html,
 body,
 #root {
   min-height: 100%;
-  background-color: var(--kelvin-surface);
+  background-color: var(--kelvin-home-edge, var(--kelvin-surface));
 }
 
 .kelvin-story {
@@ -76,6 +76,14 @@ body,
 
   .kelvin-sheet-overlay {
     padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+
+  /* Paint the gap under a sheet, not the content or the keyboard-safe inset. */
+  :root[data-kelvin-appearance="dark"] :is(.kelvin-sheet-overlay, .kelvin-story) {
+    background-image:
+      radial-gradient(ellipse 68% 7.5rem at 24% 100%, var(--kelvin-home-plum), transparent),
+      radial-gradient(ellipse 72% 8.5rem at 90% 100%, var(--kelvin-home-wine), transparent),
+      linear-gradient(to top, var(--kelvin-home-veil), transparent calc(var(--safe-bottom) + 2.5rem));
   }
 
   .kelvin-sheet-panel {

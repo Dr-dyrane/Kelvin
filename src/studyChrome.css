@@ -76,7 +76,7 @@
     outline: 2px solid var(--kelvin-glass-selected-ink);
     outline-offset: 2px;
   }
-  :root[data-kelvin-appearance="dark"] .kelvin-lesson { --kelvin-lesson-edge: rgb(19 13 24 / 86%); }
+  :root[data-kelvin-appearance="dark"] .kelvin-lesson { --kelvin-lesson-edge: var(--kelvin-home-veil); }
   :root[data-kelvin-appearance="contrast"] .kelvin-lesson { --kelvin-lesson-edge: #000; }
   :root[data-kelvin-appearance="contrast"] .kelvin-search-field:has(input:focus-visible) { outline-color: var(--kelvin-ink); }
   :root[data-kelvin-appearance="contrast"] .kelvin-lesson-next:not(:disabled) {

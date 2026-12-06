@@ -598,9 +598,12 @@ export default function App() {
   const dark = themeMode === 'dark' || themeMode === 'tinted' || (themeMode === 'auto' && sysDark);
   const T = useMemo(() => getTheme(dark, themeMode === 'tinted'), [dark, themeMode]);
   useIso(() => {
-    const surface = dark ? '#000000' : '#F2F3F7';
-    document.documentElement.dataset.kelvinAppearance = T.appearance;
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.dataset.kelvinAppearance = T.appearance;
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    const rootColors = getComputedStyle(root);
+    const surface = rootColors.getPropertyValue('--kelvin-home-edge').trim()
+      || rootColors.getPropertyValue('--kelvin-surface').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface);
   }, [dark, T.appearance]);
 
