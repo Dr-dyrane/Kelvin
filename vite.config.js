@@ -7,8 +7,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    // Vite preloads this dependency from HTML, so the service worker
-    // caches it alongside the entry and stylesheet for offline study.
-    rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom'], 'lesson-copy': ['./src/humanLessons.js', './src/studySupplements.js'] } } }
+    // Keep the shared runtime and study modules statically preloaded so
+    // the service worker caches them with the rest of the offline shell.
+    rollupOptions: { output: {
+      onlyExplicitManualChunks: true,
+      manualChunks(id) {
+        if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+        if (/\/src\/(humanLessons|studySupplements)\.js$/.test(id)) return 'lesson-copy';
+        if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
+      },
+    } },
   }
 });

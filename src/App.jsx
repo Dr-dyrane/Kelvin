@@ -1,10 +1,10 @@
 import { Component, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
-  Sparkles, Zap, Search, X, Check, ChevronRight, Play, Pause,
+  Sparkles, Zap, Search, X, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, CircleAlert, Droplets, Flame, Hash
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, CircleAlert, Droplets, Flame, Gauge, Hash, Thermometer
 } from 'lucide-react';
-import { getTheme, SCRIM_BLUR } from './kelvinTheme.js';
+import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
 import NativeSheet from './NativeSheet.jsx';
 import ExamSheet from './ExamSheet.jsx';
@@ -33,7 +33,7 @@ import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
-import { useLegacyOverlay } from './useLegacyOverlay.js';
+import StoryPlayer from './StoryPlayer.jsx';
 import { useTabScroll } from './useTabScroll.js';
 import { isQuickEntry, stripQuickEntry } from './quickEntry.js';
 import CourseMission from './CourseMission.jsx';
@@ -74,7 +74,7 @@ class KelvinErrorBoundary extends Component {
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
-const STORY_ICONS = { traps: CircleAlert, nums: Hash, a2l: Flame, glide: Droplets, focus: RotateCcw };
+const STORY_ICONS = { traps: CircleAlert, nums: Hash, a2l: Flame, glide: Droplets, focus: RotateCcw, heat: Thermometer, tools: Gauge };
 const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
 function KelvinApp({ themeMode, setThemeMode, T }) {
@@ -114,9 +114,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
-  const storyOverlay = useRef(null);
-  useLegacyOverlay(Boolean(storyState), storyOverlay, () => setStoryState(null));
-  const [storyQuiz, setStoryQuiz] = useState(false);
   const [verbatimCh, setVerbatimCh] = useState(null);
   const [universal, setUniversal] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
@@ -145,7 +142,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
-  useGlobalScrollLock(Boolean(activeChId || storyState || verbatimCh || examOpen || (universal && universal !== 'badges')));
+  useGlobalScrollLock(Boolean(activeChId || verbatimCh || examOpen || (universal && universal !== 'badges')));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
@@ -165,11 +162,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [anyModal, searchOpen]);
 
-  useEffect(() => {
-    if (!storyState || storyState.paused || storyQuiz) return undefined;
-    const id = setTimeout(() => setStoryState((s) => (s && s.idx + 1 < s.deck.items.length ? { ...s, idx: s.idx + 1 } : null)), 5200);
-    return () => clearTimeout(id);
-  }, [storyState, storyQuiz]);
 
   const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
@@ -400,12 +392,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <ChevronRight size={17} className="shrink-0" aria-hidden="true" />
             </button>
 
-            <section className="kelvin-rail justify-between [--kelvin-rail-gap:.5rem]" aria-label="Story decks">
+            <section aria-labelledby="kelvin-stories-title">
+              <h2 className={`kelvin-story-rail-title kelvin-type-label ${T.sub}`} id="kelvin-stories-title">Stories</h2>
+              <div className="kelvin-rail kelvin-story-rail" role="group" aria-label="Story decks">
               {allStories.map((deck) => {
                 const StoryGlyph = STORY_ICONS[deck.id] ?? BookOpen;
                 return (
                   <button key={deck.id} type="button" aria-label={`${deck.label}, ${deck.items.length} cards`}
-                    onClick={() => { sfx.tap(); setStoryQuiz(false); setStoryState({ deck, idx: 0, paused: false }); }}
+                    onClick={event => { sfx.tap(); setStoryState({ deck, opener: event.currentTarget }); }}
                     className="kelvin-motion-touch shrink-0 flex flex-col items-center gap-1.5">
                     <span aria-hidden="true" className={`size-14 rounded-full p-[3px] bg-gradient-to-tr ${deck.ring}`}>
                       <span className={`size-full rounded-full grid place-items-center ${T.card}`}><StoryGlyph size={20} /></span>
@@ -414,6 +408,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                   </button>
                 );
               })}
+              </div>
             </section>
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
@@ -502,49 +497,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         )}
       </NativeSheet>
 
-      {/* 6. Heavy Blurred Story Ring Player */}
-      {storyState && (
-        <div ref={storyOverlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={T.dark && !T.contrast ? undefined : SCRIM_BLUR}
-          className={`kelvin-story fixed inset-0 kelvin-layer-overlay text-white flex flex-col gap-3 ${T.dark && !T.contrast ? 'kelvin-frost-overlay' : 'bg-black/78'}`}>
-          <div className="shrink-0 max-w-md w-full mx-auto space-y-3">
-            <div className="flex gap-1.5">
-              {storyState.deck.items.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= storyState.idx ? 'bg-white' : 'bg-white/25'}`} />)}
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="kelvin-weight-medium text-xs ">{storyState.deck.label} • {storyState.idx + 1}/{storyState.deck.items.length}</span>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setStoryQuiz(!storyQuiz)} className="kelvin-weight-semibold px-3 h-9 rounded-full bg-[#F59E0B] text-[#111827] text-xs ">{storyQuiz ? 'Story' : 'Quiz Flip'}</button>
-                <button type="button" onClick={() => setStoryState((s) => ({ ...s, paused: !s.paused }))} aria-label={storyState.paused ? 'Play story' : 'Pause story'} className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
-                  {storyState.paused ? <Play className="w-4 h-4 text-white" /> : <Pause className="w-4 h-4 text-white" />}
-                </button>
-                <button type="button" onClick={() => setStoryState(null)} aria-label="Close story" className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><X className="w-4 h-4 text-white" /></button>
-              </div>
-            </div>
-          </div>
-          <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto flex flex-col max-w-md w-full mx-auto text-center px-3">
-            <div className="my-auto space-y-4">
-            {!storyQuiz ? (
-              <>
-                <span className="kelvin-weight-medium px-3.5 py-1 rounded-full bg-white/15 text-xs ">Chapter {storyState.deck.items[storyState.idx][2]}</span>
-                <h2 className="kelvin-type-title ">{storyState.deck.items[storyState.idx][0]}</h2>
-                <p className="kelvin-type-callout text-white/90">{storyState.deck.items[storyState.idx][1]}</p>
-              </>
-            ) : (
-              <div className="rounded-[28px] p-5 bg-[#1D1D24] text-left space-y-2.5">
-                <div className="kelvin-weight-medium text-sm ">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qStem}</div>
-                <div className="kelvin-weight-medium p-3 rounded-2xl bg-[#15803D] text-white text-xs ">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
-              </div>
-            )}
-            </div>
-          </div>
-          <div className="shrink-0 max-w-md w-full mx-auto flex gap-2">
-            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => ({ ...s, idx: Math.max(0, s.idx - 1) })); }} className="kelvin-weight-semibold h-11 px-4 rounded-full bg-white/15 text-xs ">Prev</button>
-            <button type="button" onClick={() => { const n = storyState.deck.items[storyState.idx][2]; setStoryState(null); setActiveChId(`ch${n}`); }}
-              className="kelvin-weight-semibold flex-1 h-11 rounded-full bg-[#0066CC] text-white text-xs ">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
-            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => (s.idx + 1 < s.deck.items.length ? { ...s, idx: s.idx + 1 } : null)); }} className="kelvin-weight-semibold h-11 px-4 rounded-full bg-white/15 text-xs ">Next</button>
-          </div>
-        </div>
-      )}
+      {storyState && <StoryPlayer deck={storyState.deck} chapters={CHAPTERS} opener={storyState.opener}
+        icon={STORY_ICONS[storyState.deck.id] ?? BookOpen} tap={sfx.tap} contrast={T.contrast}
+        onClose={() => setStoryState(null)}
+        onChapter={id => { openPathLesson(id, storyState.opener); setStoryState(null); }} />}
 
       {/* 7. Active 4-Step Lesson */}
       {activeChId && (usesCourseMission(activeChId, drafts[activeChId]) ? (

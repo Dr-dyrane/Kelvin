@@ -189,21 +189,21 @@ export const REFLEX_GATES = [
 
 export const STORY_DECKS = [
   { id: 'traps', label: '60s Traps', ring: 'from-[#DC2626] via-[#F59E0B] to-[#E11D48]', items: [
-    ['Split ≠ Type I','Split-systems are NEVER Type I — even under 5 lbs.',2],['Core Mandatory','Passing Type II alone gives zero cert without Core.',3],
-    ['Hg vs. Microns','Recovery = psig or in. Hg; Vacuum pump = Microns.',8],['Bubble vs. Dew','Bubble (Liquid) = Subcool; Dew (Vapor) = Superheat.',11],
-    ['Full-Charge N₂','Adding nitrogen to a FULL charge & venting = >$40k/day fine.',13]
+    ['Split ≠ Type I','Split-systems are NEVER Type I — even under 5 lbs.',2,'c2_2'],['Core Mandatory','Passing Type II alone gives zero cert without Core.',3,'c3_2'],
+    ['Hg vs. Microns','Recovery = psig or in. Hg; Vacuum pump = Microns.',8,'c8_2'],['Bubble vs. Dew','Bubble (Liquid) = Subcool; Dew (Vapor) = Superheat.',11,'c11_2'],
+    ['Full-Charge N₂','Adding nitrogen to a FULL charge & venting = >$40k/day fine.',13,'c13_2']
   ]},
   { id: 'nums', label: 'Numbers', ring: 'from-[#0066CC] via-[#15803D] to-[#0A84FF]', items: [
-    ['18 / 25 Pass','70% minimum score required on each 25-question section.',3],['100k Ozone Hit','A chlorine atom can destroy over 100,000 ozone molecules before removal.',9],
-    ['AHRI 700 Resale','Virgin chemical analysis spec required to sell used gas.',14],['500 Microns','Plateau rise = Moisture left; Steady rise = System leak.',15],
-    ['80% • 5 Years','Max recovery cylinder weight fill & hydro-test (>15 psig).',16]
+    ['18 / 25 Pass','70% minimum score required on each 25-question section.',3,'c3_1'],['100k Ozone Hit','A chlorine atom can destroy over 100,000 ozone molecules before removal.',9],
+    ['AHRI 700 Resale','Virgin chemical analysis spec required to sell used gas.',14,'c14_2'],['500 Microns','Plateau rise = Moisture left; Steady rise = System leak.',15,'c15_1'],
+    ['80% • 5 Years','Max recovery cylinder weight fill & hydro-test (>15 psig).',16,'c16_1']
   ]},
   { id: 'a2l', label: 'A2L & A3', ring: 'from-[#F59E0B] via-[#DC2626] to-[#B45309]', items: [
-    ['< 10 cm/s Burn','Class 2L mildly flammable velocity: R-32, 454B, 1234yf.',10],['No Grill Tank','Grilling propane impurities ruin R-290 refrigeration gear.',10],
-    ['1" Red Band','Flammable process tubes require ≥1" red mark both ways.',15],['A2L Left-Hand','Spring relief valve + 1/4" LH thread + red cylinder stripe.',16]
+    ['< 10 cm/s Burn','Class 2L mildly flammable velocity: R-32, 454B, 1234yf.',10,'c10_1'],['No Grill Tank','Grilling propane impurities ruin R-290 refrigeration gear.',10,'c10_2'],
+    ['1" Red Band','Flammable process tubes require ≥1" red mark both ways.',15,'c15_2'],['A2L Left-Hand','Spring relief valve + 1/4" LH thread + red cylinder stripe.',16,'c16_2']
   ]},
   { id: 'glide', label: 'Glide & Oils', ring: 'from-[#15803D] via-[#0066CC] to-[#16A34A]', items: [
-    ['400 = Liquid','400-series zeotropes fractionate — throttle in as liquid.',11],['Zero Drop-Ins','EPA approves SNAP retrofits — never direct drop-ins.',11],
-    ['Thirsty POE','Hygroscopic ester oil absorbs moisture & never mixes.',12],['AIM Scope Note','Page 11 AIM Act (GWP > 53) is context — NOT on 608 exam!',14]
+    ['400 = Liquid','400-series zeotropes fractionate — throttle in as liquid.',11,'c11_1'],['Zero Drop-Ins','EPA approves SNAP retrofits — never direct drop-ins.',11],
+    ['Thirsty POE','Hygroscopic ester oil absorbs moisture & never mixes.',12,'c12_2'],['AIM Scope Note','Page 11 AIM Act (GWP > 53) is context — NOT on 608 exam!',14]
   ]}
 ];

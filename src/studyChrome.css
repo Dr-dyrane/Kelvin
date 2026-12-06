@@ -109,7 +109,6 @@
   }
 
   @media not (prefers-reduced-transparency: reduce) {
-    .kelvin-story.kelvin-frost-overlay { --kelvin-frost-screen: rgb(0 0 0 / 56%); }
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
       .kelvin-frost-overlay .kelvin-search-result {
         background-color: rgb(15 14 20 / 22%);

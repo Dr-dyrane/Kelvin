@@ -13,6 +13,7 @@
 @import "./lessonCardStack.css";
 @import "./lessonDepth.css";
 @import "./choiceSheet.css";
+@import "./storyPlayer.css";
 @import "./pathTrail.css";
 @import "./layers.css";
 
@@ -50,11 +51,6 @@ body,
 #root {
   min-height: 100%;
   background-color: var(--kelvin-home-edge, var(--kelvin-surface));
-}
-
-.kelvin-story {
-  padding: calc(1.25rem + var(--safe-top)) calc(1.25rem + var(--safe-right))
-    calc(1.25rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
 }
 
 .kelvin-lesson {
@@ -100,7 +96,7 @@ body,
   }
 
   /* Keep the canvas tint visible through the lucent panel at the home edge. */
-  :root[data-kelvin-appearance="dark"] :is(.kelvin-sheet-overlay, .kelvin-story) {
+  :root[data-kelvin-appearance="dark"] .kelvin-sheet-overlay {
     background-image:
       radial-gradient(ellipse 68% 7.5rem at 24% 100%, var(--kelvin-home-plum), transparent),
       radial-gradient(ellipse 72% 8.5rem at 90% 100%, var(--kelvin-home-wine), transparent),

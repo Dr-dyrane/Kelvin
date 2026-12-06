@@ -1,0 +1,224 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronLeft, ChevronRight, Eye, Pause, Play, X } from 'lucide-react';
+import { useIso } from './appHooks.js';
+import { usePhaseReveal } from './usePhaseReveal.js';
+import { renderStem } from './questionText.jsx';
+import ReelIllustration from './ReelIllustration.jsx';
+
+const CARD_TIME = 8500;
+const EXIT_FALLBACK = 265;
+const interactive = 'button, a, input, textarea, select, [contenteditable]';
+
+function useStoryPlayback(index, playing, onAdvance) {
+  const fill = useRef(null);
+  const elapsed = useRef(0);
+  useIso(() => { elapsed.current = 0; }, [index]);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const target = fill.current;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const started = performance.now() - elapsed.current;
+    let frame = 0;
+    const tick = now => {
+      elapsed.current = Math.max(0, Math.min(CARD_TIME, now - started));
+      if (target) target.style.scale = preference.matches ? '1 1' : (elapsed.current / CARD_TIME) + ' 1';
+      if (elapsed.current < CARD_TIME) frame = requestAnimationFrame(tick);
+      else { elapsed.current = 0; onAdvance(); }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [index, onAdvance, playing]);
+  return fill;
+}
+
+export default function StoryPlayer({ deck, chapters, opener, icon: Icon, onClose, onChapter, tap, contrast }) {
+  const [index, setIndex] = useState(0);
+  const [check, setCheck] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const max = deck.items.length - 1;
+  const [title, note, number, art] = deck.items[index];
+  const chapter = chapters[number - 1];
+  const dialog = useRef(null);
+  const header = useRef(null);
+  const scroller = useRef(null);
+  const face = useRef(null);
+  const quizButton = useRef(null);
+  const gesture = useRef(null);
+  const pending = useRef(null);
+  const exitTimer = useRef(null);
+  const nameId = useId();
+  const answerId = useId();
+  const label = deck.label;
+  const advance = useCallback(() => {
+    if (index < max) setIndex(index + 1);
+    else setPlaying(false); // Hold the last card instead of closing on the learner.
+  }, [index, max]);
+  const fill = useStoryPlayback(index, playing && !check && !closing, advance);
+  usePhaseReveal(face, index + ':' + check, { changeOnly: true, depth: index * 2 + Number(check) });
+  useIso(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [index, check]);
+
+  function finishExit() {
+    const action = pending.current;
+    if (!action) return;
+    pending.current = null;
+    clearTimeout(exitTimer.current);
+    action();
+  }
+
+  function leave(action = onClose) {
+    if (pending.current) return;
+    tap();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { action(); return; }
+    pending.current = action;
+    setClosing(true);
+    exitTimer.current = setTimeout(finishExit, EXIT_FALLBACK);
+  }
+
+  useIso(() => {
+    const el = dialog.current;
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const previousColor = meta?.getAttribute('content');
+    root.dataset.kelvinStory = 'open';
+    const edge = getComputedStyle(root).getPropertyValue('--kelvin-story-edge').trim();
+    if (edge) meta?.setAttribute('content', edge);
+    el.showModal();
+    header.current?.focus({ preventScroll: true });
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const settle = event => { if (event.matches) finishExit(); };
+    preference.addEventListener?.('change', settle);
+    return () => {
+      clearTimeout(exitTimer.current);
+      pending.current = null;
+      preference.removeEventListener?.('change', settle);
+      if (el.open) el.close();
+      delete root.dataset.kelvinStory;
+      if (edge && meta?.getAttribute('content') === edge && previousColor != null) meta.setAttribute('content', previousColor);
+      queueMicrotask(() => {
+        if (opener?.isConnected && !opener.closest('[inert]') && !document.querySelector('dialog[open], [data-kelvin-overlay]')) {
+          opener.focus({ preventScroll: true });
+        }
+      });
+    };
+  }, [opener]);
+
+  useEffect(() => {
+    const pauseInBackground = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', pauseInBackground);
+    return () => document.removeEventListener('visibilitychange', pauseInBackground);
+  }, []);
+
+  function move(delta, closeAtEnd = false) {
+    if (pending.current || (delta < 0 && index === 0)) return;
+    if (index === max && delta > 0) { if (closeAtEnd) leave(); return; }
+    tap();
+    setCheck(false);
+    setRevealed(false);
+    setIndex(index + delta);
+  }
+
+  function toggleCheck() {
+    tap();
+    setPlaying(false);
+    setCheck(!check);
+    setRevealed(false);
+  }
+
+  function onPointerDown(event) {
+    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest(interactive)) return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function onPointerUp(event) {
+    const start = gesture.current;
+    gesture.current = null;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.45 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+  }
+
+  const stopIfClosing = event => {
+    if (pending.current) { event.preventDefault(); event.stopPropagation(); }
+  };
+
+  return createPortal(
+    <dialog ref={dialog} aria-labelledby={nameId} className="kelvin-story" data-deck={deck.id}
+      data-contrast={contrast || undefined} data-closing={closing || undefined}
+      onClickCapture={stopIfClosing} onKeyDownCapture={stopIfClosing}
+      onAnimationEnd={event => {
+        if (event.target === event.currentTarget && event.animationName === 'kelvin-story-exit') finishExit();
+      }}
+      onCancel={event => { event.preventDefault(); leave(); }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && check) {
+          event.preventDefault();
+          toggleCheck();
+          quizButton.current?.focus({ preventScroll: true });
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}>
+      <header className="kelvin-story-header">
+        <div className="kelvin-story-segments" aria-hidden="true">
+          {deck.items.map((_, i) => <span key={i} data-visited={i <= index || undefined}>
+            {i === index && <i ref={fill} key={index} />}
+          </span>)}
+        </div>
+        <div className="kelvin-story-toolbar">
+          <h2 id={nameId} ref={header} tabIndex={-1} className="kelvin-type-label">{label}</h2>
+          <output className="kelvin-story-position kelvin-type-caption tabular-nums"
+            aria-label={`Card ${index + 1} of ${max + 1}`}>{index + 1}/{max + 1}</output>
+          <button ref={quizButton} type="button" aria-pressed={check} onClick={toggleCheck}
+            className="kelvin-story-control kelvin-motion-touch kelvin-type-label kelvin-story-check">
+            {check ? 'Back to card' : 'Quick check'}
+          </button>
+          <button type="button" aria-label={playing ? 'Pause story' : 'Play story'} disabled={check}
+            className="kelvin-story-control kelvin-story-orb kelvin-motion-touch" onClick={() => { tap(); setPlaying(!playing); }}>
+            {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+          </button>
+          <button type="button" aria-label="Close story" onClick={() => leave()}
+            className="kelvin-story-control kelvin-story-orb kelvin-motion-touch"><X size={19} aria-hidden="true" /></button>
+        </div>
+      </header>
+      <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp} onPointerCancel={() => { gesture.current = null; }}>
+        <div ref={face} className="kelvin-story-face">
+          {!check ? <>
+            {art ? <div className="kelvin-story-art"><ReelIllustration id={art} /></div>
+              : <div className="kelvin-story-emblem" aria-hidden="true"><Icon size={42} strokeWidth={1.55} /></div>}
+            <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
+            <h3 className="kelvin-type-display">{title}</h3>
+            <p className="kelvin-story-note kelvin-type-body">{note}</p>
+          </> : <section className="kelvin-story-question" aria-labelledby={answerId + '-title'}>
+            <h3 id={answerId + '-title'} className="kelvin-type-headline">{renderStem(chapter.qStem, true)}</h3>
+            <button type="button" className="kelvin-story-control kelvin-motion-touch kelvin-type-label"
+              aria-expanded={revealed} aria-controls={answerId} onClick={() => { tap(); setRevealed(!revealed); }}>
+              <Eye size={16} aria-hidden="true" />{revealed ? 'Hide answer' : 'Reveal answer'}
+            </button>
+            <div id={answerId} aria-live="polite">
+              {revealed && <p className="kelvin-story-answer kelvin-motion-answer kelvin-type-body">{chapter.qOpts[0]}</p>}
+            </div>
+          </section>}
+        </div>
+      </div>
+      <footer className="kelvin-story-footer">
+        <button type="button" onClick={() => move(-1)} disabled={index === 0}
+          aria-label="Previous card" className="kelvin-story-control kelvin-story-orb kelvin-motion-touch">
+          <ChevronLeft size={21} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => leave(() => onChapter(chapter.id))}
+          className="kelvin-story-control kelvin-story-open kelvin-motion-touch kelvin-type-label">Open Chapter {number}</button>
+        <button type="button" onClick={() => move(1, true)} aria-label={index === max ? 'Finish story' : 'Next card'}
+          className="kelvin-story-control kelvin-story-orb kelvin-motion-touch">
+          {index === max ? <Check size={19} aria-hidden="true" /> : <ChevronRight size={21} aria-hidden="true" />}
+        </button>
+      </footer>
+    </dialog>, document.body
+  );
+}

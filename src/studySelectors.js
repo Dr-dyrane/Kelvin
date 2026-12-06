@@ -1,5 +1,6 @@
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
 import { EXAM_BANK } from './examBank.js';
+import { getStoryCollections } from './storyCollections.js';
 import { searchCoreDrills } from './coreDrills.js';
 import { REFRIGERANTS } from './refrigerants.js';
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
@@ -32,12 +33,17 @@ export function selectStories(dueList, missedIds, human) {
     ['5–50 lb Disposal','Model & serial numbers are NOT required on 5–50 lb logs.',14],['Lost 608 Card','Request replacement cards from your certifying org — NOT EPA.',13]
   ];
   const decks = [...STORY_DECKS, { id: 'focus', label: 'Focus', ring: 'from-[#0A84FF] via-[#E11D48] to-[#F59E0B]', items }];
-  if (!human) return decks;
+  const collections = getStoryCollections(human);
+  if (!human) return [...decks, ...collections];
   const names = { traps: 'Easy mix-ups', nums: 'Worth knowing', a2l: 'Read the label', glide: 'Mixes & oil', focus: 'Refresh' };
-  return decks.map((deck) => ({
+  return [...decks.map((deck) => ({
     ...deck, label: names[deck.id],
-    items: deck.items.map(([, , chapter], index) => [...HUMAN_BEATS[chapter][index % 2], chapter])
-  }));
+    items: deck.items.map(([, , chapter], index) => {
+      const beat = index % 2;
+      const art = chapter < 2 ? undefined : `c${chapter}_${chapter === 2 ? 2 : beat + 1}`;
+      return [...HUMAN_BEATS[chapter][beat], chapter, art];
+    })
+  })), ...collections];
 }
 
 export function selectReelFeed(reelFilter, savedBeats) {
