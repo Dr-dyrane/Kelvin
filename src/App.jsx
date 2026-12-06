@@ -6,7 +6,8 @@ import {
   Award, ArrowLeftRight, WifiOff, BookOpen, HelpCircle, Lock, Wrench, Delete
 } from 'lucide-react';
 import { getTheme, GLASS_BLUR, SCRIM_BLUR } from './kelvinTheme.js';
-import { PageFrame, BeatCopy, beatCopy } from './learningUI.jsx';
+import { usePhaseReveal } from './usePhaseReveal.js';
+import { PageFrame, PhasePane, GlassSelection, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure, FIG6_ROWS, FIGURE_CHAPTERS, InteractiveStage, LessonVisual } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -133,7 +134,7 @@ class KelvinErrorBoundary extends Component {
 // ============================================================================
 // 2. WCAG AA ZERO-BORDER THEME & FROSTED OPAQUE <NativeSheet>
 // ============================================================================
-function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, children }) {
+function NativeSheet({ open, defaultFull = false, motion = false, onClose, T, header, footer, children }) {
   const [full, setFull] = useState(defaultFull);
   useEffect(() => { if (open) setFull(defaultFull); }, [open, defaultFull]);
   if (!open) return null;
@@ -142,7 +143,7 @@ function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, ch
       className={`kelvin-sheet-overlay fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'} overscroll-none`}>
       <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}
         style={{ ...GLASS_BLUR, transition: `height 280ms ${SPRING}` }}
-        className={`kelvin-sheet-panel w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${full ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
+        className={`kelvin-sheet-panel ${motion ? 'kelvin-motion-sheet' : ''} w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${full ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
         <div className="shrink-0 pt-2.5 px-4 sm:px-5 pb-2.5 select-none">
           <div className="flex items-center justify-center mb-2 md:hidden">
             <button type="button" onClick={() => setFull(!full)} className={`flex items-center gap-2 py-1 px-3 rounded-full ${T.chip}`}>
@@ -649,6 +650,8 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
   const [visualChoice, setVisualChoice] = useState(draft?.visualChoice ?? null);
   const [toolsOpen, setToolsOpen] = useState(false);
   const scroller = useRef(null);
+  const lessonBody = useRef(null);
+  usePhaseReveal(lessonBody, step);
 
   const beat = guided && step === 2 ? ch.beats[3] : ch.beats[step];
   const human = lens === 'simple';
@@ -688,18 +691,15 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
     <div role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className="kelvin-lesson kelvin-reading-canvas fixed inset-0 z-40 flex flex-col overflow-x-clip">
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Save and close"><X className="w-5 h-5" /></button>
-        <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-          <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
-          <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
-        </div>
+        <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
       <div role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}
         className={`max-w-xl w-full mx-auto px-4 grid gap-1.5 pb-2 ${guided ? 'grid-cols-3' : 'grid-cols-4'}`}>
-        {Array.from({ length: total }, (_, i) => <div key={i} className={`h-2 rounded-full transition-all ${i <= step ? T.C.blue.solid : T.well}`} />)}
+        {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
       </div>
       <div ref={scroller} tabIndex={-1} className="flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 py-2">
-        <div className="max-w-xl mx-auto space-y-4">
+        <div ref={lessonBody} className="max-w-xl mx-auto space-y-4">
           {guided && step < 2 && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice} />}
           {beat.kind === 'teach' && !guided && (
             <>
@@ -1153,7 +1153,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const dueBadge = dueList.length + missedIds.length;
 
   if (showWarmup) return (
-    <main className={`kelvin-first-screen kelvin-atmosphere min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
+    <main className={`kelvin-first-screen kelvin-motion-page kelvin-atmosphere min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
       <div className="mx-auto grid min-h-[100dvh] w-full max-w-lg min-w-0 content-center px-4 py-5">
         <FirstVisit T={T} sfx={sfx} onStart={() => exitWarmup(true)} onSkip={() => exitWarmup(false)} />
       </div>
@@ -1187,10 +1187,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </nav>
           </div>
           <div className="space-y-2">
-            <div role="group" aria-label="Learn or Exam" className={`kelvin-weight-medium rounded-full p-1 grid grid-cols-2 text-center text-xs ${T.well}`}>
-              <button type="button" onClick={() => setLens('simple')} aria-pressed={human} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
-              <button type="button" onClick={() => setLens('exam')} aria-pressed={!human} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
-            </div>
+            <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
@@ -1214,14 +1211,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <WifiOff className="w-3.5 h-3.5 text-[#111827]" /><span>Offline</span>
               </div>
             ) : (
-              <div role="group" aria-label="Learn or Exam" style={GLASS_BLUR} className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-                <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
-                <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
-              </div>
+              <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
             )}
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
               aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined} style={GLASS_BLUR}
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+              className={`kelvin-motion-touch relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <Zap className="w-4 h-4" aria-hidden="true" />
               {dueBadge > 0 && <>
                 <span aria-hidden="true" className={`kelvin-weight-semibold absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] tabular-nums flex items-center justify-center ${T.C.amber.solid}`}>{dueBadge}</span>
@@ -1388,7 +1382,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                             <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
                           </>
                         ) : (
-                          <div className="min-w-0 space-y-2 pt-1">
+                          <div className="kelvin-motion-reel min-w-0 space-y-2 pt-1">
                             <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C.amber.solid}`}>Quiz Flip</span>
                             <h3 className="kelvin-type-headline ">{renderStem(b.qStem, true)}</h3>
                             {rOpts.map((o, i) => (
@@ -1434,23 +1428,25 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                   className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
-            {labTab === 'compare' ? (
-              <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} />
-            ) : labTab === 'figures' ? (
-              <section className="space-y-3">
-                <h2 className="kelvin-type-title ">Study Diagrams</h2>
-                <p className="kelvin-type-caption opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
-                <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
-                  {FIGURE_CHAPTERS.map(([chapter, title]) => (
-                    <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
-                      className={"kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs " + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
-                  ))}
-                </div>
-                <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
-              </section>
-            ) : (
-              <InteractiveStage kind={labTab} T={T} sfx={sfx} lens={lens} />
-            )}
+            <PhasePane phase={labTab === 'figures' ? `figure:${labFigure}` : labTab}>
+              {labTab === 'compare' ? (
+                <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} />
+              ) : labTab === 'figures' ? (
+                <section className="space-y-3">
+                  <h2 className="kelvin-type-title ">Study Diagrams</h2>
+                  <p className="kelvin-type-caption opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
+                  <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
+                    {FIGURE_CHAPTERS.map(([chapter, title]) => (
+                      <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
+                        className={"kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs " + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
+                    ))}
+                  </div>
+                  <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
+                </section>
+              ) : (
+                <InteractiveStage kind={labTab} T={T} sfx={sfx} lens={lens} />
+              )}
+            </PhasePane>
           </PageFrame>
         )}
 
@@ -1467,10 +1463,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </div>
           )}
           <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
-            <nav style={GLASS_BLUR} className={`flex-1 min-w-0 grid grid-cols-4 p-1.5 rounded-full items-center ${T.glass}`}>
+            <nav style={{ ...GLASS_BLUR, '--kelvin-switch-inset': '.375rem', '--kelvin-switch-count': navItems.length, '--kelvin-switch-index': Math.max(0, navItems.findIndex(({ id }) => id === tab)) }}
+              className={`kelvin-glass-switch flex-1 min-w-0 grid grid-cols-4 p-1.5 rounded-full items-stretch ${T.glass}`}>
+              <GlassSelection T={T} />
               {navItems.map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); setTab(id); }}
-                  className={`kelvin-weight-semibold py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all ${tab === id ? T.C.blue.solid : ''}`}>
+                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { if (tab !== id) { sfx.tap(); setTab(id); } }}
+                  className="kelvin-glass-button kelvin-weight-semibold py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px]">
                   <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
                 </button>
               ))}
@@ -1488,7 +1486,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {/* ==================================================================== */}
 
       {/* 2. Native Search Sheet */}
-      <NativeSheet open={searchOpen} onClose={() => setSearchOpen(false)} T={T}
+      <NativeSheet motion open={searchOpen} onClose={() => setSearchOpen(false)} T={T}
         header={
           <div className="space-y-2.5 min-w-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -1523,13 +1521,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       </NativeSheet>
 
       {/* 3. Refrigerant comparison Sheet */}
-      <NativeSheet open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
+      <NativeSheet motion open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
         header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Compare Gases</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
       {/* 4. Gas Detail Sheet */}
-      <NativeSheet open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
+      <NativeSheet motion open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
         header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-base ">{detailRef?.ref} • Page 16 Chart</span><button type="button" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
         footer={detailRef && (
           <button type="button" onClick={() => { const r = detailRef.ref; setDetailRef(null); setComparePair([r === 'R-410A' ? 'R-454B' : 'R-410A', r]); setCompareOpen(true); }}
@@ -1558,7 +1556,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       </NativeSheet>
 
       {/* 5. Verbatim Manual Sheet */}
-      <NativeSheet open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
+      <NativeSheet motion open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
         header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         {verbatimCh && (
           <div className="space-y-3 text-xs sm:text-sm">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PhasePane, SegmentedSwitch } from './learningUI.jsx';
 import StudyFigures from './StudyFigures.jsx';
 import LearningPtTable from './LearningPtTable.jsx';
 import { CredentialFigure } from './StudyReference.jsx';
@@ -35,14 +36,12 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
   const choose = (m) => { sfx.tap(); setMode(m); };
   return (
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
-      <div role="group" aria-label="Live visual or reference" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
-        <button type="button" aria-pressed={mode === 'live'} onClick={() => choose('live')}
-          className={"kelvin-weight-semibold min-h-11 min-w-0 rounded-full text-xs " + (mode === 'live' ? T.C.blue.solid : '')}>Live visual</button>
-        <button type="button" aria-pressed={mode === 'reference'} onClick={() => choose('reference')}
-          className={"kelvin-weight-semibold min-h-11 min-w-0 rounded-full text-xs " + (mode === 'reference' ? T.C.blue.solid : '')}>Reference</button>
-      </div>
-      <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
-      {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
+      <SegmentedSwitch T={T} label="Live visual or reference" options={[[ 'live', 'Live visual' ], [ 'reference', 'Reference' ]]}
+        active={mode} onChange={choose} surface="inset" />
+      <PhasePane phase={mode}>
+        <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
+        {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
+      </PhasePane>
     </section>
   );
 }

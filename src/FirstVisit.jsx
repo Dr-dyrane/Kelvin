@@ -69,7 +69,7 @@ export default function FirstVisit({ T, sfx, onStart, onSkip }) {
         <button type="button" className={`${button} inline-flex items-center justify-center gap-1.5 ${solved ? T.C.emerald.soft : T.chip}`} aria-pressed={solved} onClick={() => choose('back')}>{solved && <Check size={16} aria-hidden="true"/>}Out the back</button>
       </div>
       <p className={`kelvin-type-body min-h-10 ${T.sub}`} role="status">
-        {solved ? 'Exactly. The fridge moves heat out of the food compartment and releases it into the room.' : choice === 'inside' ? 'The food loses heat as it cools. Look at the coils behind the fridge and try again.' : ''}
+        {choice && <span key={choice} className="kelvin-motion-answer block">{solved ? 'Exactly. The fridge moves heat out of the food compartment and releases it into the room.' : 'The food loses heat as it cools. Look at the coils behind the fridge and try again.'}</span>}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {solved && <button type="button" onClick={onStart} className={`${button} flex flex-1 items-center justify-center gap-1.5 ${T.C.blue.solid}`}>Start first lesson <ArrowRight size={16} aria-hidden="true"/></button>}
