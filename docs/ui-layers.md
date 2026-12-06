@@ -1,0 +1,11 @@
+# Kelvin interaction and glass layers
+
+The order is canvas → sticky header and dock → lesson → legacy overlay → browser top-layer dialog. The named indices live in `src/layers.css`. The browser's top layer is not a large z-index; don't try to beat it with a higher number.
+
+- Paint-only illustrations, chapter trails, selection highlights, and card stack edges don't take pointer input. Keep any interactive SVG target explicit and labeled.
+- Dock and lesson-footer containers pass through touches outside their actual controls. Scrollers stop at their own bounds. Keep lock acquisition and release reference-counted so closing a nested sheet doesn't release its parent.
+- Focus and Escape belong to the front layer. The main canvas and dock are inert beneath an app overlay. A native dialog is responsible for its own backdrop, focus, and nested behavior; legacy overlays use the shared fallback.
+- Glass applies to the outer surface. Let the actual canvas show through gently; don't stack blur on every card. Keep reading cards, question text, and table surfaces solid. Respect Increased Contrast and Reduce Transparency.
+- Use local stacking contexts for chart headers and visual decks. Use named roles in new code, not arbitrary z-index values. Production CSS order is checked during the build.
+
+- On phones, every choice/disclosure sheet opens at the bottom. Side/center placement is desktop-only. A tap, Escape, or handle swipe closes the front sheet; Reduce Motion skips the transition.

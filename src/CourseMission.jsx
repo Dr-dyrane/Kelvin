@@ -1,3 +1,4 @@
+import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Calculator, ClipboardCheck, Droplets, Earth, Gauge, RefreshCw, Shield, Tag, Thermometer, TrendingUp, Weight, Wind, X } from 'lucide-react';
 import { CoreMissionScenario } from './CoreTransfer.jsx';
@@ -57,6 +58,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
   const [pick, setPick] = useState(draft?.pick ?? null);
   const scroller = useRef(null);
+  const overlay = useRef(null);
+  useLegacyOverlay(true, overlay, onClose);
   const titleId = useId();
   useIso(() => onSave(chapter.id, { kind: 'course-mission', step, prediction, revealed, pick }),
     [chapter.id, step, prediction, revealed, pick, onSave]);
@@ -71,7 +74,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
     else onFinish(chapter.id, !correct, correct && attempt === 0, true);
   }
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Chapter ${chapter.num}: ${mission.title}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 z-40 flex flex-col overflow-x-clip">
+    <div ref={overlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Chapter ${chapter.num}: ${mission.title}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">
       <header className="mx-auto grid w-full max-w-xl shrink-0 grid-cols-[44px_1fr_44px] items-center px-4 pb-2 pt-3">
         <button type="button" onClick={onClose} aria-label="Save and close" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><X size={20} aria-hidden="true" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
@@ -107,7 +110,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           {step === 0 && <button type="button" onClick={onClassic} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
-      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
+      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
         <button type="button" disabled={!canAdvance} onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label pointer-events-auto flex min-h-12 items-center justify-center gap-2 rounded-full px-5 ${T.glass}`}>
           {step === 0 ? 'Spot the clue' : step === 1 ? 'Try it elsewhere' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />

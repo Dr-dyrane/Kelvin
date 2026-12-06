@@ -62,3 +62,50 @@
   to { opacity: 1; transform: translate(0, 0) scale(1); }
 }
 @keyframes kelvin-choice-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+@layer components {
+  .kelvin-choice-sheet-handle { display: none; }
+  @media (width < 48rem) {
+    /* Phone overlays are always bottom sheets. Side and centered layouts are
+       desktop placements only; this changes presentation, not focus behavior. */
+    .kelvin-choice-sheet[data-side] {
+      --choice-x: 0px;
+      --choice-y: min(24dvh, 8rem);
+      --choice-gap: .5rem;
+      inline-size: calc(100% - var(--choice-left) - var(--choice-right));
+      max-inline-size: 36rem;
+      block-size: auto;
+      max-block-size: min(84dvh, calc(100dvh - var(--choice-top) - var(--choice-bottom)));
+      margin-block: auto var(--choice-bottom);
+      margin-inline: auto;
+      border-radius: 1.75rem;
+    }
+    .kelvin-choice-sheet-handle {
+      display: grid;
+      place-items: center;
+      flex: none;
+      block-size: 24px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .kelvin-choice-sheet-handle span {
+      inline-size: 2.25rem;
+      block-size: .25rem;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: .28;
+    }
+    .kelvin-choice-sheet-header { padding-block-start: 0; }
+    .kelvin-choice-sheet { translate: 0 var(--choice-drag, 0px); }
+    @media (prefers-reduced-motion: no-preference) {
+      .kelvin-choice-sheet { transition: translate 200ms var(--kelvin-ease-settle); }
+      .kelvin-choice-sheet[data-dragging] { transition: none; }
+      .kelvin-choice-sheet[open][data-closing] { animation: kelvin-choice-sheet-out 220ms cubic-bezier(.25,.65,.55,1) both; }
+      .kelvin-choice-sheet[open][data-closing]::backdrop { animation: kelvin-choice-scrim-in 220ms ease-in reverse both; }
+    }
+  }
+}
+@keyframes kelvin-choice-sheet-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(min(40dvh, 16rem)); }
+}

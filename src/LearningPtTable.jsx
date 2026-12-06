@@ -50,11 +50,11 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
         <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className="w-full table-fixed border-separate border-spacing-0 text-xs tabular-nums">
           <thead className="text-left">
             <tr>
-              <th scope="col" className={'sticky top-0 z-10 w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
+              <th scope="col" className={'sticky top-0 kelvin-table-header w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
                 <span className="kelvin-weight-medium block ">Temp.</span><span className="kelvin-type-small block ">°F</span>
               </th>
               {columns.map(({ name, use, tone }) => (
-                <th scope="col" key={name} className={'sticky top-0 z-10 px-1 py-2.5 text-center ' + opaque}>
+                <th scope="col" key={name} className={'sticky top-0 kelvin-table-header px-1 py-2.5 text-center ' + opaque}>
                   <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[tone].soft}>{name}
                     <span className="kelvin-type-small ">psig</span>
                   </span>

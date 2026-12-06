@@ -2,7 +2,7 @@ import { Component, useState, useEffect, useMemo, useRef, useCallback } from 're
 import {
   Sparkles, Zap, Search, X, Check, ChevronRight, Play, Pause,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, CircleAlert, Droplets, Flame, Hash
 } from 'lucide-react';
 import { getTheme, SCRIM_BLUR } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
@@ -26,9 +26,11 @@ import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard from './PathMissionCard.jsx';
 import ReelFeed from './ReelFeed.jsx';
+import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import PathTrail from './PathTrail.jsx';
+import { useLegacyOverlay } from './useLegacyOverlay.js';
 import CourseMission from './CourseMission.jsx';
 import { getCourseMission, recommendPath, usesCourseMission } from './courseMissions.js';
 import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMission.js';
@@ -67,6 +69,7 @@ class KelvinErrorBoundary extends Component {
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
+const STORY_ICONS = { traps: CircleAlert, nums: Hash, a2l: Flame, glide: Droplets, focus: RotateCcw };
 const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
 function KelvinApp({ themeMode, setThemeMode, T }) {
@@ -103,6 +106,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [activeChId, setActiveChId] = useState(null);
   const [trailChapter, setTrailChapter] = useState(null);
   const [storyState, setStoryState] = useState(null);
+  const storyOverlay = useRef(null);
+  useLegacyOverlay(Boolean(storyState), storyOverlay, () => setStoryState(null));
   const [storyQuiz, setStoryQuiz] = useState(false);
   const [verbatimCh, setVerbatimCh] = useState(null);
   const [universal, setUniversal] = useState(null);
@@ -130,10 +135,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
   useEffect(() => {
-    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { e.preventDefault(); setSearchOpen((s) => !s); } };
+    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]') && (!anyModal || searchOpen)) { e.preventDefault(); setSearchOpen((s) => !s); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [anyModal, searchOpen]);
 
   useEffect(() => {
     if (!storyState || storyState.paused || storyQuiz) return undefined;
@@ -266,7 +271,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   return (
     <div data-kelvin-destination={tab} className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
-      <aside inert={activeChId ? '' : undefined} className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
+      <aside data-kelvin-background className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
         <div className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1 pt-1 pb-2">
@@ -302,9 +307,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       </aside>
 
       {/* Main Content Column */}
-      <div inert={activeChId ? '' : undefined} className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
+      <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 z-30 ${T.topMask}`}>
+        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <ThemeIcon className="w-4 h-4" />
             </button>
@@ -364,15 +369,19 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </button>
 
             <section className="kelvin-rail justify-between [--kelvin-rail-gap:.5rem]" aria-label="Story decks">
-              {allStories.map((deck) => (
-                <button key={deck.id} type="button" onClick={() => { sfx.tap(); setStoryQuiz(false); setStoryState({ deck, idx: 0, paused: false }); }}
-                  className="shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
-                  <div className={`w-14 h-14 rounded-full p-[3px] bg-gradient-to-tr ${deck.ring}`}>
-                    <div className={`kelvin-weight-medium w-full h-full rounded-full flex items-center justify-center text-xs ${T.card}`}>{deck.items.length}</div>
-                  </div>
-                  <span className="kelvin-weight-medium text-[11px] ">{deck.label}</span>
-                </button>
-              ))}
+              {allStories.map((deck) => {
+                const StoryGlyph = STORY_ICONS[deck.id] ?? BookOpen;
+                return (
+                  <button key={deck.id} type="button" aria-label={`${deck.label}, ${deck.items.length} cards`}
+                    onClick={() => { sfx.tap(); setStoryQuiz(false); setStoryState({ deck, idx: 0, paused: false }); }}
+                    className="kelvin-motion-touch shrink-0 flex flex-col items-center gap-1.5">
+                    <span aria-hidden="true" className={`size-14 rounded-full p-[3px] bg-gradient-to-tr ${deck.ring}`}>
+                      <span className={`size-full rounded-full grid place-items-center ${T.card}`}><StoryGlyph size={20} /></span>
+                    </span>
+                    <span className="kelvin-type-caption">{deck.label}</span>
+                  </button>
+                );
+              })}
             </section>
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
@@ -464,8 +473,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 6. Heavy Blurred Story Ring Player */}
       {storyState && (
-        <div role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={T.dark && !T.contrast ? undefined : SCRIM_BLUR}
-          className={`kelvin-story fixed inset-0 z-50 text-white flex flex-col gap-3 ${T.dark && !T.contrast ? 'kelvin-frost-overlay' : 'bg-black/78'}`}>
+        <div ref={storyOverlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={T.dark && !T.contrast ? undefined : SCRIM_BLUR}
+          className={`kelvin-story fixed inset-0 kelvin-layer-overlay text-white flex flex-col gap-3 ${T.dark && !T.contrast ? 'kelvin-frost-overlay' : 'bg-black/78'}`}>
           <div className="shrink-0 max-w-md w-full mx-auto space-y-3">
             <div className="flex gap-1.5">
               {storyState.deck.items.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= storyState.idx ? 'bg-white' : 'bg-white/25'}`} />)}
@@ -522,7 +531,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
           <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {trailChapter.page}</p>
-          <p className="kelvin-type-body">{beatCopy(trailChapter.beats[0], lens)[1]}</p>
+          <ReelIllustration chapter={trailChapter.num} />
+          <p className="kelvin-type-body">{human
+            ? (REEL_CUES[trailChapter.num === 2 ? 'c2_2' : trailChapter.beats[0].id]?.[0] ?? trailChapter.beats[0].sHook)
+            : beatCopy(trailChapter.beats[0], lens)[1]}</p>
         </div>
         <button type="button" onClick={() => { sfx.tap(); setActiveChId(trailChapter.id); setTrailChapter(null); }}
           className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>

@@ -1,3 +1,4 @@
+import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { BookOpen, Check, ChevronRight, Delete, HelpCircle, Lock, Volume2, Wrench, X } from 'lucide-react';
@@ -135,6 +136,8 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
     guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null);
   const [firstPass, setFirstPass] = useState(draft?.missionFirstPass === true);
   const scroller = useRef(null);
+  const overlay = useRef(null);
+  useLegacyOverlay(true, overlay, onClose);
   const lessonBody = useRef(null);
   usePhaseReveal(lessonBody, step);
 
@@ -173,7 +176,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 z-40 flex flex-col overflow-x-clip">
+    <div ref={overlay} data-kelvin-overlay tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Save and close"><X className="w-5 h-5" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
@@ -264,7 +267,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
           )}
         </div>
       </div>
-      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
+      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
         <button type="button" disabled={!canNext}
           onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-weight-semibold pointer-events-auto min-h-12 rounded-full px-5 text-sm flex items-center justify-center gap-2 ${T.glass}`}>

@@ -19,18 +19,18 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
     <div data-study-surface={surface} className={'min-w-0 rounded-2xl p-3 ' + referenceCard(T, surface)}>
       <div role={wideChart ? 'region' : undefined} tabIndex={wideChart ? 0 : undefined}
         aria-label={wideChart ? 'Scrollable chart' : undefined}
-        className={'min-w-0 overflow-x-auto ' + (wideChart ? 'max-h-[43dvh] overflow-y-auto overscroll-contain' : '')}>
+        className={'min-w-0 overflow-x-auto ' + (wideChart ? 'kelvin-table-scroll max-h-[43dvh] overflow-y-auto overscroll-contain' : '')}>
         <table className={'w-full text-right text-xs tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
           <caption className="mb-2 text-left text-xs font-extrabold">{title}</caption>
           <thead data-reference-inset className={T.well}><tr>{columns.map((label, i) => (
             <th key={label} scope="col" className={(i ? 'px-2 py-1.5' : 'px-2 py-1.5 text-left') +
-              (wideChart ? ' sticky top-0 ' + (i ? 'z-10 ' : 'left-0 z-20 ') + T.well : '')}>{label}</th>
+              (wideChart ? ' sticky top-0 ' + (i ? 'kelvin-table-header ' : 'left-0 kelvin-table-corner ') + T.well : '')}>{label}</th>
           ))}</tr></thead>
           <tbody>{rows.map((row, i) => {
             const active = selected === row[0];
             const rowStyle = active ? T.C.amber.solid + ' font-bold' : i % 2 === 1 ? T.well : surfaceFill;
             return <tr key={row[0]} className={rowStyle}>
-              <th scope="row" className={'px-2 py-1 text-left ' + (wideChart ? 'sticky left-0 z-5 ' + rowStyle : '')}>
+              <th scope="row" className={'px-2 py-1 text-left ' + (wideChart ? 'sticky left-0 kelvin-table-row ' + rowStyle : '')}>
                 <button type="button" aria-pressed={active} onClick={() => setSelected(active ? null : row[0])}
                   className="min-h-11 min-w-9 rounded-full text-left focus-visible:underline">{row[0]}°</button>
               </th>

@@ -8,6 +8,7 @@ import { InteractiveStage } from './LearningVisual.jsx';
 import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
@@ -62,8 +63,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
     </section> : isEquipment ? null : <section className="space-y-3 my-auto pb-3">
+      <ReelIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
-      <p className={`kelvin-type-body ${T.sub}`}>{hook}</p>
+      <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook}</p>
       <button type="button" className={`${pill} inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>

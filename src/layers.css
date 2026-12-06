@@ -1,0 +1,52 @@
+/* Global ladder. Native <dialog> is in the browser top layer, outside this
+   numbering. Sticky cells and deck faces use local contexts, not global z. */
+:root {
+  --kelvin-z-chrome: 30;
+  --kelvin-z-lesson: 40;
+  --kelvin-z-overlay: 50;
+  --kelvin-z-local-face: 1;
+  --kelvin-z-local-actions: 10;
+  --kelvin-z-table-row: 1;
+  --kelvin-z-table-header: 2;
+  --kelvin-z-table-corner: 3;
+
+  --kelvin-lucent-sheet: rgb(248 244 250 / 84%);
+  --kelvin-lucent-shine: rgb(255 255 255 / 14%);
+}
+:root[data-kelvin-appearance="dark"] {
+  --kelvin-lucent-sheet: rgb(25 19 31 / 72%);
+  --kelvin-lucent-shine: rgb(236 213 248 / 7%);
+}
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-lucent-sheet: var(--kelvin-sheet-card);
+  --kelvin-lucent-shine: transparent;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-kelvin-appearance] {
+    --kelvin-lucent-sheet: var(--kelvin-sheet-card);
+    --kelvin-lucent-shine: transparent;
+  }
+}
+
+@layer components {
+  .kelvin-layer-chrome { z-index: var(--kelvin-z-chrome); }
+  .kelvin-layer-lesson { z-index: var(--kelvin-z-lesson); }
+  .kelvin-layer-overlay { z-index: var(--kelvin-z-overlay); }
+  .kelvin-layer-actions { z-index: var(--kelvin-z-local-actions); }
+  .kelvin-table-row { z-index: var(--kelvin-z-table-row); }
+  .kelvin-table-header { z-index: var(--kelvin-z-table-header); }
+  .kelvin-table-corner { z-index: var(--kelvin-z-table-corner); }
+  .kelvin-table-scroll { isolation: isolate; }
+  .kelvin-sheet-overlay .kelvin-lucent-shell,
+  .kelvin-choice-sheet.kelvin-lucent-shell {
+    background-color: var(--kelvin-lucent-sheet);
+    background-image: linear-gradient(150deg, var(--kelvin-lucent-shine), transparent 70%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .kelvin-frost-overlay, .kelvin-sheet-overlay, .kelvin-sheet-panel, .kelvin-choice-sheet::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

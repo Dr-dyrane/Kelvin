@@ -35,7 +35,7 @@
   }
   .kelvin-lesson-stack-front {
     position: relative;
-    z-index: 1;
+    z-index: var(--kelvin-z-local-face);
     min-inline-size: 0;
   }
   .kelvin-lesson-stack-front :is(button, summary):focus-visible {

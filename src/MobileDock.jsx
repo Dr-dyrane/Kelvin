@@ -58,7 +58,7 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
     }
   }, [minimized]);
   return (
-    <div className="kelvin-mobile-dock md:hidden fixed inset-x-4 bottom-3 z-30 mx-auto max-w-md pointer-events-none"
+    <div className="kelvin-mobile-dock md:hidden fixed inset-x-4 bottom-3 kelvin-layer-chrome mx-auto max-w-md pointer-events-none"
       data-minimized={minimized ? 'true' : 'false'}>
       {expandedAccessory && !minimized && (
         <div className={`kelvin-dock-accessory mb-2 flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 pointer-events-auto ${T.glass}`}>
