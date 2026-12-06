@@ -1,3 +1,25 @@
+/* Shared list ornaments. Keep the material on the icon, not the reading surface. */
+:root {
+  --kelvin-identity-rule: rgb(17 17 20 / 12%);
+  --kelvin-identity-light: rgb(255 255 255 / 82%);
+  --kelvin-identity-shade: rgb(17 24 39 / 16%);
+  --kelvin-identity-lip: rgb(255 255 255 / 70%);
+  --kelvin-identity-floor: rgb(17 24 39 / 16%);
+  --kelvin-identity-shadow: rgb(17 24 39 / 22%);
+}
+:root[data-kelvin-appearance="dark"],
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-identity-rule: rgb(245 245 247 / 15%);
+  --kelvin-identity-light: rgb(255 255 255 / 24%);
+  --kelvin-identity-shade: rgb(0 0 0 / 42%);
+  --kelvin-identity-lip: rgb(255 255 255 / 26%);
+  --kelvin-identity-floor: rgb(0 0 0 / 34%);
+  --kelvin-identity-shadow: rgb(0 0 0 / 44%);
+}
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-identity-rule: rgb(245 245 247 / 34%);
+}
+
 @layer components {
   .kelvin-identity-orb {
     display: inline-grid;
@@ -7,19 +29,37 @@
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: 100%;
+    /* A small top-left catchlight and curved lower edge read as a sphere.
+       The soft-tone background and ink remain the contrast pair. */
+    background-image:
+      radial-gradient(ellipse at 30% 17%, var(--kelvin-identity-light), transparent 53%),
+      radial-gradient(circle at 36% 28%, transparent 37%, var(--kelvin-identity-shade) 100%),
+      linear-gradient(148deg, var(--tone-soft), color-mix(in srgb, var(--tone-solid) 36%, var(--tone-soft)));
+    box-shadow:
+      inset 0 1px 1px var(--kelvin-identity-lip),
+      inset 0 -2px 4px var(--kelvin-identity-floor),
+      0 3px 5px -2px var(--kelvin-identity-shadow);
   }
   .kelvin-identity-orb svg { inline-size: 1.125rem; block-size: 1.125rem; }
   .kelvin-identity-orb--small { inline-size: 1.875rem; block-size: 1.875rem; }
   .kelvin-identity-orb--small svg { inline-size: 1rem; block-size: 1rem; }
+
+  .kelvin-identity-row, .kelvin-identity-fact {
+    --kelvin-identity-leading: 2.25rem;
+    --kelvin-identity-padding: .875rem;
+    --kelvin-identity-gap: .625rem;
+    position: relative;
+  }
+  :is(.kelvin-identity-row[data-compact], .kelvin-identity-fact) { --kelvin-identity-leading: 1.875rem; }
 
   .kelvin-identity-row {
     display: flex;
     width: 100%;
     min-width: 0;
     min-height: 4rem;
-    gap: .625rem;
+    gap: var(--kelvin-identity-gap);
     align-items: center;
-    padding: .5rem .875rem;
+    padding: .5rem var(--kelvin-identity-padding);
     border-radius: 1.125rem;
     text-align: start;
   }
@@ -31,14 +71,33 @@
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: .625rem;
+    gap: var(--kelvin-identity-gap);
     min-height: 3.5rem;
-    padding: .5rem .875rem;
+    padding: .5rem var(--kelvin-identity-padding);
+  }
+  /* List entries can be direct rows/facts or wrapped in semantic list items. */
+  .kelvin-identity-group > :is(.kelvin-identity-row, .kelvin-identity-fact) + :is(.kelvin-identity-row, .kelvin-identity-fact)::before,
+  .kelvin-identity-group > li + li > .kelvin-identity-row::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: calc(var(--kelvin-identity-padding) + var(--kelvin-identity-leading) + var(--kelvin-identity-gap)) var(--kelvin-identity-padding);
+    block-size: .5px;
+    background-color: var(--kelvin-identity-rule);
+    pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .kelvin-identity-row:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
   }
   @media (forced-colors: active) {
-    .kelvin-identity-orb { outline: 1px solid CanvasText; outline-offset: -1px; }
+    .kelvin-identity-orb {
+      background: Canvas;
+      color: CanvasText;
+      box-shadow: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .kelvin-identity-group { --kelvin-identity-rule: CanvasText; }
+    .kelvin-identity-group :is(.kelvin-identity-row, .kelvin-identity-fact)::before { forced-color-adjust: none; }
   }
 }

@@ -1,10 +1,10 @@
 # Kelvin: icon identity and disclosure
 
 Borrowed from Planned's registered identity, grouped row, and one-sheet phase patterns.
-Kelvin keeps its own palette, terminology, safe-area treatment, and study content.
+Kelvin keeps its own palette, terminology, safe-area treatment, and study content. Registered and fallback picker options use the same row and orb, with a checkmark marking the current choice.
 
 - `studyIdentity.js` owns the registered glyph and tone by stable topic, family, or fact ID. No color inferred from a title. A violet family is not “unsafe”; amber/red safety treatments are reserved for flammability in a safety context. Progress and selection still use their own roles.
-- `StudyIdentity.jsx` owns the icon orb and one-target row. One leading glyph, a visible medium-weight title, optional regular detail, and an optional trailing labeled value. The icon assists recognition; it never replaces the visible or accessible name. Related rows share one surface, with no decorative separators.
+- `StudyIdentity.jsx` owns the icon orb and one-target row. One leading glyph, a visible medium-weight title, optional regular detail, and an optional trailing labeled value. The icon assists recognition; it never replaces the visible or accessible name. Related rows share one surface. An inset hairline starts at the text column, never under the orb, and only separates adjacent rows. Category orbs use static light and shadow in the registered tone; the glyph stays sharp, and forced colors use a flat system-colored orb.
 - Chart's default view is a directory. More specific values belong in the refrigerant's detail: overview, safety/pressure, environment, composition, and a fixed baseline comparison. Keep phases in one mobile sheet, put Back inside the sheet, restore focus, and respect Reduced Motion. The chart's existing full comparison remains available from its toolbar.
 - Same family identity in Chart and Search, same fact identity through phases. Path study options, Reel actions, and Lab's tool picker use these rows. Do not put category orbs into tab chrome or recolor answer feedback.
 - Use a dedicated instructional illustration when shape or motion explains a mechanism. UI glyphs identify destinations and facts; they don't replace Lab illustrations.

@@ -2,7 +2,7 @@ import { PhasePane } from './learningUI.jsx';
 import { StudyPicker, StudyDisclosure } from './StudyControls.jsx';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
-import { refrigerantIdentity, SAFETY_CLASSES } from './studyIdentity.js';
+import { refrigerantIdentity, REFRIGERANT_FILTER_IDENTITIES, SAFETY_CLASSES } from './studyIdentity.js';
 
 const FILTERS = [
   ['All', 'All'], ['A2L', '2L'], ['A3', 'A3'], ['HFO', 'HFO'], ['HFC', 'HFC'],
@@ -30,7 +30,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2"><X size={16} aria-hidden="true" /></button>}
         </div>
-        <StudyPicker T={T} label="Filter gases" iconOnly value={filter} onChange={setFilter}
+        <StudyPicker T={T} label="Filter gases" iconOnly identities={REFRIGERANT_FILTER_IDENTITIES} value={filter} onChange={setFilter}
           options={FILTERS.map(([value, label]) => [value, value === 'A2L' ? '2L: A2L and B2L' : label])} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">

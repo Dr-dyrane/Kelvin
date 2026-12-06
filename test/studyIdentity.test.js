@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REFRIGERANTS } from '../src/refrigerants.js';
-import { LAB_IDENTITIES, STUDY_IDENTITY, refrigerantIdentity, safetyClass, searchIdentity } from '../src/studyIdentity.js';
+import { LAB_IDENTITIES, REFRIGERANT_FILTER_IDENTITIES, STUDY_IDENTITY, refrigerantIdentity, safetyClass, searchIdentity } from '../src/studyIdentity.js';
 
 test('each refrigerant shares a registered identity across Chart and Search', () => {
   for (const ref of REFRIGERANTS) {
@@ -24,4 +24,13 @@ test('Lab, safety, and family identities use the governed palette', () => {
   }
   assert.equal(STUDY_IDENTITY[safetyClass('A3').identity][1], 'red');
   assert.notEqual(STUDY_IDENTITY[refrigerantIdentity('HC')][1], 'red');
+});
+
+test('Chart filters match category glyphs without confusing family with safety', () => {
+  for (const identity of Object.values(REFRIGERANT_FILTER_IDENTITIES)) assert.ok(STUDY_IDENTITY[identity]);
+  for (const family of ['HFC', 'HFO', 'CFC/HCFC']) {
+    assert.equal(REFRIGERANT_FILTER_IDENTITIES[family], refrigerantIdentity(family));
+  }
+  assert.equal(REFRIGERANT_FILTER_IDENTITIES.A2L, safetyClass('A2L').identity);
+  assert.equal(REFRIGERANT_FILTER_IDENTITIES.A3, safetyClass('A3').identity);
 });

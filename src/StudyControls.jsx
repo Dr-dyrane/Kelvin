@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import {
-  Beaker, BookOpen, Box, ChartNoAxesCombined, Check, ChevronRight, CircleHelp, ClipboardList,
+  Beaker, BookOpen, Box, ChartNoAxesCombined, ChevronRight, CircleHelp, ClipboardList,
   Component, Droplets, Fan, Flame, Gauge, Layers3, Leaf, ListFilter, Recycle, ShieldCheck,
   SlidersHorizontal, Snowflake, Sparkles, Thermometer, TimerReset, Wind, Zap,
 } from 'lucide-react';
@@ -61,7 +61,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
         className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? T.orb : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left ${T.glass}`}`}>
-        {currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
+        {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
           <span id={currentId} className="block min-w-0 break-words kelvin-type-label">{selected?.[1] ?? 'Choose an option'}</span>
@@ -72,33 +72,17 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
-        <div role="group" aria-label={label} className={identities ? `kelvin-identity-group ${T.sheetCard}` : "min-w-0 space-y-2"}>
-          {!filtered.length && <p role="status" className="kelvin-type-caption">No options match your search.</p>}
-          {filtered.map(([key, title, hint], index) => {
-            const active = String(key) === String(value);
-            const [Glyph, tone, fallback] = describeOption(key);
-            const description = hint ?? fallback;
-            const identity = identities?.[key];
-            if (identity) return <IdentityRow key={key} T={T} identity={identity} title={title} detail={description}
-              label={title} current={active} className={active ? T.well : undefined} affordance={false}
-              onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
-            const descriptionId = description ? currentId + '-option-' + index : undefined;
-            return (
-              <button key={key} type="button" aria-pressed={active} aria-label={title} aria-describedby={descriptionId}
-                onClick={() => { setOpen(false); if (!active) onChange(String(key)); }}
-                className={`kelvin-choice-press flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[20px] px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? T.well : T.sheetCard}`}>
-                <span className={`grid size-9 shrink-0 place-items-center rounded-full ${T.C[tone].soft}`}>
-                  <Glyph size={17} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1 break-words">
-                  <span className="block kelvin-type-label">{title}</span>
-                  {description && <span id={descriptionId} className={`block kelvin-type-caption ${T.sub}`}>{description}</span>}
-                </span>
-                {active && <Check size={18} aria-hidden="true" className="shrink-0" />}
-              </button>
-            );
-          })}
-        </div>
+        {filtered.length > 0 ? (
+          <div role="group" aria-label={label} className={`kelvin-identity-group ${T.sheetCard}`}>
+            {filtered.map(([key, title, hint]) => {
+              const active = String(key) === String(value);
+              const [Glyph, tone, fallback] = describeOption(key);
+              return <IdentityRow key={key} T={T} identity={identities?.[key]} icon={[Glyph, tone]} title={title}
+                detail={hint ?? fallback} label={title} current={active} className={active ? T.well : undefined}
+                affordance={false} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
+            })}
+          </div>
+        ) : <p role="status" className="kelvin-type-caption">No options match your search.</p>}
       </ChoiceSheet>
     </>
   );
