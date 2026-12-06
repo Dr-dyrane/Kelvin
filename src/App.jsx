@@ -6,6 +6,12 @@ import {
   Award, ArrowLeftRight, WifiOff, BookOpen, Clock, HelpCircle, Lock, Wrench, Delete
 } from 'lucide-react';
 import StudyFigures from './StudyFigures.jsx';
+import PtStage from './PtStage.jsx';
+import CycleStage from './CycleStage.jsx';
+import VacStage from './VacStage.jsx';
+import OzoneStage from './OzoneStage.jsx';
+import TankStage from './TankStage.jsx';
+import RulesStage from './RulesStage.jsx';
 import { StudyPtTable, StudyNotes, BoilingPointReference, CredentialFigure, OfficialPtChart } from './StudyReference.jsx';
 import { STUDY_NOTES, SUPPLEMENT_QUESTIONS, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
@@ -222,19 +228,19 @@ function ChapterFigure({ chapter, T, lens, sfx, surface = 'page' }) {
 }
 
 function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
-  const [mode, setMode] = useState('diagram');
-  if (!useFigure) return <InteractiveStage kind={stage} T={T} sfx={sfx} />;
+  const [mode, setMode] = useState('live');
+  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} />;
   const choose = (m) => { sfx.tap(); setMode(m); };
   return (
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
-      <div role="group" aria-label="Diagram or practice" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
-        <button type="button" aria-pressed={mode === 'diagram'} onClick={() => choose('diagram')}
-          className={'min-h-11 rounded-full text-xs font-extrabold ' + (mode === 'diagram' ? T.C.blue.solid : '')}>Diagram</button>
-        <button type="button" aria-pressed={mode === 'practice'} onClick={() => choose('practice')}
-          className={'min-h-11 rounded-full text-xs font-extrabold ' + (mode === 'practice' ? T.C.blue.solid : '')}>Practice</button>
+      <div role="group" aria-label="Live visual or reference" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
+        <button type="button" aria-pressed={mode === 'live'} onClick={() => choose('live')}
+          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'live' ? T.C.blue.solid : '')}>Live visual</button>
+        <button type="button" aria-pressed={mode === 'reference'} onClick={() => choose('reference')}
+          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'reference' ? T.C.blue.solid : '')}>Reference</button>
       </div>
-      <div hidden={mode !== 'diagram'}><ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} /></div>
-      <div hidden={mode !== 'practice'}><InteractiveStage kind={stage} T={T} sfx={sfx} /></div>
+      <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
+      {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
     </section>
   );
 }
@@ -608,160 +614,13 @@ function SmartCompareCard({ pair, setPair, T, sfx, inSheet = false }) {
   );
 }
 
-function InteractiveStage({ kind, T, sfx }) {
-  const [idx, setIdx] = useState(0);
-  const [slider, setSlider] = useState(9);
-  const [toggle, setToggle] = useState(false);
-  const [valveClosed, setValveClosed] = useState(false);
-  const [scenario, setScenario] = useState(1);
-  const [microns, setMicrons] = useState(485);
-  const [diagPick, setDiagPick] = useState(null);
+const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: OzoneStage, tank: TankStage, rules: RulesStage };
 
-  useEffect(() => {
-    if (kind !== 'vac' || !valveClosed) return undefined;
-    let tick = 0;
-    const id = setInterval(() => {
-      tick += 1;
-      setMicrons((m) => scenario === 0 ? Math.min(498, m + (tick % 3 === 0 ? 1 : 0)) : scenario === 1 ? (tick < 11 ? m + 65 : tick < 23 ? m : Math.min(1820, m + 36)) : Math.min(4600, m + 140));
-    }, 180);
-    return () => clearInterval(id);
-  }, [kind, valveClosed, scenario]);
-
-  if (kind === 'vac') {
-    const start = (sc) => { sfx.tap(); setScenario(sc); setMicrons(480); setDiagPick(null); setValveClosed(true); };
-    const needleDeg = Math.min(130, -110 + (microns / 4600) * 240);
-    return (
-      <div className={`rounded-[28px] p-4 space-y-3 min-w-0 ${T.card}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-1.5">
-            {[0, 1, 2].map((i) => (
-              <button key={i} type="button" onClick={() => start(i)}
-                className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${scenario === i && valveClosed ? T.C.blue.solid : T.chip}`}>Curve {i + 1}</button>
-            ))}
-          </div>
-          <button type="button" onClick={() => { sfx.tap(); setMicrons(480); setDiagPick(null); setValveClosed(!valveClosed); }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold ${valveClosed ? T.C.amber.solid : T.C.emerald.solid}`}>
-            {valveClosed ? 'Isolated (Pump OFF)' : 'Close Valve'}
-          </button>
-        </div>
-        <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${T.well}`}>
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-11 h-11 rounded-full bg-black/15 shrink-0 flex items-center justify-center">
-              <div style={{ transform: `rotate(${needleDeg}deg)`, transition: 'transform 150ms linear' }} className="w-1 h-4 bg-[#DC2626] rounded-full origin-bottom -translate-y-1" />
-              <div className="absolute w-2 h-2 rounded-full bg-current" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase opacity-70 truncate">Far Micron Gauge</div>
-              <div className="text-xl font-black tabular-nums">{microns} µm</div>
-            </div>
-          </div>
-          <div className="text-right text-[11px] font-extrabold shrink-0"><div>Recov = psig / Hg</div><div>Pump = Microns</div></div>
-        </div>
-        {valveClosed && (
-          <div className="space-y-1.5">
-            {['Tight & Dry (≤500 µm)', 'Moisture Boiling (Plateau)', 'System Leak (Steady Rise)'].map((l, i) => (
-              <button key={l} type="button" onClick={() => { setDiagPick(i); i === scenario ? sfx.ok() : sfx.err(); }}
-                className={`w-full py-2 px-3.5 rounded-full text-left text-xs font-extrabold flex items-center justify-between ${diagPick === null ? T.chip : i === scenario ? T.C.emerald.solid : diagPick === i ? T.C.red.solid : T.chip}`}>
-                <span>{l}</span>{diagPick !== null && i === scenario && <Check className="w-4 h-4 text-white" />}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (kind === 'pt') {
-    const rows = toggle ? FIG6_ROWS : TP_ROWS;
-    const index = Math.min(rows.length - 1, Math.max(0, slider));
-    const row = rows[index];
-    return (
-      <div className={`rounded-[28px] p-4 space-y-3 min-w-0 ${T.card}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1.5">
-            <button type="button" onClick={() => { sfx.tap(); setToggle(false); setSlider(0); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${!toggle ? T.C.blue.solid : T.chip}`}>Fig. 2 Sat.</button>
-            <button type="button" onClick={() => { sfx.tap(); setToggle(true); setSlider(0); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${toggle ? T.C.emerald.solid : T.chip}`}>R-454B Glide</button>
-          </div>
-          <span className="text-sm font-black tabular-nums">{row[0]}°F</span>
-        </div>
-        <input type="range" aria-label="Temperature row" min={0} max={rows.length - 1} value={index} onChange={(e) => setSlider(Number(e.target.value))} className="w-full min-w-0 accent-[#0066CC]" />
-        {!toggle ? (
-          <div className={`rounded-2xl p-3 flex items-center justify-between text-xs font-extrabold tabular-nums ${T.well}`}>
-            <span>R-22: {row[1]}</span><span>R-410A: {row[2]}</span><span className={`px-2.5 py-1 rounded-full ${T.C.blue.solid}`}>R-32: {row[3]} psig</span>
-          </div>
-        ) : (
-          <div className={`rounded-2xl p-3 space-y-1 text-xs font-extrabold tabular-nums ${T.well}`}>
-            <div className="flex justify-between"><span>Bubble (Subcool Liquid):</span><span className="font-black">{row[1]} psig</span></div>
-            <div className="flex justify-between"><span>Dew (Superheat Vapor):</span><span className="font-black">{row[2]} psig</span></div>
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (kind === 'tank') {
-    const pct = Math.min(95, Math.max(40, slider * 6 + 10));
-    const over = pct > 80;
-    return (
-      <div className={`rounded-[28px] p-4 space-y-3 min-w-0 ${T.card}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1.5">
-            <button type="button" onClick={() => { sfx.tap(); setToggle(false); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${!toggle ? T.C.amber.solid : T.chip}`}>Recovery ≤80%</button>
-            <button type="button" onClick={() => { sfx.tap(); setToggle(true); }} className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${toggle ? T.C.red.solid : T.chip}`}>A2L Left-Hand</button>
-          </div>
-          <span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${T.C.emerald.soft}`}>740 vs 700</span>
-        </div>
-        {!toggle ? (
-          <div className="flex items-center gap-3.5">
-            <div className="relative w-12 h-16 rounded-2xl overflow-hidden bg-[#6B7280] shrink-0 flex flex-col justify-between">
-              <div className="h-4 bg-[#FACC15] w-full z-10" />
-              <div style={{ height: `${pct}%`, transition: `height 220ms ${SPRING}` }} className={`absolute bottom-0 inset-x-0 ${over ? 'bg-[#DC2626]' : 'bg-[#0A84FF]'} opacity-85`} />
-              <div className="relative z-10 text-[10px] font-black text-white text-center pb-1 tabular-nums">{pct}%</div>
-            </div>
-            <div className="flex-1 min-w-0 space-y-2">
-              <input type="range" min={5} max={14} value={Math.min(14, Math.max(5, slider))} onChange={(e) => setSlider(Number(e.target.value))} className="w-full accent-[#F59E0B]" />
-              <div className={`rounded-xl p-2.5 text-xs font-extrabold ${over ? T.C.red.soft : T.C.emerald.soft}`}>
-                {over ? 'OVER 80% — Explosion Hazard!' : 'Yellow/Gray ≤80% • 5-Yr Hydro (>15 psig) • Pitch ≠ Fill'}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className={`rounded-2xl p-3.5 text-xs font-extrabold leading-relaxed ${T.C.red.soft}`}>
-            Disposable A2L: Spring-loaded relief valve (vs. A1 rupture disc) • 1/4&quot; LEFT-HAND thread • Red stripe • Scrap @ 0 psig!
-          </div>
-        )}
-      </div>
-    );
-  }
-  const presets = kind === 'cycle' ? [
-    ['Compressor','Heart • Squeezes low-P vapor → high-P superheated vapor','HIGH DIVIDE','red'],
-    ['Condenser','Removes heat → High-pressure SUBCOOLED liquid','HIGH SIDE','amber'],
-    ['Metering','Drops pressure → Flash-gas cools to saturation','LOW DIVIDE','blue'],
-    ['Evaporator','Boils liquid → Low-pressure SUPERHEATED suction vapor','LOW SIDE','emerald']
-  ] : kind === 'ozone' ? [
-    ['Cl + O₃','1 CFC Cl atom lasts 120 yrs destroying 100,000 O₃ (never rains out). CO₂ GWP = 1.','STRATOSPHERE','red'],
-    ['ASHRAE 2L','A=Low Tox, B=High • 2L (<10 cm/s): R-32, R-454B, R-1234yf • A3: R-290, R-600a.','SAFETY','amber'],
-    ['104°F PSI','Low ≤30 (123) • Med 30–155 (134a) • High 155–340 (410A/454B) • V-High >340 (744).','TIERS','blue'],
-    ['POE & HFO','POE oil is hygroscopic & never mixes! HFOs = C=C bond (NO silicone seals).','CHEMISTRY','emerald']
-  ] : [
-    ['Type I ≤5lb','Hermetic factory-sealed ONLY (Split-systems EXCLUDED)','SMALL UNIT','blue'],
-    ['Type II >5lb','High-pressure or field-charged (MVAC EXCLUDED)','HIGH PSI','emerald'],
-    ['Type III ≤30','Low-pressure @ 104°F (Centrifugal chillers)','LOW PSI','amber'],
-    ['18/25 Rule','Core + 1 Type ≥70% • PT + 4-Func ONLY • Phones OFF','PROCTOR','red']
-  ];
-  const cur = presets[idx % 4];
-  return (
-    <div className={`rounded-[28px] p-4 space-y-3 min-w-0 ${T.card}`}>
-      <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-        {presets.map((p, i) => (
-          <button key={p[0]} type="button" onClick={() => { sfx.tap(); setIdx(i); }}
-            className={`shrink-0 py-2 px-3 rounded-full text-xs font-extrabold ${idx % 4 === i ? T.C[p[3]].solid : T.chip}`}>{p[0]}</button>
-        ))}
-      </div>
-      <div className={`rounded-2xl p-3.5 ${T.C[cur[3]].soft}`}>
-        <div className="text-[10px] font-black uppercase tracking-wider opacity-80">{cur[2]}</div>
-        <div className="text-xs sm:text-sm font-extrabold mt-0.5 leading-snug">{cur[1]}</div>
-      </div>
-    </div>
-  );
+function InteractiveStage({ kind, chapter, T, sfx, lens }) {
+  const stageId = chapter === 7 ? 'cycle' : kind;
+  const Stage = LIVE_STAGES[stageId] || RulesStage;
+  return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter}
+    {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
 }
 
 function RapidLinkBeat({ pairs, T, sfx, onDone }) {
@@ -1189,7 +1048,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [detailRef, setDetailRef] = useState(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
-  const [labTab, setLabTab] = useState('vac');
+  const [labTab, setLabTab] = useState('pt');
   const [labFigure, setLabFigure] = useState(5);
 
   const sfx = useAudio(muted);
@@ -1469,14 +1328,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                         </div>
                         {!flipped ? (
                           <>
-                            <InteractiveStage kind={b.stage} T={T} sfx={sfx} />
-                            <div className="pr-14 space-y-2 pt-1">
+                            <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
+                            <div className="min-w-0 space-y-2 pt-1">
                               <h2 className="text-xl sm:text-2xl font-black tracking-tight">{lens === 'simple' ? b.sTitle : b.eTitle}</h2>
                               <p className="text-sm font-bold leading-relaxed">{lens === 'simple' ? b.sHook : b.eHook}</p>
                             </div>
                           </>
                         ) : (
-                          <div className="pr-14 space-y-2 pt-1">
+                          <div className="min-w-0 space-y-2 pt-1">
                             <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C.amber.solid}`}>Quiz Flip</span>
                             <h3 className="text-sm font-black">{renderStem(b.qStem, true)}</h3>
                             {rOpts.map((o, i) => (
@@ -1488,11 +1347,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                           </div>
                         )}
                       </div>
-                      <div className="absolute right-4 bottom-5 flex flex-col gap-2.5">
-                        <button type="button" style={GLASS_BLUR} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${flipped ? T.C.amber.solid : T.orb}`}><Zap className={`w-4 h-4 ${flipped ? 'text-[#111827]' : ''}`} /></button>
-                        <button type="button" style={GLASS_BLUR} onClick={() => setVerbatimCh(chObj)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}><BookOpen className="w-4 h-4" /></button>
-                        <button type="button" style={GLASS_BLUR} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${saved ? T.C.blue.solid : T.orb}`}><Bookmark className={`w-4 h-4 ${saved ? 'text-white fill-white' : ''}`} /></button>
-                        <button type="button" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, `${b.eTitle}. ${b.eHook}`)} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
+                      <div className="mt-4 flex flex-wrap justify-end gap-2.5" aria-label="Reel actions" role="group">
+                        <button type="button" aria-label="Quiz flip" style={GLASS_BLUR} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${flipped ? T.C.amber.solid : T.orb}`}><Zap className={`w-4 h-4 ${flipped ? 'text-[#111827]' : ''}`} /></button>
+                        <button type="button" aria-label="Manual notes" style={GLASS_BLUR} onClick={() => setVerbatimCh(chObj)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}><BookOpen className="w-4 h-4" /></button>
+                        <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} style={GLASS_BLUR} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${saved ? T.C.blue.solid : T.orb}`}><Bookmark className={`w-4 h-4 ${saved ? 'text-white fill-white' : ''}`} /></button>
+                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, `${b.eTitle}. ${b.eHook}`)} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
                       </div>
                     </article>
                   );
@@ -1545,9 +1404,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {tab === 'lab' && (
           <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-36 space-y-4 min-w-0">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
-              {[['figures','Study diagrams'],['vac','Vacuum'],['compare','Compare gases'],['tank','Cylinder fill'],['cycle','Cycle'],['ozone','Ozone & ASHRAE']].map(([id, lbl]) => (
-                <button key={id} type="button" onClick={() => { sfx.tap(); setLabTab(id); }}
-                  className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
+              {[['pt','Live PT & Math'],['cycle','Cycle'],['vac','Vacuum'],['ozone','Ozone & ASHRAE'],['tank','Cylinder fill'],['rules','Cert types'],['compare','Compare gases'],['figures','Study diagrams']].map(([id, lbl]) => (
+                <button key={id} type="button" aria-pressed={labTab === id} onClick={() => { sfx.tap(); setLabTab(id); }}
+                  className={`min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
             {labTab === 'compare' ? (
@@ -1565,7 +1424,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
               </section>
             ) : (
-              <InteractiveStage kind={labTab} T={T} sfx={sfx} />
+              <InteractiveStage kind={labTab} T={T} sfx={sfx} lens={lens} />
             )}
           </main>
         )}

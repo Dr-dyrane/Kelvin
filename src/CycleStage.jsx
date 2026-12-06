@@ -1,0 +1,205 @@
+import { useId, useState } from 'react';
+
+const parts = [
+  { name: 'Compressor', x: 85, y: 65, color: '#DC2626', short: 'Squeezes vapor', simple: 'Squeezing the vapor makes it hotter and raises its pressure.', state: 'Vapor → hot vapor', pressure: 'Low → high', rule: 'The compressor takes in low-pressure superheated vapor and discharges high-pressure superheated vapor. It is designed to compress vapor, not liquid.' },
+  { name: 'Condenser', x: 270, y: 65, color: '#F59E0B', short: 'Sends heat out', simple: 'The hot vapor gives up heat, turns liquid, then cools a bit more.', state: 'Vapor → subcooled liquid', pressure: 'High side', rule: 'High-pressure refrigerant rejects heat. It desuperheats, condenses at saturation, then can leave as subcooled liquid.' },
+  { name: 'Metering device', x: 270, y: 191, color: '#15803D', short: 'Drops pressure', simple: 'A narrow opening drops pressure. Some liquid turns to vapor right away.', state: 'Liquid → liquid + flash vapor', pressure: 'High → low', rule: 'The metering device divides the high and low sides. The pressure drop flashes some liquid into vapor; a cold mixture feeds the evaporator.' },
+  { name: 'Evaporator', x: 85, y: 191, color: '#0066CC', short: 'Brings heat in', simple: 'The cold mixture absorbs heat and boils. Vapor goes back to the compressor.', state: 'Mixture → superheated vapor', pressure: 'Low side', rule: 'Low-pressure refrigerant absorbs heat and boils. After the last liquid evaporates, the vapor can pick up additional heat and return superheated.' },
+];
+
+const lines = [
+  { d: 'M110 65H244', tone: 'hot', arrow: 'M177 60l7 5-7 5', time: '2.35s', label: ['Hot vapor', 177, 48] },
+  { d: 'M270 91V165', tone: 'liquid', arrow: 'M265 129l5 7 5-7', time: '2s', label: ['Liquid', 288, 134] },
+  { d: 'M244 191H110', tone: 'flash', arrow: 'M177 186l-7 5 7 5', time: '2.6s', label: ['Flash gas + liquid', 177, 220] },
+  { d: 'M85 165V91', tone: 'cool', arrow: 'M80 123l5-7 5 7', time: '2s', label: ['Cool vapor', 68, 134] },
+];
+const palettes = {
+  dark: { hot: '#FB7185', liquid: '#FBBF24', flash: '#34D399', cool: '#60A5FA', ink: '#F5F5F7', quiet: '#D4D4D8', surface: '#16161A' },
+  light: { hot: '#BE123C', liquid: '#854D0E', flash: '#047857', cool: '#0059B3', ink: '#111827', quiet: '#374151', surface: '#FFFFFF' },
+};
+
+function PartSymbol({ index, ink }) {
+  const style = { fill: 'none', stroke: ink, strokeWidth: 2.35, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  if (index === 0) return <g {...style}><path d="M-13 11H13M-8 11V8m16 3V8M-11 8V1c0-9 5-12 11-12S11-8 11 1v7Z" /><path d="M-13-3h5m16 0h5M-4 0h8m-6 4h4" /></g>;
+  if (index === 1) return <g {...style}><path d="M-14-9H9q4 0 4 4t-4 4H-9q-4 0-4 4t4 4h23M-7-12v22M0-12v22m7-22v22" /></g>;
+  if (index === 2) return <g {...style}><path d="M-13 9V-9L13 9V-9Z" /><path d="M0-9v-4m-5 0h10" /></g>;
+  return <g {...style}><path d="M-13-7H9q4 0 4 4t-4 4H-9q-4 0-4 4t4 4h22M-10-12v3m7-3v3m7-3v3m7-3v3M-8 12v3m7-3v3m7-3v3" /></g>;
+}
+
+function Loop({ id, P, selected, select, divided }) {
+  return (
+    <svg viewBox="0 0 355 263" className="block h-auto w-full min-w-0" aria-labelledby={id + 'loop'} role="group">
+      <title id={id + 'loop'}>Vapor-compression loop: compressor, condenser, metering device, evaporator.</title>
+      {divided && <g aria-hidden="true">
+        <path d="M30 28L326 230H352V16H30Z" fill={P.hot} opacity=".09" />
+        <path d="M30 28L326 230H6V28Z" fill={P.cool} opacity=".10" />
+        <path d="M30 28L326 230" stroke={P.quiet} strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
+        <text x="330" y="21" textAnchor="end" fill={P.hot} fontSize="12" fontWeight="800">High side</text>
+        <text x="23" y="244" fill={P.cool} fontSize="12" fontWeight="800">Low side</text>
+      </g>}
+      {lines.map(({ d, tone, arrow, time, label }, index) => (
+        <g key={tone} aria-hidden="true">
+          <path d={d} fill="none" stroke={P[tone]} strokeWidth={index === 2 ? 6 : 5} strokeOpacity=".27" strokeLinecap="round" />
+          <path d={d} fill="none" stroke={P[tone]} strokeWidth="2.7" strokeDasharray={index === 2 ? '2 5' : undefined} strokeLinecap="round" />
+          <path d={arrow} fill="none" stroke={P[tone]} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <text x={label[1]} y={label[2]} textAnchor={index === 1 ? 'start' : index === 3 ? 'end' : 'middle'} fill={P[tone]} fontSize="11.5" fontWeight="800">{label[0]}</text>
+          {[0, 1, 2].map((i) => <circle key={i} r={index === 2 ? 2.8 + i * .6 : 3.1} fill={index === 2 && i === 1 ? P.liquid : P[tone]} className="hidden motion-safe:block">
+            <animateMotion path={d} begin={(-i * .55) + 's'} dur={time} repeatCount="indefinite" />
+          </circle>)}
+          {index === 2 && <g fill="none" stroke={P.flash} strokeWidth="2"><circle cx="224" cy="182" r="3.5" /><circle cx="211" cy="175" r="2.5" /><circle cx="204" cy="185" r="2.5" /></g>}
+        </g>
+      ))}
+      {parts.map(({ name, x, y, color }, index) => {
+        const active = selected === index;
+        return (
+          <g transform={`translate(${x} ${y})`} key={name} role="button" tabIndex="0" aria-label={name} aria-pressed={active}
+            onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="cursor-pointer">
+            {divided && (index === 0 || index === 2) && <circle r="31" fill={color} opacity=".2" />}
+            {index === 0 && <circle r="28" fill={P.hot} opacity=".2" className="hidden motion-safe:block" aria-hidden="true"><animate attributeName="r" values="25;34;25" dur="1.9s" repeatCount="indefinite" /></circle>}
+            <circle r="25" fill={active ? color : P.surface} />
+            <circle r="29" fill="transparent" />
+            <PartSymbol index={index} ink={active && index !== 1 ? '#FFFFFF' : active ? '#111827' : P.ink} />
+            <text x="0" y={index < 2 ? -35 : 42} textAnchor="middle" fill={P.ink} fontSize="12" fontWeight="850">{name}</text>
+          </g>
+        );
+      })}
+      <g aria-hidden="true" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M315 80h17m-5-5 5 5-5 5" stroke={P.hot} />
+        <path d="M25 179h16m-5-5 5 5-5 5" stroke={P.cool} />
+      </g>
+      <g aria-hidden="true" fontSize="11.5" fontWeight="800">
+        <text x="331" y="100" textAnchor="end" fill={P.hot}>Heat out</text>
+        <text x="19" y="164" fill={P.cool}>Heat in</text>
+      </g>
+    </svg>
+  );
+}
+
+const GAUGE_TARGETS = ['Blue compound gauge', 'Red high-side gauge', 'Yellow service hose', 'Clamp-on probes'];
+const GAUGE_NOTES = [
+  { simple: 'Blue reads pressure or vacuum on the low-pressure side.', exam: 'The compound gauge reads positive pressure in psig and below-atmospheric vacuum in in. Hg. Use a micron gauge for deep-vacuum verification.' },
+  { simple: 'Red reads pressure on the hot, high-pressure side.', exam: 'The high side reads positive pressure. This sample face spans 0–800 psig; use instruments rated for your equipment and refrigerant.' },
+  { simple: 'The middle hose connects the manifold to service equipment.', exam: 'The center service hose can connect to recovery, evacuation, or charging equipment as appropriate. This is an identification diagram, not a hookup procedure.' },
+  { simple: 'Clamps read pipe temperature, not the pressure inside the pipe.', exam: 'Use a suction-line probe with the dew-point saturation temperature for superheat. Use a liquid-line probe with the bubble point for subcooling on zeotropic blends.' },
+];
+
+function dialPoint(angle, radius) {
+  return [Math.sin(angle * Math.PI / 180) * radius, -Math.cos(angle * Math.PI / 180) * radius];
+}
+
+function Dial({ x, color, number, unit, angle, title, figures, selected }) {
+  const [nx, ny] = dialPoint(angle, 34);
+  return (
+    <g transform={`translate(${x} 76)`}>
+      {selected && <circle r="58" fill={color} opacity=".2" />}
+      <circle r="53" fill={color} />
+      {Array.from({ length: 13 }, (_, i) => {
+        const a = -128 + i * (256 / 12);
+        const [x1, y1] = dialPoint(a, i % 3 === 0 ? 37 : 42);
+        const [x2, y2] = dialPoint(a, 46);
+        return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#FFF" opacity={i % 3 === 0 ? '1' : '.72'} strokeWidth={i % 3 === 0 ? 2.5 : 1.5} />;
+      })}
+      {figures.map(([n, xx, yy]) => <text x={xx} y={yy} key={n} textAnchor="middle" fill="#FFF" fontSize="9.5" fontWeight="750">{n}</text>)}
+      <path d={`M0 0L${nx} ${ny}`} stroke="#FFF" strokeWidth="3.2" strokeLinecap="round" />
+      <circle r="5" fill="#FFF" />
+      <text textAnchor="middle" y="26" fill="#FFF" fontSize="12" fontWeight="900" className="tabular-nums">{number} {unit}</text>
+      <text textAnchor="middle" y="43" fill="#FFF" fontSize="9.5" fontWeight="750">{title}</text>
+    </g>
+  );
+}
+
+function Manifold({ id, P, selected, select, vacuum }) {
+  const keyTargets = [
+    [29, 20, 120, 118],
+    [206, 20, 120, 118],
+    [152, 159, 53, 87],
+    [24, 225, 307, 41],
+  ];
+  return (
+    <svg viewBox="0 0 355 277" className="block w-full h-auto min-w-0" aria-labelledby={id + 'gauge'} role="group">
+      <title id={id + 'gauge'}>Illustrative manifold with blue compound gauge, red high-side gauge, yellow service hose, and clamp-on temperature probes.</title>
+      <g aria-hidden="true">
+        <path d="M89 132v20m177-20v20" stroke={P.ink} strokeWidth="8" />
+        <path d="M116 173 C77 177 111 222 60 222H37" fill="none" stroke="#0066CC" strokeWidth="6" strokeLinecap="round" />
+        <path d="M239 173 C278 177 244 222 295 222H318" fill="none" stroke="#DC2626" strokeWidth="6" strokeLinecap="round" />
+        <path d="M177 176v42c0 12 7 14 16 14" fill="none" stroke={P.liquid} strokeWidth="7" strokeLinecap="round" />
+        <rect x="73" y="144" width="209" height="32" rx="13" fill={P.surface} />
+        <circle cx="91" cy="160" r="12" fill="#0066CC" /><circle cx="264" cy="160" r="12" fill="#DC2626" />
+        <path d="M85 160h12m161 0h12" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
+        <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">Manifold</text>
+        <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : -19.2} number={vacuum ? '15' : '118'} unit={vacuum ? 'in. Hg' : 'psig'} title="Blue compound"
+          figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} />
+        <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title="0–800 psig"
+          figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} />
+        <rect x="140" y="190" width="75" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
+        <text x="177" y="207" fill={selected === 2 ? '#111827' : P.liquid} textAnchor="middle" fontSize="11.5" fontWeight="850" paintOrder="stroke" stroke={selected === 2 ? 'none' : P.surface} strokeWidth="3.5">Service hose</text>
+        <path d="M36 243h94m95 0h94" stroke={P.quiet} strokeWidth="3.5" strokeLinecap="round" />
+        <rect x="57" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#0066CC' : P.surface} />
+        <rect x="257" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#DC2626' : P.surface} />
+        <path d="M67 240h22m-11-5v10m188-5h22m-11-5v10" stroke={selected === 3 ? '#FFF' : P.ink} strokeWidth="2.5" strokeLinecap="round" />
+        <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">Clamp-on temperature probes</text>
+      </g>
+      {keyTargets.map(([x, y, w, h], index) => <rect key={GAUGE_TARGETS[index]} x={x} y={y} width={w} height={h} fill="transparent" role="button" tabIndex="0"
+        aria-label={GAUGE_TARGETS[index]} aria-pressed={index === selected} className="cursor-pointer"
+        onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} />)}
+    </svg>
+  );
+}
+
+export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
+  const id = useId();
+  const [view, setView] = useState(chapter === 7 ? 'gauge' : 'loop');
+  const [divided, setDivided] = useState(false);
+  const [part, setPart] = useState(0);
+  const [gauge, setGauge] = useState(0);
+  const [vacuum, setVacuum] = useState(false);
+  const current = parts[part];
+  const P = T.dark ? palettes.dark : palettes.light;
+  const session = (fn) => { sfx?.tap?.(); fn(); };
+  const selectPart = (index) => session(() => setPart(index));
+  const selectGauge = (index) => session(() => setGauge(index));
+  const control = 'min-w-0 min-h-11 px-3 py-2 rounded-full text-xs font-extrabold motion-safe:transition-[background-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]';
+  return (
+    <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${T.card}`}>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={view === 'loop'} onClick={() => session(() => setView('loop'))} className={`${control} ${view === 'loop' ? T.C.blue.solid : T.chip}`}>Refrigerant loop</button>
+        <button type="button" aria-pressed={view === 'gauge'} onClick={() => session(() => setView('gauge'))} className={`${control} ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>Gauge manifold</button>
+      </div>
+      <div className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
+        {view === 'loop' ? (
+          <Loop id={id} P={P} selected={part} select={selectPart} divided={divided} />
+        ) : (
+          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} />
+        )}
+      </div>
+      {view === 'loop' ? (
+        <>
+          <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))} className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>Pressure dividing line</button>
+          <div className="flex flex-wrap gap-1.5" aria-label="Choose a cycle component">
+            {parts.map((item, index) => <button key={item.name} type="button" aria-pressed={part === index} onClick={() => selectPart(index)} className={`${control} ${part === index ? T.C.blue.solid : T.chip}`}>{item.name}</button>)}
+          </div>
+          <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-extrabold break-words">{lens === 'exam' ? current.name : current.short}</h3>
+              <span className={`px-2 py-1 rounded-full text-[11px] font-extrabold ${T.C.blue.soft}`}>{current.pressure}</span>
+            </div>
+            <p className={`text-xs font-semibold leading-relaxed ${T.sub}`}>{lens === 'exam' ? current.rule : current.simple}</p>
+            <p className={`text-[11px] font-extrabold ${T.muted}`}>{current.state}</p>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={`text-[11px] font-semibold ${T.muted}`}>Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.</p>
+          <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>Blue gauge: {vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}</button>
+          <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
+            {['Low side', 'High side', 'Center hose', 'Line probes'].map((label, index) => <button key={label} type="button" aria-pressed={gauge === index} onClick={() => selectGauge(index)} className={`${control} ${gauge === index ? T.C.blue.solid : T.chip}`}>{label}</button>)}
+          </div>
+          <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
+            <h3 className="font-extrabold break-words">{GAUGE_TARGETS[gauge]}</h3>
+            <p className={`text-xs font-semibold leading-relaxed ${T.sub}`}>{GAUGE_NOTES[gauge][lens === 'exam' ? 'exam' : 'simple']}</p>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
