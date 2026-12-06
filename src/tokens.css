@@ -2,6 +2,7 @@
    equipment colors are domain-specific and should not affect the UI system. */
 :root {
   --kelvin-surface: #f2f3f7;
+  --kelvin-reading-surface: #f5f5f6;
   --kelvin-card: #fff;
   --kelvin-sheet-card: var(--kelvin-card);
   --kelvin-inset: #e5e7eb;
@@ -9,8 +10,9 @@
   --kelvin-inset-ink: #111827;
   --kelvin-secondary: #374151;
   --kelvin-muted: #4b5563;
+  --kelvin-chip: #eceef3;
   --kelvin-chip-ink: #1f2937;
-  --kelvin-chip-hover: #d5d9e0;
+  --kelvin-chip-hover: #e2e5ed;
   --kelvin-active-fill: #111827;
   --kelvin-active-ink: #fff;
   --kelvin-sheet: rgb(244 245 248 / 98%);
@@ -53,14 +55,18 @@
   --kelvin-section-gap: 1rem;
   --kelvin-mask-top: rgb(242 243 247 / 95%);
   --kelvin-mask-mid: rgb(242 243 247 / 55%);
-  --kelvin-halo-blue: rgb(56 135 237 / 20%);
-  --kelvin-halo-violet: rgb(147 101 240 / 15%);
-  --kelvin-halo-mint: rgb(35 185 158 / 8%);
-  --kelvin-contrast-outline: 0 0 0 0 transparent;
+  --kelvin-halo-blue-y: 2rem;
+  --kelvin-halo-blue-depth: 13rem;
+  --kelvin-halo-violet-y: 4rem;
+  --kelvin-halo-violet-depth: 13rem;
+  --kelvin-halo-blue: rgb(56 135 237 / 13%);
+  --kelvin-halo-violet: rgb(147 101 240 / 10%);
+  --kelvin-halo-mint: transparent;
 }
 
 :root[data-kelvin-appearance="dark"], :root[data-kelvin-appearance="contrast"] {
   --kelvin-surface: #000;
+  --kelvin-reading-surface: #000;
   --kelvin-card: #16161a;
   --kelvin-sheet-card: #1d1d24;
   --kelvin-inset: #26262c;
@@ -68,8 +74,9 @@
   --kelvin-inset-ink: #f4f4f5;
   --kelvin-secondary: #d4d4d8;
   --kelvin-muted: #a1a1aa;
+  --kelvin-chip: #202027;
   --kelvin-chip-ink: #e4e4e7;
-  --kelvin-chip-hover: #32323b;
+  --kelvin-chip-hover: #2d2d36;
   --kelvin-active-fill: #f5f5f7;
   --kelvin-active-ink: #111114;
   --kelvin-sheet: rgb(18 18 23 / 98%);
@@ -97,13 +104,19 @@
   --kelvin-violet-soft-ink: #ede9fe;
   --kelvin-mask-top: rgb(0 0 0 / 92%);
   --kelvin-mask-mid: rgb(0 0 0 / 50%);
+  --kelvin-halo-blue-y: 3rem;
+  --kelvin-halo-blue-depth: 23rem;
+  --kelvin-halo-violet-y: 12rem;
+  --kelvin-halo-violet-depth: 22rem;
   --kelvin-halo-blue: rgb(26 91 202 / 33%);
   --kelvin-halo-violet: rgb(101 51 208 / 27%);
   --kelvin-halo-mint: rgb(17 118 128 / 18%);
 }
 
 :root[data-kelvin-appearance="contrast"] {
-  --kelvin-contrast-outline: 0 0 0 2px rgb(255 255 255 / 40%);
+  --kelvin-chip: var(--kelvin-inset);
+  --kelvin-glass: #1a1a22;
+  --kelvin-orb: #24242e;
   --kelvin-halo-blue: transparent;
   --kelvin-halo-violet: transparent;
   --kelvin-halo-mint: transparent;
@@ -115,39 +128,39 @@
 
 @layer components {
   .kelvin-canvas { background-color: var(--kelvin-surface); color: var(--kelvin-ink); }
+  .kelvin-reading-canvas { background-color: var(--kelvin-reading-surface); color: var(--kelvin-ink); }
   .kelvin-card, .kelvin-sheet-card {
     color: var(--kelvin-ink);
     background-color: var(--kelvin-card);
-    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-card);
+    box-shadow: var(--kelvin-shadow-card);
   }
   .kelvin-sheet-card {
     background-color: var(--kelvin-sheet-card);
-    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-sheet-card);
+    box-shadow: var(--kelvin-shadow-sheet-card);
   }
   .kelvin-flat-card { background-color: var(--kelvin-card); color: var(--kelvin-ink); }
   .kelvin-flat-sheet { background-color: var(--kelvin-sheet-card); color: var(--kelvin-ink); }
   .kelvin-inset {
     background-color: var(--kelvin-inset);
     color: var(--kelvin-inset-ink);
-    box-shadow: var(--kelvin-contrast-outline);
   }
   .kelvin-glass, .kelvin-orb {
     background-color: var(--kelvin-glass);
     color: var(--kelvin-ink);
-    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-glass);
+    box-shadow: var(--kelvin-shadow-glass);
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
   }
   .kelvin-orb {
     background-color: var(--kelvin-orb);
-    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-orb);
+    box-shadow: var(--kelvin-shadow-orb);
   }
   .kelvin-sheet-shell {
     background-color: var(--kelvin-sheet);
     color: var(--kelvin-ink);
-    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-sheet);
+    box-shadow: var(--kelvin-shadow-sheet);
   }
-  .kelvin-chip { background-color: var(--kelvin-inset); color: var(--kelvin-chip-ink); }
+  .kelvin-chip { background-color: var(--kelvin-chip); color: var(--kelvin-chip-ink); }
   @media (hover: hover) { .kelvin-chip:hover { background-color: var(--kelvin-chip-hover); } }
   .kelvin-chip-active { background-color: var(--kelvin-active-fill); color: var(--kelvin-active-ink); }
   .kelvin-copy-secondary { color: var(--kelvin-secondary); }
@@ -163,8 +176,8 @@
   .kelvin-tone--amber.kelvin-tone--solid { color: var(--kelvin-amber-solid-ink); }
 
   .kelvin-atmosphere {
-    background-image: radial-gradient(ellipse 25rem 23rem at 8% 3rem, var(--kelvin-halo-blue), transparent 83%),
-      radial-gradient(ellipse 25rem 22rem at 93% 12rem, var(--kelvin-halo-violet), transparent 82%),
+    background-image: radial-gradient(ellipse 25rem var(--kelvin-halo-blue-depth) at 8% var(--kelvin-halo-blue-y), var(--kelvin-halo-blue), transparent 83%),
+      radial-gradient(ellipse 25rem var(--kelvin-halo-violet-depth) at 93% var(--kelvin-halo-violet-y), var(--kelvin-halo-violet), transparent 82%),
       radial-gradient(ellipse 24rem 18rem at 53% 29rem, var(--kelvin-halo-mint), transparent 86%);
     background-repeat: no-repeat;
   }
@@ -179,4 +192,28 @@
   }
   .kelvin-page > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--kelvin-section-gap); }
   @media (width >= 48rem) { .kelvin-page { padding-top: var(--kelvin-section-gap); } }
+}
+
+/* High contrast emphasizes what can be acted on, not every card boundary. */
+:root[data-kelvin-appearance="contrast"] :is(.kelvin-first-screen, .kelvin-mobile-shell) :is(button, summary, a, input, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+:root[data-kelvin-appearance="contrast"] .kelvin-mobile-shell :is(button[aria-pressed="true"], button[aria-current="page"]) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+:root[data-kelvin-appearance="contrast"] :is(.kelvin-glass, .kelvin-orb) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-kelvin-appearance="contrast"]) {
+    --kelvin-glass: var(--kelvin-card);
+    --kelvin-orb: var(--kelvin-card);
+  }
+  .kelvin-glass, .kelvin-orb {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }

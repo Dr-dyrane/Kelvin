@@ -264,7 +264,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           </p>
         )}
       </div>
-      <div role="group" aria-label="Calculation mode" className={'flex min-w-0 flex-wrap gap-1.5 rounded-[24px] p-1.5 ' + T.well}>
+      <div role="group" aria-label="Calculation mode" className="flex min-w-0 flex-wrap gap-1.5">
         {options.map(([value, title, context, humanTitle, humanContext]) => (
           <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
             onClick={() => selectMode(value)}>
@@ -272,7 +272,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           </Choice>
         ))}
       </div>
-      <div className={'rounded-[24px] min-w-0 space-y-2 p-2.5 tabular-nums ' + T.well}>
+      <div className="min-w-0 space-y-2 px-1 py-1 tabular-nums">
         <dl className="space-y-1">
           <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
             <dt className="kelvin-weight-medium text-xs ">{lensExam ? 'Gauge pressure' : 'On the pressure gauge'}</dt>
@@ -292,7 +292,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
           <input id={key + '-pt-line'} type="number" inputMode="decimal" min="-100" max="300" step="0.1" value={line}
             onChange={(event) => setLine(event.target.value)} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) setLine(String(round(clamp(Number(line), -100, 300)))); }}
             aria-invalid={line.trim() !== '' && !validLine ? true : undefined}
-            className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.sheetCard} />
+            className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.chip} />
           <button type="button" aria-label="Raise line temperature by one degree" onClick={() => changeClamp(1)}
             className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.orb + " " + spring}>+</button>
         </div>

@@ -685,7 +685,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className={`kelvin-lesson fixed inset-0 z-40 flex flex-col overflow-x-clip ${T.bg}`}>
+    <div role="dialog" aria-modal="true" aria-label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`} className="kelvin-lesson kelvin-reading-canvas fixed inset-0 z-40 flex flex-col overflow-x-clip">
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Save and close"><X className="w-5 h-5" /></button>
         <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
@@ -1179,7 +1179,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </button>
             <nav className="space-y-1 pt-1">
               {navItems.map(({ id, label, Icon }) => (
-                <button key={id} type="button" onClick={() => { sfx.tap(); setTab(id); }}
+                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); setTab(id); }}
                   className={`kelvin-weight-semibold w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-xs ${tab === id ? T.C.blue.solid : T.chip}`}>
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
@@ -1193,8 +1193,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </div>
             <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
-              className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.C.amber.solid}`}>
-              <Zap className="w-4 h-4 shrink-0 text-[#111827]" /><span>Drills &amp; Proctor</span>
+              className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
+              <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /><span>Drills &amp; Proctor</span>
+              {dueBadge > 0 && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${T.C.amber.solid}`} aria-label={`${dueBadge} to review`}>{dueBadge}</span>}
             </button>
           </div>
         </div>
@@ -1219,9 +1220,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </div>
             )}
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center ${T.C.amber.solid}`}>
-              <Zap className="w-4 h-4 text-[#111827]" />
-              {dueBadge > 0 && <span className="kelvin-weight-medium absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] flex items-center justify-center">{dueBadge}</span>}
+              aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined} style={GLASS_BLUR}
+              className={`relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+              <Zap className="w-4 h-4" aria-hidden="true" />
+              {dueBadge > 0 && <>
+                <span aria-hidden="true" className={`kelvin-weight-semibold absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] tabular-nums flex items-center justify-center ${T.C.amber.solid}`}>{dueBadge}</span>
+                <span className="sr-only" id="kelvin-review-count">{dueBadge} to review</span>
+              </>}
             </button>
           </div>
         </header>
@@ -1464,7 +1469,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
             <nav style={GLASS_BLUR} className={`flex-1 min-w-0 grid grid-cols-4 p-1.5 rounded-full items-center ${T.glass}`}>
               {navItems.map(({ id, label, Icon }) => (
-                <button key={id} type="button" onClick={() => { sfx.tap(); setTab(id); }}
+                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); setTab(id); }}
                   className={`kelvin-weight-semibold py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all ${tab === id ? T.C.blue.solid : ''}`}>
                   <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
                 </button>
