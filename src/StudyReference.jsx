@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import React, { useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
 
@@ -55,8 +56,7 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
 
 export function BoilingPointReference({ rows, T }) {
   return (
-    <details data-study-surface="page" className={'rounded-2xl p-4 ' + referenceCard(T)}>
-      <summary className="min-h-11 cursor-pointer kelvin-type-headline">Normal boiling points</summary>
+    <StudyDisclosure T={T} label="Normal boiling points" roomy>
       <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
       <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
         <thead data-reference-inset className={T.well}><tr><th scope="col" className="px-2 py-1 text-left">Refrigerant</th><th scope="col" className="px-2 py-1 text-right">°F</th></tr></thead>
@@ -64,7 +64,7 @@ export function BoilingPointReference({ rows, T }) {
           <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
         ))}</tbody>
       </table>
-    </details>
+    </StudyDisclosure>
   );
 }
 

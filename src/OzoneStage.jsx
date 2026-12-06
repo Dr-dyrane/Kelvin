@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
 const STEPS = [
@@ -118,8 +119,7 @@ function FlameCanvas({ level, T }) {
 
 function ChemistryCues({ T, exam }) {
   return (
-    <details className={'rounded-[22px] px-3 py-2 ' + T.well}>
-      <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ {exam ? 'HFO bond, seals & oil' : 'Why seals and oil matter'}</summary>
+    <StudyDisclosure T={T} label={exam ? 'HFO bond, seals & oil' : 'Why seals and oil matter'}>
       <div className="kelvin-weight-medium space-y-2 pb-1 text-xs leading-relaxed">
         <div className={'flex items-center gap-3 rounded-[18px] p-2 ' + T.sheetCard}>
           <svg viewBox="0 0 100 46" className="w-24 h-auto shrink-0" role="img" aria-label="Carbon-to-carbon double bond">
@@ -131,7 +131,7 @@ function ChemistryCues({ T, exam }) {
         <p><strong>No silicone seals:</strong> ESCO flags silicone elastomers as incompatible with HFOs. Match seals to the equipment maker’s specifications.</p>
         <p><strong>Hygroscopic POE oil:</strong> It absorbs water from air. Keep containers closed and use only the equipment maker’s approved oil.</p>
       </div>
-    </details>
+    </StudyDisclosure>
   );
 }
 
@@ -197,10 +197,9 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           <div className="kelvin-weight-medium mt-0.5 text-xs leading-relaxed">{exam ? note.exam : note.simple}</div>
           {exam
             ? <div className={"kelvin-weight-semibold mt-1 break-words text-xs tabular-nums " + T.sub}>{note.equation}</div>
-            : <details className={'mt-1 kelvin-type-caption ' + T.sub}>
-              <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ See the chemical reaction</summary>
+            : <StudyDisclosure T={T} label="See the chemical reaction" side="center">
               <p className="kelvin-type-callout break-words pb-1 tabular-nums">{note.equation}</p>
-            </details>}
+            </StudyDisclosure>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
           <div className={exam ? 'flex flex-wrap gap-1' : 'grid w-full min-w-0 grid-cols-4 gap-1'}>
@@ -210,14 +209,13 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           </div>
           {!reduced && <button type="button" onClick={() => { tap(); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? (exam ? 'Pause' : 'Pause animation') : (exam ? 'Play' : 'Play animation')}</button>}
         </div>
-        <details className={'rounded-[20px] px-3 py-1 ' + T.well}>
-          <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ {exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}</summary>
+        <StudyDisclosure T={T} label={exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}>
           <div className="kelvin-weight-medium space-y-2 pb-2 text-xs leading-relaxed">
             <p>EPA: one chlorine atom can destroy over 100,000 ozone molecules before removal. Stable CFCs persist low in the atmosphere and reach the stratosphere.</p>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CFC-11 (R-11) • ODP 1</strong><br />Ozone depletion benchmark.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#0066CC]" /></div>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CO₂ (R-744) • GWP 1</strong><br />Global warming benchmark. GWP is not an ozone rating.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#15803D]" /></div>
           </div>
-        </details>
+        </StudyDisclosure>
       </> : <>
         <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications">
           {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">

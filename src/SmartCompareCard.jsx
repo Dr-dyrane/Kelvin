@@ -1,3 +1,4 @@
+import { StudyPicker } from './StudyControls.jsx';
 import { useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import { COMPARE_PRESETS, REFRIGERANTS } from './refrigerants.js';
@@ -25,18 +26,18 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
         ))}
       </div>
       <div className={`rounded-2xl p-2 flex items-center justify-between gap-2 min-w-0 ${T.well}`}>
-        <select aria-label="Gas A" value={gA.ref} onChange={(e) => { sfx.tap(); setPair([e.target.value, gB.ref]); setFocusIdx(0); }}
-          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl kelvin-type-label focus-visible:outline-2 ${focusIdx === 0 ? T.C.blue.solid : surface}`}>
-          {REFRIGERANTS.map((r) => <option key={r.ref} value={r.ref} className="text-black bg-white">{r.ref} ({r.ashrae})</option>)}
-        </select>
+        <div className="flex-1 min-w-0">
+          <StudyPicker T={T} label="Gas A" value={gA.ref} onChange={ref => { sfx.tap(); setPair([ref, gB.ref]); setFocusIdx(0); }}
+            options={REFRIGERANTS.map(r => [r.ref, r.ref, r.family + ' · ' + r.ashrae])} concise side="left" />
+        </div>
         <button type="button" onClick={() => { sfx.pair(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
           className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.amber.solid}`} title="Switch which gas to look at" aria-label="Switch which gas to look at">
           <ArrowLeftRight className="w-4 h-4 text-[#111827]" />
         </button>
-        <select aria-label="Gas B" value={gB.ref} onChange={(e) => { sfx.tap(); setPair([gA.ref, e.target.value]); setFocusIdx(1); }}
-          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl kelvin-type-label focus-visible:outline-2 ${focusIdx === 1 ? T.C.emerald.solid : surface}`}>
-          {REFRIGERANTS.map((r) => <option key={r.ref} value={r.ref} className="text-black bg-white">{r.ref} ({r.ashrae})</option>)}
-        </select>
+        <div className="flex-1 min-w-0">
+          <StudyPicker T={T} label="Gas B" value={gB.ref} onChange={ref => { sfx.tap(); setPair([gA.ref, ref]); setFocusIdx(1); }}
+            options={REFRIGERANTS.map(r => [r.ref, r.ref, r.family + ' · ' + r.ashrae])} concise />
+        </div>
       </div>
       <div className={`rounded-2xl p-3.5 space-y-2 ${T.well}`}>
         <div className="kelvin-weight-medium flex items-center justify-between gap-2 text-xs ">

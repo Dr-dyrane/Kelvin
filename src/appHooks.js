@@ -32,16 +32,29 @@ export function useSystemDark() {
   }, []);
   return d;
 }
+// Deliberately shared: a picker inside a lesson must not unlock the lesson
+// backdrop when dismissed, and closing the parent must not reset to y=0.
+let scrollLockCount = 0;
+let releaseDocumentScroll = null;
+
 export function useGlobalScrollLock(locked) {
   useIso(() => {
     if (!locked || typeof window === 'undefined') return undefined;
-    const y = window.scrollY || window.pageYOffset || 0;
-    const h = document.documentElement, b = document.body;
-    const prev = { ho: h.style.overflow, bo: b.style.overflow, bp: b.style.position, bt: b.style.top, bw: b.style.width };
-    h.style.overflow = 'hidden'; b.style.overflow = 'hidden'; b.style.position = 'fixed'; b.style.top = `-${y}px`; b.style.width = '100%';
+    if (scrollLockCount++ === 0) {
+      const y = window.scrollY || window.pageYOffset || 0;
+      const h = document.documentElement, b = document.body;
+      const prev = { ho: h.style.overflow, bo: b.style.overflow, bp: b.style.position, bt: b.style.top, bw: b.style.width };
+      h.style.overflow = 'hidden'; b.style.overflow = 'hidden'; b.style.position = 'fixed'; b.style.top = `-${y}px`; b.style.width = '100%';
+      releaseDocumentScroll = () => {
+        h.style.overflow = prev.ho; b.style.overflow = prev.bo; b.style.position = prev.bp; b.style.top = prev.bt; b.style.width = prev.bw;
+        window.scrollTo(0, y);
+      };
+    }
     return () => {
-      h.style.overflow = prev.ho; b.style.overflow = prev.bo; b.style.position = prev.bp; b.style.top = prev.bt; b.style.width = prev.bw;
-      window.scrollTo(0, y);
+      if (--scrollLockCount === 0) {
+        releaseDocumentScroll?.();
+        releaseDocumentScroll = null;
+      }
     };
   }, [locked]);
 }

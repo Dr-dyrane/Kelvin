@@ -20,18 +20,20 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { PageFrame, LensSwitch } from './learningUI.jsx';
+import { PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard from './PathMissionCard.jsx';
 import ReelFeed from './ReelFeed.jsx';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import PathTrail from './PathTrail.jsx';
 import CourseMission from './CourseMission.jsx';
 import { getCourseMission, recommendPath, usesCourseMission } from './courseMissions.js';
 import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMission.js';
 import LabPage from './LabPage.jsx';
-import { lessonStatus, finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
+import { finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { StudyNotes, BoilingPointReference } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
@@ -99,7 +101,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [searchScope, setSearchScope] = useState('All');
 
   const [activeChId, setActiveChId] = useState(null);
-  const [popChId, setPopChId] = useState(null);
+  const [trailChapter, setTrailChapter] = useState(null);
   const [storyState, setStoryState] = useState(null);
   const [storyQuiz, setStoryQuiz] = useState(false);
   const [verbatimCh, setVerbatimCh] = useState(null);
@@ -122,13 +124,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || trailChapter || searchOpen || detailRef || compareOpen);
   useGlobalScrollLock(anyModal);
 
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
   useEffect(() => {
-    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen((s) => !s); } };
+    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { e.preventDefault(); setSearchOpen((s) => !s); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -373,47 +375,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               ))}
             </section>
 
-            {STUDY_UNITS.map((u) => {
-              const doneU = u.chs.filter((c) => mastery[c.id]).length;
-              return (
-                <section key={u.uId} className="space-y-5">
-                  <div className={`rounded-full px-4 py-2 flex items-center justify-between ${T.C[u.tone].soft}`}>
-                    <span className="kelvin-weight-medium text-xs ">{human ? HUMAN_UNITS[u.uId] : u.title}</span>
-                    <span className="kelvin-weight-semibold text-xs tabular-nums">{doneU}/{u.chs.length}</span>
-                  </div>
-                  <div className="flex flex-col items-center space-y-5">
-                    {u.chs.map((c, idx) => {
-                      const shift = [0, -34, 0, 34][idx % 4];
-                      const state = lessonStatus(mastery[c.id], nowMs);
-                      const isTarget = missionTarget.id === c.id, pop = popChId === c.id;
-                      const applied = Boolean(mastery[c.id]?.appliedAt);
-                      const earned = state === 'remembered' || applied;
-                      const cls = earned ? T.C.emerald.solid : state === 'practice' ? T.C.amber.solid : isTarget ? T.C[u.tone].solid : T.card;
-                      return (
-                        <div key={c.id} style={{ transform: `translateX(${shift}px)` }} className="flex flex-col items-center">
-                          <div className="relative">
-                            {isTarget && <div className="absolute -inset-2 rounded-full motion-safe:animate-pulse opacity-35" style={{ backgroundColor: T.C.blue.hex }} />}
-                            <button type="button" aria-expanded={pop} aria-label={`Chapter ${c.num}: ${human ? HUMAN_CHAPTERS[c.num - 1] : c.label}`} onClick={() => { sfx.tap(); setPopChId(pop ? null : c.id); }}
-                              className={`kelvin-weight-semibold relative w-16 h-16 rounded-full flex items-center justify-center text-base active:scale-95 transition-transform ${cls}`}>
-                              {earned ? <Check className="w-6 h-6 text-white" /> : state === 'practice' ? <RotateCcw className="w-5 h-5 text-[#111827]" /> : <span>{c.num}</span>}
-                            </button>
-                          </div>
-                          <span className="kelvin-weight-medium mt-1.5 text-xs ">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
-                          {state !== 'new' && <span className={`kelvin-weight-medium text-[10px] ${T.sub}`}>{state === 'remembered' ? 'Remembered' : applied ? (c.id === FIRST_MISSION.id ? 'Clue found' : 'Applied') : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
-                          {pop && (
-                            <div className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
-                              <span className="kelvin-weight-medium text-[11px] ">{c.page}</span>
-                              <button type="button" onClick={() => { sfx.ok(); setPopChId(null); setActiveChId(c.id); }}
-                                className={`kelvin-weight-semibold px-3.5 py-1.5 rounded-full text-xs ${T.C.blue.solid}`}>{drafts[c.id] ? 'Continue' : state === 'new' ? 'Start' : 'Review'}</button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
+            <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
+              mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
+              onChapter={chapter => { sfx.tap(); setTrailChapter(chapter); }} />
           </PageFrame>
         )}
 
@@ -554,6 +518,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh} />
       ))}
 
+      {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
+        icon={Compass} onClose={() => setTrailChapter(null)}>
+        <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
+          <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {trailChapter.page}</p>
+          <p className="kelvin-type-body">{beatCopy(trailChapter.beats[0], lens)[1]}</p>
+        </div>
+        <button type="button" onClick={() => { sfx.tap(); setActiveChId(trailChapter.id); setTrailChapter(null); }}
+          className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
+          {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
+        </button>
+      </ChoiceSheet>}
       {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} onClose={() => setStudyOptions(false)}
         onSelect={id => {
           setStudyOptions(false);

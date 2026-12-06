@@ -1,4 +1,4 @@
-import { StudyPicker } from './StudyControls.jsx';
+import { StudyPicker, StudyDisclosure } from './StudyControls.jsx';
 import { useId } from 'react';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
 
@@ -91,8 +91,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
       </div>
       <StudyPicker T={T} label="Filter gases" value={filter} onChange={setFilter}
         options={FILTERS.map(([value, label]) => [value, value === 'A2L' ? '2L: A2L and B2L' : label])} />
-      <details className={`rounded-2xl px-3 ${T.well}`}>
-        <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-xl py-3 focus-visible:outline-2 focus-visible:outline-offset-2">How to read the chart</summary>
+      <StudyDisclosure T={T} label="How to read the chart" roomy>
         <div className={`space-y-2 pb-3 text-xs leading-relaxed ${T.sub}`}>
           <p><strong>Safety:</strong> A means lower toxicity; B means higher toxicity. The number describes flammability under the classification tests.</p>
           <ul className="flex flex-wrap gap-1.5">
@@ -103,7 +102,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           <p><strong>Pressure:</strong> The four marks show low through very high pressure groups at 104°F, not individual gauge readings.</p>
           <p><strong>{exam ? 'GWP and ODP' : 'Environmental impact'}:</strong> {exam ? 'GWP compares 100-year warming with CO₂. ODP compares ozone depletion with CFC-11.' : 'The warming number compares equal amounts of gas and CO₂ over 100 years.'}</p>
         </div>
-      </details>
+      </StudyDisclosure>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
         <p className={`kelvin-type-caption ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}</p>
         <button type="button" onClick={onOpenPressureChart} className={`kelvin-weight-semibold inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs ${T.C.blue.soft}`}>

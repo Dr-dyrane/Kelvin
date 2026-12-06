@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
 const DURATION = 8;
@@ -184,11 +185,10 @@ export default function VacStage({ T, lens, sfx }) {
       ) : (
         <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>
       )}
-      <details className={'rounded-2xl p-3 ' + T.well}>
-        <summary className="kelvin-type-label cursor-pointer ">Dive deeper</summary>
+      <StudyDisclosure T={T} label="Recovery vs. dehydration">
         <p className="kelvin-type-caption mt-2 "><b>Recovery:</b> read psig or inches of mercury vacuum. <b>Dehydration:</b> use microns of mercury (absolute pressure). Close the isolation valve before stopping the pump; keep the gauge far from the pump, using short, large-diameter vacuum hoses and low-loss fittings. The example moisture plateau is not a universal cutoff.</p>
         <p className="kelvin-type-caption mt-2 flex min-w-0 items-center gap-2 "><svg aria-hidden="true" viewBox="0 0 55 20" className="h-5 w-12 shrink-0"><rect x="1" y="5" width="52" height="10" rx="5" fill={steel}/><rect x="19" y="5" width="15" height="10" fill={red}/></svg><span>Flammable refrigerant: look for the red marking on process tubes (at least 1 inch).</span></p>
-      </details>
+      </StudyDisclosure>
     </section>
   );
 }

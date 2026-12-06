@@ -1,0 +1,111 @@
+@layer components {
+  .kelvin-path-trail {
+    min-inline-size: 0;
+    padding-block-start: .25rem;
+  }
+  .kelvin-path-unit {
+    --trail-stop-height: 104px;
+    --trail-waypoint-size: 56px;
+    position: relative;
+    min-inline-size: 0;
+  }
+  .kelvin-trail-header {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .625rem;
+    min-block-size: 44px;
+    border-radius: 1rem;
+    padding: .625rem .875rem;
+  }
+  .kelvin-trail-header > svg { color: var(--trail-accent); }
+  .kelvin-trail-track { position: relative; isolation: isolate; }
+  .kelvin-trail-track > svg {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    inline-size: 100%;
+    color: var(--trail-accent);
+    fill: none;
+    pointer-events: none;
+  }
+  .kelvin-trail-track > svg path {
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .kelvin-trail-stop {
+    block-size: var(--trail-stop-height);
+    position: relative;
+    display: grid;
+    align-items: start;
+  }
+  .kelvin-trail-stop > button {
+    position: relative;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 88px;
+    padding-block: 6px;
+    border-radius: 22px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .kelvin-trail-stop > button:focus-visible {
+    outline: 2px solid var(--kelvin-ink);
+    outline-offset: -2px;
+  }
+  .kelvin-trail-waypoint {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-start: 28%;
+    margin-inline-start: calc(var(--trail-waypoint-size) / -2);
+    display: grid;
+    place-items: center;
+    inline-size: var(--trail-waypoint-size);
+    block-size: var(--trail-waypoint-size);
+    border-radius: 50%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 7px 14px -8px rgb(0 0 0 / 48%), inset 0 1px 0 rgb(255 255 255 / 17%);
+  }
+  .kelvin-trail-stop[data-side="right"] .kelvin-trail-waypoint { inset-inline-start: 72%; }
+  .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-waypoint {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--trail-accent) 21%, transparent), 0 9px 14px -8px rgb(0 0 0 / 52%);
+  }
+  .kelvin-trail-caption {
+    display: block;
+    position: absolute;
+    inset-inline-start: calc(28% + var(--trail-waypoint-size) / 2 + 12px);
+    inset-inline-end: .25rem;
+    inset-block-start: 44px;
+    translate: 0 -50%;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-trail-stop[data-side="right"] .kelvin-trail-caption {
+    inset-inline-start: .25rem;
+    inset-inline-end: calc(28% + var(--trail-waypoint-size) / 2 + 12px);
+    text-align: right;
+  }
+  .kelvin-trail-title {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+  }
+  .kelvin-trail-title > svg { flex: none; opacity: .55; }
+  .kelvin-trail-stop[data-side="right"] .kelvin-trail-title { justify-content: end; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-trail-waypoint { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
+    .kelvin-trail-stop > button:active { --trail-press: .92; }
+    @supports (animation-timeline: view()) {
+      .kelvin-trail-waypoint {
+        animation: kelvin-waypoint-depth auto linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+}
+
+@keyframes kelvin-waypoint-depth {
+  0%, 100% { transform: perspective(300px) translateZ(-16px) rotateX(11deg); }
+  36%, 64% { transform: perspective(300px) translateZ(0) rotateX(0deg); }
+}

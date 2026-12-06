@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { BookOpen, Check, ChevronRight, Delete, HelpCircle, Lock, Volume2, Wrench, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
@@ -109,15 +110,14 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
 // 5. LESSON PLAYER & OPAQUE FROSTED DRILL / PROCTOR SHEET
 // ============================================================================
 function WordsUnlocked({ words, T }) {
-  return <details className={`rounded-[22px] p-2 ${T.card}`}>
-    <summary className={`kelvin-type-label flex min-h-11 cursor-pointer items-center rounded-full px-4 focus-visible:underline ${T.chip}`}>+ Plain-English Words</summary>
+  return <StudyDisclosure T={T} label="Plain-English words">
     <div className="px-3 pb-2 pt-3">
       <h3 className="kelvin-type-headline mb-2 ">Words to know</h3>
       <dl className="space-y-2">{words.map(([word, meaning]) => <div key={word} className={`rounded-xl px-3 py-2 ${T.well}`}>
         <dt className="kelvin-weight-medium text-xs ">{word}</dt><dd className={`kelvin-weight-medium mt-0.5 text-xs leading-relaxed ${T.sub}`}>{meaning}</dd>
       </div>)}</dl>
     </div>
-  </details>;
+  </StudyDisclosure>;
 }
 
 export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, onShowVerbatim }) {
@@ -125,7 +125,6 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const total = guided ? 3 : 4;
   const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
   const [step, setStep] = useState(() => Math.max(0, Math.min(total - 1, draft?.step ?? 0)));
-  const [deep, setDeep] = useState(false);
   const [links, setLinks] = useState(draft?.links ?? 0);
   const [finalSub, setFinalSub] = useState(draft?.finalSub ?? 'num');
   const [numDone, setNumDone] = useState(draft?.numDone ?? false);
@@ -135,7 +134,6 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const [visualChoice, setVisualChoice] = useState(() =>
     guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null);
   const [firstPass, setFirstPass] = useState(draft?.missionFirstPass === true);
-  const [toolsOpen, setToolsOpen] = useState(false);
   const scroller = useRef(null);
   const lessonBody = useRef(null);
   usePhaseReveal(lessonBody, step);
@@ -171,8 +169,6 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
     }
     setStep(step + 1);
     setVisualChoice(null);
-    setToolsOpen(false);
-    setDeep(false);
     scroller.current?.scrollTo(0, 0);
   };
 
@@ -207,26 +203,24 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
                 </div>
                 <BeatCopy beat={beat} lens={lens} />
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {!human && <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`kelvin-weight-semibold px-3.5 py-2 rounded-full text-xs ${T.chip}`}>{deep ? '− Hide shop notes' : '+ Shop notes'}</button>}
                   <button type="button" onClick={() => sfx.speak(beat.id, [...beatCopy(beat, lens), ...(!human ? [beat.bayCue] : [])].join('. '))}
                     className={`kelvin-weight-semibold px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
                     <Volume2 className="w-3.5 h-3.5" /><span>{sfx.speaking === beat.id ? 'Stop' : 'Speak'}</span>
                   </button>
                 </div>
-                {!human && deep && (
-                  <div className="space-y-2 pt-1">
+                {!human && (
+                  <StudyDisclosure T={T} label="Shop notes">
                     <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs flex items-start gap-2 ${T.C.blue.soft}`}><Wrench className="w-4 h-4 shrink-0 mt-0.5" /><span>{ch.bayCue}</span></div>
                     <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs ${T.C.amber.soft}`}>{ch.trap}</div>
                     {ch.aimNote && <div className={`kelvin-weight-medium rounded-2xl p-3 text-[11px] ${T.well}`}>{ch.aimNote}</div>}
-                  </div>
+                  </StudyDisclosure>
                 )}
               </div>
               {hasCoreTransfer(ch.num, step) ? <>
                 <CoreTransfer chapter={ch.num} step={step} selected={visualChoice} onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />
-                {ch.num >= 5 && ch.num !== 13 && <details key={ch.num + ':' + step} onToggle={(event) => setToolsOpen(event.currentTarget.open)} className={`min-w-0 rounded-[22px] p-2 ${T.card}`}>
-                  <summary className={`kelvin-type-label flex min-h-11 cursor-pointer items-center rounded-full px-4 focus-visible:underline ${T.chip}`}>Try the controls</summary>
-                  {toolsOpen && <div className="pt-2"><LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} /></div>}
-                </details>}
+                {ch.num >= 5 && ch.num !== 13 && <StudyDisclosure key={ch.num + ':' + step} T={T} label="Try the controls" roomy>
+                  <LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
+                </StudyDisclosure>}
               </> : <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
                 useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />}
               {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}

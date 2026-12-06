@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useState } from 'react';
 
 const MOTION = 'motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]';
@@ -137,15 +138,14 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
           <strong className="font-mono text-lg tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</strong>
         </div>
         <p className={`kelvin-type-caption ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant.</p>
-        <details className={`min-w-0 rounded-[18px] p-3 ${T.well}`}>
-          <summary className="kelvin-type-label min-h-8 cursor-pointer ">Dive deeper · testing and reuse</summary>
+        <StudyDisclosure T={T} label="Cylinder testing and reuse">
           <p className={`kelvin-type-caption mb-2 mt-3 ${T.sub}`}><strong>ESCO cue: 5-year hydro (&gt;15 psig).</strong> For actual service, verify the cylinder’s DOT marking and requalification interval.</p>
           <div role="group" aria-label="Choose a refrigerant reuse path" className="flex min-w-0 gap-1">
             <button type="button" aria-pressed={route === 'recycle'} className={`${BUTTON} ${route === 'recycle' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('recycle'); }}>740 · Recycle</button>
             <button type="button" aria-pressed={route === 'reclaim'} className={`${BUTTON} ${route === 'reclaim' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('reclaim'); }}>700 · Reclaim</button>
           </div>
           <p aria-live="polite" className={`kelvin-type-callout mt-2 ${T.sub}`}>{route === 'recycle' ? 'Recover → recycle to clean → reuse for the same owner. AHRI 740 is the equipment standard.' : 'Recover → EPA-certified reclaimer → verify AHRI 700 purity before resale to a new owner.'}</p>
-        </details>
+        </StudyDisclosure>
       </> : <>
         <div className="space-y-1">
           <h3 className="kelvin-type-headline ">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>

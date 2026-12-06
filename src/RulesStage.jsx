@@ -154,7 +154,7 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
         <h3 className="kelvin-type-headline ">One credential, three Types</h3>
         <p className={`kelvin-type-caption ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
       </div>}
-      <StudyDisclosure T={T} label="What score do I need?"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>
+      <StudyDisclosure T={T} label="What score do I need?" side="center"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>
     </section>
   );
 }

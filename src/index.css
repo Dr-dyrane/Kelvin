@@ -10,6 +10,8 @@
 @import "./searchSheet.css";
 @import "./reelFocus.css";
 @import "./lessonCardStack.css";
+@import "./choiceSheet.css";
+@import "./pathTrail.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {

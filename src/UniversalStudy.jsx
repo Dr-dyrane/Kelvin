@@ -1,3 +1,4 @@
+import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
@@ -13,7 +14,6 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const [stage, setStage] = useState('learn');
   const [active, setActive] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [examWords, setExamWords] = useState(lens === 'exam');
   const group = UNIVERSAL_LESSONS[section];
   const item = group?.lessons.find(l => l.id === lessonId);
   const options = item ? [0, 1, 2].map((_, i) => (i + item.id.length) % 3).map(i => ({ id: i, text: item.options[i] })) : [];
@@ -132,15 +132,13 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             <button type="button" aria-pressed={active} className={`min-h-11 rounded-full px-4 kelvin-type-label ${T.chip}`}
               onClick={() => { sfx.tap(); setActive(x => !x); }}>{active ? 'Reset diagram' : item.action}</button>
           </>}
-          <div className={`rounded-[20px] p-3 ${T.sheetCard}`}>
-            <button type="button" aria-expanded={examWords} onClick={() => { sfx.tap(); setExamWords(v => !v); }}
-              className="kelvin-type-label min-h-11 w-full text-left">{examWords ? '−' : '+'} Exam wording</button>
-            {examWords && <p className={`kelvin-type-callout ${T.sub}`}>{item.exam}</p>}
-          </div>
-          {item.detail && <details className={`rounded-[20px] px-3 pb-2 ${T.sheetCard}`}>
-            <summary className="kelvin-type-label min-h-11 py-3 cursor-pointer">Good to know</summary>
-            <p className={`kelvin-type-callout pb-2 ${T.sub}`}>{item.detail}</p>
-          </details>}
+          {lens === 'exam' ? <p className={`kelvin-type-callout ${T.sub}`}>{item.exam}</p>
+            : <StudyDisclosure T={T} label="Exam wording" side="center">
+              <p className="kelvin-type-callout">{item.exam}</p>
+            </StudyDisclosure>}
+          {item.detail && <StudyDisclosure T={T} label="Good to know">
+            <p className="kelvin-type-callout">{item.detail}</p>
+          </StudyDisclosure>}
         </> : <>
           <p className="kelvin-type-body">{item.prompt}</p>
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}

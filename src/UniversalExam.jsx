@@ -3,6 +3,7 @@ import { Award, Calculator, ChevronLeft, Flag, List, Thermometer, X } from 'luci
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { OfficialPtChart } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
+import { StudyPicker } from './StudyControls.jsx';
 import { db } from './appHooks.js';
 import {
   hydrateUniversal, INITIAL_CALCULATOR, PASS_MARK, PER_SECTION, pressCalculator,
@@ -19,6 +20,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const banks = useMemo(() => ({ ...typeBanks, Core: EXAM_BANK }), [typeBanks]);
   const [saved, setSaved] = useState(() => db.get(UNIVERSAL_KEY, null));
   const [panel, setPanel] = useState(null);
+  const [gridSection, setGridSection] = useState(0);
   const [calc, setCalc] = useState(INITIAL_CALCULATOR);
   const titleRef = useRef(null);
   const restoreRef = useRef(null);
@@ -59,7 +61,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
     const next = startUniversal(banks, seed);
     if (next) { sfx?.tap(); setCalc(INITIAL_CALCULATOR); setPanel(null); update(next); }
   };
-  const changePanel = (next) => { sfx?.tap(); setPanel((state) => state === next ? null : next); };
+  const changePanel = (next) => { sfx?.tap(); if (next === 'grid') setGridSection(section); setPanel((state) => state === next ? null : next); };
   const jump = (next) => {
     sfx?.tap();
     setPanel(null);
@@ -161,27 +163,23 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
       ) : panel === 'grid' ? (
         <section className="min-w-0 space-y-3">
           <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Questions</h2>
-          {pools.map((pool, i) => (
-            <details key={SECTIONS[i]} open={section === i ? true : undefined} className={`${card} ${T.sheetCard}`}>
-              <summary className="min-h-11 cursor-pointer kelvin-type-label">
-                {SECTIONS[i]} <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>· {pool.filter((item) => attempt.answers[questionKey(i, item.id)]).length}/{PER_SECTION} answered</span>
-              </summary>
-              <div className="grid min-w-0 grid-cols-5 gap-1.5">
-                {pool.map((item, j) => {
-                  const key = questionKey(i, item.id);
-                  const flag = attempt.flags[key];
-                  const selection = attempt.answers[key];
-                  const current = position === i * PER_SECTION + j;
-                  return <button key={key} type="button" aria-current={current ? 'step' : undefined}
-                    aria-label={`${SECTIONS[i]}, question ${j + 1}, ${selection ? 'answered' : 'unanswered'}${flag ? ', flagged' : ''}`}
-                    onClick={() => jump(i * PER_SECTION + j)}
-                    className={`flex min-h-11 min-w-0 items-center justify-center gap-0.5 rounded-full kelvin-type-small tabular-nums ${current ? T.C.blue.solid : flag ? T.C.amber.soft : selection ? T.C.emerald.soft : T.well}`}>
-                    {j + 1}{flag && <Flag className="size-3 shrink-0" aria-hidden="true" />}
-                  </button>;
-                })}
-              </div>
-            </details>
-          ))}
+          <StudyPicker T={T} label="Exam section" value={gridSection} onChange={value => setGridSection(Number(value))} side="left"
+            options={SECTIONS.map((name, i) => [i, name, `${pools[i].filter(q => attempt.answers[questionKey(i, q.id)]).length}/${PER_SECTION} answered`])} />
+          <div className={`grid min-w-0 grid-cols-5 gap-1.5 rounded-2xl p-3 ${T.sheetCard}`}>
+            {pools[gridSection].map((item, j) => {
+              const i = gridSection;
+              const key = questionKey(i, item.id);
+              const flag = attempt.flags[key];
+              const selection = attempt.answers[key];
+              const current = position === i * PER_SECTION + j;
+              return <button key={key} type="button" aria-current={current ? 'step' : undefined}
+                aria-label={`${SECTIONS[i]}, question ${j + 1}, ${selection ? 'answered' : 'unanswered'}${flag ? ', flagged' : ''}`}
+                onClick={() => jump(i * PER_SECTION + j)}
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-0.5 rounded-full kelvin-type-small tabular-nums ${current ? T.C.blue.solid : flag ? T.C.amber.soft : selection ? T.C.emerald.soft : T.well}`}>
+                {j + 1}{flag && <Flag className="size-3 shrink-0" aria-hidden="true" />}
+              </button>;
+            })}
+          </div>
           <button type="button" className={`${fullButton} w-full ${T.chip}`} onClick={() => setPanel('submit')}>Review and submit</button>
         </section>
       ) : panel === 'submit' ? (

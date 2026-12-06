@@ -1,28 +1,125 @@
 import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import {
+  Beaker, BookOpen, Box, ChartNoAxesCombined, Check, ChevronRight, CircleHelp, ClipboardList,
+  Component, Droplets, Fan, Flame, Gauge, Layers3, Leaf, ListFilter, Recycle, ShieldCheck,
+  SlidersHorizontal, Snowflake, Sparkles, Thermometer, TimerReset, Wind, Zap,
+} from 'lucide-react';
+import ChoiceSheet from './ChoiceSheet.jsx';
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false }) {
-  const id = useId();
+const knownOptions = {
+  all: [Layers3, 'blue'],
+  pt: [Thermometer, 'blue', 'Read the chart and try pipe-temperature math.'],
+  cycle: [Fan, 'blue', 'Follow the refrigerant through the loop.'],
+  vac: [Gauge, 'violet', 'Watch how moisture and leaks change the reading.'],
+  ozone: [Leaf, 'emerald', 'Explore ozone and refrigerant safety classes.'],
+  tank: [Box, 'amber', 'Look inside the cylinder as it fills.'],
+  rules: [ShieldCheck, 'violet', 'Match the equipment to its certification.'],
+  compare: [Beaker, 'violet', 'See how two refrigerants differ.'],
+  figures: [BookOpen, 'blue', 'Browse diagrams and study charts.'],
+  a2l: [Flame, 'amber'], a3: [Flame, 'red'],
+  hfo: [Beaker, 'violet'], hfc: [Beaker, 'blue'], 'cfc/hcfc': [Beaker, 'amber'],
+  natural: [Leaf, 'emerald'],
+  'type i': [Snowflake, 'blue', 'Small appliances'],
+  'type ii': [Fan, 'violet', 'Pressurized systems'],
+  'type iii': [Wind, 'emerald', 'Low-pressure chillers'],
+  'new core cases': [Sparkles, 'violet'],
+  focus: [TimerReset, 'amber', 'Revisit questions you missed.'],
+  'pt & math': [ChartNoAxesCombined, 'blue'],
+  'rules & certs': [ShieldCheck, 'violet'],
+  'cycle & gauges': [Gauge, 'blue'],
+  'ozone & ashrae': [Leaf, 'emerald'],
+  'blends & oils': [Droplets, 'violet'],
+  'law & 3 r’s': [Recycle, 'emerald'],
+  'vacuum & safety': [Gauge, 'amber'],
+  'tanks & dot': [Box, 'violet'],
+  5: [Fan, 'blue'], 6: [Thermometer, 'blue'], 7: [Gauge, 'violet'],
+  9: [Leaf, 'emerald'], 10: [ShieldCheck, 'amber'], 11: [Droplets, 'blue'],
+  13: [ClipboardList, 'violet'], 14: [Recycle, 'emerald'], 15: [Wind, 'blue'], 16: [Box, 'amber'],
+};
+
+function describeOption(key) {
+  const id = String(key).toLowerCase();
+  return Object.hasOwn(knownOptions, id) ? knownOptions[id] : /^r-/.test(id) ? [Droplets, 'blue'] : [Component, 'violet'];
+}
+
+function triggerIcon(label) {
+  return /filter/i.test(label) ? ListFilter : /diagram/i.test(label) ? BookOpen
+    : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
+}
+
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right' }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
+  const currentId = useId();
+  const selected = options.find(([key]) => String(key) === String(value));
+  const Icon = triggerIcon(label);
   return (
-    <label className={`kelvin-picker flex min-w-0 items-center gap-2 rounded-full pl-4 pr-3 ${T.glass}`} htmlFor={id}>
-      <span className={concise ? 'sr-only' : `kelvin-type-caption shrink-0 ${T.sub}`}>{label}</span>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}
-        className="kelvin-weight-medium min-h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-base focus-visible:outline-2 focus-visible:outline-offset-0">
-        {options.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-      </select>
-      <ChevronDown size={16} aria-hidden="true" className="pointer-events-none shrink-0" />
-    </label>
+    <>
+      <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
+        aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
+        className={`kelvin-choice-press flex min-h-11 w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${T.glass}`}>
+        <Icon size={17} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 flex-1">
+          {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
+          <span id={currentId} className="block min-w-0 break-words kelvin-type-label">{selected?.[1] ?? 'Choose an option'}</span>
+        </span>
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+      </button>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side}>
+        {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
+          value={query} onChange={event => setQuery(event.target.value)}
+          className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
+        <div role="group" aria-label={label} className="min-w-0 space-y-2">
+          {!filtered.length && <p role="status" className="kelvin-type-caption">No options match your search.</p>}
+          {filtered.map(([key, title, hint], index) => {
+            const active = String(key) === String(value);
+            const [Glyph, tone, fallback] = describeOption(key);
+            const description = hint ?? fallback;
+            const descriptionId = description ? currentId + '-option-' + index : undefined;
+            return (
+              <button key={key} type="button" aria-pressed={active} aria-label={title} aria-describedby={descriptionId}
+                onClick={() => { setOpen(false); if (!active) onChange(String(key)); }}
+                className={`kelvin-choice-press flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[20px] px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? T.well : T.sheetCard}`}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-full ${T.C[tone].soft}`}>
+                  <Glyph size={17} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="block kelvin-type-label">{title}</span>
+                  {description && <span id={descriptionId} className={`block kelvin-type-caption ${T.sub}`}>{description}</span>}
+                </span>
+                {active && <Check size={18} aria-hidden="true" className="shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      </ChoiceSheet>
+    </>
   );
 }
 
-export function StudyDisclosure({ T, label, children }) {
+function disclosureIcon(label) {
+  if (/temperature|math/i.test(label)) return Thermometer;
+  if (/equipment|control/i.test(label)) return SlidersHorizontal;
+  if (/score/i.test(label)) return ClipboardList;
+  if (/chart|reference|lesson/i.test(label)) return BookOpen;
+  return CircleHelp;
+}
+
+export function StudyDisclosure({ T, label, children, side = 'right', roomy = false }) {
   const [open, setOpen] = useState(false);
+  const Icon = disclosureIcon(label);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)} className="kelvin-disclosure">
-      <summary className={`kelvin-type-label flex min-h-11 cursor-pointer list-none items-center justify-between rounded-full px-4 focus-visible:outline-2 ${T.chip}`}>
-        {label}<ChevronDown size={16} aria-hidden="true" className="kelvin-disclosure-chevron shrink-0" />
-      </summary>
-      {open && <div className="min-w-0 space-y-3 pt-3">{children}</div>}
-    </details>
+    <>
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+        className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-full px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>
+        <Icon size={16} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 flex-1 break-words">{label}</span>
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+      </button>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy}>
+        {open && <div className="min-w-0 space-y-3">{children}</div>}
+      </ChoiceSheet>
+    </>
   );
 }

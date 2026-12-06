@@ -1,4 +1,4 @@
-import { Bookmark, ChevronDown, Ellipsis, Zap } from 'lucide-react';
+import { Bookmark, Ellipsis, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { beatCopy } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
@@ -6,6 +6,8 @@ import { renderStem } from './questionText.jsx';
 import { HUMAN_REEL_CHECKS } from './humanPractice.js';
 import { InteractiveStage } from './LearningVisual.jsx';
 import { ReelEquipmentCase } from './RulesStage.jsx';
+import { StudyPicker } from './StudyControls.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
@@ -33,23 +35,26 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
   return <article className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="flex min-w-0 items-center justify-between gap-2">
-      <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{diagram ? 'Live diagram' : isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
-      {!diagram && <button type="button" aria-label="Reel actions" aria-expanded={actions}
+      <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
+      <button type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
         className={`size-11 shrink-0 rounded-full grid place-items-center ${actions ? T.well : ''}`}
-        onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>}
+        onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
     </div>
-    {diagram ? <section className="min-w-0 space-y-3">
-      <button type="button" className={`${pill} ${T.chip}`} onClick={() => setDiagram(false)}>Back to reel</button>
+    <ChoiceSheet T={T} open={diagram} side="right" roomy onClose={() => setDiagram(false)} label="Live diagram">
       <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused />
-    </section> : actions ? <section aria-label="Reel actions" className="grid gap-2">
-      <p className={`kelvin-type-caption ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
-      <button type="button" onClick={onSave} aria-pressed={saved} className={`${pill} ${T.well}`}>{saved ? 'Unsave reel' : 'Save reel'}</button>
-      <button type="button" onClick={onManual} className={`${pill} ${T.well}`}>Manual notes</button>
-      <button type="button" onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} aria-pressed={sfx.speaking === beat.id}
-        className={`${pill} ${T.well}`}>{sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}</button>
-      <button type="button" onClick={() => { sfx.tap(); setActions(false); setDiagram(true); }} className={`${pill} ${T.well}`}>Show live diagram</button>
-      {isEquipment && !quiz && <button type="button" onClick={() => openQuiz(true)} className={`${pill} ${T.well}`}>Try a chapter question</button>}
-    </section> : quiz ? <section className="space-y-2">
+    </ChoiceSheet>
+    <ChoiceSheet T={T} open={actions} side="right" onClose={() => setActions(false)} label="Reel actions">
+      <div className="grid gap-2">
+        <p className={`kelvin-type-caption ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
+        <button type="button" onClick={onSave} aria-pressed={saved} className={`${pill} ${T.well}`}>{saved ? 'Unsave reel' : 'Save reel'}</button>
+        <button type="button" onClick={() => { setActions(false); onManual(); }} className={`${pill} ${T.well}`}>Manual notes</button>
+        <button type="button" onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} aria-pressed={sfx.speaking === beat.id}
+          className={`${pill} ${T.well}`}>{sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}</button>
+        <button type="button" onClick={() => { sfx.tap(); setActions(false); setDiagram(true); }} className={`${pill} ${T.well}`}>Show live diagram</button>
+        {isEquipment && !quiz && <button type="button" onClick={() => openQuiz(true)} className={`${pill} ${T.well}`}>Try a chapter question</button>}
+      </div>
+    </ChoiceSheet>
+    {quiz ? <section className="space-y-2">
       <h2 className={titleClass}>{renderStem(beat.qStem, true)}</h2>
       {shuffleDet(beat.qOpts, beat.id).map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
@@ -63,28 +68,20 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
     </section>}
-    {isEquipment && <div hidden={diagram || actions || quiz}><ReelEquipmentCase T={T} lens={lens} sfx={sfx} /></div>}
+    {isEquipment && <div hidden={quiz}><ReelEquipmentCase T={T} lens={lens} sfx={sfx} /></div>}
   </article>;
 }
 
 export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve }) {
-  const [showFilter, setShowFilter] = useState(false);
   return <section className="kelvin-reel-layout min-w-0">
     <header className="flex items-center justify-between gap-2 min-w-0">
       <h1 className="kelvin-type-label">Reel</h1>
-      <button type="button" aria-label="Reel filters" aria-expanded={showFilter}
-        onClick={() => { sfx.tap(); setShowFilter(v => !v); }}
-        className={`min-h-11 inline-flex items-center gap-1 px-2 rounded-full kelvin-type-caption ${T.sub}`}>
-        {filter === 'Saved' ? `Saved (${savedBeats.length})` : filter === 'All' ? 'All reels' : filter}
-        <ChevronDown size={15} aria-hidden="true" />
-      </button>
+      <div className="w-fit">
+        <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise
+          options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
+      </div>
     </header>
-    {showFilter && <div role="group" aria-label="Reel filters" className="flex flex-wrap gap-1 pb-2">
-      {['All', 'Saved', 'Intro', 'Core'].map(f => <button key={f} type="button"
-        className={`${pill} kelvin-glass-choice ${T.well}`} aria-pressed={filter === f}
-        onClick={() => { setShowFilter(false); onFilter(f); }}>{f === 'Saved' ? `Saved (${savedBeats.length})` : f}</button>)}
-    </div>}
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed">
       {feed.length === 0 && <div className={`kelvin-reel-card rounded-[28px] p-5 space-y-3 ${T.canvasCard}`}>
         <Bookmark size={24} aria-hidden="true" />

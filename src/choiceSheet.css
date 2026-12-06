@@ -1,0 +1,64 @@
+@layer components {
+  .kelvin-choice-sheet {
+    --choice-gap: .625rem;
+    --choice-top: calc(var(--safe-top, 0px) + var(--choice-gap));
+    --choice-bottom: calc(var(--safe-bottom, 0px) + var(--choice-gap));
+    --choice-left: calc(var(--safe-left, 0px) + var(--choice-gap));
+    --choice-right: calc(var(--safe-right, 0px) + var(--choice-gap));
+    --choice-width: 30rem;
+    position: fixed;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    max-inline-size: calc(100% - var(--choice-left) - var(--choice-right));
+    max-block-size: min(44rem, calc(100dvh - var(--choice-top) - var(--choice-bottom)));
+    inline-size: var(--choice-width);
+    color: var(--kelvin-ink);
+    border-radius: 1.625rem;
+    box-shadow: 0 1rem 5rem rgb(10 5 18 / 24%);
+    overflow: hidden;
+  }
+  .kelvin-choice-sheet[open] { display: flex; flex-direction: column; }
+  .kelvin-choice-sheet[data-roomy] { --choice-width: 36rem; }
+  .kelvin-choice-sheet[data-side="right"],
+  .kelvin-choice-sheet[data-side="left"] {
+    --choice-width: 26rem;
+    block-size: calc(100dvh - var(--choice-top) - var(--choice-bottom));
+    max-block-size: none;
+    margin-block: var(--choice-top) var(--choice-bottom);
+    max-inline-size: min(88vw, calc(100% - var(--choice-left) - var(--choice-right)));
+    --choice-y: 0px;
+  }
+  .kelvin-choice-sheet[data-roomy][data-side] { --choice-width: 36rem; }
+  .kelvin-choice-sheet[data-side="right"] { margin-inline: auto var(--choice-right); --choice-x: 2rem; }
+  .kelvin-choice-sheet[data-side="left"] { margin-inline: var(--choice-left) auto; --choice-x: -2rem; }
+  .kelvin-choice-sheet[data-side="bottom"] {
+    margin-block: auto var(--choice-bottom);
+    margin-inline: auto;
+    --choice-y: 2rem;
+  }
+  .kelvin-choice-sheet::backdrop {
+    background: rgb(10 6 18 / 56%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
+  }
+  :root[data-kelvin-appearance="contrast"] .kelvin-choice-sheet::backdrop { background: rgb(0 0 0 / 83%); backdrop-filter: none; }
+  .kelvin-choice-sheet-header { display: flex; align-items: center; gap: .625rem; padding: .75rem 1rem; flex: none; }
+  .kelvin-choice-sheet-header h2:focus { outline: none; }
+  .kelvin-choice-sheet-body {
+    padding: .25rem 1rem 1rem;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-choice-sheet[open] { animation: kelvin-choice-sheet-in 280ms var(--kelvin-ease-settle) both; }
+    .kelvin-choice-sheet[open]::backdrop { animation: kelvin-choice-scrim-in 220ms var(--kelvin-ease-settle) both; }
+  }
+}
+@keyframes kelvin-choice-sheet-in {
+  from { opacity: .3; transform: translate(var(--choice-x, 0px), var(--choice-y, .5rem)) scale(.98); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes kelvin-choice-scrim-in { from { opacity: 0; } to { opacity: 1; } }
