@@ -45,14 +45,14 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
   return [minimized, () => setMinimized(false)];
 }
 
-export default function MobileDock({ T, items, tab, setTab, minimized, expand, onSearch, onGuide, onContinue, continueLabel }) {
+export default function MobileDock({ T, items, tab, setTab, minimized, expand, onSearch, action, expandedAccessory }) {
   const navId = useId();
   const navRef = useRef(null);
   const focusTabs = useRef(false);
   const currentIndex = Math.max(0, items.findIndex(({ id }) => id === tab));
   const current = items[currentIndex];
   const CurrentIcon = current.Icon;
-  const accessory = onContinue && continueLabel;
+  const ActionIcon = action?.Icon;
   useEffect(() => {
     if (!minimized && focusTabs.current) {
       focusTabs.current = false;
@@ -62,12 +62,12 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
   return (
     <div className="kelvin-mobile-dock md:hidden fixed inset-x-4 bottom-3 z-30 mx-auto max-w-md pointer-events-none"
       data-minimized={minimized ? 'true' : 'false'}>
-      {accessory && !minimized && (
+      {expandedAccessory && !minimized && (
         <div style={GLASS_BLUR} className={`kelvin-dock-accessory mb-2 flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 pointer-events-auto ${T.glass}`}>
-          <button type="button" onClick={onContinue} className="kelvin-type-label flex-1 min-w-0 truncate text-left min-h-11">
-            Continue: {continueLabel}
+          <button type="button" onClick={expandedAccessory.onPress} className="kelvin-type-label flex-1 min-w-0 truncate text-left min-h-11">
+            {expandedAccessory.label}
           </button>
-          <button type="button" onClick={onGuide} className={`kelvin-type-small shrink-0 min-h-9 px-2.5 rounded-full ${T.chip}`}>Guide</button>
+          <button type="button" onClick={expandedAccessory.onGuide} className={`kelvin-type-small shrink-0 min-h-9 px-2.5 rounded-full ${T.chip}`}>Guide</button>
         </div>
       )}
       <div className="kelvin-dock-row flex items-center min-w-0">
@@ -91,8 +91,11 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
             <CurrentIcon className="size-5" aria-hidden="true" />
           </button>
         </div>
-        {accessory && minimized && <button type="button" onClick={onContinue} aria-label={`Continue: ${continueLabel}`} style={GLASS_BLUR}
-          className={`kelvin-dock-inline kelvin-type-label kelvin-motion-touch flex-1 min-w-0 min-h-12 rounded-full px-3 truncate ${T.glass}`}>Continue: {continueLabel}</button>}
+        {action && minimized && <button type="button" onClick={action.onPress} aria-label={action.ariaLabel ?? action.label} style={GLASS_BLUR}
+          className={`kelvin-dock-inline kelvin-type-label kelvin-motion-touch flex flex-1 items-center justify-center gap-1.5 min-w-0 min-h-12 rounded-full px-3 ${T.glass}`}>
+          {ActionIcon && <ActionIcon className="size-4 shrink-0" aria-hidden="true" />}
+          <span className="min-w-0 truncate">{action.label}</span>
+        </button>}
         <button type="button" aria-label="Search Sheet" onClick={onSearch} style={GLASS_BLUR}
           className={`kelvin-motion-touch ml-auto size-12 shrink-0 rounded-full grid place-items-center pointer-events-auto ${T.orb}`}>
           <Search className="size-5" aria-hidden="true" />

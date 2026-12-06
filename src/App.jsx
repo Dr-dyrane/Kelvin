@@ -1034,6 +1034,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
+  const lastLabTool = useRef('pt');
   const [labFigure, setLabFigure] = useState(5);
 
   const sfx = useAudio(muted);
@@ -1063,6 +1064,31 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const resumed = CORE_PATH.filter((chapter) => drafts[chapter.id]).sort((a, b) => drafts[b.id].updatedAt - drafts[a.id].updatedAt)[0];
   const missionTarget = resumed || CORE_PATH.find((chapter) => !mastery[chapter.id]?.ts) || nextReview || CORE_PATH[0];
   const missionLabel = human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label;
+  function openMission() { sfx.tap(); setActiveChId(missionTarget.id); }
+  function changeReelFilter(filter) {
+    if (filter === reelFilter) return;
+    sfx.tap();
+    setReelFilter(filter);
+    setReelQuizId(null);
+    setReelPick(null);
+    reelScrollRef.current?.scrollTo(0, 0);
+  }
+  function openCompare() { sfx.tap(); setCompareOpen(true); }
+  function changeLabTool(tool, resetScroll = false) {
+    if (tool === labTab) return;
+    sfx.tap();
+    if (tool !== 'figures') lastLabTool.current = tool;
+    setLabTab(tool);
+    if (resetScroll) window.scrollTo(0, 0);
+  }
+  const dockActions = {
+    path: { label: resumed ? 'Continue' : doneCount === CORE_PATH.length ? 'Review lesson' : doneCount ? 'Next lesson' : 'Start lesson', ariaLabel: `${resumed ? 'Continue' : 'Open lesson'}: ${missionLabel}`, Icon: ChevronRight, onPress: openMission },
+    reel: { label: reelFilter === 'Saved' ? 'All reels' : 'Saved reels', Icon: reelFilter === 'Saved' ? Film : Bookmark, onPress: () => changeReelFilter(reelFilter === 'Saved' ? 'All' : 'Saved') },
+    chart: { label: 'Compare gases', Icon: ArrowLeftRight, onPress: openCompare },
+    lab: { label: labTab === 'figures' ? 'Back to tools' : 'Study diagrams', Icon: labTab === 'figures' ? Sliders : BookOpen,
+      onPress: () => changeLabTool(labTab === 'figures' ? lastLabTool.current : 'figures', true) },
+  };
+
   const completionPct = Math.round((doneCount / CORE_PATH.length) * 100);
   const saveDraft = useCallback((id, state) => {
     setDrafts((previous) => ({ ...previous, [id]: { ...state, updatedAt: Date.now() } }));
@@ -1231,7 +1257,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <p className={`kelvin-type-caption ${T.sub}`}>
                 {resumed ? `Chapter ${missionTarget.num} · Step ${drafts[missionTarget.id].step + 1}` : !doneCount ? 'Look at two machines. Spot one difference.' : `Chapter ${missionTarget.num} · ${missionTarget.page}`}
               </p>
-              <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }}
+              <button type="button" onClick={openMission}
                 className={`kelvin-weight-semibold min-h-11 w-full rounded-full px-4 py-2 text-sm flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
                 <span>{resumed ? 'Continue lesson' : !doneCount ? 'Start first lesson' : `Start Chapter ${missionTarget.num}`}</span><ChevronRight className="w-4 h-4 shrink-0" />
               </button>
@@ -1327,7 +1353,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <PageFrame tab="reel">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {['All', 'Saved', 'Intro', 'Core'].map((f) => (
-                <button key={f} type="button" onClick={() => { sfx.tap(); setReelFilter(f); setReelQuizId(null); }}
+                <button key={f} type="button" aria-pressed={reelFilter === f} onClick={() => changeReelFilter(f)}
                   className={`kelvin-weight-semibold shrink-0 px-3.5 py-1.5 rounded-full text-xs ${reelFilter === f ? T.chipOn : T.chip}`}>
                   {f === 'Saved' ? `Saved (${savedBeats.length})` : f}
                 </button>
@@ -1337,7 +1363,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <div className={`rounded-[32px] p-8 text-center space-y-3 ${T.card}`}>
                 <Bookmark className="w-8 h-8 mx-auto opacity-60" />
                 <h3 className="kelvin-type-headline ">No Saved Reels Yet</h3>
-                <button type="button" onClick={() => setReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
+                <button type="button" onClick={() => changeReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
               </div>
             ) : (
               <div ref={reelScrollRef} className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
@@ -1405,7 +1431,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <PageFrame tab="chart">
             <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
-              onCompare={() => { sfx.tap(); setCompareOpen(true); }} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
+              onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
               onOpenPressureChart={() => { sfx.tap(); setLabFigure(6); setLabTab('figures'); setTab('lab'); window.scrollTo(0, 0); }} />
             <BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />
           </PageFrame>
@@ -1416,7 +1442,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <PageFrame tab="lab">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
-                <button key={id} type="button" aria-pressed={labTab === id} onClick={() => { sfx.tap(); setLabTab(id); }}
+                <button key={id} type="button" aria-pressed={labTab === id} onClick={() => changeLabTool(id)}
                   className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
@@ -1444,9 +1470,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
         <MobileDock T={T} items={navItems} tab={tab} minimized={dockMinimized} expand={expandDock}
           setTab={(id) => { if (tab !== id) { sfx.tap(); setTab(id); } }}
-          continueLabel={tab === 'path' && resumed ? missionLabel : undefined}
-          onContinue={() => { sfx.tap(); setActiveChId(missionTarget.id); }}
-          onGuide={() => { sfx.tap(); setShowWarmup(true); }}
+          action={dockActions[tab]}
+          expandedAccessory={tab === 'path' && resumed ? { label: `Continue: ${missionLabel}`, onPress: openMission, onGuide: () => { sfx.tap(); setShowWarmup(true); } } : undefined}
           onSearch={() => { sfx.tap(); setSearchOpen(true); }} />
       </div>
 
