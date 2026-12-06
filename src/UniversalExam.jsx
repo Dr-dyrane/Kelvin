@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Calculator, ChevronLeft, Flag, List, Thermometer, X } from 'lucide-react';
+import { ArrowRight, Award, Calculator, ChevronLeft, Flag, List, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { OfficialPtChart } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
-import { db } from './appHooks.js';
+import { db, useStore } from './appHooks.js';
+import { BADGES, BADGES_KEY, REVIEW_LOG_KEY, awardResults, earnBadge, getUniversalReview, recordFirstReview } from './universalReview.js';
+import { UniversalBadgesSheet, UniversalReviewSheet } from './UniversalRewards.jsx';
 import {
   hydrateUniversal, INITIAL_CALCULATOR, PASS_MARK, PER_SECTION, pressCalculator,
   questionKey, scoreUniversal, SECTIONS, startUniversal, TOTAL, UNIVERSAL_KEY,
@@ -20,6 +22,9 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const banks = useMemo(() => ({ ...typeBanks, Core: EXAM_BANK }), [typeBanks]);
   const [saved, setSaved] = useState(() => db.get(UNIVERSAL_KEY, null));
   const [panel, setPanel] = useState(null);
+  const [resultsSheet, setResultsSheet] = useState(null);
+  const [badges, setBadges] = useStore(BADGES_KEY, {});
+  const [reviewLog, setReviewLog] = useState(() => db.get(REVIEW_LOG_KEY, {}));
   const [gridSection, setGridSection] = useState(0);
   const [calc, setCalc] = useState(INITIAL_CALCULATOR);
   const titleRef = useRef(null);
@@ -34,7 +39,23 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const options = useMemo(() => q ? shuffleDet(q.opts, 'universal:' + attempt.seed + ':' + qKey) : [], [q, attempt?.seed, qKey]);
   const answered = Object.keys(attempt?.answers ?? {}).length;
   const flagged = attempt?.flags[qKey] === true;
-  const results = attempt?.submitted ? scoreUniversal(pools, attempt.answers) : null;
+  const results = useMemo(() => attempt?.submitted ? scoreUniversal(pools, attempt.answers) : null, [attempt, pools]);
+  const review = useMemo(() => getUniversalReview(pools, attempt), [pools, attempt]);
+  const badgeCount = BADGES.filter(item => badges?.[item.id] === true).length;
+  const pickedReview = attempt && reviewLog?.[attempt.seed];
+
+  useEffect(() => {
+    if (results) setBadges(previous => awardResults(previous, results));
+  }, [results, setBadges]);
+
+  function onReviewAnswer(answer) {
+    if (!attempt?.submitted || !review || !review.opts.includes(answer)) return;
+    const next = recordFirstReview(reviewLog, attempt.seed, answer);
+    if (next === reviewLog) return;
+    db.set(REVIEW_LOG_KEY, next);
+    setReviewLog(next);
+    if (answer === review.opts[0]) setBadges(old => earnBadge(old, 'correction'));
+  }
   const passed = results?.every((result) => result.passed);
   const contentKey = panel ?? (results ? 'results' : qKey || 'intro');
 
@@ -59,7 +80,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   const start = () => {
     const seed = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
     const next = startUniversal(banks, seed);
-    if (next) { sfx?.tap(); setCalc(INITIAL_CALCULATOR); setPanel(null); update(next); }
+    if (next) { sfx?.tap(); setCalc(INITIAL_CALCULATOR); setPanel(null); setResultsSheet(null); update(next); }
   };
   const changePanel = (next) => { sfx?.tap(); if (next === 'grid') setGridSection(section); setPanel((state) => state === next ? null : next); };
   const jump = (next) => {
@@ -127,7 +148,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
       </div>
     ) : <button type="button" className={`${fullButton} w-full ${T.glass}`} onClick={() => setPanel(null)}>Back to question</button>;
   } else if (!q || results) {
-    footer = <button type="button" className={`${fullButton} w-full ${T.C.blue.solid}`} onClick={start}>{results ? 'Start a new exam' : 'Start 100 questions'}</button>;
+    footer = <button type="button" className={`${fullButton} w-full ${results && review && !pickedReview ? T.chip : T.C.blue.solid}`} onClick={start}>{results ? 'Start a new exam' : 'Start 100 questions'}</button>;
   } else {
     const nextLabel = position === TOTAL - 1 ? 'Review and submit' :
       index === PER_SECTION - 1 ? 'Next section' : attempt.answers[qKey] ? 'Next question' : 'Skip for now';
@@ -141,6 +162,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
   }
 
   return (
+    <>
     <NativeSheet open={open} defaultFull frost showHandle={false} onClose={onClose} T={T} header={header} footer={footer}
       contentKey={contentKey} label="Universal practice exam">
       {panel === 'pt' ? (
@@ -194,6 +216,10 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
           <div className={`grid size-12 place-items-center rounded-full ${passed ? T.C.emerald.soft : T.C.amber.soft}`}><Award size={22} aria-hidden="true" /></div>
           <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">{passed ? 'All four sections passed' : 'Your Universal results'}</h2>
           <p className={`kelvin-type-callout ${T.sub}`}>{PASS_MARK}/{PER_SECTION} is required in each section.</p>
+          {review && <button type="button" onClick={() => { sfx.tap(); setResultsSheet('review'); }}
+            className={`${fullButton} kelvin-choice-press flex w-full items-center justify-between gap-2 text-left ${T.primary}`}>
+            {pickedReview ? 'See review:' : 'Review'} {review.topic.toLowerCase()}<ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+          </button>}
           <ul className="space-y-2">
             {results.map(({ name, correct, passed: sectionPassed }) => (
               <li key={name} className={`flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 ${T.well}`}>
@@ -202,6 +228,10 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
               </li>
             ))}
           </ul>
+          <button type="button" onClick={() => { sfx.tap(); setResultsSheet('badges'); }}
+            className={`${fullButton} kelvin-choice-press flex items-center gap-2 ${T.chip}`}>
+            <Award size={16} aria-hidden="true" /> Badges{badgeCount > 0 ? ' · ' + badgeCount : ''}
+          </button>
           <p className={`kelvin-type-caption ${T.sub}`}>This is practice, not a certification result.</p>
         </section>
       ) : q ? (
@@ -230,5 +260,9 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
         </section>
       )}
     </NativeSheet>
+    {open && results && review && resultsSheet === 'review' && <UniversalReviewSheet review={review}
+      T={T} seed={attempt.seed} sfx={sfx} picked={pickedReview} onAnswer={onReviewAnswer} onClose={() => setResultsSheet(null)} />}
+    {open && results && resultsSheet === 'badges' && <UniversalBadgesSheet badges={badges} T={T} onClose={() => setResultsSheet(null)} />}
+    </>
   );
 }

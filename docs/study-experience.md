@@ -97,3 +97,9 @@ The separate Universal simulator draws 25 questions per section, requires 18 in 
 ### Quick round
 
 `Path → Study options → Core practice → Quick round` opens three short, source-linked Core cases in the phone bottom sheet. It picks across different topics and gives recently missed topics priority, using a different case when available. A completed set doesn't repeat its exact questions in the immediately following round. Explanations appear after an answer; feedback doesn't certify mastery. In-progress answers and recent attempts are stored on the device. No streaks, timers, or changes to either practice exam.
+
+### Universal results and badges
+
+After submitting, the results offer one review. A lower-scoring section with answered misses takes priority; repeated misses on a mapped topic direct the learner to that topic's existing lessons and a separate practice question. Skipped questions affect scores but don't count as evidence of a misconception. Review feedback never appears during the closed-book run and doesn't change the score.
+
+Badges mark a passed practice section, all four passed in one attempt, or a first-try correction on a fresh review question. They stay on the device and are available under Universal results or Study options. They aren't certification or evidence of delayed retention.

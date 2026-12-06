@@ -10,6 +10,7 @@ import NativeSheet from './NativeSheet.jsx';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
+import { UniversalBadgesSheet } from './UniversalRewards.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import LessonModal from './LessonPlayer.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
@@ -553,6 +554,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             case 'typeLessons': openUniversal('study'); break;
             case 'typeDrills': openTypePractice('Type I'); break;
             case 'universal': openUniversal('exam'); break;
+            case 'badges': openUniversal('badges'); break;
             case 'about': sfx.tap(); setActiveChId('ch1'); break;
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
@@ -561,6 +563,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens}
         onClose={() => setUniversal(null)} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
+      {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
       {universal === 'exam' && <UniversalExam open T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
         onClose={() => setUniversal(null)} />}
 
