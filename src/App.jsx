@@ -175,10 +175,10 @@ function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, ch
   if (!open) return null;
   return (
     <div role="presentation" onClick={onClose} style={SCRIM_BLUR}
-      className={`fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'} overscroll-none`}>
+      className={`kelvin-sheet-overlay fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'} overscroll-none`}>
       <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}
         style={{ ...GLASS_BLUR, transition: `height 280ms ${SPRING}` }}
-        className={`w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${full ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
+        className={`kelvin-sheet-panel w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${full ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
         <div className="shrink-0 pt-2.5 px-4 sm:px-5 pb-2.5 select-none">
           <div className="flex items-center justify-center mb-2 md:hidden">
             <button type="button" onClick={() => setFull(!full)} className={`flex items-center gap-2 py-1 px-3 rounded-full ${T.chip}`}>
@@ -838,7 +838,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, setStreak, onFinish, onMiss, o
   const canNext = beat.kind === 'teach' || (beat.kind === 'link' && linkDone) || (beat.kind === 'final' && (numDone || picked !== null));
 
   return (
-    <div className={`fixed inset-0 z-40 flex flex-col overflow-x-clip ${T.bg}`}>
+    <div className={`kelvin-lesson fixed inset-0 z-40 flex flex-col overflow-x-clip ${T.bg}`}>
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Close"><X className="w-5 h-5" /></button>
         <div className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
@@ -1245,7 +1245,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
   const dueBadge = dueList.length + missedIds.length;
 
   return (
-    <div className={`w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
+    <div className={`kelvin-mobile-shell w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
         <div style={GLASS_BLUR} className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
@@ -1287,7 +1287,7 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
       {/* Main Content Column */}
       <div className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`md:hidden sticky top-0 z-30 pointer-events-none ${T.topMask} pb-2.5`}>
+        <header className={`kelvin-mobile-header md:hidden sticky top-0 z-30 pointer-events-none ${T.topMask} pb-2.5`}>
           <div className="max-w-xl mx-auto px-4 pt-3 grid grid-cols-[44px_1fr_44px] items-center pointer-events-auto">
             <button type="button" onClick={cycleTheme} aria-label="Appearance" style={GLASS_BLUR} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
               <ThemeIcon className="w-4 h-4" />
@@ -1547,8 +1547,8 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
           </main>
         )}
 
-        {/* MOBILE BOTTOM BAR (`<768px`, Bounded `fixed bottom-3 inset-x-4 max-w-md mx-auto z-30`) */}
-        <div className="md:hidden fixed bottom-3 inset-x-4 max-w-md mx-auto z-30 space-y-2 pointer-events-none">
+        {/* Floating mobile dock: keep the original scroll-driven accessory. */}
+        <div className="kelvin-mobile-dock md:hidden fixed bottom-3 inset-x-4 max-w-md mx-auto z-30 space-y-2 pointer-events-none">
           {!hideAccessory && tab === 'path' && (
             <div style={GLASS_BLUR} className={`h-10 rounded-full px-3 flex items-center justify-between gap-2 min-w-0 pointer-events-auto ${T.glass}`}>
               <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }} className="text-xs font-extrabold truncate min-w-0 text-left flex-1">
@@ -1583,8 +1583,8 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
       {/* 1. Smart Stack Welcome Deck (1 Sculptural Card at a Time + Live Lens Test) */}
       {stackOpen && (
         <div role="dialog" aria-modal="true" onClick={() => { setWelcomed(true); setStackOpen(false); }} style={SCRIM_BLUR}
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'}`}>
-          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-sm rounded-[34px] p-6 space-y-4 ${T.card}`}>
+          className={`kelvin-welcome fixed inset-0 z-50 flex items-center justify-center ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'}`}>
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-sm max-h-full overflow-y-auto rounded-[34px] p-6 space-y-4 ${T.card}`}>
             <div className="flex items-center justify-between">
               <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>Kelvin v4.1 • {stackIdx + 1}/3</span>
               <button type="button" onClick={() => { setWelcomed(true); setStackOpen(false); }} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
@@ -1718,8 +1718,9 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
 
       {/* 6. Heavy Blurred Story Ring Player */}
       {storyState && (
-        <div style={SCRIM_BLUR} className="fixed inset-0 z-50 bg-black/78 text-white flex flex-col justify-between p-5">
-          <div className="max-w-md w-full mx-auto space-y-3">
+        <div role="dialog" aria-modal="true" aria-label={storyState.deck.label} style={SCRIM_BLUR}
+          className="kelvin-story fixed inset-0 z-50 bg-black/78 text-white flex flex-col gap-3">
+          <div className="shrink-0 max-w-md w-full mx-auto space-y-3">
             <div className="flex gap-1.5">
               {storyState.deck.items.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= storyState.idx ? 'bg-white' : 'bg-white/25'}`} />)}
             </div>
@@ -1727,14 +1728,15 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
               <span className="text-xs font-black">{storyState.deck.label} • {storyState.idx + 1}/{storyState.deck.items.length}</span>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStoryQuiz(!storyQuiz)} className="px-3 h-9 rounded-full bg-[#F59E0B] text-[#111827] text-xs font-black">{storyQuiz ? 'Story' : 'Quiz Flip'}</button>
-                <button type="button" onClick={() => setStoryState((s) => ({ ...s, paused: !s.paused }))} className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+                <button type="button" onClick={() => setStoryState((s) => ({ ...s, paused: !s.paused }))} aria-label={storyState.paused ? 'Play story' : 'Pause story'} className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
                   {storyState.paused ? <Play className="w-4 h-4 text-white" /> : <Pause className="w-4 h-4 text-white" />}
                 </button>
-                <button type="button" onClick={() => setStoryState(null)} className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><X className="w-4 h-4 text-white" /></button>
+                <button type="button" onClick={() => setStoryState(null)} aria-label="Close story" className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><X className="w-4 h-4 text-white" /></button>
               </div>
             </div>
           </div>
-          <div className="max-w-md w-full mx-auto my-auto space-y-4 text-center px-3">
+          <div className="min-h-0 flex-1 overflow-y-auto flex flex-col max-w-md w-full mx-auto text-center px-3">
+            <div className="my-auto space-y-4">
             {!storyQuiz ? (
               <>
                 <span className="px-3.5 py-1 rounded-full bg-white/15 text-xs font-extrabold">Chapter {storyState.deck.items[storyState.idx][2]}</span>
@@ -1747,8 +1749,9 @@ function KelvinApp({ themeMode, setThemeMode, T, simOff, setSimOff, onCrashTest 
                 <div className="p-3 rounded-2xl bg-[#16A34A] text-white text-xs font-extrabold">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
               </div>
             )}
+            </div>
           </div>
-          <div className="max-w-md w-full mx-auto flex gap-2">
+          <div className="shrink-0 max-w-md w-full mx-auto flex gap-2">
             <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => ({ ...s, idx: Math.max(0, s.idx - 1) })); }} className="h-11 px-4 rounded-full bg-white/15 text-xs font-extrabold">Prev</button>
             <button type="button" onClick={() => { const n = storyState.deck.items[storyState.idx][2]; setStoryState(null); setActiveChId(`ch${n}`); }}
               className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-xs font-extrabold">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
@@ -1782,6 +1785,12 @@ export default function App() {
   const sysDark = useSystemDark();
   const dark = themeMode === 'dark' || themeMode === 'tinted' || (themeMode === 'auto' && sysDark);
   const T = useMemo(() => getTheme(dark, themeMode === 'tinted'), [dark, themeMode]);
+  useIso(() => {
+    const surface = dark ? '#000000' : '#F2F3F7';
+    document.documentElement.style.setProperty('--kelvin-surface', surface);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface);
+  }, [dark]);
 
   return (
     <KelvinErrorBoundary dark={dark} onReset={() => setCrash(false)}>
