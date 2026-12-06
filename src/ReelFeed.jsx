@@ -1,5 +1,5 @@
-import { Bookmark, Ellipsis, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { Bookmark, ChevronDown, Ellipsis, Zap } from 'lucide-react';
+import { useLayoutEffect, useState } from 'react';
 import { beatCopy } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
@@ -10,6 +10,7 @@ import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
+import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
 import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
@@ -28,7 +29,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const gateIndex = Math.floor(Number(entry.gateId.slice(2)) / 4);
   const [prompt, ...options] = lens === 'exam'
     ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
-  return <article className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
     <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
     <h2 className={titleClass}>{prompt}</h2>
     {options.map((label, index) => <button type="button" key={label} aria-pressed={selected === index}
@@ -47,7 +48,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
-  return <article className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
       {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
@@ -90,15 +91,54 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
 
 export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve }) {
+  const [atEnd, setAtEnd] = useState(false);
+  const updateScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 3);
+  };
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    updateScroll();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const resize = new ResizeObserver(updateScroll);
+    resize.observe(el);
+    // Card growth (e.g. feedback) can change what fits, without resizing the scroller.
+    for (const card of el.children) resize.observe(card);
+    return () => resize.disconnect();
+  }, [feed, scrollRef]);
+  function nextReel() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    const next = [...el.querySelectorAll(':scope > article')].find(card => card.getBoundingClientRect().top > top + 8);
+    if (!next) return;
+    sfx.tap();
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    el.scrollTo({ top: el.scrollTop + next.getBoundingClientRect().top - top, behavior });
+    next.focus({ preventScroll: true });
+  }
+  const hasMore = feed.length > 1;
   return <section className="kelvin-reel-layout min-w-0">
     <header className="flex items-center justify-between gap-2 min-w-0">
-      <h1 className="kelvin-type-label">Reel</h1>
-      <div className="w-fit">
-        <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise
-          options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
+      <div className="min-w-0">
+        <h1 className="kelvin-type-label">Reel</h1>
+        {hasMore && <p className={`kelvin-type-caption ${T.sub}`}>Tap or swipe up</p>}
+      </div>
+      <div className="min-w-0 flex items-center gap-2">
+        <div className="min-w-0">
+          <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise identities={REEL_FILTER_IDENTITIES}
+            options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
+        </div>
+        {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
+          className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
+          <ChevronDown size={19} aria-hidden="true" />
+        </button>}
       </div>
     </header>
-    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed">
+    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
+      data-has-more={hasMore || undefined} onScroll={updateScroll}>
       {feed.length === 0 && <div className={`kelvin-reel-card rounded-[28px] p-5 space-y-3 ${T.canvasCard}`}>
         <Bookmark size={24} aria-hidden="true" />
         <h2 className={titleClass}>No saved reels yet</h2>

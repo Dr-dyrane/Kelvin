@@ -18,8 +18,23 @@
     gap: .75rem;
   }
   .kelvin-reel-card { flex: 0 0 auto; min-block-size: 100%; scroll-snap-align: start; }
+  /* A small glimpse of the next card hints at the feed without fake depth. */
+  @media (min-height: 700px) {
+    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - 1.5rem); }
+  }
   @media (width >= 48rem) {
     .kelvin-reel-layout { block-size: calc(100dvh - 5rem); }
+  }
+}
+
+@media (width < 48rem) and (height <= 640px) {
+  .kelvin-reel-card:has(.kelvin-reel-equipment) { padding: .625rem; gap: .25rem; }
+  .kelvin-reel-equipment { --tw-space-y-reverse: 0; }
+  .kelvin-reel-equipment > :not(:last-child) { margin-block-end: .25rem; }
+  .kelvin-reel-equipment-art { max-inline-size: 6.5rem; }
+  .kelvin-reel-equipment h2 {
+    font-size: var(--kelvin-size-headline);
+    line-height: 1.23;
   }
 }
 

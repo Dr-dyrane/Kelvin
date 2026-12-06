@@ -13,7 +13,7 @@ import UniversalExam from './UniversalExam.jsx';
 import { UniversalBadgesSheet } from './UniversalRewards.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import LessonModal from './LessonPlayer.jsx';
-import SmartCompareCard from './SmartCompareCard.jsx';
+import { CompareGasSheet } from './SmartCompareCard.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
 import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, selectStudyProgress, STUDY_UNITS } from './studySelectors.js';
@@ -138,7 +138,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
   const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
-  useGlobalScrollLock(anyModal);
+  // Browser top-layer sheets already make the page inert. Keep the fixed-body
+  // workaround for legacy overlays only; it destabilizes iOS standalone insets
+  // when a top-layer sheet closes.
+  useGlobalScrollLock(Boolean(activeChId || storyState || verbatimCh || examOpen || (universal && universal !== 'badges')));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
@@ -435,6 +438,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           figure={labFigure} onFigure={setLabFigure} lens={lens} sfx={sfx}
           pair={comparePair} onPair={setComparePair} />}
 
+        <span className="kelvin-home-edge-wash" aria-hidden="true" />
         <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
           setTab={(id) => { if (tab !== id) { sfx.tap(); navigateTab(id); } }}
           action={tab === 'path' && pathActionVisible ? null : dockShortcut}
@@ -455,11 +459,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           else { setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
-      {/* 3. Refrigerant comparison Sheet */}
-      <NativeSheet motion frost open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
-        header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">Compare Gases</h2><button type="button" aria-label="Close comparison" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
-        <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
-      </NativeSheet>
+      {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
+        onClose={() => setCompareOpen(false)} />}
 
       {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx}
         onClose={() => {

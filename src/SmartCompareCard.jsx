@@ -1,80 +1,123 @@
-import { StudyPicker } from './StudyControls.jsx';
-import { useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import { COMPARE_PRESETS, REFRIGERANTS } from './refrigerants.js';
-import { SPRING } from './kelvinTheme.js';
+import { IdentityRow } from './StudyIdentity.jsx';
+import { refrigerantIdentity } from './studyIdentity.js';
+import { PhasePane } from './learningUI.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import CompareGasPicker from './CompareGasPicker.jsx';
 
-export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false, fixedPair = false }) {
+const SLOT_LABELS = ['Gas A', 'Gas B'];
+const exactGwp = /^\d+(?:\.\d+)?(?: \(Base\))?$/;
+
+export function CompareGasSheet({ T, onClose, ...props }) {
+  const [slot, setSlot] = useState(null);
+  return <ChoiceSheet T={T} label="Compare Gases" icon={ArrowLeftRight} onClose={onClose}
+    onEscape={slot !== null ? () => setSlot(null) : undefined}>
+    <SmartCompareCard T={T} {...props} inSheet slot={slot} setSlot={setSlot} />
+  </ChoiceSheet>;
+}
+
+export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false, fixedPair = false, slot: controlledSlot, setSlot: setControlledSlot }) {
   const [focusIdx, setFocusIdx] = useState(1);
-  const gA = REFRIGERANTS.find((r) => r.ref === pair[0]) || REFRIGERANTS[9];
-  const gB = REFRIGERANTS.find((r) => r.ref === pair[1]) || REFRIGERANTS[12];
-  const active = focusIdx === 0 ? gA : gB;
-  const maxGwp = Math.max(gA.gwpNum, gB.gwpNum, 10);
-  const pctDelta = gA.gwpNum > 0 ? Math.round(((gB.gwpNum - gA.gwpNum) / gA.gwpNum) * 100) : 0;
-  const surface = inSheet ? T.sheetCard : T.card;
-  const ServiceRule = fixedPair ? 'div' : 'button';
+  const [localSlot, setLocalSlot] = useState(null);
+  const slot = setControlledSlot ? controlledSlot : localSlot;
+  const setSlot = setControlledSlot ?? setLocalSlot;
+  const gases = pair.map((ref, index) => REFRIGERANTS.find(g => g.ref === ref) ?? REFRIGERANTS[index === 0 ? 9 : 12]);
+  const [gA, gB] = gases;
+  const active = gases[focusIdx];
   const human = lens !== 'exam';
+  const maxGwp = Math.max(gA.gwpNum, gB.gwpNum, 1);
+  const approximateScale = !gases.every(g => exactGwp.test(g.gwp));
+  const surface = inSheet ? T.sheetCard : T.card;
+  const pickerInline = inSheet && !fixedPair;
+  const showingPicker = pickerInline && slot !== null;
+  const returnTo = useRef(null);
+  const back = useCallback(() => setSlot(null), [setSlot]);
 
-  return (
-    <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 min-w-0 ${surface}`}>
-      {human && <p className={`kelvin-type-callout ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
-      {!fixedPair && <>
-      <div role="group" aria-label="Gas comparison presets" className="kelvin-rail kelvin-card-rail">
-        {COMPARE_PRESETS.map(([a, b]) => (
-          <button key={`${a}_${b}`} type="button" onClick={() => { sfx.tap(); setPair([a, b]); setFocusIdx(1); }}
-            className={`kelvin-weight-semibold shrink-0 px-3 py-1.5 rounded-full text-[11px] ${pair[0] === a && pair[1] === b ? T.C.blue.solid : T.chip}`}>
-            {a} ⇄ {b}
-          </button>
-        ))}
-      </div>
-      <div className={`rounded-2xl p-2 flex items-center justify-between gap-2 min-w-0 ${T.well}`}>
-        <div className="flex-1 min-w-0">
-          <StudyPicker T={T} label="Gas A" value={gA.ref} onChange={ref => { sfx.tap(); setPair([ref, gB.ref]); setFocusIdx(0); }}
-            options={REFRIGERANTS.map(r => [r.ref, r.ref, r.family + ' · ' + r.ashrae])} concise side="left" />
-        </div>
-        <button type="button" onClick={() => { sfx.pair(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
-          className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.amber.solid}`} title="Switch which gas to look at" aria-label="Switch which gas to look at">
-          <ArrowLeftRight className="w-4 h-4 text-[#111827]" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <StudyPicker T={T} label="Gas B" value={gB.ref} onChange={ref => { sfx.tap(); setPair([gA.ref, ref]); setFocusIdx(1); }}
-            options={REFRIGERANTS.map(r => [r.ref, r.ref, r.family + ' · ' + r.ashrae])} concise />
-        </div>
-      </div>
-      </>}
-      <div className={`rounded-2xl p-3.5 space-y-2 ${T.well}`}>
-        <div className="kelvin-weight-medium flex items-center justify-between gap-2 text-xs ">
-          <span>{human ? 'Heat trapped over 100 years' : '100-year global warming potential (GWP)'}</span>
-          <span className={`kelvin-weight-semibold px-2.5 py-0.5 rounded-full text-[11px] tabular-nums ${pctDelta <= 0 ? T.C.emerald.solid : T.C.amber.solid}`}>
-            {gA.gwp} → {gB.gwp} ({pctDelta <= 0 ? `${pctDelta}%` : `+${pctDelta}%`})
-          </span>
-        </div>
-        {[[gA, 'bg-[#0066CC]'], [gB, 'bg-[#16A34A]']].map(([g, bar]) => (
-          <div key={g.ref} className="space-y-1">
-            <div className="kelvin-weight-semibold flex justify-between text-[11px] tabular-nums"><span>{g.ref}{human ? '' : ' (' + g.family + ')'}</span><span>{human ? g.gwp + '× CO₂' : 'GWP ' + g.gwp}</span></div>
-            <div className="h-2.5 rounded-full bg-black/15 overflow-hidden">
-              <div style={{ width: `${Math.max(4, Math.round((g.gwpNum / maxGwp) * 100))}%`, transition: `width 300ms ${SPRING}` }} className={`h-full rounded-full ${bar}`} />
-            </div>
+  useLayoutEffect(() => {
+    if (slot !== null || !returnTo.current) return;
+    const { opener, scroller, top } = returnTo.current;
+    returnTo.current = null;
+    if (scroller) scroller.scrollTop = top;
+    opener.focus({ preventScroll: true });
+  }, [slot]);
+
+  const startPicking = (position, event) => {
+    sfx.tap();
+    if (pickerInline) {
+      const opener = event.currentTarget;
+      const scroller = opener.closest('.kelvin-choice-sheet-body');
+      returnTo.current = { opener, scroller, top: scroller?.scrollTop ?? 0 };
+    }
+    setSlot(position);
+  };
+  const choose = ref => {
+    if (slot === null) return;
+    const next = [...pair];
+    next[slot] = ref;
+    sfx.tap();
+    setPair(next);
+    setFocusIdx(slot);
+    back();
+  };
+  const step = slot === null ? null : <CompareGasPicker key={slot} T={T} slot={slot} selected={gases[slot].ref}
+    onChoose={choose} back={pickerInline ? back : undefined} />;
+
+  return <>
+    <PhasePane phase={showingPicker ? `gas-${slot}` : 'compare'}>
+      <div hidden={showingPicker} className="min-w-0 space-y-3">
+        {!fixedPair && <>
+          <div className={`kelvin-identity-group ${surface}`}>
+            {gases.map((gas, index) => <IdentityRow key={index} T={T} identity={refrigerantIdentity(gas.family)}
+              title={SLOT_LABELS[index]} value={gas.ref} valueNote={gas.family}
+              label={`${SLOT_LABELS[index]}: ${gas.ref}`} onClick={e => startPicking(index, e)} />)}
           </div>
-        ))}
+          <div role="group" aria-label="Gas comparison presets" className="kelvin-rail [--kelvin-rail-gap:.375rem]">
+            {COMPARE_PRESETS.map(([a, b]) => (
+              <button key={a} type="button" onClick={() => { sfx.tap(); setPair([a,b]); setFocusIdx(1); }}
+                aria-pressed={pair[0] === a && pair[1] === b}
+                className={`kelvin-choice-press kelvin-type-caption min-h-11 shrink-0 px-3 rounded-full ${pair[0] === a && pair[1] === b ? T.chipOn : T.chip}`}>
+                {a} ⇄ {b}
+              </button>
+            ))}
+          </div>
+        </>}
+        <section aria-label={human ? 'Warming comparison' : 'GWP comparison'} className={`rounded-2xl p-3.5 space-y-3 min-w-0 ${surface}`}>
+          <div>
+            <h3 className="kelvin-type-row-title">{human ? 'Warming compared with CO₂' : '100-year global warming potential (GWP)'}</h3>
+            <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{approximateScale ? 'Bars are approximate for ranges and limits.' : 'CO₂ is the baseline (1).'}</p>
+          </div>
+          {gases.map((gas, index) => <div key={index} className="min-w-0 space-y-1">
+            <div className="kelvin-type-label flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 tabular-nums">
+              <span>{gas.ref}</span><span>{gas.gwp}</span>
+            </div>
+            <div aria-hidden="true" className={`h-2 rounded-full overflow-hidden ${T.well}`}>
+              <div className={`h-full rounded-full ${index === focusIdx ? T.C.violet.solid : T.C.blue.soft} motion-safe:transition-[width]`}
+                style={{ width: `${gas.gwpNum / maxGwp * 100}%` }} />
+            </div>
+          </div>)}
+        </section>
+        <section aria-label={human ? 'Where it’s used' : 'Safety and service'} className={`rounded-2xl p-3.5 space-y-2 min-w-0 ${surface}`}>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <h3 className="kelvin-type-row-title">{active.ref} · {human ? 'Where it’s used' : 'Safety and service'}</h3>
+            {!fixedPair && <button type="button" onClick={() => { sfx.pair(); setFocusIdx(index => 1 - index); }}
+              className={`kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 inline-flex gap-1.5 items-center ${T.chip}`}>
+              <ArrowLeftRight size={15} aria-hidden="true" /> Show {gases[1 - focusIdx].ref}
+            </button>}
+          </div>
+          {human ? <p className={`kelvin-type-row-detail ${T.sub}`}>{active.use}</p> : <>
+            <dl className="flex flex-wrap gap-x-4 gap-y-1">
+              <div><dt className={`kelvin-type-caption ${T.sub}`}>ASHRAE 34 class</dt><dd className="kelvin-type-label">{active.ashrae}</dd></div>
+              <div><dt className={`kelvin-type-caption ${T.sub}`}>Pressure group at 104°F</dt><dd className="kelvin-type-label">{active.pressure}</dd></div>
+              <div><dt className={`kelvin-type-caption ${T.sub}`}>ODP</dt><dd className="kelvin-type-label">{active.odp}</dd></div>
+            </dl>
+            <p className={`kelvin-type-row-detail ${T.sub}`}>{active.rule}</p>
+          </>}
+        </section>
       </div>
-      {!human && <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-2 ${T.well}`}>
-        <div className="min-w-0">
-          <div className="kelvin-weight-medium text-[10px] uppercase opacity-70">ASHRAE 34 &amp; 104°F Tier</div>
-          <div className="kelvin-weight-medium text-xs mt-0.5 truncate">{gA.ashrae} → {gB.ashrae} • {gB.pressure} PSI</div>
-        </div>
-        <span className={`kelvin-weight-medium shrink-0 px-3 py-1 rounded-full text-[11px] ${gB.ashrae === 'A3' ? T.C.red.solid : gB.ashrae.includes('2') ? T.C.amber.solid : T.C.emerald.solid}`}>
-          {gB.ashrae.includes('2L') ? '≤10 cm/s' : gB.ashrae === 'A3' ? 'High Flam.' : 'ODP ' + gB.odp}
-        </span>
-      </div>}
-      {human && <div className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.well}`}>{active.ref} is used in {active.use.toLowerCase()}. In Exam, see the safety label and service rule.</div>}
-      {!human && <ServiceRule {...(!fixedPair && { type: 'button', onClick: () => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); } })}
-        className={`w-full rounded-2xl p-3.5 text-left transition-all ${focusIdx === 0 ? T.C.blue.soft : T.C.emerald.soft}`}>
-        <div className="kelvin-weight-medium flex items-center justify-between text-[10px] uppercase opacity-80">
-          <span>Charging &amp; Service Rule • {active.ref}</span>{!fixedPair && <span>Tap to Flip ⇄</span>}
-        </div>
-        <p className="kelvin-type-caption mt-1 ">{active.rule}</p>
-      </ServiceRule>}
-    </div>
-  );
+      {showingPicker && step}
+    </PhasePane>
+    {!inSheet && slot !== null && <ChoiceSheet T={T} label={`Choose gas ${slot === 0 ? 'A' : 'B'}`} onClose={back}>{step}</ChoiceSheet>}
+  </>;
 }

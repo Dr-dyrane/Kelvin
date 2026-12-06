@@ -9,6 +9,7 @@ export const STUDY_IDENTITY = Object.freeze({
   inorganic: ['Cylinder', 'blue'],
   refrigerant: ['Droplets', 'blue'],
   chapter: ['BookOpen', 'violet'],
+  reelCollection: ['Layers3', 'blue'],
   question: ['ClipboardCheck', 'blue'],
   safety: ['ShieldCheck', 'blue'],
   flame: ['Flame', 'amber'],
@@ -41,6 +42,10 @@ const FAMILIES = Object.freeze({
 export const LAB_IDENTITIES = Object.freeze({
   pt: 'pt', cycle: 'cycle', vac: 'vacuum', ozone: 'ozone', tank: 'tank',
   rules: 'equipment', compare: 'compare', figures: 'diagrams',
+});
+
+export const REEL_FILTER_IDENTITIES = Object.freeze({
+  All: 'reelCollection', Saved: 'saved', Intro: 'chapter', Core: 'question',
 });
 
 export const SAFETY_CLASSES = Object.freeze({

@@ -4,10 +4,12 @@ The order is canvas → sticky header and dock → lesson → legacy overlay →
 
 - Paint-only illustrations, chapter trails, selection highlights, and card stack edges don't take pointer input. Keep any interactive SVG target explicit and labeled.
 - Dock and lesson-footer containers pass through touches outside their actual controls. Scrollers stop at their own bounds. Keep lock acquisition and release reference-counted so closing a nested sheet doesn't release its parent.
-- Focus and Escape belong to the front layer. The main canvas and dock are inert beneath an app overlay. A native dialog is responsible for its own backdrop, focus, and nested behavior; legacy overlays use the shared fallback.
+- Focus and Escape belong to the front layer. The main canvas and dock are inert beneath an app overlay. A native dialog owns its backdrop, focus, and contained scrolling. Do not fix the document body for a native-only sheet: changing the viewport can leave iOS standalone chrome inset after close. Legacy overlays retain the shared fixed-body fallback.
 - Glass applies to the outer surface. Let the actual canvas show through gently; don't stack blur on every card. Keep reading cards, question text, and table surfaces solid. Respect Increased Contrast and Reduce Transparency.
 - Use local stacking contexts for chart headers and visual decks. Use named roles in new code, not arbitrary z-index values. Production CSS order is checked during the build.
 
 - On phones, every choice/disclosure sheet opens at the bottom. Side/center placement is desktop-only. A tap, Escape, or handle swipe closes the front sheet; Reduce Motion skips the transition.
 
 - Phone sheet backgrounds are flush with the left, right, and bottom edges; only inner controls use safe-area padding. The shared 75dvh cap applies before keyboard constraints. Compact tools fit without a scrolling body at standard text sizes, while lengthy reference/exam content remains keyboard- and zoom-accessible inside the sheet.
+
+- Compare Gases uses one named sheet: overview → gas picker → the same overview. Escape or Back returns from the picker, with focus at the triggering row. The Lab reuses the picker as a single sheet over its page.

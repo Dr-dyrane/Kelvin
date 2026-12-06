@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { useGlobalScrollLock, useIso } from './appHooks.js';
+import { useIso } from './appHooks.js';
 
-export default function ChoiceSheet({ T, open = true, onClose, label, side = 'right', children, roomy = false, icon: Icon }) {
+export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, side = 'right', children, roomy = false, icon: Icon }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   const opener = useRef(null);
@@ -27,6 +27,12 @@ export default function ChoiceSheet({ T, open = true, onClose, label, side = 'ri
     }, 230);
   }
 
+  function escape() {
+    if (closeTimer.current !== null) return;
+    if (onEscape) onEscape();
+    else dismiss();
+  }
+
   function finishDrag(event, cancelled = false) {
     if (!drag.current || drag.current.id !== event.pointerId) return;
     const distance = drag.current.offset;
@@ -37,15 +43,26 @@ export default function ChoiceSheet({ T, open = true, onClose, label, side = 'ri
     else el.style.removeProperty('--choice-drag');
   }
 
-  useGlobalScrollLock(open);
   useIso(() => {
     const el = dialog.current;
     if (!open || !el) return;
     setClosing(false);
     opener.current = document.activeElement;
     el.showModal();
+    // The body handles its own contained scroll. Avoid propelling the document
+    // from the scrim, title, or handle, without changing the document viewport.
+    const keepScrollInBody = event => {
+      const target = event.target;
+      const front = target.closest?.('dialog[open]');
+      if (front && front !== el) return;
+      if (!el.contains(target) || !target.closest?.('.kelvin-choice-sheet-body')) event.preventDefault();
+    };
+    window.addEventListener('wheel', keepScrollInBody, { passive: false, capture: true });
+    window.addEventListener('touchmove', keepScrollInBody, { passive: false, capture: true });
     heading.current?.focus({ preventScroll: true });
     return () => {
+      window.removeEventListener('wheel', keepScrollInBody, true);
+      window.removeEventListener('touchmove', keepScrollInBody, true);
       window.clearTimeout(closeTimer.current);
       closeTimer.current = null;
       drag.current = null;
@@ -65,9 +82,9 @@ export default function ChoiceSheet({ T, open = true, onClose, label, side = 'ri
   return createPortal(
     <dialog ref={dialog} aria-labelledby={id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell}`}
-      onCancel={event => { event.preventDefault(); dismiss(); }}
+      onCancel={event => { event.preventDefault(); escape(); }}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dismiss(); }
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); escape(); }
         if (event.key !== 'Tab') return;
         const controls = [...event.currentTarget.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [tabindex="0"]')]
           .filter(element => element.getClientRects().length > 0);

@@ -69,7 +69,20 @@ body,
   padding-inline: var(--safe-left) var(--safe-right);
 }
 
+.kelvin-home-edge-wash { display: none; }
+
 @media (width < 48rem) {
+  :root[data-kelvin-appearance="dark"] .kelvin-home-edge-wash {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: calc(var(--safe-bottom) + 1.25rem);
+    pointer-events: none;
+    z-index: var(--kelvin-z-chrome);
+    background: linear-gradient(to top, var(--kelvin-home-edge), transparent);
+  }
+
   .kelvin-mobile-dock {
     bottom: calc(.75rem + var(--safe-bottom));
     left: calc(1rem + var(--safe-left));
