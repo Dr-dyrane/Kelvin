@@ -81,10 +81,10 @@ body,
   }
 
   .kelvin-sheet-overlay {
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    padding: 0;
   }
 
-  /* Paint the gap under a sheet, not the content or the keyboard-safe inset. */
+  /* Keep the canvas tint visible through the lucent panel at the home edge. */
   :root[data-kelvin-appearance="dark"] :is(.kelvin-sheet-overlay, .kelvin-story) {
     background-image:
       radial-gradient(ellipse 68% 7.5rem at 24% 100%, var(--kelvin-home-plum), transparent),
@@ -92,8 +92,15 @@ body,
       linear-gradient(to top, var(--kelvin-home-veil), transparent calc(var(--safe-bottom) + 2.5rem));
   }
 
-  .kelvin-sheet-panel {
-    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - .5rem);
+  .kelvin-sheet-overlay .kelvin-sheet-panel {
+    width: 100%;
+    max-width: none;
+    height: var(--kelvin-phone-sheet-max);
+    max-height: var(--kelvin-phone-sheet-max);
+    margin: 0;
+    padding-inline: var(--safe-left) var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    border-radius: 1.75rem 1.75rem 0 0;
   }
 }
 

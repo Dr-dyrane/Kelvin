@@ -6,14 +6,14 @@
   height: var(--kelvin-search-height, 100dvh);
 }
 @media (width < 48rem) {
-  .kelvin-search-sheet .kelvin-sheet-panel {
-    height: calc(var(--kelvin-search-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - .5rem);
-    max-height: calc(var(--kelvin-search-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - .5rem);
+  .kelvin-sheet-overlay.kelvin-search-sheet .kelvin-sheet-panel {
+    height: min(var(--kelvin-phone-sheet-max), calc(var(--kelvin-search-height, 100dvh) - var(--safe-top)));
+    max-height: min(var(--kelvin-phone-sheet-max), calc(var(--kelvin-search-height, 100dvh) - var(--safe-top)));
     transition: none !important;
   }
 }
 @media (width >= 48rem) {
-  .kelvin-search-sheet .kelvin-sheet-panel {
+  .kelvin-sheet-overlay.kelvin-search-sheet .kelvin-sheet-panel {
     height: 100%;
     max-height: 100%;
   }

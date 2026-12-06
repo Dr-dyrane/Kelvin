@@ -4,6 +4,7 @@
     min-block-size: 16rem;
     display: flex;
     flex-direction: column;
+    gap: .75rem;
   }
   .kelvin-reel-scroll {
     flex: 1 1 auto;

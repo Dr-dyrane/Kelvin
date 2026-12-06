@@ -1,3 +1,4 @@
+import { Snowflake, Sun } from 'lucide-react';
 import { StudyDisclosure, StudyPicker } from './StudyControls.jsx';
 import { useId, useMemo, useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
@@ -5,8 +6,8 @@ import { PT_SERIES_TONE, ptStroke } from './ptVisuals.js';
 
 const fluids = ['R-22', 'R-410A', 'R-32', 'R-454B'];
 const options = [
-  ['subcool', 'Subcooling', 'Condenser liquid', 'Warm coil', 'Liquid leaving the coil'],
-  ['superheat', 'Superheat', 'Evaporator vapor', 'Cold coil', 'Vapor leaving the coil'],
+  ['subcool', 'Subcooling', 'Warm coil', Sun, 'amber'],
+  ['superheat', 'Superheat', 'Cold coil', Snowflake, 'blue'],
 ];
 const frame = { left: 57, right: 339, top: 21, base: 184 };
 const spring = 'transition motion-reduce:transition-none duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100';
@@ -165,12 +166,14 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   }
 
   const calculation = <>
-      <div role="group" aria-label="Calculation mode" className="flex min-w-0 flex-wrap gap-1.5">
-        {options.map(([value, title, context, humanTitle, humanContext]) => (
-          <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
-            onClick={() => selectMode(value)}>
-            {lensExam ? title : humanTitle}<span className="kelvin-type-small block mt-0.5 ">{lensExam ? context : humanContext}</span>
-          </Choice>
+      <div role="group" aria-label="Calculation mode" className={'grid min-w-0 grid-cols-2 gap-1 rounded-[20px] p-1 ' + T.well}>
+        {options.map(([value, examTitle, learnTitle, Icon, tone]) => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => selectMode(value)}
+            className={'kelvin-type-label kelvin-choice-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-2xl px-2 py-1.5 ' +
+              (mode === value ? T.C[tone].soft : T.muted)}>
+            <Icon size={17} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-words">{lensExam ? examTitle : learnTitle}</span>
+          </button>
         ))}
       </div>
       <div className="min-w-0 space-y-2 px-1 py-1 tabular-nums">
@@ -185,7 +188,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           </div>}
         </dl>}
         <label htmlFor={key + '-pt-line'} className="kelvin-weight-semibold block text-xs ">
-          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'On the pipe thermometer'} · °F
+          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'Pipe thermometer'} · °F
         </label>
         <div className="flex min-w-0 items-center gap-2">
           <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
@@ -198,12 +201,12 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
             className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>+</button>
         </div>
       </div>
-      <div className={'rounded-[24px] min-w-0 p-3 ' + (subcool ? T.C.blue.solid : T.C.emerald.solid)}>
+      <div className={'rounded-[20px] min-w-0 px-3 py-2.5 ' + (subcool ? T.C.amber.soft : T.C.blue.soft)}>
         <p className="kelvin-type-caption ">{lensExam
           ? (subcool
             ? (blend ? 'Bubble saturation − liquid line' : 'Saturation temperature − liquid line')
             : (blend ? 'Suction line − dew saturation' : 'Suction line − saturation temperature'))
-          : (subcool ? 'How much cooler is the liquid?' : 'How much warmer is the vapor?')}</p>
+          : (subcool ? 'Liquid below the chart temperature' : 'Vapor above the chart temperature')}</p>
         {validLine
           ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
             <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
@@ -213,7 +216,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         {result != null && (
           result < 0
             ? <p className="kelvin-type-caption mt-1 ">{lensExam ? 'A negative result: check your phase, clamp location and readings.' : 'The temperatures went the opposite way. Check the coil and pipe reading.'}</p>
-            : !lensExam && <p className="kelvin-type-caption mt-1 ">{subcool
+            : !focused && !lensExam && <p className="kelvin-type-caption mt-1 ">{subcool
               ? 'Lower the pipe reading by 1° to add 1° of cooling after it turns to liquid.'
               : 'Raise the pipe reading by 1° to add 1° of warmth after it turns to vapor.'}</p>
         )}

@@ -1,6 +1,7 @@
 /* Global ladder. Native <dialog> is in the browser top layer, outside this
    numbering. Sticky cells and deck faces use local contexts, not global z. */
 :root {
+  --kelvin-phone-sheet-max: 75dvh;
   --kelvin-z-chrome: 30;
   --kelvin-z-lesson: 40;
   --kelvin-z-overlay: 50;

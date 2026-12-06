@@ -9,3 +9,5 @@ The order is canvas → sticky header and dock → lesson → legacy overlay →
 - Use local stacking contexts for chart headers and visual decks. Use named roles in new code, not arbitrary z-index values. Production CSS order is checked during the build.
 
 - On phones, every choice/disclosure sheet opens at the bottom. Side/center placement is desktop-only. A tap, Escape, or handle swipe closes the front sheet; Reduce Motion skips the transition.
+
+- Phone sheet backgrounds are flush with the left, right, and bottom edges; only inner controls use safe-area padding. The shared 75dvh cap applies before keyboard constraints. Compact tools fit without a scrolling body at standard text sizes, while lengthy reference/exam content remains keyboard- and zoom-accessible inside the sheet.

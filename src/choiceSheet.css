@@ -71,14 +71,13 @@
     .kelvin-choice-sheet[data-side] {
       --choice-x: 0px;
       --choice-y: min(24dvh, 8rem);
-      --choice-gap: .5rem;
-      inline-size: calc(100% - var(--choice-left) - var(--choice-right));
-      max-inline-size: 36rem;
+      inline-size: 100%;
+      max-inline-size: none;
       block-size: auto;
-      max-block-size: min(84dvh, calc(100dvh - var(--choice-top) - var(--choice-bottom)));
-      margin-block: auto var(--choice-bottom);
-      margin-inline: auto;
-      border-radius: 1.75rem;
+      max-block-size: var(--kelvin-phone-sheet-max);
+      margin-block: auto 0;
+      margin-inline: 0;
+      border-radius: 1.75rem 1.75rem 0 0;
     }
     .kelvin-choice-sheet-handle {
       display: grid;
@@ -95,7 +94,11 @@
       background: currentColor;
       opacity: .28;
     }
+    .kelvin-choice-sheet-header, .kelvin-choice-sheet-body {
+      padding-inline: calc(1rem + var(--safe-left)) calc(1rem + var(--safe-right));
+    }
     .kelvin-choice-sheet-header { padding-block-start: 0; }
+    .kelvin-choice-sheet-body { padding-block-end: calc(1rem + var(--safe-bottom)); }
     .kelvin-choice-sheet { translate: 0 var(--choice-drag, 0px); }
     @media (prefers-reduced-motion: no-preference) {
       .kelvin-choice-sheet { transition: translate 200ms var(--kelvin-ease-settle); }
