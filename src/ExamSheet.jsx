@@ -8,7 +8,9 @@ import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import NativeSheet from './NativeSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
-import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS, TYPE_PRACTICE, nextTypeQuestion } from './typePracticeBank.js';
+import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS } from './typePracticeBank.js';
+
+import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
 
 const CORE_DRILLS = [...CORE_CASES, ...EXAM_BANK];
 
@@ -29,10 +31,10 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
   const [cOp, setCOp] = useState(null);
   const [cFresh, setCFresh] = useState(true);
 
-  useIso(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(initialMode === 'proctor' ? 0 : nextTypeQuestion(initialDomain, typeAnswers)); } } }, [open, initialMode, initialDomain]);
+  useIso(() => { if (open) { setTool(null); setShowGrid(false); if (initialMode) setMode(initialMode); if (initialDomain) { setDom(initialDomain); setIdx(initialMode === 'proctor' ? 0 : nextExpandedTypeQuestion(initialDomain, typeAnswers)); } } }, [open, initialMode, initialDomain]);
   const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
-  const typeBank = mode === 'practice' && Object.hasOwn(TYPE_PRACTICE, dom) ? TYPE_PRACTICE[dom] : null;
+  const typeBank = mode === 'practice' && Object.hasOwn(ALL_TYPE_PRACTICE, dom) ? ALL_TYPE_PRACTICE[dom] : null;
   const pool = useMemo(() => {
     if (mode === 'proctor') return shuffleDet(EXAM_BANK, `proc_${seed}`).slice(0, 25).map((x) => x.item);
     if (typeBank) return typeBank;
@@ -89,7 +91,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
         <div className="space-y-2.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
-              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(nextTypeQuestion(dom, typeAnswers)); setSubmitted(false); clearReference(); }}
+              <button type="button" aria-pressed={mode === 'practice'} onClick={() => { sfx.tap(); setMode('practice'); setIdx(nextExpandedTypeQuestion(dom, typeAnswers)); setSubmitted(false); clearReference(); }}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Drills</button>
               <button type="button" aria-pressed={mode === 'proctor'} onClick={resetProctor}
                 className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Proctor</button>
@@ -102,7 +104,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, onClose, T
           </div>
           {mode === 'practice' ? (
             <StudyPicker T={T} label="Practice topic" value={dom}
-              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextTypeQuestion(d, typeAnswers)); clearReference(); }}
+              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); clearReference(); }}
               options={domains.map((d) => [d, d === 'Focus' ? `Focus (${missedIds.length})` : d === 'All' ? 'Core · all topics' : d])} />
           ) : !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">

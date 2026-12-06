@@ -81,3 +81,15 @@ in the full Core practice pool. The cases are original, cover the first
 16 chapters, and link to a primary source and the relevant Kelvin lesson
 after answering. The separate 25-question closed-book Core Proctor
 continues to draw from its original 44-item pool.
+
+## Universal study path
+
+Path keeps Core as the first recommendation. Under **Choose your equipment**, learners can open any Type, resume an unfinished lesson, or take the separate four-section practice exam.
+
+- **Type I · Small appliances:** equipment identification, recovery targets, safe disposal, service access, and flammable refrigerants.
+- **Type II · Pressurized systems:** classification, the evacuation table, leak-rate scope, full charge, repair and verification, system components, and recovery exceptions.
+- **Type III · Low-pressure chillers:** inward leaks and purge units, absolute recovery pressure, freeze prevention, leak-test safety, and oil service.
+
+The lessons open with everyday explanations. Six original SVG equipment diagrams show cause and effect on tap, with a static reduced-motion state. Each lesson has a short recall check and a primary reference. Each Type has 27 independent practice questions. Kelvin does not bundle the ESCO manual or copy its art or questions into this expansion.
+
+The separate Universal simulator draws 25 questions per section, requires 18 in each section, and saves flags, answers, and position locally. The P/T chart and basic calculator are its only reference tools. It does not change the existing Core practice test or its score history.

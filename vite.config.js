@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist',
-    sourcemap: false
+    sourcemap: false,
+    // Vite preloads this dependency from HTML, so the service worker
+    // caches it alongside the entry and stylesheet for offline study.
+    rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom'] } } }
   }
 });

@@ -8,6 +8,9 @@ import { getTheme, SCRIM_BLUR } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
 import NativeSheet from './NativeSheet.jsx';
 import ExamSheet from './ExamSheet.jsx';
+import UniversalStudy from './UniversalStudy.jsx';
+import UniversalExam from './UniversalExam.jsx';
+import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import LessonModal from './LessonPlayer.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
 import { renderStem } from './questionText.jsx';
@@ -97,6 +100,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [storyState, setStoryState] = useState(null);
   const [storyQuiz, setStoryQuiz] = useState(false);
   const [verbatimCh, setVerbatimCh] = useState(null);
+  const [universal, setUniversal] = useState(null);
   const [examOpen, setExamOpen] = useState(false);
   const [examMode, setExamMode] = useState('practice');
   const [examDom, setExamDom] = useState('All');
@@ -116,7 +120,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || universal || searchOpen || detailRef || compareOpen);
   useGlobalScrollLock(anyModal);
 
   const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
@@ -148,6 +152,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setReviewId(nextReview.id);
     setReviewPick(null);
     window.scrollTo(0, 0);
+  }
+  function openTypePractice(section) {
+    sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
+  }
+  function openUniversal(which) {
+    sfx.tap(); setUniversal(which);
   }
   function openProctor() { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }
   function openMission() {
@@ -344,10 +354,18 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Fridge warm-up</button>
               <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
             </div>
+            <section aria-label="After Core" className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
+              <h2 className="kelvin-type-headline">Choose your equipment</h2>
+              <p className={`kelvin-type-caption ${T.sub}`}>Go from a dorm fridge to the chiller that cools a whole building. Pick up with Types I, II, or III.</p>
+              <div className="flex min-w-0 flex-wrap gap-2">
+                <button type="button" onClick={() => openUniversal('study')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Types I–III lessons</button>
+                <button type="button" onClick={() => openUniversal('exam')} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Universal practice exam</button>
+              </div>
+            </section>
             <details className={`rounded-[20px] px-3 ${T.canvasCard}`}>
               <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">More practice</summary>
-              <div className="px-2 pb-2">
-                <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('Type I'); setExamOpen(true); }}
+              <div className="min-w-0 flex flex-wrap gap-2 px-2 pb-2">
+                <button type="button" onClick={() => openTypePractice('Type I')}
                   className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Type I–III practice</button>
               </div>
             </details>
@@ -612,6 +630,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
           onClose={() => setActiveChId(null)} onShowVerbatim={setVerbatimCh} />
       ))}
+
+      {universal === 'study' && <UniversalStudy T={T} sfx={sfx} lens={lens}
+        onClose={() => setUniversal(null)} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
+      {universal === 'exam' && <UniversalExam open T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
+        onClose={() => setUniversal(null)} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} initialMode={examMode} initialDomain={examDom} onClose={() => setExamOpen(false)} T={T} sfx={sfx}
