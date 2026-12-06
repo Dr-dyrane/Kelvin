@@ -88,7 +88,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, sfx }) {
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
         {feedbackArt[q.id] && <ReelIllustration id={feedbackArt[q.id]} />}
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>
-          <p className="kelvin-type-label">{q.opts[0]}</p>
+          <p className="kelvin-type-label">{q.shortOpts[0]}</p>
           <p className="kelvin-type-caption">{q.trap}</p>
         </div>
         <button type="button" onClick={() => { sfx.tap(); update(advanceRound(state)); }}
@@ -98,10 +98,10 @@ export default function QuickRound({ T, missedIds, onResult, onClose, sfx }) {
         {q.source && <a className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}
           aria-label={q.source.label} href={q.source.url} target="_blank" rel="noreferrer">Source ↗</a>}
       </> : <>
-        <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline">{renderStem(q.stem, true)}</h3>
+        <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline">{renderStem(q.shortStem, true)}</h3>
         <div role="group" aria-label="Answer choices" className="space-y-1.5">
           {shuffleDet(q.opts, attempt.seed + ':' + q.id).map(({ item }) => <button key={item} type="button"
-            onClick={() => choose(item)} className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left ${T.sheetCard}`}>{item}</button>)}
+            onClick={() => choose(item)} className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left ${T.sheetCard}`}>{q.shortOpts[q.opts.indexOf(item)]}</button>)}
         </div>
       </>}
     </section>
