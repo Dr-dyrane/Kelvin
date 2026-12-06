@@ -20,17 +20,17 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
       <div role={wideChart ? 'region' : undefined} tabIndex={wideChart ? 0 : undefined}
         aria-label={wideChart ? 'Scrollable chart' : undefined}
         className={'min-w-0 overflow-x-auto ' + (wideChart ? 'kelvin-table-scroll max-h-[43dvh] overflow-y-auto overscroll-contain' : '')}>
-        <table className={'w-full text-right text-xs tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
-          <caption className="mb-2 text-left text-xs font-extrabold">{title}</caption>
+        <table className={'kelvin-type-caption w-full text-right tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
+          <caption className="kelvin-type-row-title mb-2 text-left">{title}</caption>
           <thead data-reference-inset className={T.well}><tr>{columns.map((label, i) => (
-            <th key={label} scope="col" className={(i ? 'px-2 py-1.5' : 'px-2 py-1.5 text-left') +
+            <th key={label} scope="col" className={(i ? 'kelvin-weight-medium px-2 py-1.5' : 'kelvin-weight-medium px-2 py-1.5 text-left') +
               (wideChart ? ' sticky top-0 ' + (i ? 'kelvin-table-header ' : 'left-0 kelvin-table-corner ') + T.well : '')}>{label}</th>
           ))}</tr></thead>
           <tbody>{rows.map((row, i) => {
             const active = selected === row[0];
-            const rowStyle = active ? T.C.amber.solid + ' font-bold' : i % 2 === 1 ? T.well : surfaceFill;
+            const rowStyle = active ? T.C.amber.solid + ' kelvin-weight-medium' : i % 2 === 1 ? T.well : surfaceFill;
             return <tr key={row[0]} className={rowStyle}>
-              <th scope="row" className={'px-2 py-1 text-left ' + (wideChart ? 'sticky left-0 kelvin-table-row ' + rowStyle : '')}>
+              <th scope="row" className={'kelvin-weight-medium px-2 py-1 text-left ' + (wideChart ? 'sticky left-0 kelvin-table-row ' + rowStyle : '')}>
                 <button type="button" aria-pressed={active} onClick={() => setSelected(active ? null : row[0])}
                   className="min-h-11 min-w-9 rounded-full text-left focus-visible:underline">{row[0]}°</button>
               </th>
@@ -39,7 +39,7 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
           })}</tbody>
         </table>
       </div>
-      {blend && <p className="mt-2 text-xs">Use bubble for subcooling and dew for superheat.</p>}
+      {blend && <p className="kelvin-type-caption mt-2">Use bubble for subcooling and dew for superheat.</p>}
     </div>
   );
 }
@@ -59,9 +59,9 @@ export function BoilingPointReference({ rows, T }) {
     <StudyDisclosure T={T} label="Normal boiling points" roomy>
       <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
       <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
-        <thead data-reference-inset className={T.well}><tr><th scope="col" className="px-2 py-1 text-left">Refrigerant</th><th scope="col" className="px-2 py-1 text-right">°F</th></tr></thead>
+        <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>
         <tbody>{rows.map(([name, temp], i) => (
-          <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
+          <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="kelvin-weight-medium px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
         ))}</tbody>
       </table>
     </StudyDisclosure>
@@ -91,10 +91,10 @@ export function OfficialPtChart({ T }) {
       <div role="group" aria-label="Pressure group" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
         {ESCO_PT_TABLES.map(({ label }, i) => (
           <button key={label} type="button" aria-pressed={group === i} onClick={() => setGroup(i)}
-            className={'min-h-11 min-w-0 rounded-full px-2 text-[11px] font-extrabold focus-visible:underline ' + (group === i ? T.C.blue.solid : '')}>{label}</button>
+            className={'kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1 focus-visible:underline ' + (group === i ? T.C.blue.solid : '')}>{label}</button>
         ))}
       </div>
-      <p className="text-xs leading-relaxed">Swipe for more columns. Tap a temperature to place the straightedge. Values are psig unless marked Hg; Hg means inches of mercury. * means no value given.</p>
+      <p className="kelvin-type-row-detail">Swipe for more columns. Tap a temperature to place the straightedge. Values are psig unless marked Hg; Hg means inches of mercury. * means no value given.</p>
       <StudyPtTable key={group} rows={table.rows} columnLabels={['°F', ...table.columns]}
         caption={'ESCO 2026 P/T chart: ' + table.label} T={T} surface="sheet" />
     </section>

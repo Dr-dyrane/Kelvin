@@ -59,10 +59,10 @@ class KelvinErrorBoundary extends Component {
           <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center bg-[#DC2626] text-white">
             <ShieldAlert className="w-7 h-7 text-white" />
           </div>
-          <h2 className="text-xl font-black tracking-tight">Kelvin couldn’t load this screen</h2>
-          <p className="text-xs opacity-80 leading-relaxed">Try opening your study session again.</p>
+          <h2 className="kelvin-type-title">Kelvin couldn’t load this screen</h2>
+          <p className="kelvin-type-row-detail opacity-80">Try opening your study session again.</p>
           <button type="button" onClick={() => this.setState({ err: null })}
-            className="w-full h-11 rounded-full bg-[#0066CC] text-white text-sm font-extrabold flex items-center justify-center gap-2">
+            className="w-full h-11 rounded-full bg-[#0066CC] text-white kelvin-type-label flex items-center justify-center gap-2">
             <RotateCcw className="w-4 h-4 text-white" /><span>Try again</span>
           </button>
         </div>

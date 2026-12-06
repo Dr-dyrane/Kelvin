@@ -206,9 +206,9 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           <div className="px-3 py-2 rounded-xl bg-black/15 text-right kelvin-type-value tabular-nums">{cDisp}</div>
           <div className="grid grid-cols-4 gap-1.5">
             {['7','8','9','÷','4','5','6','×','1','2','3','-','C','0','.','+'].map((k) => (
-              <button key={k} type="button" onClick={() => pressCalc(k)} className={`h-9 rounded-full kelvin-type-small ${T.sheetCard}`}>{k}</button>
+              <button key={k} type="button" onClick={() => pressCalc(k)} className={`h-9 rounded-full kelvin-type-label ${T.sheetCard}`}>{k}</button>
             ))}
-            <button type="button" onClick={() => pressCalc('=')} className={`col-span-4 h-9 rounded-full kelvin-type-small ${T.C.emerald.solid}`}>=</button>
+            <button type="button" onClick={() => pressCalc('=')} className={`col-span-4 h-9 rounded-full kelvin-type-label ${T.C.emerald.solid}`}>=</button>
           </div>
         </div>
       )}
@@ -225,7 +225,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
       {!showingReference && (mode === 'proctor' && submitted ? (
         <div className={`rounded-[28px] p-5 space-y-4 text-center ${T.sheetCard}`}>
           <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${rightCount >= 18 ? T.C.emerald.solid : T.C.red.solid}`}><Award className="w-8 h-8 text-white" /></div>
-          <div className="text-3xl font-black tabular-nums">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
+          <div className="kelvin-type-score">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
           <p className="kelvin-type-label">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
           {canReviewMissed ? (
             <button type="button" onClick={reviewAttemptMistakes} className={`w-full min-h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Review missed questions</button>
@@ -247,12 +247,12 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
             {typeBank ? <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{typedCount}/{typeBank.length} answered</span> : mode === 'practice' ? (
               <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                <button type="button" onClick={() => setConf('sure')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
-                <button type="button" onClick={() => setConf('guess')} className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${conf === 'guess' ? T.C.amber.solid : ''}`}>Guessing</button>
+                <button type="button" onClick={() => setConf('sure')} className={`kelvin-type-label min-h-11 px-2.5 rounded-full ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
+                <button type="button" onClick={() => setConf('guess')} className={`kelvin-type-label min-h-11 px-2.5 rounded-full ${conf === 'guess' ? T.C.amber.solid : ''}`}>Guessing</button>
               </div>
             ) : (
               <button type="button" onClick={() => { sfx.tap(); setFlags((f) => f.includes(q.id) ? f.filter((x) => x !== q.id) : [...f, q.id]); }}
-                className={`px-3 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 ${flags.includes(q.id) ? T.C.amber.solid : T.chip}`}>
+                className={`kelvin-type-label min-h-11 px-3 rounded-full flex items-center gap-1 ${flags.includes(q.id) ? T.C.amber.solid : T.chip}`}>
                 <Flag className="w-3 h-3" /><span>{flags.includes(q.id) ? 'Flagged' : 'Flag'}</span>
               </button>
             )}
@@ -285,7 +285,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             })}
           </div>
           {mode === 'practice' && picked !== undefined && (
-            <div className={`rounded-2xl p-3.5 space-y-2 text-xs font-bold ${T.C.amber.soft}`}>
+            <div className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${T.C.amber.soft}`}>
               <div>{q.trap}</div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"

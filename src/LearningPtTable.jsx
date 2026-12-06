@@ -31,15 +31,15 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
       </figcaption>
       <div role="status" aria-live="polite" aria-atomic="true" className={'min-w-0 rounded-2xl p-2.5 space-y-2 ' + T.well}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className={"kelvin-weight-semibold rounded-full px-2.5 py-1 text-xs tabular-nums " + T.C.amber.solid}>→ {selected[0]}°F</span>
-          <span className="kelvin-weight-medium text-xs ">Selected temperature</span>
+          <span className={"kelvin-type-label rounded-full px-2.5 py-1 tabular-nums " + T.C.amber.solid}>→ {selected[0]}°F</span>
+          <span className="kelvin-type-caption">Selected temperature</span>
         </div>
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,70px),1fr))] gap-1.5">
           {columns.map(({ name, pairing, tone }, index) => (
             <div key={name} className={'min-w-0 rounded-xl px-2 py-1.5 ' + T.C[tone].soft}>
-              <dt className="kelvin-weight-medium break-words text-[11px] leading-tight">{name}{pairing ? ' · ' + pairing : ''}</dt>
+              <dt className="kelvin-type-caption [overflow-wrap:anywhere]">{name}{pairing ? ' · ' + pairing : ''}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-1">
-                <span className="kelvin-weight-semibold text-base tabular-nums">{selected[index + 1]}</span><span className="kelvin-type-small ">psig</span>
+                <span className="kelvin-type-label tabular-nums">{selected[index + 1]}</span><span className="kelvin-type-small ">psig</span>
               </dd>
             </div>
           ))}
@@ -47,7 +47,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
       </div>
       <div role="region" tabIndex={0} aria-label="Temperature and pressure rows"
         className={'min-w-0 max-w-full max-h-[min(360px,49dvh)] overflow-auto overscroll-contain rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 ' + T.well}>
-        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className="w-full table-fixed border-separate border-spacing-0 text-xs tabular-nums">
+        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className="kelvin-type-caption w-full min-w-[16rem] table-fixed border-separate border-spacing-0 tabular-nums">
           <thead className="text-left">
             <tr>
               <th scope="col" className={'sticky top-0 kelvin-table-header w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
@@ -71,7 +71,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
                   className={active ? 'cursor-pointer kelvin-weight-semibold ' + T.C.amber.solid : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
                   <th scope="row" className={active ? 'rounded-l-xl text-center' : 'text-center'}>
                     <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active} onClick={() => setPicked(temp)}
-                      className="kelvin-weight-semibold min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
+                      className="kelvin-weight-medium min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
                       {active && <span aria-hidden="true" className="mr-0.5">→</span>}{temp}°
                     </button>
                   </th>

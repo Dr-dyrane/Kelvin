@@ -63,7 +63,7 @@
     inline-size: var(--trail-waypoint-size);
     block-size: var(--trail-waypoint-size);
     border-radius: 50%;
-    font-weight: 750;
+    font-weight: var(--kelvin-weight-semibold);
     font-variant-numeric: tabular-nums;
     box-shadow: 0 7px 14px -8px rgb(0 0 0 / 48%), inset 0 1px 0 rgb(255 255 255 / 17%);
   }

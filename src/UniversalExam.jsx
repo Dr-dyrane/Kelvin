@@ -224,7 +224,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks 
             {results.map(({ name, correct, passed: sectionPassed }) => (
               <li key={name} className={`flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 ${T.well}`}>
                 <span className="kelvin-type-label">{name}</span>
-                <span className={`kelvin-type-caption rounded-full px-3 py-1 tabular-nums ${sectionPassed ? T.C.emerald.soft : T.C.amber.soft}`}>{correct}/{PER_SECTION} · {sectionPassed ? 'Passed' : 'Below pass mark'}</span>
+                <span className={`kelvin-type-label rounded-full px-3 py-1 tabular-nums ${sectionPassed ? T.C.emerald.soft : T.C.amber.soft}`}>{correct}/{PER_SECTION} · {sectionPassed ? 'Passed' : 'Below pass mark'}</span>
               </li>
             ))}
           </ul>
