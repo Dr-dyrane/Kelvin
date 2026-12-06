@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Calculator, ClipboardCheck, Droplets, Earth, Gauge, RefreshCw, Shield, Tag, Thermometer, TrendingUp, Weight, Wind, X } from 'lucide-react';
 import { CoreMissionScenario } from './CoreTransfer.jsx';
 import { LensSwitch } from './learningUI.jsx';
+import LessonCardStack from './LessonCardStack.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
@@ -81,10 +82,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       </ol>
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain px-4 pt-2">
         <div className="mx-auto max-w-xl space-y-3">
-          {step === 0 && <>
-            <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={mission.hook} selected={prediction} onSelect={(i) => { sfx.tap(); setPrediction(i); }} />
-            <button type="button" onClick={onClassic} className={`kelvin-type-label min-h-11 rounded-full px-4 ${T.chip}`}>Read the full chapter instead</button>
-          </>}
+          <LessonCardStack step={step}>
+          {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={mission.hook} selected={prediction} onSelect={(i) => { sfx.tap(); setPrediction(i); }} />}
           {step === 1 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">Spot the clue</h2>
             <CourseMissionArt mission={mission} T={T} />
@@ -102,8 +101,10 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
                 aria-pressed={pick === i} onClick={() => { setPick(i); i === mission.transfer.answer ? sfx.ok() : sfx.err(); }}
                 className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${pick === i ? T.C[correct ? 'emerald' : 'amber'].soft : T.well}`}>{text}</button>)}
             </div>
-            {pick !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C[correct ? 'emerald' : 'amber'].soft}`}>{mission.transfer.why}</p>}
+            {pick !== null && <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C[correct ? 'emerald' : 'amber'].soft}`}>{mission.transfer.why}</p>}
           </section>}
+          </LessonCardStack>
+          {step === 0 && <button type="button" onClick={onClassic} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
       <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">

@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { ArrowRight, ScanLine } from 'lucide-react';
 import { FIRST_MISSION } from './firstMission.js';
+import LessonCardStack from './LessonCardStack.jsx';
 
 const machines = [
   ['window', 'Window AC', 'Window air conditioner'],
@@ -51,7 +52,11 @@ export function MissionPreview({ T }) {
   );
 }
 
-export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect, picked, onAnswer, firstPass, transfer }) {
+export default function FirstLesson(props) {
+  return <LessonCardStack step={props.beat} animate={false}><FirstLessonStep {...props} /></LessonCardStack>;
+}
+
+function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAnswer, firstPass, transfer }) {
   const headingId = useId();
   const promptId = useId();
   const exam = lens === 'exam';

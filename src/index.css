@@ -1,3 +1,4 @@
+@layer theme, base, components, utilities;
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./atmosphere.css";
@@ -7,6 +8,8 @@
 @import "./studyChrome.css";
 @import "./mobileDock.css";
 @import "./searchSheet.css";
+@import "./reelFocus.css";
+@import "./lessonCardStack.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {

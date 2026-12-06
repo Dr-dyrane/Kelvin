@@ -1,0 +1,56 @@
+@layer components {
+  .kelvin-lesson-stack {
+    position: relative;
+    isolation: isolate;
+    min-inline-size: 0;
+    --kelvin-deck-edge: var(--kelvin-inset);
+  }
+  .kelvin-lesson-stack[data-remaining="1"] { padding-block-end: 6px; }
+  .kelvin-lesson-stack[data-remaining="2"] { padding-block-end: 12px; }
+
+  .kelvin-lesson-stack::before,
+  .kelvin-lesson-stack::after {
+    content: "";
+    display: none;
+    position: absolute;
+    block-size: 26px;
+    border-radius: 0 0 22px 22px;
+    background-color: var(--kelvin-deck-edge);
+    pointer-events: none;
+  }
+  .kelvin-lesson-stack:is([data-remaining="1"], [data-remaining="2"])::before {
+    display: block;
+    inset-inline: 13px;
+    inset-block-end: calc(var(--kelvin-deck-back-gap, 0px));
+    opacity: .58;
+  }
+  .kelvin-lesson-stack[data-remaining="2"] {
+    --kelvin-deck-back-gap: 6px;
+  }
+  .kelvin-lesson-stack[data-remaining="2"]::after {
+    display: block;
+    inset-inline: 26px;
+    inset-block-end: 0;
+    opacity: .32;
+  }
+  .kelvin-lesson-stack-front {
+    position: relative;
+    z-index: 1;
+    min-inline-size: 0;
+  }
+  .kelvin-lesson-stack-front :is(button, summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-lesson-stack-front :is(button, summary):not(:disabled, [aria-disabled="true"]) {
+      transition-property: transform, background-color, color;
+      transition-duration: var(--kelvin-motion-press);
+      transition-timing-function: var(--kelvin-ease-settle);
+    }
+    .kelvin-lesson-stack-front :is(button, summary):not(:disabled, [aria-disabled="true"]):active {
+      transform: scale(.98);
+    }
+  }
+}
