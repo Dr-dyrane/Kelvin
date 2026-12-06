@@ -39,7 +39,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
             <div key={name} className={'min-w-0 rounded-xl px-2 py-1.5 ' + T.C[tone].soft}>
               <dt className="kelvin-weight-medium break-words text-[11px] leading-tight">{name}{pairing ? ' · ' + pairing : ''}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-1">
-                <span className="kelvin-weight-semibold text-base tabular-nums">{selected[index + 1]}</span><span className="kelvin-weight-medium text-[10px] ">psig</span>
+                <span className="kelvin-weight-semibold text-base tabular-nums">{selected[index + 1]}</span><span className="kelvin-type-small ">psig</span>
               </dd>
             </div>
           ))}
@@ -51,14 +51,14 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           <thead className="text-left">
             <tr>
               <th scope="col" className={'sticky top-0 z-10 w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
-                <span className="kelvin-weight-medium block ">Temp.</span><span className="kelvin-weight-medium block text-[10px] ">°F</span>
+                <span className="kelvin-weight-medium block ">Temp.</span><span className="kelvin-type-small block ">°F</span>
               </th>
               {columns.map(({ name, use, tone }) => (
                 <th scope="col" key={name} className={'sticky top-0 z-10 px-1 py-2.5 text-center ' + opaque}>
                   <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[tone].soft}>{name}
-                    <span className="kelvin-weight-medium text-[10px] ">psig</span>
+                    <span className="kelvin-type-small ">psig</span>
                   </span>
-                  {use && <span className="kelvin-weight-medium mt-1 block break-words text-[10px] leading-tight">{use}</span>}
+                  {use && <span className="kelvin-type-caption mt-1 block break-words">{use}</span>}
                 </th>
               ))}
             </tr>
@@ -68,7 +68,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
               const active = selected[0] === temp;
               return (
                 <tr key={temp} onClick={() => setPicked(temp)}
-                  className={active ? 'cursor-pointer font-black ' + T.C.amber.solid : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
+                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + T.C.amber.solid : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
                   <th scope="row" className={active ? 'rounded-l-xl text-center' : 'text-center'}>
                     <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active} onClick={() => setPicked(temp)}
                       className="kelvin-weight-semibold min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">

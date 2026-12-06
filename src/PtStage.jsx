@@ -268,7 +268,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
         {options.map(([value, title, context, humanTitle, humanContext]) => (
           <Choice key={value} T={T} tone={value === 'subcool' ? 'blue' : 'emerald'} selected={mode === value}
             onClick={() => selectMode(value)}>
-            {lensExam ? title : humanTitle}<span className="kelvin-weight-medium block mt-0.5 text-[10px] ">{lensExam ? context : humanContext}</span>
+            {lensExam ? title : humanTitle}<span className="kelvin-type-small block mt-0.5 ">{lensExam ? context : humanContext}</span>
           </Choice>
         ))}
       </div>

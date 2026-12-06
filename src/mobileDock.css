@@ -1,0 +1,39 @@
+@layer components {
+  .kelvin-dock-row { gap: .625rem; }
+  .kelvin-dock-primary {
+    position: relative;
+    inline-size: calc(100% - 3.625rem);
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 3rem;
+  }
+  .kelvin-dock-expanded { width: 100%; pointer-events: auto; }
+  .kelvin-dock-current {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-primary { inline-size: 3rem; }
+  .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-expanded {
+    height: 3rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: clip;
+  }
+  .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-current {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .kelvin-dock-inline { pointer-events: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-dock-primary { transition: inline-size var(--kelvin-motion-capsule) var(--kelvin-ease-settle); }
+    .kelvin-dock-expanded,
+    .kelvin-dock-current { transition: opacity 145ms var(--kelvin-ease-settle), visibility 145ms; }
+    .kelvin-dock-inline, .kelvin-dock-accessory { animation: kelvin-answer-reveal 185ms var(--kelvin-ease-settle); }
+  }
+}

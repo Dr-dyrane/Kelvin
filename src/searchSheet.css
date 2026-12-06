@@ -1,0 +1,20 @@
+/* Sized against the visible iPhone viewport, not the area covered by the
+   keyboard. The variables are only supplied at normal page zoom. */
+.kelvin-search-sheet {
+  top: var(--kelvin-search-offset, 0px);
+  bottom: auto;
+  height: var(--kelvin-search-height, 100dvh);
+}
+@media (width < 48rem) {
+  .kelvin-search-sheet .kelvin-sheet-panel {
+    height: calc(var(--kelvin-search-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - .5rem);
+    max-height: calc(var(--kelvin-search-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - .5rem);
+    transition: none !important;
+  }
+}
+@media (width >= 48rem) {
+  .kelvin-search-sheet .kelvin-sheet-panel {
+    height: 100%;
+    max-height: 100%;
+  }
+}

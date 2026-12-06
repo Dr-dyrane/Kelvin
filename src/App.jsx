@@ -7,7 +7,10 @@ import {
 } from 'lucide-react';
 import { getTheme, GLASS_BLUR, SCRIM_BLUR } from './kelvinTheme.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
-import { PageFrame, PhasePane, GlassSelection, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
+import SearchSheet from './SearchSheet.jsx';
+import GasSummary from './GasSummary.jsx';
+import MobileDock, { useDockMinimized } from './MobileDock.jsx';
+import { PageFrame, PhasePane, LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure, FIG6_ROWS, FIGURE_CHAPTERS, InteractiveStage, LessonVisual } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -134,23 +137,23 @@ class KelvinErrorBoundary extends Component {
 // ============================================================================
 // 2. WCAG AA ZERO-BORDER THEME & FROSTED OPAQUE <NativeSheet>
 // ============================================================================
-function NativeSheet({ open, defaultFull = false, motion = false, onClose, T, header, footer, children }) {
+function NativeSheet({ open, defaultFull = false, motion = false, onClose, T, header, footer, children, className = '', viewportStyle, label, showHandle = true }) {
   const [full, setFull] = useState(defaultFull);
   useEffect(() => { if (open) setFull(defaultFull); }, [open, defaultFull]);
   if (!open) return null;
   return (
-    <div role="presentation" onClick={onClose} style={SCRIM_BLUR}
-      className={`kelvin-sheet-overlay fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'} overscroll-none`}>
-      <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}
+    <div role="presentation" onClick={onClose} style={viewportStyle ? { ...SCRIM_BLUR, ...viewportStyle } : SCRIM_BLUR}
+      className={`kelvin-sheet-overlay fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end ${T.dark ? 'bg-black/78' : 'bg-slate-950/60'} overscroll-none ${className}`}>
+      <div role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
         style={{ ...GLASS_BLUR, transition: `height 280ms ${SPRING}` }}
         className={`kelvin-sheet-panel ${motion ? 'kelvin-motion-sheet' : ''} w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${full ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
         <div className="shrink-0 pt-2.5 px-4 sm:px-5 pb-2.5 select-none">
-          <div className="flex items-center justify-center mb-2 md:hidden">
+          {showHandle && <div className="flex items-center justify-center mb-2 md:hidden">
             <button type="button" onClick={() => setFull(!full)} className={`flex items-center gap-2 py-1 px-3 rounded-full ${T.chip}`}>
               <span className="w-8 h-1.5 rounded-full bg-current/35" />
               <span className="text-[10px] font-extrabold">{full ? '86% Peek' : '94% Full'}</span>
             </button>
-          </div>
+          </div>}
           {header}
         </div>
         <div onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}
@@ -483,7 +486,7 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
       </div>
       <div className={`rounded-2xl p-2 flex items-center justify-between gap-2 min-w-0 ${T.well}`}>
         <select aria-label="Gas A" value={gA.ref} onChange={(e) => { sfx.tap(); setPair([e.target.value, gB.ref]); setFocusIdx(0); }}
-          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl text-xs font-black focus:outline-none ${focusIdx === 0 ? T.C.blue.solid : surface}`}>
+          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl kelvin-type-label focus-visible:outline-2 ${focusIdx === 0 ? T.C.blue.solid : surface}`}>
           {CHART_TUPLES.map((r) => <option key={r.ref} value={r.ref} className="text-black bg-white">{r.ref} ({r.ashrae})</option>)}
         </select>
         <button type="button" onClick={() => { sfx.pair(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
@@ -491,7 +494,7 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
           <ArrowLeftRight className="w-4 h-4 text-[#111827]" />
         </button>
         <select aria-label="Gas B" value={gB.ref} onChange={(e) => { sfx.tap(); setPair([gA.ref, e.target.value]); setFocusIdx(1); }}
-          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl text-xs font-black focus:outline-none ${focusIdx === 1 ? T.C.emerald.solid : surface}`}>
+          className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl kelvin-type-label focus-visible:outline-2 ${focusIdx === 1 ? T.C.emerald.solid : surface}`}>
           {CHART_TUPLES.map((r) => <option key={r.ref} value={r.ref} className="text-black bg-white">{r.ref} ({r.ashrae})</option>)}
         </select>
       </div>
@@ -747,7 +750,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
                   className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-sm ${picked === index ? correct ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>{human ? learn : exam}</button>
               )}
               {picked !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>{correct ? 'You’ve got it. ' : 'Look at the lines. '}{EQUIPMENT_CHECK.why[human ? 0 : 1]}</p>}
-              {correct && <details className={`rounded-2xl px-3 py-1 text-xs font-semibold ${T.well}`}>
+              {correct && <details className={`rounded-2xl px-3 py-1 kelvin-type-caption ${T.well}`}>
                 <summary className="kelvin-type-label min-h-11 cursor-pointer py-3 ">Can I work while I’m training?</summary>
                 <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
               </details>}
@@ -1007,8 +1010,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [bestProctor, setBestProctor] = useStore('kelvin_best_proc_v41', 0);
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
 
-  const [hideAccessory, setHideAccessory] = useState(false);
-  const lastY = useRef(0);
+  const reelScrollRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [searchScope, setSearchScope] = useState('All');
@@ -1039,17 +1041,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const anyModal = Boolean(activeChId || storyState || verbatimCh || examOpen || searchOpen || detailRef || compareOpen);
   useGlobalScrollLock(anyModal);
 
-  useEffect(() => {
-    if (anyModal) return undefined;
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      if (y > 55 && y > lastY.current + 6) setHideAccessory(true);
-      else if (y < lastY.current - 6 || y < 35) setHideAccessory(false);
-      lastY.current = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [anyModal]);
+  const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
   useEffect(() => {
     const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen((s) => !s); } };
@@ -1348,7 +1340,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <button type="button" onClick={() => setReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
               </div>
             ) : (
-              <div className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
+              <div ref={reelScrollRef} className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
                 {reelFeed.map((entry) => {
                   if (entry.type === 'gate') {
                     const [prompt, a, b] = human ? HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)] : entry.gate, picked = solvedGates[entry.gateId];
@@ -1450,109 +1442,44 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           </PageFrame>
         )}
 
-        {/* Floating mobile dock: keep the original scroll-driven accessory. */}
-        <div className="kelvin-mobile-dock md:hidden fixed bottom-3 inset-x-4 max-w-md mx-auto z-30 space-y-2 pointer-events-none">
-          {!hideAccessory && tab === 'path' && resumed && (
-            <div style={GLASS_BLUR} className={`h-10 rounded-full px-3 flex items-center justify-between gap-2 min-w-0 pointer-events-auto ${T.glass}`}>
-              <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }} className="kelvin-weight-semibold text-xs truncate min-w-0 text-left flex-1">
-                Continue: {missionLabel}
-              </button>
-              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold shrink-0 px-2.5 py-1 rounded-full text-[10px] ${T.chip}`}>
-                Guide
-              </button>
-            </div>
-          )}
-          <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
-            <nav style={{ ...GLASS_BLUR, '--kelvin-switch-inset': '.375rem', '--kelvin-switch-count': navItems.length, '--kelvin-switch-index': Math.max(0, navItems.findIndex(({ id }) => id === tab)) }}
-              className={`kelvin-glass-switch flex-1 min-w-0 grid grid-cols-4 p-1.5 rounded-full items-stretch ${T.glass}`}>
-              <GlassSelection T={T} />
-              {navItems.map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { if (tab !== id) { sfx.tap(); setTab(id); } }}
-                  className="kelvin-glass-button kelvin-weight-semibold py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px]">
-                  <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
-                </button>
-              ))}
-            </nav>
-            <button type="button" aria-label="Search Sheet" onClick={() => { sfx.tap(); setSearchOpen(true); }} style={GLASS_BLUR}
-              className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform ${T.orb}`}>
-              <Search className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+        <MobileDock T={T} items={navItems} tab={tab} minimized={dockMinimized} expand={expandDock}
+          setTab={(id) => { if (tab !== id) { sfx.tap(); setTab(id); } }}
+          continueLabel={tab === 'path' && resumed ? missionLabel : undefined}
+          onContinue={() => { sfx.tap(); setActiveChId(missionTarget.id); }}
+          onGuide={() => { sfx.tap(); setShowWarmup(true); }}
+          onSearch={() => { sfx.tap(); setSearchOpen(true); }} />
       </div>
 
       {/* ==================================================================== */}
       {/* HEAVY BLURRED OVERLAYS & OPAQUE LEGIBLE SHEETS                        */}
       {/* ==================================================================== */}
 
-      {/* 2. Native Search Sheet */}
-      <NativeSheet motion open={searchOpen} onClose={() => setSearchOpen(false)} T={T}
-        header={
-          <div className="space-y-2.5 min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={`flex-1 min-w-0 h-11 rounded-full px-3.5 flex items-center gap-2 ${T.sheetCard}`}>
-                <Search className="w-4 h-4 opacity-65 shrink-0" />
-                <input autoFocus value={searchQ} onChange={(e) => setSearchQ(e.target.value)}
-                  placeholder={human ? 'Try “leak” or “fridge”…' : 'Search 500 microns, R-454B, AHRI 700…'} aria-label="Search Kelvin" className="kelvin-weight-regular w-full min-w-0 bg-transparent text-xs focus:outline-none" />
-                {searchQ && <button type="button" onClick={() => setSearchQ('')} className="shrink-0"><X className="w-4 h-4 opacity-60" /></button>}
-              </div>
-              <button type="button" onClick={() => setSearchOpen(false)} className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-              {['All', 'Chapters', 'Gases', 'Exam Qs'].map((sc) => (
-                <button key={sc} type="button" onClick={() => { sfx.tap(); setSearchScope(sc); }}
-                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1 rounded-full text-[11px] ${searchScope === sc ? T.chipOn : T.chip}`}>{sc}</button>
-              ))}
-            </div>
-          </div>
-        }>
-        {searchHits.map((h, i) => (
-          <button key={i} type="button" onClick={() => {
-            sfx.tap(); setSearchOpen(false);
-            if (h.kind === 'ch') setActiveChId(h.id); else if (h.kind === 'ref') { setTab('chart'); setDetailRef(h.ref); } else { setExamMode('practice'); setExamDom(h.dom); setExamOpen(true); }
-          }} className={`w-full rounded-2xl p-3.5 text-left space-y-1 min-w-0 ${T.sheetCard}`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="kelvin-weight-medium text-xs truncate min-w-0">{h.title}</span>
-              <span className={`kelvin-weight-medium shrink-0 px-2.5 py-0.5 rounded-full text-[10px] ${T.C.blue.soft}`}>{h.badge}</span>
-            </div>
-            <div className={`text-[11px] line-clamp-2 ${T.sub}`}>{h.sub}</div>
-          </button>
-        ))}
-      </NativeSheet>
+      <SearchSheet NativeSheet={NativeSheet} open={searchOpen} onClose={() => setSearchOpen(false)}
+        T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
+        onChoose={(hit) => {
+          sfx.tap();
+          setSearchOpen(false);
+          if (hit.kind === 'ch') setActiveChId(hit.id);
+          else if (hit.kind === 'ref') { setTab('chart'); setDetailRef(hit.ref); }
+          else { setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+        }} />
 
       {/* 3. Refrigerant comparison Sheet */}
       <NativeSheet motion open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
-        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Compare Gases</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">Compare Gases</h2><button type="button" aria-label="Close comparison" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
       {/* 4. Gas Detail Sheet */}
       <NativeSheet motion open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
-        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-base ">{detailRef?.ref} • Page 16 Chart</span><button type="button" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
+        header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">{detailRef?.ref}</h2><button type="button" aria-label="Close refrigerant details" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
         footer={detailRef && (
           <button type="button" onClick={() => { const r = detailRef.ref; setDetailRef(null); setComparePair([r === 'R-410A' ? 'R-454B' : 'R-410A', r]); setCompareOpen(true); }}
             className={`kelvin-weight-semibold w-full h-11 rounded-full text-xs flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
             <ArrowLeftRight className="w-4 h-4 text-white" /><span>+ Compare {detailRef.ref}</span>
           </button>
         )}>
-        {detailRef && (
-          <div className="kelvin-weight-medium space-y-2.5 text-xs ">
-            <div className={`rounded-2xl p-4 space-y-1 ${T.sheetCard}`}>
-              <div className="kelvin-weight-medium text-[10px] uppercase opacity-65">Composition</div>
-              <div className="kelvin-weight-medium text-sm ">{detailRef.name}</div>
-            </div>
-            <div className={`rounded-2xl p-4 space-y-1.5 ${T.sheetCard}`}>
-              <div className="flex justify-between"><span>Family:</span><span className="kelvin-weight-medium ">{detailRef.family}</span></div>
-              <div className="flex justify-between"><span>ASHRAE 34 Safety:</span><span className="kelvin-weight-medium ">{detailRef.ashrae}</span></div>
-              <div className="flex justify-between tabular-nums"><span>ODP / 100-Yr GWP:</span><span className="kelvin-weight-medium ">{detailRef.odp} / {detailRef.gwp}</span></div>
-              <div className="flex justify-between"><span>104°F Liquid Pressure:</span><span className="kelvin-weight-medium ">{detailRef.pressure}</span></div>
-            </div>
-            <div className={`rounded-2xl p-4 space-y-1 ${T.C.blue.soft}`}>
-              <div className="kelvin-weight-medium text-[10px] uppercase">Common Use &amp; Rule</div>
-              <div className="kelvin-weight-medium ">{detailRef.use} — {detailRef.rule}</div>
-            </div>
-          </div>
-        )}
+        {detailRef && <GasSummary gas={detailRef} T={T} />}
       </NativeSheet>
 
       {/* 5. Verbatim Manual Sheet */}
@@ -1567,7 +1494,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </div>
             <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
             <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
-            <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs ${T.C.blue.soft}`}>{verbatimCh.bayCue}</div>
+            <p className={`kelvin-type-callout rounded-2xl p-3.5 ${T.C.blue.soft}`}>{verbatimCh.bayCue}</p>
           </div>
         )}
       </NativeSheet>

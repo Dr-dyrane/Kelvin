@@ -197,7 +197,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           <div className="kelvin-weight-medium mt-0.5 text-xs leading-relaxed">{exam ? note.exam : note.simple}</div>
           {exam
             ? <div className={"kelvin-weight-semibold mt-1 break-words text-xs tabular-nums " + T.sub}>{note.equation}</div>
-            : <details className={'mt-1 text-xs font-semibold ' + T.sub}>
+            : <details className={'mt-1 kelvin-type-caption ' + T.sub}>
               <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ See the chemical reaction</summary>
               <p className="kelvin-type-callout break-words pb-1 tabular-nums">{note.equation}</p>
             </details>}

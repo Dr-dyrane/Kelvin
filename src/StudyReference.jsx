@@ -47,8 +47,8 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
   if (!notes?.length) return null;
   return (
     <section data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
-      <h3 className="mb-2 text-sm font-extrabold">Key study points</h3>
-      <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">{notes.map(note => <li key={note}>{note}</li>)}</ul>
+      <h3 className="mb-2 kelvin-type-headline">Key study points</h3>
+      <ul className="kelvin-type-callout list-disc space-y-2 pl-5">{notes.map(note => <li key={note}>{note}</li>)}</ul>
     </section>
   );
 }
@@ -56,9 +56,9 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
 export function BoilingPointReference({ rows, T }) {
   return (
     <details data-study-surface="page" className={'rounded-2xl p-4 ' + referenceCard(T)}>
-      <summary className="min-h-8 cursor-pointer font-extrabold">Normal boiling points</summary>
-      <p className="mb-3 text-xs opacity-85">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
-      <table className="w-full text-sm tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
+      <summary className="min-h-11 cursor-pointer kelvin-type-headline">Normal boiling points</summary>
+      <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
+      <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
         <thead data-reference-inset className={T.well}><tr><th scope="col" className="px-2 py-1 text-left">Refrigerant</th><th scope="col" className="px-2 py-1 text-right">°F</th></tr></thead>
         <tbody>{rows.map(([name, temp], i) => (
           <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
@@ -71,13 +71,13 @@ export function BoilingPointReference({ rows, T }) {
 export function CredentialFigure({ T, surface = 'page' }) {
   return (
     <figure data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
-      <figcaption className="mb-3 text-sm font-extrabold">Figure 7: Technician certification</figcaption>
+      <figcaption className="mb-3 kelvin-type-headline">Figure 7: Technician certification</figcaption>
       <div data-reference-inset className={'mx-auto max-w-xs rounded-xl p-4 ' + T.well}>
-        <div className="mb-2 text-[11px] font-black uppercase tracking-wide">Illustration only · Not a credential</div>
-        <div className="text-base font-black">EPA Section 608</div>
-        <div className="mt-2 pt-2 text-sm">Technician’s name<br />Certification type</div>
+        <div className="mb-2 kelvin-type-caption">Illustration only · Not a credential</div>
+        <div className="kelvin-type-headline">EPA Section 608</div>
+        <div className="mt-2 pt-2 kelvin-type-callout">Technician’s name<br />Certification type</div>
       </div>
-      <p className="mt-3 text-xs">Need a replacement? Contact the organization that certified you.</p>
+      <p className="mt-3 kelvin-type-caption">Need a replacement? Contact the organization that certified you.</p>
     </figure>
   );
 }
