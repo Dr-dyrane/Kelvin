@@ -12,12 +12,19 @@
     min-inline-size: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scroll-snap-type: y proximity;
     display: flex;
     flex-direction: column;
     gap: .75rem;
   }
-  .kelvin-reel-card { flex: 0 0 auto; min-block-size: 100%; scroll-snap-align: start; }
+  .kelvin-reel-scroll[data-has-more] { scroll-snap-type: y mandatory; }
+  .kelvin-reel-card {
+    flex: 0 0 auto;
+    /* Grow past one view for explanations or large text; don't clip a reel to
+       the snapport. Oversized cards can still be scrolled within. */
+    min-block-size: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
     .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - 1.5rem); }

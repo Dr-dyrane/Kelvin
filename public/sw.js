@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v44';
+const CACHE_NAME = 'kelvin-v41-cache-v45';
 const SHELL_FILES = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
