@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
+import { PT_SERIES_TONE, ptStroke } from './ptVisuals.js';
 
 const fluids = ['R-22', 'R-410A', 'R-32', 'R-454B'];
 const options = [
@@ -109,9 +110,10 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
   }
   const bubbleLine = series(bubble);
   const dewLine = blend ? series(dew) : '';
-  const colors = T.dark
-    ? { bubble: '#60A5FA', dew: '#4ADE80', grid: '#A1A1AA', ink: '#F4F4F5', hint: '#FCD34D' }
-    : { bubble: '#0066CC', dew: '#14713C', grid: '#4B5563', ink: '#111827', hint: '#9A4C00' };
+  const colors = {
+    bubble: ptStroke(blend ? 'Bubble' : fluid), dew: ptStroke('Dew'),
+    grid: 'var(--kelvin-muted)', ink: 'var(--kelvin-inset-ink)', hint: 'var(--kelvin-amber-soft-ink)',
+  };
   const liveColor = blend && !subcool ? colors.dew : colors.bubble;
   const px = x(sat);
   const py = y(pressure);
@@ -171,7 +173,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter }) {
         </p>
       </div>
       <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
-        {fluids.map((label) => <Choice key={label} T={T} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
+        {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
       </div>
       {blend && (
         <div role="group" aria-label="Chart range" className="flex flex-wrap gap-1.5">

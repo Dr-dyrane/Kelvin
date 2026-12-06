@@ -5,20 +5,17 @@ import {
   Calculator, Thermometer, ShieldAlert, Sun, Moon, Contrast, Monitor, Flag,
   Award, ArrowLeftRight, WifiOff, BookOpen, HelpCircle, Lock, Wrench, Delete
 } from 'lucide-react';
-import StudyFigures from './StudyFigures.jsx';
+import { getTheme, GLASS_BLUR, SCRIM_BLUR } from './kelvinTheme.js';
+import { PageFrame, BeatCopy, beatCopy } from './learningUI.jsx';
+import RefrigerantChart from './RefrigerantChart.jsx';
+import { ChapterFigure, FIG6_ROWS, FIGURE_CHAPTERS, InteractiveStage, LessonVisual } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import FirstLesson from './FirstLesson.jsx';
 import CoreTransfer, { hasCoreTransfer } from './CoreTransfer.jsx';
 import { lessonStatus, readyForReview, finishLesson, reviewLesson, EQUIPMENT_CHECK, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS, HUMAN_MATCHES, HUMAN_NUMBERS, HUMAN_REEL_CHECKS } from './humanPractice.js';
-import PtStage from './PtStage.jsx';
-import CycleStage from './CycleStage.jsx';
-import VacStage from './VacStage.jsx';
-import OzoneStage from './OzoneStage.jsx';
-import TankStage from './TankStage.jsx';
-import RulesStage from './RulesStage.jsx';
-import { StudyPtTable, StudyNotes, BoilingPointReference, CredentialFigure, OfficialPtChart } from './StudyReference.jsx';
+import { StudyPtTable, StudyNotes, BoilingPointReference, OfficialPtChart } from './StudyReference.jsx';
 import { STUDY_NOTES, SUPPLEMENT_QUESTIONS, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
 // ============================================================================
@@ -136,51 +133,6 @@ class KelvinErrorBoundary extends Component {
 // ============================================================================
 // 2. WCAG AA ZERO-BORDER THEME & FROSTED OPAQUE <NativeSheet>
 // ============================================================================
-function getTheme(dark, tinted) {
-  const C = dark ? {
-    blue:    { solid: 'bg-[#0066CC] text-white', soft: 'bg-[#0A84FF]/20 text-[#DBEAFE]', hex: '#0A84FF' },
-    emerald: { solid: 'bg-[#15803D] text-white', soft: 'bg-[#16A34A]/22 text-[#DCFCE7]', hex: '#16A34A' },
-    amber:   { solid: 'bg-[#F59E0B] text-[#111827]', soft: 'bg-[#F59E0B]/20 text-[#FEF3C7]', hex: '#F59E0B' },
-    red:     { solid: 'bg-[#DC2626] text-white', soft: 'bg-[#DC2626]/22 text-[#FEE2E2]', hex: '#DC2626' }
-  } : {
-    blue:    { solid: 'bg-[#0066CC] text-white', soft: 'bg-[#0066CC]/12 text-[#003A75]', hex: '#0066CC' },
-    emerald: { solid: 'bg-[#15803D] text-white', soft: 'bg-[#15803D]/12 text-[#14532D]', hex: '#15803D' },
-    amber:   { solid: 'bg-[#F59E0B] text-[#111827]', soft: 'bg-[#D97706]/15 text-[#78350F]', hex: '#F59E0B' },
-    red:     { solid: 'bg-[#DC2626] text-white', soft: 'bg-[#DC2626]/12 text-[#991B1B]', hex: '#DC2626' }
-  };
-  const ring = tinted ? (dark ? 'ring-2 ring-white/40' : 'ring-2 ring-black/25') : '';
-  return dark ? {
-    dark: true, contrast: tinted, C,
-    bg: 'bg-[#000000] text-[#F5F5F7]',
-    card: `bg-[#16161A] text-[#F5F5F7] ${ring} shadow-[0_12px_32px_rgba(0,0,0,0.72)]`,
-    sheetCard: `bg-[#1D1D24] text-[#F5F5F7] ${ring} shadow-[0_8px_24px_rgba(0,0,0,0.55)]`,
-    well: `bg-[#26262C] text-[#F4F4F5] ${ring}`,
-    glass: `backdrop-blur-xl bg-[#1A1A22]/82 text-[#F5F5F7] ${ring || 'shadow-[0_14px_38px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.22)]'}`,
-    orb: `backdrop-blur-xl bg-[#24242E]/84 text-[#F5F5F7] ${ring || 'shadow-[0_8px_22px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.24)]'}`,
-    chip: 'bg-[#26262C] text-[#E4E4E7] hover:bg-[#32323B]',
-    chipOn: 'bg-[#F5F5F7] text-[#111114]',
-    sub: 'text-[#D4D4D8]', muted: 'text-[#A1A1AA]',
-    topMask: 'bg-gradient-to-b from-black/92 via-black/50 to-transparent',
-    sheetShell: `bg-[#121217]/98 text-[#F5F5F7] ${ring || 'shadow-[0_24px_70px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.2)]'}`
-  } : {
-    dark: false, contrast: tinted, C,
-    bg: 'bg-[#F2F3F7] text-[#111114]',
-    card: `bg-[#FFFFFF] text-[#111114] ${ring} shadow-[0_8px_26px_-6px_rgba(17,24,39,0.08)]`,
-    sheetCard: `bg-[#FFFFFF] text-[#111114] ${ring} shadow-[0_6px_20px_-4px_rgba(17,24,39,0.09)]`,
-    well: `bg-[#E5E7EB] text-[#111827] ${ring}`,
-    glass: `backdrop-blur-xl bg-white/82 text-[#111114] ${ring || 'shadow-[0_10px_32px_rgba(17,24,39,0.12),inset_0_1px_0_rgba(255,255,255,0.96)]'}`,
-    orb: `backdrop-blur-xl bg-white/86 text-[#111114] ${ring || 'shadow-[0_8px_22px_rgba(17,24,39,0.11),inset_0_1px_0_rgba(255,255,255,0.98)]'}`,
-    chip: 'bg-[#E5E7EB] text-[#1F2937] hover:bg-[#D5D9E0]',
-    chipOn: 'bg-[#111827] text-white',
-    sub: 'text-[#374151]', muted: 'text-[#4B5563]',
-    topMask: 'bg-gradient-to-b from-[#F2F3F7]/95 via-[#F2F3F7]/55 to-transparent',
-    sheetShell: `bg-[#F4F5F8]/98 text-[#111114] ${ring || 'shadow-[0_24px_64px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.98)]'}`
-  };
-}
-
-const SCRIM_BLUR = { backdropFilter: 'blur(26px) saturate(160%)', WebkitBackdropFilter: 'blur(26px) saturate(160%)' };
-const GLASS_BLUR = { backdropFilter: 'blur(28px) saturate(180%)', WebkitBackdropFilter: 'blur(28px) saturate(180%)' };
-
 function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, children }) {
   const [full, setFull] = useState(defaultFull);
   useEffect(() => { if (open) setFull(defaultFull); }, [open, defaultFull]);
@@ -213,48 +165,6 @@ function NativeSheet({ open, defaultFull = false, onClose, T, header, footer, ch
 // ============================================================================
 // 3. ESCO 10TH EDITION SYLLABUS (PP. 1–16 + 26 GASES + 36 EXAM QUESTIONS)
 // ============================================================================
-const TP_ROWS = [
-  [0,'24.0','48.6','49.2'],[5,'28.2','55.2','56.1'],[10,'32.8','62.3','63.5'],[15,'37.7','70.0','71.5'],
-  [20,'43.0','78.3','80'],[25,'48.8','87.3','89.2'],[30,'54.9','96.8','99.1'],[35,'61.5','107','109.7'],
-  [40,'68.5','118','121'],[45,'76.0','130','133.1'],[50,'84.0','142','145.9'],[55,'92.6','155','159.6'],
-  [60,'102','170','174.2'],[65,'111','185','189.6'],[70,'121','201','206'],[75,'132','217','223.4']
-];
-const FIG6_ROWS = [[-25,'20.1','18.5'],[-20,'24.3','22.6'],[-15,'28.9','27.0'],[-10,'33.9','31.8'],[-5,'39.4','37.0'],[0,'45.3','42.7'],[2,'47.8','45.1'],[4,'50.3','47.6'],[6,'53.0','50.1'],[8,'55.7','52.7']];
-
-const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
-  [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];
-
-function ChapterFigure({ chapter, T, lens, sfx, surface = 'page' }) {
-  if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
-  if (chapter === 6 || chapter === 11) {
-    return <div className="min-w-0 space-y-2">
-      {lens === 'simple' && <p className={`rounded-2xl p-3 text-sm font-semibold leading-relaxed ${surface === 'sheet' ? T.sheetCard : T.card}`}>
-        {chapter === 11 ? 'Like a mix in a pot, this blend starts and finishes boiling at different temperatures.' : 'Like a pressure cooker, more pressure makes the liquid boil at a higher temperature.'} Tap a row to follow it across.
-      </p>}
-      <StudyPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS} variant={chapter === 11 ? 'blend' : 'saturation'} T={T} surface={surface} />
-    </div>;
-  }
-  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} />;
-}
-
-function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
-  const [mode, setMode] = useState('live');
-  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} />;
-  const choose = (m) => { sfx.tap(); setMode(m); };
-  return (
-    <section className="min-w-0 space-y-2" aria-label="Lesson visual">
-      <div role="group" aria-label="Live visual or reference" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
-        <button type="button" aria-pressed={mode === 'live'} onClick={() => choose('live')}
-          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'live' ? T.C.blue.solid : '')}>Live visual</button>
-        <button type="button" aria-pressed={mode === 'reference'} onClick={() => choose('reference')}
-          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'reference' ? T.C.blue.solid : '')}>Reference</button>
-      </div>
-      <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
-      {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
-    </section>
-  );
-}
-
 const CHART_TUPLES = [
   ['R-11','CFC','Trichlorofluoromethane','1 (Base)','4750',4750,'Low','A1','Centrifugal Chillers','Low-pressure CFC (≤30 psig @ 104°F); ODP baseline = 1.0.'],
   ['R-12','CFC','Dichlorodifluoromethane','1','10900',10900,'Medium','A1','Auto & Domestic/Comm. Refrig.','Phased-out CFC; service only with recovered/reclaimed supply.'],
@@ -621,15 +531,6 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
   );
 }
 
-const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: OzoneStage, tank: TankStage, rules: RulesStage };
-
-function InteractiveStage({ kind, chapter, T, sfx, lens }) {
-  const stageId = chapter === 7 ? 'cycle' : kind;
-  const Stage = LIVE_STAGES[stageId] || RulesStage;
-  return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter}
-    {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
-}
-
 function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
   const [wrongIdx, setWrongIdx] = useState(null);
   useEffect(() => { setWrongIdx(null); }, [pairs]);
@@ -807,11 +708,10 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
                   <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
                   {ch.aimNote && <span className={`px-3 py-1 rounded-full text-[10px] font-black ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">{lens === 'simple' ? beat.sTitle : beat.eTitle}</h2>
-                <p className="text-sm sm:text-base font-bold leading-relaxed">{lens === 'simple' ? beat.sHook : beat.eHook}</p>
+                <BeatCopy beat={beat} lens={lens} />
                 <div className="flex flex-wrap gap-2 pt-1">
                   {!human && <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`px-3.5 py-2 rounded-full text-xs font-extrabold ${T.chip}`}>{deep ? '− Hide shop notes' : '+ Shop notes'}</button>}
-                  <button type="button" onClick={() => sfx.speak(beat.id, human ? `${beat.sTitle}. ${beat.sHook}` : `${beat.eTitle}. ${beat.eHook}. ${beat.bayCue}`)}
+                  <button type="button" onClick={() => sfx.speak(beat.id, [...beatCopy(beat, lens), ...(!human ? [beat.bayCue] : [])].join('. '))}
                     className={`px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
                     <Volume2 className="w-3.5 h-3.5" /><span>{sfx.speaking === beat.id ? 'Stop' : 'Speak'}</span>
                   </button>
@@ -1253,7 +1153,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const dueBadge = dueList.length + missedIds.length;
 
   if (showWarmup) return (
-    <main className={`kelvin-first-screen min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
+    <main className={`kelvin-first-screen kelvin-atmosphere min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
       <div className="mx-auto grid min-h-[100dvh] w-full max-w-lg min-w-0 content-center px-4 py-5">
         <FirstVisit T={T} sfx={sfx} onStart={() => exitWarmup(true)} onSkip={() => exitWarmup(false)} />
       </div>
@@ -1261,7 +1161,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   );
 
   return (
-    <div className={`kelvin-mobile-shell w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
+    <div className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside inert={activeChId ? '' : undefined} className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
         <div style={GLASS_BLUR} className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
@@ -1328,7 +1228,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
         {/* TAB 1: PATH */}
         {tab === 'path' && (
-          <main className="max-w-xl w-full mx-auto px-4 md:pt-5 pb-36 space-y-6 min-w-0">
+          <PageFrame tab="path">
             <section className={`rounded-[32px] p-5 space-y-3.5 ${T.card}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C.blue.soft}`}>
@@ -1428,12 +1328,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 </section>
               );
             })}
-          </main>
+          </PageFrame>
         )}
 
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
-          <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-32 space-y-3 min-w-0">
+          <PageFrame tab="reel">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {['All', 'Saved', 'Intro', 'Core'].map((f) => (
                 <button key={f} type="button" onClick={() => { sfx.tap(); setReelFilter(f); setReelQuizId(null); }}
@@ -1478,8 +1378,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                         {!flipped ? (
                           <>
                             <div className="min-w-0 space-y-2 pt-1">
-                              <h2 className="text-xl sm:text-2xl font-black tracking-tight">{lens === 'simple' ? b.sTitle : b.eTitle}</h2>
-                              <p className="text-sm font-bold leading-relaxed">{human ? b.sHook : b.eHook}</p>
+                              <BeatCopy beat={b} lens={lens} />
                             </div>
                             <InteractiveStage kind={b.stage} chapter={b.num} T={T} sfx={sfx} lens={lens} />
                           </>
@@ -1500,58 +1399,30 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                         <button type="button" aria-label="Quiz flip" style={GLASS_BLUR} onClick={() => { sfx.tap(); setReelPick(null); setReelQuizId(flipped ? null : b.id); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${flipped ? T.C.amber.solid : T.orb}`}><Zap className={`w-4 h-4 ${flipped ? 'text-[#111827]' : ''}`} /></button>
                         <button type="button" aria-label="Manual notes" style={GLASS_BLUR} onClick={() => setVerbatimCh(chObj)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}><BookOpen className="w-4 h-4" /></button>
                         <button type="button" aria-label={saved ? 'Unsave reel' : 'Save reel'} style={GLASS_BLUR} onClick={() => { sfx.tap(); setSavedBeats((s) => (saved ? s.filter((x) => x !== b.id) : [...s, b.id])); }} className={`w-11 h-11 rounded-full flex items-center justify-center ${saved ? T.C.blue.solid : T.orb}`}><Bookmark className={`w-4 h-4 ${saved ? 'text-white fill-white' : ''}`} /></button>
-                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, human ? `${b.sTitle}. ${b.sHook}` : `${b.eTitle}. ${b.eHook}`)} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
+                        <button type="button" aria-label="Speak reel" style={GLASS_BLUR} onClick={() => sfx.speak(b.id, beatCopy(b, lens).join('. '))} className={`w-11 h-11 rounded-full flex items-center justify-center ${sfx.speaking === b.id ? T.C.emerald.solid : T.orb}`}><Volume2 className="w-4 h-4" /></button>
                       </div>
                     </article>
                   );
                 })}
               </div>
             )}
-          </main>
+          </PageFrame>
         )}
 
         {/* TAB 3: CHART */}
         {tab === 'chart' && (
-          <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-36 space-y-4 min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={`flex-1 min-w-0 h-11 rounded-full px-4 flex items-center gap-2 ${T.card}`}>
-                <Search className="w-4 h-4 opacity-60 shrink-0" />
-                <input value={chartQ} onChange={(e) => setChartQ(e.target.value)} placeholder={human ? 'Find a cooling gas…' : 'Filter 26 gases (R-454B, A2L, GWP)…'} aria-label="Find a cooling gas" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
-              </div>
-              <button type="button" onClick={() => { sfx.tap(); setCompareOpen(true); }}
-                className={`shrink-0 h-11 px-4 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${T.C.blue.solid}`}>
-                <ArrowLeftRight className="w-4 h-4 text-white" /><span>Compare Gases</span>
-              </button>
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
-              {['All', 'A2L', 'A3', 'HFO', 'HFC', 'CFC/HCFC', 'Natural'].map((f) => (
-                <button key={f} type="button" onClick={() => { sfx.tap(); setChartFilter(f); }}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-extrabold ${chartFilter === f ? T.chipOn : T.chip}`}>{f}</button>
-              ))}
-            </div>
-            <div className="space-y-2.5">
-              {filteredChart.map((r) => {
-                const sTone = r.ashrae === 'A3' ? 'red' : r.ashrae.includes('2') ? 'amber' : 'emerald';
-                return (
-                  <button key={r.ref} type="button" onClick={() => { sfx.tap(); setDetailRef(r); }}
-                    className={`w-full rounded-[26px] p-4 text-left space-y-1.5 ${T.card}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-lg font-black">{r.ref} {!human && <span className="text-xs font-bold opacity-70">• {r.family}</span>}</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${T.C[sTone].soft}`}>{r.ashrae}</span>
-                    </div>
-                    <div className="text-xs font-bold truncate opacity-85">{human ? r.use : r.name}</div>
-                    <div className="text-[11px] font-extrabold tabular-nums opacity-90">{human ? (r.gwp + '× CO₂ warming over 100 years') : ('ODP ' + r.odp + ' • GWP ' + r.gwp + ' • 104°F: ' + r.pressure)}</div>
-                  </button>
-                );
-              })}
-            </div>
+          <PageFrame tab="chart">
+            <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
+              filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
+              onCompare={() => { sfx.tap(); setCompareOpen(true); }} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
+              onOpenPressureChart={() => { sfx.tap(); setLabFigure(6); setLabTab('figures'); setTab('lab'); window.scrollTo(0, 0); }} />
             <BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />
-          </main>
+          </PageFrame>
         )}
 
         {/* TAB 4: LAB */}
         {tab === 'lab' && (
-          <main className="max-w-xl w-full mx-auto px-4 md:pt-4 pb-36 space-y-4 min-w-0">
+          <PageFrame tab="lab">
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
                 <button key={id} type="button" aria-pressed={labTab === id} onClick={() => { sfx.tap(); setLabTab(id); }}
@@ -1575,7 +1446,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             ) : (
               <InteractiveStage kind={labTab} T={T} sfx={sfx} lens={lens} />
             )}
-          </main>
+          </PageFrame>
         )}
 
         {/* Floating mobile dock: keep the original scroll-driven accessory. */}
@@ -1765,10 +1636,10 @@ export default function App() {
   const T = useMemo(() => getTheme(dark, themeMode === 'tinted'), [dark, themeMode]);
   useIso(() => {
     const surface = dark ? '#000000' : '#F2F3F7';
-    document.documentElement.style.setProperty('--kelvin-surface', surface);
+    document.documentElement.dataset.kelvinAppearance = T.appearance;
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface);
-  }, [dark]);
+  }, [dark, T.appearance]);
 
   return (
     <KelvinErrorBoundary dark={dark}>

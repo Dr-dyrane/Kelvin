@@ -1,0 +1,182 @@
+/* Roles, not page colors. New screens consume these; chart art and physical
+   equipment colors are domain-specific and should not affect the UI system. */
+:root {
+  --kelvin-surface: #f2f3f7;
+  --kelvin-card: #fff;
+  --kelvin-sheet-card: var(--kelvin-card);
+  --kelvin-inset: #e5e7eb;
+  --kelvin-ink: #111114;
+  --kelvin-inset-ink: #111827;
+  --kelvin-secondary: #374151;
+  --kelvin-muted: #4b5563;
+  --kelvin-chip-ink: #1f2937;
+  --kelvin-chip-hover: #d5d9e0;
+  --kelvin-active-fill: #111827;
+  --kelvin-active-ink: #fff;
+  --kelvin-sheet: rgb(244 245 248 / 98%);
+  --kelvin-glass: rgb(255 255 255 / 82%);
+  --kelvin-orb: rgb(255 255 255 / 86%);
+  --kelvin-shadow-card: 0 8px 26px -6px rgb(17 24 39 / 8%);
+  --kelvin-shadow-sheet-card: 0 6px 20px -4px rgb(17 24 39 / 9%);
+  --kelvin-shadow-sheet: 0 24px 64px rgb(17 24 39 / 28%), inset 0 1px 0 rgb(255 255 255 / 98%);
+  --kelvin-shadow-glass: 0 10px 32px rgb(17 24 39 / 12%), inset 0 1px 0 rgb(255 255 255 / 96%);
+  --kelvin-shadow-orb: 0 8px 22px rgb(17 24 39 / 11%), inset 0 1px 0 rgb(255 255 255 / 98%);
+
+  --kelvin-blue-solid: #0066cc;
+  --kelvin-emerald-solid: #15803d;
+  --kelvin-amber-solid: #f59e0b;
+  --kelvin-red-solid: #dc2626;
+  --kelvin-violet-solid: #6d28d9;
+  --kelvin-violet-cue: var(--kelvin-violet-solid);
+  --kelvin-blue-data: #0066cc;
+  --kelvin-emerald-data: #14713c;
+  --kelvin-violet-data: #6d28d9;
+  --kelvin-solid-ink: #fff;
+  --kelvin-amber-solid-ink: #111827;
+  --kelvin-blue-cue: var(--kelvin-blue-solid);
+  --kelvin-emerald-cue: var(--kelvin-emerald-solid);
+  --kelvin-amber-cue: var(--kelvin-amber-solid);
+  --kelvin-red-cue: var(--kelvin-red-solid);
+  --kelvin-blue-soft: #d9e9f9;
+  --kelvin-emerald-soft: #dfefe4;
+  --kelvin-amber-soft: #faead5;
+  --kelvin-red-soft: #fae3e3;
+  --kelvin-violet-soft: #ece5fc;
+  --kelvin-blue-soft-ink: #003a75;
+  --kelvin-emerald-soft-ink: #14532d;
+  --kelvin-amber-soft-ink: #78350f;
+  --kelvin-red-soft-ink: #991b1b;
+  --kelvin-violet-soft-ink: #4c1d95;
+
+  --kelvin-page-width: 36rem;
+  --kelvin-gutter: 1rem;
+  --kelvin-section-gap: 1rem;
+  --kelvin-mask-top: rgb(242 243 247 / 95%);
+  --kelvin-mask-mid: rgb(242 243 247 / 55%);
+  --kelvin-halo-blue: rgb(56 135 237 / 20%);
+  --kelvin-halo-violet: rgb(147 101 240 / 15%);
+  --kelvin-halo-mint: rgb(35 185 158 / 8%);
+  --kelvin-contrast-outline: 0 0 0 0 transparent;
+}
+
+:root[data-kelvin-appearance="dark"], :root[data-kelvin-appearance="contrast"] {
+  --kelvin-surface: #000;
+  --kelvin-card: #16161a;
+  --kelvin-sheet-card: #1d1d24;
+  --kelvin-inset: #26262c;
+  --kelvin-ink: #f5f5f7;
+  --kelvin-inset-ink: #f4f4f5;
+  --kelvin-secondary: #d4d4d8;
+  --kelvin-muted: #a1a1aa;
+  --kelvin-chip-ink: #e4e4e7;
+  --kelvin-chip-hover: #32323b;
+  --kelvin-active-fill: #f5f5f7;
+  --kelvin-active-ink: #111114;
+  --kelvin-sheet: rgb(18 18 23 / 98%);
+  --kelvin-glass: rgb(26 26 34 / 82%);
+  --kelvin-orb: rgb(36 36 46 / 84%);
+  --kelvin-shadow-card: 0 12px 32px rgb(0 0 0 / 72%);
+  --kelvin-shadow-sheet-card: 0 8px 24px rgb(0 0 0 / 55%);
+  --kelvin-shadow-sheet: 0 24px 70px rgb(0 0 0 / 95%), inset 0 1px 0 rgb(255 255 255 / 20%);
+  --kelvin-shadow-glass: 0 14px 38px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 22%);
+  --kelvin-shadow-orb: 0 8px 22px rgb(0 0 0 / 70%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  --kelvin-blue-cue: #0a84ff;
+  --kelvin-emerald-cue: #16a34a;
+  --kelvin-blue-data: #60a5fa;
+  --kelvin-emerald-data: #4ade80;
+  --kelvin-violet-data: #c4b5fd;
+  --kelvin-blue-soft: #163150;
+  --kelvin-emerald-soft: #18382a;
+  --kelvin-amber-soft: #3d2d18;
+  --kelvin-red-soft: #402129;
+  --kelvin-violet-soft: #32254d;
+  --kelvin-blue-soft-ink: #dbeafe;
+  --kelvin-emerald-soft-ink: #dcfce7;
+  --kelvin-amber-soft-ink: #fef3c7;
+  --kelvin-red-soft-ink: #fee2e2;
+  --kelvin-violet-soft-ink: #ede9fe;
+  --kelvin-mask-top: rgb(0 0 0 / 92%);
+  --kelvin-mask-mid: rgb(0 0 0 / 50%);
+  --kelvin-halo-blue: rgb(26 91 202 / 33%);
+  --kelvin-halo-violet: rgb(101 51 208 / 27%);
+  --kelvin-halo-mint: rgb(17 118 128 / 18%);
+}
+
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-contrast-outline: 0 0 0 2px rgb(255 255 255 / 40%);
+  --kelvin-halo-blue: transparent;
+  --kelvin-halo-violet: transparent;
+  --kelvin-halo-mint: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-kelvin-appearance]) { --kelvin-surface: #000; }
+}
+
+@layer components {
+  .kelvin-canvas { background-color: var(--kelvin-surface); color: var(--kelvin-ink); }
+  .kelvin-card, .kelvin-sheet-card {
+    color: var(--kelvin-ink);
+    background-color: var(--kelvin-card);
+    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-card);
+  }
+  .kelvin-sheet-card {
+    background-color: var(--kelvin-sheet-card);
+    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-sheet-card);
+  }
+  .kelvin-flat-card { background-color: var(--kelvin-card); color: var(--kelvin-ink); }
+  .kelvin-flat-sheet { background-color: var(--kelvin-sheet-card); color: var(--kelvin-ink); }
+  .kelvin-inset {
+    background-color: var(--kelvin-inset);
+    color: var(--kelvin-inset-ink);
+    box-shadow: var(--kelvin-contrast-outline);
+  }
+  .kelvin-glass, .kelvin-orb {
+    background-color: var(--kelvin-glass);
+    color: var(--kelvin-ink);
+    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-glass);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  .kelvin-orb {
+    background-color: var(--kelvin-orb);
+    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-orb);
+  }
+  .kelvin-sheet-shell {
+    background-color: var(--kelvin-sheet);
+    color: var(--kelvin-ink);
+    box-shadow: var(--kelvin-contrast-outline), var(--kelvin-shadow-sheet);
+  }
+  .kelvin-chip { background-color: var(--kelvin-inset); color: var(--kelvin-chip-ink); }
+  @media (hover: hover) { .kelvin-chip:hover { background-color: var(--kelvin-chip-hover); } }
+  .kelvin-chip-active { background-color: var(--kelvin-active-fill); color: var(--kelvin-active-ink); }
+  .kelvin-copy-secondary { color: var(--kelvin-secondary); }
+  .kelvin-copy-muted { color: var(--kelvin-muted); }
+  .kelvin-top-mask { background-image: linear-gradient(var(--kelvin-mask-top), var(--kelvin-mask-mid), transparent); }
+  .kelvin-tone--blue { --tone-solid: var(--kelvin-blue-solid); --tone-soft: var(--kelvin-blue-soft); --tone-ink: var(--kelvin-blue-soft-ink); }
+  .kelvin-tone--emerald { --tone-solid: var(--kelvin-emerald-solid); --tone-soft: var(--kelvin-emerald-soft); --tone-ink: var(--kelvin-emerald-soft-ink); }
+  .kelvin-tone--amber { --tone-solid: var(--kelvin-amber-solid); --tone-soft: var(--kelvin-amber-soft); --tone-ink: var(--kelvin-amber-soft-ink); }
+  .kelvin-tone--red { --tone-solid: var(--kelvin-red-solid); --tone-soft: var(--kelvin-red-soft); --tone-ink: var(--kelvin-red-soft-ink); }
+  .kelvin-tone--violet { --tone-solid: var(--kelvin-violet-solid); --tone-soft: var(--kelvin-violet-soft); --tone-ink: var(--kelvin-violet-soft-ink); }
+  .kelvin-tone--soft { background-color: var(--tone-soft); color: var(--tone-ink); }
+  .kelvin-tone--solid { background-color: var(--tone-solid); color: var(--kelvin-solid-ink); }
+  .kelvin-tone--amber.kelvin-tone--solid { color: var(--kelvin-amber-solid-ink); }
+
+  .kelvin-atmosphere {
+    background-image: radial-gradient(ellipse 25rem 23rem at 8% 3rem, var(--kelvin-halo-blue), transparent 83%),
+      radial-gradient(ellipse 25rem 22rem at 93% 12rem, var(--kelvin-halo-violet), transparent 82%),
+      radial-gradient(ellipse 24rem 18rem at 53% 29rem, var(--kelvin-halo-mint), transparent 86%);
+    background-repeat: no-repeat;
+  }
+
+  .kelvin-page {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--kelvin-page-width);
+    margin-inline: auto;
+    padding-inline: var(--kelvin-gutter);
+    padding-bottom: 9rem;
+  }
+  .kelvin-page > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--kelvin-section-gap); }
+  @media (width >= 48rem) { .kelvin-page { padding-top: var(--kelvin-section-gap); } }
+}
