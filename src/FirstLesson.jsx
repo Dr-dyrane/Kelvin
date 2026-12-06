@@ -86,8 +86,8 @@ export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect }) 
     <section aria-labelledby={headingId} className={`rounded-[26px] p-4 sm:p-5 space-y-3 ${T.card}`}>
       <style>{'@keyframes first-lesson-reveal{from{opacity:0}to{opacity:1}}'}</style>
       <div className="space-y-1">
-        <h2 id={headingId} className="text-lg font-black tracking-tight">{round.title}</h2>
-        <p id={promptId} className={`text-sm leading-snug font-semibold ${T.sub || ''}`}>{exam ? round.examPrompt : round.prompt}</p>
+        <h2 id={headingId} className="kelvin-type-title ">{round.title}</h2>
+        <p id={promptId} className={`kelvin-type-body ${T.sub || ''}`}>{exam ? round.examPrompt : round.prompt}</p>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-labelledby={promptId}>
         {round.units.map(([kind, learnName, examName, weight], index) => {
@@ -97,9 +97,9 @@ export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect }) 
             <button key={kind} type="button" onClick={() => select(index)} aria-pressed={active} aria-disabled={correct}
               className={`min-w-0 min-h-11 rounded-2xl p-2 sm:p-3 flex flex-col items-center gap-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? T.C[correct ? 'emerald' : 'amber'].soft : T.well}`}>
               <Equipment kind={kind} revealed={revealed} dark={T.dark} />
-              <span className="font-black text-sm leading-tight">{exam ? examName : learnName}</span>
-              <span className="text-xs font-bold tabular-nums">{weight}</span>
-              {revealed && <span className="text-xs font-bold leading-tight">
+              <span className="kelvin-weight-medium text-sm leading-tight">{exam ? examName : learnName}</span>
+              <span className="kelvin-weight-semibold text-xs tabular-nums">{weight}</span>
+              {revealed && <span className="kelvin-weight-medium text-xs leading-tight">
                 {kind === 'split' ? (exam ? 'Field-connected tubing' : 'Pipes joined on site') : (exam ? 'Hermetically sealed' : 'Sealed at the factory')}
               </span>}
             </button>
@@ -107,10 +107,10 @@ export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect }) 
         })}
       </div>
       <div role="status" aria-live="polite" aria-atomic="true">
-        {answered && <div className={`rounded-2xl p-3 text-sm font-semibold leading-relaxed ${T.C[correct ? 'emerald' : 'amber'].soft}`}>
+        {answered && <div className={`kelvin-weight-medium rounded-2xl p-3 text-sm leading-relaxed ${T.C[correct ? 'emerald' : 'amber'].soft}`}>
           <p><strong>{correct ? 'That’s it. ' : 'Look at how it was put together. '}</strong>{correct ? (exam ? round.examReason : round.reason) : (exam ? round.examRetry : round.retry)}</p>
-          {correct && !exam && <p className="mt-1 text-xs">Sealed at the factory is what <strong>hermetically sealed</strong> means here. Small appliances like this use <strong>Type I</strong> certification.</p>}
-          {!correct && <button type="button" onClick={() => { sfx?.tap?.(); onSelect(null); }} className={`mt-1 min-h-11 rounded-full px-3 font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>Try again</button>}
+          {correct && !exam && <p className="kelvin-type-caption mt-1 ">Sealed at the factory is what <strong>hermetically sealed</strong> means here. Small appliances like this use <strong>Type I</strong> certification.</p>}
+          {!correct && <button type="button" onClick={() => { sfx?.tap?.(); onSelect(null); }} className={`kelvin-weight-semibold mt-1 min-h-11 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>Try again</button>}
         </div>}
       </div>
     </section>

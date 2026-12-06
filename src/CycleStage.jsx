@@ -161,10 +161,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => setPart(index));
   const selectGauge = (index) => session(() => setGauge(index));
-  const control = 'min-w-0 min-h-11 px-3 py-2 rounded-full text-xs font-extrabold motion-safe:transition-[background-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]';
+  const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold motion-safe:transition-[background-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]";
   return (
     <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${T.card}`}>
-      {!exam && <p className={`text-sm font-semibold leading-snug ${T.sub}`}>{view === 'loop'
+      {!exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.'
         : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
       <div className="flex flex-wrap gap-2">
@@ -186,23 +186,23 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
           </div>
           <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-extrabold break-words">{exam ? current.name : current.short}</h3>
-              {exam && <span className={`px-2 py-1 rounded-full text-[11px] font-extrabold ${T.C.blue.soft}`}>{current.pressure}</span>}
+              <h3 className="kelvin-type-headline break-words">{exam ? current.name : current.short}</h3>
+              {exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
             </div>
-            <p className={`text-xs font-semibold leading-relaxed ${T.sub}`}>{exam ? current.rule : current.simple}</p>
-            <p className={`text-[11px] font-extrabold ${T.muted}`}>{exam ? current.state : current.plainState}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{exam ? current.rule : current.simple}</p>
+            <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>
           </div>
         </>
       ) : (
         <>
-          <p className={`text-[11px] font-semibold ${T.muted}`}>Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.</p>
+          <p className={`kelvin-type-small ${T.muted}`}>Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.</p>
           <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>Blue gauge: {vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}</button>
           <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
             {(exam ? ['Low side', 'High side', 'Center hose', 'Line probes'] : GAUGE_PLAIN).map((label, index) => <button key={label} type="button" aria-pressed={gauge === index} onClick={() => selectGauge(index)} className={`${control} ${gauge === index ? T.C.blue.solid : T.chip}`}>{label}</button>)}
           </div>
           <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
-            <h3 className="font-extrabold break-words">{exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]}</h3>
-            <p className={`text-xs font-semibold leading-relaxed ${T.sub}`}>{GAUGE_NOTES[gauge][exam ? 'exam' : 'simple']}</p>
+            <h3 className="kelvin-type-headline break-words">{exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]}</h3>
+            <p className={`kelvin-type-caption ${T.sub}`}>{GAUGE_NOTES[gauge][exam ? 'exam' : 'simple']}</p>
           </div>
         </>
       )}

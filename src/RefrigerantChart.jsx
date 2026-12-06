@@ -20,9 +20,9 @@ function Safety({ code, exam, T }) {
   const toxicity = code.startsWith('A') ? 'Lower toxicity' : code.startsWith('B') ? 'Higher toxicity' : null;
   return (
     <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black ${info ? T.C[info.tone].soft : T.chip}`}>{code}</span>
-      {toxicity && <span className={`text-xs font-semibold leading-snug ${T.sub}`}>{toxicity}</span>}
-      {info && <span className={`text-xs font-semibold leading-snug ${T.sub}`}><span aria-hidden="true">· </span>{exam ? info.exam : info.learn}</span>}
+      <span className={`kelvin-weight-medium shrink-0 rounded-full px-2 py-0.5 text-[11px] ${info ? T.C[info.tone].soft : T.chip}`}>{code}</span>
+      {toxicity && <span className={`kelvin-weight-medium text-xs leading-snug ${T.sub}`}>{toxicity}</span>}
+      {info && <span className={`kelvin-weight-medium text-xs leading-snug ${T.sub}`}><span aria-hidden="true">· </span>{exam ? info.exam : info.learn}</span>}
     </div>
   );
 }
@@ -34,7 +34,7 @@ function Pressure({ level, T }) {
       {band && <span aria-hidden="true" className="grid w-8 shrink-0 grid-cols-4 gap-0.5">
         {[1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 rounded-full ${i <= band ? T.C.blue.solid : T.chip}`} />)}
       </span>}
-      <span className="font-extrabold">{level}</span>
+      <span className="kelvin-weight-medium ">{level}</span>
     </div>
   );
 }
@@ -48,18 +48,18 @@ function GasRow({ r, exam, T, onDetail }) {
         <div className="flex min-w-0 items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-lg font-black leading-tight tracking-tight">{r.ref}</span>
-              <span className={`text-xs font-semibold ${T.muted}`}>{r.family}</span>
+              <span className="kelvin-type-headline ">{r.ref}</span>
+              <span className={`kelvin-weight-medium text-xs ${T.muted}`}>{r.family}</span>
             </div>
-            <p className={`mt-0.5 break-words text-xs leading-snug ${T.sub}`}>{exam ? r.name : r.use}</p>
+            <p className={`kelvin-type-caption mt-0.5 break-words ${T.sub}`}>{exam ? r.name : r.use}</p>
           </div>
           <ChevronRight className={`mt-0.5 h-4 w-4 shrink-0 ${T.muted}`} aria-hidden="true" />
         </div>
         <div id={summaryId}>
         <div className="my-2"><Safety code={r.ashrae} exam={exam} T={T} /></div>
         <div className={`grid min-w-0 gap-1.5 rounded-xl px-2.5 py-2 text-xs tabular-nums ${T.well} ${exam ? 'grid-cols-3' : 'grid-cols-2'}`}>
-          <div className="min-w-0"><span className={`block text-[11px] leading-tight ${T.muted}`}>{exam ? 'GWP' : 'Warming vs. CO₂'}</span><span className="break-words font-extrabold">{r.gwp}</span></div>
-          {exam && <div className="min-w-0"><span className={`block text-[11px] leading-tight ${T.muted}`}>ODP</span><span className="break-words font-extrabold">{r.odp}</span></div>}
+          <div className="min-w-0"><span className={`block text-[11px] leading-tight ${T.muted}`}>{exam ? 'GWP' : 'Warming vs. CO₂'}</span><span className="kelvin-weight-medium break-words ">{r.gwp}</span></div>
+          {exam && <div className="min-w-0"><span className={`block text-[11px] leading-tight ${T.muted}`}>ODP</span><span className="kelvin-weight-medium break-words ">{r.odp}</span></div>}
           <div className="min-w-0"><span className={`block text-[11px] leading-tight ${T.muted}`}>{exam ? 'Pressure · 104°F' : 'Pressure group'}</span><Pressure level={r.pressure} T={T} /></div>
         </div>
         </div>
@@ -74,9 +74,9 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-3">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className="text-xl font-black tracking-tight">Refrigerants</h2>
+        <h2 id={id} className="kelvin-type-title ">Refrigerants</h2>
         <button type="button" onClick={onCompare}
-          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 ${T.C.blue.solid}`}>
+          className={`kelvin-weight-semibold inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${T.C.blue.solid}`}>
           <ArrowLeftRight size={15} aria-hidden="true" /> Compare Gases
         </button>
       </div>
@@ -92,11 +92,11 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         {FILTERS.map(([value, label]) => (
           <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
             aria-label={value === 'A2L' ? '2L: A2L and B2L' : label}
-            className={`min-h-11 rounded-full px-3 text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 ${filter === value ? T.chipOn : T.chip}`}>{label}</button>
+            className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${filter === value ? T.chipOn : T.chip}`}>{label}</button>
         ))}
       </div>
       <details className={`rounded-2xl px-3 ${T.well}`}>
-        <summary className="min-h-11 cursor-pointer rounded-xl py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2">How to read the chart</summary>
+        <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-xl py-3 focus-visible:outline-2 focus-visible:outline-offset-2">How to read the chart</summary>
         <div className={`space-y-2 pb-3 text-xs leading-relaxed ${T.sub}`}>
           <p><strong>Safety:</strong> A means lower toxicity; B means higher toxicity. The number describes flammability under the classification tests.</p>
           <ul className="flex flex-wrap gap-1.5">
@@ -109,8 +109,8 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         </div>
       </details>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-        <p className={`text-xs font-semibold ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}</p>
-        <button type="button" onClick={onOpenPressureChart} className={`inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-extrabold ${T.C.blue.soft}`}>
+        <p className={`kelvin-type-caption ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}</p>
+        <button type="button" onClick={onOpenPressureChart} className={`kelvin-weight-semibold inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs ${T.C.blue.soft}`}>
           Read the P/T chart <ChevronRight size={14} aria-hidden="true" />
         </button>
       </div>
@@ -120,9 +120,9 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         </ul>
       ) : (
         <div className={`space-y-2 rounded-2xl p-4 ${T.card}`}>
-          <p className="text-sm font-bold">No matching refrigerants.</p>
+          <p className="kelvin-type-callout ">No matching refrigerants.</p>
           <button type="button" onClick={() => { setQuery(''); setFilter('All'); }}
-            className={`min-h-11 rounded-full px-3 text-xs font-bold focus-visible:outline-2 ${T.chip}`}>Reset search and filter</button>
+            className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:outline-2 ${T.chip}`}>Reset search and filter</button>
         </div>
       )}
     </section>

@@ -1,0 +1,75 @@
+/* Kelvin's type roles. Sizes use rem so the web app can follow browser text
+   sizing without claiming native iOS Dynamic Type. Use weight for emphasis,
+   not for legibility; explanatory copy and captions stay Regular. */
+:root {
+  --kelvin-weight-regular: 400;
+  --kelvin-weight-medium: 500;
+  --kelvin-weight-semibold: 600;
+  --kelvin-weight-bold: 700;
+  --kelvin-size-display: 1.75rem;
+  --kelvin-size-title: 1.375rem;
+  --kelvin-size-headline: 1.0625rem;
+  --kelvin-size-body: 1.0625rem;
+  --kelvin-size-callout: .9375rem;
+  --kelvin-size-label: .875rem;
+  --kelvin-size-caption: .8125rem;
+  --kelvin-size-small: .75rem;
+  --kelvin-size-value: 1.125rem;
+}
+
+@layer components {
+  .kelvin-type-display {
+    font-size: var(--kelvin-size-display);
+    font-weight: var(--kelvin-weight-bold);
+    line-height: 1.16;
+    letter-spacing: -.023em;
+    text-wrap: balance;
+  }
+  .kelvin-type-title {
+    font-size: var(--kelvin-size-title);
+    font-weight: var(--kelvin-weight-semibold);
+    line-height: 1.23;
+    letter-spacing: -.016em;
+    text-wrap: balance;
+  }
+  .kelvin-type-headline {
+    font-size: var(--kelvin-size-headline);
+    font-weight: var(--kelvin-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -.01em;
+  }
+  .kelvin-type-body {
+    font-size: var(--kelvin-size-body);
+    font-weight: var(--kelvin-weight-regular);
+    line-height: 1.4;
+  }
+  .kelvin-type-callout {
+    font-size: var(--kelvin-size-callout);
+    font-weight: var(--kelvin-weight-regular);
+    line-height: 1.4;
+  }
+  .kelvin-type-label {
+    font-size: var(--kelvin-size-label);
+    font-weight: var(--kelvin-weight-medium);
+    line-height: 1.3;
+  }
+  .kelvin-type-caption {
+    font-size: var(--kelvin-size-caption);
+    font-weight: var(--kelvin-weight-regular);
+    line-height: 1.35;
+  }
+  .kelvin-type-small {
+    font-size: var(--kelvin-size-small);
+    font-weight: var(--kelvin-weight-medium);
+    line-height: 1.3;
+  }
+  .kelvin-type-value {
+    font-size: var(--kelvin-size-value);
+    font-weight: var(--kelvin-weight-semibold);
+    line-height: 1.18;
+    font-variant-numeric: tabular-nums;
+  }
+  .kelvin-weight-regular { font-weight: var(--kelvin-weight-regular); }
+  .kelvin-weight-medium { font-weight: var(--kelvin-weight-medium); }
+  .kelvin-weight-semibold { font-weight: var(--kelvin-weight-semibold); }
+}

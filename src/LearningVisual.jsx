@@ -37,9 +37,9 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
       <div role="group" aria-label="Live visual or reference" className={'grid grid-cols-2 gap-1 rounded-full p-1 ' + T.well}>
         <button type="button" aria-pressed={mode === 'live'} onClick={() => choose('live')}
-          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'live' ? T.C.blue.solid : '')}>Live visual</button>
+          className={"kelvin-weight-semibold min-h-11 min-w-0 rounded-full text-xs " + (mode === 'live' ? T.C.blue.solid : '')}>Live visual</button>
         <button type="button" aria-pressed={mode === 'reference'} onClick={() => choose('reference')}
-          className={'min-h-11 min-w-0 rounded-full text-xs font-extrabold ' + (mode === 'reference' ? T.C.blue.solid : '')}>Reference</button>
+          className={"kelvin-weight-semibold min-h-11 min-w-0 rounded-full text-xs " + (mode === 'reference' ? T.C.blue.solid : '')}>Reference</button>
       </div>
       <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
       {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}

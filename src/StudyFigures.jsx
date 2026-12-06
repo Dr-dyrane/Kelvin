@@ -423,18 +423,18 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
     <div>
-      <p className={'text-[11px] font-bold ' + secondary}>{figure.source} · Kelvin illustration</p>
-      <h3 className="text-base font-extrabold">{figure.title}</h3>
-      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={'mt-1 text-sm leading-snug ' + secondary}>{humanPrompts[figure.kind]}</p>}
+      <p className={"kelvin-type-small " + secondary}>{figure.source} · Kelvin illustration</p>
+      <h3 className="kelvin-type-headline ">{figure.title}</h3>
+      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={"kelvin-type-callout mt-1 " + secondary}>{humanPrompts[figure.kind]}</p>}
     </div>
     <div data-figure-canvas className={'rounded-2xl p-1 ' + well}>
       <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
-        className={'min-h-11 rounded-full px-3 text-xs font-bold focus-visible:underline ' + (step === i ? selected : well)}>{name}</button>)}
+        className={"kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
     </div>
-    <p id={detailsId} aria-live="polite" className={'text-sm leading-relaxed ' + secondary}>{description}</p>
+    <p id={detailsId} aria-live="polite" className={"kelvin-type-callout " + secondary}>{description}</p>
   </div>;
 }
 

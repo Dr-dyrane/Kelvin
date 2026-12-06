@@ -86,18 +86,18 @@ export default function VacStage({ T, lens, sfx }) {
   const currentX = xAt(seconds);
   const currentY = yAt(microns);
   const area = trace + ' L' + currentX + ' 154 L51 154 Z';
-  const capsule = 'min-w-0 min-h-11 rounded-full px-3 py-2 text-xs font-extrabold motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]';
+  const capsule = "min-w-0 min-h-11 rounded-full px-3 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]";
   const valvePressed = closed ? 88 : 0;
 
   return (
     <section aria-label="Standing vacuum simulator" className={'min-w-0 space-y-3 rounded-[28px] p-3 sm:p-4 ' + T.card}>
       <div>
-        <p className={'text-[10px] font-black uppercase tracking-[0.15em] ' + T.muted}>Standing vacuum</p>
-        <h3 className="text-lg font-black tracking-tight">Close. Watch. Diagnose.</h3>
-        <p className={'text-xs font-semibold ' + T.sub}>{exam ? 'Isolate the system and observe the absolute pressure rise on a remote micron gauge.' : 'Wet lines release vapor like a wet sponge drying; a leak keeps letting air in.'}</p>
+        <p className={"kelvin-type-small " + T.muted}>Standing vacuum</p>
+        <h3 className="kelvin-type-headline ">Close. Watch. Diagnose.</h3>
+        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Isolate the system and observe the absolute pressure rise on a remote micron gauge.' : 'Wet lines release vapor like a wet sponge drying; a leak keeps letting air in.'}</p>
       </div>
       <div className="space-y-1.5">
-        <p className={'text-xs font-bold ' + T.sub}>{exam ? 'Select a simulated system' : 'Try a mystery system'}</p>
+        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Select a simulated system' : 'Try a mystery system'}</p>
         <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
         {['Sample A', 'Sample B', 'Sample C'].map((label, index) => (
           <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
@@ -169,25 +169,25 @@ export default function VacStage({ T, lens, sfx }) {
           {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="11" fontWeight="800" className="tabular-nums">{sec}</text>)}
           <text x="192" y="191" textAnchor="middle" fill={muted} fontSize="11.5" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
-        <p className={'px-3 pb-2.5 text-xs font-bold tabular-nums ' + T.sub}>{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</p>
+        <p className={"kelvin-type-caption px-3 pb-2.5 tabular-nums " + T.sub}>{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</p>
       </div>
       {closed ? (
         <div className="space-y-2">
-          <p className="text-sm font-black" role="status">{completed ? 'What does the curve show?' : 'Watch the shape of the line…'}</p>
-          {completed && !exam && <p className={'text-xs font-bold ' + T.sub}>{solution.shape}.</p>}
+          <p className="kelvin-type-callout " role="status">{completed ? 'What does the curve show?' : 'Watch the shape of the line…'}</p>
+          {completed && !exam && <p className={"kelvin-type-caption " + T.sub}>{solution.shape}.</p>}
           {completed && LESSONS.map(({ label, human }, index) => (
             <button key={label} type="button" aria-pressed={answer === index} onClick={() => diagnose(index)}
               className={capsule + ' w-full text-left ' + (answer !== null && index === sample ? T.C.emerald.solid : answer === index ? T.C.red.solid : T.chip)}>{exam ? label : human}</button>
           ))}
-          {answer !== null && <p role="status" className={'rounded-2xl p-3 text-xs font-bold ' + (answer === sample ? T.C.emerald.soft : T.C.amber.soft)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
+          {answer !== null && <p role="status" className={"kelvin-type-caption rounded-2xl p-3 " + (answer === sample ? T.C.emerald.soft : T.C.amber.soft)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
         </div>
       ) : (
-        <p className={'text-xs font-semibold ' + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>
+        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>
       )}
       <details className={'rounded-2xl p-3 ' + T.well}>
-        <summary className="cursor-pointer text-xs font-extrabold">Dive deeper</summary>
-        <p className="mt-2 text-xs leading-relaxed"><b>Recovery:</b> read psig or inches of mercury vacuum. <b>Dehydration:</b> use microns of mercury (absolute pressure). Close the isolation valve before stopping the pump; keep the gauge far from the pump, using short, large-diameter vacuum hoses and low-loss fittings. The example moisture plateau is not a universal cutoff.</p>
-        <p className="mt-2 flex min-w-0 items-center gap-2 text-xs leading-relaxed"><svg aria-hidden="true" viewBox="0 0 55 20" className="h-5 w-12 shrink-0"><rect x="1" y="5" width="52" height="10" rx="5" fill={steel}/><rect x="19" y="5" width="15" height="10" fill={red}/></svg><span>Flammable refrigerant: look for the red marking on process tubes (at least 1 inch).</span></p>
+        <summary className="kelvin-type-label cursor-pointer ">Dive deeper</summary>
+        <p className="kelvin-type-caption mt-2 "><b>Recovery:</b> read psig or inches of mercury vacuum. <b>Dehydration:</b> use microns of mercury (absolute pressure). Close the isolation valve before stopping the pump; keep the gauge far from the pump, using short, large-diameter vacuum hoses and low-loss fittings. The example moisture plateau is not a universal cutoff.</p>
+        <p className="kelvin-type-caption mt-2 flex min-w-0 items-center gap-2 "><svg aria-hidden="true" viewBox="0 0 55 20" className="h-5 w-12 shrink-0"><rect x="1" y="5" width="52" height="10" rx="5" fill={steel}/><rect x="19" y="5" width="15" height="10" fill={red}/></svg><span>Flammable refrigerant: look for the red marking on process tubes (at least 1 inch).</span></p>
       </details>
     </section>
   );

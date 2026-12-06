@@ -21,7 +21,7 @@ const SAFETY = [
 ];
 
 const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const control = 'min-w-0 min-h-11 rounded-full px-2 py-2 text-xs font-extrabold motion-safe:transition-transform active:scale-[.97]';
+const control = "min-w-0 min-h-11 rounded-full px-2 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform active:scale-[.97]";
 const atomTone = {
   C: ['#0066CC', '#FFFFFF'],
   O: ['#DC2626', '#FFFFFF'],
@@ -119,14 +119,14 @@ function FlameCanvas({ level, T }) {
 function ChemistryCues({ T, exam }) {
   return (
     <details className={'rounded-[22px] px-3 py-2 ' + T.well}>
-      <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ {exam ? 'HFO bond, seals & oil' : 'Why seals and oil matter'}</summary>
-      <div className="space-y-2 pb-1 text-xs font-semibold leading-relaxed">
+      <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ {exam ? 'HFO bond, seals & oil' : 'Why seals and oil matter'}</summary>
+      <div className="kelvin-weight-medium space-y-2 pb-1 text-xs leading-relaxed">
         <div className={'flex items-center gap-3 rounded-[18px] p-2 ' + T.sheetCard}>
           <svg viewBox="0 0 100 46" className="w-24 h-auto shrink-0" role="img" aria-label="Carbon-to-carbon double bond">
             <path d="M32 19h36m-36 8h36" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
             <Atom x={21} y={23} element="C" /><Atom x={79} y={23} element="C" />
           </svg>
-          <p className="min-w-0"><strong>HFO: C=C.</strong> Two carbon atoms share a double bond.</p>
+          <p className="kelvin-type-callout min-w-0"><strong>HFO: C=C.</strong> Two carbon atoms share a double bond.</p>
         </div>
         <p><strong>No silicone seals:</strong> ESCO flags silicone elastomers as incompatible with HFOs. Match seals to the equipment maker’s specifications.</p>
         <p><strong>Hygroscopic POE oil:</strong> It absorbs water from air. Keep containers closed and use only the equipment maker’s approved oil.</p>
@@ -177,8 +177,8 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   return (
     <section ref={stage} aria-label="Ozone and refrigerant safety" className={'w-full min-w-0 space-y-2.5 rounded-[28px] p-3 ' + T.card}>
       {!exam && <div className="min-w-0 space-y-1 px-1">
-        <h3 className="text-base font-black tracking-tight">{mode === 'ozone' ? 'A leak can reach the sky' : 'Read the label before you open a line'}</h3>
-        <p className={'text-xs font-semibold leading-relaxed ' + T.sub}>
+        <h3 className="kelvin-type-headline ">{mode === 'ozone' ? 'A leak can reach the sky' : 'Read the label before you open a line'}</h3>
+        <p className={"kelvin-type-caption " + T.sub}>
           {mode === 'ozone'
             ? 'Imagine an old cooler leaks a CFC. Far above us, sunlight frees chlorine that can damage Earth’s UV shield again and again.'
             : 'Two cylinders can look alike and carry different hazards. Read the letter for toxicity, then the number for how readily flame spreads.'}
@@ -193,13 +193,13 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
       {mode === 'ozone' ? <>
         <ChemistryCanvas step={step} moving={moving} T={T} exam={exam} />
         <div className={'min-w-0 rounded-[20px] px-3 py-2 ' + T.well}>
-          <div className="text-sm font-black">{exam ? note.label : note.humanTitle}</div>
-          <div className="mt-0.5 text-xs font-bold leading-relaxed">{exam ? note.exam : note.simple}</div>
+          <div className="kelvin-weight-medium text-sm ">{exam ? note.label : note.humanTitle}</div>
+          <div className="kelvin-weight-medium mt-0.5 text-xs leading-relaxed">{exam ? note.exam : note.simple}</div>
           {exam
-            ? <div className={'mt-1 break-words text-xs font-bold tabular-nums ' + T.sub}>{note.equation}</div>
+            ? <div className={"kelvin-weight-semibold mt-1 break-words text-xs tabular-nums " + T.sub}>{note.equation}</div>
             : <details className={'mt-1 text-xs font-semibold ' + T.sub}>
-              <summary className="min-h-11 flex cursor-pointer items-center font-extrabold">＋ See the chemical reaction</summary>
-              <p className="break-words pb-1 tabular-nums">{note.equation}</p>
+              <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ See the chemical reaction</summary>
+              <p className="kelvin-type-callout break-words pb-1 tabular-nums">{note.equation}</p>
             </details>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
@@ -211,8 +211,8 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           {!reduced && <button type="button" onClick={() => { tap(); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? (exam ? 'Pause' : 'Pause animation') : (exam ? 'Play' : 'Play animation')}</button>}
         </div>
         <details className={'rounded-[20px] px-3 py-1 ' + T.well}>
-          <summary className="min-h-11 flex cursor-pointer items-center text-xs font-extrabold">＋ {exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}</summary>
-          <div className="space-y-2 pb-2 text-xs font-semibold leading-relaxed">
+          <summary className="kelvin-type-label min-h-11 flex cursor-pointer items-center ">＋ {exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}</summary>
+          <div className="kelvin-weight-medium space-y-2 pb-2 text-xs leading-relaxed">
             <p>EPA: one chlorine atom can destroy over 100,000 ozone molecules before removal. Stable CFCs persist low in the atmosphere and reach the stratosphere.</p>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CFC-11 (R-11) • ODP 1</strong><br />Ozone depletion benchmark.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#0066CC]" /></div>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CO₂ (R-744) • GWP 1</strong><br />Global warming benchmark. GWP is not an ozone rating.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#15803D]" /></div>
@@ -221,7 +221,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
       </> : <>
         <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications">
           {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">
-            <div className={'mb-1 text-[11px] font-extrabold ' + T.sub}>{row}</div>
+            <div className={"kelvin-weight-medium mb-1 text-[11px] " + T.sub}>{row}</div>
             <div className="grid grid-cols-4 gap-1">
               {SAFETY.slice(rowIdx * 4, rowIdx * 4 + 4).map(([label, tox, description], col) => {
                 const index = rowIdx * 4 + col;
@@ -233,9 +233,9 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         </div>
         <div aria-live="polite" className={'min-w-0 rounded-[22px] px-3 pb-2 ' + T.well}>
           <FlameCanvas level={level} T={T} />
-          <div className="text-sm font-black">{code} · {exam ? flame : HUMAN_FIRE[level]}</div>
-          <p className="mt-0.5 text-xs font-bold">{examples}</p>
-          <p className={'mt-1 text-[11px] font-semibold leading-relaxed ' + T.sub}>{exam
+          <div className="kelvin-weight-medium text-sm ">{code} · {exam ? flame : HUMAN_FIRE[level]}</div>
+          <p className="kelvin-type-caption mt-0.5 ">{examples}</p>
+          <p className={"kelvin-type-small mt-1 " + T.sub}>{exam
             ? toxicity + '. Flame illustration is qualitative; classifications use standardized tests.'
             : level === 0 ? 'The flame does not spread under the test conditions.' : level === 1 ? 'If it ignites, the flame spreads more slowly.' : 'The flame can spread. Higher classes mean greater flammability hazards.'}</p>
         </div>

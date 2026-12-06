@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 
 const MOTION = 'motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]';
-const BUTTON = `min-h-11 min-w-0 flex-1 rounded-full px-3 py-2 text-xs font-bold ${MOTION}`;
+const BUTTON = `min-h-11 min-w-0 flex-1 rounded-full px-3 py-2 text-xs kelvin-weight-semibold ${MOTION}`;
 const TARE = 16;
 const DEMO_CAPACITY = 25;
 const CYLINDER = 'M130 60H190C214 60 231 79 231 101V175C231 197 213 210 196 210H124C107 210 89 197 89 175V101C89 79 106 60 130 60Z';
@@ -119,46 +119,46 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
       </div>
       {section === 'recovery' ? <>
         <div className="space-y-1">
-          <h3 className="text-lg font-black">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
-          <p className={`text-sm ${T.sub}`}>{simple ? 'Like a toilet float, the yellow arm rises with the liquid and shuts off flow.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
+          <h3 className="kelvin-type-headline ">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>{simple ? 'Like a toilet float, the yellow arm rises with the liquid and shuts off flow.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
         </div>
         <div className={`min-w-0 overflow-clip rounded-[22px] px-2 pt-2 ${T.well}`}>
           <RecoveryDrawing T={T} fill={fill} animate={animate}/>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-bold">{simple ? 'What the arm does' : 'Float status'}</span>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${(fill > 80 ? T.C.red : fill === 80 ? T.C.amber : T.C.emerald).solid}`}>{status}</span>
+          <span className="kelvin-weight-medium text-sm ">{simple ? 'What the arm does' : 'Float status'}</span>
+          <span className={`kelvin-weight-medium rounded-full px-3 py-1 text-xs ${(fill > 80 ? T.C.red : fill === 80 ? T.C.amber : T.C.emerald).solid}`}>{status}</span>
         </div>
-        <p className={`text-sm ${T.sub}`}>{simple ? (fill > 80 ? 'Red liquid shows what happens if the cutoff is ignored.' : fill === 80 ? 'The arm reaches the dashed line and the inlet shuts.' : 'The yellow arm rides on the liquid; the inlet is still open.') : (fill > 80 ? 'Overfill is shown for training only.' : fill === 80 ? 'The mechanical float has reached the simulated shutoff point.' : 'The mechanical float is below the shutoff point.')}</p>
-        <label htmlFor={labelId} className="block text-sm font-bold">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
+        <p className={`kelvin-type-callout ${T.sub}`}>{simple ? (fill > 80 ? 'Red liquid shows what happens if the cutoff is ignored.' : fill === 80 ? 'The arm reaches the dashed line and the inlet shuts.' : 'The yellow arm rides on the liquid; the inlet is still open.') : (fill > 80 ? 'Overfill is shown for training only.' : fill === 80 ? 'The mechanical float has reached the simulated shutoff point.' : 'The mechanical float is below the shutoff point.')}</p>
+        <label htmlFor={labelId} className="kelvin-weight-semibold block text-sm ">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
         <input id={labelId} type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-11 w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
         <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[18px] px-3 py-2.5 ${T.well}`}>
-          <span className="text-xs font-bold">{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</span>
+          <span className="kelvin-weight-medium text-xs ">{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</span>
           <strong className="font-mono text-lg tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</strong>
         </div>
-        <p className={`text-xs leading-relaxed ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant.</p>
+        <p className={`kelvin-type-caption ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant.</p>
         <details className={`min-w-0 rounded-[18px] p-3 ${T.well}`}>
-          <summary className="min-h-8 cursor-pointer text-sm font-bold">Dive deeper · testing and reuse</summary>
-          <p className={`mb-2 mt-3 text-xs leading-relaxed ${T.sub}`}><strong>ESCO cue: 5-year hydro (&gt;15 psig).</strong> For actual service, verify the cylinder’s DOT marking and requalification interval.</p>
+          <summary className="kelvin-type-label min-h-8 cursor-pointer ">Dive deeper · testing and reuse</summary>
+          <p className={`kelvin-type-caption mb-2 mt-3 ${T.sub}`}><strong>ESCO cue: 5-year hydro (&gt;15 psig).</strong> For actual service, verify the cylinder’s DOT marking and requalification interval.</p>
           <div role="group" aria-label="Choose a refrigerant reuse path" className="flex min-w-0 gap-1">
             <button type="button" aria-pressed={route === 'recycle'} className={`${BUTTON} ${route === 'recycle' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('recycle'); }}>740 · Recycle</button>
             <button type="button" aria-pressed={route === 'reclaim'} className={`${BUTTON} ${route === 'reclaim' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('reclaim'); }}>700 · Reclaim</button>
           </div>
-          <p aria-live="polite" className={`mt-2 text-sm ${T.sub}`}>{route === 'recycle' ? 'Recover → recycle to clean → reuse for the same owner. AHRI 740 is the equipment standard.' : 'Recover → EPA-certified reclaimer → verify AHRI 700 purity before resale to a new owner.'}</p>
+          <p aria-live="polite" className={`kelvin-type-callout mt-2 ${T.sub}`}>{route === 'recycle' ? 'Recover → recycle to clean → reuse for the same owner. AHRI 740 is the equipment standard.' : 'Recover → EPA-certified reclaimer → verify AHRI 700 purity before resale to a new owner.'}</p>
         </details>
       </> : <>
         <div className="space-y-1">
-          <h3 className="text-lg font-black">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
-          <p className={`text-sm ${T.sub}`}>{simple ? 'Think jar lids: the regular fitting tightens one way and the red-striped one turns backward.' : 'Compare a typical A1 rupture disc and right-hand fitting with A2L pressure relief and left-hand threads.'}</p>
+          <h3 className="kelvin-type-headline ">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>{simple ? 'Think jar lids: the regular fitting tightens one way and the red-striped one turns backward.' : 'Compare a typical A1 rupture disc and right-hand fitting with A2L pressure relief and left-hand threads.'}</p>
         </div>
         <div role="group" aria-label="Choose disposable cylinder type" className="flex min-w-0 gap-1">
           <button type="button" aria-pressed={!a2l} className={`${BUTTON} ${!a2l ? T.C.blue.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(false); setTurning(0); }}>{simple ? 'Regular (A1)' : 'A1'}</button>
           <button type="button" aria-pressed={a2l} className={`${BUTTON} ${a2l ? T.C.red.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(true); setTurning(0); }}>{simple ? 'Red stripe (A2L)' : 'A2L'}</button>
         </div>
         <div className={`min-w-0 overflow-clip rounded-[22px] p-2 ${T.well}`}><DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/></div>
-        <p className={`text-sm ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'The disc can burst to relieve pressure; the fitting tightens to the right.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
+        <p className={`kelvin-type-callout ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'The disc can burst to relieve pressure; the fitting tightens to the right.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
         <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${a2l ? T.C.red.solid : T.C.blue.solid}`}>{a2l ? (simple ? 'Watch it tighten left' : 'Show counterclockwise tightening') : (simple ? 'Watch it tighten right' : 'Show clockwise tightening')}</button>
-        <p className={`text-xs leading-relaxed ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>
+        <p className={`kelvin-type-caption ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>
       </>}
     </section>
   );

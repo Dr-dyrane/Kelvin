@@ -56,19 +56,19 @@ export default function FirstVisit({ T, sfx, onStart, onSkip }) {
     if (next === 'back') sfx?.ok?.();
     else sfx?.tap?.();
   };
-  const button = 'min-h-11 rounded-full px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2';
+  const button = "min-h-11 rounded-full px-3 py-2 text-sm kelvin-weight-semibold focus-visible:outline-2 focus-visible:outline-offset-2";
   return (
     <div className="mx-auto w-full max-w-[440px] min-w-0 space-y-3" aria-labelledby={`${id}-question`}>
       <div>
-        <p className={`mb-1 text-xs font-bold ${T.muted}`}>Quick warm-up</p>
-        <h1 id={`${id}-question`} className="text-balance text-[clamp(1.4rem,5.5vw,1.95rem)] font-extrabold leading-tight tracking-tight">The inside is cold. Where does the heat go?</h1>
+        <p className={`kelvin-type-caption mb-1 ${T.muted}`}>Quick warm-up</p>
+        <h1 id={`${id}-question`} className="kelvin-type-display text-balance ">The inside is cold. Where does the heat go?</h1>
       </div>
       <Fridge dark={T.dark} choice={choice} id={id} />
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Where does the heat go?">
         <button type="button" className={`${button} ${choice === 'inside' ? T.C.amber.soft : T.chip}`} aria-pressed={choice === 'inside'} aria-disabled={solved} onClick={() => choose('inside')}>Inside</button>
         <button type="button" className={`${button} inline-flex items-center justify-center gap-1.5 ${solved ? T.C.emerald.soft : T.chip}`} aria-pressed={solved} onClick={() => choose('back')}>{solved && <Check size={16} aria-hidden="true"/>}Out the back</button>
       </div>
-      <p className={`min-h-10 text-sm leading-5 ${T.sub}`} role="status">
+      <p className={`kelvin-type-body min-h-10 ${T.sub}`} role="status">
         {solved ? 'Exactly. The fridge moves heat out of the food compartment and releases it into the room.' : choice === 'inside' ? 'The food loses heat as it cools. Look at the coils behind the fridge and try again.' : ''}
       </p>
       <div className="flex flex-wrap items-center gap-2">

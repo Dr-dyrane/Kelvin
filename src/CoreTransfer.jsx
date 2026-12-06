@@ -36,15 +36,15 @@ export default function CoreTransfer({ chapter, step, lens, T, selected, onSelec
   return <section aria-labelledby={id} className={`min-w-0 rounded-[26px] p-4 space-y-3 ${T.card}`}>
     <div className="flex min-w-0 items-start gap-3">
       <div className={`grid size-10 shrink-0 place-items-center rounded-full ${T.C.blue.soft}`}><CircleHelp aria-hidden="true" className="size-5"/></div>
-      <div className="min-w-0"><h3 id={id} className="text-base font-black">{title}</h3><p className={`mt-0.5 text-sm font-semibold leading-snug ${T.sub}`}>{isExam ? exam : learn}</p></div>
+      <div className="min-w-0"><h3 id={id} className="kelvin-type-headline ">{title}</h3><p className={`kelvin-type-callout mt-0.5 ${T.sub}`}>{isExam ? exam : learn}</p></div>
     </div>
     <div role="group" aria-labelledby={id} className="space-y-2">
       {order.map((label, index) => <button key={label} type="button" aria-pressed={selected === index}
         disabled={ok} onClick={() => { label === answer ? sfx.ok() : sfx.tap(); onSelect(index); }}
-        className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-sm font-bold ${selected === index ? ok ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>
+        className={`kelvin-weight-semibold flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-sm ${selected === index ? ok ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>
         <span>{label}</span>{ok && selected === index ? <Check aria-hidden="true" className="size-4 shrink-0"/> : <ArrowRight aria-hidden="true" className="size-4 shrink-0"/>}
       </button>)}
     </div>
-    {selected !== null && <p role="status" className={`rounded-2xl p-3 text-sm leading-snug ${ok ? T.C.emerald.soft : T.C.amber.soft}`}>{ok ? 'That’s it. ' : 'Take another look. '}{isExam ? examWhy : why}</p>}
+    {selected !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${ok ? T.C.emerald.soft : T.C.amber.soft}`}>{ok ? 'That’s it. ' : 'Take another look. '}{isExam ? examWhy : why}</p>}
   </section>;
 }

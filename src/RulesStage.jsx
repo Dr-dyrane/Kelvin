@@ -93,8 +93,8 @@ function PassRing({ T, universal, exam }) {
         <text x="40" y="41" dominantBaseline="middle" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="900">18/25</text>
       </svg>
       <div className="min-w-0 flex-[1_1_148px]">
-        <div className="text-sm font-black">{universal ? 'Core + all three Types' : 'Core + your chosen Type'}</div>
-        <p className={`text-xs leading-snug ${T.sub}`}>{exam ? '70% minimum per section; 18 correct is the first passing score (72%).' : 'Get at least 18 right in each section you need. Scores don’t average out.'}</p>
+        <div className="kelvin-weight-medium text-sm ">{universal ? 'Core + all three Types' : 'Core + your chosen Type'}</div>
+        <p className={`kelvin-type-caption ${T.sub}`}>{exam ? '70% minimum per section; 18 correct is the first passing score (72%).' : 'Get at least 18 right in each section you need. Scores don’t average out.'}</p>
       </div>
     </div>
   );
@@ -115,43 +115,43 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
   return (
     <section aria-label="Appliance certification sorter" className={`min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className={`text-[11px] font-black tracking-wider uppercase ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
-        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`min-h-11 rounded-full px-3 text-xs font-black ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
+        <p className={`kelvin-type-small ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
+        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
       </div>
-      {!exam && <p className={`text-sm leading-snug ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
+      {!exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
       {!universal && <>
         <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
           <Artwork item={item} T={T}/>
           <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5 px-1 pb-2 text-center">
-            <button type="button" aria-label={exam ? 'Previous appliance' : 'Previous machine'} onClick={() => step(-1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
+            <button type="button" aria-label={exam ? 'Previous appliance' : 'Previous machine'} onClick={() => step(-1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
             <div aria-live="polite" className="min-w-0">
-              <h3 className="text-base leading-tight font-black tracking-tight">{item.label}</h3>
-              <p className={`break-words text-[11px] leading-tight font-bold tabular-nums ${T.sub}`}>{exam ? item.cue : item.humanCue} · {selected + 1}/{EQUIPMENT.length}</p>
+              <h3 className="kelvin-type-headline ">{item.label}</h3>
+              <p className={`kelvin-type-small break-words tabular-nums ${T.sub}`}>{exam ? item.cue : item.humanCue} · {selected + 1}/{EQUIPMENT.length}</p>
             </div>
-            <button type="button" aria-label={exam ? 'Next appliance' : 'Next machine'} onClick={() => step(1)} className={`h-11 w-11 rounded-full text-xl font-bold ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
+            <button type="button" aria-label={exam ? 'Next appliance' : 'Next machine'} onClick={() => step(1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
           </div>
         </div>
         <div role="group" aria-label="Which certificate covers this appliance?" className="flex min-w-0 flex-wrap gap-1.5">
-          <p className="basis-full text-sm font-black">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
+          <p className="kelvin-type-callout basis-full ">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
             <button key={type} type="button" aria-pressed={answer === type} onClick={() => { sfx?.tap?.(); setAnswer(type); }}
-              className={`min-h-11 min-w-0 flex-1 rounded-full px-2.5 text-xs font-black ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
+              className={`kelvin-weight-semibold min-h-11 min-w-0 flex-1 rounded-full px-2.5 text-xs ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
               {type}
             </button>,
           )}
         </div>
         <div aria-live="polite">
           {answer && <div className={`space-y-1 rounded-[20px] p-3 ${T.well}`}>
-            {item.trap && <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-black ${T.C.amber.solid}`}>{exam ? 'Exam trap · Never Type I' : 'Don’t go by weight alone'}</span>}
-            <p className="text-sm font-black">{correct ? `Correct: ${item.type}` : `Specific answer: ${item.type}`} · {item.title}</p>
-            <p className={`text-xs leading-relaxed ${T.sub}`}>{exam ? item.exam : item.simple}</p>
-            {answer === 'Universal' && <p className={`text-xs font-semibold ${T.sub}`}>Universal covers this unit too, but it includes all three Types.</p>}
+            {item.trap && <span className={`kelvin-weight-medium inline-block rounded-full px-2.5 py-1 text-[11px] ${T.C.amber.solid}`}>{exam ? 'Exam trap · Never Type I' : 'Don’t go by weight alone'}</span>}
+            <p className="kelvin-type-callout ">{correct ? `Correct: ${item.type}` : `Specific answer: ${item.type}`} · {item.title}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{exam ? item.exam : item.simple}</p>
+            {answer === 'Universal' && <p className={`kelvin-type-caption ${T.sub}`}>Universal covers this unit too, but it includes all three Types.</p>}
           </div>}
         </div>
       </>}
       {universal && <div className={`space-y-1 rounded-[20px] p-3 ${T.well}`}>
-        <h3 className="text-base font-black">One credential, three Types</h3>
-        <p className={`text-xs leading-relaxed ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
+        <h3 className="kelvin-type-headline ">One credential, three Types</h3>
+        <p className={`kelvin-type-caption ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
       </div>}
       <PassRing T={T} universal={universal} exam={exam}/>
     </section>

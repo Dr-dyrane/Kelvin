@@ -452,7 +452,7 @@ function shuffleDet(arr, seedStr) {
 function renderStem(stem, hi) {
   if (!hi || !/\b(NOT|EXCEPT|NEVER|LEAST)\b/.test(stem)) return stem;
   return stem.split(/\b(NOT|EXCEPT|NEVER|LEAST)\b/g).map((p, i) =>
-    /^(NOT|EXCEPT|NEVER|LEAST)$/.test(p) ? <span key={i} className="underline decoration-2 decoration-[#DC2626] px-1 rounded bg-[#DC2626]/15 font-black">{p}</span> : p
+    /^(NOT|EXCEPT|NEVER|LEAST)$/.test(p) ? <span key={i} className="kelvin-weight-medium underline decoration-2 decoration-[#DC2626] px-1 rounded bg-[#DC2626]/15 ">{p}</span> : p
   );
 }
 
@@ -471,11 +471,11 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
 
   return (
     <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 min-w-0 ${surface}`}>
-      {human && <p className={`text-sm font-semibold leading-relaxed ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
+      {human && <p className={`kelvin-type-callout ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
         {COMPARE_PRESETS.map(([a, b]) => (
           <button key={`${a}_${b}`} type="button" onClick={() => { sfx.tap(); setPair([a, b]); setFocusIdx(1); }}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold ${pair[0] === a && pair[1] === b ? T.C.blue.solid : T.chip}`}>
+            className={`kelvin-weight-semibold shrink-0 px-3 py-1.5 rounded-full text-[11px] ${pair[0] === a && pair[1] === b ? T.C.blue.solid : T.chip}`}>
             {a} ⇄ {b}
           </button>
         ))}
@@ -495,15 +495,15 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
         </select>
       </div>
       <div className={`rounded-2xl p-3.5 space-y-2 ${T.well}`}>
-        <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
+        <div className="kelvin-weight-medium flex items-center justify-between gap-2 text-xs ">
           <span>{human ? 'Heat trapped over 100 years' : '100-year global warming potential (GWP)'}</span>
-          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black tabular-nums ${pctDelta <= 0 ? T.C.emerald.solid : T.C.amber.solid}`}>
+          <span className={`kelvin-weight-semibold px-2.5 py-0.5 rounded-full text-[11px] tabular-nums ${pctDelta <= 0 ? T.C.emerald.solid : T.C.amber.solid}`}>
             {gA.gwp} → {gB.gwp} ({pctDelta <= 0 ? `${pctDelta}%` : `+${pctDelta}%`})
           </span>
         </div>
         {[[gA, 'bg-[#0066CC]'], [gB, 'bg-[#16A34A]']].map(([g, bar]) => (
           <div key={g.ref} className="space-y-1">
-            <div className="flex justify-between text-[11px] font-bold tabular-nums"><span>{g.ref}{human ? '' : ' (' + g.family + ')'}</span><span>{human ? g.gwp + '× CO₂' : 'GWP ' + g.gwp}</span></div>
+            <div className="kelvin-weight-semibold flex justify-between text-[11px] tabular-nums"><span>{g.ref}{human ? '' : ' (' + g.family + ')'}</span><span>{human ? g.gwp + '× CO₂' : 'GWP ' + g.gwp}</span></div>
             <div className="h-2.5 rounded-full bg-black/15 overflow-hidden">
               <div style={{ width: `${Math.max(4, Math.round((g.gwpNum / maxGwp) * 100))}%`, transition: `width 300ms ${SPRING}` }} className={`h-full rounded-full ${bar}`} />
             </div>
@@ -512,20 +512,20 @@ function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
       </div>
       {!human && <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-2 ${T.well}`}>
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase opacity-70">ASHRAE 34 &amp; 104°F Tier</div>
-          <div className="text-xs font-black mt-0.5 truncate">{gA.ashrae} → {gB.ashrae} • {gB.pressure} PSI</div>
+          <div className="kelvin-weight-medium text-[10px] uppercase opacity-70">ASHRAE 34 &amp; 104°F Tier</div>
+          <div className="kelvin-weight-medium text-xs mt-0.5 truncate">{gA.ashrae} → {gB.ashrae} • {gB.pressure} PSI</div>
         </div>
-        <span className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-black ${gB.ashrae === 'A3' ? T.C.red.solid : gB.ashrae.includes('2') ? T.C.amber.solid : T.C.emerald.solid}`}>
+        <span className={`kelvin-weight-medium shrink-0 px-3 py-1 rounded-full text-[11px] ${gB.ashrae === 'A3' ? T.C.red.solid : gB.ashrae.includes('2') ? T.C.amber.solid : T.C.emerald.solid}`}>
           {gB.ashrae.includes('2L') ? '≤10 cm/s' : gB.ashrae === 'A3' ? 'High Flam.' : 'ODP ' + gB.odp}
         </span>
       </div>}
-      {human && <div className={`rounded-2xl p-3 text-xs font-semibold ${T.well}`}>{active.ref} is used in {active.use.toLowerCase()}. In Exam, see the safety label and service rule.</div>}
+      {human && <div className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.well}`}>{active.ref} is used in {active.use.toLowerCase()}. In Exam, see the safety label and service rule.</div>}
       {!human && <button type="button" onClick={() => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
         className={`w-full rounded-2xl p-3.5 text-left transition-all ${focusIdx === 0 ? T.C.blue.soft : T.C.emerald.soft}`}>
-        <div className="flex items-center justify-between text-[10px] font-black uppercase opacity-80">
+        <div className="kelvin-weight-medium flex items-center justify-between text-[10px] uppercase opacity-80">
           <span>Charging &amp; Service Rule • {active.ref}</span><span>Tap to Flip ⇄</span>
         </div>
-        <p className="text-xs font-extrabold mt-1 leading-relaxed">{active.rule}</p>
+        <p className="kelvin-type-caption mt-1 ">{active.rule}</p>
       </button>}
     </div>
   );
@@ -539,7 +539,7 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
   return (
     <div className={`rounded-[30px] p-5 space-y-4 min-w-0 ${T.card}`}>
       <div className="flex items-center justify-between">
-        <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${T.C.blue.soft}`}>Quick Match • Step 3 of 4</span>
+        <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-xs ${T.C.blue.soft}`}>Quick Match • Step 3 of 4</span>
         <div className="flex gap-1.5">
           {pairs.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i < step ? 'w-2.5 bg-[#16A34A]' : i === step ? 'w-6 bg-[#0066CC]' : `w-2.5 ${T.well}`}`} />)}
         </div>
@@ -547,21 +547,21 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
       {step >= pairs.length ? (
         <div className={`rounded-2xl p-6 text-center space-y-2 ${T.C.emerald.soft}`}>
           <Check className="w-8 h-8 mx-auto" />
-          <div className="text-base font-black">You matched all four.</div>
+          <div className="kelvin-weight-medium text-base ">You matched all four.</div>
         </div>
       ) : (
         <>
           <div className={`rounded-2xl p-5 text-center space-y-1 ${T.C.blue.soft}`}>
-            <div className="text-[10px] font-black uppercase opacity-75">Match {step + 1} of 4</div>
-            <div className="text-xl sm:text-2xl font-black tracking-tight">{cur[0]}</div>
+            <div className="kelvin-weight-medium text-[10px] uppercase opacity-75">Match {step + 1} of 4</div>
+            <div className="kelvin-type-headline ">{cur[0]}</div>
           </div>
           <div className="space-y-2">
-            {wrongIdx !== null && <p role="status" className={`rounded-2xl p-3 text-sm ${T.C.amber.soft}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
+            {wrongIdx !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.amber.soft}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
             {choices.map((c, i) => (
               <button key={c.item} type="button" onClick={() => {
                 if (c.item === cur[1]) { sfx.pair(); setWrongIdx(null); if (step + 1 >= pairs.length) sfx.ok(); onStep(step + 1); }
                 else { sfx.err(); setWrongIdx(i); }
-              }} className={`w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm font-extrabold flex items-center justify-between active:scale-98 ${wrongIdx === i ? T.C.red.solid : T.well}`}>
+              }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98 ${wrongIdx === i ? T.C.red.solid : T.well}`}>
                 <span>{c.item}</span><ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
               </button>
             ))}
@@ -591,7 +591,7 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
   };
   return (
     <div className="space-y-3">
-      <p className="text-sm sm:text-base font-black leading-snug">{prompt}</p>
+      <p className="kelvin-type-callout ">{prompt}</p>
       <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${status === 'ok' ? T.C.emerald.soft : status === 'err' ? T.C.red.soft : T.well}`}>
         <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
           <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
@@ -599,19 +599,19 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
             <circle cx="40" cy="40" r="34" fill="none" stroke={status === 'ok' ? '#16A34A' : '#0A84FF'} strokeWidth="7"
               strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash} style={{ transition: `stroke-dashoffset 220ms ${SPRING}` }} />
           </svg>
-          <span className="absolute text-lg font-black tabular-nums">{val || '—'}</span>
+          <span className="kelvin-type-value absolute tabular-nums">{val || '—'}</span>
         </div>
         <div className="flex-1 min-w-0 space-y-1">
-          <div className="text-xs font-bold opacity-75">Unit</div>
-          <div className="text-base font-black truncate">{unit}</div>
-          {showHint && status !== 'ok' && <div className="text-xs font-bold">{hint}</div>}
-          <button type="button" onClick={() => setShowHint(!showHint)} className="text-[11px] font-extrabold underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>
+          <div className="kelvin-weight-medium text-xs opacity-75">Unit</div>
+          <div className="kelvin-weight-medium text-base truncate">{unit}</div>
+          {showHint && status !== 'ok' && <div className="kelvin-weight-medium text-xs ">{hint}</div>}
+          <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
         {['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
-            className={`h-11 rounded-full font-black text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : k === 'del' ? T.chip : T.orb}`}>
+            className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : k === 'del' ? T.chip : T.orb}`}>
             {k === 'del' ? <Delete className="w-4 h-4" /> : k === 'ok' ? <Check className="w-4 h-4 text-white" /> : k}
           </button>
         ))}
@@ -625,11 +625,11 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
 // ============================================================================
 function WordsUnlocked({ words, T }) {
   return <details className={`rounded-[22px] p-2 ${T.card}`}>
-    <summary className={`flex min-h-11 cursor-pointer items-center rounded-full px-4 text-xs font-extrabold focus-visible:underline ${T.chip}`}>+ Plain-English Words</summary>
+    <summary className={`kelvin-type-label flex min-h-11 cursor-pointer items-center rounded-full px-4 focus-visible:underline ${T.chip}`}>+ Plain-English Words</summary>
     <div className="px-3 pb-2 pt-3">
-      <h3 className="mb-2 text-sm font-black">Words to know</h3>
+      <h3 className="kelvin-type-headline mb-2 ">Words to know</h3>
       <dl className="space-y-2">{words.map(([word, meaning]) => <div key={word} className={`rounded-xl px-3 py-2 ${T.well}`}>
-        <dt className="text-xs font-black">{word}</dt><dd className={`mt-0.5 text-xs font-semibold leading-relaxed ${T.sub}`}>{meaning}</dd>
+        <dt className="kelvin-weight-medium text-xs ">{word}</dt><dd className={`kelvin-weight-medium mt-0.5 text-xs leading-relaxed ${T.sub}`}>{meaning}</dd>
       </div>)}</dl>
     </div>
   </details>;
@@ -689,8 +689,8 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_1fr_44px] items-center">
         <button type="button" onClick={onClose} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Save and close"><X className="w-5 h-5" /></button>
         <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-          <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
-          <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+          <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+          <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
         </div>
         <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
@@ -705,29 +705,29 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
             <>
               <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
-                  {ch.aimNote && <span className={`px-3 py-1 rounded-full text-[10px] font-black ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
+                  <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
+                  {ch.aimNote && <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[10px] ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
                 </div>
                 <BeatCopy beat={beat} lens={lens} />
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {!human && <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`px-3.5 py-2 rounded-full text-xs font-extrabold ${T.chip}`}>{deep ? '− Hide shop notes' : '+ Shop notes'}</button>}
+                  {!human && <button type="button" onClick={() => { sfx.tap(); setDeep(!deep); }} className={`kelvin-weight-semibold px-3.5 py-2 rounded-full text-xs ${T.chip}`}>{deep ? '− Hide shop notes' : '+ Shop notes'}</button>}
                   <button type="button" onClick={() => sfx.speak(beat.id, [...beatCopy(beat, lens), ...(!human ? [beat.bayCue] : [])].join('. '))}
-                    className={`px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
+                    className={`kelvin-weight-semibold px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
                     <Volume2 className="w-3.5 h-3.5" /><span>{sfx.speaking === beat.id ? 'Stop' : 'Speak'}</span>
                   </button>
                 </div>
                 {!human && deep && (
                   <div className="space-y-2 pt-1">
-                    <div className={`rounded-2xl p-3.5 text-xs font-bold flex items-start gap-2 ${T.C.blue.soft}`}><Wrench className="w-4 h-4 shrink-0 mt-0.5" /><span>{ch.bayCue}</span></div>
-                    <div className={`rounded-2xl p-3.5 text-xs font-bold ${T.C.amber.soft}`}>{ch.trap}</div>
-                    {ch.aimNote && <div className={`rounded-2xl p-3 text-[11px] font-bold ${T.well}`}>{ch.aimNote}</div>}
+                    <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs flex items-start gap-2 ${T.C.blue.soft}`}><Wrench className="w-4 h-4 shrink-0 mt-0.5" /><span>{ch.bayCue}</span></div>
+                    <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs ${T.C.amber.soft}`}>{ch.trap}</div>
+                    {ch.aimNote && <div className={`kelvin-weight-medium rounded-2xl p-3 text-[11px] ${T.well}`}>{ch.aimNote}</div>}
                   </div>
                 )}
               </div>
               {hasCoreTransfer(ch.num, step) ? <>
                 <CoreTransfer chapter={ch.num} step={step} selected={visualChoice} onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />
                 {ch.num >= 5 && ch.num !== 13 && <details key={ch.num + ':' + step} onToggle={(event) => setToolsOpen(event.currentTarget.open)} className={`min-w-0 rounded-[22px] p-2 ${T.card}`}>
-                  <summary className={`flex min-h-11 cursor-pointer items-center rounded-full px-4 text-xs font-extrabold focus-visible:underline ${T.chip}`}>Try the controls</summary>
+                  <summary className={`kelvin-type-label flex min-h-11 cursor-pointer items-center rounded-full px-4 focus-visible:underline ${T.chip}`}>Try the controls</summary>
                   {toolsOpen && <div className="pt-2"><LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} /></div>}
                 </details>}
               </> : <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
@@ -739,17 +739,17 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
           {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx} step={links} onStep={setLinks} />}
           {guided && step === 2 && (
             <div className={`rounded-[30px] p-4 sm:p-5 space-y-4 ${T.card}`}>
-              <p className={`text-xs font-extrabold ${T.sub}`}>One more</p>
-              <h2 className="text-lg font-black leading-snug">{EQUIPMENT_CHECK.stem[human ? 0 : 1]}</h2>
+              <p className={`kelvin-type-caption ${T.sub}`}>One more</p>
+              <h2 className="kelvin-type-title ">{EQUIPMENT_CHECK.stem[human ? 0 : 1]}</h2>
               {EQUIPMENT_CHECK.options.map(([learn, exam], index) =>
                 <button key={learn} type="button" disabled={correct} aria-pressed={picked === index}
                   onClick={() => setAnswer(index, index === 0)}
-                  className={`min-h-11 w-full rounded-2xl p-3 text-left text-sm font-bold ${picked === index ? correct ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>{human ? learn : exam}</button>
+                  className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-sm ${picked === index ? correct ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>{human ? learn : exam}</button>
               )}
-              {picked !== null && <p role="status" className={`rounded-2xl p-3 text-sm ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>{correct ? 'You’ve got it. ' : 'Look at the lines. '}{EQUIPMENT_CHECK.why[human ? 0 : 1]}</p>}
+              {picked !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>{correct ? 'You’ve got it. ' : 'Look at the lines. '}{EQUIPMENT_CHECK.why[human ? 0 : 1]}</p>}
               {correct && <details className={`rounded-2xl px-3 py-1 text-xs font-semibold ${T.well}`}>
-                <summary className="min-h-11 cursor-pointer py-3 font-extrabold">Can I work while I’m training?</summary>
-                <p className="pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
+                <summary className="kelvin-type-label min-h-11 cursor-pointer py-3 ">Can I work while I’m training?</summary>
+                <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
               </details>}
             </div>
           )}
@@ -757,13 +757,13 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
             <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('num'); }} className={`px-3 py-1 rounded-full text-xs font-extrabold ${finalSub === 'num' ? T.C.blue.solid : ''}`}>Keypad</button>
-                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('quiz'); }} className={`px-3 py-1 rounded-full text-xs font-extrabold ${finalSub === 'quiz' ? T.C.amber.solid : ''}`}>Exam check</button>
+                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('num'); }} className={`kelvin-weight-semibold px-3 py-1 rounded-full text-xs ${finalSub === 'num' ? T.C.blue.solid : ''}`}>Keypad</button>
+                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('quiz'); }} className={`kelvin-weight-semibold px-3 py-1 rounded-full text-xs ${finalSub === 'quiz' ? T.C.amber.solid : ''}`}>Exam check</button>
                 </div>
                 {finalSub === 'quiz' && (
                   <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                    <button type="button" onClick={() => setConf('sure')} className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 ${conf === 'sure' ? T.C.emerald.solid : ''}`}><Lock className="w-3 h-3" /><span>100% Sure</span></button>
-                    <button type="button" onClick={() => setConf('guess')} className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 ${conf === 'guess' ? T.C.amber.solid : ''}`}><HelpCircle className="w-3 h-3" /><span>Guessing</span></button>
+                    <button type="button" onClick={() => setConf('sure')} className={`kelvin-weight-semibold px-2.5 py-1 rounded-full text-[11px] flex items-center gap-1 ${conf === 'sure' ? T.C.emerald.solid : ''}`}><Lock className="w-3 h-3" /><span>100% Sure</span></button>
+                    <button type="button" onClick={() => setConf('guess')} className={`kelvin-weight-semibold px-2.5 py-1 rounded-full text-[11px] flex items-center gap-1 ${conf === 'guess' ? T.C.amber.solid : ''}`}><HelpCircle className="w-3 h-3" /><span>Guessing</span></button>
                   </div>
                 )}
               </div>
@@ -771,18 +771,18 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
                 <NumericRecallGate gate={numberGate} T={T} sfx={sfx} onSolved={() => { setNumDone(true); setFinalSub('quiz'); }} />
               ) : (
                 <div className="space-y-3">
-                  {human && <p className={`text-xs font-semibold ${T.sub}`}>Try it the way it’s asked on test day.</p>}
-                  <h2 className="text-base sm:text-lg font-black leading-snug">{renderStem(ch.qStem, true)}</h2>
+                  {human && <p className={`kelvin-type-caption ${T.sub}`}>Try it the way it’s asked on test day.</p>}
+                  <h2 className="kelvin-type-title ">{renderStem(ch.qStem, true)}</h2>
                   <div className="space-y-2">
                     {quizOpts.map((o, i) => (
                       <button key={o.item} type="button" disabled={correct}
                         onClick={() => setAnswer(i, o.ok)}
-                        className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 ${picked === null ? T.well : correct && o.ok ? T.C.emerald.solid : picked === i ? T.C.amber.solid : T.well}`}>
+                        className={`kelvin-weight-semibold w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-2 ${picked === null ? T.well : correct && o.ok ? T.C.emerald.solid : picked === i ? T.C.amber.solid : T.well}`}>
                         <span>{o.item}</span>{correct && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
                       </button>
                     ))}
                   </div>
-                  {picked !== null && <div className={`rounded-2xl p-3 text-xs font-extrabold ${T.C.blue.soft}`}>{ch.trap}</div>}
+                  {picked !== null && <div className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.C.blue.soft}`}>{ch.trap}</div>}
                 </div>
               )}
             </div>
@@ -792,7 +792,7 @@ function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMis
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-2 pb-5">
         <button type="button" disabled={!canNext}
           onClick={advance}
-          className={`w-full h-12 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 ${canNext ? T.C.blue.solid : `${T.well} opacity-50`}`}>
+          className={`kelvin-weight-semibold w-full h-12 rounded-full text-sm flex items-center justify-center gap-2 ${canNext ? T.C.blue.solid : `${T.well} opacity-50`}`}>
           <span>{step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -1169,31 +1169,31 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex items-center justify-between px-1 pt-1 pb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.blue.solid}`}><Sparkles className="w-4 h-4 text-white" /></div>
-                <div className="min-w-0"><div className="text-sm font-black truncate">Kelvin</div><div className={`text-[10px] font-bold ${T.muted}`}>v4.1 • EPA 608</div></div>
+                <div className="min-w-0"><div className="kelvin-weight-medium text-sm truncate">Kelvin</div><div className={`kelvin-weight-medium text-[10px] ${T.muted}`}>v4.1 • EPA 608</div></div>
               </div>
               <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Theme: ${themeMode}`}><ThemeIcon className="w-4 h-4" /></button>
             </div>
             <button type="button" onClick={() => { sfx.tap(); setSearchOpen(true); }}
-              className={`w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs font-extrabold ${T.chip}`}>
+              className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
               <Search className="w-4 h-4 shrink-0" /><span className="truncate">Search (⌘K)</span>
             </button>
             <nav className="space-y-1 pt-1">
               {navItems.map(({ id, label, Icon }) => (
                 <button key={id} type="button" onClick={() => { sfx.tap(); setTab(id); }}
-                  className={`w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-xs font-extrabold ${tab === id ? T.C.blue.solid : T.chip}`}>
+                  className={`kelvin-weight-semibold w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-xs ${tab === id ? T.C.blue.solid : T.chip}`}>
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
               ))}
             </nav>
           </div>
           <div className="space-y-2">
-            <div role="group" aria-label="Learn or Exam" className={`rounded-full p-1 grid grid-cols-2 text-center text-xs font-extrabold ${T.well}`}>
+            <div role="group" aria-label="Learn or Exam" className={`kelvin-weight-medium rounded-full p-1 grid grid-cols-2 text-center text-xs ${T.well}`}>
               <button type="button" onClick={() => setLens('simple')} aria-pressed={human} className={`py-1.5 rounded-full ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
               <button type="button" onClick={() => setLens('exam')} aria-pressed={!human} className={`py-1.5 rounded-full ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
             </div>
-            <button type="button" onClick={() => setMuted(!muted)} className={`w-full h-9 rounded-full text-xs font-extrabold ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
+            <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
-              className={`w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs font-extrabold ${T.C.amber.solid}`}>
+              className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.C.amber.solid}`}>
               <Zap className="w-4 h-4 shrink-0 text-[#111827]" /><span>Drills &amp; Proctor</span>
             </button>
           </div>
@@ -1209,19 +1209,19 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <ThemeIcon className="w-4 h-4" />
             </button>
             {!online ? (
-              <div role="group" aria-label="Learn or Exam" className={`w-[152px] mx-auto h-10 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold ${T.C.amber.solid}`}>
+              <div role="group" aria-label="Learn or Exam" className={`kelvin-weight-medium w-[152px] mx-auto h-10 rounded-full flex items-center justify-center gap-1.5 text-xs ${T.C.amber.solid}`}>
                 <WifiOff className="w-3.5 h-3.5 text-[#111827]" /><span>Offline</span>
               </div>
             ) : (
               <div role="group" aria-label="Learn or Exam" style={GLASS_BLUR} className={`w-[152px] mx-auto h-10 rounded-full p-1 grid grid-cols-2 items-center ${T.orb}`}>
-                <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
-                <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`h-full rounded-full text-xs font-extrabold ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
+                <button type="button" onClick={() => { sfx.tap(); setLens('simple'); }} aria-pressed={human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'simple' ? T.C.blue.solid : ''}`}>Learn</button>
+                <button type="button" onClick={() => { sfx.tap(); setLens('exam'); }} aria-pressed={!human} className={`kelvin-weight-semibold h-full rounded-full text-xs ${lens === 'exam' ? T.C.blue.solid : ''}`}>Exam</button>
               </div>
             )}
             <button type="button" onClick={() => { sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
               className={`relative w-11 h-11 rounded-full flex items-center justify-center ${T.C.amber.solid}`}>
               <Zap className="w-4 h-4 text-[#111827]" />
-              {dueBadge > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-black flex items-center justify-center">{dueBadge}</span>}
+              {dueBadge > 0 && <span className="kelvin-weight-medium absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] flex items-center justify-center">{dueBadge}</span>}
             </button>
           </div>
         </header>
@@ -1231,50 +1231,50 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           <PageFrame tab="path">
             <section className={`rounded-[32px] p-5 space-y-3.5 ${T.card}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C.blue.soft}`}>
+                <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>
                   {resumed ? 'Pick up here' : doneCount ? 'Your next lesson' : 'Start here'}
                 </span>
-                {doneCount > 0 && <span className="text-xs font-black tabular-nums">{doneCount}/{CORE_PATH.length} finished</span>}
+                {doneCount > 0 && <span className="kelvin-weight-semibold text-xs tabular-nums">{doneCount}/{CORE_PATH.length} finished</span>}
               </div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">{missionLabel}</h1>
-              <p className={`text-xs font-semibold ${T.sub}`}>
+              <h1 className="kelvin-type-display ">{missionLabel}</h1>
+              <p className={`kelvin-type-caption ${T.sub}`}>
                 {resumed ? `Chapter ${missionTarget.num} · Step ${drafts[missionTarget.id].step + 1}` : !doneCount ? 'Look at two machines. Spot one difference.' : `Chapter ${missionTarget.num} · ${missionTarget.page}`}
               </p>
               <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }}
-                className={`min-h-11 w-full rounded-full px-4 py-2 text-sm font-extrabold flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
+                className={`kelvin-weight-semibold min-h-11 w-full rounded-full px-4 py-2 text-sm flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
                 <span>{resumed ? 'Continue lesson' : !doneCount ? 'Start first lesson' : `Start Chapter ${missionTarget.num}`}</span><ChevronRight className="w-4 h-4 shrink-0" />
               </button>
-              {doneCount > 0 && <p className={`text-xs font-semibold tabular-nums ${T.muted}`}>{completionPct}% finished · {rememberedCount} remembered later</p>}
+              {doneCount > 0 && <p className={`kelvin-type-caption tabular-nums ${T.muted}`}>{completionPct}% finished · {rememberedCount} remembered later</p>}
             </section>
 
             {result && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
-              <p role="status" className="text-sm font-extrabold">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
-              <p className="text-xs font-semibold">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
-              {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.well}`}>Practice again</button>}
+              <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
+              <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
+              {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
             </section>}
 
             {(nextReview || reviewChapter) && <section className={`rounded-[24px] p-4 space-y-2 ${T.card}`} aria-label="Quick Memory Refresh">
-              <h2 className="text-sm font-black">Quick Memory Refresh</h2>
+              <h2 className="kelvin-type-title ">Quick Memory Refresh</h2>
               {reviewChapter ? <>
-                <p className="text-sm font-semibold">{reviewWords.stem}</p>
+                <p className="kelvin-type-callout ">{reviewWords.stem}</p>
                 {reviewWords.options.map((option, index) => <button key={option.item} type="button" disabled={reviewPick !== null}
-                  onClick={() => answerReview(index)} className={`min-h-11 w-full rounded-2xl p-3 text-left text-xs font-bold ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
-                {reviewPick !== null && <p role="status" className={`p-2 text-xs font-bold ${T.sub}`}>{reviewWords.options[reviewPick].ok ? 'Remembered later. ' : 'Worth another look. '}{reviewWords.why}</p>}
-                <button type="button" onClick={() => { setReviewId(null); setReviewPick(null); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>
-              </> : <button type="button" onClick={() => { sfx.tap(); setReviewId(nextReview.id); setReviewPick(null); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.chip}`}>Try one question</button>}
+                  onClick={() => answerReview(index)} className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-xs ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
+                {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? 'Remembered later. ' : 'Worth another look. '}{reviewWords.why}</p>}
+                <button type="button" onClick={() => { setReviewId(null); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>
+              </> : <button type="button" onClick={() => { sfx.tap(); setReviewId(nextReview.id); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
             </section>}
 
             <details className={`rounded-[24px] p-3 ${T.card}`}>
-              <summary className="min-h-11 cursor-pointer rounded-full px-2 py-3 text-sm font-extrabold focus-visible:underline">About the ESCO Exam &amp; Certification</summary>
+              <summary className="kelvin-type-label min-h-11 cursor-pointer rounded-full px-2 py-3 focus-visible:underline">About the ESCO Exam &amp; Certification</summary>
               <div className="space-y-2 px-2 pb-2">
-                <p className={`text-xs font-semibold ${T.sub}`}>Chapter 1 of the manual is here whenever you want it. You don’t need to finish it to keep learning.</p>
-                <button type="button" onClick={() => { sfx.tap(); setActiveChId('ch1'); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.chip}`}>{drafts.ch1 ? 'Continue Chapter 1' : 'Open Chapter 1'}</button>
+                <p className={`kelvin-type-caption ${T.sub}`}>Chapter 1 of the manual is here whenever you want it. You don’t need to finish it to keep learning.</p>
+                <button type="button" onClick={() => { sfx.tap(); setActiveChId('ch1'); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{drafts.ch1 ? 'Continue Chapter 1' : 'Open Chapter 1'}</button>
               </div>
             </details>
 
             <div className="flex min-w-0 flex-wrap gap-2">
-              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.chip}`}>Fridge warm-up</button>
-              <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`min-h-11 rounded-full px-4 text-xs font-black ${T.chip}`}>25-Q Proctor</button>
+              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Fridge warm-up</button>
+              <button type="button" onClick={() => { sfx.tap(); setExamMode('proctor'); setExamOpen(true); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>25-Q Proctor</button>
             </div>
 
             <section className="flex items-center justify-between gap-2 overflow-x-auto py-1 no-scrollbar">
@@ -1282,9 +1282,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <button key={deck.id} type="button" onClick={() => { sfx.tap(); setStoryQuiz(false); setStoryState({ deck, idx: 0, paused: false }); }}
                   className="shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                   <div className={`w-14 h-14 rounded-full p-[3px] bg-gradient-to-tr ${deck.ring}`}>
-                    <div className={`w-full h-full rounded-full flex items-center justify-center font-black text-xs ${T.card}`}>{deck.items.length}</div>
+                    <div className={`kelvin-weight-medium w-full h-full rounded-full flex items-center justify-center text-xs ${T.card}`}>{deck.items.length}</div>
                   </div>
-                  <span className="text-[11px] font-extrabold">{deck.label}</span>
+                  <span className="kelvin-weight-medium text-[11px] ">{deck.label}</span>
                 </button>
               ))}
             </section>
@@ -1294,8 +1294,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               return (
                 <section key={u.uId} className="space-y-5">
                   <div className={`rounded-full px-4 py-2 flex items-center justify-between ${T.C[u.tone].soft}`}>
-                    <span className="text-xs font-black">{human ? HUMAN_UNITS[u.uId] : u.title}</span>
-                    <span className="text-xs font-black tabular-nums">{doneU}/{u.chs.length}</span>
+                    <span className="kelvin-weight-medium text-xs ">{human ? HUMAN_UNITS[u.uId] : u.title}</span>
+                    <span className="kelvin-weight-semibold text-xs tabular-nums">{doneU}/{u.chs.length}</span>
                   </div>
                   <div className="flex flex-col items-center space-y-5">
                     {u.chs.map((c, idx) => {
@@ -1308,17 +1308,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                           <div className="relative">
                             {isTarget && <div className="absolute -inset-2 rounded-full motion-safe:animate-pulse opacity-35" style={{ backgroundColor: T.C.blue.hex }} />}
                             <button type="button" aria-expanded={pop} aria-label={`Chapter ${c.num}: ${human ? HUMAN_CHAPTERS[c.num - 1] : c.label}`} onClick={() => { sfx.tap(); setPopChId(pop ? null : c.id); }}
-                              className={`relative w-16 h-16 rounded-full flex items-center justify-center font-black text-base active:scale-95 transition-transform ${cls}`}>
+                              className={`kelvin-weight-semibold relative w-16 h-16 rounded-full flex items-center justify-center text-base active:scale-95 transition-transform ${cls}`}>
                               {state === 'remembered' ? <Check className="w-6 h-6 text-white" /> : state === 'practice' ? <RotateCcw className="w-5 h-5 text-[#111827]" /> : <span>{c.num}</span>}
                             </button>
                           </div>
-                          <span className="mt-1.5 text-xs font-extrabold">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
-                          {state !== 'new' && <span className={`text-[10px] font-semibold ${T.sub}`}>{state === 'remembered' ? 'Remembered later' : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
+                          <span className="kelvin-weight-medium mt-1.5 text-xs ">{human ? HUMAN_CHAPTERS[c.num - 1] : c.label}</span>
+                          {state !== 'new' && <span className={`kelvin-weight-medium text-[10px] ${T.sub}`}>{state === 'remembered' ? 'Remembered later' : state === 'practice' ? 'Practice again' : 'Finished'}</span>}
                           {pop && (
                             <div style={GLASS_BLUR} className={`mt-2 rounded-full p-1.5 pl-3.5 flex items-center gap-2 ${T.glass}`}>
-                              <span className="text-[11px] font-extrabold">{c.page}</span>
+                              <span className="kelvin-weight-medium text-[11px] ">{c.page}</span>
                               <button type="button" onClick={() => { sfx.ok(); setPopChId(null); setActiveChId(c.id); }}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>{drafts[c.id] ? 'Continue' : state === 'new' ? 'Start' : 'Review'}</button>
+                                className={`kelvin-weight-semibold px-3.5 py-1.5 rounded-full text-xs ${T.C.blue.solid}`}>{drafts[c.id] ? 'Continue' : state === 'new' ? 'Start' : 'Review'}</button>
                             </div>
                           )}
                         </div>
@@ -1337,7 +1337,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {['All', 'Saved', 'Intro', 'Core'].map((f) => (
                 <button key={f} type="button" onClick={() => { sfx.tap(); setReelFilter(f); setReelQuizId(null); }}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-extrabold ${reelFilter === f ? T.chipOn : T.chip}`}>
+                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1.5 rounded-full text-xs ${reelFilter === f ? T.chipOn : T.chip}`}>
                   {f === 'Saved' ? `Saved (${savedBeats.length})` : f}
                 </button>
               ))}
@@ -1345,8 +1345,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             {reelFeed.length === 0 ? (
               <div className={`rounded-[32px] p-8 text-center space-y-3 ${T.card}`}>
                 <Bookmark className="w-8 h-8 mx-auto opacity-60" />
-                <h3 className="text-lg font-black">No Saved Reels Yet</h3>
-                <button type="button" onClick={() => setReelFilter('All')} className={`px-5 py-2.5 rounded-full text-xs font-extrabold ${T.C.blue.solid}`}>Browse all lessons</button>
+                <h3 className="kelvin-type-headline ">No Saved Reels Yet</h3>
+                <button type="button" onClick={() => setReelFilter('All')} className={`kelvin-weight-semibold px-5 py-2.5 rounded-full text-xs ${T.C.blue.solid}`}>Browse all lessons</button>
               </div>
             ) : (
               <div className="h-[calc(100dvh-205px)] overflow-y-auto snap-y snap-mandatory space-y-4 no-scrollbar">
@@ -1355,12 +1355,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                     const [prompt, a, b] = human ? HUMAN_REEL_CHECKS[Math.floor(Number(entry.gateId.slice(2)) / 4)] : entry.gate, picked = solvedGates[entry.gateId];
                     return (
                       <article key={entry.gateId} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-6 flex flex-col items-center justify-center text-center space-y-4 ${T.card}`}>
-                        <span className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${T.C.amber.solid}`}>Quick check</span>
-                        <h3 className="text-xl sm:text-2xl font-black max-w-[26ch] leading-tight">{prompt}</h3>
+                        <span className={`kelvin-weight-medium px-3.5 py-1 rounded-full text-xs ${T.C.amber.solid}`}>Quick check</span>
+                        <h3 className="kelvin-type-headline max-w-[26ch] ">{prompt}</h3>
                         <div className="w-full max-w-xs space-y-2.5">
                           {[a, b].map((choice, cIdx) => (
                             <button key={choice} type="button" onClick={() => { setSolvedGates((s) => ({ ...s, [entry.gateId]: cIdx })); cIdx === 0 ? sfx.ok() : sfx.err(); }}
-                              className={`w-full h-12 rounded-full px-5 text-sm font-black ${picked === undefined ? T.orb : cIdx === 0 ? T.C.emerald.solid : picked === cIdx ? T.C.red.solid : T.well}`}>{choice}</button>
+                              className={`kelvin-weight-semibold w-full h-12 rounded-full px-5 text-sm ${picked === undefined ? T.orb : cIdx === 0 ? T.C.emerald.solid : picked === cIdx ? T.C.red.solid : T.well}`}>{choice}</button>
                           ))}
                         </div>
                       </article>
@@ -1372,8 +1372,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                     <article key={b.id} className={`snap-start min-h-[calc(100dvh-215px)] rounded-[34px] p-5 flex flex-col justify-between relative ${T.card}`}>
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C[b.tone].soft}`}>Ch {b.num} • {b.page}</span>
-                          <span className="text-[11px] font-bold opacity-60">Swipe ↑↓</span>
+                          <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[b.tone].soft}`}>Ch {b.num} • {b.page}</span>
+                          <span className="kelvin-weight-medium text-[11px] opacity-60">Swipe ↑↓</span>
                         </div>
                         {!flipped ? (
                           <>
@@ -1384,11 +1384,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                           </>
                         ) : (
                           <div className="min-w-0 space-y-2 pt-1">
-                            <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${T.C.amber.solid}`}>Quiz Flip</span>
-                            <h3 className="text-sm font-black">{renderStem(b.qStem, true)}</h3>
+                            <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C.amber.solid}`}>Quiz Flip</span>
+                            <h3 className="kelvin-type-headline ">{renderStem(b.qStem, true)}</h3>
                             {rOpts.map((o, i) => (
                               <button key={o.item} type="button" onClick={() => { setReelPick(i); o.ok ? sfx.ok() : sfx.err(); }}
-                                className={`w-full p-3 rounded-2xl text-left text-xs font-extrabold ${reelPick !== null ? (o.ok ? T.C.emerald.solid : reelPick === i ? T.C.red.solid : T.well) : T.well}`}>
+                                className={`kelvin-weight-semibold w-full p-3 rounded-2xl text-left text-xs ${reelPick !== null ? (o.ok ? T.C.emerald.solid : reelPick === i ? T.C.red.solid : T.well) : T.well}`}>
                                 {o.item}
                               </button>
                             ))}
@@ -1426,19 +1426,19 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex gap-1.5 overflow-x-auto py-1 no-scrollbar">
               {[['pt',human ? 'Boiling & Pipe Temps' : 'Live PT & Math'],['cycle','How Cooling Works'],['vac','Moisture vs. Leak'],['ozone',human ? 'Earth’s Shield' : 'Ozone & ASHRAE'],['tank',human ? 'Fill a Tank' : 'Cylinder Fill'],['rules',human ? 'Which Machine?' : 'Certification Types'],['compare','Compare Gases'],['figures','Study Diagrams']].map(([id, lbl]) => (
                 <button key={id} type="button" aria-pressed={labTab === id} onClick={() => { sfx.tap(); setLabTab(id); }}
-                  className={`min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
+                  className={`kelvin-weight-semibold min-h-11 shrink-0 px-3.5 py-2 rounded-full text-xs ${labTab === id ? T.C.blue.solid : T.chip}`}>{lbl}</button>
               ))}
             </div>
             {labTab === 'compare' ? (
               <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} />
             ) : labTab === 'figures' ? (
               <section className="space-y-3">
-                <h2 className="text-xl font-black">Study Diagrams</h2>
-                <p className="text-xs opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
+                <h2 className="kelvin-type-title ">Study Diagrams</h2>
+                <p className="kelvin-type-caption opacity-80">Recognize the shapes from the ESCO manual. Tap a part to see what it does.</p>
                 <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar" aria-label="Diagram topics">
                   {FIGURE_CHAPTERS.map(([chapter, title]) => (
                     <button key={chapter} type="button" aria-pressed={labFigure === chapter} onClick={() => setLabFigure(chapter)}
-                      className={'min-h-11 shrink-0 rounded-full px-3 text-xs font-bold ' + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
+                      className={"kelvin-weight-semibold min-h-11 shrink-0 rounded-full px-3 text-xs " + (labFigure === chapter ? T.chipOn : T.chip)}>{title}</button>
                   ))}
                 </div>
                 <ChapterFigure key={labFigure} chapter={labFigure} T={T} lens={lens} sfx={sfx} />
@@ -1453,10 +1453,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         <div className="kelvin-mobile-dock md:hidden fixed bottom-3 inset-x-4 max-w-md mx-auto z-30 space-y-2 pointer-events-none">
           {!hideAccessory && tab === 'path' && resumed && (
             <div style={GLASS_BLUR} className={`h-10 rounded-full px-3 flex items-center justify-between gap-2 min-w-0 pointer-events-auto ${T.glass}`}>
-              <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }} className="text-xs font-extrabold truncate min-w-0 text-left flex-1">
+              <button type="button" onClick={() => { sfx.tap(); setActiveChId(missionTarget.id); }} className="kelvin-weight-semibold text-xs truncate min-w-0 text-left flex-1">
                 Continue: {missionLabel}
               </button>
-              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black ${T.chip}`}>
+              <button type="button" onClick={() => { sfx.tap(); setShowWarmup(true); }} className={`kelvin-weight-semibold shrink-0 px-2.5 py-1 rounded-full text-[10px] ${T.chip}`}>
                 Guide
               </button>
             </div>
@@ -1465,7 +1465,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <nav style={GLASS_BLUR} className={`flex-1 min-w-0 grid grid-cols-4 p-1.5 rounded-full items-center ${T.glass}`}>
               {navItems.map(({ id, label, Icon }) => (
                 <button key={id} type="button" onClick={() => { sfx.tap(); setTab(id); }}
-                  className={`py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition-all ${tab === id ? T.C.blue.solid : ''}`}>
+                  className={`kelvin-weight-semibold py-1.5 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all ${tab === id ? T.C.blue.solid : ''}`}>
                   <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
                 </button>
               ))}
@@ -1490,7 +1490,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               <div className={`flex-1 min-w-0 h-11 rounded-full px-3.5 flex items-center gap-2 ${T.sheetCard}`}>
                 <Search className="w-4 h-4 opacity-65 shrink-0" />
                 <input autoFocus value={searchQ} onChange={(e) => setSearchQ(e.target.value)}
-                  placeholder={human ? 'Try “leak” or “fridge”…' : 'Search 500 microns, R-454B, AHRI 700…'} aria-label="Search Kelvin" className="w-full min-w-0 bg-transparent text-xs font-bold focus:outline-none" />
+                  placeholder={human ? 'Try “leak” or “fridge”…' : 'Search 500 microns, R-454B, AHRI 700…'} aria-label="Search Kelvin" className="kelvin-weight-regular w-full min-w-0 bg-transparent text-xs focus:outline-none" />
                 {searchQ && <button type="button" onClick={() => setSearchQ('')} className="shrink-0"><X className="w-4 h-4 opacity-60" /></button>}
               </div>
               <button type="button" onClick={() => setSearchOpen(false)} className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button>
@@ -1498,7 +1498,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
               {['All', 'Chapters', 'Gases', 'Exam Qs'].map((sc) => (
                 <button key={sc} type="button" onClick={() => { sfx.tap(); setSearchScope(sc); }}
-                  className={`shrink-0 px-3.5 py-1 rounded-full text-[11px] font-extrabold ${searchScope === sc ? T.chipOn : T.chip}`}>{sc}</button>
+                  className={`kelvin-weight-semibold shrink-0 px-3.5 py-1 rounded-full text-[11px] ${searchScope === sc ? T.chipOn : T.chip}`}>{sc}</button>
               ))}
             </div>
           </div>
@@ -1509,8 +1509,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             if (h.kind === 'ch') setActiveChId(h.id); else if (h.kind === 'ref') { setTab('chart'); setDetailRef(h.ref); } else { setExamMode('practice'); setExamDom(h.dom); setExamOpen(true); }
           }} className={`w-full rounded-2xl p-3.5 text-left space-y-1 min-w-0 ${T.sheetCard}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-black truncate min-w-0">{h.title}</span>
-              <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-black ${T.C.blue.soft}`}>{h.badge}</span>
+              <span className="kelvin-weight-medium text-xs truncate min-w-0">{h.title}</span>
+              <span className={`kelvin-weight-medium shrink-0 px-2.5 py-0.5 rounded-full text-[10px] ${T.C.blue.soft}`}>{h.badge}</span>
             </div>
             <div className={`text-[11px] line-clamp-2 ${T.sub}`}>{h.sub}</div>
           </button>
@@ -1519,34 +1519,34 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 3. Refrigerant comparison Sheet */}
       <NativeSheet open={compareOpen} onClose={() => setCompareOpen(false)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Compare Gases</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Compare Gases</span><button type="button" onClick={() => setCompareOpen(false)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
       {/* 4. Gas Detail Sheet */}
       <NativeSheet open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-base font-black">{detailRef?.ref} • Page 16 Chart</span><button type="button" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
+        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-base ">{detailRef?.ref} • Page 16 Chart</span><button type="button" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
         footer={detailRef && (
           <button type="button" onClick={() => { const r = detailRef.ref; setDetailRef(null); setComparePair([r === 'R-410A' ? 'R-454B' : 'R-410A', r]); setCompareOpen(true); }}
-            className={`w-full h-11 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
+            className={`kelvin-weight-semibold w-full h-11 rounded-full text-xs flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
             <ArrowLeftRight className="w-4 h-4 text-white" /><span>+ Compare {detailRef.ref}</span>
           </button>
         )}>
         {detailRef && (
-          <div className="space-y-2.5 text-xs font-bold">
+          <div className="kelvin-weight-medium space-y-2.5 text-xs ">
             <div className={`rounded-2xl p-4 space-y-1 ${T.sheetCard}`}>
-              <div className="text-[10px] font-black uppercase opacity-65">Composition</div>
-              <div className="text-sm font-black">{detailRef.name}</div>
+              <div className="kelvin-weight-medium text-[10px] uppercase opacity-65">Composition</div>
+              <div className="kelvin-weight-medium text-sm ">{detailRef.name}</div>
             </div>
             <div className={`rounded-2xl p-4 space-y-1.5 ${T.sheetCard}`}>
-              <div className="flex justify-between"><span>Family:</span><span className="font-black">{detailRef.family}</span></div>
-              <div className="flex justify-between"><span>ASHRAE 34 Safety:</span><span className="font-black">{detailRef.ashrae}</span></div>
-              <div className="flex justify-between tabular-nums"><span>ODP / 100-Yr GWP:</span><span className="font-black">{detailRef.odp} / {detailRef.gwp}</span></div>
-              <div className="flex justify-between"><span>104°F Liquid Pressure:</span><span className="font-black">{detailRef.pressure}</span></div>
+              <div className="flex justify-between"><span>Family:</span><span className="kelvin-weight-medium ">{detailRef.family}</span></div>
+              <div className="flex justify-between"><span>ASHRAE 34 Safety:</span><span className="kelvin-weight-medium ">{detailRef.ashrae}</span></div>
+              <div className="flex justify-between tabular-nums"><span>ODP / 100-Yr GWP:</span><span className="kelvin-weight-medium ">{detailRef.odp} / {detailRef.gwp}</span></div>
+              <div className="flex justify-between"><span>104°F Liquid Pressure:</span><span className="kelvin-weight-medium ">{detailRef.pressure}</span></div>
             </div>
             <div className={`rounded-2xl p-4 space-y-1 ${T.C.blue.soft}`}>
-              <div className="text-[10px] font-black uppercase">Common Use &amp; Rule</div>
-              <div className="font-extrabold">{detailRef.use} — {detailRef.rule}</div>
+              <div className="kelvin-weight-medium text-[10px] uppercase">Common Use &amp; Rule</div>
+              <div className="kelvin-weight-medium ">{detailRef.use} — {detailRef.rule}</div>
             </div>
           </div>
         )}
@@ -1554,17 +1554,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 5. Verbatim Manual Sheet */}
       <NativeSheet open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
-        header={<div className="flex items-center justify-between"><span className="text-sm font-black">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
+        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
         {verbatimCh && (
           <div className="space-y-3 text-xs sm:text-sm">
             <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
-              <h3 className="text-base font-black">Ch {verbatimCh.num}: {verbatimCh.label}</h3>
-              {verbatimCh.aimNote && <div className={`rounded-xl p-2.5 text-xs font-black ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
-              <p className="leading-relaxed font-semibold">{verbatimCh.source}</p>
+              <h3 className="kelvin-type-headline ">Ch {verbatimCh.num}: {verbatimCh.label}</h3>
+              {verbatimCh.aimNote && <div className={`kelvin-weight-medium rounded-xl p-2.5 text-xs ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
+              <p className="kelvin-type-callout ">{verbatimCh.source}</p>
             </div>
             <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
             <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
-            <div className={`rounded-2xl p-3.5 text-xs font-bold ${T.C.blue.soft}`}>{verbatimCh.bayCue}</div>
+            <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs ${T.C.blue.soft}`}>{verbatimCh.bayCue}</div>
           </div>
         )}
       </NativeSheet>
@@ -1578,9 +1578,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               {storyState.deck.items.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= storyState.idx ? 'bg-white' : 'bg-white/25'}`} />)}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black">{storyState.deck.label} • {storyState.idx + 1}/{storyState.deck.items.length}</span>
+              <span className="kelvin-weight-medium text-xs ">{storyState.deck.label} • {storyState.idx + 1}/{storyState.deck.items.length}</span>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setStoryQuiz(!storyQuiz)} className="px-3 h-9 rounded-full bg-[#F59E0B] text-[#111827] text-xs font-black">{storyQuiz ? 'Story' : 'Quiz Flip'}</button>
+                <button type="button" onClick={() => setStoryQuiz(!storyQuiz)} className="kelvin-weight-semibold px-3 h-9 rounded-full bg-[#F59E0B] text-[#111827] text-xs ">{storyQuiz ? 'Story' : 'Quiz Flip'}</button>
                 <button type="button" onClick={() => setStoryState((s) => ({ ...s, paused: !s.paused }))} aria-label={storyState.paused ? 'Play story' : 'Pause story'} className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
                   {storyState.paused ? <Play className="w-4 h-4 text-white" /> : <Pause className="w-4 h-4 text-white" />}
                 </button>
@@ -1592,23 +1592,23 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="my-auto space-y-4">
             {!storyQuiz ? (
               <>
-                <span className="px-3.5 py-1 rounded-full bg-white/15 text-xs font-extrabold">Chapter {storyState.deck.items[storyState.idx][2]}</span>
-                <h2 className="text-3xl font-black">{storyState.deck.items[storyState.idx][0]}</h2>
-                <p className="text-base font-bold text-white/90">{storyState.deck.items[storyState.idx][1]}</p>
+                <span className="kelvin-weight-medium px-3.5 py-1 rounded-full bg-white/15 text-xs ">Chapter {storyState.deck.items[storyState.idx][2]}</span>
+                <h2 className="kelvin-type-title ">{storyState.deck.items[storyState.idx][0]}</h2>
+                <p className="kelvin-type-callout text-white/90">{storyState.deck.items[storyState.idx][1]}</p>
               </>
             ) : (
               <div className="rounded-[28px] p-5 bg-[#1D1D24] text-left space-y-2.5">
-                <div className="text-sm font-black">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qStem}</div>
-                <div className="p-3 rounded-2xl bg-[#15803D] text-white text-xs font-extrabold">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
+                <div className="kelvin-weight-medium text-sm ">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qStem}</div>
+                <div className="kelvin-weight-medium p-3 rounded-2xl bg-[#15803D] text-white text-xs ">{CHAPTERS[storyState.deck.items[storyState.idx][2] - 1].qOpts[0]}</div>
               </div>
             )}
             </div>
           </div>
           <div className="shrink-0 max-w-md w-full mx-auto flex gap-2">
-            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => ({ ...s, idx: Math.max(0, s.idx - 1) })); }} className="h-11 px-4 rounded-full bg-white/15 text-xs font-extrabold">Prev</button>
+            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => ({ ...s, idx: Math.max(0, s.idx - 1) })); }} className="kelvin-weight-semibold h-11 px-4 rounded-full bg-white/15 text-xs ">Prev</button>
             <button type="button" onClick={() => { const n = storyState.deck.items[storyState.idx][2]; setStoryState(null); setActiveChId(`ch${n}`); }}
-              className="flex-1 h-11 rounded-full bg-[#0066CC] text-white text-xs font-extrabold">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
-            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => (s.idx + 1 < s.deck.items.length ? { ...s, idx: s.idx + 1 } : null)); }} className="h-11 px-4 rounded-full bg-white/15 text-xs font-extrabold">Next</button>
+              className="kelvin-weight-semibold flex-1 h-11 rounded-full bg-[#0066CC] text-white text-xs ">Open Chapter {storyState.deck.items[storyState.idx][2]}</button>
+            <button type="button" onClick={() => { setStoryQuiz(false); setStoryState((s) => (s.idx + 1 < s.deck.items.length ? { ...s, idx: s.idx + 1 } : null)); }} className="kelvin-weight-semibold h-11 px-4 rounded-full bg-white/15 text-xs ">Next</button>
           </div>
         </div>
       )}
