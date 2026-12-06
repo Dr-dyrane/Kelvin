@@ -86,8 +86,18 @@
     background-color: var(--kelvin-identity-rule);
     pointer-events: none;
   }
+  .kelvin-identity-row:active { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-identity-row > :is(.kelvin-identity-orb, .kelvin-identity-chevron) {
+      transition: transform var(--kelvin-motion-press) var(--kelvin-ease-settle);
+    }
+    .kelvin-identity-row:active > .kelvin-identity-orb { transform: scale(.92); }
+    .kelvin-identity-row:active > .kelvin-identity-chevron { transform: translateX(2px); }
+    .kelvin-identity-row:dir(rtl):active > .kelvin-identity-chevron { transform: translateX(-2px); }
+    .kelvin-identity-check { animation: kelvin-identity-confirm 160ms var(--kelvin-ease-settle); }
+  }
   @media (hover: hover) and (pointer: fine) {
-    .kelvin-identity-row:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+    .kelvin-identity-row:hover:not(:active) { background: color-mix(in srgb, currentColor 6%, transparent); }
   }
   @media (forced-colors: active) {
     .kelvin-identity-orb {
@@ -100,4 +110,9 @@
     .kelvin-identity-group { --kelvin-identity-rule: CanvasText; }
     .kelvin-identity-group :is(.kelvin-identity-row, .kelvin-identity-fact)::before { forced-color-adjust: none; }
   }
+}
+
+@keyframes kelvin-identity-confirm {
+  from { opacity: .72; transform: scale(.84); }
+  to { opacity: 1; transform: scale(1); }
 }

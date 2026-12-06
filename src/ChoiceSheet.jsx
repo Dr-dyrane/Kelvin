@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 
+// A fallback for interrupted animations or engines that omit animationend.
+const EXIT_FALLBACK = 260;
+
 export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, side = 'right', children, roomy = false, icon: Icon }) {
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -14,17 +17,21 @@ export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
+  function finishDismiss() {
+    if (closeTimer.current === null) return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+    closeRef.current();
+  }
+
   function dismiss() {
     if (closeTimer.current !== null) return;
-    if (!window.matchMedia('(width < 48rem) and (prefers-reduced-motion: no-preference)').matches) {
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       closeRef.current();
       return;
     }
+    closeTimer.current = window.setTimeout(finishDismiss, EXIT_FALLBACK);
     setClosing(true);
-    closeTimer.current = window.setTimeout(() => {
-      closeTimer.current = null;
-      closeRef.current();
-    }, 230);
   }
 
   function escape() {
@@ -49,6 +56,9 @@ export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, 
     setClosing(false);
     opener.current = document.activeElement;
     el.showModal();
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stopIfReduced = event => { if (event.matches) finishDismiss(); };
+    preference.addEventListener?.('change', stopIfReduced);
     // The body handles its own contained scroll. Avoid propelling the document
     // from the scrim, title, or handle, without changing the document viewport.
     const keepScrollInBody = event => {
@@ -61,6 +71,7 @@ export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, 
     window.addEventListener('touchmove', keepScrollInBody, { passive: false, capture: true });
     heading.current?.focus({ preventScroll: true });
     return () => {
+      preference.removeEventListener?.('change', stopIfReduced);
       window.removeEventListener('wheel', keepScrollInBody, true);
       window.removeEventListener('touchmove', keepScrollInBody, true);
       window.clearTimeout(closeTimer.current);
@@ -83,6 +94,15 @@ export default function ChoiceSheet({ T, open = true, onClose, onEscape, label, 
     <dialog ref={dialog} aria-labelledby={id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell}`}
       onCancel={event => { event.preventDefault(); escape(); }}
+      onAnimationEnd={event => {
+        if (event.target === event.currentTarget && event.animationName === 'kelvin-choice-sheet-out') finishDismiss();
+      }}
+      onKeyDownCapture={event => {
+        if (closeTimer.current !== null) { event.preventDefault(); event.stopPropagation(); }
+      }}
+      onClickCapture={event => {
+        if (closeTimer.current !== null) { event.preventDefault(); event.stopPropagation(); }
+      }}
       onKeyDown={event => {
         if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); escape(); }
         if (event.key !== 'Tab') return;

@@ -140,7 +140,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const overlay = useRef(null);
   useLegacyOverlay(true, overlay, onClose);
   const lessonBody = useRef(null);
-  usePhaseReveal(lessonBody, step);
+  usePhaseReveal(lessonBody, step, { depth: step });
 
   const beat = guided && step === 2 ? ch.beats[3] : ch.beats[step];
   const human = lens === 'simple';

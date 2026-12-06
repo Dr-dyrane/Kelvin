@@ -35,7 +35,7 @@ export function IdentityRow({ T, identity, icon, title, detail, value, valueNote
       {value != null && <span className="kelvin-type-label block tabular-nums">{value}</span>}
       {valueNote && <span className={`kelvin-type-caption block ${T.sub}`}>{valueNote}</span>}
     </span>}
-    {showCheck && current ? <Check size={18} className="shrink-0" aria-hidden="true" />
-      : affordance && <ChevronRight size={15} className={`shrink-0 ${T.muted}`} aria-hidden="true" />}
+    {showCheck && current ? <Check size={18} className="kelvin-identity-check shrink-0" aria-hidden="true" />
+      : affordance && <ChevronRight size={15} className={`kelvin-identity-chevron shrink-0 ${T.muted}`} aria-hidden="true" />}
   </button>;
 }

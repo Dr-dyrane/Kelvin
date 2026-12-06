@@ -117,7 +117,7 @@ export default function ReelIllustration({ id, chapter }) {
   if (!cue) return null;
   const [, description, kind, tone] = cue;
   return (
-    <svg className="pointer-events-none mx-auto block h-[5.5rem] w-full max-w-72 sm:h-28" viewBox="0 0 256 96"
+    <svg className="kelvin-scroll-ink pointer-events-none mx-auto block h-[5.5rem] w-full max-w-72 sm:h-28" viewBox="0 0 256 96"
       role="img" aria-labelledby={titleId} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
       <title id={titleId}>{description}</title>

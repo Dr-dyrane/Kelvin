@@ -1,3 +1,4 @@
+import { Gauge } from 'lucide-react';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -170,7 +171,10 @@ export default function VacStage({ T, lens, sfx }) {
           {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="11" fontWeight="800" className="tabular-nums">{sec}</text>)}
           <text x="192" y="191" textAnchor="middle" fill={muted} fontSize="11.5" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
-        <p className={"kelvin-type-caption px-3 pb-2.5 tabular-nums " + T.sub}>{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</p>
+        <p className={"kelvin-scroll-anchor flex items-center gap-1.5 kelvin-type-caption px-3 pb-2.5 tabular-nums " + T.sub}>
+          <Gauge size={14} className="kelvin-scroll-ink shrink-0" aria-hidden="true" />
+          {exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}
+        </p>
       </div>
       {closed ? (
         <div className="space-y-2">

@@ -50,7 +50,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
   }, [phase, visited, overview]);
 
   return <ChoiceSheet T={T} label={gas.ref} onClose={onClose}>
-    <PhasePane phase={phase}>
+    <PhasePane phase={phase} depth={overview ? 0 : 1}>
       {overview ? <div className="space-y-3">
         <div className="kelvin-identity-fact py-0">
           <IdentityOrb identity={refrigerantIdentity(gas.family)} T={T} />

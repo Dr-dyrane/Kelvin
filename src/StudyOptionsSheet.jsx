@@ -28,7 +28,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect }) {
     setActive(id);
   };
   return <ChoiceSheet T={T} open side="left" label="Study options" icon={GraduationCap} onClose={onClose}>
-    <PhasePane phase={active ?? 'overview'}>
+    <PhasePane phase={active ?? 'overview'} depth={section ? 1 : 0}>
       <div hidden={Boolean(section)} className="space-y-3">
         <div className={`kelvin-identity-group ${T.well}`}>
           <IdentityRow T={T} identity="round" title="Start a Quick Round" onClick={() => onSelect('round')} />

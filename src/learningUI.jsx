@@ -10,9 +10,9 @@ export function GlassSelection() {
   return <span aria-hidden="true" className="kelvin-glass-selection" />;
 }
 
-export function PhasePane({ phase, children, fadeOnly = false }) {
+export function PhasePane({ phase, children, fadeOnly = false, depth }) {
   const ref = useRef(null);
-  usePhaseReveal(ref, phase, true, fadeOnly);
+  usePhaseReveal(ref, phase, { changeOnly: true, fadeOnly, depth });
   return <div ref={ref} className="min-w-0">{children}</div>;
 }
 

@@ -77,7 +77,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
-    </section> : isEquipment ? null : <section className="kelvin-view-enter space-y-3 my-auto pb-3">
+    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor space-y-3 my-auto pb-3">
       <ReelIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
       <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook}</p>

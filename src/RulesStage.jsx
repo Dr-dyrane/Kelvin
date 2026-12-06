@@ -29,7 +29,7 @@ function Artwork({ item, T }) {
   const fixed = { stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round', fill: 'none' };
   const reflect = { stroke: accent, strokeWidth: 3, strokeLinecap: 'round', fill: 'none' };
   return (
-    <svg ref={drawingRef} viewBox="0 0 320 144" className="mx-auto block h-auto w-full max-w-[420px]" role="img" aria-label={
+    <svg ref={drawingRef} viewBox="0 0 320 144" className="kelvin-scroll-ink mx-auto block h-auto w-full max-w-[420px]" role="img" aria-label={
       { window: 'Window unit showing a sealed circuit inside a single cabinet', split: 'Indoor head and outdoor condenser joined by field-installed refrigerant lines', roof: 'Packaged rooftop unit with condenser fan and roof curb', chiller: 'Centrifugal chiller with a scroll-shaped compressor and two heat exchanger vessels' }[item.id]
     }>
       <defs>
@@ -183,7 +183,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
 
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
-      <div className="kelvin-reel-equipment-art mx-auto max-w-[220px]">
+      <div className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto max-w-[220px]">
         <Artwork item={item} T={T} />
       </div>
       <div className="space-y-1">

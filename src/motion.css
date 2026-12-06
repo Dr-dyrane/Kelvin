@@ -4,6 +4,7 @@
   --kelvin-motion-capsule: 260ms;
   --kelvin-motion-page: 210ms;
   --kelvin-motion-sheet: 260ms;
+  --kelvin-motion-sheet-exit: 190ms;
 }
 
 @layer components {
@@ -66,4 +67,24 @@
    sheets; the closed-book Proctor surface isn't part of this transition pass. */
 @media (prefers-reduced-motion: reduce) {
   .kelvin-motion-sheet { transition: none !important; }
+}
+
+/* Scroll discovery: a stationary row or section feeds only its decorative
+   child. Individual transforms stay independent of the orb's press transform. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: --kelvin-discovery) and (animation-range: entry 0% entry 100%) {
+    :is(.kelvin-scroll-anchor, .kelvin-identity-row) {
+      view-timeline: --kelvin-discovery block;
+    }
+    :is(.kelvin-scroll-anchor > .kelvin-scroll-ink, .kelvin-identity-row > .kelvin-identity-orb) {
+      animation: kelvin-scroll-discovery auto var(--kelvin-ease-settle) both;
+      animation-timeline: --kelvin-discovery;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes kelvin-scroll-discovery {
+  from { translate: 0 5px; scale: .94; }
+  to { translate: 0 0; scale: 1; }
 }

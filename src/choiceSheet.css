@@ -6,6 +6,9 @@
     --choice-left: calc(var(--safe-left, 0px) + var(--choice-gap));
     --choice-right: calc(var(--safe-right, 0px) + var(--choice-gap));
     --choice-width: 30rem;
+    --choice-enter-scale: .985;
+    --choice-exit-scale: .99;
+    --choice-out-y: var(--choice-y, .75rem);
     position: fixed;
     inset: 0;
     padding: 0;
@@ -54,12 +57,14 @@
     overscroll-behavior: contain;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .kelvin-choice-sheet[open] { animation: kelvin-choice-sheet-in 280ms var(--kelvin-ease-settle) both; }
+    .kelvin-choice-sheet[open] { animation: kelvin-choice-sheet-in var(--kelvin-motion-sheet) var(--kelvin-ease-settle) both; }
     .kelvin-choice-sheet[open]::backdrop { animation: kelvin-choice-scrim-in 220ms var(--kelvin-ease-settle) both; }
+    .kelvin-choice-sheet[open][data-closing] { animation: kelvin-choice-sheet-out var(--kelvin-motion-sheet-exit) cubic-bezier(.25,.65,.55,1) both; }
+    .kelvin-choice-sheet[open][data-closing]::backdrop { animation: kelvin-choice-scrim-in var(--kelvin-motion-sheet-exit) ease-in reverse both; }
   }
 }
 @keyframes kelvin-choice-sheet-in {
-  from { opacity: .3; transform: translate(var(--choice-x, 0px), var(--choice-y, .5rem)) scale(.98); }
+  from { opacity: .64; transform: translate(var(--choice-x, 0px), var(--choice-y, .5rem)) scale(var(--choice-enter-scale)); }
   to { opacity: 1; transform: translate(0, 0) scale(1); }
 }
 @keyframes kelvin-choice-scrim-in { from { opacity: 0; } to { opacity: 1; } }
@@ -72,6 +77,9 @@
     .kelvin-choice-sheet[data-side] {
       --choice-x: 0px;
       --choice-y: min(24dvh, 8rem);
+      --choice-out-y: min(40dvh, 16rem);
+      --choice-enter-scale: 1;
+      --choice-exit-scale: 1;
       inline-size: 100%;
       max-inline-size: none;
       block-size: auto;
@@ -104,12 +112,10 @@
     @media (prefers-reduced-motion: no-preference) {
       .kelvin-choice-sheet { transition: translate 200ms var(--kelvin-ease-settle); }
       .kelvin-choice-sheet[data-dragging] { transition: none; }
-      .kelvin-choice-sheet[open][data-closing] { animation: kelvin-choice-sheet-out 220ms cubic-bezier(.25,.65,.55,1) both; }
-      .kelvin-choice-sheet[open][data-closing]::backdrop { animation: kelvin-choice-scrim-in 220ms ease-in reverse both; }
     }
   }
 }
 @keyframes kelvin-choice-sheet-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(min(40dvh, 16rem)); }
+  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(var(--choice-x, 0px), var(--choice-out-y)) scale(var(--choice-exit-scale)); }
 }

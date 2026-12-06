@@ -65,7 +65,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
     onChoose={choose} back={pickerInline ? back : undefined} />;
 
   return <>
-    <PhasePane phase={showingPicker ? `gas-${slot}` : 'compare'}>
+    <PhasePane phase={showingPicker ? `gas-${slot}` : 'compare'} depth={showingPicker ? 1 : 0}>
       <div hidden={showingPicker} className="min-w-0 space-y-3">
         {!fixedPair && <>
           <div className={`kelvin-identity-group ${surface}`}>

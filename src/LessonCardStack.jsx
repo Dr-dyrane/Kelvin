@@ -5,7 +5,7 @@ import { usePhaseReveal } from './usePhaseReveal.js';
 // in the stack, so there are no hidden controls or duplicate reading order.
 function AnimatedFront({ phase, children }) {
   const front = useRef(null);
-  usePhaseReveal(front, phase);
+  usePhaseReveal(front, phase, { depth: phase });
   return <div ref={front} className="kelvin-lesson-stack-front">{children}</div>;
 }
 

@@ -96,14 +96,14 @@ function disclosureIcon(label) {
   return CircleHelp;
 }
 
-export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false }) {
+export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false }) {
   const [open, setOpen] = useState(false);
   const Icon = iconOnly ? CircleHelp : disclosureIcon(label);
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
-        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${T.orb}` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left ${T.chip}`}`}>
-        <Icon size={16} aria-hidden="true" className="shrink-0" />
+        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${T.orb}` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left ${T.chip}`}`}>
+        <Icon size={16} aria-hidden="true" className="kelvin-scroll-ink shrink-0" />
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
