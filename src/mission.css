@@ -1,0 +1,19 @@
+@layer components {
+  .kelvin-mission-preview {
+    background-image: linear-gradient(120deg, var(--kelvin-violet-soft), transparent 78%);
+  }
+  .kelvin-mission-step[aria-current="step"] {
+    color: var(--kelvin-violet-soft-ink);
+    background: var(--kelvin-violet-soft);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-mission-trace {
+      stroke-dasharray: 100;
+      animation: kelvin-trace-line 760ms cubic-bezier(.22,1,.36,1) both;
+    }
+    .kelvin-mission-reveal { animation: kelvin-answer-reveal 220ms cubic-bezier(.22,1,.36,1) both; }
+    .kelvin-mission-earned { animation: kelvin-mission-earned 440ms cubic-bezier(.22,1,.36,1) both; }
+  }
+}
+@keyframes kelvin-trace-line { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes kelvin-mission-earned { from { opacity: .55; scale: .9; } to { opacity: 1; scale: 1; } }

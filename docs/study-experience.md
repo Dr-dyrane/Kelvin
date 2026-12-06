@@ -28,3 +28,17 @@ For the first game prototype, work with one short lesson end to end. Track what 
 - Lab and Chart use native pickers for choices that don't need to be visible
   all the time. Lab initially mounts one visual, with P/T math behind a
   disclosure. Proctor mounts only the question or one reference panel.
+
+## Chapter 2 mission pilot
+
+- Start on Path with the mission; the fridge warm-up remains optional.
+- Predict with the two matching-weight machines, trace the field-connected
+  pipes, then answer a different equipment case before seeing the explanation.
+- A first-try transfer earns the Path checkpoint; simply finishing still
+  lets learners continue. Repeat runs use other cases before repeating.
+- Retain saved steps and answers and never backfill a checkpoint from old
+  completion records. After at least 24 hours, ask a different recall
+  question; only success records Remembered. A saved lesson takes priority
+  over the suggestion to recall, and recall can be skipped.
+- Small-appliance examples follow the EPA Section 608 definitions. The
+  Proctor bank, assessment tools and scoring are outside this pilot.

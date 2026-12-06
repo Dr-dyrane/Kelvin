@@ -11,7 +11,8 @@ import { HUMAN_CHAPTERS, HUMAN_MATCHES, HUMAN_NUMBERS } from './humanPractice.js
 import { SPRING } from './kelvinTheme.js';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
-import { EQUIPMENT_CHECK } from './lessonProgress.js';
+import { FIRST_MISSION, firstTransferResult } from './firstMission.js';
+import { EQUIPMENT_TRANSFERS } from './lessonProgress.js';
 import FirstLesson from './FirstLesson.jsx';
 import CoreTransfer, { hasCoreTransfer } from './CoreTransfer.jsx';
 
@@ -119,9 +120,10 @@ function WordsUnlocked({ words, T }) {
   </details>;
 }
 
-export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, onFinish, onMiss, onClose, onShowVerbatim }) {
+export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, onShowVerbatim }) {
   const guided = ch.num === 2;
   const total = guided ? 3 : 4;
+  const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
   const [step, setStep] = useState(() => Math.max(0, Math.min(total - 1, draft?.step ?? 0)));
   const [deep, setDeep] = useState(false);
   const [links, setLinks] = useState(draft?.links ?? 0);
@@ -130,7 +132,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
   const [conf, setConf] = useState(draft?.conf ?? 'sure');
   const [picked, setPicked] = useState(draft?.picked ?? null);
   const [missed, setMissed] = useState(draft?.missed ?? false);
-  const [visualChoice, setVisualChoice] = useState(draft?.visualChoice ?? null);
+  const [visualChoice, setVisualChoice] = useState(() =>
+    guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null);
+  const [firstPass, setFirstPass] = useState(draft?.missionFirstPass === true);
   const [toolsOpen, setToolsOpen] = useState(false);
   const scroller = useRef(null);
   const lessonBody = useRef(null);
@@ -146,12 +150,14 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
   const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
   useIso(() => {
-    onSave(ch.id, { step, links, finalSub, numDone, conf, picked, missed, visualChoice });
-  }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, onSave]);
+    onSave(ch.id, { step, links, finalSub, numDone, conf, picked, missed, visualChoice,
+      ...(guided ? { missionVersion: 1, missionFirstPass: firstPass } : {}) });
+  }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, guided, firstPass, onSave]);
   const canNext = beat.kind === 'teach' ? !guided || visualChoice !== null
     : beat.kind === 'link' ? links >= pairs.length : (guided ? picked !== null : numDone || picked !== null);
-  const correct = picked !== null && (guided ? picked === 0 : Boolean(quizOpts[picked]?.ok));
+  const correct = picked !== null && (guided ? picked === transfer.answer : Boolean(quizOpts[picked]?.ok));
   const setAnswer = (index, ok) => {
+    if (guided) setFirstPass(firstTransferResult(picked, firstPass, ok && missionAttempt < EQUIPMENT_TRANSFERS.length));
     setPicked(index);
     if (ok) sfx.ok();
     else { sfx.err(); setMissed(true); onMiss(`q_ch${ch.num}`); }
@@ -160,7 +166,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
   const advance = () => {
     sfx.tap();
     if (step === total - 1) {
-      onFinish(ch.id, missed || !correct || conf === 'guess');
+      onFinish(ch.id, missed || !correct || conf === 'guess', guided && correct && firstPass);
       return;
     }
     setStep(step + 1);
@@ -177,13 +183,21 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={() => onShowVerbatim(ch)} className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
-      <div role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}
+      {guided ? (
+        <ol aria-label="Mission steps" className="max-w-xl w-full mx-auto px-4 pb-2 flex gap-1 min-w-0">
+          {FIRST_MISSION.beats.map((beatName, i) => <li key={beatName} aria-current={i === step ? 'step' : undefined}
+            className={`kelvin-mission-step kelvin-type-small flex-1 min-w-0 rounded-full px-1 py-2 text-center ${i < step ? T.sub : T.muted}`}>
+            {i < step ? '✓ ' : ''}{beatName}
+          </li>)}
+        </ol>
+      ) : <div role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}
         className={`max-w-xl w-full mx-auto px-4 grid gap-1.5 pb-2 ${guided ? 'grid-cols-3' : 'grid-cols-4'}`}>
         {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
-      </div>
+      </div>}
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 pt-2">
         <div ref={lessonBody} className="max-w-xl mx-auto space-y-4">
-          {guided && step < 2 && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice} />}
+          {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}
+            picked={picked} onAnswer={setAnswer} firstPass={firstPass} transfer={transfer} />}
           {beat.kind === 'teach' && !guided && (
             <>
               <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
@@ -218,24 +232,8 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
               {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
-          <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />
+          {(!guided || step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
           {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx} step={links} onStep={setLinks} />}
-          {guided && step === 2 && (
-            <div className={`rounded-[30px] p-4 sm:p-5 space-y-4 ${T.card}`}>
-              <p className={`kelvin-type-caption ${T.sub}`}>One more</p>
-              <h2 className="kelvin-type-title ">{EQUIPMENT_CHECK.stem[human ? 0 : 1]}</h2>
-              {EQUIPMENT_CHECK.options.map(([learn, exam], index) =>
-                <button key={learn} type="button" disabled={correct} aria-pressed={picked === index}
-                  onClick={() => setAnswer(index, index === 0)}
-                  className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-sm ${picked === index ? correct ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>{human ? learn : exam}</button>
-              )}
-              {picked !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>{correct ? 'You’ve got it. ' : 'Look at the lines. '}{EQUIPMENT_CHECK.why[human ? 0 : 1]}</p>}
-              {correct && <details className={`rounded-2xl px-3 py-1 kelvin-type-caption ${T.well}`}>
-                <summary className="kelvin-type-label min-h-11 cursor-pointer py-3 ">Can I work while I’m training?</summary>
-                <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
-              </details>}
-            </div>
-          )}
           {beat.kind === 'final' && !guided && (
             <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
               <div className="flex items-center justify-between gap-2">
@@ -276,7 +274,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, onSave, 
         <button type="button" disabled={!canNext}
           onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-weight-semibold pointer-events-auto min-h-12 rounded-full px-5 text-sm flex items-center justify-center gap-2 ${T.glass}`}>
-          <span>{step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
+          <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
         </button>
       </footer>
     </div>

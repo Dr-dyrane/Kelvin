@@ -1,31 +1,14 @@
 import { useId } from 'react';
 
-const rounds = [
-  {
-    title: 'Same weight. Different setup.',
-    prompt: 'Both contain four pounds of cooling fluid. Which arrived with its whole cooling loop sealed at the factory?',
-    examPrompt: 'Both examples contain 4 lb of refrigerant. Which meets the Type I small-appliance definition?',
-    units: [['window', 'Window AC', 'Window air conditioner', '4 lb'], ['split', 'Installed mini-split', 'Field-connected mini-split', '4 lb']],
-    answer: 0,
-    reason: 'The window AC came filled and sealed as one piece, and 4 lb is under the 5 lb limit.',
-    examReason: 'The window air conditioner is factory assembled, hermetically sealed, and factory charged with 4 lb: it meets the Type I definition.',
-    retry: 'A mini-split has indoor and outdoor parts joined on site, so 4 lb alone doesn’t make it a match.',
-    examRetry: 'A field-connected mini-split is excluded from Type I regardless of its charge weight.',
-  },
-  {
-    title: 'Try it with different equipment.',
-    prompt: 'This time both hold 3 lb. Which one already had a filled, sealed cooling loop before it was installed?',
-    examPrompt: 'Both contain 3 lb of refrigerant. Which one is a Type I small appliance?',
-    units: [['split', 'Two-piece AC', 'Field-connected split-system AC', '3 lb'], ['fridge', 'Small fridge', 'Self-contained refrigerator', '3 lb']],
-    answer: 1,
-    reason: 'The fridge came filled and sealed from the factory; the two-piece AC needed pipes connected on site.',
-    examReason: 'The self-contained refrigerator is factory assembled, hermetically sealed, and factory charged with no more than 5 lb, so it qualifies for Type I.',
-    retry: 'The two-piece AC may hold less than 5 lb, but someone still had to connect its pipes on site.',
-    examRetry: 'Field-connected equipment does not meet the factory-assembled, hermetically sealed Type I definition.',
-  },
+import { ArrowRight, ScanLine } from 'lucide-react';
+import { FIRST_MISSION } from './firstMission.js';
+
+const machines = [
+  ['window', 'Window AC', 'Window air conditioner'],
+  ['split', 'Two-piece AC', 'Field-connected mini-split'],
 ];
 
-function Equipment({ kind, revealed, dark }) {
+export function MissionEquipment({ kind, revealed, dark }) {
   const ink = dark ? '#E5E7EB' : '#1F3345';
   const shell = dark ? '#293A4A' : '#E1ECF5';
   const face = dark ? '#152430' : '#F7FAFD';
@@ -41,12 +24,6 @@ function Equipment({ kind, revealed, dark }) {
         <path d="M55 66h36m-36 6h36m-36 5h36" fill="none" opacity=".6" />
         <circle cx="102" cy="72" r="4" fill={face} />
       </g>}
-      {kind === 'fridge' && <g {...stroke}>
-        <path d="M42 96h76" opacity=".6" />
-        <rect x="52" y="12" width="57" height="82" rx="7" fill={shell} />
-        <path d="M52 38h57M61 21v9m0 19v17M59 94v3m43-3v3" fill="none" />
-        <path d="M81 68l6 6m-6 0l6-6m-3-3v12m-6-6h12" opacity=".65" />
-      </g>}
       {kind === 'split' && <g {...stroke}>
         <path d="M80 12v82h65" fill="none" opacity=".35" />
         <rect x="10" y="24" width="59" height="25" rx="6" fill={shell} />
@@ -54,65 +31,97 @@ function Equipment({ kind, revealed, dark }) {
         <rect x="97" y="55" width="47" height="34" rx="4" fill={shell} />
         <circle cx="115" cy="72" r="9" fill={face} />
         <path d="M115 66v12m-6-6h12M131 64h7m-7 6h7m-7 6h7" fill="none" />
-        <path d="M63 48v12q0 9 9 9h25" fill="none" stroke={revealed ? accent : ink} strokeWidth={revealed ? 3.4 : 2.6} strokeDasharray={revealed ? '4 4' : undefined} />
+        <path d="M63 48v12q0 9 9 9h25" fill="none" stroke={revealed ? accent : ink} strokeWidth={revealed ? 3.4 : 2.6} pathLength={100} className={revealed ? 'kelvin-mission-trace' : undefined} />
       </g>}
-      {revealed && <g className="motion-safe:animate-[first-lesson-reveal_0.3s_ease-out_both]" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {revealed && <g className="kelvin-mission-reveal" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         {kind === 'window' && <path d="M57 57h43q5 0 5 5v9q0 5-5 5H57q-5 0-5-5v-9q0-5 5-5Z" />}
-        {kind === 'fridge' && <path d="M73 47h22q7 0 7 7v24q0 7-7 7H73q-7 0-7-7V54q0-7 7-7Z" />}
         {kind === 'split' && <><circle cx="81" cy="69" r="9" /><path d="M81 82v9m-5-4 5 5 5-5" /></>}
       </g>}
     </svg>
   );
 }
 
-export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect }) {
+export function MissionPreview({ T }) {
+  return (
+    <div className="kelvin-mission-preview grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-[24px] px-2" aria-hidden="true">
+      <MissionEquipment kind="window" dark={T.dark} />
+      <span className={`kelvin-type-caption whitespace-nowrap rounded-full px-2 py-1 tabular-nums ${T.chip}`}>4 lb each</span>
+      <MissionEquipment kind="split" dark={T.dark} />
+    </div>
+  );
+}
+
+export default function FirstLesson({ T, sfx, lens, beat, selected, onSelect, picked, onAnswer, firstPass, transfer }) {
   const headingId = useId();
   const promptId = useId();
-  const round = rounds[beat];
-  if (!round) return null;
-
   const exam = lens === 'exam';
-  const answered = Number.isInteger(selected) && selected >= 0 && selected < round.units.length;
-  const correct = answered && selected === round.answer;
-
-  function select(index) {
-    if (selected === index || correct) return;
-    if (index === round.answer) sfx?.ok?.();
-    else sfx?.err?.();
+  const correct = picked === transfer.answer;
+  const panel = `min-w-0 rounded-[28px] p-4 sm:p-5 space-y-3 ${T.card}`;
+  function choose(index) {
+    if (selected !== null) return;
     onSelect(index);
+    sfx?.tap?.();
   }
 
+  if (beat === 1) return (
+    <section aria-labelledby={headingId} className={panel}>
+      <h2 id={headingId} className="kelvin-type-title">Follow the copper lines</h2>
+      <p className={`kelvin-type-body ${T.sub}`}>Two boxes. One cooling loop. Where did they get connected?</p>
+      <button type="button" aria-label="Reveal where the pipes were connected" aria-pressed={selected !== null} onClick={() => choose(0)}
+        className={`kelvin-mission-preview w-full min-w-0 rounded-[24px] p-3 focus-visible:outline-2 ${T.well}`}>
+        <MissionEquipment kind="split" revealed={selected !== null} dark={T.dark} />
+        <span className="kelvin-type-label inline-flex items-center gap-1.5"><ScanLine size={16} aria-hidden="true" />
+          {selected === null ? 'Tap to trace the pipes' : exam ? 'Field-connected tubing' : 'Pipes joined on site'}</span>
+      </button>
+      {selected !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>
+        {exam ? 'The field-connected mini-split is not a Type I small appliance. A small appliance must be factory assembled, charged, and hermetically sealed, with a charge of 5 lb or less.'
+          : 'The mini-split’s pipes were joined on site. The window AC arrived filled and sealed. Four pounds meets the weight limit, but it’s how the loop was put together that decides this one.'}
+      </p>}
+    </section>
+  );
+
+  if (beat === 2) return (
+    <section aria-labelledby={headingId} className={panel}>
+      <h2 id={headingId} className="kelvin-type-title">A different machine</h2>
+      <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{transfer.stem[exam ? 1 : 0]}</p>
+      <div className="grid gap-2" role="group" aria-labelledby={promptId}>
+        {transfer.options.map(([learn, examText], index) => (
+          <button key={learn} type="button" disabled={picked !== null} aria-pressed={picked === index}
+            onClick={() => onAnswer(index, index === transfer.answer)}
+            className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${picked === index ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.well}`}>
+            {exam ? examText : learn}
+          </button>
+        ))}
+      </div>
+      {picked !== null && <div role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>
+        <strong>{correct ? firstPass ? 'You spotted it on a new machine. ' : 'That’s the right rule. ' : 'Take another look at the rule. '}</strong>
+        {transfer.why[exam ? 1 : 0]}
+      </div>}
+      {picked !== null && <details className={`rounded-2xl px-3 ${T.well}`}>
+        <summary className="kelvin-type-label min-h-11 cursor-pointer py-3">Can I work while I’m training?</summary>
+        <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
+      </details>}
+    </section>
+  );
+
   return (
-    <section aria-labelledby={headingId} className={`rounded-[26px] p-4 sm:p-5 space-y-3 ${T.card}`}>
-      <style>{'@keyframes first-lesson-reveal{from{opacity:0}to{opacity:1}}'}</style>
-      <div className="space-y-1">
-        <h2 id={headingId} className="kelvin-type-title ">{round.title}</h2>
-        <p id={promptId} className={`kelvin-type-body ${T.sub || ''}`}>{exam ? round.examPrompt : round.prompt}</p>
+    <section aria-labelledby={headingId} className={panel}>
+      <h2 id={headingId} className="kelvin-type-title">{FIRST_MISSION.title}</h2>
+      <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Both contain 4 lb of refrigerant. Which meets the Type I small-appliance definition?' : 'Both have the same amount of cooling fluid. Which counts as a small appliance?'}</p>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
+        {machines.map(([kind, plain, technical], index) => (
+          <button key={kind} type="button" onClick={() => choose(index)} aria-pressed={selected === index} aria-disabled={selected !== null}
+            className={`min-w-0 min-h-11 rounded-2xl p-2 flex flex-col items-center gap-1 focus-visible:outline-2 ${selected === index ? T.C.violet.soft : T.well}`}>
+            <MissionEquipment kind={kind} revealed={selected !== null} dark={T.dark} />
+            <span className="kelvin-type-label text-center">{exam ? technical : plain}</span>
+            <span className="kelvin-type-caption tabular-nums">4 lb</span>
+          </button>
+        ))}
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-labelledby={promptId}>
-        {round.units.map(([kind, learnName, examName, weight], index) => {
-          const active = selected === index;
-          const revealed = correct || active;
-          return (
-            <button key={kind} type="button" onClick={() => select(index)} aria-pressed={active} aria-disabled={correct}
-              className={`min-w-0 min-h-11 rounded-2xl p-2 sm:p-3 flex flex-col items-center gap-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? T.C[correct ? 'emerald' : 'amber'].soft : T.well}`}>
-              <Equipment kind={kind} revealed={revealed} dark={T.dark} />
-              <span className="kelvin-weight-medium text-sm leading-tight">{exam ? examName : learnName}</span>
-              <span className="kelvin-weight-semibold text-xs tabular-nums">{weight}</span>
-              {revealed && <span className="kelvin-weight-medium text-xs leading-tight">
-                {kind === 'split' ? (exam ? 'Field-connected tubing' : 'Pipes joined on site') : (exam ? 'Hermetically sealed' : 'Sealed at the factory')}
-              </span>}
-            </button>
-          );
-        })}
-      </div>
-      <div role="status" aria-live="polite" aria-atomic="true">
-        {answered && <div className={`kelvin-weight-medium rounded-2xl p-3 text-sm leading-relaxed ${T.C[correct ? 'emerald' : 'amber'].soft}`}>
-          <p><strong>{correct ? 'That’s it. ' : 'Look at how it was put together. '}</strong>{correct ? (exam ? round.examReason : round.reason) : (exam ? round.examRetry : round.retry)}</p>
-          {correct && !exam && <p className="kelvin-type-caption mt-1 ">Sealed at the factory is what <strong>hermetically sealed</strong> means here. Small appliances like this use <strong>Type I</strong> certification.</p>}
-          {!correct && <button type="button" onClick={() => { sfx?.tap?.(); onSelect(null); }} className={`kelvin-weight-semibold mt-1 min-h-11 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>Try again</button>}
-        </div>}
-      </div>
+      {selected !== null && <p role="status" className={`kelvin-type-callout kelvin-mission-reveal flex items-center gap-2 ${T.sub}`}>
+        <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
+        {selected === 0 ? 'You picked the window AC. Now look at what the other one needed.' : 'The mini-split has the same weight. Look at what had to be joined on site.'}
+      </p>}
     </section>
   );
 }

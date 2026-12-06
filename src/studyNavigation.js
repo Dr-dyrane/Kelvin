@@ -7,7 +7,7 @@ export const STUDY_TABS = [
   { id: 'lab', label: 'Lab' },
 ];
 
-export function dockAction(tab, { resumed, doneCount, total, missionLabel, reelFilter, labTab, lastLabTool }) {
+export function dockAction(tab, { resumed, doneCount, total, missionLabel, reelFilter, labTab, lastLabTool, recall }) {
   switch (tab) {
     case 'reel': {
       const saved = reelFilter === 'Saved';
@@ -21,6 +21,7 @@ export function dockAction(tab, { resumed, doneCount, total, missionLabel, reelF
         value: inDiagrams ? lastLabTool : 'figures' };
     }
     case 'path':
+      if (recall) return { label: 'Quick memory check', icon: 'arrow', command: 'recall' };
       return { label: resumed ? 'Continue' : doneCount === total ? 'Review lesson' : doneCount ? 'Next lesson' : 'Start lesson',
         ariaLabel: `${resumed ? 'Continue' : 'Open lesson'}: ${missionLabel}`, icon: 'arrow', command: 'lesson' };
     default:

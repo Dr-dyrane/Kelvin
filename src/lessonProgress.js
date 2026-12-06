@@ -8,7 +8,7 @@ export function lessonStatus(record, now) {
 }
 
 export function readyForReview(record, now) {
-  return Boolean(record?.ts && now - (record.reviewAt ?? record.rememberedAt ?? record.ts) >= DAY);
+  return Boolean(record?.ts && now - Math.max(record.ts, record.reviewAt ?? 0, record.rememberedAt ?? 0) >= DAY);
 }
 
 export function finishLesson(record, now, needsPractice) {
@@ -38,3 +38,29 @@ export const EQUIPMENT_REVIEW = {
     ['The cooler whose cooling lines were joined on site.', 'The cooler with a refrigerant circuit connected in the field.']],
   why: EQUIPMENT_CHECK.why,
 };
+
+export const EQUIPMENT_TRANSFERS = [
+  { ...EQUIPMENT_CHECK, answer: 0 },
+  {
+    stem: ['A dehumidifier came filled and sealed at the factory. Its label says exactly 5 lb. Does it count as a small appliance?',
+      'A factory-manufactured, factory-charged, hermetically sealed dehumidifier has exactly 5 lb of refrigerant. Is it a small appliance?'],
+    options: [
+      ['No. It has to be under five pounds.', 'No. The charge must be strictly below 5 lb.'],
+      ['Yes. The five-pound limit includes exactly five.', 'Yes. The charge limit is 5 lb or less.'],
+    ],
+    why: ['Exactly five is within the limit. The factory also filled and sealed the whole loop.',
+      'The definition uses an inclusive charge limit of 5 lb or less, alongside the factory manufacture, charging, and sealing requirements.'],
+    answer: 1,
+  },
+  {
+    stem: ['A window AC came filled and sealed at the factory. The label says 6 lb. Does it count as a small appliance?',
+      'A factory-manufactured, factory-charged, hermetically sealed window air conditioner has a 6 lb charge. Is it a small appliance?'],
+    options: [
+      ['No. Six pounds is over the limit.', 'No. The charge exceeds the 5 lb limit.'],
+      ['Yes. It came filled and sealed.', 'Yes. Factory charging and sealing are sufficient.'],
+    ],
+    why: ['Being sealed isn’t enough by itself. The charge also has to be five pounds or less.',
+      'The factory requirements and the charge limit of 5 lb or less must both be met.'],
+    answer: 0,
+  },
+];
