@@ -181,11 +181,11 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
             {check ? 'Back to card' : 'Quick check'}
           </button>
           <button type="button" aria-label={playing ? 'Pause story' : 'Play story'} disabled={check}
-            className="kelvin-story-control kelvin-story-orb kelvin-motion-touch" onClick={() => { tap(); setPlaying(!playing); }}>
+            className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch" onClick={() => { tap(); setPlaying(!playing); }}>
             {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
           </button>
           <button type="button" aria-label="Close story" onClick={() => leave()}
-            className="kelvin-story-control kelvin-story-orb kelvin-motion-touch"><X size={19} aria-hidden="true" /></button>
+            className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch"><X size={19} aria-hidden="true" /></button>
         </div>
       </header>
       <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
@@ -211,13 +211,13 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
       </div>
       <footer className="kelvin-story-footer">
         <button type="button" onClick={() => move(-1)} disabled={index === 0}
-          aria-label="Previous card" className="kelvin-story-control kelvin-story-orb kelvin-motion-touch">
+          aria-label="Previous card" className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
           <ChevronLeft size={21} aria-hidden="true" />
         </button>
         <button type="button" onClick={() => leave(() => onChapter(chapter.id))}
           className="kelvin-story-control kelvin-story-open kelvin-motion-touch kelvin-type-label">Open Chapter {number}</button>
         <button type="button" onClick={() => move(1, true)} aria-label={index === max ? 'Finish story' : 'Next card'}
-          className="kelvin-story-control kelvin-story-orb kelvin-motion-touch">
+          className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
           {index === max ? <Check size={19} aria-hidden="true" /> : <ChevronRight size={21} aria-hidden="true" />}
         </button>
       </footer>

@@ -22,7 +22,9 @@
   color: #fff;
   color-scheme: dark;
   background-color: var(--kelvin-story-edge);
-  background-image: radial-gradient(ellipse at 50% 38%, var(--story-glow), transparent 68%),
+  background-image: radial-gradient(ellipse at 90% 8%, var(--story-glow), transparent 29%),
+    radial-gradient(ellipse at 84% 98%, var(--story-glow), transparent 35%),
+    radial-gradient(ellipse at 50% 38%, var(--story-glow), transparent 68%),
     linear-gradient(180deg, #170f21 0%, #180f1d 60%, var(--kelvin-story-edge) 100%);
   overflow: hidden;
   overscroll-behavior: contain;

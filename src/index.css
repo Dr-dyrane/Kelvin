@@ -16,6 +16,7 @@
 @import "./storyPlayer.css";
 @import "./pathTrail.css";
 @import "./layers.css";
+@import "./materials.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
