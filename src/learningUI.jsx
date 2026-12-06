@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { usePhaseReveal } from './usePhaseReveal.js';
 
 export function PageFrame({ children, tab }) {
-  return <main className="kelvin-page kelvin-motion-page" data-kelvin-tab={tab}>{children}</main>;
+  return <main className="kelvin-page kelvin-view-enter" data-kelvin-tab={tab}>{children}</main>;
 }
 
 // A decorative marker only; the real buttons own state, focus and hit areas.
@@ -10,9 +10,9 @@ export function GlassSelection() {
   return <span aria-hidden="true" className="kelvin-glass-selection" />;
 }
 
-export function PhasePane({ phase, children }) {
+export function PhasePane({ phase, children, fadeOnly = false }) {
   const ref = useRef(null);
-  usePhaseReveal(ref, phase, true);
+  usePhaseReveal(ref, phase, true, fadeOnly);
   return <div ref={ref} className="min-w-0">{children}</div>;
 }
 

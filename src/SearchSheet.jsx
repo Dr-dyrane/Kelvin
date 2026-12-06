@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { PhasePane } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { searchIdentity } from './studyIdentity.js';
 
@@ -119,7 +120,7 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
             {scopes.map((value) => (
               <button key={value} type="button" aria-pressed={scope === value}
                 onClick={() => { sfx.tap(); setScope(value); }}
-                className={'kelvin-type-label min-h-11 min-w-0 rounded-full px-2.5 py-1 ' + focusStyle
+                className={'kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2.5 py-1 ' + focusStyle
                   + ' ' + (scope === value ? T.chipOn : T.well)}>
                 {value}
               </button>
@@ -128,22 +129,24 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
         </div>
       }>
       <p className="sr-only" role="status">{hits.length} {hits.length === 1 ? 'result' : 'results'}</p>
-      {hits.length > 0 ? (
-        <ul aria-label="Search results" className={`kelvin-identity-group ${T.sheetCard}`}>
-          {hits.map((hit, index) => (
-            <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
-              <IdentityRow T={T} identity={searchIdentity(hit)} title={hit.title}
-                detail={hit.kind === 'q' ? undefined : hit.sub} value={hit.badge}
-                compact onClick={() => onChoose(hit)} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className={'rounded-2xl p-3.5 ' + T.well}>
-          <p className="kelvin-type-row-title">No matches</p>
-          <p className={'kelvin-type-row-detail mt-1 ' + T.sub}>Try a shorter search or choose another scope.</p>
-        </div>
-      )}
+      <PhasePane phase={scope} fadeOnly>
+        {hits.length > 0 ? (
+          <ul aria-label="Search results" className={`kelvin-identity-group ${T.sheetCard}`}>
+            {hits.map((hit, index) => (
+              <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
+                <IdentityRow T={T} identity={searchIdentity(hit)} title={hit.title}
+                  detail={hit.kind === 'q' ? undefined : hit.sub} value={hit.badge}
+                  compact onClick={() => onChoose(hit)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={'rounded-2xl p-3.5 ' + T.well}>
+            <p className="kelvin-type-row-title">No matches</p>
+            <p className={'kelvin-type-row-detail mt-1 ' + T.sub}>Try a shorter search or choose another scope.</p>
+          </div>
+        )}
+      </PhasePane>
     </NativeSheet>
   );
 }

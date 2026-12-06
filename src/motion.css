@@ -17,6 +17,14 @@
     pointer-events: none;
     transform: translateX(calc(var(--kelvin-switch-index) * 100%));
   }
+  /* Same selection marker as the dock, with a vertical track on desktop. */
+  .kelvin-glass-switch-vertical { --kelvin-nav-stride: 3rem; }
+  .kelvin-glass-switch-vertical .kelvin-glass-selection {
+    inset: 0 0 auto;
+    width: auto;
+    height: 2.75rem;
+    transform: translateY(calc(var(--kelvin-switch-index) * var(--kelvin-nav-stride)));
+  }
   .kelvin-glass-button { position: relative; user-select: none; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -25,6 +33,9 @@
       transition: transform var(--kelvin-motion-press) var(--kelvin-ease-settle);
     }
     .kelvin-glass-button:active, .kelvin-motion-touch:active { transform: scale(.96); }
+    .kelvin-view-enter { animation: kelvin-view-enter var(--kelvin-motion-page) var(--kelvin-ease-settle); }
+    .kelvin-pt-curve { transition: stroke-width var(--kelvin-motion-page) var(--kelvin-ease-settle); }
+    .kelvin-pt-halo { transition: r var(--kelvin-motion-press) var(--kelvin-ease-settle); }
     .kelvin-motion-page { animation: kelvin-page-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }
     .kelvin-motion-sheet { animation: kelvin-sheet-reveal var(--kelvin-motion-sheet) var(--kelvin-ease-settle); }
     .kelvin-motion-answer { animation: kelvin-answer-reveal 210ms var(--kelvin-ease-settle); }
@@ -33,6 +44,11 @@
   }
 }
 
+/* Page changes don't move the scrollport or the chrome. */
+@keyframes kelvin-view-enter {
+  from { opacity: .9; }
+  to { opacity: 1; }
+}
 @keyframes kelvin-page-reveal {
   from { opacity: .82; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }

@@ -304,10 +304,10 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           <path d={'M' + frame.left + ' ' + frame.top + ' V' + frame.base + ' H' + frame.right} fill="none" stroke={colors.grid} strokeWidth="2" />
           {blend && <path d={'M ' + bubbleLine + ' L ' + series(dew, true) + ' Z'} fill={'url(#' + key + '-pt-glide)'} />}
           <path d={'M ' + bubbleLine} fill="none" stroke={colors.bubble} strokeOpacity="0.17" strokeWidth="9" strokeLinecap="round" />
-          <path d={'M ' + bubbleLine} fill="none" stroke={colors.bubble} strokeWidth={subcool || !blend ? 4 : 2.8} strokeLinecap="round" />
+          <path d={'M ' + bubbleLine} fill="none" stroke={colors.bubble} strokeWidth={subcool || !blend ? 4 : 2.8} className="kelvin-pt-curve" strokeLinecap="round" />
           {blend && <>
             <path d={'M ' + dewLine} fill="none" stroke={colors.dew} strokeOpacity="0.18" strokeWidth="9" strokeLinecap="round" />
-            <path d={'M ' + dewLine} fill="none" stroke={colors.dew} strokeWidth={!subcool ? 4 : 2.8} strokeLinecap="round" />
+            <path d={'M ' + dewLine} fill="none" stroke={colors.dew} strokeWidth={!subcool ? 4 : 2.8} className="kelvin-pt-curve" strokeLinecap="round" />
           </>}
           <path d={'M' + frame.left + ' ' + py + ' H' + px + ' V' + frame.base}
             fill="none" stroke={colors.ink} strokeWidth="2" strokeDasharray="4 5" strokeOpacity={dragging ? '0.9' : '0.68'}
@@ -316,7 +316,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
             <path d={'M' + px + ' ' + py + ' H' + x(counterpart)} stroke={colors.hint} strokeWidth="3" strokeDasharray="3 3" />
             <circle cx={x(counterpart)} cy={py} r="4.7" fill={colors.hint} />
           </>}
-          <circle cx={px} cy={py} r="19" fill={'url(#' + key + '-pt-reticle)'} />
+          <circle cx={px} cy={py} r={dragging ? 23 : 19} className="kelvin-pt-halo" fill={'url(#' + key + '-pt-reticle)'} />
           <circle cx={px} cy={py} r="6.6" fill={liveColor} stroke="#FFFFFF" strokeWidth="2" />
         </svg>
         <label htmlFor={key + '-pt-range'} className="kelvin-weight-semibold block pt-1 text-[11px] ">

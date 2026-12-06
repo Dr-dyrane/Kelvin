@@ -63,3 +63,34 @@
   from { opacity: 0; translate: 0 .375rem; }
   to { opacity: 1; translate: 0 0; }
 }
+
+/* The ring traces the actual scroll distance around the existing Next orb.
+   It neither owns input nor changes the dimensions of the snapport. */
+.kelvin-reel-travel { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --kelvin-reel-travel) and (animation-timeline: --kelvin-reel-travel) {
+    .kelvin-reel-layout { timeline-scope: --kelvin-reel-travel; }
+    .kelvin-reel-scroll[data-has-more] { scroll-timeline: --kelvin-reel-travel block; }
+    .kelvin-reel-travel {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: var(--kelvin-glass-selected-ink);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      opacity: .7;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .kelvin-reel-travel circle {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: kelvin-reel-travel 1ms linear both;
+      animation-timeline: --kelvin-reel-travel;
+    }
+  }
+}
+@keyframes kelvin-reel-travel { to { stroke-dashoffset: 0; } }

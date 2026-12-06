@@ -15,10 +15,10 @@ import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
-const choice = 'min-h-11 min-w-0 w-full rounded-2xl px-3 py-2 text-left kelvin-type-callout';
+const choice = 'kelvin-choice-press min-h-11 min-w-0 w-full rounded-2xl px-3 py-2 text-left kelvin-type-callout';
 
 function ReelFeedback({ T, answered, correct, why }) {
-  return <div role="status" aria-atomic="true" className={answered ? undefined : "sr-only"}>
+  return <div role="status" aria-atomic="true" className={answered ? "kelvin-motion-answer" : "sr-only"}>
     {answered && <p className={`kelvin-type-callout ${T.sub}`}>
       <strong>{correct ? 'That’s right.' : 'Not quite.'}</strong> {why}
     </p>}
@@ -70,14 +70,14 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
       </div>
     </ChoiceSheet>
-    {quiz ? <section className="space-y-2">
+    {quiz ? <section className="kelvin-view-enter space-y-2">
       <h2 className="kelvin-type-headline">{renderStem(beat.qStem, true)}</h2>
       {options.map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
-    </section> : isEquipment ? null : <section className="space-y-3 my-auto pb-3">
+    </section> : isEquipment ? null : <section className="kelvin-view-enter space-y-3 my-auto pb-3">
       <ReelIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
       <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook}</p>
@@ -132,7 +132,10 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
-          className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
+          className={`kelvin-choice-press relative grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
+          <svg className="kelvin-reel-travel" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="19" pathLength="1" />
+          </svg>
           <ChevronDown size={19} aria-hidden="true" />
         </button>}
       </div>

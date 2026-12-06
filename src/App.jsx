@@ -22,7 +22,7 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
+import { GlassSelection, PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -314,10 +314,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
               <Search className="w-4 h-4 shrink-0" /><span className="truncate">Search (⌘K)</span>
             </button>
-            <nav className="space-y-1 pt-1">
+            <nav aria-label="Kelvin sidebar" className="kelvin-glass-switch kelvin-glass-switch-vertical grid gap-1"
+              style={{ '--kelvin-switch-index': Math.max(0, NAV_ITEMS.findIndex(({ id }) => id === tab)) }}>
+              <GlassSelection />
               {NAV_ITEMS.map(({ id, label, Icon }) => (
                 <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); navigateTab(id); }}
-                  className={`kelvin-weight-semibold w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-xs ${tab === id ? T.C.blue.solid : T.chip}`}>
+                  className="kelvin-glass-button kelvin-type-label w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2">
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
               ))}
@@ -341,7 +343,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <div className="relative size-11">
-              <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+              <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`kelvin-motion-touch w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
                 <ThemeIcon className="w-4 h-4" />
               </button>
               {!online && <span role="status" title="Offline; your study material is still available"

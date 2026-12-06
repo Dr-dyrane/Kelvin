@@ -1,3 +1,4 @@
+import { PhasePane } from './learningUI.jsx';
 import { StudyPicker, StudyDisclosure } from './StudyControls.jsx';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -16,7 +17,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <h2 id={id} tabIndex={-1} className="kelvin-type-title ">Refrigerants</h2>
         <button type="button" onClick={onCompare}
-          className={`kelvin-weight-semibold inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${T.glass}`}>
+          className={`kelvin-choice-press kelvin-weight-semibold inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${T.glass}`}>
           <ArrowLeftRight size={15} aria-hidden="true" /> Compare Gases
         </button>
       </div>
@@ -52,21 +53,23 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           </StudyDisclosure>
         </div>
       </div>
-      {rows.length > 0 ? (
-        <ul className={`kelvin-identity-group ${T.canvasCard}`} aria-label="Refrigerant results">
-          {rows.map((r) => <li key={r.ref} className="min-w-0">
-            <IdentityRow T={T} rowId={`chart-gas-${r.ref}`} identity={refrigerantIdentity(r.family)} title={r.ref} detail={exam ? r.family : r.use}
-              value={r.ashrae} valueNote="Safety" label={`Details for ${r.ref}, ${exam ? r.family : r.use}, safety class ${r.ashrae}`}
-              onClick={() => onDetail(r)} />
-          </li>)}
-        </ul>
-      ) : (
-        <div className={`space-y-2 rounded-2xl p-4 ${T.card}`}>
-          <p className="kelvin-type-callout ">No matching refrigerants.</p>
-          <button type="button" onClick={() => { setQuery(''); setFilter('All'); }}
-            className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:outline-2 ${T.chip}`}>Reset search and filter</button>
-        </div>
-      )}
+      <PhasePane phase={filter} fadeOnly>
+        {rows.length > 0 ? (
+          <ul className={`kelvin-identity-group ${T.canvasCard}`} aria-label="Refrigerant results">
+            {rows.map((r) => <li key={r.ref} className="min-w-0">
+              <IdentityRow T={T} rowId={`chart-gas-${r.ref}`} identity={refrigerantIdentity(r.family)} title={r.ref} detail={exam ? r.family : r.use}
+                value={r.ashrae} valueNote="Safety" label={`Details for ${r.ref}, ${exam ? r.family : r.use}, safety class ${r.ashrae}`}
+                onClick={() => onDetail(r)} />
+            </li>)}
+          </ul>
+        ) : (
+          <div className={`space-y-2 rounded-2xl p-4 ${T.card}`}>
+            <p className="kelvin-type-callout ">No matching refrigerants.</p>
+            <button type="button" onClick={() => { setQuery(''); setFilter('All'); }}
+              className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:outline-2 ${T.chip}`}>Reset search and filter</button>
+          </div>
+        )}
+      </PhasePane>
     </section>
   );
 }
