@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-kelvin-loading>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -13,9 +13,147 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Kelvin</title>
+    <style>
+      /* Initial paint cannot depend on the app stylesheet or the JS bundle. */
+      :root {
+        --kelvin-ambient-base: #f1edf5;
+        --kelvin-ambient-edge: #f4edf1;
+        --kelvin-ambient-plum: rgb(139 73 185 / 16%);
+        --kelvin-ambient-wine: rgb(165 61 103 / 14%);
+        --kelvin-launch-chrome: #f2f3f7;
+        --kelvin-launch-ink: #282030;
+      }
+      :root[data-kelvin-appearance="dark"] {
+        --kelvin-ambient-base: #0c0910;
+        --kelvin-ambient-edge: #110a10;
+        --kelvin-ambient-plum: rgb(136 66 189 / 27%);
+        --kelvin-ambient-wine: rgb(158 44 91 / 24%);
+        --kelvin-home-edge: #201225;
+        --kelvin-launch-chrome: var(--kelvin-home-edge);
+        --kelvin-launch-ink: #eee4f4;
+      }
+      :root[data-kelvin-appearance="contrast"] {
+        --kelvin-launch-chrome: #0c0610;
+        --kelvin-launch-ink: #fff;
+      }
+      :root[data-kelvin-loading], :root[data-kelvin-loading] body {
+        margin: 0;
+        background: var(--kelvin-launch-chrome);
+      }
+      #kelvin-boot {
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px))
+          calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
+        background:
+          radial-gradient(ellipse 22rem 35rem at 25% 3rem, var(--kelvin-ambient-plum), transparent),
+          radial-gradient(ellipse 24rem 39rem at 88% 65%, var(--kelvin-ambient-wine), transparent),
+          linear-gradient(148deg, var(--kelvin-ambient-base), var(--kelvin-ambient-edge));
+        color: var(--kelvin-launch-ink);
+        text-align: center;
+        font: 400 .9375rem/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      }
+      :root[data-kelvin-appearance="contrast"] #kelvin-boot { background: var(--kelvin-launch-chrome); }
+      #kelvin-boot-status, #kelvin-boot p { margin: 0; }
+      .kelvin-boot-spinner {
+        display: block;
+        box-sizing: border-box;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0 auto .625rem;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+      }
+      #kelvin-boot button {
+        margin-top: .75rem;
+        min-height: 44px;
+        border: 0;
+        border-radius: 999px;
+        padding: .5rem 1.125rem;
+        background: Canvas;
+        color: CanvasText;
+        font: inherit;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .kelvin-boot-spinner { animation: kelvin-boot-spin .9s linear infinite; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .kelvin-boot-spinner { display: none; }
+      }
+      @keyframes kelvin-boot-spin { to { transform: rotate(1turn); } }
+    </style>
+    <script>
+      (() => {
+        let mode = 'auto';
+        try {
+          const saved = localStorage.getItem('kelvin_theme_v41');
+          if (saved !== null) mode = JSON.parse(saved);
+        } catch {}
+        const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+        const dark = mode === 'dark' || mode === 'tinted' ||
+          (mode === 'auto' && systemDark);
+        const root = document.documentElement;
+        root.dataset.kelvinAppearance = mode === 'tinted' ? 'contrast' : dark ? 'dark' : 'light';
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        const chrome = getComputedStyle(root).getPropertyValue('--kelvin-launch-chrome').trim();
+        document.querySelector('meta[name="theme-color"]').content = chrome;
+      })();
+    </script>
   </head>
   <body class="antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <div id="kelvin-boot">
+        <div>
+          <div id="kelvin-boot-wait" hidden>
+            <span class="kelvin-boot-spinner" aria-hidden="true"></span>
+          </div>
+          <p id="kelvin-boot-status" role="status"></p>
+          <button id="kelvin-boot-retry" type="button" hidden>Try again</button>
+          <noscript>Kelvin needs JavaScript to open. Enable it, then reload.</noscript>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const host = document.getElementById('kelvin-boot');
+        const wait = document.getElementById('kelvin-boot-wait');
+        const status = document.getElementById('kelvin-boot-status');
+        const retry = document.getElementById('kelvin-boot-retry');
+        const slow = setTimeout(() => {
+          if (!host.isConnected || !retry.hidden) return;
+          wait.hidden = false;
+          status.textContent = 'Opening Kelvin…';
+        }, 700);
+        const stalled = setTimeout(recover, 12000);
+        function recover() {
+          if (!host.isConnected) return;
+          clearTimeout(slow);
+          clearTimeout(stalled);
+          wait.hidden = true;
+          status.textContent = navigator.onLine ? 'Kelvin couldn’t open yet.' : 'You’re offline. Reconnect to open Kelvin.';
+          retry.hidden = false;
+        }
+        function onError(event) {
+          if (event.type === 'vite:preloadError' || event.target?.type === 'module' || event.target?.rel === 'modulepreload') recover();
+        }
+        document.addEventListener('error', onError, true);
+        window.addEventListener('vite:preloadError', onError);
+        retry.addEventListener('click', () => window.location.reload());
+        const observer = new MutationObserver(() => {
+          if (host.isConnected) return;
+          clearTimeout(slow);
+          clearTimeout(stalled);
+          document.removeEventListener('error', onError, true);
+          window.removeEventListener('vite:preloadError', onError);
+          observer.disconnect();
+        });
+        observer.observe(host.parentElement, { childList: true });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

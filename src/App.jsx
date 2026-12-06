@@ -601,6 +601,7 @@ export default function App() {
   useIso(() => {
     const root = document.documentElement;
     root.dataset.kelvinAppearance = T.appearance;
+    delete root.dataset.kelvinLoading;
     root.style.colorScheme = dark ? 'dark' : 'light';
     const rootColors = getComputedStyle(root);
     const surface = rootColors.getPropertyValue('--kelvin-home-edge').trim()

@@ -21,10 +21,11 @@ export function useOnlineStatus() {
   return on;
 }
 export function useSystemDark() {
-  const [d, setD] = useState(false);
+  const query = '(prefers-color-scheme: dark)';
+  const [d, setD] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches));
   useEffect(() => {
     if (!window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const mq = window.matchMedia(query);
     setD(mq.matches);
     const fn = (e) => setD(e.matches);
     mq.addEventListener?.('change', fn);

@@ -1,9 +1,6 @@
-/* Kelvin's brand lighting lives on the canvas, not on content or data colors. */
+/* Kelvin's brand lighting lives on the canvas, not on content or data colors.
+   Shared first-paint palette lives inline in index.html for the phone launch. */
 :root {
-  --kelvin-ambient-plum: rgb(139 73 185 / 16%);
-  --kelvin-ambient-wine: rgb(165 61 103 / 14%);
-  --kelvin-ambient-base: #f1edf5;
-  --kelvin-ambient-edge: #f4edf1;
   --kelvin-ambient-mask: rgb(244 238 247 / 67%);
   --kelvin-ambient-mask-mid: rgb(244 238 247 / 29%);
   --kelvin-brand-fill: #713b82;
@@ -12,11 +9,6 @@
 }
 
 :root[data-kelvin-appearance="dark"] {
-  --kelvin-ambient-plum: rgb(136 66 189 / 27%);
-  --kelvin-ambient-wine: rgb(158 44 91 / 24%);
-  --kelvin-ambient-base: #0c0910;
-  --kelvin-ambient-edge: #110a10;
-  --kelvin-home-edge: #201225;
   --kelvin-home-plum: rgba(104, 52, 144, .34);
   --kelvin-home-wine: rgba(124, 43, 76, .27);
   --kelvin-home-veil: rgba(35, 20, 43, .78);
