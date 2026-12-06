@@ -1,0 +1,56 @@
+// Stable meaning, not labels or rank. Identity tones are categorization;
+// only the safety codes below use severity tones. Product chrome stays separate.
+export const STUDY_IDENTITY = Object.freeze({
+  legacyGas: ['History', 'violet'],
+  hfc: ['Snowflake', 'blue'],
+  hfo: ['Atom', 'emerald'],
+  blend: ['Layers3', 'violet'],
+  hydrocarbon: ['FlaskConical', 'violet'],
+  inorganic: ['Cylinder', 'blue'],
+  refrigerant: ['Droplets', 'blue'],
+  chapter: ['BookOpen', 'violet'],
+  question: ['ClipboardCheck', 'blue'],
+  safety: ['ShieldCheck', 'blue'],
+  flame: ['Flame', 'amber'],
+  higherFlame: ['Flame', 'red'],
+  pressure: ['Gauge', 'blue'],
+  warming: ['Globe2', 'emerald'],
+  ozone: ['Leaf', 'emerald'],
+  composition: ['Atom', 'violet'],
+  compare: ['ArrowLeftRight', 'violet'],
+  equipment: ['Box', 'blue'],
+  pt: ['Thermometer', 'blue'],
+  cycle: ['Fan', 'blue'],
+  vacuum: ['Gauge', 'violet'],
+  tank: ['Cylinder', 'amber'],
+  diagrams: ['BookOpen', 'violet'],
+  round: ['Zap', 'blue'],
+  exam: ['ClipboardList', 'violet'],
+  specialties: ['LayoutGrid', 'violet'],
+  saved: ['Bookmark', 'violet'],
+  audio: ['Volume2', 'blue'],
+  badge: ['Award', 'amber'],
+});
+
+const FAMILIES = Object.freeze({
+  CFC: 'legacyGas', HCFC: 'legacyGas', 'CFC/HCFC': 'legacyGas', HFC: 'hfc',
+  HFO: 'hfo', 'HFO (HCFO)': 'hfo', 'HFC/HFO': 'blend', HC: 'hydrocarbon',
+  Inorganic: 'inorganic',
+});
+
+export const LAB_IDENTITIES = Object.freeze({
+  pt: 'pt', cycle: 'cycle', vac: 'vacuum', ozone: 'ozone', tank: 'tank',
+  rules: 'equipment', compare: 'compare', figures: 'diagrams',
+});
+
+export const SAFETY_CLASSES = Object.freeze({
+  1: { identity: 'safety', learn: 'No flame spread in test', exam: 'No flame propagation' },
+  '2L': { identity: 'flame', learn: 'Flame spreads more slowly', exam: 'Lower burning velocity' },
+  2: { identity: 'flame', learn: 'Can spread flame', exam: 'Flammable, class 2' },
+  3: { identity: 'higherFlame', learn: 'Higher flammability', exam: 'Higher flammability' },
+});
+export const PRESSURE_BANDS = Object.freeze({ Low: 1, Medium: 2, High: 3, 'Very High': 4 });
+
+export const refrigerantIdentity = family => (Object.hasOwn(FAMILIES, family) ? FAMILIES[family] : 'refrigerant');
+export const searchIdentity = hit => hit.kind === 'ch' ? 'chapter' : hit.kind === 'ref' ? refrigerantIdentity(hit.ref.family) : 'question';
+export const safetyClass = code => SAFETY_CLASSES[code.slice(1)];

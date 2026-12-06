@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { IdentityRow } from './StudyIdentity.jsx';
+import { searchIdentity } from './studyIdentity.js';
 
 const scopes = ['All', 'Chapters', 'Gases', 'Exam Qs'];
 const focusStyle = 'focus-visible:outline-2 focus-visible:outline-offset-2';
@@ -127,17 +129,12 @@ export default function SearchSheet({ NativeSheet, open, onClose, T, sfx, query,
       }>
       <p className="sr-only" role="status">{hits.length} {hits.length === 1 ? 'result' : 'results'}</p>
       {hits.length > 0 ? (
-        <ul aria-label="Search results" className="space-y-2 min-w-0">
+        <ul aria-label="Search results" className={`kelvin-identity-group ${T.sheetCard}`}>
           {hits.map((hit, index) => (
             <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
-              <button type="button" onClick={() => onChoose(hit)}
-                className={'min-w-0 w-full rounded-2xl px-3.5 py-3 text-left space-y-1 kelvin-search-result ' + focusStyle + ' ' + T.sheetCard}>
-                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className={'kelvin-type-small rounded-full px-2 py-0.5 ' + T.C.blue.soft}>{hit.badge}</span>
-                  <span className="kelvin-type-row-title min-w-0 [overflow-wrap:anywhere]">{hit.title}</span>
-                </div>
-                {hit.kind !== 'q' && hit.sub && <p className={'kelvin-type-row-detail line-clamp-2 [overflow-wrap:anywhere] ' + T.sub}>{hit.sub}</p>}
-              </button>
+              <IdentityRow T={T} identity={searchIdentity(hit)} title={hit.title}
+                detail={hit.kind === 'q' ? undefined : hit.sub} value={hit.badge}
+                compact onClick={() => onChoose(hit)} />
             </li>
           ))}
         </ul>

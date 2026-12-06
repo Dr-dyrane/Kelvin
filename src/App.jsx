@@ -128,6 +128,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [chartFilter, setChartFilter] = useState('All');
   const [chartQ, setChartQ] = useState('');
   const [detailRef, setDetailRef] = useState(null);
+  const detailFromSearch = useRef(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
@@ -450,7 +451,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') setActiveChId(hit.id);
-          else if (hit.kind === 'ref') { navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
+          else if (hit.kind === 'ref') { detailFromSearch.current = true; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
           else { setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
@@ -460,17 +461,18 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         <SmartCompareCard pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} inSheet />
       </NativeSheet>
 
-      {/* 4. Gas Detail Sheet */}
-      <NativeSheet motion frost open={Boolean(detailRef)} onClose={() => setDetailRef(null)} T={T}
-        header={<div className="flex items-center justify-between"><h2 className="kelvin-type-title">{detailRef?.ref}</h2><button type="button" aria-label="Close refrigerant details" onClick={() => setDetailRef(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}
-        footer={detailRef && (
-          <button type="button" onClick={() => { const r = detailRef.ref; setDetailRef(null); setComparePair([r === 'R-410A' ? 'R-454B' : 'R-410A', r]); setCompareOpen(true); }}
-            className={`kelvin-weight-semibold w-full h-11 rounded-full text-xs flex items-center justify-center gap-1.5 ${T.C.blue.solid}`}>
-            <ArrowLeftRight className="w-4 h-4 text-white" /><span>+ Compare {detailRef.ref}</span>
-          </button>
-        )}>
-        {detailRef && <GasSummary gas={detailRef} T={T} />}
-      </NativeSheet>
+      {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx}
+        onClose={() => {
+          setDetailRef(null);
+          if (!detailFromSearch.current) return;
+          detailFromSearch.current = false;
+          const ref = detailRef.ref;
+          requestAnimationFrame(() => {
+            const row = document.getElementById(`chart-gas-${ref}`);
+            if (row) row.focus();
+            else document.getElementById('chart-directory-title')?.focus({ preventScroll: true });
+          });
+        }} />}
 
       {/* 5. Verbatim Manual Sheet */}
       <NativeSheet motion frost open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}

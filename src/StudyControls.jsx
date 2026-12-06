@@ -5,6 +5,7 @@ import {
   SlidersHorizontal, Snowflake, Sparkles, Thermometer, TimerReset, Wind, Zap,
 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
 const knownOptions = {
   all: [Layers3, 'blue'],
@@ -47,35 +48,40 @@ function triggerIcon(label) {
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right' }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
   const currentId = useId();
   const selected = options.find(([key]) => String(key) === String(value));
   const Icon = triggerIcon(label);
+  const currentIdentity = selected && identities?.[selected[0]];
   return (
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
-        className={`kelvin-choice-press flex min-h-11 w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${T.glass}`}>
-        <Icon size={17} aria-hidden="true" className="shrink-0" />
-        <span className="min-w-0 flex-1">
+        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? T.orb : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left ${T.glass}`}`}>
+        {currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
+        <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
           <span id={currentId} className="block min-w-0 break-words kelvin-type-label">{selected?.[1] ?? 'Choose an option'}</span>
         </span>
-        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+        {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side}>
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
-        <div role="group" aria-label={label} className="min-w-0 space-y-2">
+        <div role="group" aria-label={label} className={identities ? `kelvin-identity-group ${T.sheetCard}` : "min-w-0 space-y-2"}>
           {!filtered.length && <p role="status" className="kelvin-type-caption">No options match your search.</p>}
           {filtered.map(([key, title, hint], index) => {
             const active = String(key) === String(value);
             const [Glyph, tone, fallback] = describeOption(key);
             const description = hint ?? fallback;
+            const identity = identities?.[key];
+            if (identity) return <IdentityRow key={key} T={T} identity={identity} title={title} detail={description}
+              label={title} current={active} className={active ? T.well : undefined} affordance={false}
+              onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
             const descriptionId = description ? currentId + '-option-' + index : undefined;
             return (
               <button key={key} type="button" aria-pressed={active} aria-label={title} aria-describedby={descriptionId}
@@ -106,16 +112,16 @@ function disclosureIcon(label) {
   return CircleHelp;
 }
 
-export function StudyDisclosure({ T, label, children, side = 'right', roomy = false }) {
+export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false }) {
   const [open, setOpen] = useState(false);
-  const Icon = disclosureIcon(label);
+  const Icon = iconOnly ? CircleHelp : disclosureIcon(label);
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
-        className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-full px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>
+        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${T.orb}` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left ${T.chip}`}`}>
         <Icon size={16} aria-hidden="true" className="shrink-0" />
-        <span className="min-w-0 flex-1 break-words">{label}</span>
-        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+        <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
+        {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy}>
         {open && <div className="min-w-0 space-y-3">{children}</div>}

@@ -1,0 +1,44 @@
+@layer components {
+  .kelvin-identity-orb {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    align-self: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 100%;
+  }
+  .kelvin-identity-orb svg { inline-size: 1.125rem; block-size: 1.125rem; }
+  .kelvin-identity-orb--small { inline-size: 1.875rem; block-size: 1.875rem; }
+  .kelvin-identity-orb--small svg { inline-size: 1rem; block-size: 1rem; }
+
+  .kelvin-identity-row {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 4rem;
+    gap: .625rem;
+    align-items: center;
+    padding: .5rem .875rem;
+    border-radius: 1.125rem;
+    text-align: start;
+  }
+  .kelvin-identity-row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  .kelvin-identity-row-label { display: block; flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }
+  .kelvin-identity-value { display: block; min-width: 0; max-width: 38%; text-align: end; overflow-wrap: anywhere; }
+  .kelvin-identity-group { min-width: 0; border-radius: 1.375rem; padding-block: .125rem; }
+  .kelvin-identity-fact {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .625rem;
+    min-height: 3.5rem;
+    padding: .5rem .875rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kelvin-identity-row:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+  }
+  @media (forced-colors: active) {
+    .kelvin-identity-orb { outline: 1px solid CanvasText; outline-offset: -1px; }
+  }
+}

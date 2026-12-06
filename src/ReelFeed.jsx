@@ -9,6 +9,7 @@ import { InteractiveStage } from './LearningVisual.jsx';
 import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { IdentityRow } from './StudyIdentity.jsx';
 import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
@@ -58,14 +59,14 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused />
     </ChoiceSheet>
     <ChoiceSheet T={T} open={actions} side="right" onClose={() => setActions(false)} label="Reel actions">
-      <div className="grid gap-2">
-        <p className={`kelvin-type-caption ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
-        <button type="button" onClick={onSave} aria-pressed={saved} className={`${pill} ${T.well}`}>{saved ? 'Unsave reel' : 'Save reel'}</button>
-        <button type="button" onClick={() => { setActions(false); onManual(); }} className={`${pill} ${T.well}`}>Manual notes</button>
-        <button type="button" onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} aria-pressed={sfx.speaking === beat.id}
-          className={`${pill} ${T.well}`}>{sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}</button>
-        <button type="button" onClick={() => { sfx.tap(); setActions(false); setDiagram(true); }} className={`${pill} ${T.well}`}>Show live diagram</button>
-        {isEquipment && !quiz && <button type="button" onClick={() => openQuiz(true)} className={`${pill} ${T.well}`}>Try a chapter question</button>}
+      <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
+      <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
+        <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(); }} />
+        <IdentityRow T={T} identity="audio" title={sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}
+          current={sfx.speaking === beat.id} affordance={false} onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} />
+        <IdentityRow T={T} identity="diagrams" title="Show live diagram" onClick={() => { sfx.tap(); setActions(false); setDiagram(true); }} />
+        {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
       </div>
     </ChoiceSheet>
     {quiz ? <section className="space-y-2">

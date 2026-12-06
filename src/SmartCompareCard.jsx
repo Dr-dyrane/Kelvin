@@ -4,7 +4,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { COMPARE_PRESETS, REFRIGERANTS } from './refrigerants.js';
 import { SPRING } from './kelvinTheme.js';
 
-export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false }) {
+export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet = false, fixedPair = false }) {
   const [focusIdx, setFocusIdx] = useState(1);
   const gA = REFRIGERANTS.find((r) => r.ref === pair[0]) || REFRIGERANTS[9];
   const gB = REFRIGERANTS.find((r) => r.ref === pair[1]) || REFRIGERANTS[12];
@@ -12,11 +12,13 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
   const maxGwp = Math.max(gA.gwpNum, gB.gwpNum, 10);
   const pctDelta = gA.gwpNum > 0 ? Math.round(((gB.gwpNum - gA.gwpNum) / gA.gwpNum) * 100) : 0;
   const surface = inSheet ? T.sheetCard : T.card;
+  const ServiceRule = fixedPair ? 'div' : 'button';
   const human = lens !== 'exam';
 
   return (
     <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 min-w-0 ${surface}`}>
       {human && <p className={`kelvin-type-callout ${T.sub}`}>Two gases can cool the same room but warm the planet by very different amounts if they escape.</p>}
+      {!fixedPair && <>
       <div role="group" aria-label="Gas comparison presets" className="kelvin-rail kelvin-card-rail">
         {COMPARE_PRESETS.map(([a, b]) => (
           <button key={`${a}_${b}`} type="button" onClick={() => { sfx.tap(); setPair([a, b]); setFocusIdx(1); }}
@@ -39,6 +41,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
             options={REFRIGERANTS.map(r => [r.ref, r.ref, r.family + ' · ' + r.ashrae])} concise />
         </div>
       </div>
+      </>}
       <div className={`rounded-2xl p-3.5 space-y-2 ${T.well}`}>
         <div className="kelvin-weight-medium flex items-center justify-between gap-2 text-xs ">
           <span>{human ? 'Heat trapped over 100 years' : '100-year global warming potential (GWP)'}</span>
@@ -65,13 +68,13 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
         </span>
       </div>}
       {human && <div className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.well}`}>{active.ref} is used in {active.use.toLowerCase()}. In Exam, see the safety label and service rule.</div>}
-      {!human && <button type="button" onClick={() => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); }}
+      {!human && <ServiceRule {...(!fixedPair && { type: 'button', onClick: () => { sfx.tap(); setFocusIdx(focusIdx === 0 ? 1 : 0); } })}
         className={`w-full rounded-2xl p-3.5 text-left transition-all ${focusIdx === 0 ? T.C.blue.soft : T.C.emerald.soft}`}>
         <div className="kelvin-weight-medium flex items-center justify-between text-[10px] uppercase opacity-80">
-          <span>Charging &amp; Service Rule • {active.ref}</span><span>Tap to Flip ⇄</span>
+          <span>Charging &amp; Service Rule • {active.ref}</span>{!fixedPair && <span>Tap to Flip ⇄</span>}
         </div>
         <p className="kelvin-type-caption mt-1 ">{active.rule}</p>
-      </button>}
+      </ServiceRule>}
     </div>
   );
 }
