@@ -4,6 +4,8 @@ Kelvin is an independent EPA Section 608 Core study app. It covers the introduct
 
 The live web app is served by Vercel and can be installed on iPhone or iPad from Safari’s **Add to Home Screen** action. See [Apple release readiness](docs/apple-release.md) for the native App Store path and [Study experience](docs/study-experience.md) for the mission and recall rules.
 
+The current [refinement audit and pass plan](docs/refinement-passes.md) records the verified findings, unfinished work, and release checks.
+
 ## Local Development
 ```bash
 npm install

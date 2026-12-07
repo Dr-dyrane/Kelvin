@@ -1,5 +1,7 @@
 # Kelvin design system: material roles and mobile review
 
+For current findings and what to tackle next, see the [refinement audit and pass plan](refinement-passes.md).
+
 Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass, but it does not get the system's adaptive refraction or native per-pixel contrast behavior. Keep Kelvin's own plum canvas and use materials to separate surface roles, not as decoration.
 
 | Surface | Treatment | Usage |

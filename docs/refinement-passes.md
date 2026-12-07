@@ -1,0 +1,161 @@
+# Kelvin refinement audit and pass plan
+
+**Baseline:** production source at `760437a` (lighting pass, Dec 7, 2026).
+**Scope:** Path through assessment and release readiness. This is a backlog, not
+a claim that every screen or real iPhone behavior has passed. No app changes are
+part of this audit.
+
+## Use the same method on every pass
+
+1. **Find the actual moment of friction.** Start at the same entry point as the
+   learner. Observe what they see before the tap, what changes when they tap,
+   and what remains after back, dismiss, rotate, or resume. Name the problem
+   before styling it.
+2. **Give one thing priority.** Use one primary task or visual. Shorten repeated
+   titles, metadata, and help before shrinking important type. Keep just enough
+   text to interpret icons, charts, states, and safety warnings. Essential
+   context must survive without hover, color, or motion.
+3. **Teach with a visible clue.** Show what changes on the machine or chart.
+   Let learners predict, reveal the reason, then apply it in a different case
+   without a hint. Learn and Exam share the same model and state; only the
+   terminology changes. Sam is a trainee who can be wrong, not a narrator
+   added to every lesson.
+4. **Fix the shared role, not every instance.** Check the existing type,
+   surface, icon, illustration, and motion contracts first. Keep page
+   composition local where jobs differ. A vignette, technical plate, and
+   interactive simulator are not interchangeable.
+5. **Make motion explain direction or cause.** The glyph pulls back before it
+   turns; forward and back differ. Native scrolling owns momentum. A small
+   settle is interruptible. Never make logic or navigation wait for decoration.
+   Check cancellation, focus return, and Reduce Motion.
+6. **Prove the fix in context.** Capture a before and after; exercise the real
+   controls on the smallest relevant viewport and a representative device.
+   Preserve local drafts, results, assessment boundaries, and neighboring
+   layout. Record what was tested, not what was merely intended.
+
+## Verified findings and open decisions
+
+| Finding | Evidence and status | Where to look |
+| --- | --- | --- |
+| **Reel controls clip at large text** | **Reproduced.** In Chromium at 320×568, set the root text size from 16px to 32px (200%) and open Reel. Multiple `Reel actions` buttons end at x=394–413 CSS px, beyond the 320px view. The main container still reports 320px scroll width because overflow is clipped. A page-level overflow assertion alone misses the bug. | `ReelFeed.jsx`, `reelFocus.css`; reserve stable space for actions and allow the title/controls to wrap. Keep the original snap behavior. |
+| **The coached flow is not yet a course-wide pattern** | **Observed.** Chapter 6 has gauge → amber chart trace → unhinted comparison. Other Core missions still open with a text prediction and generally show the illustration at the clue. Preserve what works in Chapter 2; pilot Chapters 5 and 7 next rather than applying one template everywhere. | `CourseMission.jsx`, `PressureMissionBeat.jsx`, `FirstLesson.jsx`, `courseMissions.js`. |
+| **P/T values need clearly identified sources** | **Source distinction observed, not declared an error.** The short Figure 2 study table uses R‑32 at 45°F = 133.1 psig and 50°F = 145.9 psig. The ESCO 2026 reference data used by the exam aid has 133.0 and 145.8 respectively. Do not “fix” this by overwriting a table or answer. Verify edition/source, label both clearly, and audit the question/aids that use each. | `LearningVisual.jsx`, `LearningPtTable.jsx`, `escoPt2026.js`, `StudyReference.jsx`, exam data. |
+| **Not all overlays have the same implementation** | **Observed in source.** Search, general pickers and assessments use `ChoiceSheet`; Type lessons use `NativeSheet`; full-screen lessons use their own surface; Stories owns its native dialog. Shared colors and timing do not imply identical focus, keyboard, or Home Screen behavior. | `ChoiceSheet.jsx`, `NativeSheet.jsx`, `LessonPlayer.jsx`, `lessonDepth.jsx`, `StoryPlayer.jsx`, `App.jsx`. |
+| **Offline smoke works, but physical iPhone release gate is open** | **Browser smoke passed** after one online load: service-worker control, offline reload, saved mission reopening, and opening a Story. Physical iPhone Safari vs. Home Screen, standalone status/home areas, screen-reader behavior, and cross-release cache updates are **not verified here**. | `public/sw.js`, `index.html`, `App.jsx`, `lessonDepth.jsx`, [release gates](apple-release.md). |
+| **Requirements and release docs need a single scope statement** | **Observed.** README describes Type starter drills; Study Experience also describes Type lessons and a Universal simulator. Those practice features can coexist with Core-first scope. Reconcile the descriptions without calling the app a complete Universal curriculum or official question bank. | [README](../README.md), [study experience](study-experience.md), [release gates](apple-release.md). |
+
+A narrow 200% text smoke did not find controls protruding horizontally on the
+tested Path, Chart and Lab screen states, Search, Core Proctor, or the Type
+chooser. It did not measure every label, overlay phase, keyboard position,
+or text-contrast pair. Build and all 59 repository tests passed at this baseline.
+Automated browser checks for these passes should be versioned and repeatable;
+the repository's test command currently runs Node tests, not the browser sweeps.
+
+## Ordered passes
+
+### P0 · Protect the learning contract and the physical release gate
+
+- **Device pass.** On a physical iPhone in both Safari and Home Screen, test
+  a long Path scroll, open/close Chapter 6 and the Type sheet, open Search and
+  type, move through a Story, and switch between tabs. Check edge-to-edge
+  background, dock restoration, safe-area padding, keyboard dismissal, focus,
+  and swipe/scroll isolation. Do not clear a learner's saved progress to update.
+- **Offline update pass.** In a test profile, install online and save a draft.
+  Cold launch in Airplane Mode, resume, browse a diagram and a Story, and
+  reopen a saved practice session. Then publish a test build with a new cache
+  name and verify migration without losing progress. Safari and Home Screen
+  storage are not assumed to synchronize.
+- **Data and rights pass.** Create a source ledger for the two P/T references,
+  old vs. updated guides, official practice links, and study claims that depend
+  on the edition. Record provenance and usage rights for art, tables, excerpts,
+  and questions. No answer-bank or Proctor changes without a separately
+  reviewed content correction. Keep closed-book tools, ordering, scores,
+  and persistence as regression fixtures.
+
+### P1 · Reflow, navigation, and discoverability
+
+- **Reel first.** Reproduce the clipped action button, then fix the shared
+  card header at 320 CSS px and 200% text. Keep the filter, Next button,
+  card gap, and swipe cue distinguishable. Long feedback should scroll
+  inside the active reel, and a swipe should still land on the next card.
+- **Pass the same checks across the shell.** Test cold entry, optional
+  certification info, quiet Path utilities, the end of the trail, Chart
+  search/filter/reset, Lab pickers, and the Search keyboard; verify context
+  after back/dismiss. Keep a larger 44 CSS px touch target as the product
+  standard for frequent touch controls. Make non-text controls and chart
+  axes legible in light/dark/contrast without reliance on a colored glow.
+- **Overlay test matrix.** Record one test per family: picker → detail → back,
+  Search → exact item, Compare Gases → picker → return, Type lessons →
+  phase → back, and Story → close. Verify Escape, swipe-drag where provided,
+  focus restoration, and no background scroll. Migrate the legacy Type sheet
+  only if a real-device or accessibility finding justifies it.
+
+### P2 · Expand the visual lesson pattern without adding noise
+
+- **Chapters 5 and 7 next.** Connect the loop and gauge readings to Chapter 6
+  using the existing pages 3–4 walkthrough. One opening task per screen;
+  explain the active coil, chart row, or clamp only when it answers the
+  question. Save mid-case and resume in either lens. Keep “Read the full
+  chapter” and the direct chart/diagram shortcuts.
+- **Progress that means something.** Keep completion, first-try application,
+  and delayed recall distinct. Show the most useful next action after a miss.
+  Do not add a second badge screen, artificial streak pressure, or a character
+  to every tab. Let one short interaction establish the pattern before moving
+  on to ozone, safety classes and blends.
+- **Do not invent evidence of speed.** Use the prior printed-page comparison
+  and established worked-example patterns to decide what to prototype.
+  Capture the tap path and what is visible before feedback, not claims about
+  learning speed or retention that haven't been measured.
+
+### P3 · Artwork and motion engineering
+
+- **Art catalog pass.** Inventory the 34 reusable vignettes, 10 Core reference
+  topics, six Type equipment art variants, and live Lab scenes. For each,
+  record intended teaching cue, reference, where it appears, and a readable
+  static description. Reuse a named diagram when the cue is the same; keep
+  richer reference geometry and simulation state independent. Check
+  320px labels, contrast, color-independent line/shape vocabulary, and
+  keyboard equivalents for interactive SVG parts. Prioritize heat flow,
+  P/T lookup, gauge vs. clamp, and vacuum interpretation.
+- **Color/material pass.** Preserve plum/burgundy canvas and continuous
+  home-area paint. The Lab art light, Reel art wash, and spotlight halo are
+  local. No extra layering on Chart rows, dense reading cards, or Proctor.
+  Keep the amber straightedge and existing refrigerant-column cues. Audit
+  computed colors on actual adjacent surfaces, not token hex values in
+  isolation. Leave high-contrast and reduced-transparency paths solid.
+- **Motion and performance pass.** Reuse `motion.css`, `useIconTurn`,
+  `usePhaseReveal`, and the shared exit fallback before inventing a new
+  curve or timer. Keep Story reading time and lab physics separate from UI
+  easing. Test interruption, repeated taps, and preference changes;
+  measure the Path/Reel scroll and active SVGs on a real iPhone before
+  adding blur, more animation, or a continuous 3D scene.
+
+### P4 · Coverage and release
+
+- **Core-first scope stays honest.** After the visual Core passes, map the
+  Type I–III lessons, drills, and Universal simulator to learning objectives.
+  Flag unverified or missing coverage and validate primary sources rather
+  than filling gaps from an unofficial exam bank.
+- **Release checklist.** Reconcile product claims, content rights, verified
+  accessibility behavior, and the PWA vs. native path. Do not call the web
+  release an App Store submission or award entry. See [Apple release
+  readiness](apple-release.md) for the separate gates.
+
+## Acceptance checklist for each merged pass
+
+- User journey and baseline build named; before/after reviewed.
+- Works at 320px and a representative current iPhone width; 200% text is
+  tested separately. Check clipped controls by element bounds, not only
+  page scroll width. Legitimate data-table scrolling is local and labeled.
+- Touch, keyboard, focus return, Reduce Motion, and interrupted actions
+  checked; no key information requires a hover, color cue, or animation.
+- App keeps the same reachable lessons and saved progress. Verify impact on
+  P/T sources and closed-book behavior when a change shares those components.
+- Unit tests and production build pass; note device/browser and actual limits.
+- A distinct pass can be reverted without undoing unrelated design work.
+
+References: [Apple Layout](https://developer.apple.com/design/human-interface-guidelines/layout),
+[Apple Materials](https://developer.apple.com/design/human-interface-guidelines/materials),
+[WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow),
+[WCAG Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast),
+[EPA Section 608 test topics](https://www.epa.gov/section608/test-topics).
