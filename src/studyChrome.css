@@ -136,3 +136,55 @@
   .kelvin-disclosure > summary::-webkit-details-marker { display: none; }
   .kelvin-disclosure[open] > summary .kelvin-disclosure-chevron { transform: rotate(180deg); }
 }
+
+/* A heading, one activity, and a quiet row for optional destinations. */
+@layer components {
+  .kelvin-study-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    gap: .5rem .75rem;
+  }
+  .kelvin-study-page-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .kelvin-study-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-inline-size: 0;
+    padding-inline: .25rem;
+    gap: .125rem;
+  }
+  .kelvin-study-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    min-block-size: 44px;
+    min-inline-size: 0;
+    padding: .375rem .25rem;
+    border-radius: 999px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--kelvin-secondary);
+  }
+  .kelvin-study-tool > svg { flex: none; }
+  .kelvin-study-tool:focus-visible { outline: 2px solid var(--kelvin-ink); outline-offset: -2px; }
+  [data-kelvin-tab="reel"] .kelvin-study-page-actions { flex: 1 1 min-content; justify-content: flex-end; }
+  [data-kelvin-tab="reel"] .kelvin-study-page-actions > div { flex: 0 1 auto; }
+  [data-kelvin-tab="lab"] .kelvin-study-page-actions { flex: 1 1 14rem; }
+  .kelvin-search-sheet .kelvin-study-tool { padding-inline: .625rem; }
+  .kelvin-sheet-directory { background-color: var(--kelvin-directory-wash); }
+  @media (hover: hover) {
+    .kelvin-study-tool:hover {
+      color: var(--kelvin-ink);
+      background-color: color-mix(in srgb, currentColor 5%, transparent);
+    }
+  }
+}

@@ -195,7 +195,7 @@ export default function ChoiceSheet({
           {Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
           <h2 id={id} ref={heading} tabIndex={-1} className="kelvin-type-headline min-w-0 flex-1 break-words">{label}</h2>
           <button type="button" onClick={dismiss} aria-label={`Close ${label}`}
-            className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${T.orb}`}><X size={18} aria-hidden="true" /></button>
+            className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control`}><X size={18} aria-hidden="true" /></button>
         </>}
       </header>}
       <div key={contentKey} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body min-w-0 space-y-3">{children}</div>

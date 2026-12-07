@@ -55,9 +55,9 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
   );
 }
 
-export function BoilingPointReference({ rows, T }) {
+export function BoilingPointReference({ rows, T, shortcut }) {
   return (
-    <StudyDisclosure T={T} label="Normal boiling points" roomy scrollCue>
+    <StudyDisclosure T={T} label="Normal boiling points" roomy scrollCue shortcut={shortcut ? 'pt' : undefined} shortcutLabel="Boiling points">
       <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO manual, pages 6–7.</p>
       <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
         <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>

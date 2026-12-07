@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, RotateCcw } from 'lucide-react';
+import { Check, ChevronRight, Flag, RotateCcw } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { IdentityGlyph } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
@@ -123,6 +123,7 @@ export default function PathTrail(props) {
   return (
     <nav ref={nav} aria-label="Core lesson trail" className="kelvin-path-trail">
       {props.units.map(unit => <PathUnit key={unit.uId} {...props} unit={unit} projector={projector} />)}
+      <p className="kelvin-path-finish kelvin-type-caption"><Flag size={15} aria-hidden="true" /> End of Core trail</p>
     </nav>
   );
 }

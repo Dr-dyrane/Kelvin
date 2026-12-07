@@ -57,7 +57,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
         <div className="space-y-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <form role="search" onSubmit={(event) => { event.preventDefault(); inputRef.current?.blur(); }}
-              className={'kelvin-search-field flex min-w-0 flex-1 items-center gap-2 rounded-full pl-3 pr-1 ' + T.glass}>
+              className="kelvin-search-field flex min-w-0 flex-1 items-center gap-2 rounded-full pl-3 pr-1 kelvin-glass-clear kelvin-canvas-control">
               <Search size={18} aria-hidden="true" className="shrink-0" />
               <input ref={inputRef} type="search" enterKeyHint="search" value={query}
                 onChange={(event) => setQuery(event.target.value)} placeholder={human ? 'Try “leak” or “fridge”…' : 'Try “500 microns” or “R-454B”…'}
@@ -71,7 +71,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
               )}
             </form>
             <button type="button" aria-label="Close search" onClick={() => { inputRef.current?.blur(); dismiss(); }}
-              className={'grid size-11 shrink-0 place-items-center rounded-full ' + T.orb + ' ' + focusStyle}>
+              className={'grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control ' + focusStyle}>
               <X size={18} aria-hidden="true" />
             </button>
           </div>
@@ -79,9 +79,9 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             {scopes.map((value) => (
               <button key={value} type="button" aria-pressed={scope === value}
                 onClick={() => { sfx.tap(); setScope(value); }}
-                className={'kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2.5 py-1 ' + focusStyle
-                  + ' ' + (scope === value ? T.chipOn : T.well)}>
-                {value === 'Exam Qs' ? 'Practice' : value}              </button>
+                className={'kelvin-choice-press kelvin-type-label kelvin-study-tool kelvin-glass-choice ' + focusStyle}>
+                {value === 'Exam Qs' ? 'Practice' : value}
+              </button>
             ))}
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
       <p className="sr-only" role="status">{hits.length} {hits.length === 1 ? 'result' : 'results'}</p>
       <PhasePane phase={scope} fadeOnly>
         {hits.length > 0 ? (
-          <ul aria-label="Search results" className={`kelvin-identity-group ${T.sheetCard}`}>
+          <ul aria-label="Search results" className="kelvin-identity-group kelvin-sheet-directory">
             {hits.map((hit, index) => (
               <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
                 <IdentityRow T={T} identity={searchIdentity(hit)} title={hit.title}

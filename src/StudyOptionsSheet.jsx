@@ -33,7 +33,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
         <div className={`kelvin-identity-group ${T.well}`}>
           <IdentityRow T={T} identity="round" title="Start a Quick Round" onClick={() => onSelect('round')} />
         </div>
-        <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        <div className="kelvin-identity-group kelvin-sheet-directory">
           {groupList.map(({ id, label, hint, identity }) => <IdentityRow key={id} T={T} identity={identity}
             title={label} detail={hint} onClick={e => choose(id, e)} />)}
         </div>
@@ -43,7 +43,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
           <ArrowLeft size={16} aria-hidden="true" /> Back to study options
         </button>
         <h3 ref={title} tabIndex={-1} className="kelvin-type-title">{section.label}</h3>
-        <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        <div className="kelvin-identity-group kelvin-sheet-directory">
           {section.items.map(([id, label]) => <IdentityRow key={id} T={T} identity={ITEM_IDENTITIES[id]}
             title={label} onClick={() => onSelect(id)} />)}
         </div>

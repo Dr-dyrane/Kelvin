@@ -202,3 +202,11 @@
     backdrop-filter: none !important;
   }
 }
+
+/* A glanceable directory should read as part of its sheet, not another card. */
+:root { --kelvin-directory-wash: rgb(255 255 255 / 17%); }
+:root[data-kelvin-appearance="dark"] { --kelvin-directory-wash: rgb(9 6 13 / 12%); }
+:root[data-kelvin-appearance="contrast"] { --kelvin-directory-wash: var(--kelvin-sheet-card); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root, :root[data-kelvin-appearance] { --kelvin-directory-wash: var(--kelvin-sheet-card); }
+}

@@ -3,7 +3,7 @@ import { Component, useState, useEffect, useMemo, useRef, useCallback } from 're
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, Layers3, GraduationCap
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
@@ -22,7 +22,7 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { GlassSelection, PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
+import { GlassSelection, PageFrame, LensSwitch, beatCopy, StudyTool, StudyTools } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -421,23 +421,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
             </button>}
 
-            <nav className="kelvin-path-tools" aria-label="Study shortcuts">
-              <button type="button" aria-haspopup="dialog" aria-label="Browse study diagrams"
-                onClick={event => openGuide('index', event.currentTarget)}
-                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
-                <Layers3 size={17} strokeWidth={1.7} aria-hidden="true" /> Diagrams
-              </button>
-              <button type="button" aria-haspopup="dialog" aria-label="Study options"
-                onClick={event => { studyOptionsLaunch.current = event.currentTarget; sfx.tap(); setStudyOptions(true); }}
-                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
-                <GraduationCap size={17} strokeWidth={1.7} aria-hidden="true" /> Study
-              </button>
-              <button type="button" aria-haspopup="dialog" aria-label="All stories"
-                onClick={event => { storiesOpener.current = event.currentTarget; sfx.tap(); setStoryCatalog(event.currentTarget); }}
-                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
-                <BookOpen size={17} strokeWidth={1.7} aria-hidden="true" /> Stories
-              </button>
-            </nav>
+            <StudyTools label="Study shortcuts">
+              <StudyTool identity="diagrams" aria-haspopup="dialog" aria-label="Browse study diagrams"
+                onClick={event => openGuide('index', event.currentTarget)}>Diagrams</StudyTool>
+              <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options"
+                onClick={event => { studyOptionsLaunch.current = event.currentTarget; sfx.tap(); setStudyOptions(true); }}>Study</StudyTool>
+              <StudyTool identity="chapter" aria-haspopup="dialog" aria-label="All stories"
+                onClick={event => { storiesOpener.current = event.currentTarget; sfx.tap(); setStoryCatalog(event.currentTarget); }}>Stories</StudyTool>
+            </StudyTools>
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
@@ -464,7 +455,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
               onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
               onOpenPressureChart={event => openGuide('pt', event.currentTarget)}
-              boilingReference={<BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />} />
+              boilingReference={<BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} shortcut />} />
           </PageFrame>
         )}
 
@@ -553,7 +544,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       </ChoiceSheet>}
       {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx} onChoose={id => { sfx.tap(); setGuideId(id); }}
         returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
-      {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
+      {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
           <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {formatStudyReference(trailChapter.page)}</p>

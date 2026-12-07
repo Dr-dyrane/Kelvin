@@ -4,6 +4,7 @@ import {
   Component, Droplets, Fan, Flame, Gauge, Layers3, Leaf, ListFilter, Recycle, ShieldCheck,
   SlidersHorizontal, Snowflake, Sparkles, Thermometer, TimerReset, Wind, Zap,
 } from 'lucide-react';
+import { StudyTool } from './learningUI.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
@@ -73,7 +74,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
         {filtered.length > 0 ? (
-          <div role="group" aria-label={label} className={`kelvin-identity-group ${T.sheetCard}`}>
+          <div role="group" aria-label={label} className="kelvin-identity-group kelvin-sheet-directory">
             {filtered.map(([key, title, hint]) => {
               const active = String(key) === String(value);
               const [Glyph, tone, fallback] = describeOption(key);
@@ -96,17 +97,19 @@ function disclosureIcon(label) {
   return CircleHelp;
 }
 
-export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false }) {
+export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false, shortcut, shortcutLabel }) {
   const [open, setOpen] = useState(false);
   const Icon = iconOnly ? CircleHelp : disclosureIcon(label);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+      {shortcut ? <StudyTool identity={shortcut} aria-haspopup="dialog" aria-expanded={open}
+        aria-label={label} onClick={() => setOpen(true)}>{shortcutLabel ?? label}</StudyTool>
+        : <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
         className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center kelvin-glass-clear kelvin-canvas-control` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
         <Icon size={16} aria-hidden="true" className="kelvin-scroll-ink shrink-0" />
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
-      </button>
+      </button>}
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} containPageScroll>
         {open && <div className="min-w-0 space-y-3">{children}</div>}
       </ChoiceSheet>

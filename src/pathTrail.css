@@ -179,29 +179,22 @@
     }
   }
 
-  .kelvin-path-tools {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    min-inline-size: 0;
-    padding-inline: .25rem;
-  }
-  .kelvin-path-tool {
+  .kelvin-path-mission-detail {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .375rem;
-    min-block-size: 44px;
-    min-inline-size: 0;
-    padding: .375rem .25rem;
-    border-radius: 999px;
-    text-align: center;
-    overflow-wrap: anywhere;
-    color: var(--kelvin-secondary);
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .125rem .75rem;
   }
-  .kelvin-path-tool:hover, .kelvin-path-tool:focus-visible { color: var(--kelvin-ink); }
-  .kelvin-path-tool svg { flex: none; }
+  .kelvin-path-finish {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .5rem;
+    color: var(--kelvin-secondary);
+    padding-block: .5rem 1rem;
+  }
 }
-
 :root { --kelvin-trail-lift-shadow: rgb(42 26 54 / 36%); }
 :root[data-kelvin-appearance="dark"] { --kelvin-trail-lift-shadow: rgb(0 0 0 / 72%); }
 :root[data-kelvin-appearance="contrast"] { --kelvin-trail-lift-shadow: transparent; }

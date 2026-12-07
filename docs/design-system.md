@@ -32,3 +32,13 @@ Apple recommends [Regular and Clear for different jobs](https://developer.apple.
 Path keeps native scrolling. After a swipe ends near a unit boundary, a short ease-in-out Bézier settle aligns the heading; farther-away stops and Reduce Motion stay untouched. The larger winding turns come from a Three.js perspective curve projected into an SVG; the canvas-free layer loads only near Path. The fallback follows the same anchors when offline or in Reduce Motion. Captions and hit areas remain in the DOM. Only waypoint faces move when passing the focus zone. This follows Dyrane Weddings’ split between native scrolling, visual depth, and readable controls without importing its continuous scene renderer.
 
 Path shows one waypoint label at a time as the corresponding icon lifts in the focus band; the label wipes outward from the icon. The next lesson label is the fallback when no stop is in focus. Hover or keyboard focus takes priority, and touch opens the lesson preview. Only the Continue action dominates the landing area; Diagrams, Study, and Stories share one secondary row. In Chart and the Lab picker, secondary descriptions are optional pointer/keyboard previews, not the sole route to information. Reel puts the explanatory takeaway in its existing tap-to-open sheet. Keep search disambiguation, essential safety text and assessment prompts visible.
+
+### Path-led page hierarchy
+
+Keep one strong activity and group optional destinations in `StudyTools` with
+`StudyTool` (Path and Chart). Use `StudyPageHeader` for Reel, Chart and Lab,
+with at most the controls necessary to change the current view. Keep large
+browsing cards out of the way of the main activity. In sheets, a list of
+destinations uses `kelvin-sheet-directory` to let the existing shell show
+through. Reading panes, instructional figures, chart scales and assessment
+content keep their own solid or data-specific surfaces.

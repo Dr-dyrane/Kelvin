@@ -1,7 +1,7 @@
 import { formatStudyReference } from './studyCopy.js';
 import { Bookmark, ChevronDown, Ellipsis, Layers3, Zap } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { beatCopy } from './learningUI.jsx';
+import { beatCopy, StudyPageHeader } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { HUMAN_REEL_CHECKS } from './humanPractice.js';
@@ -81,7 +81,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     </ChoiceSheet>
     <ChoiceSheet T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
       <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {formatStudyReference(beat.page)}</p>
-      <div className={`kelvin-identity-group ${T.sheetCard}`}>
+      <div className="kelvin-identity-group kelvin-sheet-directory">
         <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
         <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(actionsOpener.current); }} />
         <IdentityRow T={T} identity="audio" title={sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}
@@ -139,12 +139,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
   }
   const hasMore = feed.length > 1;
   return <section className="kelvin-reel-layout min-w-0">
-    <header className="flex items-center justify-between gap-2 min-w-0">
-      <div className="min-w-0">
-        <h1 className="kelvin-type-label">Reel</h1>
-        {hasMore && <p className={`kelvin-type-caption ${T.sub}`}>Tap or swipe up</p>}
-      </div>
-      <div className="min-w-0 flex items-center gap-2">
+    <StudyPageHeader title="Reel" note={hasMore ? 'Swipe for the next card' : undefined}>
         <div className="min-w-0">
           <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise identities={REEL_FILTER_IDENTITIES}
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
@@ -156,8 +151,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
           </svg>
           <ChevronDown size={19} aria-hidden="true" />
         </button>}
-      </div>
-    </header>
+    </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
       {feed.length === 0 && <div className={`kelvin-reel-card rounded-[28px] p-5 space-y-3 ${T.canvasCard}`}>

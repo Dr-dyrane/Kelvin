@@ -1,4 +1,4 @@
-import { PageFrame, PhasePane } from './learningUI.jsx';
+import { PageFrame, PhasePane, StudyPageHeader } from './learningUI.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisual.jsx';
 import { LAB_IDENTITIES } from './studyIdentity.js';
@@ -18,8 +18,10 @@ const TOOLS = [
 export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, pair, onPair }) {
   return (
     <PageFrame tab="lab">
-      <StudyPicker T={T} concise previewDetails label="Lab tool" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
+      <StudyPageHeader title="Lab">
+        <StudyPicker T={T} concise previewDetails label="Lab tool" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
         options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
+      </StudyPageHeader>
       {tool === 'figures' && <StudyPicker T={T} concise label="Choose a diagram" value={figure}
         onChange={(chapter) => { sfx.tap(); onFigure(Number(chapter)); }} options={FIGURE_CHAPTERS} />}
       <PhasePane phase={tool === 'figures' ? `figure:${figure}` : tool}>

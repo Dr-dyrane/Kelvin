@@ -1,8 +1,31 @@
 import { useRef } from 'react';
+import { IdentityGlyph } from './StudyIdentity.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
 
 export function PageFrame({ children, tab }) {
   return <main className="kelvin-page kelvin-view-enter" data-kelvin-tab={tab}>{children}</main>;
+}
+
+// Navigation stays quiet; the selected activity gets the strongest surface.
+export function StudyTools({ label, children }) {
+  return <nav className="kelvin-study-tools" aria-label={label}>{children}</nav>;
+}
+
+export function StudyTool({ identity, children, ...button }) {
+  return <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" {...button}>
+    <IdentityGlyph identity={identity} size={17} strokeWidth={1.7} aria-hidden="true" />
+    <span>{children}</span>
+  </button>;
+}
+
+export function StudyPageHeader({ id, title, note, children }) {
+  return <header className="kelvin-study-page-header">
+    <div className="min-w-0">
+      <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-title">{title}</h1>
+      {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
+    </div>
+    {children && <div className="kelvin-study-page-actions">{children}</div>}
+  </header>;
 }
 
 // A decorative marker only; the real buttons own state, focus and hit areas.

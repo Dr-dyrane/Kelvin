@@ -15,10 +15,10 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   return (
     <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label="Next up">
-      {(!resumed || done > 0) && <div className={`flex flex-wrap items-center gap-2 ${resumed ? 'justify-end' : 'justify-between'}`}>
-        {!resumed && <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
+      {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core practice' : course ? 'Next mission' : 'Next lesson'}
-        </span>}
+        </span>
         {done > 0 && <span className="kelvin-type-caption tabular-nums">{done}/{total} finished</span>}
       </div>}
       {completedFirst && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
@@ -32,15 +32,18 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       </h1>
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt mission={course} T={T} compact />}
-      <p className={`kelvin-type-caption ${T.sub}`}>
-        {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
-          : complete ? 'Ready to put the pieces together? Try one closed-book Core practice test.'
-          : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
-          : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
-          : course ? course.hook
-          : first ? 'Make a call, then see what the pipes give away.'
-          : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
-      </p>
+      <div className="kelvin-path-mission-detail">
+        <p className={`kelvin-type-caption ${T.sub}`}>
+          {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
+            : complete ? 'Ready to put the pieces together? Try one closed-book Core practice test.'
+            : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
+            : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
+            : course ? course.hook
+            : first ? 'Make a call, then see what the pipes give away.'
+            : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
+        </p>
+        {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
+      </div>
       <button ref={actionRef} type="button" onClick={recall ? onRecall : onOpen}
         className={`kelvin-type-label min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
         {recall ? 'Try one question' : complete ? 'Take the Core practice test' : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
