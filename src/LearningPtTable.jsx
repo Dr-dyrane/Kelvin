@@ -9,14 +9,15 @@ const blendPoints = [
 
 export default function LearningPtTable({ rows, variant, T, lens, surface = 'page', guide = false }) {
   const id = useId();
-  const [picked, setPicked] = useState(guide ? 45 : null);
-  const [showAll, setShowAll] = useState(false);
+  const [localRow, setLocalRow] = useState(null);
+  const picked = guide ? guide.row : localRow;
+  const setPicked = guide ? guide.onRow : setLocalRow;
   const blend = variant === 'blend';
   const exam = lens === 'exam';
   const columns = blend ? blendPoints : standard;
   const title = blend ? 'Figure 6: R-454B bubble and dew points' : 'Figure 2: Saturation pressure (psig)';
   const selected = rows.find(([value]) => value === picked) ?? rows[0];
-  const shownRows = guide && !showAll ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
+  const shownRows = guide && !guide.full ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
   const opaque = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
@@ -27,7 +28,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
         <p id={id + '-hint'} className={"kelvin-type-caption mt-1 " + T.sub}>
           {guide
-            ? 'Find 133.1 in the R‑32 column. Follow that row left to 45°F. Try 145.9 next.'
+            ? (guide.full ? 'Find a pressure in the R‑32 column and follow its row left.' : 'Find 133.1 in the R‑32 column. Follow that row left to 45°F. Then find the temperature for 145.9 psig.')
             : exam
             ? 'Select a temperature to align the straightedge with its saturation pressures.'
             : 'Tap a temperature. Follow the yellow row across to read the pressure for each column.'}
@@ -59,7 +60,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
               </th>
               {columns.map(({ name, use, tone }) => (
                 <th scope="col" key={name} className={'sticky top-0 kelvin-table-header px-1 py-2.5 text-center ' + opaque}>
-                  <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[tone].soft}>{name}
+                  <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[guide && name === 'R-32' ? 'blue' : tone].soft}>{name}
                     <span className="kelvin-type-small ">psig</span>
                   </span>
                   {use && <span className="kelvin-type-caption mt-1 block break-words">{use}</span>}
@@ -72,7 +73,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
               const active = selected[0] === temp;
               return (
                 <tr key={temp} onClick={() => setPicked(temp)}
-                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + T.C.amber.solid : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
+                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + (guide ? T.C.blue.soft : T.C.amber.solid) : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
                   <th scope="row" className={active ? 'rounded-l-xl text-center' : 'text-center'}>
                     <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active} onClick={() => setPicked(temp)}
                       className="kelvin-weight-medium min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
@@ -90,12 +91,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </tbody>
         </table>
       </div>
-      {guide && <>
-        <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">R‑32: {selected[3]} psig → {selected[0]}°F</p>
-        <button type="button" aria-expanded={showAll}
-          className={`kelvin-choice-press min-h-11 rounded-full px-3 kelvin-type-caption ${T.chip}`}
-          onClick={() => setShowAll(value => !value)}>{showAll ? 'Show fewer rows' : 'Show full table'}</button>
-      </>}
+      {guide && <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">R‑32: {selected[3]} psig → {selected[0]}°F</p>}
       {blend && (
         <p className={"kelvin-type-caption " + T.sub}>
           <strong className={'rounded-full px-1.5 py-0.5 ' + T.C.blue.soft}>Bubble</strong> for liquid subcooling.
