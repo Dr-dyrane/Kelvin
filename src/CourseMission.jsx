@@ -1,7 +1,7 @@
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, Calculator, ClipboardCheck, Droplets, Earth, Gauge, RefreshCw, Shield, Tag, Thermometer, TrendingUp, Weight, Wind, X } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, X } from 'lucide-react';
 import { CoreMissionScenario } from './CoreTransfer.jsx';
 import { LensSwitch } from './learningUI.jsx';
 import LessonCardStack from './LessonCardStack.jsx';
@@ -10,48 +10,24 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
+import ReelIllustration from './ReelIllustration.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import { getCourseMission } from './courseMissions.js';
 
 const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
-const art = { scores: ClipboardCheck, desk: Calculator, heat: Thermometer, curve: TrendingUp, blend: TrendingUp, gauge: Gauge, vacuum: Wind, ozone: Earth, label: Tag, oil: Droplets, shield: Shield, loop: RefreshCw, cylinder: Weight };
+// Reuse the diagram learners already recognize from Reels. Each illustration
+// is selected for the clue this mission teaches, rather than for its subject in general.
+const missionDiagram = {
+  ch3: 'c3_1', ch4: 'c4_1', ch5: 'c5_1', ch6: 'c6_2', ch7: 'c7_2',
+  ch8: 'c8_2', ch9: 'c9_2', ch10: 'c10_1', ch11: 'c11_1', ch12: 'c12_2',
+  ch13: 'c13_2', ch14: 'c14_2', ch15: 'c15_1', ch16: 'c16_1',
+};
 
-export function CourseMissionArt({ mission, T, compact = false }) {
-  const Icon = art[mission.art];
-  if (compact || !['heat', 'curve', 'scores'].includes(mission.art)) {
-    return <div aria-hidden="true" className={`kelvin-mission-preview grid place-items-center rounded-[23px] ${compact ? 'min-h-16' : 'min-h-24'}`}>
-      <span className={`grid size-12 place-items-center rounded-full ${T.C.violet.soft}`}><Icon size={25} strokeWidth={1.6} /></span>
-    </div>;
-  }
-  const heat = mission.art === 'heat';
-  const curve = mission.art === 'curve';
-  const fill = T.C.violet.hex;
-  return <div className="kelvin-mission-preview rounded-[23px] px-3 py-2" aria-hidden="true">
-    <svg viewBox="0 0 300 112" className="mx-auto block h-auto w-full max-w-[310px]" focusable="false">
-      {heat ? <>
-        <rect x="27" y="23" width="58" height="50" rx="12" fill={T.C.blue.hex} fillOpacity=".17" stroke={T.C.blue.hex} strokeWidth="2" />
-        <rect x="215" y="23" width="58" height="50" rx="12" fill={T.C.amber.hex} fillOpacity=".22" stroke={T.C.amber.hex} strokeWidth="2" />
-        <path d="M96 47h107m-8-7 8 7-8 7" stroke={T.C.amber.hex} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cy="47" cx="117" r="5" fill={T.C.amber.hex} className="kelvin-heat-particle" />
-        <text x="56" y="94" textAnchor="middle" fill="currentColor" fontSize="13">Indoors</text>
-        <text x="244" y="94" textAnchor="middle" fill="currentColor" fontSize="13">Outdoors</text>
-      </> : curve ? <>
-        <path d="M46 16v72h205" fill="none" stroke="currentColor" strokeOpacity=".5" strokeWidth="2" />
-        <path d="M53 78q106-13 181-59" fill="none" stroke={fill} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="234" cy="19" r="5" fill={fill} />
-        <text x="155" y="106" textAnchor="middle" fill="currentColor" fontSize="13">Temperature</text>
-        <text x="20" y="53" transform="rotate(-90 20 53)" textAnchor="middle" fill="currentColor" fontSize="13">Pressure</text>
-      </> : <>
-        <text x="19" y="35" fill="currentColor" fontSize="14">17 / 25</text>
-        <text x="19" y="78" fill="currentColor" fontSize="14">18 / 25</text>
-        <rect x="78" y="21" width="171" height="19" rx="9.5" fill="currentColor" opacity=".12" />
-        <rect x="78" y="64" width="171" height="19" rx="9.5" fill="currentColor" opacity=".12" />
-        <rect x="78" y="21" width="116" height="19" rx="9.5" fill={T.C.amber.hex} />
-        <rect x="78" y="64" width="123" height="19" rx="9.5" fill={T.C.emerald.hex} />
-        <path d="M201 14v78" stroke="currentColor" strokeWidth="2" strokeDasharray="3 4" />
-        <text x="201" y="106" textAnchor="middle" fill="currentColor" fontSize="12">Pass mark</text>
-      </>}
-    </svg>
+export function CourseMissionArt({ chapterId, compact = false }) {
+  const id = missionDiagram[chapterId];
+  if (!id) return null;
+  return <div className="kelvin-mission-preview rounded-[23px] px-2 py-1">
+    <ReelIllustration id={id} compact={compact} decorative={compact} />
   </div>;
 }
 
@@ -121,7 +97,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={mission.hook} selected={prediction} onSelect={predict} />}
           {step === 1 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">Spot the clue</h2>
-            <CourseMissionArt mission={mission} T={T} />
+            <CourseMissionArt chapterId={chapter.id} />
             {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>Reveal the clue</button>
               : <p role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
             {revealed && chapter.num >= 5 && <StudyDisclosure T={T} label="Explore the equipment">

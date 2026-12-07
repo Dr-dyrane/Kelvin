@@ -5,6 +5,8 @@ const MOTION = 'motion-safe:transition-all motion-safe:duration-300 motion-safe:
 const BUTTON = `min-h-11 min-w-0 flex-1 rounded-full px-3 py-2 text-xs kelvin-weight-semibold ${MOTION}`;
 const TARE = 16;
 const DEMO_CAPACITY = 25;
+const CUTAWAY = 'M152 89H228V193Q215 206 195 206H152Z';
+const fillHeight = percent => 205 - percent * 1.15;
 const CYLINDER = 'M130 60H190C214 60 231 79 231 101V175C231 197 213 210 196 210H124C107 210 89 197 89 175V101C89 79 106 60 130 60Z';
 
 function RecoveryDrawing({ T, fill, animate }) {
@@ -12,8 +14,11 @@ function RecoveryDrawing({ T, fill, animate }) {
   const cutoff = fill >= 80;
   const flooded = fill > 80;
   const ink = T.dark ? '#F4F4F5' : '#111827';
-  const level = 206 - fill * 1.38;
-  const floatY = Math.max(81, Math.min(150, level - 6));
+  const level = fillHeight(fill);
+  const limitY = fillHeight(80);
+  const hinge = { x: 163, y: 111 };
+  const floatY = Math.max(98, Math.min(153, level - 7));
+  const floatX = hinge.x + Math.sqrt(47 ** 2 - (floatY - hinge.y) ** 2);
   const fluid = flooded ? '#DC2626' : T.dark ? '#60A5FA' : '#0066CC';
   const housing = T.dark ? '#3F4755' : '#CCD4DE';
   const tankInk = '#111827';
@@ -21,6 +26,7 @@ function RecoveryDrawing({ T, fill, animate }) {
     <svg viewBox="0 0 320 238" className="block h-auto w-full" role="img" aria-label={`Recovery cylinder cutaway: ${fill} percent full, float ${cutoff ? 'at shutoff' : 'below shutoff'}`}>
       <defs>
         <clipPath id={`${id}-tank`}><path d={CYLINDER}/></clipPath>
+        <clipPath id={`${id}-cutaway`}><path d={CUTAWAY}/></clipPath>
         <linearGradient id={`${id}-steel`} x2="1" y2="0">
           <stop stopColor={T.dark ? '#64748B' : '#A7B3C2'}/><stop offset=".37" stopColor="#DCE2EA"/><stop offset=".72" stopColor="#CBD5E1"/><stop offset="1" stopColor="#94A3B8"/>
         </linearGradient>
@@ -32,20 +38,22 @@ function RecoveryDrawing({ T, fill, animate }) {
       <path d={CYLINDER} fill={`url(#${id}-steel)`}/>
       <g clipPath={`url(#${id}-tank)`}>
         <rect x="89" y="60" width="142" height="29" fill="#FACC15"/>
-        <path d="M152 89H228V193Q215 206 195 206H152Z" fill={housing}/>
-        <g transform={`translate(0 ${level})`}>
-          <path d="M152 0Q164 -4 178 0T205 0T233 0V140H152Z" fill={fluid}>
-            {animate && <animateTransform attributeName="transform" type="translate" values="0 0;0 2;0 0" dur="2s" repeatCount="indefinite"/>}
-          </path>
+        <path d={CUTAWAY} fill={housing}/>
+        <g clipPath={`url(#${id}-cutaway)`}>
+          {fill > 0 && <g transform={`translate(0 ${level})`}>
+            <path d="M152 0Q164 -4 178 0T205 0T233 0V140H152Z" fill={fluid}>
+              {animate && <animateTransform attributeName="transform" type="translate" values="0 0;0 2;0 0" dur="2s" repeatCount="indefinite"/>}
+            </path>
+          </g>}
         </g>
         <path d="M152 89V203" stroke="#475569" strokeWidth="2.5" opacity=".65"/>
-        <path d={`M151 ${206 - 80 * 1.38}H230`} stroke={tankInk} strokeWidth="3" strokeDasharray="4 4" opacity=".78"/>
-        <path d={`M167 96L195 ${floatY}`} fill="none" stroke="#FACC15" strokeWidth="4" strokeLinecap="round"/>
-        <circle cx="167" cy="96" r="6" fill={cutoff ? '#DC2626' : '#475569'}/>
-        <circle cx="196" cy={floatY} r="8" fill="#FACC15" stroke={tankInk} strokeWidth="2"/>
+        <path d={`M151 ${limitY}H230`} stroke={tankInk} strokeWidth="3" strokeDasharray="4 4" opacity=".78"/>
+        <path d={`M${hinge.x} ${hinge.y}L${floatX} ${floatY}`} fill="none" stroke="#FACC15" strokeWidth="4" strokeLinecap="round"/>
+        <circle cx={hinge.x} cy={hinge.y} r="6" fill={cutoff ? '#DC2626' : '#475569'}/>
+        <circle cx={floatX} cy={floatY} r="8" fill="#FACC15" stroke={tankInk} strokeWidth="2"/>
       </g>
-      <path d={`M232 ${206 - 80 * 1.38}h19`} stroke={ink} strokeWidth="2" strokeDasharray="4 4"/>
-      <text x="256" y="100" fill={ink} fontSize="14" fontWeight="800">80%</text>
+      <path d={`M232 ${limitY}h19`} stroke={ink} strokeWidth="2" strokeDasharray="4 4"/>
+      <text x="256" y={limitY + 4} fill={ink} fontSize="14" fontWeight="800">80%</text>
       <rect x="102" y="210" width="116" height="10" rx="5" fill={housing}/>
       <rect x="131" y="212" width="58" height="6" rx="3" fill={cutoff ? '#DC2626' : '#15803D'}/>
     </svg>

@@ -31,7 +31,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         {recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
       </h1>
       {focus === 'start' && <MissionPreview T={T} />}
-      {!recall && !resumed && course && <CourseMissionArt mission={course} T={T} compact />}
+      {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
       <div className="kelvin-path-mission-detail">
         <p className={`kelvin-type-caption ${T.sub}`}>
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'

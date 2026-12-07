@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
-const gold = 'var(--kelvin-amber-cue)';
+const gold = 'var(--kelvin-amber-soft-ink)';
 const green = 'var(--kelvin-emerald-data)';
 const purple = 'var(--kelvin-violet-data)';
 const neutral = 'currentColor';
@@ -14,10 +14,10 @@ export const REEL_CUES = {
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
   c4_1: ['ID and calculator. Phone away.', 'A photo ID and a simple calculator sit beside a crossed-out phone.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
-  c5_1: ['An AC carries heat from indoors to outdoors.', 'A loop carries heat from the indoor coil to the outdoor coil.', 'cycle', warm],
+  c5_1: ['An AC carries heat from indoors to outdoors.', 'The cool indoor coil takes in heat. A closed loop carries it to the warm outdoor coil, where it leaves.', 'cycle', warm],
   c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
   c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],
-  c6_2: ['Choose the gas. Then follow the row.', 'A column and row meet at a highlighted table cell.', 'table', cool],
+  c6_2: ['Choose the gas. Then follow the row.', 'The amber row ties the R-32 pressure reading to the chart temperature.', 'table', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A dial and a clamp-on thermometer provide different readings.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],
@@ -34,9 +34,9 @@ export const REEL_CUES = {
   c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
   c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],
   c14_2: ['Recover. Recycle. Reclaim.', 'Gas moves from collection to cleaning to a purity check.', 'three', green],
-  c15_1: ['Moisture: pressure can level off. A leak keeps climbing.', 'A graph compares a curve that levels off with one that keeps rising.', 'vacuum', cool],
+  c15_1: ['Moisture: pressure can level off. A leak keeps climbing.', 'As time moves right, the solid line rises and levels off; the dashed line keeps climbing.', 'vacuum', cool],
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A thick red stripe on a short tube beside a warning flame.', 'stripe', warm],
-  c16_1: ['Leave expansion room. Check with a scale.', 'A cylinder with empty space above the liquid sits on a scale.', 'tank', cool],
+  c16_1: ['Leave expansion room. Check with a scale.', 'A cutaway cylinder leaves space above the liquid. Its weight is read on a scale.', 'tank', cool],
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
   c14_recover: ['Collect before cleaning.', 'A hose leads from a fridge into a recovery cylinder.', 'recovery', green],
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
@@ -83,10 +83,26 @@ function Card({ x, y, color = neutral, checked = false }) {
 
 function Panel({ kind, tone }) {
   switch (kind) {
-    case 'cycle': return <><path d="M57 70H199a16 16 0 0 0 16-16V42a16 16 0 0 0-16-16H57a16 16 0 0 0-16 16v12a16 16 0 0 0 16 16Z" stroke={cool} opacity=".4"/><path d="M61 26h142" stroke={warm}/><Arrow x={190} y={26} color={warm}/><Arrow x={73} y={70} turn={180} color={cool}/><path d="M41 43h-14v-21l14-11 14 11v21H41m174 0h23m-11-11v23" stroke={neutral}/><circle cx="227" cy="42" r="17" stroke={warm}/><path d="M90 19v14m10-14v14m48 30v14m10-14v14" opacity=".6"/></>;
+    case 'cycle': return <>
+      <rect x="27" y="17" width="84" height="65" rx="13" fill={cool} fillOpacity=".095" stroke="none"/>
+      <rect x="145" y="17" width="84" height="65" rx="13" fill={warm} fillOpacity=".095" stroke="none"/>
+      <path d="M96 18H164M164 78H96" stroke={neutral} opacity=".42"/>
+      <Arrow x={145} y={18} color={warm}/><Arrow x={111} y={78} turn={180} color={cool}/>
+      <path d="M96 18H56v10h26v10H56v10h26v10H56v20h40" stroke={cool}/>
+      <path d="M164 18h36v10h-26v10h26v10h-26v10h26v20h-36" stroke={warm}/>
+      <path d="M14 48h33m166 0h29" stroke={warm} strokeDasharray="3 5"/>
+      <Arrow x={47} y={48} color={warm}/><Arrow x={242} y={48} color={warm}/>
+    </>;
     case 'flash': return <><path d="M35 39h68l30 9 24-9h61v20h-61l-24-9-30 9H35Z" stroke={cool} fill={cool} fillOpacity=".11"/><Arrow x={90} y={49} color={cool}/><circle cx="167" cy="48" r="4" stroke={tone}/><circle cx="185" cy="49" r="6" stroke={tone}/><circle cx="204" cy="47" r="3" stroke={tone}/><path d="M129 15v18m0 30v17" stroke={warm}/><Arrow x={129} y={32} turn={90} color={warm}/></>;
     case 'pressure': return <><Dial x={83} color={tone}/><path d="M169 27a8 8 0 0 1 16 0v32a15 15 0 1 1-16 0Z" stroke={tone}/><path d="M177 36v34m14-11h9m-9-12h9m-9-12h9" stroke={warm}/><Arrow x={129} y={46} color={tone}/></>;
-    case 'table': return <><rect x="55" y="14" width="146" height="72" rx="12" stroke={neutral} opacity=".55"/><path d="M55 38h146m-146 24h146m-97-48v72m48-72v72" opacity=".43"/><path d="M106 15h44v69h-44Z" fill={tone} fillOpacity=".11" stroke="none"/><path d="M56 39h144v22H56Z" fill={tone} fillOpacity=".13" stroke="none"/><circle cx="128" cy="50" r="7" fill={tone} stroke="none"/></>;
+    case 'table': return <>
+      <rect x="50" y="12" width="156" height="72" rx="12" stroke={neutral} opacity=".45"/>
+      <path d="M50 36h156m-156 24h156m-106-48v72m54-72v72" opacity=".27"/>
+      <rect x="155" y="13" width="50" height="70" rx="7" fill={purple} fillOpacity=".2" stroke="none"/>
+      <rect x="52" y="37" width="152" height="22" rx="7" fill="var(--kelvin-amber-solid)" stroke="none"/>
+      <path d="M182 48H68m0 0 8-4m-8 4 8 4" stroke="var(--kelvin-amber-solid-ink)" strokeWidth="2"/>
+      <circle cx="180" cy="48" r="4" fill="var(--kelvin-amber-solid-ink)" stroke="none"/>
+    </>;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 52v22m98-22v22M98 62h60" stroke={neutral}/><rect x="67" y="56" width="122" height="11" rx="5" stroke={neutral}/><path d="M79 70v13" stroke={cool}/><path d="M177 70v13" stroke={warm}/><path d="M128 70v18" stroke={gold}/></>;
     case 'clamp': return <><Dial x={69} y={47} color={cool}/><path d="M149 28h75m-75 36h75" opacity=".56"/><path d="M175 18a25 25 0 1 0 26 30" stroke={warm}/><path d="M176 17h12v16h-12Z" stroke={warm}/><Arrow x={129} y={47} color={cool}/></>;
     case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
@@ -113,9 +129,23 @@ function Panel({ kind, tone }) {
       <text x="168" y="64" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">1</text>
     </>;
     case 'three': return <><Bottle x={45} y={56} color={green} size={.78} tank/><Arrow x={85} y={48} color={green}/><path d="M103 23h50l-19 31v22h-12V54Z" stroke={cool}/><Arrow x={176} y={48} color={green}/><circle cx="207" cy="49" r="25" stroke={green}/><path d="m195 50 8 8 15-18" stroke={green}/></>;
-    case 'vacuum': return <><path d="M39 16v65h178" opacity=".48"/><path d="M50 73q29-35 67-35h83" stroke={cool}/><path d="M50 73 199 13" stroke={warm} strokeDasharray="5 5"/><circle cx="200" cy="38" r="4" fill={cool} stroke="none"/><Arrow x={199} y={13} turn={-22} color={warm}/></>;
+    case 'vacuum': return <>
+      <path d="M38 16v64h179" opacity=".56"/>
+      <path d="M38 41h176m-176 19h176" opacity=".12"/>
+      <path d="M49 72C75 46 97 41 127 41h77" stroke={cool} strokeWidth="3.5"/>
+      <path d="M49 72 203 14" stroke={warm} strokeDasharray="6 5" strokeWidth="3.5"/>
+      <circle cx="204" cy="41" r="4" fill={cool} stroke="none"/>
+      <Arrow x={203} y={14} turn={-21} color={warm}/>
+      <Arrow x={216} y={80} color={neutral}/>
+    </>;
     case 'stripe': return <><path d="M34 35h146v26H34a13 13 0 1 1 0-26Z" opacity=".65"/><path d="M93 35h19v26H93Z" fill={warm} stroke={warm}/><Flame x={207} y={44} size={.75}/></>;
-    case 'tank': return <><Bottle x={126} y={56} color={tone} size={1.04} tank/><path d="M84 81h84l9 9H75Z" stroke={neutral}/><path d="M149 56V33m-4 4 4-4 4 4m-8 15 4 4 4-4" stroke={gold}/></>;
+    case 'tank': return <>
+      <Bottle x={120} y={50} color={tone} size={.9} tank/>
+      <path d="M97 54h45" stroke={gold} strokeDasharray="3 5"/>
+      <path d="M102 73H138l9 14H93Z" fill={neutral} fillOpacity=".08" stroke={neutral}/>
+      <rect x="109" y="77" width="22" height="7" rx="2" fill={green} fillOpacity=".24" stroke={green}/>
+      <path d="M151 34h18m-18 15h18m-9-15v15" stroke={gold}/>
+    </>;
     case 'threads': return <><path d="M63 51h49v17H63Zm83 0h49v17h-49Z" opacity=".6"/><path d="M75 51v17m11-17v17m11-17v17m60-17v17m11-17v17m11-17v17"/><path d="M64 38q23-31 48 0" stroke={cool}/><Arrow x={112} y={38} turn={42} color={cool}/><path d="M195 38q-23-31-48 0" stroke={warm}/><Arrow x={147} y={38} turn={138} color={warm}/><path d="M183 51h10v17h-10Z" fill={warm} stroke={warm}/></>;
     case 'equipment': return <><rect x="46" y="16" width="44" height="67" rx="8" stroke={cool}/><path d="M46 41h44m-34-9v-7m0 24v9" stroke={cool}/><rect x="141" y="34" width="70" height="49" rx="11" stroke={purple}/><circle cx="164" cy="59" r="13" stroke={purple}/><path d="M164 47v24m-12-12h24m7-16v32m10-32v32m10-32v32" stroke={purple}/></>;
     case 'scores': return <>{[36, 83, 130, 177].map(x => <g key={x} transform={`translate(${x} 25)`} stroke={tone}><rect width="41" height="50" rx="8" fill={tone} fillOpacity=".08"/><text x="20.5" y="30" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">18</text></g>)}</>;
@@ -126,17 +156,22 @@ function Panel({ kind, tone }) {
   }
 }
 
-export default function ReelIllustration({ id, chapter }) {
+export default function ReelIllustration({ id, chapter, compact = false, decorative = false }) {
   const titleId = useId();
   const cue = REEL_CUES[id ?? (Number(chapter) === 2 ? 'c2_2' : `c${chapter}_1`)];
   if (!cue) return null;
   const [, description, kind, tone] = cue;
   return (
-    <svg className="kelvin-scroll-ink pointer-events-none mx-auto block h-[5.5rem] w-full max-w-72 sm:h-28" viewBox="0 0 256 96"
-      role="img" aria-labelledby={titleId} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
+    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"
+      role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}
+      aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
-      <title id={titleId}>{description}</title>
-      <rect x="20" y="6" width="216" height="84" rx="38" fill={tone} fillOpacity=".055" stroke="none"/>
+      {!decorative && <title id={titleId}>{description}</title>}
+      <defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
+        <stop stopColor={tone} stopOpacity=".16" />
+        <stop offset="1" stopColor={tone} stopOpacity="0" />
+      </radialGradient></defs>
+      <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/>
       <Panel kind={kind} tone={tone}/>
     </svg>
   );

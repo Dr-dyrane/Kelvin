@@ -95,7 +95,7 @@ function TypeOne({ active, variant }) {
       <Fan x={183} y={149} moving={active} size={.65} />
     </g>
     <Collector active />
-    <Label x={198} y={48} quiet>{active ? 'Appliance route' : 'Appliance provides the push'}</Label>
+    <Label x={198} y={48} quiet>{active ? 'Machine provides the push' : 'Appliance provides the push'}</Label>
     <Label x={69} y={192}>Appliance</Label>
     <Label x={185} y={192}>{active ? 'Own pump' : 'Machine'}</Label>
     <Label x={279} y={192}>Cylinder</Label>
@@ -192,15 +192,6 @@ export default function TypeVisual({ domain, variant, active = false }) {
     <svg role="img" aria-labelledby={`${uid}-title ${uid}-desc`} viewBox="0 0 330 217" className="block h-auto w-full min-w-0 max-w-full" style={{ fontFamily: 'inherit' }}>
       <title id={`${uid}-title`}>{name}</title>
       <desc id={`${uid}-desc`}>{active ? changed : initial}</desc>
-      <style>{`
-        .kelvin-type-flow { animation: kelvin-type-stream .8s linear infinite; }
-        .kelvin-type-fan { animation: kelvin-type-spin 3s linear infinite; }
-        @keyframes kelvin-type-stream { to { stroke-dashoffset: -24; } }
-        @keyframes kelvin-type-spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) {
-          .kelvin-type-flow, .kelvin-type-fan { animation: none; }
-        }
-      `}</style>
       <defs>
         <linearGradient id={`${uid}-wash`} x2="1" y2="1">
           <stop stopColor={color('violet-soft')} stopOpacity=".52" />

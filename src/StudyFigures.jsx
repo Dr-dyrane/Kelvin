@@ -200,14 +200,14 @@ function Card({ x, y, w = 112, h = 48, label, detail, color = '#64748B', active,
     <rect x={x} y={y} width={w} height={h} rx="12" fill={color} fillOpacity={active ? '.23' : '.09'} stroke={color} strokeWidth={active ? '2.5' : '1'} />
     <text x={x + w / 2} y={y + (labelY ?? (detail ? 21 : h / 2 + 5))} textAnchor="middle" fill={ink} fontSize={titleSize} fontWeight="700">{label}</text>
     {detail && <text x={x + w / 2} y={y + detailY} textAnchor="middle" fill={ink} fontSize="11">{detail}</text>}
-    {active && <circle cx={x + w - 10} cy={y + 10} r="4" fill={color} className="motion-safe:animate-pulse" />}
+    {active && <circle cx={x + w - 10} cy={y + 10} r="4" fill={color}  />}
   </g>;
 }
 
 function Artwork({ kind, step, dark, contrast, label, onSelect }) {
   const id = useId();
-  const ink = 'currentColor';
-  const sub = dark ? '#D4D4D8' : '#374151';
+  const ink = 'var(--kelvin-ink)';
+  const sub = 'var(--kelvin-secondary)';
   const { cold: COLD, warm: WARM, green: GREEN, yellow: YELLOW, red: RED, muted: MUTED } = FIGURE_PALETTES[dark ? 'dark' : 'light'];
   const K = (x, y, label, color, active, extra = {}) => <Card x={x} y={y} label={label} color={color} active={active} ink={ink} {...extra} />;
   const line = (d, color, highlighted, arrow = false) => (
@@ -218,7 +218,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
         <path d={d} pathLength="100" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" className="kelvin-flow" />}
     </g>
   );
-  const note = (x, y, label) => <text x={x} y={y} fill={sub} textAnchor="middle" fontSize="11" fontWeight="600">{label}</text>;
+  const note = (x, y, label) => <text x={x} y={y} fill={sub} textAnchor="middle" fontSize="12" fontWeight="500">{label}</text>;
   const shell = (color, active) => ({ fill: color, fillOpacity: active ? '.31' : '.14', stroke: color, strokeWidth: active ? 2.8 : 1.5 });
   const tank = (x, y, top, active) => <g transform={`translate(${x} ${y})`}>
     <path d="M1 38c0-17 14-25 37-25s37 8 37 25v66q0 10-11 10H12Q1 114 1 104Z" {...shell(MUTED, active)} stroke={active ? top : MUTED} />
@@ -301,7 +301,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
       {note(190, 188, 'Center service port')}
     </>;
   } else if (kind === 'ozone') {
-    const atom = (x,y,name,active) => <g key={x + ':' + y} className={active ? 'motion-safe:animate-pulse' : undefined}>
+    const atom = (x,y,name,active) => <g key={x + ':' + y} >
       <circle cx={x} cy={y} r="14" {...shell(name === 'Cl' ? GREEN : COLD, active)} />
       <circle cx={x-4} cy={y-5} r="3" fill={ink} fillOpacity=".25" />
       <text x={x} y={y+4} fill={ink} textAnchor="middle" fontSize="11" fontWeight="800">{name}</text>
@@ -320,7 +320,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
       {rows[step === 2 ? 2 : 1].map(([x,y,n],i) => atom(x,y,n,step>0 && (step===2 ? i===0 : i===1)))}
       {note(113, 130, step === 2 ? 'ClO + O' : 'Cl + O₃')}
       {note(281, 130, step === 2 ? 'Cl + O₂' : 'ClO + O₂')}
-      {note(190, 174, step === 2 ? 'The second reaction makes another oxygen pair.' : 'Watch where the oxygen atom goes.')}
+      {note(190, 170, step === 2 ? 'Chlorine is free again' : 'Follow the oxygen atom')}
     </>;
   } else if (kind === 'classes') {
     art = <>
@@ -337,7 +337,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     </>;
   } else if (kind === 'recovery') {
     art = <>
-      {line('M219 118 C250 116 251 147 280 145', GREEN, step === 2)}
+      {line('M219 118 C238 120 247 51 307 39', GREEN, step === 2)}
       <path d="M47 61l27-21h131l19 16v90H47Z" {...shell(COLD,step===0)} />
       <path d="M80 43V30h80v13M47 65h177M63 80v49m8-49v49m8-49v49m8-49v49" fill="none" stroke={ink} strokeOpacity=".68" strokeWidth="2.5"/>
       <circle cx="169" cy="87" r="10" {...shell(COLD,step===0)} /><circle cx="194" cy="87" r="10" {...shell(RED,step===0)} />
@@ -393,7 +393,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     </>;
   }
   const regions = kind === 'manifold' && step === 3 ? [] : hitRegions[kind];
-  return <svg viewBox="0 0 380 200" role="img" aria-labelledby={id} className="block w-full">
+  return <svg viewBox="-4 -4 388 208" role="img" aria-labelledby={id} className="block w-full">
     <title id={id}>{label}</title>
     <defs><marker id={`${id}-arrow`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill={sub} /></marker></defs>
     {art}

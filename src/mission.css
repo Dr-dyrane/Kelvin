@@ -58,3 +58,26 @@
   from { background-size: 0 100%; }
   to { background-size: 100% 100%; }
 }
+
+@layer components {
+  .kelvin-study-vignette {
+    display: block;
+    inline-size: min(100%, 18rem);
+    block-size: 5.5rem;
+    margin-inline: auto;
+    pointer-events: none;
+  }
+  .kelvin-study-vignette--compact { block-size: 3.75rem; }
+  @media (min-width: 40rem) {
+    .kelvin-study-vignette:not(.kelvin-study-vignette--compact) { block-size: 7rem; }
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-type-flow { animation: kelvin-type-stream .8s linear infinite; }
+    .kelvin-type-fan { animation: kelvin-type-spin 3s linear infinite; }
+  }
+}
+@keyframes kelvin-type-stream { to { stroke-dashoffset: -24; } }
+@keyframes kelvin-type-spin { to { transform: rotate(1turn); } }

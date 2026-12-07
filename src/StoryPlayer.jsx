@@ -1,3 +1,4 @@
+import { useIconTurn } from './useIconTurn.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Eye, Pause, Play, X } from 'lucide-react';
@@ -51,6 +52,8 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   const gesture = useRef(null);
   const pending = useRef(null);
   const exitTimer = useRef(null);
+  const previousTurn = useIconTurn();
+  const nextTurn = useIconTurn();
   const nameId = useId();
   const answerId = useId();
   const label = deck.label;
@@ -117,6 +120,9 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     if (pending.current || (delta < 0 && index === 0)) return;
     if (index === max && delta > 0) { if (closeAtEnd) leave(); return; }
     tap();
+    const [moving, other] = delta < 0 ? [previousTurn, nextTurn] : [nextTurn, previousTurn];
+    other.cancel();
+    moving.play(delta);
     setCheck(false);
     setRevealed(false);
     setIndex(index + delta);
@@ -212,13 +218,13 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
       <footer className="kelvin-story-footer">
         <button type="button" onClick={() => move(-1)} disabled={index === 0}
           aria-label="Previous card" className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
-          <ChevronLeft size={21} aria-hidden="true" />
+          <span ref={previousTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ChevronLeft size={21} /></span>
         </button>
         <button type="button" onClick={() => leave(() => onChapter(chapter.id))}
           className="kelvin-story-control kelvin-story-open kelvin-motion-touch kelvin-type-label">Open Chapter {number}</button>
         <button type="button" onClick={() => move(1, true)} aria-label={index === max ? 'Finish story' : 'Next card'}
           className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
-          {index === max ? <Check size={19} aria-hidden="true" /> : <ChevronRight size={21} aria-hidden="true" />}
+          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph">{index === max ? <Check size={19} /> : <ChevronRight size={21} />}</span>
         </button>
       </footer>
     </dialog>, document.body

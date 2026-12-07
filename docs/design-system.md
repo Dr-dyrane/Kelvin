@@ -73,3 +73,14 @@ directions. A fan can make one full turn; directional arrows get a short turn
 and settle back to their intended direction. Use it on intentional changes,
 not idle decoration. The control's hit area stays put and the action never
 waits for the icon. Skip or cancel the motion with Reduce Motion.
+
+### Instructional artwork
+
+Core mission clues reuse the matching Reel diagram, not a generic symbol.
+A diagram should answer a specific visual question: follow a heat path,
+trace a chart row, distinguish a gauge from a clamp, or see what changes
+when a cylinder fills. Keep readings and units independent of animation.
+The reference sheets keep their labeled technical views and text controls;
+illustrations are schematics, not service hookup diagrams. The scope remains
+[the EPA Section 608 test topics](https://www.epa.gov/section608/test-topics);
+this does not change exam questions or scoring.
