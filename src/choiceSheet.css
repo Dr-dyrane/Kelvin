@@ -58,8 +58,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-choice-sheet[open] { animation: kelvin-choice-sheet-in var(--kelvin-motion-sheet) var(--kelvin-ease-settle) both; }
-    .kelvin-choice-sheet[open]::backdrop { animation: kelvin-choice-scrim-in 220ms var(--kelvin-ease-settle) both; }
-    .kelvin-choice-sheet[open][data-closing] { animation: kelvin-choice-sheet-out var(--kelvin-motion-sheet-exit) cubic-bezier(.25,.65,.55,1) both; }
+    .kelvin-choice-sheet[open]::backdrop { animation: kelvin-choice-scrim-in var(--kelvin-motion-scrim) var(--kelvin-ease-settle) both; }
+    .kelvin-choice-sheet[open][data-closing] { animation: kelvin-choice-sheet-out var(--kelvin-motion-sheet-exit) var(--kelvin-ease-sheet-exit) both; }
     .kelvin-choice-sheet[open][data-closing]::backdrop { animation: kelvin-choice-scrim-in var(--kelvin-motion-sheet-exit) ease-in reverse both; }
   }
 }
@@ -110,7 +110,7 @@
     .kelvin-choice-sheet-body { padding-block-end: calc(1rem + var(--safe-bottom)); }
     .kelvin-choice-sheet { translate: 0 var(--choice-drag, 0px); }
     @media (prefers-reduced-motion: no-preference) {
-      .kelvin-choice-sheet { transition: translate 200ms var(--kelvin-ease-settle); }
+      .kelvin-choice-sheet { transition: translate var(--kelvin-motion-control) var(--kelvin-ease-settle); }
       .kelvin-choice-sheet[data-dragging] { transition: none; }
     }
   }

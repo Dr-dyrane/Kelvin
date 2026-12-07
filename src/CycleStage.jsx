@@ -173,7 +173,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => setPart(index));
   const selectGauge = (index) => session(() => setGauge(index));
-  const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold motion-safe:transition-[background-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]";
+  const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
   return (
     <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
       {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'

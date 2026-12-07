@@ -1,7 +1,17 @@
 :root {
   --kelvin-ease-settle: cubic-bezier(.22,1,.36,1);
+  --kelvin-ease-sheet-exit: cubic-bezier(.25,.65,.55,1);
   --kelvin-ease-return: cubic-bezier(.4,0,.7,1);
   --kelvin-motion-press: 105ms;
+  --kelvin-motion-soft-press: 180ms;
+  --kelvin-motion-row-peek: 150ms;
+  --kelvin-motion-confirm: 160ms;
+  --kelvin-motion-dock-item: 185ms;
+  --kelvin-motion-dock-expand: 180ms;
+  --kelvin-delay-dock-expand: 60ms;
+  --kelvin-motion-reel: 175ms;
+  --kelvin-motion-step: 170ms;
+  --kelvin-motion-discovery: 460ms;
   --kelvin-motion-capsule: 260ms;
   --kelvin-motion-page: 210ms;
   --kelvin-motion-sheet: 260ms;
@@ -9,6 +19,19 @@
   --kelvin-motion-pane: 190ms;
   --kelvin-motion-pane-depth: 235ms;
   --kelvin-motion-trace: 340ms;
+  --kelvin-motion-line-trace: 760ms;
+  --kelvin-motion-control: 200ms;
+  --kelvin-motion-mechanism: 300ms;
+  --kelvin-motion-scrim: 220ms;
+  --kelvin-motion-feedback: 220ms;
+  --kelvin-motion-earned: 440ms;
+  --kelvin-motion-equipment-reveal: 360ms;
+  --kelvin-motion-value: 280ms;
+  --kelvin-motion-sheet-resize: 280ms;
+  --kelvin-motion-trail-caption: 170ms;
+  --kelvin-motion-trail-wipe: 290ms;
+  --kelvin-motion-trail-lift: 380ms;
+  --kelvin-motion-trail-press: 160ms;
   --kelvin-motion-icon-turn: 340ms;
   --kelvin-icon-turn-scale: .78;
   --kelvin-motion-lesson-return: 180ms;
@@ -43,6 +66,24 @@
   .kelvin-glass-button { position: relative; user-select: none; }
 
   @media (prefers-reduced-motion: no-preference) {
+    .kelvin-motion-control {
+      transition: background-color var(--kelvin-motion-control) var(--kelvin-ease-settle),
+        transform var(--kelvin-motion-control) var(--kelvin-ease-settle);
+    }
+    .kelvin-motion-mechanism {
+      transition: transform var(--kelvin-motion-mechanism) var(--kelvin-ease-settle),
+        color var(--kelvin-motion-mechanism) var(--kelvin-ease-settle),
+        opacity var(--kelvin-motion-mechanism) var(--kelvin-ease-settle),
+        background-color var(--kelvin-motion-mechanism) var(--kelvin-ease-settle),
+        fill var(--kelvin-motion-mechanism) var(--kelvin-ease-settle),
+        stroke var(--kelvin-motion-mechanism) var(--kelvin-ease-settle);
+    }
+    .kelvin-motion-value {
+      animation: pt-value-reveal var(--kelvin-motion-value) var(--kelvin-ease-settle) both;
+    }
+    .kelvin-motion-dash {
+      transition: stroke-dashoffset var(--kelvin-motion-feedback) var(--kelvin-ease-settle);
+    }
     .kelvin-glass-selection { transition: transform var(--kelvin-motion-capsule) var(--kelvin-ease-settle); }
     .kelvin-glass-button, .kelvin-motion-touch {
       transition: transform var(--kelvin-motion-press) var(--kelvin-ease-settle);
@@ -53,9 +94,9 @@
     .kelvin-pt-halo { transition: r var(--kelvin-motion-press) var(--kelvin-ease-settle); }
     .kelvin-motion-page { animation: kelvin-page-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }
     .kelvin-motion-sheet { animation: kelvin-sheet-reveal var(--kelvin-motion-sheet) var(--kelvin-ease-settle); }
-    .kelvin-motion-answer { animation: kelvin-answer-reveal 210ms var(--kelvin-ease-settle); }
-    .kelvin-motion-reel { animation: kelvin-page-reveal 175ms var(--kelvin-ease-settle); }
-    .kelvin-motion-step-marker { transition: background-color 170ms var(--kelvin-ease-settle); }
+    .kelvin-motion-answer { animation: kelvin-answer-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }
+    .kelvin-motion-reel { animation: kelvin-page-reveal var(--kelvin-motion-reel) var(--kelvin-ease-settle); }
+    .kelvin-motion-step-marker { transition: background-color var(--kelvin-motion-step) var(--kelvin-ease-settle); }
   }
 }
 
@@ -115,9 +156,14 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-kelvin-appearance="contrast"]) .kelvin-guide-depth-art {
     transform: perspective(240px) translate3d(0, 1px, -13px);
-    transition: transform 460ms var(--kelvin-ease-settle);
+    transition: transform var(--kelvin-motion-discovery) var(--kelvin-ease-settle);
   }
   :root:not([data-kelvin-appearance="contrast"]) .kelvin-guide-depth-art[data-near] {
     transform: perspective(240px) translate3d(0, -2px, 19px) rotateX(6deg);
   }
+}
+
+@keyframes pt-value-reveal {
+  from { transform: translateY(3px); opacity: .7; }
+  to { transform: translateY(0); opacity: 1; }
 }

@@ -21,8 +21,7 @@ const SAFETY = [
   ['B3', 'Higher toxicity', 'Higher flammability', 'R-1140 (vinyl chloride; historical example)', 3],
 ];
 
-const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const control = "min-w-0 min-h-11 rounded-full px-2 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform active:scale-[.97]";
+const control = "min-w-0 min-h-11 rounded-full px-2 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform motion-safe:active:scale-[.97]";
 const atomTone = {
   C: ['#0066CC', '#FFFFFF'],
   O: ['#DC2626', '#FFFFFF'],
@@ -107,8 +106,8 @@ function FlameCanvas({ level, T }) {
       </defs>
       <path d="M34 88h252m-238 0v-7m56 7v-7m56 7v-7m56 7v-7m56 7v-7" fill="none" stroke={quiet} opacity=".55" strokeWidth="2" strokeLinecap="round" />
       <path d="M151 82h18l-4-9h-10Z" fill={quiet} />
-      <g style={{ transformOrigin: '160px 74px', transform: 'scaleY(' + scale + ')', transitionTimingFunction: ease }}
-        className="motion-safe:transition-transform motion-safe:duration-300">
+      <g style={{ transformOrigin: '160px 74px', transform: 'scaleY(' + scale + ')', transitionTimingFunction: 'var(--kelvin-ease-settle)' }}
+        className="kelvin-motion-mechanism">
         <path d="M160 5c7 18 34 28 33 47-.3 14-14 23-33 23s-33-9-33-23c0-15 17-24 20-34 6 5 10 13 13 16 4-9 3-18 0-29Z" fill={'url(#' + flame + ')'} />
         <path d="M161 38c2 10 15 14 15 24s-8 13-16 13-16-4-16-13c0-9 9-16 17-24Z" fill="#FACC15" />
       </g>

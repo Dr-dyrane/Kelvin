@@ -1,3 +1,4 @@
+import { usePhaseReveal } from './usePhaseReveal.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -8,19 +9,12 @@ const EQUIPMENT = [
   { id: 'chiller', label: 'Chiller', type: 'Type III', color: 'emerald', cue: 'Low-pressure · <45 psia at 104°F', humanCue: 'Big machine · Low-pressure refrigerant', title: 'Size can fool you', simple: 'This huge machine uses a cooling fluid that boils at relatively low pressure.', exam: 'This centrifugal chiller uses a refrigerant with liquid saturation pressure below 45 psia at 104°F (about 30 psig at sea level). Type III covers low-pressure appliances.' },
 ];
 const ANSWERS = ['Type I', 'Type II', 'Type III', 'Universal'];
-const LINE = 'transition-[transform,opacity,color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+const LINE = 'kelvin-motion-mechanism';
 
 function Artwork({ item, T }) {
   const id = useId();
   const drawingRef = useRef(null);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const effect = drawingRef.current?.animate?.(
-      [{ opacity: 0.32, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-    return () => effect?.cancel();
-  }, [item.id]);
+  usePhaseReveal(drawingRef, item.id, { durationToken: '--kelvin-motion-equipment-reveal', durationFallback: 360 });
   const accent = item.trap ? (T.dark ? '#FBBF24' : '#92400E') : item.color === 'emerald' ? (T.dark ? '#6EE7B7' : '#047857') : (T.dark ? '#93C5FD' : '#0066CC');
   const ink = T.dark ? '#E4E4E7' : '#1F2937';
   const shade = T.dark ? '#52525B' : '#CBD5E1';

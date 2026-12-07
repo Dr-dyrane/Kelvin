@@ -4,7 +4,7 @@ import { SPRING } from './kelvinTheme.js';
 
 // Animate only the new content. The sheet, its scrollport, and the controls'
 // state remain in place; no outgoing clone, focus changes, or input delay.
-export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = false, depth } = {}) {
+export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = false, depth, durationToken, durationFallback } = {}) {
   const previous = useRef({ phase, depth });
   useLayoutEffect(() => {
     const prior = previous.current;
@@ -27,8 +27,8 @@ export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = fals
       : [{ opacity: .82, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }];
 
     const styles = getComputedStyle(el);
-    const duration = spatial ? motionMilliseconds(styles, '--kelvin-motion-pane-depth', 235)
-      : motionMilliseconds(styles, '--kelvin-motion-pane', 190);
+    const duration = motionMilliseconds(styles, durationToken ?? (spatial ? '--kelvin-motion-pane-depth' : '--kelvin-motion-pane'),
+      durationFallback ?? (spatial ? 235 : 190));
     if (!duration) return undefined;
     const easing = styles.getPropertyValue('--kelvin-ease-settle').trim() || SPRING;
     const animation = el.animate(frames, { duration, easing });
@@ -38,5 +38,5 @@ export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = fals
       animation.cancel();
       preference?.removeEventListener?.('change', stopIfReduced);
     };
-  }, [ref, phase, changeOnly, fadeOnly, depth]);
+  }, [ref, phase, changeOnly, fadeOnly, depth, durationToken, durationFallback]);
 }

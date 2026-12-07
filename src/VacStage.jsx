@@ -88,7 +88,7 @@ export default function VacStage({ T, lens, sfx }) {
   const currentX = xAt(seconds);
   const currentY = yAt(microns);
   const area = trace + ' L' + currentX + ' 154 L51 154 Z';
-  const capsule = "min-w-0 min-h-11 rounded-full px-3 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]";
+  const capsule = "min-w-0 min-h-11 rounded-full px-3 py-2 text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.98]";
   const valvePressed = closed ? 88 : 0;
 
   return (
@@ -145,7 +145,7 @@ export default function VacStage({ T, lens, sfx }) {
           onPointerCancel={() => { pointer.current = null; setDrag(0); }}
           className={'absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full shadow-md active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}
           style={{ left: VALVE.x / 3.6 + '%', top: VALVE.y / 1.5 + '%' }}>
-          <svg viewBox="0 0 32 32" aria-hidden="true" className="h-7 w-7 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+          <svg viewBox="0 0 32 32" aria-hidden="true" className="h-7 w-7 kelvin-motion-mechanism"
             style={{ transform: 'rotate(' + (valvePressed + (closed ? -drag : drag)) + 'deg)' }}>
             <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5"/>
             <path d="M6.5 16h19" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>

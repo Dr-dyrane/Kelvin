@@ -28,7 +28,8 @@ import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard from './PathMissionCard.jsx';
 import ReelFeed from './ReelFeed.jsx';
-import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
+import { illustrationFor } from './illustrationCatalog.js';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
@@ -548,9 +549,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
           <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {formatStudyReference(trailChapter.page)}</p>
-          <ReelIllustration chapter={trailChapter.num} />
+          <StudyIllustration chapter={trailChapter.num} />
           <p className="kelvin-type-body">{human
-            ? (REEL_CUES[trailChapter.num === 2 ? 'c2_2' : trailChapter.beats[0].id]?.[0] ?? trailChapter.beats[0].sHook)
+            ? (illustrationFor({ chapter: trailChapter.num })?.[0] ?? trailChapter.beats[0].sHook)
             : beatCopy(trailChapter.beats[0], lens)[1]}</p>
         </div>
         <button type="button" onClick={() => { sfx.tap(); openPathLesson(trailChapter.id, trailOpener.current); setTrailChapter(null); }}

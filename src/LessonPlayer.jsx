@@ -12,7 +12,6 @@ import { STUDY_NOTES } from './studySupplements.js';
 import { StudyNotes } from './StudyReference.jsx';
 import { LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS, HUMAN_MATCHES, HUMAN_NUMBERS } from './humanPractice.js';
-import { SPRING } from './kelvinTheme.js';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { FIRST_MISSION, firstTransferResult } from './firstMission.js';
@@ -86,7 +85,7 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
           <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
             <circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="7" />
             <circle cx="40" cy="40" r="34" fill="none" stroke={status === 'ok' ? '#16A34A' : '#0A84FF'} strokeWidth="7"
-              strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash} style={{ transition: `stroke-dashoffset 220ms ${SPRING}` }} />
+              strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash} className="kelvin-motion-dash" />
           </svg>
           <span className="kelvin-type-value absolute tabular-nums">{val || '—'}</span>
         </div>

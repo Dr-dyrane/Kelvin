@@ -1,7 +1,7 @@
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useState } from 'react';
 
-const MOTION = 'motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]';
+const MOTION = 'kelvin-motion-mechanism';
 const BUTTON = `min-h-11 min-w-0 flex-1 rounded-full px-3 py-2 text-xs kelvin-weight-semibold ${MOTION}`;
 const TARE = 16;
 const DEMO_CAPACITY = 25;

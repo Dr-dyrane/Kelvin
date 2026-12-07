@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Award, Check, Sparkles, Target } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import TypeVisual from './TypeVisual.jsx';
-import ReelIllustration from './ReelIllustration.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
 import { shuffleDet } from './examBank.js';
 import { db } from './appHooks.js';
 import { BADGES, BADGES_KEY } from './universalReview.js';
@@ -26,7 +26,7 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
       {phase === 'study' ? <>
         {review.domain && review.variant
           ? <TypeVisual domain={review.domain} variant={review.variant} active={active} />
-          : review.chapter ? <ReelIllustration chapter={review.chapter} /> : null}
+          : review.chapter ? <StudyIllustration chapter={review.chapter} /> : null}
         <p className={`kelvin-type-callout ${T.sub}`}>{review.cue ?? 'Try a fresh example from the topic you missed.'}</p>
         {review.action && <button type="button" aria-pressed={active} onClick={() => { sfx.tap(); setActive(v => !v); }}
           className={`${button} ${T.chip}`}>{active ? 'Reset diagram' : review.action}</button>}

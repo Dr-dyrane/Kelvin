@@ -1,10 +1,11 @@
+import { motionExitDelay } from './motionTiming.js';
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 
 // A fallback for interrupted animations or engines that omit animationend.
-const EXIT_FALLBACK = 260;
+const EXIT_FALLBACK = 190;
 
 function canScrollVertically(target, region, delta) {
   for (let node = target; node; node = node.parentElement) {
@@ -45,7 +46,9 @@ export default function ChoiceSheet({
       closeRef.current();
       return;
     }
-    closeTimer.current = window.setTimeout(finishDismiss, EXIT_FALLBACK);
+    const delay = motionExitDelay(dialog.current, '--kelvin-motion-sheet-exit', EXIT_FALLBACK);
+    if (!delay) { closeRef.current(); return; }
+    closeTimer.current = window.setTimeout(finishDismiss, delay);
     setClosing(true);
   }
 

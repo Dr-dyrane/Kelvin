@@ -14,7 +14,7 @@ const options = [
   ['superheat', 'Superheat', 'Cold coil', Snowflake, 'blue'],
 ];
 const frame = { left: 57, right: 339, top: 21, base: 184 };
-const spring = 'transition motion-reduce:transition-none duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100';
+const spring = 'kelvin-motion-mechanism motion-safe:active:scale-[0.97]';
 const round = (v, places = 1) => Number.isFinite(v) ? Number(v.toFixed(places)) : 0;
 const fixed = (v) => v == null ? '—' : v.toFixed(1);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -214,7 +214,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         {validLine
           ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
             <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
-            <output key={result} className="kelvin-type-value motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode === 'subcool' ? 'Subcooling result' : 'Superheat result'}>= {fixed(result)}°F</output>
+            <output key={result} className="kelvin-type-value kelvin-motion-value" aria-label={mode === 'subcool' ? 'Subcooling result' : 'Superheat result'}>= {fixed(result)}°F</output>
           </div>
           : <p className="kelvin-type-callout ">Enter a line temperature from −100°F to 300°F.</p>}
         {result != null && (
@@ -346,7 +346,6 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
       {focused
         ? <StudyDisclosure T={T} label="Try pipe temperature math">{calculation}</StudyDisclosure>
         : calculation}
-      <style>{'@keyframes pt-value-reveal{from{transform:translateY(3px);opacity:.7}to{transform:translateY(0);opacity:1}}'}</style>
     </section>
   );
 }

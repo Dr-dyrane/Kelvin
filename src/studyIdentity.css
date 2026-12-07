@@ -86,7 +86,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-identity-row[data-preview-detail] .kelvin-identity-detail {
-      transition: opacity 150ms var(--kelvin-ease-settle), max-block-size 180ms var(--kelvin-ease-settle);
+      transition: opacity var(--kelvin-motion-row-peek) var(--kelvin-ease-settle), max-block-size var(--kelvin-motion-soft-press) var(--kelvin-ease-settle);
     }
   }
   .kelvin-identity-value { display: block; min-width: 0; max-width: 38%; text-align: end; overflow-wrap: anywhere; }
@@ -118,7 +118,7 @@
     .kelvin-identity-row:active > .kelvin-identity-orb { transform: scale(.92); }
     .kelvin-identity-row:active > .kelvin-identity-chevron { transform: translateX(2px); }
     .kelvin-identity-row:dir(rtl):active > .kelvin-identity-chevron { transform: translateX(-2px); }
-    .kelvin-identity-check { animation: kelvin-identity-confirm 160ms var(--kelvin-ease-settle); }
+    .kelvin-identity-check { animation: kelvin-identity-confirm var(--kelvin-motion-confirm) var(--kelvin-ease-settle); }
   }
   @media (hover: hover) and (pointer: fine) {
     .kelvin-identity-row:hover:not(:active) { background: color-mix(in srgb, currentColor 6%, transparent); }

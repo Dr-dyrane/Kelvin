@@ -9,10 +9,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-mission-trace {
       stroke-dasharray: 100;
-      animation: kelvin-trace-line 760ms cubic-bezier(.22,1,.36,1) both;
+      animation: kelvin-trace-line var(--kelvin-motion-line-trace) var(--kelvin-ease-settle) both;
     }
-    .kelvin-mission-reveal { animation: kelvin-answer-reveal 220ms cubic-bezier(.22,1,.36,1) both; }
-    .kelvin-mission-earned { animation: kelvin-mission-earned 440ms cubic-bezier(.22,1,.36,1) both; }
+    .kelvin-mission-reveal { animation: kelvin-answer-reveal var(--kelvin-motion-feedback) var(--kelvin-ease-settle) both; }
+    .kelvin-mission-earned { animation: kelvin-mission-earned var(--kelvin-motion-earned) var(--kelvin-ease-settle) both; }
   }
 }
 @keyframes kelvin-trace-line { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }

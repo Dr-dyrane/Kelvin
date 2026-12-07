@@ -52,10 +52,10 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-choice-press {
-      transition: scale 180ms var(--kelvin-ease-settle), color 180ms var(--kelvin-ease-settle);
+      transition: scale var(--kelvin-motion-soft-press) var(--kelvin-ease-settle), color var(--kelvin-motion-soft-press) var(--kelvin-ease-settle);
     }
     .kelvin-choice-press:active { scale: .985; }
-    .kelvin-study-choice-panel, .kelvin-reel-answer { animation: kelvin-study-choices 260ms var(--kelvin-ease-settle) both; }
+    .kelvin-study-choice-panel, .kelvin-reel-answer { animation: kelvin-study-choices var(--kelvin-motion-sheet) var(--kelvin-ease-settle) both; }
   }
 }
 

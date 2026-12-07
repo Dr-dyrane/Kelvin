@@ -3,7 +3,7 @@ import { ChevronRight, RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
-import { CourseMissionArt } from './CourseMission.jsx';
+import { CourseMissionArt } from './StudyIllustration.jsx';
 
 export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, recallChapter, draft }) {
   const first = focus === 'start' || focus === 'resume';

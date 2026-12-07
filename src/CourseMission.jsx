@@ -10,27 +10,11 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
-import ReelIllustration from './ReelIllustration.jsx';
+import { CourseMissionArt } from './StudyIllustration.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import { getCourseMission } from './courseMissions.js';
 
 const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
-// Reuse the diagram learners already recognize from Reels. Each illustration
-// is selected for the clue this mission teaches, rather than for its subject in general.
-const missionDiagram = {
-  ch3: 'c3_1', ch4: 'c4_1', ch5: 'c5_1', ch6: 'c6_2', ch7: 'c7_2',
-  ch8: 'c8_2', ch9: 'c9_2', ch10: 'c10_1', ch11: 'c11_1', ch12: 'c12_2',
-  ch13: 'c13_2', ch14: 'c14_2', ch15: 'c15_1', ch16: 'c16_1',
-};
-
-export function CourseMissionArt({ chapterId, compact = false }) {
-  const id = missionDiagram[chapterId];
-  if (!id) return null;
-  return <div className="kelvin-mission-preview rounded-[23px] px-2 py-1">
-    <ReelIllustration id={id} compact={compact} decorative={compact} />
-  </div>;
-}
-
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
   const mission = getCourseMission(chapter.id);
   const pressurePilot = chapter.id === 'ch6';

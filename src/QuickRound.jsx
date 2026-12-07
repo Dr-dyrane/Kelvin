@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Circle, Info, Target, Zap } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import ReelIllustration from './ReelIllustration.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
+import { ROUND_ILLUSTRATION } from './illustrationCatalog.js';
 import { db } from './appHooks.js';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { QUICK_LOOKUP, QUICK_ROUND_KEY, ROUND_SIZE, advanceRound, answerRound, restoreRoundState, startQuickRound } from './quickRound.js';
 
-const feedbackArt = {
-  'core-case-5': 'c5_1', 'core-case-8': 'c8_2', 'core-case-9': 'c9_2', 'core-case-10': 'c9_1',
-  'core-case-11': 'c10_1', 'core-case-13': 'c11_2', 'core-case-14': 'c11_2',
-  'core-case-17': 'c12_2', 'core-case-20': 'c14_2', 'core-case-22': 'c15_1', 'core-case-24': 'c16_1',
-};
 const shortButton = 'kelvin-choice-press kelvin-type-label flex min-h-11 items-center justify-center gap-2 rounded-full px-4';
 
 function freshSeed() {
@@ -86,7 +82,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, sfx }) {
           className={`${shortButton} w-full ${T.chip}`}>Try another round</button>
       </> : answered ? <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
-        {feedbackArt[q.id] && <ReelIllustration id={feedbackArt[q.id]} />}
+        {ROUND_ILLUSTRATION[q.id] && <StudyIllustration id={ROUND_ILLUSTRATION[q.id]} />}
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>
           <p className="kelvin-type-label">{q.shortOpts[0]}</p>
           <p className="kelvin-type-caption">{q.trap}</p>

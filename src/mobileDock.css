@@ -12,9 +12,9 @@
   .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-primary { inline-size: 3rem; }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-dock-primary { transition: inline-size var(--kelvin-motion-capsule) var(--kelvin-ease-settle); }
-    .kelvin-dock-current, .kelvin-dock-inline, .kelvin-dock-accessory { animation: kelvin-answer-reveal 185ms var(--kelvin-ease-settle); }
+    .kelvin-dock-current, .kelvin-dock-inline, .kelvin-dock-accessory { animation: kelvin-answer-reveal var(--kelvin-motion-dock-item) var(--kelvin-ease-settle); }
     /* When the labels return, let the rail reach their full hit area first. */
-    .kelvin-dock-expanded { animation: kelvin-dock-fade 180ms 60ms both; }
+    .kelvin-dock-expanded { animation: kelvin-dock-fade var(--kelvin-motion-dock-expand) var(--kelvin-delay-dock-expand) both; }
   }
 }
 

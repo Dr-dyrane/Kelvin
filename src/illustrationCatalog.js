@@ -1,0 +1,62 @@
+const cool = 'var(--kelvin-blue-data)';
+const warm = 'var(--kelvin-red-cue)';
+const gold = 'var(--kelvin-amber-soft-ink)';
+const green = 'var(--kelvin-emerald-data)';
+const purple = 'var(--kelvin-violet-data)';
+
+// Captions bridge the picture to the idea, without replacing exam wording.
+export const ILLUSTRATIONS = {
+  c2_2: ['Different machines, different certifications.', 'A small fridge next to a larger cooling unit.', 'equipment', cool],
+  c3_1: ['Aim for 18 right in each section you take.', 'Four separate score cards, with an 18-question target on each.', 'scores', purple],
+  c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
+  c4_1: ['ID and calculator. Phone away.', 'A photo ID and a simple calculator sit beside a crossed-out phone.', 'pack', cool],
+  c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
+  c5_1: ['An AC carries heat from indoors to outdoors.', 'The cool indoor coil takes in heat. A closed loop carries it to the warm outdoor coil, where it leaves.', 'cycle', warm],
+  c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
+  c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],
+  c6_2: ['Choose the gas. Then follow the row.', 'The amber row ties the R-32 pressure reading to the chart temperature.', 'table', cool],
+  c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
+  c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A dial and a clamp-on thermometer provide different readings.', 'clamp', cool],
+  c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],
+  c8_2: ['Use a finer gauge to check dryness.', 'A coarse scale beside the tighter marks on a fine pressure scale.', 'fine', cool],
+  c9_1: ['Ozone shields Earth from harsh sunlight.', 'Incoming ultraviolet rays meet a shield above Earth.', 'ozone', cool],
+  c9_2: ['Blocking UV isn’t the same as trapping heat.', 'Ultraviolet rays stop at a shield, while heat loops back below it.', 'climate', gold],
+  c10_1: ['Read toxicity and flammability separately.', 'A shield and a flame show two different safety ratings.', 'hazards', warm],
+  c10_2: ['Use the refrigerant on the label, not grill fuel.', 'A grill fuel cylinder is crossed out; a labeled refrigerant cylinder is checked.', 'grill', warm],
+  c11_1: ['A blend can start and finish boiling at different temperatures.', 'A blend has two temperature markers, one at the start and one at the end.', 'blend', purple],
+  c11_2: ['First bubble: liquid. First drop: vapor.', 'A bubble rises from liquid and a drop forms in vapor.', 'states', cool],
+  c12_1: ['Same temperature doesn’t mean same pressure.', 'Two bottles on one shelf show different gauge readings.', 'shelf', purple],
+  c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Moisture approaches an open oil bottle but cannot enter the capped bottle.', 'oil', gold],
+  c13_1: ['Collect the gas before the appliance is scrapped.', 'An old fridge feeds a recovery cylinder through a hose.', 'recovery', green],
+  c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
+  c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],
+  c14_2: ['Recover. Recycle. Reclaim.', 'Gas moves from collection to cleaning to a purity check.', 'three', green],
+  c15_1: ['Moisture: pressure can level off. A leak keeps climbing.', 'As time moves right, the solid line rises and levels off; the dashed line keeps climbing.', 'vacuum', cool],
+  c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A thick red stripe on a short tube beside a warning flame.', 'stripe', warm],
+  c16_1: ['Leave expansion room. Check with a scale.', 'A cutaway cylinder leaves space above the liquid. Its weight is read on a scale.', 'tank', cool],
+  c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
+  c14_recover: ['Collect before cleaning.', 'A hose leads from a fridge into a recovery cylinder.', 'recovery', green],
+  c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
+  c14_reclaim: ['Confirm purity.', 'A laboratory flask sits beside a verified purity check.', 'reclaim', green],
+  c9_odp: ['Ozone reference.', 'A shield represents ozone protection; an R-11 reference tile is marked 1.', 'odp', cool],
+  c9_gwp: ['Warming reference.', 'Heat waves sit beside a CO₂ reference tile marked 1.', 'gwp', warm],
+};
+
+// Reuse the diagram learners already recognize from Reels. Each illustration
+// is selected for the clue this mission teaches, rather than for its subject in general.
+export const MISSION_ILLUSTRATION = {
+  ch3: 'c3_1', ch4: 'c4_1', ch5: 'c5_1', ch6: 'c6_2', ch7: 'c7_2',
+  ch8: 'c8_2', ch9: 'c9_2', ch10: 'c10_1', ch11: 'c11_1', ch12: 'c12_2',
+  ch13: 'c13_2', ch14: 'c14_2', ch15: 'c15_1', ch16: 'c16_1',
+};
+
+export const ROUND_ILLUSTRATION = {
+  'core-case-5': 'c5_1', 'core-case-8': 'c8_2', 'core-case-9': 'c9_2', 'core-case-10': 'c9_1',
+  'core-case-11': 'c10_1', 'core-case-13': 'c11_2', 'core-case-14': 'c11_2',
+  'core-case-17': 'c12_2', 'core-case-20': 'c14_2', 'core-case-22': 'c15_1', 'core-case-24': 'c16_1',
+};
+
+export function illustrationFor({ id, chapter }) {
+  const key = id ?? (Number(chapter) === 2 ? 'c2_2' : `c${chapter}_1`);
+  return Object.hasOwn(ILLUSTRATIONS, key) ? ILLUSTRATIONS[key] : undefined;
+}

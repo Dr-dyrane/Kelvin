@@ -1,9 +1,8 @@
 import { forwardRef, useCallback, useRef, useState } from 'react';
-import { motionMilliseconds } from './motionTiming.js';
+import { motionExitDelay } from './motionTiming.js';
 import { useIso } from './appHooks.js';
 
 const RETURN_FALLBACK = 180;
-const ANIMATION_CLEANUP_GRACE = 70;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function useLessonDepth(activeId, dismiss, fallbackFocus) {
@@ -64,11 +63,11 @@ export function useLessonDepth(activeId, dismiss, fallbackFocus) {
       finish();
       return;
     }
-    const duration = motionMilliseconds(getComputedStyle(document.documentElement), '--kelvin-motion-lesson-return', RETURN_FALLBACK);
-    if (!duration) { finish(); return; }
+    const delay = motionExitDelay(document.documentElement, '--kelvin-motion-lesson-return', RETURN_FALLBACK);
+    if (!delay) { finish(); return; }
     setMotion(previous => ({ ...previous, phase: 'return' }));
     // A canceled animation (e.g. appearance changes) must never trap the lesson.
-    timer.current = window.setTimeout(finish, duration + ANIMATION_CLEANUP_GRACE);
+    timer.current = window.setTimeout(finish, delay);
   }
 
   function onAnimationEnd(event) {

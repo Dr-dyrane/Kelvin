@@ -84,3 +84,20 @@ The reference sheets keep their labeled technical views and text controls;
 illustrations are schematics, not service hookup diagrams. The scope remains
 [the EPA Section 608 test topics](https://www.epa.gov/section608/test-topics);
 this does not change exam questions or scoring.
+
+### Where motion and artwork live
+
+- `motion.css` owns interface timing and easing. CSS controls, overlays,
+  icon turns and JS pane reveals use those values. The timed exit backstop
+  reads the same token instead of guessing a separate duration. App
+  state, focus, and scoring never depend on an animation finishing.
+- Story reading time, Path's scroll behavior, lab event timelines and
+  refrigerant flow are separate from interface transitions. Give motion
+  that teaches a physical process its own clock; don't make it match a
+  button press. Proctor timing and assessment behavior stay independent.
+- `illustrationCatalog.js` assigns shared vignette IDs, captions,
+  descriptions and colors. `StudyIllustration.jsx` renders those vignettes
+  independently of Path, Reel, Stories, Quick Round and Core lessons.
+  Full technical reference plates and stateful Lab simulations keep
+  their own geometry. Don't duplicate a picture just because a new
+  surface needs it, and don't force interactive controls into a vignette.

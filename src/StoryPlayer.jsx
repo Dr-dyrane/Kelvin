@@ -1,3 +1,4 @@
+import { motionExitDelay } from './motionTiming.js';
 import { useIconTurn } from './useIconTurn.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -5,12 +6,12 @@ import { Check, ChevronLeft, ChevronRight, Eye, Pause, Play, X } from 'lucide-re
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { renderStem } from './questionText.jsx';
-import ReelIllustration from './ReelIllustration.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
 import { IdentityGlyph } from './StudyIdentity.jsx';
 import { storyIdentity } from './studyIdentity.js';
 
 const CARD_TIME = 8500;
-const EXIT_FALLBACK = 265;
+const EXIT_FALLBACK = 190;
 const interactive = 'button, a, input, textarea, select, [contenteditable]';
 
 function useStoryPlayback(index, playing, onAdvance) {
@@ -77,9 +78,11 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     if (pending.current) return;
     tap();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { action(); return; }
+    const delay = motionExitDelay(dialog.current, '--kelvin-motion-sheet-exit', EXIT_FALLBACK);
+    if (!delay) { action(); return; }
     pending.current = action;
     setClosing(true);
-    exitTimer.current = setTimeout(finishExit, EXIT_FALLBACK);
+    exitTimer.current = setTimeout(finishExit, delay);
   }
 
   useIso(() => {
@@ -198,7 +201,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         onPointerUp={onPointerUp} onPointerCancel={() => { gesture.current = null; }}>
         <div ref={face} className="kelvin-story-face">
           {!check ? <>
-            {art ? <div className="kelvin-story-art"><ReelIllustration id={art} /></div>
+            {art ? <div className="kelvin-story-art"><StudyIllustration id={art} /></div>
               : <div className="kelvin-story-emblem" aria-hidden="true"><IdentityGlyph identity={storyIdentity(deck.id)} size={42} strokeWidth={1.55} /></div>}
             <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
             <h3 className="kelvin-type-display">{title}</h3>

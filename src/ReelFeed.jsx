@@ -13,7 +13,8 @@ import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
-import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
+import { illustrationFor } from './illustrationCatalog.js';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
@@ -55,7 +56,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const [title, hook] = beatCopy(beat, lens);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
-  const takeaway = lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook;
+  const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
   return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="flex min-w-0 items-center justify-between gap-2">
@@ -98,7 +99,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor space-y-3 my-auto pb-3">
-      <ReelIllustration id={beat.id} />
+      <StudyIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
       <button type="button" className={`${pill} inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself

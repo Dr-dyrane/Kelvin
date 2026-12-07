@@ -165,10 +165,10 @@
     .kelvin-page[data-kelvin-tab="path"] {
       --kelvin-page-bottom: max(calc(9rem + var(--safe-bottom)), calc(50dvh - 4.5rem));
     }
-    .kelvin-trail-caption { transition: opacity 170ms var(--kelvin-ease-settle); }
+    .kelvin-trail-caption { transition: opacity var(--kelvin-motion-trail-caption) var(--kelvin-ease-settle); }
     .kelvin-trail-title {
       clip-path: inset(0 var(--trail-title-reveal, 100%) 0 0);
-      transition: clip-path 290ms var(--kelvin-ease-settle);
+      transition: clip-path var(--kelvin-motion-trail-wipe) var(--kelvin-ease-settle);
     }
     .kelvin-trail-stop[data-side="right"] .kelvin-trail-title {
       clip-path: inset(0 0 0 var(--trail-title-reveal, 100%));
@@ -176,7 +176,7 @@
     .kelvin-trail-face {
       scale: var(--trail-press, 1);
       transform: perspective(360px) translate3d(0, 0, -9px);
-      transition: transform 380ms var(--kelvin-ease-settle), scale 160ms var(--kelvin-ease-settle);
+      transition: transform var(--kelvin-motion-trail-lift) var(--kelvin-ease-settle), scale var(--kelvin-motion-trail-press) var(--kelvin-ease-settle);
     }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
     .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-face {

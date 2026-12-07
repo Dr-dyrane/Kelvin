@@ -6,3 +6,10 @@ export function motionMilliseconds(styles, token, fallback) {
   const elapsed = Number(match[1]) * (match[2] === 's' ? 1000 : 1);
   return Number.isFinite(elapsed) ? elapsed : fallback;
 }
+
+// The CSS exit owns timing. A short guard covers WebKit interruptions and
+// implementations that don't emit animationend.
+export function motionExitDelay(element, token, fallback, grace = 70) {
+  const duration = motionMilliseconds(element ? getComputedStyle(element) : undefined, token, fallback);
+  return duration ? duration + grace : 0;
+}
