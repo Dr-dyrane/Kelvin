@@ -118,9 +118,26 @@
     pointer-events: none;
     opacity: 0;
   }
-  .kelvin-trail-stop > button:is([aria-current="step"], :focus-visible) .kelvin-trail-caption { opacity: 1; }
+  .kelvin-path-trail:not([data-trail-spotlight]) .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-caption,
+  .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-caption,
+  .kelvin-trail-stop > button:focus-visible .kelvin-trail-caption {
+    --trail-title-reveal: 0%;
+    opacity: 1;
+  }
+  .kelvin-path-trail:has(.kelvin-trail-stop > button:focus-visible) .kelvin-trail-stop > button:not(:focus-visible) .kelvin-trail-caption {
+    --trail-title-reveal: 100%;
+    opacity: 0;
+  }
   @media (hover: hover) and (pointer: fine) {
-    .kelvin-trail-stop > button:hover .kelvin-trail-caption { opacity: 1; }
+    .kelvin-path-trail:not(:has(.kelvin-trail-stop > button:focus-visible)):has(.kelvin-trail-stop > button:hover)
+      .kelvin-trail-stop > button:not(:hover) .kelvin-trail-caption {
+      --trail-title-reveal: 100%;
+      opacity: 0;
+    }
+    .kelvin-path-trail:not(:has(.kelvin-trail-stop > button:focus-visible)) .kelvin-trail-stop > button:hover .kelvin-trail-caption {
+      --trail-title-reveal: 0%;
+      opacity: 1;
+    }
   }
   .kelvin-trail-stop[data-side="right"] .kelvin-trail-caption {
     inset-inline-start: .25rem;
@@ -143,56 +160,48 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .kelvin-trail-caption { transition: opacity 150ms var(--kelvin-ease-settle); }
-    .kelvin-trail-face { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
+    .kelvin-trail-caption { transition: opacity 170ms var(--kelvin-ease-settle); }
+    .kelvin-trail-title {
+      clip-path: inset(0 var(--trail-title-reveal, 100%) 0 0);
+      transition: clip-path 290ms var(--kelvin-ease-settle);
+    }
+    .kelvin-trail-stop[data-side="right"] .kelvin-trail-title {
+      clip-path: inset(0 0 0 var(--trail-title-reveal, 100%));
+    }
+    .kelvin-trail-face {
+      scale: var(--trail-press, 1);
+      transform: perspective(360px) translate3d(0, 0, -9px);
+      transition: transform 380ms var(--kelvin-ease-settle), scale 160ms var(--kelvin-ease-settle);
+    }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
-
-    /* The stationary slot is the scroll sensor. Only its decorative face and
-       contact shadow move, so the caption and chapter button never jitter. */
-    @supports (animation-timeline: --kelvin-waypoint-view) and (view-timeline-inset: 36%) {
-      .kelvin-trail-waypoint {
-        view-timeline-name: --kelvin-waypoint-view;
-        view-timeline-axis: block;
-        view-timeline-inset: 36% 36%;
-      }
-      .kelvin-trail-waypoint::before {
-        content: '';
-        position: absolute;
-        inset: 56% -18% -28%;
-        background: radial-gradient(ellipse at 50% 55%, var(--kelvin-trail-lift-shadow), transparent 68%);
-        opacity: 0;
-        transform-origin: 50% 75%;
-        animation: kelvin-waypoint-shadow auto ease-in-out both;
-        animation-timeline: --kelvin-waypoint-view;
-      }
-      .kelvin-trail-face {
-        animation: kelvin-waypoint-depth auto ease-in-out both;
-        animation-timeline: --kelvin-waypoint-view;
-      }
+    .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-face {
+      transform: perspective(360px) translate3d(0, -4px, 37px) rotateX(7deg);
     }
   }
+
+  .kelvin-path-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-inline-size: 0;
+    padding-inline: .25rem;
+  }
+  .kelvin-path-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    min-block-size: 44px;
+    min-inline-size: 0;
+    padding: .375rem .25rem;
+    border-radius: 999px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--kelvin-secondary);
+  }
+  .kelvin-path-tool:hover, .kelvin-path-tool:focus-visible { color: var(--kelvin-ink); }
+  .kelvin-path-tool svg { flex: none; }
 }
 
 :root { --kelvin-trail-lift-shadow: rgb(42 26 54 / 36%); }
 :root[data-kelvin-appearance="dark"] { --kelvin-trail-lift-shadow: rgb(0 0 0 / 72%); }
 :root[data-kelvin-appearance="contrast"] { --kelvin-trail-lift-shadow: transparent; }
-
-@keyframes kelvin-waypoint-depth {
-  0%, 100% { transform: perspective(360px) translate3d(0, 1px, -22px); }
-  50% { transform: perspective(360px) translate3d(0, -4px, 42px) rotateX(7deg); }
-}
-
-@keyframes kelvin-waypoint-shadow {
-  0%, 100% { opacity: 0; transform: scale(.82); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports not (view-timeline-inset: 36%) {
-    .kelvin-trail-face { transition: transform 440ms var(--kelvin-ease-settle), scale 160ms var(--kelvin-ease-settle); }
-    .kelvin-trail-stop[data-trail-near] .kelvin-trail-face {
-      transform: perspective(360px) translate3d(0, -3px, 30px) rotateX(6deg);
-    }
-  }
-}

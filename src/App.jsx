@@ -3,7 +3,7 @@ import { Component, useState, useEffect, useMemo, useRef, useCallback } from 're
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, Layers3, GraduationCap
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
@@ -33,9 +33,9 @@ import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
-import UnitFieldGuide, { GuideDepthCue } from './UnitFieldGuide.jsx';
+import UnitFieldGuide from './UnitFieldGuide.jsx';
 import StoryPlayer from './StoryPlayer.jsx';
-import { StoryShelf, StoryCatalog } from './StoryShelf.jsx';
+import { StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
 import { isQuickEntry, stripQuickEntry } from './quickEntry.js';
 import CourseMission from './CourseMission.jsx';
@@ -122,6 +122,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
   const [storyCatalog, setStoryCatalog] = useState(null);
+  const storiesOpener = useRef(null);
   const [verbatimCh, setVerbatimCh] = useState(null);
   const manualOpener = useRef(null);
   const [universal, setUniversal] = useState(null);
@@ -420,23 +421,23 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
             </button>}
 
-            <button type="button" aria-haspopup="dialog" onClick={event => openGuide('index', event.currentTarget)}
-              className="kelvin-glass-clear kelvin-canvas-control kelvin-choice-press min-h-11 w-full rounded-full flex items-center justify-center gap-2 px-3 kelvin-type-callout">
-              <GuideDepthCue T={T} /> Browse study diagrams
-            </button>
-
-            <button type="button" onClick={e => { studyOptionsLaunch.current = e.currentTarget; sfx.tap(); setStudyOptions(true); }}
-              className={`kelvin-choice-press flex w-full min-w-0 items-center gap-3 rounded-[24px] px-4 py-3 text-left ${T.canvasCard}`}>
-              <BookOpen size={18} className="shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block kelvin-type-label">Study options</span>
-                <span className={`block kelvin-type-caption ${T.sub}`}>Practice, Types I–III, and exam prep</span>
-              </span>
-              <ChevronRight size={17} className="shrink-0" aria-hidden="true" />
-            </button>
-
-            <StoryShelf T={T} decks={allStories} onOpenStory={openStory} catalogOpen={Boolean(storyCatalog)}
-              onOpenCatalog={opener => { sfx.tap(); opener.focus({ preventScroll: true }); setStoryCatalog(opener); }} />
+            <nav className="kelvin-path-tools" aria-label="Study shortcuts">
+              <button type="button" aria-haspopup="dialog" aria-label="Browse study diagrams"
+                onClick={event => openGuide('index', event.currentTarget)}
+                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
+                <Layers3 size={17} strokeWidth={1.7} aria-hidden="true" /> Diagrams
+              </button>
+              <button type="button" aria-haspopup="dialog" aria-label="Study options"
+                onClick={event => { studyOptionsLaunch.current = event.currentTarget; sfx.tap(); setStudyOptions(true); }}
+                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
+                <GraduationCap size={17} strokeWidth={1.7} aria-hidden="true" /> Study
+              </button>
+              <button type="button" aria-haspopup="dialog" aria-label="All stories"
+                onClick={event => { storiesOpener.current = event.currentTarget; sfx.tap(); setStoryCatalog(event.currentTarget); }}
+                className="kelvin-path-tool kelvin-choice-press kelvin-type-caption">
+                <BookOpen size={17} strokeWidth={1.7} aria-hidden="true" /> Stories
+              </button>
+            </nav>
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
@@ -521,7 +522,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         <p className={`kelvin-type-callout rounded-2xl p-3.5 ${T.C.blue.soft}`}>{verbatimCh.bayCue}</p>
       </ChoiceSheet>}
 
-      {storyCatalog && <StoryCatalog T={T} decks={allStories} onClose={() => setStoryCatalog(null)}
+      {storyCatalog && <StoryCatalog T={T} decks={allStories} returnFocusRef={storiesOpener} onClose={() => setStoryCatalog(null)}
         onChoose={deck => openStory(deck, storyCatalog)} />}
 
       {storyState && <StoryPlayer deck={storyState.deck} chapters={CHAPTERS} opener={storyState.opener}
@@ -566,7 +567,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
         </button>
       </ChoiceSheet>}
-      {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} onClose={() => setStudyOptions(false)}
+      {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} returnFocusRef={studyOptionsLaunch} onClose={() => setStudyOptions(false)}
         onSelect={id => {
           setStudyOptions(false);
           switch (id) {

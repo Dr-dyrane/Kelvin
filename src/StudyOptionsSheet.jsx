@@ -13,7 +13,7 @@ const groupList = [
     items: [['about', 'About the ESCO Exam & Certification'], ['warmup', 'Fridge warm-up']] },
 ];
 
-export default function StudyOptionsSheet({ T, sfx, onClose, onSelect }) {
+export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFocusRef }) {
   const [active, setActive] = useState(null);
   const title = useRef(null);
   const lastGroup = useRef(null);
@@ -27,7 +27,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect }) {
     sfx.tap();
     setActive(id);
   };
-  return <ChoiceSheet T={T} open side="left" label="Study options" icon={GraduationCap} onClose={onClose}>
+  return <ChoiceSheet T={T} open side="left" label="Study options" icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}>
     <PhasePane phase={active ?? 'overview'} depth={section ? 1 : 0}>
       <div hidden={Boolean(section)} className="space-y-3">
         <div className={`kelvin-identity-group ${T.well}`}>

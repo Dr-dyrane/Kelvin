@@ -3,6 +3,7 @@ import { Check, ChevronRight, RotateCcw } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { IdentityGlyph } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
+import { attachTrailSpotlight } from './trailSpotlight.js';
 import { attachTrailSettle } from './trailSettle.js';
 
 const POINTS = [22, 74, 31, 79];
@@ -91,17 +92,16 @@ export default function PathTrail(props) {
   const nav = useRef(null);
   const [projector, setProjector] = useState(null);
   useEffect(() => attachTrailSettle(nav.current), []);
+  useEffect(() => attachTrailSpotlight(nav.current), []);
   useEffect(() => {
     const root = nav.current;
     if (!root) return undefined;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let live = true;
     let load;
-    let faces;
     const start = () => {
       if (motion.matches) {
         load?.disconnect();
-        faces?.disconnect();
         setProjector(null);
         return;
       }
@@ -114,16 +114,11 @@ export default function PathTrail(props) {
       if (typeof IntersectionObserver === 'undefined') return;
       load = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) project(); }, { rootMargin: '420px 0px' });
       load.observe(root);
-      if (!CSS.supports('view-timeline-inset', '36%')) {
-        faces = new IntersectionObserver(entries => entries.forEach(entry => {
-          entry.target.toggleAttribute('data-trail-near', entry.isIntersecting);
-        }), { rootMargin: '-24% 0px -28% 0px', threshold: .55 });
-        root.querySelectorAll('.kelvin-trail-stop').forEach(stop => faces.observe(stop));
-      }
+
     };
     start();
     motion.addEventListener?.('change', start);
-    return () => { live = false; motion.removeEventListener?.('change', start); load?.disconnect(); faces?.disconnect(); };
+    return () => { live = false; motion.removeEventListener?.('change', start); load?.disconnect(); };
   }, []);
   return (
     <nav ref={nav} aria-label="Core lesson trail" className="kelvin-path-trail">

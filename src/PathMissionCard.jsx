@@ -15,12 +15,12 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   return (
     <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label="Next up">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
-          {recall ? 'Quick memory check' : resumed ? 'Pick up here' : first ? 'First mission · About 90 sec' : complete ? 'Core practice' : course ? 'Next mission' : 'Next lesson'}
-        </span>
+      {(!resumed || done > 0) && <div className={`flex flex-wrap items-center gap-2 ${resumed ? 'justify-end' : 'justify-between'}`}>
+        {!resumed && <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
+          {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core practice' : course ? 'Next mission' : 'Next lesson'}
+        </span>}
         {done > 0 && <span className="kelvin-type-caption tabular-nums">{done}/{total} finished</span>}
-      </div>
+      </div>}
       {completedFirst && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You spotted the clue on a new machine.' : result.needsPractice ? 'Good practice. Weight alone doesn’t settle it.' : 'Mission finished.'}
       </p>}
