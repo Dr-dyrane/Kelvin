@@ -26,15 +26,15 @@ export function IdentityOrb({ identity, icon, T, compact = false, className = ''
 
 // One interactive target per row, with no competing nested controls.
 export function IdentityRow({ T, identity, icon, title, detail, value, valueNote, onClick,
-  label, current, className = '', affordance = true, compact = false, showCheck = false, actionId, rowId }) {
+  label, current, className = '', affordance = true, compact = false, showCheck = false, previewDetail = false, actionId, rowId }) {
   const detailId = useId();
   return <button type="button" id={rowId} onClick={onClick} aria-label={label} aria-pressed={current}
-    aria-describedby={label && detail ? detailId : undefined} data-compact={compact || undefined}
+    aria-describedby={label && detail ? detailId : undefined} data-compact={compact || undefined} data-preview-detail={previewDetail || undefined}
     data-identity-action={actionId} className={`kelvin-identity-row kelvin-choice-press ${className}`}>
     <IdentityOrb identity={identity} icon={icon} T={T} compact={compact} />
     <span className="kelvin-identity-row-label">
       <span className="block kelvin-type-row-title">{title}</span>
-      {detail && <span id={detailId} className={`kelvin-type-caption block ${T.muted}`}>{detail}</span>}
+      {detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-caption block ${T.muted}`}>{detail}</span>}
     </span>
     {(value != null || valueNote) && <span className="kelvin-identity-value">
       {value != null && <span className="kelvin-type-label block tabular-nums">{value}</span>}

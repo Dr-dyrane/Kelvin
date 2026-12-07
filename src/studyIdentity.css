@@ -65,6 +65,30 @@
   }
   .kelvin-identity-row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
   .kelvin-identity-row-label { display: block; flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }
+  /* Secondary text is a preview, never the only source of information.
+     Mouse and keyboard can peek; touch opens the row's actual destination. */
+  .kelvin-identity-row[data-preview-detail] .kelvin-identity-detail {
+    max-block-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0;
+  }
+  .kelvin-identity-row[data-preview-detail]:focus-visible .kelvin-identity-detail {
+    max-block-size: 1.375rem;
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kelvin-identity-row[data-preview-detail]:hover .kelvin-identity-detail {
+      max-block-size: 1.375rem;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-identity-row[data-preview-detail] .kelvin-identity-detail {
+      transition: opacity 150ms var(--kelvin-ease-settle), max-block-size 180ms var(--kelvin-ease-settle);
+    }
+  }
   .kelvin-identity-value { display: block; min-width: 0; max-width: 38%; text-align: end; overflow-wrap: anywhere; }
   .kelvin-identity-group { min-width: 0; border-radius: 1.375rem; padding-block: .125rem; }
   .kelvin-identity-fact {

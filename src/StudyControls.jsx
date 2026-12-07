@@ -48,7 +48,7 @@ function triggerIcon(label) {
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
@@ -79,7 +79,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
               const [Glyph, tone, fallback] = describeOption(key);
               return <IdentityRow key={key} T={T} identity={identities?.[key]} icon={[Glyph, tone]} title={title}
                 detail={hint ?? fallback} label={title} current={active} className={active ? T.well : undefined}
-                affordance={false} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
+                affordance={false} previewDetail={previewDetails} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
             })}
           </div>
         ) : <p role="status" className="kelvin-type-caption">No options match your search.</p>}

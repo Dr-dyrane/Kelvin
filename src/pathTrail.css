@@ -115,6 +115,12 @@
     inset-block-start: 44px;
     translate: 0 -50%;
     overflow-wrap: anywhere;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .kelvin-trail-stop > button:is([aria-current="step"], :focus-visible) .kelvin-trail-caption { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .kelvin-trail-stop > button:hover .kelvin-trail-caption { opacity: 1; }
   }
   .kelvin-trail-stop[data-side="right"] .kelvin-trail-caption {
     inset-inline-start: .25rem;
@@ -137,6 +143,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .kelvin-trail-caption { transition: opacity 150ms var(--kelvin-ease-settle); }
     .kelvin-trail-face { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
 

@@ -1,12 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Compass, RotateCcw } from 'lucide-react';
+import { Check, ChevronRight, RotateCcw } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
+import { IdentityGlyph } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
 import { attachTrailSettle } from './trailSettle.js';
 
 const POINTS = [22, 74, 31, 79];
 const STEP = 104;
 const FIRST_Y = 44;
+const WAYPOINTS = [
+  'chapter', 'equipment', 'question', 'exam', 'cycle', 'ptTable', 'pressure', 'vacuum',
+  'ozone', 'safety', 'blend', 'storyOil', 'chapter', 'storyRecovery', 'vacuum', 'tank',
+];
 
 function trackFor(positions) {
   let path = `M ${positions[0]} 0 V ${FIRST_Y}`;
@@ -64,7 +69,8 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                   aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className="kelvin-trail-waypoint" aria-hidden="true">
                     <span className={`kelvin-trail-face ${toneClass}`}>
-                      {done ? <Check size={22} /> : state === 'practice' ? <RotateCcw size={20} /> : current ? <Compass size={23} /> : <span>{chapter.num}</span>}
+                      {done ? <Check size={23} /> : state === 'practice' ? <RotateCcw size={21} />
+                        : <IdentityGlyph identity={WAYPOINTS[chapter.num - 1] ?? 'chapter'} size={23} strokeWidth={1.8} />}
                     </span>
                   </span>
                   <span className="kelvin-trail-caption">

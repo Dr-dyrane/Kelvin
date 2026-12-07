@@ -54,15 +54,16 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const [title, hook] = beatCopy(beat, lens);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
+  const takeaway = lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook;
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
   return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
       {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
         : <div className="flex min-w-0 items-center gap-1.5">
-          {hasDiagram && <button ref={diagramOpener} type="button" aria-haspopup="dialog" onClick={() => { sfx.tap(); setDiagram(true); }}
+          {!isEquipment && <button ref={diagramOpener} type="button" aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
             className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
-            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> Diagram
+            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> {hasDiagram ? 'Diagram' : 'Details'}
           </button>}
           <button ref={actionsOpener} type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
             className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-11 shrink-0 rounded-full grid place-items-center"
@@ -70,10 +71,13 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         </div>}
     </div>
     <ChoiceSheet T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
-      label={showLive ? "Live diagram" : "Study diagram"} returnFocusRef={diagramOpener}>
-      {diagram && (showLive
-        ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
-        : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
+      label={hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
+      {diagram && <>
+        <p className={`kelvin-type-callout rounded-2xl px-3 py-2 ${T.sheetCard}`}>{takeaway}</p>
+        {hasDiagram && (showLive
+          ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
+          : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
+      </>}
     </ChoiceSheet>
     <ChoiceSheet T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
       <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {formatStudyReference(beat.page)}</p>
@@ -95,7 +99,6 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor space-y-3 my-auto pb-3">
       <ReelIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
-      <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? hook : REEL_CUES[beat.id]?.[0] ?? hook}</p>
       <button type="button" className={`${pill} inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
