@@ -123,9 +123,6 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* Proximity snap settles near a unit boundary without trapping tall content. */
-    :root:has(main[data-kelvin-tab="path"]):not(:has(dialog[open], .kelvin-lesson)) { scroll-snap-type: y proximity; }
-    main[data-kelvin-tab="path"] .kelvin-path-unit { scroll-snap-align: start; }
     .kelvin-trail-face { scale: var(--trail-press, 1); transition: scale 160ms var(--kelvin-ease-settle); }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
 

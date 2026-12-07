@@ -63,6 +63,16 @@
   --kelvin-clear-tint: rgb(227 191 255 / 8%);
   --kelvin-clear-shade: rgb(0 0 0 / 36%);
 }
+/* Larger unit cards need less tint than compact glass controls, or the fill
+   hides the canvas. Keep the accessibility overrides below in charge. */
+.kelvin-trail-unit-card {
+  --kelvin-clear-tint: rgb(255 255 255 / 8%);
+  --kelvin-clear-edge: rgb(255 255 255 / 26%);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-trail-unit-card {
+  --kelvin-clear-tint: rgb(227 191 255 / 3.5%);
+  --kelvin-clear-edge: rgb(226 199 255 / 10%);
+}
 .kelvin-canvas-control.kelvin-glass-clear {
   background-color: var(--kelvin-clear-tint);
   background-image: linear-gradient(145deg, var(--kelvin-clear-edge), transparent 48%);

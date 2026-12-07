@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Compass, RotateCcw } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { lessonStatus } from './lessonProgress.js';
+import { attachTrailSettle } from './trailSettle.js';
 
 const POINTS = [22, 74, 31, 79];
 const STEP = 104;
@@ -83,6 +84,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
 export default function PathTrail(props) {
   const nav = useRef(null);
   const [projector, setProjector] = useState(null);
+  useEffect(() => attachTrailSettle(nav.current), []);
   useEffect(() => {
     const root = nav.current;
     if (!root) return undefined;
