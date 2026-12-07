@@ -12,12 +12,15 @@ import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
+import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission } from './courseMissions.js';
 
 const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
   const mission = getCourseMission(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
+  const benchCue = CORE_BENCH_CUES[chapter.id];
+  const visualMission = pressurePilot || Boolean(benchCue);
   const [step, setStep] = useState(draft?.step ?? 0);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
@@ -26,6 +29,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const nextTurn = useIconTurn();
   const scroller = useRef(null);
   const overlay = useRef(null);
+  const clueFeedback = useRef(null);
+  const focusClue = useRef(false);
   useLegacyOverlay(true, overlay, onClose);
   const titleId = useId();
   useIso(() => onSave(chapter.id, { kind: 'course-mission', step, prediction, revealed, pick }),
@@ -34,13 +39,19 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
 
   const canAdvance = step === 0 ? prediction !== null : step === 1 ? revealed : pick !== null;
   const correct = pick === mission.transfer.answer;
+  useIso(() => {
+    if (!revealed || !focusClue.current) return;
+    focusClue.current = false;
+    clueFeedback.current?.focus({ preventScroll: true });
+  }, [revealed]);
   function predict(index) {
     if (prediction !== null || !claim(0, 'answer')) return;
     sfx.tap();
     setPrediction(index);
   }
-  function reveal() {
+  function reveal(event) {
     if (revealed || !claim(1, 'answer')) return;
+    focusClue.current = Boolean(benchCue && event?.detail === 0);
     sfx.tap();
     setRevealed(true);
   }
@@ -69,7 +80,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><ClipboardCheck size={19} aria-hidden="true" /></button>
       </header>
-      {pressurePilot ? <p className={`kelvin-type-caption mx-auto w-full max-w-xl px-4 pb-1 ${T.muted}`}>Step {step + 1} of {steps.length}</p>
+      {visualMission ? <p className={`kelvin-type-caption mx-auto w-full max-w-xl px-4 pb-1 ${T.muted}`}>Step {step + 1} of {steps.length}</p>
         : <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
         {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{label}</li>)}
       </ol>}
@@ -78,12 +89,13 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           <LessonCardStack step={step}>
           {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
-          {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={mission.hook} selected={prediction} onSelect={predict} />}
+          {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
+            visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
           {step === 1 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
-            <h2 id={titleId} className="kelvin-type-title">Spot the clue</h2>
-            <CourseMissionArt chapterId={chapter.id} />
-            {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>Reveal the clue</button>
-              : <p role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
+            <h2 id={titleId} className="kelvin-type-title">{benchCue?.title ?? 'Spot the clue'}</h2>
+            {benchCue ? <CoreBenchArt chapterId={chapter.id} revealed={revealed} /> : <CourseMissionArt chapterId={chapter.id} />}
+            {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>{benchCue?.action ?? 'Reveal the clue'}</button>
+              : <p ref={clueFeedback} tabIndex={benchCue ? -1 : undefined} role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
             {revealed && chapter.num >= 5 && <StudyDisclosure T={T} label="Explore the equipment">
               <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} useFigure={false} />
             </StudyDisclosure>}
@@ -100,7 +112,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           </section>}
           </>}
           </LessonCardStack>
-          {step === 0 && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${pressurePilot ? T.sub : T.chip}`}>Read the full chapter instead</button>}
+          {step === 0 && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
       <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">

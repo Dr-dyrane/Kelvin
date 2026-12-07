@@ -235,3 +235,27 @@ sheet; Retry missed questions opens the saved questions without revealing
 old answers. Completing reviews updates the badge. Proctor is unchanged.
 The review shortcuts now use the same translucent sheet-list material as
 Resources and Study Options, with its solid accessibility fallback.
+
+### Pass log · Core bench and release recheck
+
+- P0: Two built releases with different JavaScript filenames were served at
+  one origin. After an online install, a real Chapter 6 draft reopened
+  offline and a Story played. An online worker update retired the old cache;
+  the new build then cold-loaded offline with the same answer and revealed
+  step. This was Chromium, not standalone iOS. The physical Safari/Home
+  Screen, VoiceOver and performance gates are still open.
+- P0/P4: [Source and rights ledger](source-ledger.md) distinguishes the
+  printed Figure 2 teaching table, spot-checked 2026 chart values, and
+  external practice. The lesson labels the study table; no chart cells,
+  questions or scoring were changed. Type coverage and rights are separate
+  from simulator availability or an App Store submission.
+- P1: Rechecked Compare Gases (same sheet, picker/back, focus and Lab reuse),
+  Type diagrams and phase navigation, and Search/dock at 320–430px and large
+  text. No migration of the Type overlay without a reproduced interaction
+  fault; physical keyboard/inset behavior still needs device testing.
+- P2/P3: Chapter 5 shows a neutral two-coil scene, then traces heat into the
+  indoor coil and out of the outdoor coil. Chapter 7 shows a gauge and
+  clamp, then distinguishes their readings. Each keeps the question before
+  the reveal and the original, unhinted transfer. The art has static
+  descriptions, clear labels, existing color/motion roles and Reduce Motion.
+  Later Core visuals and the full motion/art inventory remain open.

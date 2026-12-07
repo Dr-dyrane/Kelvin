@@ -27,7 +27,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
     <figure aria-labelledby={id + '-title'} data-study-surface={surface}
       className={'min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
       <figcaption>
-        {!guide && <p className={"kelvin-type-small mb-1 " + T.muted}>Pressure–temperature reference</p>}
+        <p className={"kelvin-type-small mb-1 " + T.muted}>ESCO manual · Study table</p>
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
         <p id={id + '-hint'} className={"kelvin-type-caption mt-1 " + T.sub}>
           {guide
@@ -111,6 +111,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           {!exam && ' They’re two different readings at the same temperature.'}
         </p>
       )}
+      {!guide && <p className={`kelvin-type-caption ${T.muted}`}>Use the chart supplied with the question. It may show slightly different pressures.</p>}
     </figure>
   );
 }

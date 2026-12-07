@@ -1,0 +1,33 @@
+# Kelvin source and rights ledger
+
+Scope: independent Section 608 study. This is a record of what Kelvin uses,
+not confirmation of redistribution rights or equivalence to a live exam.
+
+| Item | Source and use | Release decision |
+| --- | --- | --- |
+| Core topics | [EPA test topics](https://www.epa.gov/section608/test-topics) and the ESCO 10th Edition manual, printed pp. 1–16. Kelvin teaches with original scenarios and redraws. | Do not bundle the manual or claim it supplies an official question bank. Check individual figures and excerpts before native release. |
+| Short study tables | Manual Figure 2 (printed p. 3) and Figure 6 for R‑454B, represented as interactive tables in `LearningVisual.jsx` and `LearningPtTable.jsx`. Figure 2 was checked visually: R‑32 is 133.1 psig at 45°F and 145.9 at 50°F. The lesson, walkthrough and Lab single-gas example use Figure 2. | Name the source separately from the exam chart. Publication permission for any replicated table layout or excerpt not established here. |
+| Separate 2026 P/T reference | [ESCO practice landing page](https://www.escogroup.org/Practice/Default.aspx) lists the 2026 P/T chart. Kelvin’s `escoPt2026.js` identifies that chart as its source; both R‑32 values were spot-checked against the linked PDF, p. 2: 133.0 and 145.8 psig at those temperatures. Drills, Proctor and Universal use the reference; Lab’s wider R‑454B range also uses its data. | Full row-by-row verification and permission review are open. Do not merge tables or change numbers or answer keys to hide the discrepancy. |
+| Practice sources | ESCO hosts its own practice tests; independent Core practice and a third-party mock PDF are separate external links. EPA/eCFR citations are supplied with individual cases where applicable. | Link out; do not mirror external questions or present them as certification exam questions. |
+| Earlier study guide PDF | The [COAD-hosted older guide](https://coadinc.org/wp-content/uploads/2023/02/EPA-608-Test-Study-Guide.pdf) is a comparison reference, not a substitute for the 10th Edition or current federal source. | Verify edition-sensitive numbers and instructions independently. Public availability does not establish permission to republish. |
+| Type I–III | Supplemental study and practice. [EPA test topics](https://www.epa.gov/section608/test-topics) lists the separate exams. | Map each Type objective and its primary citation before describing the course as complete. |
+
+When a source differs, use the table accompanying that question. Keep question
+wording, scoring and closed-book tools stable during presentation passes.
+
+## Type coverage triage
+
+Compare the current dedicated lessons in `universalLessons.js` with the
+[EPA topic outline](https://www.epa.gov/section608/test-topics). The table
+is a prioritization, not proof that every supported objective has been
+independently reviewed or that a topic never appears in a drill.
+
+| Section | Dedicated lesson coverage now | Check next before claiming full coverage |
+| --- | --- | --- |
+| I | Appliance identification, recovery, disposal records, access fittings, flammability | Separate older and newer recovery equipment cases; verify pressure/temperature diagnosis and decomposition hazards. |
+| II | Classification, evacuation lookup, leak scope, full charge, verification, components, exceptions | Verify leak detection and recovery procedure cases; explicitly map equipment-room safety, compressor precautions, and pressure units. |
+| III | Inward leaks, purge units, recovery target, freeze prevention, leak test and oil service | Verify the full recovery exceptions matrix, charging sequence, and equipment-room safety. |
+
+The presence of a four-section simulator does not close these gaps. Use
+the latest primary rules, rather than the topic outline alone, when writing
+or correcting a number, procedure or safety rule.

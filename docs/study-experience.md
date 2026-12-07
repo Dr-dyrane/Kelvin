@@ -54,14 +54,11 @@ check, then the next chapter. Recall is optional. No cloud profile or
 streak is needed.
 
 
-## Type practice starter sets
+## Type practice and references
 
-Path opens the Type drill picker, also accessible from Drills. The 36
-original prompts (12 per Type) give feedback and link to EPA or eCFR
-references. Progress is local, separate from Core and retained through
-reload and Proctor. The drill header links out to ESCO’s free practice
-sets without copying their questions. These starter sets do not constitute
-complete Type lessons or a Universal exam simulator.
+Open a Type from Path or Drills. Each Type now has 27 independently authored
+questions, with feedback and primary references. Its progress stays on the
+device and is separate from Core and closed-book results.
 
 Drills links to a third-party 100-question mock hosted on the author's
 site. The PDF opens externally; Kelvin does not store or reproduce it.
@@ -72,8 +69,7 @@ Core is the default study route through printed page 16. Core Drills names
 the external sources separately: ESCO’s official 10th-edition practice
 landing page, the independent online Core set, and the third-party mock
 PDF (Core is its first section). Publisher pages show their own questions;
-all Kelvin drills remain original. Type starter drills are under More
-practice on Path and remain selectable in Drills.
+Kelvin does not import the external practice sets into its drills.
 
 
 Core Drills includes a 25-item **New Core cases** set in its selector and

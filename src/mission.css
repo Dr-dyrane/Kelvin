@@ -81,3 +81,24 @@
 }
 @keyframes kelvin-type-stream { to { stroke-dashoffset: -24; } }
 @keyframes kelvin-type-spin { to { transform: rotate(1turn); } }
+
+@layer components {
+  .kelvin-core-bench-labels {
+    inline-size: min(100%, 18rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--kelvin-secondary);
+  }
+}
+
+@layer components {
+  :root[data-kelvin-appearance="contrast"] .kelvin-core-bench {
+    background: var(--kelvin-inset);
+  }
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .kelvin-core-bench { background: var(--kelvin-inset); }
+  }
+}

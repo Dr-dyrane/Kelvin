@@ -50,14 +50,15 @@ export default function CoreTransfer({ chapter, step, lens, T, selected, onSelec
 }
 
 // A mission prediction is a choice before the explanation, not a scored quiz.
-export function CoreMissionScenario({ chapter, title, hook, lens, T, selected, onSelect }) {
+export function CoreMissionScenario({ chapter, title, hook, lens, T, selected, onSelect, visual }) {
   const id = useId();
   const row = cases[`${chapter}:1`] ?? cases[`${chapter}:0`];
   const [, learn, exam, answer, distractor] = row;
   const choices = chapter % 2 ? [distractor, answer] : [answer, distractor];
   return <section aria-labelledby={id} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
     <h2 id={id} className="kelvin-type-title">{title}</h2>
-    <p className={`kelvin-type-caption ${T.sub}`}>{hook}</p>
+    {visual}
+    {hook && <p className={`kelvin-type-caption ${T.sub}`}>{hook}</p>}
     <p className="kelvin-type-body">{lens === 'exam' ? exam : learn}</p>
     <div className="grid gap-2" role="group" aria-labelledby={id}>
       {choices.map((label, i) => <button type="button" key={label}
