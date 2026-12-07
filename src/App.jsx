@@ -33,6 +33,7 @@ import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
+import UnitFieldGuide from './UnitFieldGuide.jsx';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryShelf, StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -114,6 +115,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [activeChId, setActiveChId] = useState(null);
   const [trailChapter, setTrailChapter] = useState(null);
   const trailOpener = useRef(null);
+  const guideOpener = useRef(null);
+  const [guideId, setGuideId] = useState(null);
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
@@ -142,7 +145,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || searchOpen || detailRef || compareOpen);
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -423,6 +426,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
+              onGuide={(id, opener) => { sfx.tap(); guideOpener.current = opener; setGuideId(id); }}
               onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
           </PageFrame>
         )}
@@ -527,6 +531,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={setVerbatimCh} />
       ))}
 
+      {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx}
+        returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
       {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>

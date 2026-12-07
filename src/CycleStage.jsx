@@ -26,7 +26,7 @@ function PartSymbol({ index, ink }) {
   return <g {...style}><path d="M-13-7H9q4 0 4 4t-4 4H-9q-4 0-4 4t4 4h22M-10-12v3m7-3v3m7-3v3m7-3v3M-8 12v3m7-3v3m7-3v3" /></g>;
 }
 
-function Loop({ id, P, selected, select, divided, exam }) {
+function Loop({ id, P, selected, select, divided, exam, guide }) {
   return (
     <svg viewBox="0 0 355 263" className="block h-auto w-full min-w-0" aria-labelledby={id + 'loop'} role="group">
       <title id={id + 'loop'}>Vapor-compression loop: compressor, condenser, metering device, evaporator.</title>
@@ -34,8 +34,8 @@ function Loop({ id, P, selected, select, divided, exam }) {
         <path d="M30 28L326 230H352V16H30Z" fill={P.hot} opacity=".09" />
         <path d="M30 28L326 230H6V28Z" fill={P.cool} opacity=".10" />
         <path d="M30 28L326 230" stroke={P.quiet} strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
-        <text x="330" y="21" textAnchor="end" fill={P.hot} fontSize="12" fontWeight="800">High side</text>
-        <text x="23" y="244" fill={P.cool} fontSize="12" fontWeight="800">Low side</text>
+        <text x={guide ? 341 : 330} y={guide ? 16 : 21} textAnchor="end" fill={P.hot} fontSize="12" fontWeight="800">High side</text>
+        <text x="23" y={guide ? 249 : 244} fill={P.cool} fontSize="12" fontWeight="800">Low side</text>
       </g>}
       {lines.map(({ d, tone, arrow, time, label }, index) => (
         <g key={tone} aria-hidden="true">
@@ -43,7 +43,7 @@ function Loop({ id, P, selected, select, divided, exam }) {
           <path d={d} fill="none" stroke={P[tone]} strokeWidth="2.7" strokeDasharray={index === 2 ? '2 5' : undefined} strokeLinecap="round" />
           <path d={arrow} fill="none" stroke={P[tone]} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           <text x={label[2]} y={label[3]} textAnchor={index === 1 ? 'start' : index === 3 ? 'end' : 'middle'} fill={P[tone]} fontSize="11.5" fontWeight="800">{label[exam ? 1 : 0]}</text>
-          {[0, 1, 2].map((i) => <circle key={i} r={index === 2 ? 2.8 + i * .6 : 3.1} fill={index === 2 && i === 1 ? P.liquid : P[tone]} className="hidden motion-safe:block">
+          {(!guide || index === selected) && [0, 1, 2].map((i) => <circle key={i} r={index === 2 ? 2.8 + i * .6 : 3.1} fill={index === 2 && i === 1 ? P.liquid : P[tone]} className="hidden motion-safe:block">
             <animateMotion path={d} begin={(-i * .55) + 's'} dur={time} repeatCount="indefinite" />
           </circle>)}
           {index === 2 && <g fill="none" stroke={P.flash} strokeWidth="2"><circle cx="224" cy="182" r="3.5" /><circle cx="211" cy="175" r="2.5" /><circle cx="204" cy="185" r="2.5" /></g>}
@@ -53,13 +53,14 @@ function Loop({ id, P, selected, select, divided, exam }) {
         const active = selected === index;
         return (
           <g transform={`translate(${x} ${y})`} key={name} role="button" tabIndex="0" aria-label={exam ? name : short + ' (' + name + ')'} aria-pressed={active}
-            onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="cursor-pointer">
+            onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="group cursor-pointer focus-visible:outline-none">
+            <circle r="29" fill="none" stroke={P.ink} strokeWidth="2" className="opacity-0 group-focus-visible:opacity-100" />
             {divided && (index === 0 || index === 2) && <circle r="31" fill={color} opacity=".2" />}
-            {index === 0 && <circle r="28" fill={P.hot} opacity=".2" className="hidden motion-safe:block" aria-hidden="true"><animate attributeName="r" values="25;34;25" dur="1.9s" repeatCount="indefinite" /></circle>}
+            {!guide && index === 0 && <circle r="28" fill={P.hot} opacity=".2" className="hidden motion-safe:block" aria-hidden="true"><animate attributeName="r" values="25;34;25" dur="1.9s" repeatCount="indefinite" /></circle>}
             <circle r="25" fill={active ? color : P.surface} />
-            <circle r="29" fill="transparent" />
+            <circle r={guide ? 33 : 29} fill="transparent" />
             <PartSymbol index={index} ink={active && index !== 1 ? '#FFFFFF' : active ? '#111827' : P.ink} />
-            <text x="0" y={index < 2 ? -35 : 42} textAnchor="middle" fill={P.ink} fontSize="12" fontWeight="850">{exam ? name : short}</text>
+            <text x="0" y={index < 2 ? -35 : 42} textAnchor="middle" fill={P.ink} fontSize="12" fontWeight="850">{exam || guide ? name : short}</text>
           </g>
         );
       })}
@@ -110,12 +111,12 @@ function Dial({ x, color, number, unit, angle, title, figures, selected }) {
   );
 }
 
-function Manifold({ id, P, selected, select, vacuum, exam }) {
+function Manifold({ id, P, selected, select, vacuum, exam, guide }) {
   const keyTargets = [
     [29, 20, 120, 118],
     [206, 20, 120, 118],
-    [152, 159, 53, 87],
-    [24, 225, 307, 41],
+    [152, 159, 53, guide ? 60 : 87],
+    [24, guide ? 219 : 225, 307, guide ? 58 : 41],
   ];
   return (
     <svg viewBox="0 0 355 277" className="block w-full h-auto min-w-0" aria-labelledby={id + 'gauge'} role="group">
@@ -131,7 +132,7 @@ function Manifold({ id, P, selected, select, vacuum, exam }) {
         <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">{exam ? 'Manifold' : 'Gauge set'}</text>
         <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : -19.2} number={vacuum ? '15' : '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
           figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} />
-        <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title="0–800 psig"
+        <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title={guide ? 'High side' : '0–800 psig'}
           figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} />
         <rect x="140" y="190" width="75" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
         <text x="177" y="207" fill={selected === 2 ? '#111827' : P.liquid} textAnchor="middle" fontSize="11.5" fontWeight="850" paintOrder="stroke" stroke={selected === 2 ? 'none' : P.surface} strokeWidth="3.5">{exam ? 'Service hose' : 'Middle hose'}</text>
@@ -142,13 +143,13 @@ function Manifold({ id, P, selected, select, vacuum, exam }) {
         <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
       </g>
       {keyTargets.map(([x, y, w, h], index) => <rect key={GAUGE_TARGETS[index]} x={x} y={y} width={w} height={h} fill="transparent" role="button" tabIndex="0"
-        aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="cursor-pointer"
+        aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="cursor-pointer focus-visible:outline focus-visible:outline-2"
         onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} />)}
     </svg>
   );
 }
 
-export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
+export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false }) {
   const id = useId();
   const [view, setView] = useState(chapter === 7 ? 'gauge' : 'loop');
   const [divided, setDivided] = useState(false);
@@ -158,32 +159,36 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
   const current = parts[part];
   const exam = lens === 'exam';
   const P = T.dark ? palettes.dark : palettes.light;
+  const showDivide = guide || divided;
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => setPart(index));
   const selectGauge = (index) => session(() => setGauge(index));
   const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold motion-safe:transition-[background-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]";
   return (
-    <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${T.card}`}>
-      {!exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
+    <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
+      {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.'
         : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
-      <div className="flex flex-wrap gap-2">
+      {!guide && <div className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={view === 'loop'} onClick={() => session(() => setView('loop'))} className={`${control} ${view === 'loop' ? T.C.blue.solid : T.chip}`}>{exam ? 'Refrigerant loop' : 'Follow the heat'}</button>
         <button type="button" aria-pressed={view === 'gauge'} onClick={() => session(() => setView('gauge'))} className={`${control} ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>{exam ? 'Gauge manifold' : 'Read the gauges'}</button>
-      </div>
+      </div>}
       <div className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
         {view === 'loop' ? (
-          <Loop id={id} P={P} selected={part} select={selectPart} divided={divided} exam={exam} />
+          <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} />
         ) : (
-          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} />
+          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} />
         )}
       </div>
+      {guide && <p className={`kelvin-type-caption ${T.sub}`}>{view === 'loop'
+        ? 'The indoor coil picks up heat. The outdoor coil drops it off. Tap a part to follow what changes.'
+        : 'Blue reads low-side pressure. Red reads high-side pressure. The clamps read pipe temperature.'}</p>}
       {view === 'loop' ? (
         <>
-          <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))} className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>
-          <div className="flex flex-wrap gap-1.5" aria-label="Choose a cycle component">
+          {!guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))} className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
+          {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a cycle component">
             {parts.map((item, index) => <button key={item.name} type="button" aria-pressed={part === index} onClick={() => selectPart(index)} className={`${control} ${part === index ? T.C.blue.solid : T.chip}`}>{exam ? item.name : item.short}</button>)}
-          </div>
+          </div>}
           <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="kelvin-type-headline break-words">{exam ? current.name : current.short}</h3>
@@ -195,11 +200,11 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter }) {
         </>
       ) : (
         <>
-          <p className={`kelvin-type-small ${T.muted}`}>Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.</p>
-          <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>Blue gauge: {vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}</button>
-          <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
+          <p className={`kelvin-type-small ${T.muted}`}>{guide ? 'Example readings, not service targets. Tap a dial, hose, or clamp.' : 'Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.'}</p>
+          <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>{guide ? 'Show blue vacuum scale' : `Blue gauge: ${vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}`}</button>
+          {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
             {(exam ? ['Low side', 'High side', 'Center hose', 'Line probes'] : GAUGE_PLAIN).map((label, index) => <button key={label} type="button" aria-pressed={gauge === index} onClick={() => selectGauge(index)} className={`${control} ${gauge === index ? T.C.blue.solid : T.chip}`}>{label}</button>)}
-          </div>
+          </div>}
           <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
             <h3 className="kelvin-type-headline break-words">{exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]}</h3>
             <p className={`kelvin-type-caption ${T.sub}`}>{GAUGE_NOTES[gauge][exam ? 'exam' : 'simple']}</p>

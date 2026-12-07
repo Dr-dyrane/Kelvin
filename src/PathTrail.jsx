@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { BookOpen, Check, ChevronRight, Compass, RotateCcw } from 'lucide-react';
+import { UnitFieldGuideLinks } from './UnitFieldGuide.jsx';
 import { lessonStatus } from './lessonProgress.js';
 
 const POINTS = [28, 72];
@@ -17,7 +18,7 @@ function trackFor(count) {
   return path + ` V ${count * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide }) {
   const heading = useId();
   const gradient = useId();
   const chapters = unit.chs;
@@ -34,6 +35,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
         <h2 id={heading} className="kelvin-type-label">{unitLabel}</h2>
         <span className={`kelvin-type-caption tabular-nums ${T.sub}`} aria-label={`${done} of ${total} finished`}>{done}/{total}</span>
       </header>
+      {unit.uId === 'u2' && <UnitFieldGuideLinks T={T} onOpen={onGuide} />}
       <div className="kelvin-trail-track">
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>

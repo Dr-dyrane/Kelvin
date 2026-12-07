@@ -7,29 +7,33 @@ const blendPoints = [
   { name: 'Dew', use: 'Vapor · superheat', pairing: 'vapor', tone: PT_SERIES_TONE.Dew },
 ];
 
-export default function LearningPtTable({ rows, variant, T, lens, surface = 'page' }) {
+export default function LearningPtTable({ rows, variant, T, lens, surface = 'page', guide = false }) {
   const id = useId();
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(guide ? 45 : null);
+  const [showAll, setShowAll] = useState(false);
   const blend = variant === 'blend';
   const exam = lens === 'exam';
   const columns = blend ? blendPoints : standard;
   const title = blend ? 'Figure 6: R-454B bubble and dew points' : 'Figure 2: Saturation pressure (psig)';
   const selected = rows.find(([value]) => value === picked) ?? rows[0];
+  const shownRows = guide && !showAll ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
   const opaque = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
     <figure aria-labelledby={id + '-title'} data-study-surface={surface}
       className={'min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
       <figcaption>
-        <p className={"kelvin-type-small mb-1 " + T.muted}>Pressure–temperature reference</p>
+        {!guide && <p className={"kelvin-type-small mb-1 " + T.muted}>Pressure–temperature reference</p>}
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
         <p id={id + '-hint'} className={"kelvin-type-caption mt-1 " + T.sub}>
-          {exam
+          {guide
+            ? 'Find 133.1 in the R‑32 column. Follow that row left to 45°F. Try 145.9 next.'
+            : exam
             ? 'Select a temperature to align the straightedge with its saturation pressures.'
             : 'Tap a temperature. Follow the yellow row across to read the pressure for each column.'}
         </p>
       </figcaption>
-      <div role="status" aria-live="polite" aria-atomic="true" className={'min-w-0 rounded-2xl p-2.5 space-y-2 ' + T.well}>
+      {!guide && <div role="status" aria-live="polite" aria-atomic="true" className={'min-w-0 rounded-2xl p-2.5 space-y-2 ' + T.well}>
         <div className="flex flex-wrap items-center gap-2">
           <span className={"kelvin-type-label rounded-full px-2.5 py-1 tabular-nums " + T.C.amber.solid}>→ {selected[0]}°F</span>
           <span className="kelvin-type-caption">Selected temperature</span>
@@ -44,10 +48,10 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
             </div>
           ))}
         </dl>
-      </div>
-      <div role="region" tabIndex={0} aria-label="Temperature and pressure rows"
-        className={'min-w-0 max-w-full max-h-[min(360px,49dvh)] overflow-auto overscroll-contain rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 ' + T.well}>
-        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className="kelvin-type-caption w-full min-w-[16rem] table-fixed border-separate border-spacing-0 tabular-nums">
+      </div>}
+      <div role="region" tabIndex={guide ? undefined : 0} aria-label="Temperature and pressure rows"
+        className={'min-w-0 max-w-full rounded-2xl ' + (guide ? '' : 'max-h-[min(360px,49dvh)] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-offset-2 ') + T.well}>
+        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className={`kelvin-type-caption w-full table-fixed border-separate border-spacing-0 tabular-nums ${guide ? '' : 'min-w-[16rem]'}`}>
           <thead className="text-left">
             <tr>
               <th scope="col" className={'sticky top-0 kelvin-table-header w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
@@ -64,7 +68,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
             </tr>
           </thead>
           <tbody>
-            {rows.map(([temp, ...readings], rowIndex) => {
+            {shownRows.map(([temp, ...readings], rowIndex) => {
               const active = selected[0] === temp;
               return (
                 <tr key={temp} onClick={() => setPicked(temp)}
@@ -77,7 +81,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
                   </th>
                   {columns.map(({ name }, index) => (
                     <td key={name} className={'px-1 py-2 text-center whitespace-nowrap ' + (index === columns.length - 1 && active ? 'rounded-r-xl' : '')}>
-                      {readings[index]}
+                      {guide && active && name === 'R-32' ? <strong className={`rounded-full px-1.5 py-1 ${T.C.blue.solid}`}>{readings[index]}</strong> : readings[index]}
                     </td>
                   ))}
                 </tr>
@@ -86,6 +90,12 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </tbody>
         </table>
       </div>
+      {guide && <>
+        <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">R‑32: {selected[3]} psig → {selected[0]}°F</p>
+        <button type="button" aria-expanded={showAll}
+          className={`kelvin-choice-press min-h-11 rounded-full px-3 kelvin-type-caption ${T.chip}`}
+          onClick={() => setShowAll(value => !value)}>{showAll ? 'Show fewer rows' : 'Show full table'}</button>
+      </>}
       {blend && (
         <p className={"kelvin-type-caption " + T.sub}>
           <strong className={'rounded-full px-1.5 py-0.5 ' + T.C.blue.soft}>Bubble</strong> for liquid subcooling.

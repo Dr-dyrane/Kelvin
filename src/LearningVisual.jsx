@@ -21,11 +21,11 @@ export const FIG6_ROWS = [[-25,'20.1','18.5'],[-20,'24.3','22.6'],[-15,'28.9','2
 export const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
   [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];
 
-export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page' }) {
+export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide = false }) {
   if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
   if (chapter === 6 || chapter === 11) {
     return <LearningPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS}
-      variant={chapter === 11 ? 'blend' : 'saturation'} T={T} lens={lens} surface={surface} />;
+      variant={chapter === 11 ? 'blend' : 'saturation'} T={T} lens={lens} surface={surface} guide={guide} />;
   }
   return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} />;
 }
@@ -48,9 +48,9 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
 
 const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: OzoneStage, tank: TankStage, rules: RulesStage };
 
-export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false }) {
+export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false }) {
   const stageId = chapter === 7 ? 'cycle' : kind;
   const Stage = LIVE_STAGES[stageId] || RulesStage;
-  return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused}
+  return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused} guide={guide}
     {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
 }
