@@ -131,7 +131,7 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
           <h3 className="kelvin-type-headline ">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
           <p className={`kelvin-type-callout ${T.sub}`}>{simple ? 'Like a toilet float, the yellow arm rises with the liquid and shuts off flow.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
         </div>
-        <div className={`min-w-0 overflow-clip rounded-[22px] px-2 pt-2 ${T.well}`}>
+        <div data-illustration-light={fill > 80 ? 'warm' : 'cool'} className={`min-w-0 overflow-clip rounded-[22px] px-2 pt-2 ${T.well}`}>
           <RecoveryDrawing T={T} fill={fill} animate={animate}/>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -163,7 +163,7 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
           <button type="button" aria-pressed={!a2l} className={`${BUTTON} ${!a2l ? T.C.blue.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(false); setTurning(0); }}>{simple ? 'Regular (A1)' : 'A1'}</button>
           <button type="button" aria-pressed={a2l} className={`${BUTTON} ${a2l ? T.C.red.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(true); setTurning(0); }}>{simple ? 'Red stripe (A2L)' : 'A2L'}</button>
         </div>
-        <div className={`min-w-0 overflow-clip rounded-[22px] p-2 ${T.well}`}><DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/></div>
+        <div data-illustration-light={a2l ? 'warm' : 'cool'} className={`min-w-0 overflow-clip rounded-[22px] p-2 ${T.well}`}><DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/></div>
         <p className={`kelvin-type-callout ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'The disc can burst to relieve pressure; the fitting tightens to the right.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
         <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${a2l ? T.C.red.solid : T.C.blue.solid}`}>{a2l ? (simple ? 'Watch it tighten left' : 'Show counterclockwise tightening') : (simple ? 'Watch it tighten right' : 'Show clockwise tightening')}</button>
         <p className={`kelvin-type-caption ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>

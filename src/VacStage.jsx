@@ -106,7 +106,8 @@ export default function VacStage({ T, lens, sfx }) {
         ))}
         </div>
       </div>
-      <div className={'relative min-w-0 rounded-[22px] ' + T.well}>
+      <div data-illustration-light="cool" style={{ '--kelvin-light-x': closed ? '80%' : '39%', '--kelvin-light-y': closed ? '34%' : '63%' }}
+        className={'relative min-w-0 rounded-[22px] ' + T.well}>
         <svg viewBox="0 0 360 150" className="block h-auto w-full select-none" role="img" aria-labelledby={rigLabel} style={{ fontFamily: 'inherit' }}>
           <title id={rigLabel}>The pump on the left draws through a short, wide hose and isolation valve. The micron gauge is on the far side of the system.</title>
           <path d="M57 103H171 M233 103H285V76" fill="none" stroke={steel} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>

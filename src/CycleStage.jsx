@@ -161,6 +161,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const fanTurn = useIconTurn();
   const gaugeTurn = useIconTurn();
   const current = parts[part];
+  const [focusX, focusY] = view === 'loop'
+    ? [current.x / 355 * 100, current.y / 263 * 100]
+    : [[25, 33], [75, 33], [50, 74], [50, 85]][gauge];
+
   const exam = lens === 'exam';
   const P = T.dark ? palettes.dark : palettes.light;
   const showDivide = guide || divided;
@@ -193,7 +197,9 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
           <span>{exam ? 'Gauge manifold' : 'Read the gauges'}</span>
         </button>
       </div>}
-      <div className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
+      <div data-illustration-light={view === 'loop' && part < 2 || view === 'gauge' && gauge === 1 ? 'warm' : 'cool'}
+        style={{ '--kelvin-light-x': focusX + '%', '--kelvin-light-y': focusY + '%' }}
+        className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
         {view === 'loop' ? (
           <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} />
         ) : (

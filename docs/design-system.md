@@ -101,3 +101,12 @@ this does not change exam questions or scoring.
   Full technical reference plates and stateful Lab simulations keep
   their own geometry. Don't duplicate a picture just because a new
   surface needs it, and don't force interactive controls into a vignette.
+
+### Local lighting
+
+Canvas color is still shared by launch, main views and lesson edges. Local
+illustration light lives behind the active Lab equipment and Reel artwork,
+not behind text, control groups, chart rows or assessments. It is quieter in
+light mode and removed in the contrast and reduced-transparency variants.
+The Path halo appears on the spotlighted icon only; motion-reduced Path
+keeps its existing static state. Do not add a competing glow to glass controls.

@@ -1,0 +1,64 @@
+/* Ambient canvas: atmosphere.css. These two lighting roles are local to
+   artwork and the active waypoint; they never alter content surface fills. */
+:root {
+  --kelvin-illustration-strength: 12%;
+  --kelvin-illustration-reel-strength: .19;
+  --kelvin-active-halo-strength: 19%;
+  --kelvin-light-cool: var(--kelvin-blue-data);
+  --kelvin-light-warm: var(--kelvin-amber-soft-ink);
+  --kelvin-light-green: var(--kelvin-emerald-data);
+}
+:root[data-kelvin-appearance="dark"] {
+  --kelvin-illustration-strength: 20%;
+  --kelvin-illustration-reel-strength: .26;
+  --kelvin-active-halo-strength: 29%;
+  --kelvin-light-warm: var(--kelvin-amber-cue);
+}
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-illustration-strength: 0%;
+  --kelvin-illustration-reel-strength: 0;
+  --kelvin-active-halo-strength: 0%;
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root, :root[data-kelvin-appearance] {
+    --kelvin-illustration-strength: 0%;
+    --kelvin-illustration-reel-strength: 0;
+    --kelvin-active-halo-strength: 0%;
+  }
+}
+@layer components {
+  :is([data-kelvin-tab="lab"], [data-kelvin-tab="reel"]) [data-illustration-light] {
+    background-image: radial-gradient(
+      ellipse var(--kelvin-light-width, 43%) var(--kelvin-light-height, 48%)
+      at var(--kelvin-light-x, 50%) var(--kelvin-light-y, 53%),
+      color-mix(in srgb, var(--kelvin-light-color) var(--kelvin-illustration-strength), transparent),
+      transparent 100%
+    );
+  }
+  [data-illustration-light="cool"] { --kelvin-light-color: var(--kelvin-light-cool); }
+  [data-illustration-light="warm"] { --kelvin-light-color: var(--kelvin-light-warm); }
+  [data-illustration-light="green"] { --kelvin-light-color: var(--kelvin-light-green); }
+  [data-kelvin-tab="reel"] [data-illustration-light] {
+    --kelvin-light-width: 50%;
+    --kelvin-light-height: 37%;
+    --kelvin-light-y: 65%;
+  }
+  [data-kelvin-tab="reel"] .kelvin-vignette-light {
+    stop-opacity: var(--kelvin-illustration-reel-strength);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-trail-waypoint::before {
+      content: "";
+      position: absolute;
+      inset: -.875rem;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      background-image: radial-gradient(circle,
+        color-mix(in srgb, var(--trail-accent) var(--kelvin-active-halo-strength), transparent) 26%,
+        transparent 72%);
+      transition: opacity var(--kelvin-motion-trail-wipe) var(--kelvin-ease-settle);
+    }
+    .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-waypoint::before { opacity: 1; }
+  }
+}

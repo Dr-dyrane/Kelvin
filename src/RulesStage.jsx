@@ -184,7 +184,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
 
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
-      <div className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto max-w-[220px]">
+      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto max-w-[220px]">
         <Artwork item={item} T={T} />
       </div>
       <div className="space-y-1">

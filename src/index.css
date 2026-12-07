@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./atmosphere.css";
+@import "./studyLighting.css";
 @import "./typography.css";
 @import "./motion.css";
 @import "./mission.css";

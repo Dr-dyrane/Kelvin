@@ -131,7 +131,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
       strokeLinecap="round" strokeLinejoin="round">
       {!decorative && <title id={titleId}>{description}</title>}
       <defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
-        <stop stopColor={tone} stopOpacity=".16" />
+        <stop className="kelvin-vignette-light" stopColor={tone} stopOpacity=".16" />
         <stop offset="1" stopColor={tone} stopOpacity="0" />
       </radialGradient></defs>
       <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/>
