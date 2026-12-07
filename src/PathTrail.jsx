@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Flag, RotateCcw } from 'lucide-react';
+import { ChevronRight, Flag } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
-import { IdentityGlyph } from './StudyIdentity.jsx';
+import { IdentityOrb } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
 import { attachTrailSpotlight } from './trailSpotlight.js';
 import { attachTrailSettle } from './trailSettle.js';
@@ -59,7 +59,8 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const applied = Boolean(mastery[chapter.id]?.appliedAt);
             const done = state === 'remembered' || applied;
             const current = missionId === chapter.id;
-            const toneClass = done ? T.C.emerald.solid : state === 'practice' ? T.C.amber.solid : current ? tone.solid : T.flatCard;
+            const identity = done ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
+              : WAYPOINTS[chapter.num - 1] ?? 'chapter';
             const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
@@ -69,10 +70,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                   aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                   aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className="kelvin-trail-waypoint" aria-hidden="true">
-                    <span className={`kelvin-trail-face ${toneClass}`}>
-                      {done ? <Check size={23} /> : state === 'practice' ? <RotateCcw size={21} />
-                        : <IdentityGlyph identity={WAYPOINTS[chapter.num - 1] ?? 'chapter'} size={23} strokeWidth={1.8} />}
-                    </span>
+                    <IdentityOrb T={T} identity={identity} className="kelvin-trail-face" />
                   </span>
                   <span className="kelvin-trail-caption">
                     <span className="kelvin-trail-title kelvin-type-label">{label}<ChevronRight aria-hidden="true" size={13} /></span>

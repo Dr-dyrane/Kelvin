@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { STUDY_IDENTITY } from './studyIdentity.js';
 
-const GLYPHS = { ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
+const GLYPHS = { ArrowLeftRight, Atom, Award, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
   Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Leaf, Recycle, RotateCcw,
   ShieldCheck, Snowflake, Table2, Thermometer, Volume2, Zap };
 

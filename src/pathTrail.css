@@ -95,17 +95,33 @@
   }
   .kelvin-trail-face {
     position: relative;
-    display: grid;
-    place-items: center;
     inline-size: 100%;
     block-size: 100%;
-    border-radius: 50%;
-    font-weight: var(--kelvin-weight-semibold);
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 7px 14px -8px rgb(0 0 0 / 48%), inset 0 1px 0 rgb(255 255 255 / 17%);
   }
+  .kelvin-trail-face svg { inline-size: 24px; block-size: 24px; }
   .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-face {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--trail-accent) 21%, transparent), 0 9px 14px -8px rgb(0 0 0 / 52%);
+    outline: 4px solid color-mix(in srgb, var(--tone-solid) 36%, transparent);
+    outline-offset: 2px;
+  }
+  :root[data-kelvin-appearance="contrast"] .kelvin-trail-face {
+    background-image: none;
+    box-shadow: none;
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .kelvin-trail-face {
+      background-image: none;
+      box-shadow: none;
+      outline: 1px solid currentColor;
+      outline-offset: -1px;
+    }
+  }
+  :root[data-kelvin-appearance="contrast"] .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-face {
+    outline: 2px solid currentColor;
+  }
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-face { outline: 2px solid currentColor; }
   }
   .kelvin-trail-caption {
     display: block;

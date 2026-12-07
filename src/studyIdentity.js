@@ -38,6 +38,8 @@ export const STUDY_IDENTITY = Object.freeze({
   storyNumbers: ['Hash', 'blue'],
   storyOil: ['Droplets', 'emerald'],
   storyFocus: ['RotateCcw', 'violet'],
+  lessonRemembered: ['Check', 'emerald'],
+  lessonReview: ['RotateCcw', 'amber'],
   storyHeat: ['Thermometer', 'amber'],
   storyRecovery: ['Recycle', 'emerald'],
 });

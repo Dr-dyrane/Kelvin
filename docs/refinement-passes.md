@@ -217,3 +217,11 @@ are a different view in the same sheet; Back or Escape restores the same
 question and the Resources trigger. The former three external links are
 unchanged destinations, not visible during Proctor. Proctor keeps its
 existing toolbar, flags, reference aids, questions, and scoring.
+
+### Pass log · Path checkpoint orbs
+
+Path stops use the same topic icons and color roles as the study tools.
+A check still means a remembered or applied lesson; the amber retry icon
+still means more practice. The current-step outline and scroll spotlight
+keep their separate cues, so color is not the only way to read progress.
+Contrast preferences flatten the orb finish without removing the glyph.
