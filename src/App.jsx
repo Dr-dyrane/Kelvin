@@ -2,7 +2,7 @@ import { Component, useState, useEffect, useMemo, useRef, useCallback } from 're
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, Layers3
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
@@ -32,7 +32,7 @@ import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
-import UnitFieldGuide from './UnitFieldGuide.jsx';
+import UnitFieldGuide, { GuideDepthCue } from './UnitFieldGuide.jsx';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryShelf, StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -421,7 +421,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
             <button type="button" aria-haspopup="dialog" onClick={event => openGuide('index', event.currentTarget)}
               className="kelvin-glass-clear kelvin-canvas-control kelvin-choice-press min-h-11 w-full rounded-full flex items-center justify-center gap-2 px-3 kelvin-type-callout">
-              <Layers3 size={16} aria-hidden="true" /> Browse study diagrams
+              <GuideDepthCue T={T} /> Browse study diagrams
             </button>
 
             <button type="button" onClick={e => { studyOptionsLaunch.current = e.currentTarget; sfx.tap(); setStudyOptions(true); }}

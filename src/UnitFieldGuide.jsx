@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
@@ -26,6 +26,25 @@ const UNITS = {
 };
 const GUIDES = Object.values(UNITS).flat();
 const clear = 'kelvin-glass-clear kelvin-canvas-control kelvin-choice-press';
+const WALKTHROUGH_TITLE = 'Walk through pages 3–4';
+
+export function GuideDepthCue({ T }) {
+  const motion = useRef(null);
+  useEffect(() => {
+    const art = motion.current;
+    const anchor = art?.closest('button');
+    if (!anchor || typeof IntersectionObserver === 'undefined') return undefined;
+    // Watch the stationary button, not the art that moves.
+    const observer = new IntersectionObserver(([entry]) => {
+      art.toggleAttribute('data-near', entry.isIntersecting && entry.intersectionRatio >= .5);
+    }, { rootMargin: '-18% 0px -24% 0px', threshold: [.5] });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, []);
+  return <span className="kelvin-guide-depth-slot" aria-hidden="true">
+    <span className="kelvin-guide-depth-art" ref={motion}><IdentityOrb identity="diagrams" T={T} compact /></span>
+  </span>;
+}
 
 export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
   const entries = UNITS[unitId] ?? [];
@@ -35,9 +54,9 @@ export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
     <>
     {unitId === 'u2' && <button type="button" aria-haspopup="dialog" onClick={event => onOpen('pages34', event.currentTarget)}
       className={`${clear} mt-2 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-2xl px-3 py-2 text-left`}>
-      <IdentityOrb identity="diagrams" T={T} compact />
+      <GuideDepthCue T={T} />
       <span className="min-w-0 flex-1">
-        <span className="block kelvin-type-row-title">Walk through pages 3–4</span>
+        <span className="block kelvin-type-row-title">{WALKTHROUGH_TITLE}</span>
         <span className={`block kelvin-type-caption ${T.muted}`}>From the cooling loop to the gauges</span>
       </span>
       <ChevronRight size={15} className="shrink-0" aria-hidden="true" />
@@ -115,6 +134,8 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   if (guideId === 'index') return (
     <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        <IdentityRow T={T} identity="diagrams" title={WALKTHROUGH_TITLE}
+          detail="Cooling cycle, P/T chart, and gauges" onClick={() => onChoose('pages34')} />
         {GUIDES.map(({ id, identity, title }) =>
           <IdentityRow key={id} T={T} identity={identity} title={title} onClick={() => onChoose(id)} />)}
       </div>
