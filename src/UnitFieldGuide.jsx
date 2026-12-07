@@ -49,7 +49,7 @@ export function GuideDepthCue({ T, identity = 'diagrams' }) {
 export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, progress }) {
   const entries = UNITS[unitId] ?? [];
   const walkthrough = unitId === 'u2';
-  const primary = walkthrough ? { id: 'pages34', hint: 'Guided walkthrough · pp. 3–4', label: WALKTHROUGH_TITLE }
+  const primary = walkthrough ? { id: 'pages34', hint: WALKTHROUGH_TITLE, label: WALKTHROUGH_TITLE }
     : entries.length === 1 ? { id: entries[0].id, hint: entries[0].short, label: entries[0].title } : null;
   const identity = entries[0]?.identity ?? 'chapter';
   const shortcuts = entries.length > 1 ? entries : [];

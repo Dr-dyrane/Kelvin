@@ -1,3 +1,4 @@
+import { formatStudyReference, themeLabel } from './studyCopy.js';
 import { Component, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
@@ -341,9 +342,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <div className="flex items-center justify-between px-1 pt-1 pb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.blue.solid}`}><Sparkles className="w-4 h-4 text-white" /></div>
-                <div className="min-w-0"><div className="kelvin-weight-medium text-sm truncate">Kelvin</div><div className={`kelvin-weight-medium text-[10px] ${T.muted}`}>v4.1 • EPA 608</div></div>
+                <div className="min-w-0"><div className="kelvin-weight-medium text-sm truncate">Kelvin</div><div className={`kelvin-weight-medium text-[10px] ${T.muted}`}>EPA 608 study guide</div></div>
               </div>
-              <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Theme: ${themeMode}`}><ThemeIcon className="w-4 h-4" /></button>
+              <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Appearance: ${themeLabel(themeMode)}`} aria-label={`Appearance: ${themeLabel(themeMode)}`}><ThemeIcon className="w-4 h-4" /></button>
             </div>
             <button type="button" onClick={openSearch}
               className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
@@ -378,7 +379,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <div className="relative size-11">
-              <button type="button" onClick={cycleTheme} aria-label="Appearance" className={`kelvin-motion-touch w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
+              <button type="button" onClick={cycleTheme} aria-label="Appearance" title={themeLabel(themeMode)} className={`kelvin-motion-touch w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
                 <ThemeIcon className="w-4 h-4" />
               </button>
               {!online && <span role="status" title="Offline; your study material is still available"
@@ -510,10 +511,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {verbatimCh && <ChoiceSheet T={T} side="right" roomy containPageScroll
         label="Manual notes" onClose={() => setVerbatimCh(null)} returnFocusRef={manualOpener}>
         <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
-          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {verbatimCh.num} · {verbatimCh.page}</p>
+          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {verbatimCh.num} · {formatStudyReference(verbatimCh.page)}</p>
           <h3 className="kelvin-type-headline">{verbatimCh.label}</h3>
           {verbatimCh.aimNote && <div className={`kelvin-type-caption rounded-xl p-2.5 ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
-          <p className="kelvin-type-callout">{verbatimCh.source}</p>
+          <p className="kelvin-type-callout">{formatStudyReference(verbatimCh.source)}</p>
         </div>
         <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
         <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
@@ -554,7 +555,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
-          <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {trailChapter.page}</p>
+          <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {formatStudyReference(trailChapter.page)}</p>
           <ReelIllustration chapter={trailChapter.num} />
           <p className="kelvin-type-body">{human
             ? (REEL_CUES[trailChapter.num === 2 ? 'c2_2' : trailChapter.beats[0].id]?.[0] ?? trailChapter.beats[0].sHook)

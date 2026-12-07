@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import React, { useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
@@ -49,7 +50,7 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
   return (
     <section data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
       <h3 className="mb-2 kelvin-type-headline">Key study points</h3>
-      <ul className="kelvin-type-callout list-disc space-y-2 pl-5">{notes.map(note => <li key={note}>{note}</li>)}</ul>
+      <ul className="kelvin-type-callout list-disc space-y-2 pl-5">{notes.map(note => <li key={note}>{formatStudyReference(note)}</li>)}</ul>
     </section>
   );
 }
@@ -57,7 +58,7 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
 export function BoilingPointReference({ rows, T }) {
   return (
     <StudyDisclosure T={T} label="Normal boiling points" roomy scrollCue>
-      <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO, pp. 6–7.</p>
+      <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO manual, pages 6–7.</p>
       <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
         <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>
         <tbody>{rows.map(([name, temp], i) => (

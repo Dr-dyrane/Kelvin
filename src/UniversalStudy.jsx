@@ -157,7 +157,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={() => updateDraft({ stage: 'learn' })}>Review the lesson</button>}
           </div>}
         </>}
-        <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Source ↗</a>
+        <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>
       </section>}
     </NativeSheet>
   );

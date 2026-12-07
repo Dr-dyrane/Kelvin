@@ -199,7 +199,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           {mode === 'practice' ? (
             <StudyPicker T={T} label="Practice topic" value={dom}
               onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
-              options={domains.map((d) => [d, d === 'Focus' ? `Focus (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
+              options={domains.map((d) => [d, d === 'Focus' ? `Review misses (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
           ) : !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
@@ -218,8 +218,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                 aria-label="Independent Core practice, EPA608PracticeTest.net"
                 className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>Independent Core ↗</a>}
               <a href={PUBLISHER_MOCK_PDF} target="_blank" rel="noopener noreferrer"
-                aria-label="Third-party 100-question practice mock (PDF, opens in a new tab)"
-                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>100-Q PDF ↗</a>
+                aria-label="100-question practice test from another publisher (PDF, opens in a new tab)"
+                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>Practice test PDF ↗</a>
             </nav>
           )}
         </div>

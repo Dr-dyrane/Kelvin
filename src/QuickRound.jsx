@@ -96,7 +96,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, sfx }) {
           {attempt.step + 1 === ROUND_SIZE ? 'Finish round' : 'Next question'} <ArrowRight size={16} aria-hidden="true" />
         </button>
         {q.source && <a className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}
-          aria-label={q.source.label} href={q.source.url} target="_blank" rel="noreferrer">Source ↗</a>}
+          aria-label={q.source.label} href={q.source.url} target="_blank" rel="noreferrer">Read more ↗</a>}
       </> : <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline">{renderStem(q.shortStem, true)}</h3>
         <div role="group" aria-label="Answer choices" className="space-y-1.5">

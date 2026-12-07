@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import { ChevronRight, RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
@@ -38,7 +39,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
           : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
           : course ? course.hook
           : first ? 'Make a call, then see what the pipes give away.'
-          : `Chapter ${chapter.num} · ${chapter.page}`}
+          : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
       </p>
       <button ref={actionRef} type="button" onClick={recall ? onRecall : onOpen}
         className={`kelvin-type-label min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>

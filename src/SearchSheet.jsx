@@ -75,14 +75,13 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
               <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <div role="group" aria-label="Search scope" className="flex min-w-0 flex-wrap gap-1">
+          <div role="group" aria-label="Search categories" className="flex min-w-0 flex-wrap gap-1">
             {scopes.map((value) => (
               <button key={value} type="button" aria-pressed={scope === value}
                 onClick={() => { sfx.tap(); setScope(value); }}
                 className={'kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2.5 py-1 ' + focusStyle
                   + ' ' + (scope === value ? T.chipOn : T.well)}>
-                {value}
-              </button>
+                {value === 'Exam Qs' ? 'Practice' : value}              </button>
             ))}
           </div>
         </div>
@@ -102,7 +101,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
         ) : (
           <div className={'rounded-2xl p-3.5 ' + T.well}>
             <p className="kelvin-type-row-title">No matches</p>
-            <p className={'kelvin-type-row-detail mt-1 ' + T.sub}>Try a shorter search or choose another scope.</p>
+            <p className={'kelvin-type-row-detail mt-1 ' + T.sub}>Try a shorter search or choose another category.</p>
           </div>
         )}
       </PhasePane>

@@ -20,7 +20,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
     <PageFrame tab="lab">
       <StudyPicker T={T} label="Lab tool" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
         options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
-      {tool === 'figures' && <StudyPicker T={T} label="Diagram topic" value={figure}
+      {tool === 'figures' && <StudyPicker T={T} label="Choose a diagram" value={figure}
         onChange={(chapter) => { sfx.tap(); onFigure(Number(chapter)); }} options={FIGURE_CHAPTERS} />}
       <PhasePane phase={tool === 'figures' ? `figure:${figure}` : tool}>
         {tool === 'compare' ? <SmartCompareCard pair={pair} setPair={onPair} T={T} sfx={sfx} lens={lens} />

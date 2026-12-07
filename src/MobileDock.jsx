@@ -102,7 +102,7 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
           {ActionIcon && <ActionIcon className="size-4 shrink-0" aria-hidden="true" />}
           <span className="min-w-0 truncate">{action.label}</span>
         </button>}
-        <button type="button" aria-label="Search Sheet" onClick={onSearch}
+        <button type="button" aria-label="Search Kelvin" onClick={onSearch}
           className={`kelvin-motion-touch ml-auto size-12 shrink-0 rounded-full grid place-items-center pointer-events-auto ${T.orb}`}>
           <Search className="size-5" aria-hidden="true" />
         </button>

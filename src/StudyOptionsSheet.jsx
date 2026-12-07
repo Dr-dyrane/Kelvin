@@ -6,8 +6,8 @@ import { PhasePane } from './learningUI.jsx';
 
 const groupList = [
   { id: 'core', label: 'Core practice', hint: 'Quick rounds, drills, and the Core test', identity: 'round',
-    items: [['round', 'Quick round · 3 questions'], ['drills', 'Core drills'], ['proctor', '25-Q Proctor']] },
-  { id: 'types', label: 'Types I–III and Universal', hint: 'Specialty lessons, drills, and the full test', identity: 'specialties',
+    items: [['round', 'Quick round · 3 questions'], ['drills', 'Core drills'], ['proctor', 'Core practice test']] },
+  { id: 'types', label: 'Types I–III and Universal', hint: 'Equipment lessons, practice questions, and the full test', identity: 'specialties',
     items: [['typeLessons', 'Types I–III lessons'], ['typeDrills', 'Type I–III practice'], ['universal', 'Universal practice exam'], ['badges', 'Practice badges']] },
   { id: 'start', label: 'Getting started', hint: 'A warm-up and what to expect on test day', identity: 'chapter',
     items: [['about', 'About the ESCO Exam & Certification'], ['warmup', 'Fridge warm-up']] },

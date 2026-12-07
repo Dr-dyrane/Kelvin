@@ -36,7 +36,7 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
   const choose = (m) => { sfx.tap(); setMode(m); };
   return (
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
-      <SegmentedSwitch T={T} label="Live visual or reference" options={[[ 'live', 'Live visual' ], [ 'reference', 'Reference' ]]}
+      <SegmentedSwitch T={T} label="How to explore the diagram" options={[[ 'live', 'Try it' ], [ 'reference', 'Study diagram' ]]}
         active={mode} onChange={choose} surface="inset" />
       <PhasePane phase={mode}>
         <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>

@@ -41,14 +41,14 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
             className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left ${T.sheetCard}`}>{item}</button>)}
         </div>
       </> : <>
-        <h3 ref={focus} tabIndex={-1} className="kelvin-type-title">{right ? 'You corrected a miss' : 'Here’s the clue'}</h3>
+        <h3 ref={focus} tabIndex={-1} className="kelvin-type-title">{right ? 'You got it this time' : 'Here’s the clue'}</h3>
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>
           <p className="kelvin-type-label">{review.opts[0]}</p>
           <p className="kelvin-type-caption">{review.why}</p>
         </div>
         {right && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}><Award size={16} aria-hidden="true" /> In your badges: Corrected a miss</p>}
         <button type="button" onClick={onClose} className={`${button} ${T.primary}`}>Back to results</button>
-        <a href={review.source} target="_blank" rel="noreferrer" className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}>Source ↗</a>
+        <a href={review.source} target="_blank" rel="noreferrer" className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}>Read more ↗</a>
       </>}
     </section>
   </ChoiceSheet>;

@@ -10,7 +10,7 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
 import { getCourseMission } from './courseMissions.js';
 
-const steps = ['Make a call', 'Spot the clue', 'Try it elsewhere'];
+const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
 const art = { scores: ClipboardCheck, desk: Calculator, heat: Thermometer, curve: TrendingUp, blend: TrendingUp, gauge: Gauge, vacuum: Wind, ozone: Earth, label: Tag, oil: Droplets, shield: Shield, loop: RefreshCw, cylinder: Weight };
 
 export function CourseMissionArt({ mission, T, compact = false }) {
@@ -93,7 +93,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
             <CourseMissionArt mission={mission} T={T} />
             {!revealed ? <button type="button" onClick={() => { sfx.tap(); setRevealed(true); }} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>Reveal the clue</button>
               : <p role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
-            {revealed && chapter.num >= 5 && <StudyDisclosure T={T} label="Try the equipment controls">
+            {revealed && chapter.num >= 5 && <StudyDisclosure T={T} label="Explore the equipment">
               <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} useFigure={false} />
             </StudyDisclosure>}
           </section>}
@@ -114,7 +114,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
         <button type="button" disabled={!canAdvance} onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label pointer-events-auto flex min-h-12 items-center justify-center gap-2 rounded-full px-5 ${T.glass}`}>
-          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try it elsewhere' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
+          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
         </button>
       </footer>
     </LessonSurface>

@@ -220,7 +220,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
         </section>
       ) : (
         <section className={`${card} ${T.sheetCard}`}>
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Four sections. One run.</h2>
+          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Four sections. One practice exam.</h2>
           <p className={`kelvin-type-callout ${T.sub}`}>25 questions each in Core, Type I, Type II, and Type III. Aim for at least {PASS_MARK}/{PER_SECTION} in every section.</p>
           <p className={`kelvin-type-callout ${T.sub}`}>Use the P/T chart and basic calculator. Your answers stay on this device if you need a break.</p>
         </section>

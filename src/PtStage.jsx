@@ -170,7 +170,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   }
 
   const calculation = <>
-      <div role="group" aria-label="Calculation mode" className={'grid min-w-0 grid-cols-2 gap-1 rounded-[20px] p-1 ' + T.well}>
+      <div role="group" aria-label="Choose what to calculate" className={'grid min-w-0 grid-cols-2 gap-1 rounded-[20px] p-1 ' + T.well}>
         {options.map(([value, examTitle, learnTitle, Icon, tone]) => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => selectMode(value)}
             className={'kelvin-type-label kelvin-choice-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-2xl px-2 py-1.5 ' +
@@ -187,7 +187,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
             <dd className="kelvin-weight-medium text-base ">{fixed(pressure)} psig</dd>
           </div>
           {!lensExam && <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
-            <dt className="kelvin-weight-medium text-xs ">Changing state on the chart</dt>
+            <dt className="kelvin-weight-medium text-xs ">Temperature from the chart</dt>
             <dd className="kelvin-weight-medium text-base ">{fixed(sat)}°F</dd>
           </div>}
         </dl>}
@@ -214,7 +214,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         {validLine
           ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
             <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
-            <output key={result} className="kelvin-type-value motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode + ' result'}>= {fixed(result)}°F</output>
+            <output key={result} className="kelvin-type-value motion-safe:animate-[pt-value-reveal_280ms_cubic-bezier(0.22,1,0.36,1)_both]" aria-label={mode === 'subcool' ? 'Subcooling result' : 'Superheat result'}>= {fixed(result)}°F</output>
           </div>
           : <p className="kelvin-type-callout ">Enter a line temperature from −100°F to 300°F.</p>}
         {result != null && (

@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -202,7 +203,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
             <>
               <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[ch.tone].soft}`}>Ch {ch.num} ({ch.page}) • Step {step + 1}/4</span>
+                  <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[ch.tone].soft}`}>Chapter {ch.num} · {formatStudyReference(ch.page)} · Step {step + 1} of 4</span>
                   {ch.aimNote && <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[10px] ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
                 </div>
                 <BeatCopy beat={beat} lens={lens} />
@@ -222,7 +223,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
               </div>
               {hasCoreTransfer(ch.num, step) ? <>
                 <CoreTransfer chapter={ch.num} step={step} selected={visualChoice} onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />
-                {ch.num >= 5 && ch.num !== 13 && <StudyDisclosure key={ch.num + ':' + step} T={T} label="Try the controls" roomy>
+                {ch.num >= 5 && ch.num !== 13 && <StudyDisclosure key={ch.num + ':' + step} T={T} label="Explore the diagram" roomy>
                   <LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
                 </StudyDisclosure>}
               </> : <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}

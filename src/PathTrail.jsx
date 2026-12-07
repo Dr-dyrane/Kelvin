@@ -55,7 +55,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const current = missionId === chapter.id;
             const toneClass = done ? T.C.emerald.solid : state === 'practice' ? T.C.amber.solid : current ? tone.solid : T.flatCard;
             const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
-            const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Applied')
+            const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             return (
               <li key={chapter.id} className="kelvin-trail-stop" style={{ '--trail-x': positions[index] + '%' }} data-side={index % 2 === 0 ? 'left' : 'right'}>

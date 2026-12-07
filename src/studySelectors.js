@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
 import { EXAM_BANK } from './examBank.js';
 import { getStoryCollections } from './storyCollections.js';
@@ -66,7 +67,7 @@ export function selectRefrigerants(chartFilter, chartQ) {
 export function selectSearchHits(searchScope, searchQ, human) {
   const q = searchQ.trim().toLowerCase();
   const chs = (searchScope === 'All' || searchScope === 'Chapters')
-    ? CHAPTERS.filter((c) => (!q ? c.num !== 1 : `${c.label} ${c.source} ${c.bayCue} ${HUMAN_CHAPTERS[c.num - 1]} ${LESSON_WORDS[c.num].flat().join(' ')} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q))).map((c) => ({ kind: 'ch', id: c.id, badge: `Ch ${c.num}`, title: `${human ? HUMAN_CHAPTERS[c.num - 1] : c.label} (${c.page})`, sub: human ? c.beats[0].sHook : c.trap })) : [];
+    ? CHAPTERS.filter((c) => (!q ? c.num !== 1 : `${c.label} ${c.source} ${c.bayCue} ${HUMAN_CHAPTERS[c.num - 1]} ${LESSON_WORDS[c.num].flat().join(' ')} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q))).map((c) => ({ kind: 'ch', id: c.id, badge: `Chapter ${c.num}`, title: `${human ? HUMAN_CHAPTERS[c.num - 1] : c.label} (${formatStudyReference(c.page)})`, sub: human ? c.beats[0].sHook : c.trap })) : [];
   const gases = (searchScope === 'All' || searchScope === 'Gases')
     ? REFRIGERANTS.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')

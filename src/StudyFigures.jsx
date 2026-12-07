@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import React, { useId, useState } from 'react';
 
 const FIGURE_PALETTES = {
@@ -423,7 +424,7 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
     <div>
-      <p className={"kelvin-type-small " + secondary}>{figure.source} · Kelvin illustration</p>
+      <p className={"kelvin-type-small " + secondary}>{formatStudyReference(figure.source)} · Study illustration</p>
       <h3 className="kelvin-type-headline ">{figure.title}</h3>
       {lens !== 'exam' && humanPrompts[figure.kind] && <p className={"kelvin-type-callout mt-1 " + secondary}>{humanPrompts[figure.kind]}</p>}
     </div>

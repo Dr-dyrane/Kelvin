@@ -1,3 +1,4 @@
+import { formatStudyReference } from './studyCopy.js';
 import { Bookmark, ChevronDown, Ellipsis, Layers3, Zap } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy } from './learningUI.jsx';
@@ -75,7 +76,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
     </ChoiceSheet>
     <ChoiceSheet T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
-      <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
+      <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {formatStudyReference(beat.page)}</p>
       <div className={`kelvin-identity-group ${T.sheetCard}`}>
         <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
         <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(actionsOpener.current); }} />
