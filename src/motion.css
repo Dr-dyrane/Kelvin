@@ -1,14 +1,19 @@
 :root {
   --kelvin-ease-settle: cubic-bezier(.22,1,.36,1);
+  --kelvin-ease-return: cubic-bezier(.4,0,.7,1);
   --kelvin-motion-press: 105ms;
   --kelvin-motion-capsule: 260ms;
   --kelvin-motion-page: 210ms;
   --kelvin-motion-sheet: 260ms;
   --kelvin-motion-sheet-exit: 190ms;
+  --kelvin-motion-pane: 190ms;
+  --kelvin-motion-pane-depth: 235ms;
+  --kelvin-motion-trace: 340ms;
+  --kelvin-motion-lesson-return: 180ms;
 }
 
 @layer components {
-  .kelvin-glass-switch { position: relative; isolation: isolate; }
+  .kelvin-glass-switch { position: relative; isolation: isolate; max-inline-size: 100%; }
   .kelvin-glass-selection {
     position: absolute;
     inset-block: var(--kelvin-switch-inset);

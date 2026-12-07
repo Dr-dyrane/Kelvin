@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { motionMilliseconds } from './motionTiming.js';
 import { SPRING } from './kelvinTheme.js';
 
 // Animate only the new content. The sheet, its scrollport, and the controls'
@@ -25,7 +26,12 @@ export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = fals
       ]
       : [{ opacity: .82, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }];
 
-    const animation = el.animate(frames, { duration: spatial ? 235 : 190, easing: SPRING });
+    const styles = getComputedStyle(el);
+    const duration = spatial ? motionMilliseconds(styles, '--kelvin-motion-pane-depth', 235)
+      : motionMilliseconds(styles, '--kelvin-motion-pane', 190);
+    if (!duration) return undefined;
+    const easing = styles.getPropertyValue('--kelvin-ease-settle').trim() || SPRING;
+    const animation = el.animate(frames, { duration, easing });
     const stopIfReduced = (event) => { if (event.matches) animation.cancel(); };
     preference?.addEventListener?.('change', stopIfReduced);
     return () => {

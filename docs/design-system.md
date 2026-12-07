@@ -57,3 +57,10 @@ Figure 2 row and gives Sam one line. The final case compares chart and clamp
 readings without feedback before the learner answers. Learn and Exam use the
 same visuals and state, with terminology appropriate to each lens. Other
 missions, practice questions and Proctor keep their existing presentation.
+
+Motion durations and easing live in the shared token file. Lesson close
+reads the same duration as the CSS animation and has a short fallback if
+the animation never ends. Turning on Reduce Motion during a return closes
+it immediately. Each answer and advance is accepted once per mission step;
+learners do not wait for animation to finish before taking a valid action.
+The pressure trace moves a highlight, not the already-readable numbers.

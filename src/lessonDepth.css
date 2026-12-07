@@ -6,10 +6,10 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-lesson[data-depth="lift"] {
-      animation: kelvin-lesson-lift 210ms var(--kelvin-ease-settle);
+      animation: kelvin-lesson-lift var(--kelvin-motion-page) var(--kelvin-ease-settle);
     }
     .kelvin-lesson[data-depth="return"] {
-      animation: kelvin-lesson-return var(--kelvin-lift-return, 180ms) cubic-bezier(.4,0,.7,1) both;
+      animation: kelvin-lesson-return var(--kelvin-motion-lesson-return) var(--kelvin-ease-return) both;
     }
   }
 }

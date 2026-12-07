@@ -56,8 +56,8 @@ function BenchTrace({ T, exam, revealed, onReveal }) {
           {exam ? 'For R‑32, the higher pressure corresponds to a higher saturation temperature: 45°F. It isn’t the measured line temperature.'
             : 'At the higher pressure, the chart’s boiling temperature rises from 40°F to 45°F. That’s not the pipe reading.'}
         </p>
-        <p className={`flex items-start gap-2 kelvin-type-caption ${T.sub}`}>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 ${T.C.violet.soft}`}>Sam</span>
+        <p className={`kelvin-bench-sam kelvin-type-caption ${T.sub}`}>
+          <span className={`inline-block rounded-full px-2 py-0.5 me-1.5 ${T.C.violet.soft}`}>Sam</span>
           <span>“I was treating the chart like a thermometer.”</span>
         </p>
       </>}
@@ -86,14 +86,15 @@ export default function PressureMissionBeat({ step, T, lens, prediction, onPredi
     </h2>
     <div className="grid gap-2" role="group" aria-labelledby={id}>
       {options.map((label, i) =>
-        <button key={label} type="button" aria-pressed={selected === i} aria-disabled={selected !== null}
+        <button key={label} type="button" aria-pressed={selected === i} aria-disabled={selected === i ? true : undefined}
+          disabled={selected !== null && selected !== i}
           onClick={() => { if (selected === null) (predictionStep ? onPredict : onPick)(i); }}
           className={`${choices} flex items-center justify-between gap-2 ${selected === i
             ? T.C[predictionStep ? 'violet' : correct ? 'emerald' : 'amber'].soft : T.well}`}>
           {label}{selected === i && <Check size={16} aria-hidden="true" />}
         </button>)}
     </div>
-    {!predictionStep && pick !== null && <p role="status" className={`kelvin-type-caption ${T.sub}`}>
+    {!predictionStep && pick !== null && <p role="status" className={`kelvin-type-caption kelvin-motion-answer ${T.sub}`}>
       {correct ? 'That’s right. ' : 'Not quite. '}
       {exam ? 'The clamp probe supplies measured line temperature. The chart gives saturation temperature at that pressure.'
         : 'The clamp measures the pipe. The chart tells you the boiling temperature for that pressure.'}

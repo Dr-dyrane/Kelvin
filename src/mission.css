@@ -29,6 +29,7 @@
 @layer components {
   .kelvin-bench-gauge { inline-size: min(9rem, 100%); block-size: auto; }
   .kelvin-bench-table {
+    --kelvin-bench-trace-glint: color-mix(in srgb, var(--kelvin-amber-solid-ink) 15%, transparent);
     inline-size: 100%;
     border-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -37,6 +38,7 @@
   .kelvin-bench-table :is(th, td) { padding: .45rem .65rem; text-align: start; font-weight: var(--kelvin-weight-regular); }
   .kelvin-bench-table tr > :first-child { border-radius: .625rem 0 0 .625rem; }
   .kelvin-bench-table tr > :last-child { border-radius: 0 .625rem .625rem 0; text-align: end; }
+  .kelvin-bench-sam { overflow-wrap: anywhere; }
   .kelvin-bench-readings { font-variant-numeric: tabular-nums; }
   .kelvin-bench-readings > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .125rem .5rem; }
   .kelvin-bench-readings > div + div { margin-block-start: .625rem; }
@@ -44,10 +46,15 @@
   .kelvin-bench-readings svg { flex: none; }
   .kelvin-bench-readings dd { font-weight: var(--kelvin-weight-medium); }
   @media (prefers-reduced-motion: no-preference) {
-    .kelvin-bench-table [data-traced] { animation: kelvin-bench-trace 340ms var(--kelvin-ease-settle) both; }
+    .kelvin-bench-table [data-traced] {
+      background-image: linear-gradient(to left, var(--kelvin-bench-trace-glint), transparent);
+      background-repeat: no-repeat;
+      background-position: right center;
+      animation: kelvin-bench-trace var(--kelvin-motion-trace) var(--kelvin-ease-settle);
+    }
   }
 }
 @keyframes kelvin-bench-trace {
-  from { clip-path: inset(0 0 0 100%); }
-  to { clip-path: inset(0); }
+  from { background-size: 0 100%; }
+  to { background-size: 100% 100%; }
 }
