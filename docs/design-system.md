@@ -25,3 +25,8 @@ Apple recommends [Regular and Clear for different jobs](https://developer.apple.
 - Default body text uses 17 CSS px and regular weight. Question stems retain headline emphasis. Shared list titles use 15 px, labels 14 px, and supporting descriptions 13 px with legible secondary ink. Keep semibold for clear headings and key results. Use the system font stack, preserve flow at larger browser text sizes, and keep 44 CSS px targets on compact actions. This is the web interpretation of [Apple Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), not native Dynamic Type.
 - Path offers a direct reference chooser and visual shortcuts in each Core unit. Study visuals supplement lessons without gating progress. Chart opens the same worked pressure example in place; Reel offers a direct diagram where one matches the topic.
 - Reading aids use a single scroll-contained sheet. Returning to Chart or the Path trail restores the existing search/filter, location and focus. Reveal and feedback inside a teaching task remain intentional, rather than being treated as disclosure menus.
+
+
+## Spatial Path
+
+Path uses native proximity snap at unit boundaries, leaving large units scrollable. The larger winding turns come from a Three.js perspective curve projected into an SVG; the canvas-free layer loads only near Path. The fallback follows the same anchors when offline or in Reduce Motion. Captions and hit areas remain in the DOM. Only waypoint faces move when passing the focus zone. This follows Dyrane Weddings’ split between native scrolling, visual depth, and readable controls without importing its continuous scene renderer.

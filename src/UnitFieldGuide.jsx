@@ -46,35 +46,40 @@ export function GuideDepthCue({ T }) {
   </span>;
 }
 
-export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
+export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, progress }) {
   const entries = UNITS[unitId] ?? [];
-  if (!entries.length) return null;
-  const single = entries.length === 1;
+  const walkthrough = unitId === 'u2';
+  const primary = walkthrough ? { id: 'pages34', detail: 'Pages 3–4 · Cycle, P/T chart, and gauges' }
+    : entries.length === 1 ? { id: entries[0].id, detail: entries[0].title } : null;
+  const shortcuts = entries.length > 1 ? entries : [];
+  const titleContent = <>
+    {walkthrough ? <GuideDepthCue T={T} /> : <IdentityOrb identity={entries[0]?.identity ?? 'chapter'} T={T} compact />}
+    <span className="kelvin-trail-heading-copy">
+      <span className="block kelvin-type-row-title">{title}</span>
+      {primary && <span className={`block kelvin-type-caption ${T.muted}`}>{primary.detail}</span>}
+    </span>
+    <span aria-label={`${progress[0]} of ${progress[1]} finished`} className={`kelvin-type-caption tabular-nums ${T.muted}`}>
+      {progress.join('/')}
+    </span>
+    {primary && <ChevronRight size={15} className="shrink-0" aria-hidden="true" />}
+  </>;
   return (
-    <>
-    {unitId === 'u2' && <button type="button" aria-haspopup="dialog" onClick={event => onOpen('pages34', event.currentTarget)}
-      className={`${clear} mt-2 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-2xl px-3 py-2 text-left`}>
-      <GuideDepthCue T={T} />
-      <span className="min-w-0 flex-1">
-        <span className="block kelvin-type-row-title">{WALKTHROUGH_TITLE}</span>
-        <span className={`block kelvin-type-caption ${T.muted}`}>From the cooling loop to the gauges</span>
-      </span>
-      <ChevronRight size={15} className="shrink-0" aria-hidden="true" />
-    </button>}
-    <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}
-      className={`mt-2 mb-1 grid gap-1.5 ${single ? 'grid-cols-1' : entries.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-      {entries.map(({ id, identity, title }) => (
-        <button type="button" key={id} aria-haspopup="dialog"
-          className={`${clear} min-w-0 min-h-11 rounded-2xl focus-visible:outline-2 ${single
-            ? 'flex items-center gap-2 px-3 py-2 text-left' : 'grid justify-items-center content-start gap-1 px-1 py-2 text-center'}`}
-          onClick={event => onOpen(id, event.currentTarget)}>
-          <IdentityOrb identity={identity} T={T} compact />
-          <span className={`kelvin-type-caption ${single ? 'min-w-0 flex-1' : ''}`}>{title}</span>
-          {single && <ChevronRight size={15} aria-hidden="true" className="shrink-0" />}
-        </button>
-      ))}
-    </div>
-    </>
+    <header className={`kelvin-trail-unit-card ${clear}`}>
+      <h2 className="min-w-0" id={headingId}>
+        {primary
+          ? <button type="button" aria-haspopup="dialog"
+              aria-label={walkthrough ? `${title}: ${WALKTHROUGH_TITLE}` : `${title}: ${primary.detail}`}
+              className="kelvin-trail-heading kelvin-choice-press focus-visible:outline-2"
+              onClick={event => onOpen(primary.id, event.currentTarget)}>{titleContent}</button>
+          : <span className="kelvin-trail-heading">{titleContent}</span>}
+      </h2>
+      {shortcuts.length > 0 && <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}
+        className="kelvin-trail-shortcuts" style={{ '--trail-shortcut-columns': shortcuts.length }}>
+        {shortcuts.map(({ id, title: name }) => <button type="button" key={id} aria-haspopup="dialog"
+          className="kelvin-choice-press kelvin-type-caption min-w-0 min-h-11 rounded-full px-1 py-1.5 focus-visible:outline-2"
+          onClick={event => onOpen(id, event.currentTarget)}>{name}</button>)}
+      </div>}
+    </header>
   );
 }
 
