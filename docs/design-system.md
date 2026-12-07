@@ -48,3 +48,12 @@ Full-screen lesson lighting and the action-footer fade both land on the
 document's home-edge color, which is also the browser theme color. Keep the
 bottom safe-area padding; none of the controls should reach under the system
 gesture area.
+
+### Chapter 6 pilot: visual-first lesson beats
+
+Inside this lesson only, surface the equipment and one question before the
+explanation. Prediction shows only the gauge; the next step traces the amber
+Figure 2 row and gives Sam one line. The final case compares chart and clamp
+readings without feedback before the learner answers. Learn and Exam use the
+same visuals and state, with terminology appropriate to each lens. Other
+missions, practice questions and Proctor keep their existing presentation.

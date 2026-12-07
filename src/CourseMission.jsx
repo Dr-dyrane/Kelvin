@@ -8,6 +8,7 @@ import LessonCardStack from './LessonCardStack.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
+import PressureMissionBeat from './PressureMissionBeat.jsx';
 import { getCourseMission } from './courseMissions.js';
 
 const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
@@ -54,6 +55,7 @@ export function CourseMissionArt({ mission, T, compact = false }) {
 
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
   const mission = getCourseMission(chapter.id);
+  const pressurePilot = chapter.id === 'ch6';
   const [step, setStep] = useState(draft?.step ?? 0);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
@@ -81,12 +83,17 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><ClipboardCheck size={19} aria-hidden="true" /></button>
       </header>
-      <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
+      {pressurePilot ? <p className={`kelvin-type-caption mx-auto w-full max-w-xl px-4 pb-1 ${T.muted}`}>Step {step + 1} of {steps.length}</p>
+        : <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
         {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{label}</li>)}
-      </ol>
+      </ol>}
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain px-4 pt-2">
         <div className="mx-auto max-w-xl space-y-3">
           <LessonCardStack step={step}>
+          {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
+            pick={pick} transfer={mission.transfer} onPredict={i => { sfx.tap(); setPrediction(i); }}
+            onReveal={() => { sfx.tap(); setRevealed(true); }}
+            onPick={i => { setPick(i); i === mission.transfer.answer ? sfx.ok() : sfx.err(); }} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={mission.hook} selected={prediction} onSelect={(i) => { sfx.tap(); setPrediction(i); }} />}
           {step === 1 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">Spot the clue</h2>
@@ -107,14 +114,15 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
             </div>
             {pick !== null && <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C[correct ? 'emerald' : 'amber'].soft}`}>{mission.transfer.why}</p>}
           </section>}
+          </>}
           </LessonCardStack>
-          {step === 0 && <button type="button" onClick={onClassic} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${T.chip}`}>Read the full chapter instead</button>}
+          {step === 0 && <button type="button" onClick={onClassic} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${pressurePilot ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
       <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
         <button type="button" disabled={!canAdvance} onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label pointer-events-auto flex min-h-12 items-center justify-center gap-2 rounded-full px-5 ${T.glass}`}>
-          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
+          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : pressurePilot && pick === null ? 'Finish' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
         </button>
       </footer>
     </LessonSurface>
