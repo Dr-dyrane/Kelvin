@@ -42,3 +42,9 @@ browsing cards out of the way of the main activity. In sheets, a list of
 destinations uses `kelvin-sheet-directory` to let the existing shell show
 through. Reading panes, instructional figures, chart scales and assessment
 content keep their own solid or data-specific surfaces.
+
+
+Full-screen lesson lighting and the action-footer fade both land on the
+document's home-edge color, which is also the browser theme color. Keep the
+bottom safe-area padding; none of the controls should reach under the system
+gesture area.

@@ -25,6 +25,7 @@
     --kelvin-mask-top: var(--kelvin-ambient-mask);
     --kelvin-mask-mid: var(--kelvin-ambient-mask-mid);
     background-image:
+      linear-gradient(to top, var(--kelvin-atmosphere-trim, transparent) 1px, transparent calc(var(--safe-bottom) + 7.5rem)),
       radial-gradient(ellipse 68% 9rem at 24% 100%, var(--kelvin-atmosphere-floor-plum, transparent), transparent),
       radial-gradient(ellipse 72% 10rem at 90% 100%, var(--kelvin-atmosphere-floor-wine, transparent), transparent),
       radial-gradient(ellipse clamp(18rem, 48vw, 46rem) 35rem at var(--kelvin-ambient-origin) 3rem, var(--kelvin-ambient-plum), transparent),
@@ -35,7 +36,13 @@
 
   /* Change where the light lands, not what a color means. */
   .kelvin-first-screen { --kelvin-ambient-origin: 30%; }
-  .kelvin-lesson { --kelvin-ambient-origin: 46%; --kelvin-ambient-echo: 86%; }
+  .kelvin-lesson {
+    --kelvin-ambient-origin: 46%;
+    --kelvin-ambient-echo: 86%;
+    /* Full-screen lessons sit above the dock's edge wash. Fade their own
+       lighting to the same color that Safari uses outside the web viewport. */
+    --kelvin-atmosphere-trim: var(--kelvin-home-edge, var(--kelvin-surface));
+  }
   :root[data-kelvin-appearance="dark"] .kelvin-lesson {
     --kelvin-atmosphere-floor-plum: var(--kelvin-home-plum);
     --kelvin-atmosphere-floor-wine: var(--kelvin-home-wine);
