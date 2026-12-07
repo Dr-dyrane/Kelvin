@@ -111,7 +111,7 @@ function Dial({ x, color, number, unit, angle, title, figures, selected }) {
   );
 }
 
-function Manifold({ id, P, selected, select, vacuum, exam, guide }) {
+function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
   const keyTargets = [
     [29, 20, 120, 118],
     [206, 20, 120, 118],
@@ -130,7 +130,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide }) {
         <circle cx="91" cy="160" r="12" fill="#0066CC" /><circle cx="264" cy="160" r="12" fill="#DC2626" />
         <path d="M85 160h12m161 0h12" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
         <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">{exam ? 'Manifold' : 'Gauge set'}</text>
-        <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : -19.2} number={vacuum ? '15' : '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
+        <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : -19.2} number={vacuum ? '15' : sample?.pressure ?? '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
           figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} />
         <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title={guide ? 'High side' : '0–800 psig'}
           figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} />
@@ -140,7 +140,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide }) {
         <rect x="57" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#0066CC' : P.surface} />
         <rect x="257" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#DC2626' : P.surface} />
         <path d="M67 240h22m-11-5v10m188-5h22m-11-5v10" stroke={selected === 3 ? '#FFF' : P.ink} strokeWidth="2.5" strokeLinecap="round" />
-        <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
+        <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{sample ? `Pipe clamp · ${sample.pipe}°F` : exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
       </g>
       {keyTargets.map(([x, y, w, h], index) => <rect key={GAUGE_TARGETS[index]} x={x} y={y} width={w} height={h} fill="transparent" role="button" tabIndex="0"
         aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="cursor-pointer focus-visible:outline focus-visible:outline-2"
@@ -149,7 +149,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide }) {
   );
 }
 
-export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false }) {
+export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, sample }) {
   const id = useId();
   const [view, setView] = useState(chapter === 7 ? 'gauge' : 'loop');
   const [divided, setDivided] = useState(false);
@@ -163,7 +163,9 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const guideTitle = view === 'loop' ? (exam ? current.name : current.short)
     : (exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]);
   const guideNote = view === 'loop' ? (exam ? current.rule : current.simple)
-    : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
+    : sample && !vacuum && gauge === 0 ? `The blue dial measures low-side pressure: ${sample.pressure} psig in this example.`
+      : sample && gauge === 3 ? `The clamp measures the pipe itself: ${sample.pipe}°F here, not the chart’s ${sample.saturation}°F.`
+        : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => setPart(index));
   const selectGauge = (index) => session(() => setGauge(index));
@@ -181,7 +183,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         {view === 'loop' ? (
           <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} />
         ) : (
-          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} />
+          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} />
         )}
         {guide && <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
           <h3 className="kelvin-type-label">{guideTitle}</h3>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -31,6 +32,16 @@ export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
   if (!entries.length) return null;
   const single = entries.length === 1;
   return (
+    <>
+    {unitId === 'u2' && <button type="button" aria-haspopup="dialog" onClick={event => onOpen('pages34', event.currentTarget)}
+      className={`${clear} mt-2 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-2xl px-3 py-2 text-left`}>
+      <IdentityOrb identity="diagrams" T={T} compact />
+      <span className="min-w-0 flex-1">
+        <span className="block kelvin-type-row-title">Walk through pages 3–4</span>
+        <span className={`block kelvin-type-caption ${T.muted}`}>From the cooling loop to the gauges</span>
+      </span>
+      <ChevronRight size={15} className="shrink-0" aria-hidden="true" />
+    </button>}
     <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}
       className={`mt-2 mb-1 grid gap-1.5 ${single ? 'grid-cols-1' : entries.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
       {entries.map(({ id, identity, title }) => (
@@ -44,6 +55,7 @@ export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
         </button>
       ))}
     </div>
+    </>
   );
 }
 
@@ -99,6 +111,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
 }
 
 export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef, onChoose }) {
+  if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef }} />;
   if (guideId === 'index') return (
     <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <div className={`kelvin-identity-group ${T.sheetCard}`}>

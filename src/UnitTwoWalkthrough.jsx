@@ -1,0 +1,84 @@
+import { useRef, useState } from 'react';
+import { ArrowLeft, Table2 } from 'lucide-react';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import { useIso } from './appHooks.js';
+import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
+
+// The saturation pair matches Figure 2. The pipe reading is illustrative.
+const CASE = { pressure: '133.1', saturation: 45, pipe: 55 };
+const STEPS = [
+  { id: 'cycle', short: 'Cycle', title: 'Where does the heat go?', note: 'The indoor coil picks up room heat. The outdoor coil releases it. Follow the arrows around the loop.' },
+  { id: 'chart', short: 'P/T', title: 'What does the pressure tell you?', note: `The low-side gauge shows ${CASE.pressure} psig on an R‑32 system. Find that pressure in the R‑32 column, then read left.` },
+  { id: 'gauges', short: 'Gauges', title: 'What does the clamp tell you?', note: `The chart gives ${CASE.saturation}°F at saturation. The clamp reads the actual pipe: ${CASE.pipe}°F in this example. Those are two different temperatures.` },
+];
+const action = 'kelvin-choice-press min-w-0 min-h-11 rounded-full px-2 py-2 kelvin-type-caption';
+
+export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusRef }) {
+  const [step, setStep] = useState(0);
+  const [full, setFull] = useState(false);
+  const [row, setRow] = useState(CASE.saturation);
+  const heading = useRef(null);
+  const detailButton = useRef(null);
+  const pendingFocus = useRef(null);
+  const current = STEPS[step];
+
+  useIso(() => {
+    if (pendingFocus.current === 'detail') detailButton.current?.focus({ preventScroll: true });
+    if (pendingFocus.current === 'heading') heading.current?.focus({ preventScroll: true });
+    pendingFocus.current = null;
+  }, [step, full]);
+
+  function jump(index) {
+    if (index === step && !full) return;
+    sfx.tap();
+    pendingFocus.current = 'heading';
+    setFull(false);
+    setRow(CASE.saturation);
+    setStep(index);
+  }
+
+  function toggleReference() {
+    sfx.tap();
+    pendingFocus.current = full ? 'detail' : 'heading';
+    if (full) setRow(CASE.saturation);
+    setFull(value => !value);
+  }
+
+  const footer = (
+    <div className="space-y-1">
+      {current.id === 'chart' && <button ref={detailButton} type="button" onClick={toggleReference}
+        className={`${action} flex mx-auto items-center gap-2 kelvin-canvas-control kelvin-glass-clear`}>
+        {full ? <ArrowLeft size={15} aria-hidden="true" /> : <Table2 size={15} aria-hidden="true" />}
+        {full ? 'Back to worked example' : 'Open full P/T table'}
+      </button>}
+      <div role="group" aria-label="Walkthrough steps" className="grid grid-cols-3 gap-1.5">
+        {STEPS.map(({ id, short }, index) =>
+          <button key={id} type="button" aria-current={step === index ? 'step' : undefined}
+            onClick={() => jump(index)}
+            className={`${action} ${step === index ? T.C.blue.soft : 'kelvin-canvas-control kelvin-glass-clear'}`}>
+            {index + 1}. {short}
+          </button>)}
+      </div>
+    </div>
+  );
+
+  return (
+    <ChoiceSheet T={T} label="From loop to gauges" side="right" roomy containPageScroll studyHeight
+      returnFocusRef={returnFocusRef} onClose={onClose}
+      onEscape={full ? toggleReference : undefined} footer={footer} contentKey={full ? 'full-chart' : current.id}>
+      <section aria-labelledby="unit-two-step-title" className="min-w-0 space-y-2">
+        <div className="px-1">
+          <p className={`kelvin-type-caption ${T.muted}`}>Printed pages 3–4 · Step {step + 1} of {STEPS.length}</p>
+          <h3 ref={heading} tabIndex={-1} id="unit-two-step-title" className="kelvin-type-headline focus:outline-none">
+            {full ? 'Full P/T table' : current.title}
+          </h3>
+          {!full && <p className={`kelvin-type-callout mt-1 ${T.sub}`}>{current.note}</p>}
+        </div>
+        {current.id === 'chart'
+          ? <ChapterFigure chapter={6} lens={lens} T={T} sfx={sfx} surface="sheet" guide={{ row, onRow: setRow, full }} />
+          : <InteractiveStage kind="cycle" chapter={current.id === 'cycle' ? 5 : 7} lens={lens} T={T} sfx={sfx}
+            guide sample={current.id === 'gauges' ? CASE : undefined} />}
+      </section>
+    </ChoiceSheet>
+  );
+}

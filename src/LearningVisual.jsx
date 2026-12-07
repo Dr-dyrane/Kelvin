@@ -48,9 +48,10 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
 
 const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: OzoneStage, tank: TankStage, rules: RulesStage };
 
-export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false }) {
+export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false, sample }) {
   const stageId = chapter === 7 ? 'cycle' : kind;
   const Stage = LIVE_STAGES[stageId] || RulesStage;
   return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused} guide={guide}
+    {...(stageId === 'cycle' && sample ? { sample } : {})}
     {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
 }
