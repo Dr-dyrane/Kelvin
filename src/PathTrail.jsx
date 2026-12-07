@@ -35,7 +35,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
         <h2 id={heading} className="kelvin-type-label">{unitLabel}</h2>
         <span className={`kelvin-type-caption tabular-nums ${T.sub}`} aria-label={`${done} of ${total} finished`}>{done}/{total}</span>
       </header>
-      {unit.uId === 'u2' && <UnitFieldGuideLinks T={T} onOpen={onGuide} />}
+      <UnitFieldGuideLinks T={T} onOpen={onGuide} unitId={unit.uId} />
       <div className="kelvin-trail-track">
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>

@@ -1,25 +1,46 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ChartNoAxesCombined, Table2 } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
-import { IdentityOrb } from './StudyIdentity.jsx';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
-const GUIDES = [
-  { id: 'cycle', identity: 'cycle', title: 'Cooling Cycle', chapter: 5 },
-  { id: 'pt', identity: 'pt', title: 'P/T Chart', chapter: 6 },
-  { id: 'gauges', identity: 'pressure', title: 'Gauges', chapter: 7 },
-];
+const UNITS = {
+  u1: [{ id: 'machines', identity: 'equipment', title: 'Match machines to certification types', chapter: 2, stage: 'rules' }],
+  u2: [
+    { id: 'cycle', identity: 'cycle', title: 'Cooling Cycle', chapter: 5, stage: 'cycle' },
+    { id: 'pt', identity: 'pt', title: 'P/T Chart', chapter: 6 },
+    { id: 'gauges', identity: 'pressure', title: 'Gauges', chapter: 7, stage: 'cycle' },
+  ],
+  u3: [
+    { id: 'ozone', identity: 'ozone', title: 'Ozone', chapter: 9 },
+    { id: 'safety', identity: 'safety', title: 'Safety classes', chapter: 10 },
+    { id: 'blend', identity: 'blend', title: 'Bubble & dew', chapter: 11 },
+  ],
+  u4: [{ id: 'recovery', identity: 'refrigerant', title: 'Read a recovery machine label', chapter: 14 }],
+  u5: [
+    { id: 'vacuum', identity: 'vacuum', title: 'Vacuum gauge', chapter: 15 },
+    { id: 'cylinders', identity: 'tank', title: 'Cylinder markings', chapter: 16 },
+  ],
+};
+const GUIDES = Object.values(UNITS).flat();
+const clear = 'kelvin-glass-clear kelvin-canvas-control kelvin-choice-press';
 
-export function UnitFieldGuideLinks({ T, onOpen }) {
+export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
+  const entries = UNITS[unitId] ?? [];
+  if (!entries.length) return null;
+  const single = entries.length === 1;
   return (
-    <div role="group" aria-label="Unit 2 field guide" className="mt-2 mb-1 grid grid-cols-3 gap-1.5">
-      {GUIDES.map(({ id, identity, title }) => (
+    <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}
+      className={`mt-2 mb-1 grid gap-1.5 ${single ? 'grid-cols-1' : entries.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      {entries.map(({ id, identity, title }) => (
         <button type="button" key={id} aria-haspopup="dialog"
-          className="kelvin-glass-clear kelvin-canvas-control kelvin-choice-press min-w-0 min-h-11 rounded-2xl grid justify-items-center content-start gap-1 px-1 py-2 text-center focus-visible:outline-2"
+          className={`${clear} min-w-0 min-h-11 rounded-2xl focus-visible:outline-2 ${single
+            ? 'flex items-center gap-2 px-3 py-2 text-left' : 'grid justify-items-center content-start gap-1 px-1 py-2 text-center'}`}
           onClick={event => onOpen(id, event.currentTarget)}>
           <IdentityOrb identity={identity} T={T} compact />
-          <span className="kelvin-type-caption">{title}</span>
+          <span className={`kelvin-type-caption ${single ? 'min-w-0 flex-1' : ''}`}>{title}</span>
+          {single && <ChevronRight size={15} aria-hidden="true" className="shrink-0" />}
         </button>
       ))}
     </div>
@@ -70,12 +91,21 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   );
 }
 
-export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef }) {
-  const { title, chapter } = GUIDES.find(guide => guide.id === guideId);
+export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef, onChoose }) {
+  if (guideId === 'index') return (
+    <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
+      <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        {GUIDES.map(({ id, identity, title }) =>
+          <IdentityRow key={id} T={T} identity={identity} title={title} onClick={() => onChoose(id)} />)}
+      </div>
+    </ChoiceSheet>
+  );
+  const { title, chapter, stage } = GUIDES.find(guide => guide.id === guideId);
   if (guideId === 'pt') return <PressureGuide {...{ T, sfx, lens, chapter, onClose, returnFocusRef }} />;
   return (
     <ChoiceSheet T={T} label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
-      <InteractiveStage kind="cycle" chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
+      {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
+        : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />}
     </ChoiceSheet>
   );
 }

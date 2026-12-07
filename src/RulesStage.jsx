@@ -101,7 +101,7 @@ function PassRing({ T, universal, exam }) {
   );
 }
 
-export default function RulesStage({ T, lens = 'simple', sfx }) {
+export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
   const [selected, setSelected] = useState(0);
   const [answer, setAnswer] = useState(null);
   const [universal, setUniversal] = useState(false);
@@ -115,11 +115,11 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
   }
   return (
     <section aria-label="Appliance certification sorter" className={`min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+      {!guide && <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p className={`kelvin-type-small ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
         <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
-      </div>
-      {!exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
+      </div>}
+      {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
       {!universal && <>
         <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
           <Artwork item={item} T={T}/>
@@ -132,6 +132,12 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
             <button type="button" aria-label={exam ? 'Next appliance' : 'Next machine'} onClick={() => step(1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
           </div>
         </div>
+        {guide ? (
+          <div aria-live="polite" className={`rounded-[20px] p-3 space-y-1 ${T.well}`}>
+            <h3 className="kelvin-type-headline">{item.type} · {item.title}</h3>
+            <p className={`kelvin-type-callout ${T.sub}`}>{exam ? item.exam : item.simple}</p>
+          </div>
+        ) : <>
         <div role="group" aria-label="Which certificate covers this appliance?" className="flex min-w-0 flex-wrap gap-1.5">
           <p className="kelvin-type-callout basis-full ">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
@@ -149,12 +155,13 @@ export default function RulesStage({ T, lens = 'simple', sfx }) {
             {answer === 'Universal' && <p className={`kelvin-type-caption ${T.sub}`}>Universal covers this unit too, but it includes all three Types.</p>}
           </div>}
         </div>
+        </>}
       </>}
       {universal && <div className={`space-y-1 rounded-[20px] p-3 ${T.well}`}>
         <h3 className="kelvin-type-headline ">One credential, three Types</h3>
         <p className={`kelvin-type-caption ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
       </div>}
-      <StudyDisclosure T={T} label="What score do I need?" side="center"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>
+      {!guide && <StudyDisclosure T={T} label="What score do I need?" side="center"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>}
     </section>
   );
 }

@@ -9,7 +9,7 @@ Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass,
 | Immersive controls | Clear-style glass with a slight bright edge and white symbols | Play, close, previous, and next over Stories' controlled dark gradients; not applied to text-heavy controls or reading cards |
 | Content | Matte or canvas-soft surfaces, with solid reading and answer cards | Path, Reel, Chart, Lab. Let the canvas tint come through without text from another view bleeding into questions or tables |
 | Disclosure | One frosted outer sheet, solid content wells | Shared choice sheets use progressive internal phases; keep slide direction, focus, and safe-area behavior consistent |
-| Accessibility | Opaque, high-contrast alternative | Clear falls back for the contrast theme, increased contrast, reduced transparency, or no backdrop support; Reduce Motion works independently |
+| Accessibility | Opaque, high-contrast alternative | Use solid controls for the contrast theme, increased contrast or reduced transparency; keep canvas tint translucent if only blur is unavailable; Reduce Motion works independently |
 
 Apple recommends [Regular and Clear for different jobs](https://developer.apple.com/design/human-interface-guidelines/materials), and [avoids stacking glass or applying it to a full table of content](https://developer.apple.com/videos/play/wwdc2025/219/). A successful glass surface preserves both background atmosphere and control legibility. It should never depend on color or movement alone.
 
@@ -18,3 +18,10 @@ Apple recommends [Regular and Clear for different jobs](https://developer.apple.
 - **Established:** shared theme and type tokens; semantic color and icon identity; four recognizable destinations; edge-to-edge mobile bottom sheets with one step at a time; predictable touch, focus, and motion. Stories offer paced, illustrated review; Path is still the primary learning route.
 - **Unified:** Search, Core drills/Proctor, and Universal practice share the native sheet frame, including motion, focus, and containment. Search fits the visual viewport when the keyboard is open. Assessments keep their own fixed controls, independently scrolling question area, and unchanged state and scoring rules.
 - **Next:** run a real iPhone Safari and Home Screen pass in light, dark, increased contrast, and Reduce Transparency. Check typing and dismissal in Search, safe-area restoration, focus and text zoom, and device scroll performance. Some supplementary views still use the older overlay; migrate them only when it improves a specific journey.
+
+
+## Type and visual-first study
+
+- Default body text uses 17 CSS px and regular weight. Question stems retain headline emphasis. Shared list titles use 15 px, labels 14 px, and supporting descriptions 13 px with legible secondary ink. Keep semibold for clear headings and key results. Use the system font stack, preserve flow at larger browser text sizes, and keep 44 CSS px targets on compact actions. This is the web interpretation of [Apple Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), not native Dynamic Type.
+- Path offers a direct reference chooser and visual shortcuts in each Core unit. Study visuals supplement lessons without gating progress. Chart opens the same worked pressure example in place; Reel offers a direct diagram where one matches the topic.
+- Reading aids use a single scroll-contained sheet. Returning to Chart or the Path trail restores the existing search/filter, location and focus. Reveal and feedback inside a teaching task remain intentional, rather than being treated as disclosure menus.

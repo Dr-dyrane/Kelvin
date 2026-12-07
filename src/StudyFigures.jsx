@@ -432,15 +432,15 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
-        className={"kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
+        className={"kelvin-type-caption min-h-11 rounded-full px-3 focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
     </div>
     <p id={detailsId} aria-live="polite" className={"kelvin-type-callout " + secondary}>{description}</p>
   </div>;
 }
 
-export default function StudyFigures({ chapter, dark, theme, lens, onTap, surface = 'page' }) {
+export default function StudyFigures({ chapter, dark, theme, lens, onTap, surface = 'page', oneFigure = false }) {
   if (!figures[chapter]) return null;
   return <div className="space-y-3">
-    {figures[chapter].map(figure => <Figure key={figure.kind} figure={figure} dark={dark} theme={theme} lens={lens} onTap={onTap} surface={surface} />)}
+    {(oneFigure ? figures[chapter].slice(0, 1) : figures[chapter]).map(figure => <Figure key={figure.kind} figure={figure} dark={dark} theme={theme} lens={lens} onTap={onTap} surface={surface} />)}
   </div>;
 }

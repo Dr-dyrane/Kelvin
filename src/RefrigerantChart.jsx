@@ -9,7 +9,7 @@ const FILTERS = [
   ['CFC/HCFC', 'CFC/HCFC'], ['Natural', 'Natural'],
 ];
 
-export default function RefrigerantChart({ T, lens, rows, query, setQuery, filter, setFilter, onCompare, onDetail, onOpenPressureChart }) {
+export default function RefrigerantChart({ T, lens, rows, query, setQuery, filter, setFilter, onCompare, onDetail, onOpenPressureChart, boilingReference }) {
   const exam = lens === 'exam';
   const id = 'chart-directory-title';
   return (
@@ -17,7 +17,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <h2 id={id} tabIndex={-1} className="kelvin-type-title ">Refrigerants</h2>
         <button type="button" onClick={onCompare}
-          className={`kelvin-choice-press kelvin-weight-semibold inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 ${T.glass}`}>
+          className="kelvin-choice-press kelvin-type-caption inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 kelvin-canvas-control kelvin-glass-clear">
           <ArrowLeftRight size={15} aria-hidden="true" /> Compare Gases
         </button>
       </div>
@@ -36,7 +36,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
         <p className={`kelvin-type-caption ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>
         <div className="flex min-w-0 max-w-full items-center gap-1.5">
-          <button type="button" onClick={onOpenPressureChart} className={`kelvin-type-label inline-flex min-h-11 min-w-0 items-center gap-1 rounded-full px-3 text-left ${T.chip}`}>
+          <button type="button" onClick={onOpenPressureChart} aria-haspopup="dialog" className="kelvin-type-caption kelvin-choice-press kelvin-canvas-control kelvin-glass-clear inline-flex min-h-11 min-w-0 items-center gap-1 rounded-full px-3 text-left">
             Read the P/T chart <ChevronRight size={14} className="shrink-0" aria-hidden="true" />
           </button>
           <StudyDisclosure T={T} label="How to read the chart" iconOnly roomy>
@@ -53,6 +53,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           </StudyDisclosure>
         </div>
       </div>
+      {boilingReference}
       <PhasePane phase={filter} fadeOnly>
         {rows.length > 0 ? (
           <ul className={`kelvin-identity-group ${T.canvasCard}`} aria-label="Refrigerant results">

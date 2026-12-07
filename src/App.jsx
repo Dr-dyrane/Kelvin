@@ -1,12 +1,11 @@
 import { Component, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
-  Sparkles, Zap, Search, X, Check, ChevronRight,
+  Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
+  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen, Layers3
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
-import NativeSheet from './NativeSheet.jsx';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
@@ -88,6 +87,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [drafts, setDrafts] = useStore('kelvin_lesson_drafts_v41', {});
   const [result, setResult] = useState(null);
   const [reviewId, setReviewId] = useState(null);
+  const reviewOpener = useRef(null);
   const [reviewPick, setReviewPick] = useState(null);
   const [deferred, setDeferred] = useState([]);
   const [nowMs, setNowMs] = useState(Date.now);
@@ -122,6 +122,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [storyState, setStoryState] = useState(null);
   const [storyCatalog, setStoryCatalog] = useState(null);
   const [verbatimCh, setVerbatimCh] = useState(null);
+  const manualOpener = useRef(null);
   const [universal, setUniversal] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
   const quickEntry = useRef(typeof window !== 'undefined' && isQuickEntry(window.location.search));
@@ -145,11 +146,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen);
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
-  useGlobalScrollLock(Boolean(activeChId || verbatimCh || universal === 'study'));
+  useGlobalScrollLock(Boolean(activeChId || universal === 'study'));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
@@ -182,26 +183,39 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const recommendation = recommendPath({ resumed, dueList, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
   const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
-  const primaryRecall = focus === 'recall' || Boolean(reviewChapter && !resumed);
-  const hasPathAction = !(primaryRecall && reviewChapter);
+  const primaryRecall = focus === 'recall';
   useEffect(() => {
-    if (tab !== 'path' || !hasPathAction) { setPathActionVisible(true); return undefined; }
+    if (tab !== 'path') { setPathActionVisible(true); return undefined; }
     const button = pathAction.current;
     if (!button || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(([entry]) => setPathActionVisible(entry.isIntersecting),
       { rootMargin: '0px 0px -72px 0px', threshold: 0 });
     observer.observe(button);
     return () => observer.disconnect();
-  }, [tab, hasPathAction]);
+  }, [tab]);
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
     : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
       ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
-  function startRecall() {
+  function openGuide(id, opener) {
+    sfx.tap();
+    guideOpener.current = opener;
+    setGuideId(id);
+  }
+  function openManual(chapter, opener = document.activeElement) {
+    manualOpener.current = opener;
+    setVerbatimCh(chapter);
+  }
+  function startRecall(event) {
     if (!nextReview) return;
     sfx.tap();
+    reviewOpener.current = event?.currentTarget ?? pathAction.current;
     setReviewId(nextReview.id);
     setReviewPick(null);
-    window.scrollTo(0, 0);
+  }
+  function closeRecall() {
+    if (reviewPick === null && reviewId && !deferred.includes(reviewId)) setDeferred(prior => [...prior, reviewId]);
+    setReviewId(null);
+    setReviewPick(null);
   }
   function openSearch(event) {
     searchLaunch.current = event?.currentTarget ?? document.activeElement;
@@ -254,7 +268,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     Icon: DOCK_ICONS[action.icon],
     onPress: event => {
       if (action.command === 'lesson' || action.command === 'proctor') openMission(event);
-      else if (action.command === 'recall') startRecall();
+      else if (action.command === 'recall') startRecall(event);
       else if (action.command === 'reelFilter') changeReelFilter(action.value);
       else if (action.command === 'compare') openCompare();
       else if (action.command === 'labTool') changeLabTool(action.value, true);
@@ -387,12 +401,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            {!(primaryRecall && reviewChapter) && <PathMissionCard T={T} focus={focus} label={missionLabel}
+            <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
               result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]}
-              onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />}
+              onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
             {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
               <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
@@ -400,16 +414,15 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
             </section>}
 
-            {(reviewChapter || nextReview && !primaryRecall) && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Quick Memory Refresh">
-              <h2 className="kelvin-type-title ">{reviewChapter?.id === FIRST_MISSION.id || missionRecall ? 'One fresh example' : 'Quick Memory Refresh'}</h2>
-              {reviewChapter ? <>
-                <p className="kelvin-type-callout ">{reviewWords.stem}</p>
-                {reviewWords.options.map((option, index) => <button key={option.item} type="button" disabled={reviewPick !== null}
-                  onClick={() => answerReview(index)} className={`kelvin-weight-semibold min-h-11 w-full rounded-2xl p-3 text-left text-xs ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
-                {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ' : 'Worth another look. '}{reviewWords.why}</p>}
-                <button type="button" onClick={() => { if (reviewPick === null && reviewId) setDeferred((prior) => [...prior, reviewId]); setReviewId(null); setReviewPick(null); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>
-              </> : <button type="button" onClick={startRecall} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.chip}`}>Try one question</button>}
-            </section>}
+            {nextReview && !primaryRecall && <button type="button" onClick={startRecall} aria-haspopup="dialog"
+              className={`kelvin-choice-press flex min-h-11 w-full items-center justify-between rounded-2xl px-3 py-2 text-left kelvin-type-callout ${T.canvasCard}`}>
+              Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
+            </button>}
+
+            <button type="button" aria-haspopup="dialog" onClick={event => openGuide('index', event.currentTarget)}
+              className="kelvin-glass-clear kelvin-canvas-control kelvin-choice-press min-h-11 w-full rounded-full flex items-center justify-center gap-2 px-3 kelvin-type-callout">
+              <Layers3 size={16} aria-hidden="true" /> Browse study diagrams
+            </button>
 
             <button type="button" onClick={e => { studyOptionsLaunch.current = e.currentTarget; sfx.tap(); setStudyOptions(true); }}
               className={`kelvin-choice-press flex w-full min-w-0 items-center gap-3 rounded-[24px] px-4 py-3 text-left ${T.canvasCard}`}>
@@ -426,7 +439,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
             <PathTrail T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
-              onGuide={(id, opener) => { sfx.tap(); guideOpener.current = opener; setGuideId(id); }}
+              onGuide={openGuide}
               onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
           </PageFrame>
         )}
@@ -438,7 +451,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
-              onManual={id => setVerbatimCh(CHAPTERS.find(chapter => chapter.id === id))} />
+              onManual={(id, opener) => openManual(CHAPTERS.find(chapter => chapter.id === id), opener)} />
           </PageFrame>
         )}
 
@@ -448,8 +461,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
               onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
-              onOpenPressureChart={() => { sfx.tap(); setLabFigure(6); setLabTab('figures'); navigateTab('lab', { top: true }); }} />
-            <BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />
+              onOpenPressureChart={event => openGuide('pt', event.currentTarget)}
+              boilingReference={<BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} />} />
           </PageFrame>
         )}
 
@@ -494,22 +507,18 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           });
         }} />}
 
-      {/* 5. Verbatim Manual Sheet */}
-      <NativeSheet motion frost open={Boolean(verbatimCh)} onClose={() => setVerbatimCh(null)} T={T}
-        header={<div className="flex items-center justify-between"><span className="kelvin-weight-medium text-sm ">Manual notes • {verbatimCh?.page}</span><button type="button" aria-label="Close manual notes" onClick={() => setVerbatimCh(null)} className={`w-9 h-9 rounded-full flex items-center justify-center ${T.chip}`}><X className="w-4 h-4" /></button></div>}>
-        {verbatimCh && (
-          <div className="space-y-3 text-xs sm:text-sm">
-            <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
-              <h3 className="kelvin-type-headline ">Ch {verbatimCh.num}: {verbatimCh.label}</h3>
-              {verbatimCh.aimNote && <div className={`kelvin-weight-medium rounded-xl p-2.5 text-xs ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
-              <p className="kelvin-type-callout ">{verbatimCh.source}</p>
-            </div>
-            <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
-            <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
-            <p className={`kelvin-type-callout rounded-2xl p-3.5 ${T.C.blue.soft}`}>{verbatimCh.bayCue}</p>
-          </div>
-        )}
-      </NativeSheet>
+      {verbatimCh && <ChoiceSheet T={T} side="right" roomy containPageScroll
+        label="Manual notes" onClose={() => setVerbatimCh(null)} returnFocusRef={manualOpener}>
+        <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
+          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {verbatimCh.num} · {verbatimCh.page}</p>
+          <h3 className="kelvin-type-headline">{verbatimCh.label}</h3>
+          {verbatimCh.aimNote && <div className={`kelvin-type-caption rounded-xl p-2.5 ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
+          <p className="kelvin-type-callout">{verbatimCh.source}</p>
+        </div>
+        <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
+        <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
+        <p className={`kelvin-type-callout rounded-2xl p-3.5 ${T.C.blue.soft}`}>{verbatimCh.bayCue}</p>
+      </ChoiceSheet>}
 
       {storyCatalog && <StoryCatalog T={T} decks={allStories} onClose={() => setStoryCatalog(null)}
         onChoose={deck => openStory(deck, storyCatalog)} />}
@@ -523,15 +532,24 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {activeChId && (usesCourseMission(activeChId, drafts[activeChId]) ? (
         <CourseMission key={activeChId} chapter={CHAPTERS.find((c) => c.id === activeChId)}
           T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} attempt={mastery[activeChId]?.transferRuns ?? 0}
-          onSave={saveDraft} onFinish={completeLesson} onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={setVerbatimCh}
+          onSave={saveDraft} onFinish={completeLesson} onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual}
           onClassic={() => saveDraft(activeChId, { kind: 'classic', step: 0 })} />
       ) : (
         <LessonModal key={activeChId} ch={CHAPTERS.find((c) => c.id === activeChId)} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
           onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
-          onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={setVerbatimCh} />
+          onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual} />
       ))}
 
-      {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx}
+      {reviewChapter && reviewWords && <ChoiceSheet T={T} side="right" containPageScroll
+        label={reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'One fresh example' : 'Quick Memory Refresh'}
+        returnFocusRef={reviewOpener} onClose={closeRecall}
+        footer={<button type="button" onClick={closeRecall} className={`kelvin-type-label min-h-11 rounded-full w-full px-4 ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>}>
+        <p className="kelvin-type-callout">{reviewWords.stem}</p>
+        {reviewWords.options.map((option, index) => <button key={option.item} type="button" disabled={reviewPick !== null}
+          onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
+        {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
+      </ChoiceSheet>}
+      {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx} onChoose={id => { sfx.tap(); setGuideId(id); }}
         returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
       {trailChapter && <ChoiceSheet T={T} side="center" label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         icon={Compass} onClose={() => setTrailChapter(null)}>

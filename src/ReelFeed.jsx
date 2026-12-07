@@ -1,11 +1,11 @@
-import { Bookmark, ChevronDown, Ellipsis, Zap } from 'lucide-react';
-import { useLayoutEffect, useState } from 'react';
+import { Bookmark, ChevronDown, Ellipsis, Layers3, Zap } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { HUMAN_REEL_CHECKS } from './humanPractice.js';
 import { REEL_ANSWER_WHY, reelGateWhy } from './reelFeedback.js';
-import { InteractiveStage } from './LearningVisual.jsx';
+import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisual.jsx';
 import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
@@ -15,6 +15,8 @@ import ReelIllustration, { REEL_CUES } from './ReelIllustration.jsx';
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
+const LIVE_REEL_CHAPTERS = new Set([5, 6, 7, 8]);
+const REEL_FIGURES = new Set(FIGURE_CHAPTERS.map(([chapter]) => chapter));
 const choice = 'kelvin-choice-press min-h-11 min-w-0 w-full rounded-2xl px-3 py-2 text-left kelvin-type-callout';
 
 function ReelFeedback({ T, answered, correct, why }) {
@@ -44,6 +46,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const [pick, setPick] = useState(null);
   const [actions, setActions] = useState(false);
   const [diagram, setDiagram] = useState(false);
+  const diagramOpener = useRef(null);
+  const actionsOpener = useRef(null);
+  const showLive = LIVE_REEL_CHAPTERS.has(beat.num);
+  const hasDiagram = showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
@@ -52,21 +58,29 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
       {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
-        : <button type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
-        className={`size-11 shrink-0 rounded-full grid place-items-center ${actions ? T.well : ''}`}
-        onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>}
+        : <div className="flex min-w-0 items-center gap-1.5">
+          {hasDiagram && <button ref={diagramOpener} type="button" aria-haspopup="dialog" onClick={() => { sfx.tap(); setDiagram(true); }}
+            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
+            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> Diagram
+          </button>}
+          <button ref={actionsOpener} type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
+            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-11 shrink-0 rounded-full grid place-items-center"
+            onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
+        </div>}
     </div>
-    <ChoiceSheet T={T} open={diagram} side="right" roomy onClose={() => setDiagram(false)} label="Live diagram">
-      <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused />
+    <ChoiceSheet T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
+      label={showLive ? "Live diagram" : "Study diagram"} returnFocusRef={diagramOpener}>
+      {diagram && (showLive
+        ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
+        : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
     </ChoiceSheet>
-    <ChoiceSheet T={T} open={actions} side="right" onClose={() => setActions(false)} label="Reel actions">
+    <ChoiceSheet T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
       <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {beat.page}</p>
       <div className={`kelvin-identity-group ${T.sheetCard}`}>
         <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
-        <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(); }} />
+        <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(actionsOpener.current); }} />
         <IdentityRow T={T} identity="audio" title={sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}
           current={sfx.speaking === beat.id} affordance={false} onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} />
-        <IdentityRow T={T} identity="diagrams" title="Show live diagram" onClick={() => { sfx.tap(); setActions(false); setDiagram(true); }} />
         {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
       </div>
     </ChoiceSheet>
@@ -150,7 +164,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
       {feed.map(entry => entry.type === 'gate'
         ? <ReelGate key={entry.gateId} entry={entry} lens={lens} T={T} sfx={sfx} selected={solvedGates[entry.gateId]} onChoose={index => onSolve(entry.gateId, index)} />
         : <ReelCard key={entry.beat.id} beat={entry.beat} T={T} lens={lens} sfx={sfx} saved={savedBeats.includes(entry.beat.id)}
-          onSave={() => onSave(entry.beat.id)} onManual={() => onManual(entry.beat.chId)} />)}
+          onSave={() => onSave(entry.beat.id)} onManual={opener => onManual(entry.beat.chId, opener)} />)}
     </div>
   </section>;
 }

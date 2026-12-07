@@ -79,7 +79,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <header className="mx-auto grid w-full max-w-xl shrink-0 grid-cols-[44px_1fr_44px] items-center px-4 pb-2 pt-3">
         <button type="button" onClick={onClose} aria-label="Save and close" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><X size={20} aria-hidden="true" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
-        <button type="button" onClick={() => onShowVerbatim(chapter)} aria-label="Manual notes" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><ClipboardCheck size={19} aria-hidden="true" /></button>
+        <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-11 place-items-center rounded-full ${T.orb}`}><ClipboardCheck size={19} aria-hidden="true" /></button>
       </header>
       <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
         {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{label}</li>)}

@@ -21,13 +21,13 @@ export const FIG6_ROWS = [[-25,'20.1','18.5'],[-20,'24.3','22.6'],[-15,'28.9','2
 export const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
   [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];
 
-export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide = false }) {
+export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide = false, oneFigure = false }) {
   if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
   if (chapter === 6 || chapter === 11) {
     return <LearningPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS}
       variant={chapter === 11 ? 'blend' : 'saturation'} T={T} lens={lens} surface={surface} guide={guide} />;
   }
-  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} />;
+  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} oneFigure={oneFigure} />;
 }
 
 export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {

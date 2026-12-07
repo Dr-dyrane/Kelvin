@@ -48,7 +48,7 @@ function triggerIcon(label) {
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, quietRows = false }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
@@ -60,7 +60,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
-        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? T.orb : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left ${T.glass}`}`}>
+        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
         {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
@@ -68,7 +68,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         </span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side}>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll>
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
@@ -79,7 +79,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
               const [Glyph, tone, fallback] = describeOption(key);
               return <IdentityRow key={key} T={T} identity={identities?.[key]} icon={[Glyph, tone]} title={title}
                 detail={hint ?? fallback} label={title} current={active} className={active ? T.well : undefined}
-                affordance={false} quietText={quietRows} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
+                affordance={false} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
             })}
           </div>
         ) : <p role="status" className="kelvin-type-caption">No options match your search.</p>}
@@ -102,12 +102,12 @@ export function StudyDisclosure({ T, label, children, side = 'right', roomy = fa
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
-        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${T.orb}` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left ${T.chip}`}`}>
+        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center kelvin-glass-clear kelvin-canvas-control` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
         <Icon size={16} aria-hidden="true" className="kelvin-scroll-ink shrink-0" />
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy}>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} containPageScroll>
         {open && <div className="min-w-0 space-y-3">{children}</div>}
       </ChoiceSheet>
     </>
