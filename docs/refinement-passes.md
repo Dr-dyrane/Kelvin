@@ -233,3 +233,5 @@ default Drills view now shows the matching review actions and counts only
 when there is work to do. Memory Refresh opens the existing lesson recall
 sheet; Retry missed questions opens the saved questions without revealing
 old answers. Completing reviews updates the badge. Proctor is unchanged.
+The review shortcuts now use the same translucent sheet-list material as
+Resources and Study Options, with its solid accessibility fallback.

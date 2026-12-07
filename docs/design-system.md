@@ -42,8 +42,12 @@ Keep one strong activity and group optional destinations in `StudyTools` with
 with at most the controls necessary to change the current view. Keep large
 browsing cards out of the way of the main activity. In sheets, a list of
 destinations uses `kelvin-sheet-directory` to let the existing shell show
-through. Reading panes, instructional figures, chart scales and assessment
-content keep their own solid or data-specific surfaces.
+through, including review shortcuts in Drills. Do not use the solid inset
+role for a list of destinations. Reuse Kelvin’s row, typography, icon and
+press patterns before introducing a new variant. Check the closest existing
+surface side by side in Light, Dark and Tinted, including large text and
+Reduce Transparency. Reading panes, instructional figures, chart scales
+and assessment content keep their own solid or data-specific surfaces.
 
 
 Full-screen lesson lighting and the action-footer fade both land on the

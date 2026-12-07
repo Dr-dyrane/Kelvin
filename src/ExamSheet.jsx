@@ -292,7 +292,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             className={`kelvin-type-label min-h-11 w-full rounded-full ${T.C.red.soft}`}>Restart test</button>
         </section>
       ) : <>
-        {showDue && <section aria-label="Ready to review" className={`kelvin-identity-group kelvin-practice-review ${T.well}`}>
+        {showDue && <section aria-label="Ready to review" className="kelvin-identity-group kelvin-sheet-directory kelvin-practice-review">
           {dueLessonCount > 0 && <IdentityRow T={T} compact identity="storyFocus" title="Quick Memory Refresh"
             value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
             onClick={onRecallDue} />}
