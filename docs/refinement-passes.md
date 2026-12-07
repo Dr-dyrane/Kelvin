@@ -259,3 +259,10 @@ Resources and Study Options, with its solid accessibility fallback.
   the reveal and the original, unhinted transfer. The art has static
   descriptions, clear labels, existing color/motion roles and Reduce Motion.
   Later Core visuals and the full motion/art inventory remain open.
+
+### Pass log · P/T feedback follows the active reference
+
+The Core R-32 lookup explanation now names the 2026 chart and its 133.0 psig
+row. Chapter 6 still teaches with the printed Figure 2 example (133.1 psig).
+The assessment prompt, 45°F key, tables, and scoring are unchanged; a test
+guards the source split.

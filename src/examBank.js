@@ -27,7 +27,10 @@ const EXTRA_QS = [
 export const EXAM_BANK = [
   ...CHAPTERS.map((c, i) => ({
     id: `q_ch${c.num}`, dom: i < 4 ? 'Rules & Certs' : i < 8 ? 'Cycle & Gauges' : i < 10 ? 'Ozone & ASHRAE' : i < 12 ? 'Blends & Oils' : i < 14 ? 'Law & 3 R’s' : i < 15 ? 'Vacuum & Safety' : 'Tanks & DOT',
-    chNum: c.num, stem: c.num === 6 ? c.qStem.replace("Using Figure 2", "Using the P/T chart") : c.qStem, opts: c.qOpts, trap: c.trap
+    chNum: c.num, stem: c.num === 6 ? c.qStem.replace("Using Figure 2", "Using the P/T chart") : c.qStem, opts: c.qOpts,
+    trap: c.num === 6
+      ? 'On the ESCO 2026 P/T chart, 133.0 psig in the R-32 column lines up with 45°F. This is the saturation temperature, not the measured pipe temperature.'
+      : c.trap
   })),
   ...EXTRA_QS.map(([dom, chNum, stem, opts, trap], i) => ({ id: `q_ex${i}`, dom, chNum, stem, opts, trap })),
   ...SUPPLEMENT_QUESTIONS.map(([dom, chNum, stem, opts, trap], i) => ({
