@@ -1,10 +1,11 @@
 @layer components {
   .kelvin-reel-layout {
+    container-type: inline-size;
     block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem);
-    min-block-size: 16rem;
+    min-block-size: min(16rem, 54dvh);
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: min(.75rem, 16px);
   }
   .kelvin-reel-scroll {
     flex: 1 1 auto;
@@ -14,7 +15,7 @@
     overscroll-behavior-y: contain;
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: min(.75rem, 16px);
   }
   .kelvin-reel-scroll[data-has-more] { scroll-snap-type: y mandatory; }
   .kelvin-reel-card {
@@ -25,6 +26,26 @@
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
+  /* Keep the action orb wholly inside the card even when copy grows. The
+     metadata and action group can take separate lines; the Reel owns vertical
+     scroll for tall cards, so no horizontal scroll or type shrinking is needed. */
+  .kelvin-reel-card-header,
+  .kelvin-reel-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+  .kelvin-reel-card-header { justify-content: space-between; gap: .5rem; }
+  .kelvin-reel-card-actions { gap: .375rem; justify-content: flex-end; }
+  .kelvin-reel-card-actions,
+  .kelvin-reel-card-back { margin-inline-start: auto; max-inline-size: 100%; }
+  :is(.kelvin-reel-context, .kelvin-reel-card-back, .kelvin-reel-diagram) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-reel-diagram { max-inline-size: 100%; }
+  .kelvin-reel-diagram > span { min-inline-size: 0; }
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
     .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - 1.5rem); }
@@ -94,3 +115,12 @@
   }
 }
 @keyframes kelvin-reel-travel { to { stroke-dashoffset: 0; } }
+
+/* At large text sizes preserve the filter's label before decorative chrome. */
+@container (width < 12rem) {
+  .kelvin-reel-filter > button {
+    min-block-size: 44px;
+    padding: 6px 14px;
+  }
+  .kelvin-reel-filter > button > :is(svg, [aria-hidden="true"]) { display: none; }
+}

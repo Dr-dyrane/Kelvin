@@ -159,3 +159,17 @@ References: [Apple Layout](https://developer.apple.com/design/human-interface-gu
 [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow),
 [WCAG Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast),
 [EPA Section 608 test topics](https://www.epa.gov/section608/test-topics).
+
+### Pass log · Reel reflow
+
+The Reel header and its actions can wrap without shrinking the text. The
+icon-only actions maintain a 44px target; the feed keeps a usable vertical
+scrollport without requiring its minimum height to scale 1:1 with text.
+Check 320×568 at 200% by measuring each button against its own card, opening
+and closing Actions and Details, and using Back after a quiz. Keep native
+swipe and mandatory snap; tall feedback can still be read in the active card.
+
+The 200% screenshot also exposed crowding in the shared mobile dock and
+header. Treat large-text chrome (including truncation of dock labels) as a
+separate shell pass rather than hiding tab names or changing other pages as
+part of the Reel fix.

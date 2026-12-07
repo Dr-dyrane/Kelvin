@@ -59,16 +59,16 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
   return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-4 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
-    <div className="flex min-w-0 items-center justify-between gap-2">
-      <span className={`min-w-0 kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
-      {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} ${T.chip}`}>Back to reel</button>
-        : <div className="flex min-w-0 items-center gap-1.5">
+    <div className="kelvin-reel-card-header">
+      <span className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
+      {quiz ? <button type="button" onClick={() => openQuiz(false)} className={`${pill} kelvin-reel-card-back ${T.chip}`}>Back to reel</button>
+        : <div className="kelvin-reel-card-actions">
           {!isEquipment && <button ref={diagramOpener} type="button" aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
-            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
-            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> {hasDiagram ? 'Diagram' : 'Details'}
+            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control kelvin-reel-diagram min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
+            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> <span>{hasDiagram ? 'Diagram' : 'Details'}</span>
           </button>}
           <button ref={actionsOpener} type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
-            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-11 shrink-0 rounded-full grid place-items-center"
+            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-[44px] shrink-0 rounded-full grid place-items-center"
             onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
         </div>}
     </div>
@@ -143,13 +143,13 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
   }
   const hasMore = feed.length > 1;
   return <section className="kelvin-reel-layout min-w-0">
-    <StudyPageHeader title="Reel" note={hasMore ? 'Swipe for the next card' : undefined}>
-        <div className="min-w-0">
+    <StudyPageHeader title="Reel" note={hasMore ? 'Swipe up for more' : undefined}>
+        <div className="kelvin-reel-filter min-w-0">
           <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise identities={REEL_FILTER_IDENTITIES}
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
-          className={`kelvin-choice-press relative grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
+          className={`kelvin-choice-press relative grid size-[44px] shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
           <svg className="kelvin-reel-travel" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="19" pathLength="1" />
           </svg>
