@@ -188,3 +188,24 @@ Try 320px at 200%, all four tab positions, Search open and close, the safe
 bottom inset, and keyboard expansion. Repeat at regular size to confirm the
 single row survives. Physical iPhone Safari, Home Screen, and VoiceOver
 remain separate release checks.
+
+### Queued · Drills assessment presentation
+
+The iPhone screenshot shows the Core **Drills** sheet, not a Proctor run.
+A topic selector, three external practice links, a confidence control, and
+a footer that repeats the question count compete with the actual question.
+The fixed footer also leaves a limited first view of the answer list.
+
+In the next assessment presentation pass, give the stem and choices the
+visual lead. Make the current topic and progress compact, group external
+sources behind one clearly named optional entry, and retain the confidence
+choice without giving it more visual weight than the answers. Keep the
+question area independently scrollable, the footer clear of the safe area,
+and the controls usable at 320px with 200% text. Reuse Kelvin's type,
+surface, and motion roles; no decorative glow on questions or answers.
+
+This is a presentation pass, not an assessment rewrite. Verify the same
+Drills questions, option order, feedback, confidence recording, progression,
+and saved state. Keep Proctor's closed-book aids, questions, flags, results,
+and scoring unchanged. Check that external study links remain reachable
+in Drills and do not appear during a closed-book run.
