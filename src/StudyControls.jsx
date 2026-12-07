@@ -49,7 +49,7 @@ function triggerIcon(label) {
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
@@ -65,7 +65,8 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
-          <span id={currentId} className="block min-w-0 break-words kelvin-type-label">{selected?.[1] ?? 'Choose an option'}</span>
+          <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>
+          {shortLabel && <span aria-hidden="true" className="kelvin-picker-short-label kelvin-type-label">{shortLabel}</span>}
         </span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>

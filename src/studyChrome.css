@@ -208,3 +208,76 @@
     }
   }
 }
+
+@layer components {
+  .kelvin-practice-sheet .kelvin-assessment-toolbar { flex-wrap: wrap; }
+  .kelvin-practice-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+  }
+  .kelvin-practice-shortcuts > button:first-child { flex: 1 1 10rem; inline-size: auto; }
+  .kelvin-practice-resources {
+    display: inline-flex;
+    max-inline-size: 100%;
+    align-items: center;
+    gap: .375rem;
+    min-block-size: 44px;
+    padding: .25rem .5rem;
+    border-radius: 999px;
+    color: var(--kelvin-secondary);
+  }
+  .kelvin-practice-resources svg { flex: none; }
+  .kelvin-practice-confidence {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .25rem .625rem;
+  }
+  .kelvin-practice-prev { inline-size: 48px; min-block-size: 44px; flex: none; }
+}
+
+@layer components {
+  .kelvin-practice-header { display: grid; gap: 8px; }
+  .kelvin-practice-mode { min-block-size: 44px; padding-inline: 10px; }
+  .kelvin-practice-question {
+    display: grid;
+    min-inline-size: 0;
+    gap: 12px;
+    padding: clamp(12px, 4vw, 20px);
+  }
+}
+
+/* At enlarged text sizes, spend the height on the question and readable
+   labels rather than multiplying the shell's padding with the type. */
+.kelvin-practice-sheet > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-body) {
+  padding-inline: calc(1rem / 2 + 8px + var(--safe-left)) calc(1rem / 2 + 8px + var(--safe-right));
+}
+.kelvin-practice-shortcuts > button:first-child {
+  min-block-size: 44px;
+  padding: 4px 10px;
+}
+
+.kelvin-picker-short-label { display: none; }
+.kelvin-practice-sheet > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-body) { container: kelvin-practice / inline-size; }
+@container kelvin-practice (inline-size < 12em) {
+  .kelvin-practice-shortcuts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-block-end: 8px;
+  }
+  .kelvin-practice-shortcuts > button:first-child { inline-size: 100%; }
+  .kelvin-practice-progress { column-gap: 6px; }
+  .kelvin-practice-shortcuts .kelvin-picker-full-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kelvin-practice-shortcuts .kelvin-picker-short-label { display: block; }
+  .kelvin-practice-sheet .kelvin-assessment-toolbar { gap: 4px; }
+  .kelvin-practice-mode { padding-inline: 6px; }
+}

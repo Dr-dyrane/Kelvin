@@ -189,7 +189,7 @@ bottom inset, and keyboard expansion. Repeat at regular size to confirm the
 single row survives. Physical iPhone Safari, Home Screen, and VoiceOver
 remain separate release checks.
 
-### Queued · Drills assessment presentation
+### Pass log · Drills assessment presentation
 
 The iPhone screenshot shows the Core **Drills** sheet, not a Proctor run.
 A topic selector, three external practice links, a confidence control, and
@@ -209,3 +209,11 @@ Drills questions, option order, feedback, confidence recording, progression,
 and saved state. Keep Proctor's closed-book aids, questions, flags, results,
 and scoring unchanged. Check that external study links remain reachable
 in Drills and do not appear during a closed-book run.
+
+
+The Core Drills presentation now has a compact topic picker, one Resources
+entry, one question counter, and a quiet confidence selector. Resources
+are a different view in the same sheet; Back or Escape restores the same
+question and the Resources trigger. The former three external links are
+unchanged destinations, not visible during Proctor. Proctor keeps its
+existing toolbar, flags, reference aids, questions, and scoring.

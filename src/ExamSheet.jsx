@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Award, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
+import { Award, BookOpen, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from './coreDrills.js';
 import { renderStem } from './questionText.jsx';
@@ -8,7 +8,8 @@ import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
-import { OFFICIAL_PRACTICE, INDEPENDENT_CORE, PUBLISHER_MOCK_PDF, TYPE_OPTIONS } from './typePracticeBank.js';
+import PracticeResources from './PracticeResources.jsx';
+import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
 
@@ -34,6 +35,9 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const restoreFocus = useRef(null);
   const [submitted, setSubmitted] = useState(false);
   const [tool, setTool] = useState(null);
+  const resourcesTrigger = useRef(null);
+  const resourcesHeading = useRef(null);
+  const resourcesReturn = useRef(null);
   const [seed, setSeed] = useState(1);
   const [cDisp, setCDisp] = useState('0');
   const [cMem, setCMem] = useState(null);
@@ -46,6 +50,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     setShowGrid(false);
     setConfirmRestart(false);
     restoreFocus.current = null;
+    resourcesReturn.current = null;
     setMissingQuestion(false);
     setAttemptReview(null);
     if (initialMode === 'practice' && initialQuestionId != null) {
@@ -173,59 +178,65 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     setShowGrid(false);
     setTool((current) => current === id ? null : id);
   };
+  const showingResources = mode === 'practice' && tool === 'resources';
+  useIso(() => {
+    if (!open) return;
+    if (showingResources) resourcesHeading.current?.focus({ preventScroll: true });
+    else if (resourcesReturn.current?.restore) {
+      const button = resourcesTrigger.current;
+      const body = button?.closest('dialog')?.querySelector('.kelvin-choice-sheet-body');
+      if (body) body.scrollTop = resourcesReturn.current.scrollTop;
+      button?.focus({ preventScroll: true });
+      resourcesReturn.current = null;
+    }
+  }, [open, showingResources]);
+
+  function openResources() {
+    const body = resourcesTrigger.current?.closest('dialog')?.querySelector('.kelvin-choice-sheet-body');
+    resourcesReturn.current = { scrollTop: body?.scrollTop ?? 0 };
+    openTool('resources');
+  }
+  function backFromResources() {
+    if (resourcesReturn.current) resourcesReturn.current.restore = true;
+    clearReference();
+  }
   const canReviewMissed = attemptMistakes.length > 0;
   const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
   const clearReference = () => { setTool(null); setShowGrid(false); };
 
   return (
-    <ChoiceSheet open={open} studyHeight returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
+    <ChoiceSheet open={open} studyHeight className={mode === 'practice' ? 'kelvin-practice-sheet' : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       header={(dismiss) => !confirmRestart && (
-        <div className="space-y-2.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
+        <div className={`min-w-0 ${mode === 'practice' ? 'kelvin-practice-header' : 'space-y-2.5'}`}>
+          <div className="kelvin-assessment-toolbar flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
               <button type="button" aria-pressed={mode === 'practice'} onClick={() => switchMode('practice')}
-                className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Drills</button>
+                className={`rounded-full kelvin-type-small kelvin-glass-choice ${mode === 'practice' ? 'kelvin-practice-mode' : 'px-2.5 min-h-11'}`}>Drills</button>
               <button type="button" aria-pressed={mode === 'proctor'} onClick={() => switchMode('proctor')}
-                className={`px-2.5 min-h-11 rounded-full kelvin-type-small kelvin-glass-choice`}>Proctor</button>
+                className={`rounded-full kelvin-type-small kelvin-glass-choice ${mode === 'practice' ? 'kelvin-practice-mode' : 'px-2.5 min-h-11'}`}>Proctor</button>
             </div>
-            <div className={`flex items-center rounded-full ${T.glass}`}>
-              <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={() => openTool('pt')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Thermometer className="size-4" aria-hidden="true" /></button>
-              <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={() => openTool('calc')} className="grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-choice"><Calculator className="size-4" aria-hidden="true" /></button>
-              <button type="button" aria-label="Close assessment" onClick={dismiss} className="grid size-11 shrink-0 place-items-center rounded-full"><X className="size-4" aria-hidden="true" /></button>
+            <div className={`kelvin-assessment-tools flex items-center rounded-full ${T.glass}`}>
+              <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={() => openTool('pt')} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Thermometer className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={() => openTool('calc')} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Calculator className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Close assessment" onClick={dismiss} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full`}><X className="size-4" aria-hidden="true" /></button>
             </div>
           </div>
-          {mode === 'practice' ? (
-            <StudyPicker T={T} label="Practice topic" value={dom}
-              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
-              options={domains.map((d) => [d, d === 'Focus' ? `Review misses (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
-          ) : !submitted && (
+          {mode === 'proctor' && !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
               <button ref={questionListTrigger} type="button" aria-expanded={showGrid} aria-label={showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25 answered`} onClick={() => { setTool(null); setShowGrid(!showGrid); }}
                 className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
-          {mode === 'practice' && !showingReference && (
-            <nav aria-label="External practice resources" className={`grid min-w-0 gap-1.5 ${typeBank ? 'grid-cols-2' : 'grid-cols-3'}`}>
-              <a href={OFFICIAL_PRACTICE} target="_blank" rel="noopener noreferrer"
-                aria-label={typeBank ? 'ESCO’s free practice exams' : 'ESCO’s free practice exams. Choose Core under 10th Edition.'}
-                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>
-                {typeBank ? 'ESCO practice ↗' : 'ESCO · pick Core ↗'}
-              </a>
-              {!typeBank && <a href={INDEPENDENT_CORE} target="_blank" rel="noopener noreferrer"
-                aria-label="Independent Core practice, EPA608PracticeTest.net"
-                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>Independent Core ↗</a>}
-              <a href={PUBLISHER_MOCK_PDF} target="_blank" rel="noopener noreferrer"
-                aria-label="100-question practice test from another publisher (PDF, opens in a new tab)"
-                className={`kelvin-type-small grid min-h-11 min-w-0 place-items-center rounded-full px-1.5 py-1 text-center ${T.chip}`}>Practice test PDF ↗</a>
-            </nav>
-          )}
+
         </div>
       )}
       footer={
-        confirmRestart ? null : showingReference ? (
+        confirmRestart ? null : showingResources ? (
+          <button type="button" onClick={backFromResources} className={`kelvin-type-label min-h-[44px] w-full rounded-full ${T.glass}`}>Back to question</button>
+        ) : showingReference ? (
           <button type="button" onClick={clearReference} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.glass}`}>{submitted && mode === 'proctor' ? 'Back to results' : 'Back to question'}</button>
         ) : mode === 'proctor' && !submitted ? (
           <div className="flex gap-2">
@@ -238,8 +249,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           </div>
         ) : mode === 'practice' && !missingQuestion ? (
           <div className="flex gap-2">
-            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
-            <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`flex-1 h-11 rounded-full kelvin-type-label ${T.C.blue.solid}`}>Next ({idx + 1}/{pool.length})</button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><ChevronLeft size={20} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`kelvin-choice-press flex-1 min-w-0 min-h-[44px] rounded-full px-3 kelvin-type-label ${T.primary}`}>Next</button>
           </div>
         ) : null
       }>
@@ -253,6 +264,16 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             className={`kelvin-type-label min-h-11 w-full rounded-full ${T.C.red.soft}`}>Restart test</button>
         </section>
       ) : <>
+        {mode === 'practice' && !showingReference && <div className="kelvin-practice-shortcuts">
+            <StudyPicker T={T} concise shortLabel="Topics" label="Practice topic" value={dom}
+              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
+              options={domains.map((d) => [d, d === 'Focus' ? `Review misses (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
+            <button ref={resourcesTrigger} type="button" aria-label="Practice resources" onClick={openResources}
+              className="kelvin-choice-press kelvin-practice-resources kelvin-type-caption">
+              <BookOpen size={16} aria-hidden="true" /> <span>Resources</span>
+            </button>
+          </div>}
+        {showingResources && <PracticeResources T={T} type={Boolean(typeBank)} headingRef={resourcesHeading} />}
         {tool === 'pt' && (
           <section className="space-y-3">
             <OfficialPtChart T={T} />
@@ -304,22 +325,33 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
               className={`min-h-11 w-full rounded-full kelvin-type-label ${T.C.blue.solid}`}>Browse Core drills</button>
           </div>
         ) : (
-          <div className={`rounded-[28px] p-4 sm:p-5 space-y-3.5 ${T.sheetCard}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
-              {typeBank ? <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{typedCount}/{typeBank.length} answered</span> : mode === 'practice' ? (
-                <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                  <button type="button" onClick={() => setConf('sure')} className={`kelvin-type-label min-h-11 px-2.5 rounded-full ${conf === 'sure' ? T.C.emerald.solid : ''}`}>Sure</button>
-                  <button type="button" onClick={() => setConf('guess')} className={`kelvin-type-label min-h-11 px-2.5 rounded-full ${conf === 'guess' ? T.C.amber.solid : ''}`}>Guessing</button>
-                </div>
-              ) : (
+          <div className={`rounded-[28px] ${mode === 'practice' ? 'kelvin-practice-question' : 'p-4 sm:p-5 space-y-3.5'} ${T.sheetCard}`}>
+            {mode === 'practice' ? (
+              <div className={`kelvin-practice-progress flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 kelvin-type-caption tabular-nums ${T.sub}`}>
+                <span>{q.dom}</span>
+                <span><span className="sr-only">Question </span>{idx + 1}<span aria-hidden="true"> / </span><span className="sr-only"> of </span>{pool.length}</span>
+                {typeBank && <span>{typedCount}/{typeBank.length} answered</span>}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={`px-3 py-1 rounded-full kelvin-type-small tabular-nums ${T.C.blue.soft}`}>{q.dom} • Q{idx + 1}/{pool.length}</span>
                 <button type="button" onClick={() => { sfx.tap(); setFlags((f) => f.includes(q.id) ? f.filter((x) => x !== q.id) : [...f, q.id]); }}
                   className={`kelvin-type-label min-h-11 px-3 rounded-full flex items-center gap-1 ${flags.includes(q.id) ? T.C.amber.solid : T.chip}`}>
                   <Flag className="w-3 h-3" /><span>{flags.includes(q.id) ? 'Flagged' : 'Flag'}</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
             <h3 className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
+            {mode === 'practice' && !typeBank && <div role="group" aria-label="Answer confidence"
+              className="kelvin-practice-confidence">
+              <span className={`kelvin-type-caption ${T.sub}`}>Confidence</span>
+              <div className={`flex flex-wrap rounded-full p-0.5 ${T.well}`}>
+                <button type="button" aria-pressed={conf === 'sure'} onClick={() => setConf('sure')}
+                  className="kelvin-type-caption kelvin-glass-choice min-h-[44px] px-2.5 rounded-full">Sure</button>
+                <button type="button" aria-pressed={conf === 'guess'} onClick={() => setConf('guess')}
+                  className="kelvin-type-caption kelvin-glass-choice min-h-[44px] px-2.5 rounded-full">Guessing</button>
+              </div>
+            </div>}
             <div className="space-y-2">
               {opts.map((o, i) => {
                 const sel = picked === i, reveal = mode === 'practice' && picked !== undefined;
