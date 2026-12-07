@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Table2 } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
@@ -50,14 +50,17 @@ export function UnitFieldGuideLinks({ T, onOpen, unitId }) {
 function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   const [phase, setPhase] = useState('example');
   const [row, setRow] = useState(45);
+  const [practiceRow, setPracticeRow] = useState(null);
   const nextFocus = useRef(null);
   const pane = useRef(null);
   const tableAction = useRef(null);
   const curveAction = useRef(null);
+  const practiceAction = useRef(null);
   useIso(() => {
     if (!nextFocus.current) return;
     const target = nextFocus.current === 'table' ? tableAction.current
-      : nextFocus.current === 'curve' ? curveAction.current : pane.current;
+      : nextFocus.current === 'curve' ? curveAction.current
+      : nextFocus.current === 'practice' ? practiceAction.current : pane.current;
     target?.focus({ preventScroll: true });
     nextFocus.current = null;
   }, [phase]);
@@ -65,14 +68,16 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   function go(target) {
     sfx.tap();
     nextFocus.current = target === 'example' ? phase : 'pane';
+    if (target === 'practice') setPracticeRow(null);
     setPhase(target);
   }
 
   const action = `kelvin-choice-press min-w-0 min-h-11 flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption kelvin-canvas-control kelvin-glass-clear`;
   const footer = phase === 'example' ? (
-    <div className="grid grid-cols-2 gap-2">
-      <button ref={tableAction} type="button" className={action} onClick={() => go('table')}><Table2 size={16} className="shrink-0" aria-hidden="true" />Full table</button>
-      <button ref={curveAction} type="button" className={action} onClick={() => go('curve')}><ChartNoAxesCombined size={16} className="shrink-0" aria-hidden="true" />Live curve</button>
+    <div className="grid grid-cols-3 gap-1.5">
+      <button ref={practiceAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('practice')}><Crosshair size={15} className="shrink-0" aria-hidden="true" />Try a lookup</button>
+      <button ref={tableAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('table')}><Table2 size={15} className="shrink-0" aria-hidden="true" />Full table</button>
+      <button ref={curveAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('curve')}><ChartNoAxesCombined size={15} className="shrink-0" aria-hidden="true" />Live curve</button>
     </div>
   ) : (
     <button type="button" className={action} onClick={() => go('example')}><ArrowLeft size={16} aria-hidden="true" />Back to example</button>
@@ -81,11 +86,13 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   return (
     <ChoiceSheet T={T} label="P/T Chart" side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
       onClose={onClose} onEscape={phase === 'example' ? undefined : () => go('example')} returnFocusRef={returnFocusRef}>
-      <section ref={pane} tabIndex={-1} aria-label={phase === 'table' ? 'Full P/T table' : phase === 'curve' ? 'Live P/T curve' : 'Worked example'} className="min-w-0 focus:outline-none">
+      <section ref={pane} tabIndex={-1} aria-label={phase === 'table' ? 'Full P/T table' : phase === 'curve' ? 'Live P/T curve' : phase === 'practice' ? 'Practice lookup' : 'Worked example'} className="min-w-0 focus:outline-none">
           {phase === 'curve'
             ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
             : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
-              guide={{ row, onRow: setRow, full: phase === 'table' }} />}
+              guide={phase === 'practice'
+                ? { row: practiceRow, onRow: setPracticeRow, practice: true }
+                : { row, onRow: setRow, full: phase === 'table' }} />}
       </section>
     </ChoiceSheet>
   );

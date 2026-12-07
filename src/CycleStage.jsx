@@ -160,6 +160,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const exam = lens === 'exam';
   const P = T.dark ? palettes.dark : palettes.light;
   const showDivide = guide || divided;
+  const guideTitle = view === 'loop' ? (exam ? current.name : current.short)
+    : (exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]);
+  const guideNote = view === 'loop' ? (exam ? current.rule : current.simple)
+    : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => setPart(index));
   const selectGauge = (index) => session(() => setGauge(index));
@@ -179,36 +183,40 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         ) : (
           <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} />
         )}
+        {guide && <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
+          <h3 className="kelvin-type-label">{guideTitle}</h3>
+          <p className={`kelvin-type-caption ${T.sub}`}>{guideNote}</p>
+        </div>}
       </div>
-      {guide && <p className={`kelvin-type-caption ${T.sub}`}>{view === 'loop'
-        ? 'The indoor coil picks up heat. The outdoor coil drops it off. Tap a part to follow what changes.'
-        : 'Blue reads low-side pressure. Red reads high-side pressure. The clamps read pipe temperature.'}</p>}
+      {guide && <p className={`kelvin-type-caption ${T.muted}`}>{view === 'loop'
+        ? 'Heat moves from indoors to outdoors. Tap a part to follow it.'
+        : 'Dials read pressure. Clamps read pipe temperature. Tap a part to see what it does.'}</p>}
       {view === 'loop' ? (
         <>
           {!guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))} className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
           {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a cycle component">
             {parts.map((item, index) => <button key={item.name} type="button" aria-pressed={part === index} onClick={() => selectPart(index)} className={`${control} ${part === index ? T.C.blue.solid : T.chip}`}>{exam ? item.name : item.short}</button>)}
           </div>}
-          <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
+          {!guide && <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="kelvin-type-headline break-words">{exam ? current.name : current.short}</h3>
               {exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
             </div>
             <p className={`kelvin-type-caption ${T.sub}`}>{exam ? current.rule : current.simple}</p>
             <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>
-          </div>
+          </div>}
         </>
       ) : (
         <>
-          <p className={`kelvin-type-small ${T.muted}`}>{guide ? 'Example readings, not service targets. Tap a dial, hose, or clamp.' : 'Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.'}</p>
+          <p className={`kelvin-type-small ${T.muted}`}>{guide ? 'Example readings, not service targets.' : 'Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.'}</p>
           <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>{guide ? 'Show blue vacuum scale' : `Blue gauge: ${vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}`}</button>
           {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
             {(exam ? ['Low side', 'High side', 'Center hose', 'Line probes'] : GAUGE_PLAIN).map((label, index) => <button key={label} type="button" aria-pressed={gauge === index} onClick={() => selectGauge(index)} className={`${control} ${gauge === index ? T.C.blue.solid : T.chip}`}>{label}</button>)}
           </div>}
-          <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
+          {!guide && <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
             <h3 className="kelvin-type-headline break-words">{exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]}</h3>
             <p className={`kelvin-type-caption ${T.sub}`}>{GAUGE_NOTES[gauge][exam ? 'exam' : 'simple']}</p>
-          </div>
+          </div>}
         </>
       )}
     </section>
