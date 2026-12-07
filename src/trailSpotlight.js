@@ -1,3 +1,5 @@
+import { trailFocusY, TRAIL_WAYPOINT, waypointCenter } from './trailGeometry.js';
+
 // Observe the stationary waypoint slots so the icon can move without affecting
 // selection. At most one marker drives the decoration, without scroll listeners.
 export function attachTrailSpotlight(trail) {
@@ -19,7 +21,8 @@ export function attachTrailSpotlight(trail) {
     show(null);
     if (motion.matches) return;
     const height = window.innerHeight;
-    const focusY = Math.round(height * .50);
+    if (height < 1) return;
+    const focusY = trailFocusY(height);
     const half = Math.min(59, Math.round(height * .096));
     const inBand = new Set();
     observer = new IntersectionObserver(entries => {
@@ -29,13 +32,12 @@ export function attachTrailSpotlight(trail) {
       }
       let next, smallest = Infinity;
       for (const slot of inBand) {
-        const rect = slot.getBoundingClientRect();
-        const distance = Math.abs(rect.top + rect.height / 2 - focusY);
+        const distance = Math.abs(waypointCenter(slot.getBoundingClientRect()) - focusY);
         if (distance < smallest) { smallest = distance; next = slot.parentElement?.parentElement; }
       }
       show(next);
     }, { rootMargin: `-${focusY - half}px 0px -${height - focusY - half}px 0px`, threshold: [.5] });
-    trail.querySelectorAll('.kelvin-trail-waypoint').forEach(slot => observer.observe(slot));
+    trail.querySelectorAll(TRAIL_WAYPOINT).forEach(slot => observer.observe(slot));
   }
 
   observe();

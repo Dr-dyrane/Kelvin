@@ -89,7 +89,7 @@ body,
 
   /* Keep the last item reachable above the floating dock at the end of the scroll. */
   .kelvin-mobile-shell main {
-    padding-bottom: calc(9rem + var(--safe-bottom));
+    padding-bottom: var(--kelvin-page-bottom, calc(9rem + var(--safe-bottom)));
   }
 
   .kelvin-sheet-overlay {

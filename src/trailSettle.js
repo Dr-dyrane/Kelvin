@@ -1,6 +1,6 @@
-const SETTLE_RADIUS = 68;
-const QUIET_MS = 128;
-const SETTLE_MS = 340;
+import { nearbyTrailTarget, trailFocusY, TRAIL_WAYPOINT, waypointCenter } from './trailGeometry.js';
+
+const QUIET_MS = 150;
 const cubic = (u, a, b) => 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u ** 2 * b + u ** 3;
 
 // CSS ease-in-out: cubic-bezier(.42, 0, .58, 1).
@@ -31,24 +31,25 @@ export function attachTrailSettle(trail) {
   function settle() {
     clearTimeout(timer);
     timer = 0;
-    if (touching || !gesture || !moved || blocked()) return;
-    gesture = moved = false;
+    if (touching || !gesture || blocked()) return;
+    gesture = false;
+    if (!moved) return;
+    moved = false;
     const start = window.scrollY;
     const viewport = document.scrollingElement;
-    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const max = viewport.scrollHeight - window.innerHeight;
-    let target, distance = SETTLE_RADIUS;
-    for (const section of trail.querySelectorAll('.kelvin-path-unit')) {
-      const next = Math.max(0, Math.min(max, section.getBoundingClientRect().top + start - inset));
-      const delta = Math.abs(next - start);
-      if (delta < distance) { target = next; distance = delta; }
-    }
-    if (target === undefined || distance < 2) return;
+    if (!viewport) return;
+    const height = window.innerHeight;
+    const max = viewport.scrollHeight - height;
+    if (start < 0 || start > max) return; // iOS rubber-band overscroll
+    const centers = Array.from(trail.querySelectorAll(TRAIL_WAYPOINT), slot => waypointCenter(slot.getBoundingClientRect()));
+    const target = nearbyTrailTarget(centers, trailFocusY(height), start, max);
+    if (target === undefined || Math.abs(target - start) < 2) return;
+    const duration = 310 + Math.abs(target - start) * 2;
 
     const began = performance.now();
     const tick = (now) => {
       if (blocked()) { reset(); return; }
-      const progress = Math.min(1, (now - began) / SETTLE_MS);
+      const progress = Math.min(1, (now - began) / duration);
       window.scrollTo({ top: start + (target - start) * trailEase(progress), behavior: 'instant' });
       frame = progress < 1 ? requestAnimationFrame(tick) : 0;
     };
@@ -57,7 +58,7 @@ export function attachTrailSettle(trail) {
 
   function queue() {
     clearTimeout(timer);
-    if (gesture && moved && !touching) timer = setTimeout(settle, QUIET_MS);
+    if (gesture && !touching) timer = setTimeout(settle, QUIET_MS);
   }
   const scroll = () => {
     if (!gesture || blocked()) return;
@@ -65,8 +66,12 @@ export function attachTrailSettle(trail) {
     queue();
   };
   const wheel = (event) => {
-    reset();
+    const continuing = gesture && !touching;
+    cancelAnimationFrame(frame);
+    frame = 0;
     gesture = !event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX) && !blocked();
+    moved = gesture && continuing && moved;
+    queue();
   };
   const touchStart = (event) => {
     reset();

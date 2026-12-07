@@ -160,6 +160,11 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    /* At the end there is still room to bring the last icon up into the
+       spotlight, with the finish label above the dock. */
+    .kelvin-page[data-kelvin-tab="path"] {
+      --kelvin-page-bottom: max(calc(9rem + var(--safe-bottom)), calc(50dvh - 4.5rem));
+    }
     .kelvin-trail-caption { transition: opacity 170ms var(--kelvin-ease-settle); }
     .kelvin-trail-title {
       clip-path: inset(0 var(--trail-title-reveal, 100%) 0 0);
