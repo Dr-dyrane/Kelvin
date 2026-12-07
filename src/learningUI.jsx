@@ -45,11 +45,11 @@ export function SegmentedSwitch({ T, label, options, active, onChange, surface =
   const style = { '--kelvin-switch-inset': '.25rem', '--kelvin-switch-count': options.length,
     '--kelvin-switch-index': Math.max(0, options.findIndex(([value]) => value === active)) };
   return <div role="group" aria-label={label} style={style}
-    className={`kelvin-glass-switch rounded-full p-1 grid grid-cols-2 items-center ${desk || inset ? `text-center ${T.well}` : `mx-auto w-[152px] h-10 ${T.orb}`}`}>
+    className={`kelvin-glass-switch rounded-full p-1 grid grid-cols-2 items-center ${desk || inset ? `text-center ${T.well}` : `kelvin-lens-mobile mx-auto ${T.orb}`}`}>
     <GlassSelection />
     {options.map(([value, name]) => (
       <button key={value} type="button" onClick={() => { if (active !== value) onChange(value); }}
-        aria-pressed={active === value} className={`kelvin-glass-button kelvin-weight-semibold rounded-full text-xs min-w-0 ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'h-full'}`}>{name}</button>
+        aria-pressed={active === value} className={`kelvin-glass-button kelvin-weight-semibold rounded-full text-xs min-w-0 ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'kelvin-lens-mobile-label'}`}>{name}</button>
     ))}
   </div>;
 }

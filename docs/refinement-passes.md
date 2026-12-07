@@ -173,3 +173,18 @@ The 200% screenshot also exposed crowding in the shared mobile dock and
 header. Treat large-text chrome (including truncation of dock labels) as a
 separate shell pass rather than hiding tab names or changing other pages as
 part of the Reel fix.
+
+### Pass log · Mobile header and dock reflow
+
+The regular-width dock remains a four-tab capsule. When its usable width is
+small relative to type, the same labels and controls reflow into two rows.
+The active highlight follows the selected cell; Search stays detached, and
+the compact dock still expands without moving keyboard focus away from
+the selected tab. Header icon targets stay 44 CSS px rather than scaling with
+the type. Learn and Exam grow within the space left between them.
+
+Verify by measuring the entire label and target, not just page overflow.
+Try 320px at 200%, all four tab positions, Search open and close, the safe
+bottom inset, and keyboard expansion. Repeat at regular size to confirm the
+single row survives. Physical iPhone Safari, Home Screen, and VoiceOver
+remain separate release checks.

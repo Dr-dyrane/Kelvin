@@ -79,19 +79,20 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
           {minimized ? (
             <button type="button" aria-label={`Show tabs, current page ${current.label}`} aria-expanded={false}
               onClick={(event) => { focusTabs.current = event.detail === 0; expand(); }}
-              className={`kelvin-dock-current kelvin-motion-touch grid size-12 place-items-center rounded-full ${T.orb}`}>
-              <CurrentIcon className="size-5" aria-hidden="true" />
+              className={`kelvin-dock-current kelvin-dock-orb kelvin-motion-touch grid place-items-center rounded-full ${T.orb}`}>
+              <CurrentIcon size={20} aria-hidden="true" />
             </button>
           ) : (
             <nav ref={navRef} aria-label="Kelvin tabs"
-              style={{ '--kelvin-switch-inset': '.375rem', '--kelvin-switch-count': items.length, '--kelvin-switch-index': currentIndex }}
-              className={`kelvin-dock-expanded kelvin-glass-switch grid grid-cols-4 p-1.5 rounded-full items-stretch ${T.glass}`}>
+              style={{ '--kelvin-switch-count': items.length, '--kelvin-switch-index': currentIndex,
+                '--kelvin-switch-col': currentIndex % 2, '--kelvin-switch-row': Math.floor(currentIndex / 2) }}
+              className={`kelvin-dock-expanded kelvin-glass-switch grid items-stretch ${T.glass}`}>
               <GlassSelection />
               {items.map(({ id, label, Icon }) => (
                 <button key={id} type="button" aria-label={label} aria-current={tab === id ? 'page' : undefined}
                   onClick={() => setTab(id)}
-                  className="kelvin-glass-button kelvin-type-small min-h-11 min-w-0 rounded-full flex flex-col items-center justify-center gap-0.5">
-                  <Icon className="size-4 shrink-0" aria-hidden="true" /><span aria-hidden="true" className="max-w-full truncate">{label}</span>
+                  className="kelvin-glass-button kelvin-type-small kelvin-dock-tab min-w-0 rounded-full flex items-center justify-center">
+                  <Icon size={16} className="shrink-0" aria-hidden="true" /><span aria-hidden="true" className="kelvin-dock-tab-label">{label}</span>
                 </button>
               ))}
             </nav>
@@ -99,12 +100,12 @@ export default function MobileDock({ T, items, tab, setTab, minimized, expand, o
         </div>
         {action && minimized && <button type="button" onClick={action.onPress} aria-label={action.ariaLabel ?? action.label}
           className={`kelvin-dock-inline kelvin-type-label kelvin-motion-touch flex flex-1 items-center justify-center gap-1.5 min-w-0 min-h-12 rounded-full px-3 ${T.glass}`}>
-          {ActionIcon && <ActionIcon className="size-4 shrink-0" aria-hidden="true" />}
-          <span className="min-w-0 truncate">{action.label}</span>
+          {ActionIcon && <ActionIcon size={16} className="shrink-0" aria-hidden="true" />}
+          <span className="min-w-0 wrap-anywhere text-center">{action.label}</span>
         </button>}
         <button type="button" aria-label="Search Kelvin" onClick={onSearch}
-          className={`kelvin-motion-touch ml-auto size-12 shrink-0 rounded-full grid place-items-center pointer-events-auto ${T.orb}`}>
-          <Search className="size-5" aria-hidden="true" />
+          className={`kelvin-motion-touch ml-auto kelvin-dock-orb shrink-0 rounded-full grid place-items-center pointer-events-auto ${T.orb}`}>
+          <Search size={20} aria-hidden="true" />
         </button>
       </div>
     </div>

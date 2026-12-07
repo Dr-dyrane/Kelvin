@@ -1,15 +1,59 @@
+:root {
+  --kelvin-chrome-target: 44px;
+  --kelvin-dock-orb-size: 48px;
+  --kelvin-dock-gap: 10px;
+}
 @layer components {
-  .kelvin-dock-row { gap: .625rem; }
+  .kelvin-dock-row { gap: var(--kelvin-dock-gap); }
   .kelvin-dock-primary {
     position: relative;
-    inline-size: calc(100% - 3.625rem);
+    inline-size: calc(100% - var(--kelvin-dock-orb-size) - var(--kelvin-dock-gap));
     flex: 0 0 auto;
-    min-width: 0;
-    min-height: 3rem;
+    min-inline-size: 0;
+    min-block-size: var(--kelvin-dock-orb-size);
+    container: kelvin-dock / inline-size;
   }
-  .kelvin-dock-expanded { width: 100%; pointer-events: auto; }
+  .kelvin-dock-orb {
+    inline-size: var(--kelvin-dock-orb-size);
+    block-size: var(--kelvin-dock-orb-size);
+  }
+  .kelvin-dock-expanded {
+    --kelvin-switch-inset: 6px;
+    width: 100%;
+    padding: var(--kelvin-switch-inset);
+    border-radius: 9999px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    pointer-events: auto;
+  }
+  .kelvin-dock-tab { min-block-size: var(--kelvin-chrome-target); flex-direction: column; gap: .125rem; }
+  .kelvin-dock-tab-label {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
   .kelvin-dock-current, .kelvin-dock-inline { pointer-events: auto; }
-  .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-primary { inline-size: 3rem; }
+  .kelvin-mobile-dock[data-minimized="true"] .kelvin-dock-primary { inline-size: var(--kelvin-dock-orb-size); }
+
+  /* Let the words decide the layout; the query also responds to larger type. */
+  @container kelvin-dock (inline-size < 12rem) {
+    .kelvin-dock-expanded {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      border-radius: 24px;
+    }
+    .kelvin-dock-expanded .kelvin-glass-selection {
+      inset-block: var(--kelvin-switch-inset) auto;
+      width: calc((100% - 2 * var(--kelvin-switch-inset)) / 2);
+      height: calc((100% - 2 * var(--kelvin-switch-inset)) / 2);
+      transform: translate(calc(var(--kelvin-switch-col) * 100%), calc(var(--kelvin-switch-row) * 100%));
+    }
+    .kelvin-dock-tab {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 2px 4px;
+      padding: 4px 2px;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-dock-primary { transition: inline-size var(--kelvin-motion-capsule) var(--kelvin-ease-settle); }
     .kelvin-dock-current, .kelvin-dock-inline, .kelvin-dock-accessory { animation: kelvin-answer-reveal var(--kelvin-motion-dock-item) var(--kelvin-ease-settle); }

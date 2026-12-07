@@ -346,7 +346,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
                 <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.blue.solid}`}><Sparkles className="w-4 h-4 text-white" /></div>
                 <div className="min-w-0"><div className="kelvin-weight-medium text-sm truncate">Kelvin</div><div className={`kelvin-weight-medium text-[10px] ${T.muted}`}>EPA 608 study guide</div></div>
               </div>
-              <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Appearance: ${themeLabel(themeMode)}`} aria-label={`Appearance: ${themeLabel(themeMode)}`}><ThemeIcon className="w-4 h-4" /></button>
+              <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Appearance: ${themeLabel(themeMode)}`} aria-label={`Appearance: ${themeLabel(themeMode)}`}><ThemeIcon size={16} aria-hidden="true" /></button>
             </div>
             <button type="button" onClick={openSearch}
               className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
@@ -380,9 +380,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
-            <div className="relative size-11">
-              <button type="button" onClick={cycleTheme} aria-label="Appearance" title={themeLabel(themeMode)} className={`kelvin-motion-touch w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
-                <ThemeIcon className="w-4 h-4" />
+            <div className="relative kelvin-header-target">
+              <button type="button" onClick={cycleTheme} aria-label="Appearance" title={themeLabel(themeMode)} className={`kelvin-motion-touch kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
+                <ThemeIcon size={16} aria-hidden="true" />
               </button>
               {!online && <span role="status" title="Offline; your study material is still available"
                 className={`pointer-events-none absolute -bottom-0.5 -right-0.5 size-5 grid place-items-center rounded-full ${T.C.amber.soft}`}>
@@ -392,8 +392,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
             <button type="button" onClick={e => { assessmentLaunch.current = e.currentTarget; sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
               aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
-              className={`kelvin-motion-touch relative w-11 h-11 rounded-full flex items-center justify-center ${T.orb}`}>
-              <Zap className="w-4 h-4" aria-hidden="true" />
+              className={`kelvin-motion-touch relative kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
+              <Zap size={16} aria-hidden="true" />
               {dueBadge > 0 && <>
                 <span aria-hidden="true" className={`kelvin-weight-semibold absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] tabular-nums flex items-center justify-center ${T.C.amber.solid}`}>{dueBadge}</span>
                 <span className="sr-only" id="kelvin-review-count">{dueBadge} to review</span>

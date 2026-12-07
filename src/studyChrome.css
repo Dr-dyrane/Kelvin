@@ -28,10 +28,22 @@
     }
     .kelvin-mobile-header {
       --kelvin-header-edge: max(var(--kelvin-gutter), calc((100% - 36rem) / 2 + var(--kelvin-gutter)));
-      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      grid-template-columns: var(--kelvin-chrome-target) minmax(0, 1fr) var(--kelvin-chrome-target);
+      column-gap: 4px;
       align-items: center;
       padding: calc(var(--safe-top) + .75rem) var(--kelvin-header-edge) .625rem;
     }
+  }
+
+  .kelvin-header-target {
+    inline-size: var(--kelvin-chrome-target);
+    block-size: var(--kelvin-chrome-target);
+  }
+  .kelvin-lens-mobile { inline-size: min(100%, max(152px, 9.5rem)); }
+  .kelvin-lens-mobile-label {
+    min-block-size: 32px;
+    block-size: 100%;
+    overflow-wrap: anywhere;
   }
 
   .kelvin-rail-choice { background-color: var(--kelvin-glass); color: var(--kelvin-ink); }
