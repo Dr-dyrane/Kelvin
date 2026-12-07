@@ -208,12 +208,21 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     manualOpener.current = opener;
     setVerbatimCh(chapter);
   }
-  function startRecall(event) {
-    if (!nextReview) return;
+  function openRecall(chapter, opener) {
+    if (!chapter) return;
     sfx.tap();
-    reviewOpener.current = event?.currentTarget ?? pathAction.current;
-    setReviewId(nextReview.id);
+    reviewOpener.current = opener;
+    setReviewId(chapter.id);
     setReviewPick(null);
+  }
+  function startRecall(event) {
+    openRecall(nextReview, event?.currentTarget ?? pathAction.current);
+  }
+  function openRecallFromDrills() {
+    if (!dueList.length) return;
+    setExamOpen(false);
+    setInitialQuestionId(null);
+    openRecall(dueList[0], assessmentLaunch.current);
   }
   function closeRecall() {
     if (reviewPick === null && reviewId && !deferred.includes(reviewId)) setDeferred(prior => [...prior, reviewId]);
@@ -224,6 +233,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     searchLaunch.current = event?.currentTarget ?? document.activeElement;
     sfx.tap();
     setSearchOpen(true);
+  }
+  function openDrills(event) {
+    assessmentLaunch.current = event.currentTarget;
+    sfx.tap();
+    setInitialQuestionId(null);
+    setExamMode('practice');
+    setExamDom('All');
+    setExamOpen(true);
   }
   function openTypePractice(section) {
     assessmentLaunch.current = studyOptionsLaunch.current;
@@ -367,7 +384,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
             <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
-            <button type="button" onClick={e => { assessmentLaunch.current = e.currentTarget; sfx.tap(); setExamMode('practice'); setExamOpen(true); }}
+            <button type="button" onClick={openDrills} aria-haspopup="dialog"
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
               <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /><span>Drills &amp; Proctor</span>
               {dueBadge > 0 && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${T.C.amber.solid}`} aria-label={`${dueBadge} to review`}>{dueBadge}</span>}
@@ -390,7 +407,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               </span>}
             </div>
             <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
-            <button type="button" onClick={e => { assessmentLaunch.current = e.currentTarget; sfx.tap(); setExamMode('practice'); setExamDom('All'); setExamOpen(true); }} aria-label="Drills & Proctor"
+            <button type="button" onClick={openDrills} aria-haspopup="dialog" aria-label="Drills & Proctor"
               aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
               className={`kelvin-motion-touch relative kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
               <Zap size={16} aria-hidden="true" />
@@ -584,6 +601,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
+        dueLessonCount={dueList.length} onRecallDue={openRecallFromDrills}
         onClose={() => { setExamOpen(false); setInitialQuestionId(null); }} T={T} sfx={sfx}
         missedIds={missedIds} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />

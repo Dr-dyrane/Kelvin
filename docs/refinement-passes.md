@@ -225,3 +225,11 @@ A check still means a remembered or applied lesson; the amber retry icon
 still means more practice. The current-step outline and scroll spotlight
 keep their separate cues, so color is not the only way to read progress.
 Contrast preferences flatten the orb finish without removing the glyph.
+
+### Pass log · Make the review badge actionable
+
+The lightning badge counts due lessons and saved Core questions. The
+default Drills view now shows the matching review actions and counts only
+when there is work to do. Memory Refresh opens the existing lesson recall
+sheet; Retry missed questions opens the saved questions without revealing
+old answers. Completing reviews updates the badge. Proctor is unchanged.

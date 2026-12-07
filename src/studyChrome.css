@@ -281,3 +281,9 @@
   .kelvin-practice-sheet .kelvin-assessment-toolbar { gap: 4px; }
   .kelvin-practice-mode { padding-inline: 6px; }
 }
+
+@layer components {
+  .kelvin-practice-review > .kelvin-identity-row {
+    min-block-size: 44px;
+  }
+}

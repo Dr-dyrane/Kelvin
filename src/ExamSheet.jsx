@@ -9,11 +9,12 @@ import ChoiceSheet from './ChoiceSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
 import PracticeResources from './PracticeResources.jsx';
+import { IdentityRow } from './StudyIdentity.jsx';
 import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, returnFocusRef }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -38,6 +39,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const resourcesTrigger = useRef(null);
   const resourcesHeading = useRef(null);
   const resourcesReturn = useRef(null);
+  const questionHeading = useRef(null);
+  const focusRetriedQuestion = useRef(false);
   const [seed, setSeed] = useState(1);
   const [cDisp, setCDisp] = useState('0');
   const [cMem, setCMem] = useState(null);
@@ -51,6 +54,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     setConfirmRestart(false);
     restoreFocus.current = null;
     resourcesReturn.current = null;
+    focusRetriedQuestion.current = false;
     setMissingQuestion(false);
     setAttemptReview(null);
     if (initialMode === 'practice' && initialQuestionId != null) {
@@ -203,6 +207,30 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const canReviewMissed = attemptMistakes.length > 0;
   const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
+  const showDue = mode === 'practice' && dom === 'All' && !showingReference
+    && !missingQuestion && initialQuestionId == null && (dueLessonCount > 0 || missedIds.length > 0);
+  useIso(() => {
+    if (!open || !focusRetriedQuestion.current) return;
+    focusRetriedQuestion.current = false;
+    questionHeading.current?.focus({ preventScroll: true });
+  }, [open, dom]);
+  function openMissedReview() {
+    // Keep this round stable while confident correct answers remove entries
+    // from the saved queue. A new round can then start with what's left.
+    const ids = [...missedIds];
+    if (!ids.length) return;
+    sfx.tap();
+    focusRetriedQuestion.current = true;
+    setAttemptReview(ids);
+    setDom('Focus');
+    setPracticeIdx(0);
+    setConf('sure');
+    setPracticeAnswers(previous => {
+      const next = { ...previous };
+      ids.forEach(id => { delete next[id]; });
+      return next;
+    });
+  }
   const clearReference = () => { setTool(null); setShowGrid(false); };
 
   return (
@@ -264,6 +292,14 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             className={`kelvin-type-label min-h-11 w-full rounded-full ${T.C.red.soft}`}>Restart test</button>
         </section>
       ) : <>
+        {showDue && <section aria-label="Ready to review" className={`kelvin-identity-group kelvin-practice-review ${T.well}`}>
+          {dueLessonCount > 0 && <IdentityRow T={T} compact identity="storyFocus" title="Quick Memory Refresh"
+            value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
+            onClick={onRecallDue} />}
+          {missedIds.length > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Retry missed questions"
+            value={missedIds.length} label={`Retry missed questions · ${missedIds.length} to review`}
+            onClick={openMissedReview} />}
+        </section>}
         {mode === 'practice' && !showingReference && <div className="kelvin-practice-shortcuts">
             <StudyPicker T={T} concise shortLabel="Topics" label="Practice topic" value={dom}
               onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
@@ -341,7 +377,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                 </button>
               </div>
             )}
-            <h3 className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
+            <h3 ref={mode === 'practice' ? questionHeading : undefined} tabIndex={mode === 'practice' ? -1 : undefined} className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
             {mode === 'practice' && !typeBank && <div role="group" aria-label="Answer confidence"
               className="kelvin-practice-confidence">
               <span className={`kelvin-type-caption ${T.sub}`}>Confidence</span>
