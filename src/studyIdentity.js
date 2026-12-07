@@ -23,6 +23,7 @@ export const STUDY_IDENTITY = Object.freeze({
   compare: ['ArrowLeftRight', 'violet'],
   equipment: ['Box', 'blue'],
   pt: ['Thermometer', 'blue'],
+  ptTable: ['Table2', 'blue'],
   cycle: ['Fan', 'blue'],
   vacuum: ['Gauge', 'violet'],
   tank: ['Cylinder', 'amber'],

@@ -24,7 +24,13 @@
     padding: .45rem .625rem;
     text-align: start;
   }
-  .kelvin-trail-heading-copy { flex: 1 1 0%; min-inline-size: 0; }
+  .kelvin-trail-heading-copy {
+    display: grid;
+    align-content: center;
+    gap: .125rem;
+    flex: 1 1 0%;
+    min-inline-size: 0;
+  }
   .kelvin-trail-shortcuts {
     display: grid;
     grid-template-columns: repeat(var(--trail-shortcut-columns), minmax(0, 1fr));
@@ -33,6 +39,14 @@
     text-align: center;
     color: var(--kelvin-secondary);
   }
+  .kelvin-trail-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3125rem;
+  }
+  .kelvin-trail-shortcut svg { flex: none; }
+  .kelvin-trail-shortcut span { overflow-wrap: anywhere; }
   .kelvin-trail-shortcuts button:active { background: color-mix(in srgb, currentColor 8%, transparent); }
   .kelvin-trail-track { position: relative; isolation: isolate; }
   .kelvin-trail-track > svg {

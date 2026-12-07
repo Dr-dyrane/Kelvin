@@ -4,13 +4,13 @@ import ChoiceSheet from './ChoiceSheet.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
-import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { IdentityGlyph, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
 const UNITS = {
-  u1: [{ id: 'machines', identity: 'equipment', title: 'Match machines to certification types', chapter: 2, stage: 'rules' }],
+  u1: [{ id: 'machines', identity: 'equipment', short: 'Equipment types', title: 'Match machines to certification types', chapter: 2, stage: 'rules' }],
   u2: [
-    { id: 'cycle', identity: 'cycle', title: 'Cooling Cycle', chapter: 5, stage: 'cycle' },
-    { id: 'pt', identity: 'pt', title: 'P/T Chart', chapter: 6 },
+    { id: 'cycle', identity: 'cycle', short: 'Cycle', title: 'Cooling Cycle', chapter: 5, stage: 'cycle' },
+    { id: 'pt', identity: 'ptTable', title: 'P/T Chart', chapter: 6 },
     { id: 'gauges', identity: 'pressure', title: 'Gauges', chapter: 7, stage: 'cycle' },
   ],
   u3: [
@@ -18,17 +18,17 @@ const UNITS = {
     { id: 'safety', identity: 'safety', title: 'Safety classes', chapter: 10 },
     { id: 'blend', identity: 'blend', title: 'Bubble & dew', chapter: 11 },
   ],
-  u4: [{ id: 'recovery', identity: 'refrigerant', title: 'Read a recovery machine label', chapter: 14 }],
+  u4: [{ id: 'recovery', identity: 'storyRecovery', short: 'Recovery machine label', title: 'Read a recovery machine label', chapter: 14 }],
   u5: [
     { id: 'vacuum', identity: 'vacuum', title: 'Vacuum gauge', chapter: 15 },
-    { id: 'cylinders', identity: 'tank', title: 'Cylinder markings', chapter: 16 },
+    { id: 'cylinders', identity: 'tank', short: 'Cylinders', title: 'Cylinder markings', chapter: 16 },
   ],
 };
 const GUIDES = Object.values(UNITS).flat();
 const clear = 'kelvin-glass-clear kelvin-canvas-control kelvin-choice-press';
 const WALKTHROUGH_TITLE = 'Walk through pages 3–4';
 
-export function GuideDepthCue({ T }) {
+export function GuideDepthCue({ T, identity = 'diagrams' }) {
   const motion = useRef(null);
   useEffect(() => {
     const art = motion.current;
@@ -42,23 +42,24 @@ export function GuideDepthCue({ T }) {
     return () => observer.disconnect();
   }, []);
   return <span className="kelvin-guide-depth-slot" aria-hidden="true">
-    <span className="kelvin-guide-depth-art" ref={motion}><IdentityOrb identity="diagrams" T={T} compact /></span>
+    <span className="kelvin-guide-depth-art" ref={motion}><IdentityOrb identity={identity} T={T} compact /></span>
   </span>;
 }
 
 export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, progress }) {
   const entries = UNITS[unitId] ?? [];
   const walkthrough = unitId === 'u2';
-  const primary = walkthrough ? { id: 'pages34', detail: 'Pages 3–4 · Cycle, P/T chart, and gauges' }
-    : entries.length === 1 ? { id: entries[0].id, detail: entries[0].title } : null;
+  const primary = walkthrough ? { id: 'pages34', hint: 'Guided walkthrough · pp. 3–4', label: WALKTHROUGH_TITLE }
+    : entries.length === 1 ? { id: entries[0].id, hint: entries[0].short, label: entries[0].title } : null;
+  const identity = entries[0]?.identity ?? 'chapter';
   const shortcuts = entries.length > 1 ? entries : [];
   const titleContent = <>
-    {walkthrough ? <GuideDepthCue T={T} /> : <IdentityOrb identity={entries[0]?.identity ?? 'chapter'} T={T} compact />}
+    {walkthrough ? <GuideDepthCue T={T} identity={identity} /> : <IdentityOrb identity={identity} T={T} compact />}
     <span className="kelvin-trail-heading-copy">
       <span className="block kelvin-type-row-title">{title}</span>
-      {primary && <span className={`block kelvin-type-caption ${T.muted}`}>{primary.detail}</span>}
+      {primary && <span className={`block kelvin-type-small ${T.muted}`}>{primary.hint}</span>}
     </span>
-    <span aria-label={`${progress[0]} of ${progress[1]} finished`} className={`kelvin-type-caption tabular-nums ${T.muted}`}>
+    <span aria-label={`${progress[0]} of ${progress[1]} finished`} className={`kelvin-type-small tabular-nums ${T.muted}`}>
       {progress.join('/')}
     </span>
     {primary && <ChevronRight size={15} className="shrink-0" aria-hidden="true" />}
@@ -68,16 +69,19 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
       <h2 className="min-w-0" id={headingId}>
         {primary
           ? <button type="button" aria-haspopup="dialog"
-              aria-label={walkthrough ? `${title}: ${WALKTHROUGH_TITLE}` : `${title}: ${primary.detail}`}
+              aria-label={`${title}: ${primary.label}`}
               className="kelvin-trail-heading kelvin-choice-press focus-visible:outline-2"
               onClick={event => onOpen(primary.id, event.currentTarget)}>{titleContent}</button>
           : <span className="kelvin-trail-heading">{titleContent}</span>}
       </h2>
       {shortcuts.length > 0 && <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}
         className="kelvin-trail-shortcuts" style={{ '--trail-shortcut-columns': shortcuts.length }}>
-        {shortcuts.map(({ id, title: name }) => <button type="button" key={id} aria-haspopup="dialog"
-          className="kelvin-choice-press kelvin-type-caption min-w-0 min-h-11 rounded-full px-1 py-1.5 focus-visible:outline-2"
-          onClick={event => onOpen(id, event.currentTarget)}>{name}</button>)}
+        {shortcuts.map(({ id, identity, title: name, short }) => <button type="button" key={id} aria-haspopup="dialog" aria-label={name}
+          className="kelvin-trail-shortcut kelvin-choice-press kelvin-type-caption min-w-0 min-h-11 rounded-full px-1 py-1.5 focus-visible:outline-2"
+          onClick={event => onOpen(id, event.currentTarget)}>
+          <IdentityGlyph identity={identity} data-path-glyph={identity} size={14} strokeWidth={1.7} aria-hidden="true" />
+          <span className="min-w-0">{short ?? name}</span>
+        </button>)}
       </div>}
     </header>
   );
