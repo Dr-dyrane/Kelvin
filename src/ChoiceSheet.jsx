@@ -6,10 +6,20 @@ import { useIso } from './appHooks.js';
 // A fallback for interrupted animations or engines that omit animationend.
 const EXIT_FALLBACK = 260;
 
+function canScrollVertically(target, region, delta) {
+  for (let node = target; node; node = node.parentElement) {
+    const max = node.scrollHeight - node.clientHeight;
+    if (max > 1 && /^(auto|scroll)$/.test(getComputedStyle(node).overflowY)
+      && (delta > 0 ? node.scrollTop < max - 1 : node.scrollTop > 1)) return true;
+    if (node === region) break;
+  }
+  return false;
+}
+
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
   children, roomy = false, icon: Icon, header, footer, contentKey,
-  studyHeight = false, className = '', viewportStyle, initialFocusRef, returnFocusRef,
+  studyHeight = false, containPageScroll = false, className = '', viewportStyle, initialFocusRef, returnFocusRef,
 }) {
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -65,19 +75,48 @@ export default function ChoiceSheet({
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const stopIfReduced = event => { if (event.matches) finishDismiss(); };
     preference.addEventListener?.('change', stopIfReduced);
-    // The body handles its own contained scroll. Avoid propelling the document
-    // from the scrim, title, or handle, without changing the document viewport.
+    // At the ends (or when the panel fits), never hand the gesture to the
+    // document. Keep horizontal swipes and two-finger zoom inside the body.
+    let gesture;
+    const trackTouch = event => {
+      const touch = event.touches[0];
+      gesture = event.touches.length === 1 ? {
+        id: touch.identifier, x: touch.clientX, y: touch.clientY, lastY: touch.clientY, axis: null,
+      } : null;
+    };
     const keepScrollInBody = event => {
       const target = event.target;
       const front = target.closest?.('dialog[open]');
       if (front && front !== el) return;
-      if (!el.contains(target) || !target.closest?.('[data-kelvin-sheet-scroll]')) event.preventDefault();
+      const region = target.closest?.('[data-kelvin-sheet-scroll]');
+      if (!region || !el.contains(region)) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      if (!containPageScroll) return;
+      let delta = event.deltaY;
+      if (event.type === 'touchmove') {
+        const touch = event.touches[0];
+        if (event.touches.length !== 1 || !gesture || gesture.id !== touch.identifier) return;
+        if (!gesture.axis) {
+          const x = Math.abs(touch.clientX - gesture.x);
+          const y = Math.abs(touch.clientY - gesture.y);
+          if (Math.max(x, y) < 5) return;
+          gesture.axis = x > y ? 'horizontal' : 'vertical';
+        }
+        delta = gesture.lastY - touch.clientY;
+        gesture.lastY = touch.clientY;
+        if (gesture.axis === 'horizontal') return;
+      } else if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(delta)) return;
+      if (delta && !canScrollVertically(target, region, delta) && event.cancelable) event.preventDefault();
     };
+    if (containPageScroll) window.addEventListener('touchstart', trackTouch, { passive: true, capture: true });
     window.addEventListener('wheel', keepScrollInBody, { passive: false, capture: true });
     window.addEventListener('touchmove', keepScrollInBody, { passive: false, capture: true });
     (initialFocusRef?.current ?? heading.current ?? el).focus({ preventScroll: true });
     return () => {
       preference.removeEventListener?.('change', stopIfReduced);
+      if (containPageScroll) window.removeEventListener('touchstart', trackTouch, true);
       window.removeEventListener('wheel', keepScrollInBody, true);
       window.removeEventListener('touchmove', keepScrollInBody, true);
       window.clearTimeout(closeTimer.current);
@@ -93,14 +132,14 @@ export default function ChoiceSheet({
         });
       }
     };
-  }, [open, initialFocusRef, returnFocusRef]);
+  }, [open, initialFocusRef, returnFocusRef, containPageScroll]);
 
   if (!open || typeof document === 'undefined') return null;
   const custom = typeof header === 'function';
   const headerContent = custom ? header(dismiss) : null;
   return createPortal(
     <dialog ref={dialog} aria-label={custom ? label : undefined} aria-labelledby={custom ? undefined : id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
-      data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
+      data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell} ${className}`}
       onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); escape(); } }}
       onAnimationEnd={event => {

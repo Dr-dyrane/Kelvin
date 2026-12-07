@@ -147,3 +147,10 @@
     padding-block-end: calc(.75rem + var(--safe-bottom));
   }
 }
+
+/* Suppress viewport scroll for this sheet without fixing the body in place.
+   The dialog body remains a native scrollport and releases on dismissal. */
+:root:has(.kelvin-choice-sheet[data-contain-page-scroll][open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

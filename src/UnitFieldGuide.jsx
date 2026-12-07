@@ -47,7 +47,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
     setPhase(target);
   }
 
-  const action = `kelvin-choice-press min-w-0 min-h-11 flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption ${T.chip}`;
+  const action = `kelvin-choice-press min-w-0 min-h-11 flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption kelvin-canvas-control kelvin-glass-clear`;
   const footer = phase === 'example' ? (
     <div className="grid grid-cols-2 gap-2">
       <button ref={tableAction} type="button" className={action} onClick={() => go('table')}><Table2 size={16} className="shrink-0" aria-hidden="true" />Full table</button>
@@ -58,7 +58,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   );
 
   return (
-    <ChoiceSheet T={T} label="P/T Chart" side="right" roomy studyHeight footer={footer} contentKey={phase}
+    <ChoiceSheet T={T} label="P/T Chart" side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
       onClose={onClose} onEscape={phase === 'example' ? undefined : () => go('example')} returnFocusRef={returnFocusRef}>
       <section ref={pane} tabIndex={-1} aria-label={phase === 'table' ? 'Full P/T table' : phase === 'curve' ? 'Live P/T curve' : 'Worked example'} className="min-w-0 focus:outline-none">
           {phase === 'curve'
@@ -74,7 +74,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   const { title, chapter } = GUIDES.find(guide => guide.id === guideId);
   if (guideId === 'pt') return <PressureGuide {...{ T, sfx, lens, chapter, onClose, returnFocusRef }} />;
   return (
-    <ChoiceSheet T={T} label={title} side="right" roomy onClose={onClose} returnFocusRef={returnFocusRef}>
+    <ChoiceSheet T={T} label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <InteractiveStage kind="cycle" chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
     </ChoiceSheet>
   );
