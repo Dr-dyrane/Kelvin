@@ -1,3 +1,4 @@
+import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
 import { Bookmark, ChevronDown, Ellipsis, Layers3, Zap } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -110,6 +111,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
 export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve }) {
   const [atEnd, setAtEnd] = useState(false);
+  const nextTurn = useIconTurn();
   const updateScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -132,6 +134,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     const top = el.getBoundingClientRect().top;
     const next = [...el.querySelectorAll(':scope > article')].find(card => card.getBoundingClientRect().top > top + 8);
     if (!next) return;
+    nextTurn.play();
     sfx.tap();
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     el.scrollTo({ top: el.scrollTop + next.getBoundingClientRect().top - top, behavior });
@@ -149,7 +152,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
           <svg className="kelvin-reel-travel" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="19" pathLength="1" />
           </svg>
-          <ChevronDown size={19} aria-hidden="true" />
+          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ChevronDown size={19} /></span>
         </button>}
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"

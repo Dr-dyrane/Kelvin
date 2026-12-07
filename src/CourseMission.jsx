@@ -8,6 +8,7 @@ import LessonCardStack from './LessonCardStack.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
+import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import { getCourseMission } from './courseMissions.js';
@@ -62,6 +63,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
   const [pick, setPick] = useState(draft?.pick ?? null);
   const [claim] = useState(createMissionActionGuard);
+  const nextTurn = useIconTurn();
   const scroller = useRef(null);
   const overlay = useRef(null);
   useLegacyOverlay(true, overlay, onClose);
@@ -94,7 +96,10 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   function advance() {
     if (!canAdvance || !claim(step, 'advance')) return;
     sfx.tap();
-    if (step < 2) setStep(step + 1);
+    if (step < 2) {
+      nextTurn.play();
+      setStep(step + 1);
+    }
     else onFinish(chapter.id, !correct, correct && attempt === 0, true);
   }
   return (
@@ -141,7 +146,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
         <button type="button" disabled={!canAdvance} onClick={advance}
           className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label pointer-events-auto flex min-h-12 items-center justify-center gap-2 rounded-full px-5 ${T.glass}`}>
-          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : pressurePilot && pick === null ? 'Finish' : correct ? 'Finish mission' : 'Finish for now'}<ArrowRight size={16} aria-hidden="true" />
+          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : pressurePilot && pick === null ? 'Finish' : correct ? 'Finish mission' : 'Finish for now'}
+          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ArrowRight size={16} /></span>
         </button>
       </footer>
     </LessonSurface>

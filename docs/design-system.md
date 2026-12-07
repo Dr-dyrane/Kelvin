@@ -64,3 +64,12 @@ the animation never ends. Turning on Reduce Motion during a return closes
 it immediately. Each answer and advance is accepted once per mission step;
 learners do not wait for animation to finish before taking a valid action.
 The pressure trace moves a highlight, not the already-readable numbers.
+
+### Pull back, then turn
+
+Kelvin's directional cue uses the shared icon-turn duration and scale: the
+glyph gets smaller before it rotates. Forward and back turn in opposite
+directions. A fan can make one full turn; directional arrows get a short turn
+and settle back to their intended direction. Use it on intentional changes,
+not idle decoration. The control's hit area stays put and the action never
+waits for the icon. Skip or cancel the motion with Reduce Motion.

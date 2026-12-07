@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { useIconTurn } from './useIconTurn.js';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
 
@@ -19,6 +20,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
   const [row, setRow] = useState(CASE.saturation);
   const heading = useRef(null);
   const detailButton = useRef(null);
+  const tableTurn = useIconTurn();
   const pendingFocus = useRef(null);
   const current = STEPS[step];
 
@@ -38,6 +40,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
   }
 
   function toggleReference() {
+    tableTurn.play(full ? -1 : 1);
     sfx.tap();
     pendingFocus.current = full ? 'detail' : 'heading';
     if (full) setRow(CASE.saturation);
@@ -48,7 +51,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     <div className="space-y-1">
       {current.id === 'chart' && <button ref={detailButton} type="button" onClick={toggleReference}
         className={`${action} flex mx-auto items-center gap-2 kelvin-canvas-control kelvin-glass-clear`}>
-        {full ? <ArrowLeft size={15} aria-hidden="true" /> : <Table2 size={15} aria-hidden="true" />}
+        <span ref={tableTurn.ref} aria-hidden="true" className="kelvin-turn-glyph">{full ? <ArrowLeft size={15} /> : <Table2 size={15} />}</span>
         {full ? 'Back to worked example' : 'Open full P/T table'}
       </button>}
       <div role="group" aria-label="Walkthrough steps" className="grid grid-cols-3 gap-1.5">

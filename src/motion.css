@@ -9,6 +9,8 @@
   --kelvin-motion-pane: 190ms;
   --kelvin-motion-pane-depth: 235ms;
   --kelvin-motion-trace: 340ms;
+  --kelvin-motion-icon-turn: 340ms;
+  --kelvin-icon-turn-scale: .78;
   --kelvin-motion-lesson-return: 180ms;
 }
 
@@ -30,6 +32,13 @@
     width: auto;
     height: 2.75rem;
     transform: translateY(calc(var(--kelvin-switch-index) * var(--kelvin-nav-stride)));
+  }
+  .kelvin-turn-glyph {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    pointer-events: none;
+    transform-origin: center;
   }
   .kelvin-glass-button { position: relative; user-select: none; }
 

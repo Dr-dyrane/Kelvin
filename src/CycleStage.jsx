@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { Fan, Gauge } from 'lucide-react';
+import { useIconTurn } from './useIconTurn.js';
 
 const parts = [
   { name: 'Compressor', x: 85, y: 65, color: '#DC2626', short: 'Squeeze the gas', simple: 'Like a bike pump, squeezing the gas raises its pressure and temperature.', plainState: 'Cool gas → hot gas', state: 'Superheated vapor → hotter superheated vapor', pressure: 'Low → high', rule: 'The compressor takes in low-pressure superheated vapor and discharges high-pressure superheated vapor. It is designed to compress vapor, not liquid.' },
@@ -156,6 +158,8 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const [part, setPart] = useState(0);
   const [gauge, setGauge] = useState(0);
   const [vacuum, setVacuum] = useState(false);
+  const fanTurn = useIconTurn();
+  const gaugeTurn = useIconTurn();
   const current = parts[part];
   const exam = lens === 'exam';
   const P = T.dark ? palettes.dark : palettes.light;
@@ -176,8 +180,18 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         ? 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.'
         : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
       {!guide && <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={view === 'loop'} onClick={() => session(() => setView('loop'))} className={`${control} ${view === 'loop' ? T.C.blue.solid : T.chip}`}>{exam ? 'Refrigerant loop' : 'Follow the heat'}</button>
-        <button type="button" aria-pressed={view === 'gauge'} onClick={() => session(() => setView('gauge'))} className={`${control} ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>{exam ? 'Gauge manifold' : 'Read the gauges'}</button>
+        <button type="button" aria-pressed={view === 'loop'} onClick={() => {
+          if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => setView('loop')); }
+        }} className={`${control} inline-flex items-center gap-1.5 ${view === 'loop' ? T.C.blue.solid : T.chip}`}>
+          <span ref={fanTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Fan size={15} /></span>
+          <span>{exam ? 'Refrigerant loop' : 'Follow the heat'}</span>
+        </button>
+        <button type="button" aria-pressed={view === 'gauge'} onClick={() => {
+          if (view !== 'gauge') { fanTurn.cancel(); gaugeTurn.play(); session(() => setView('gauge')); }
+        }} className={`${control} inline-flex items-center gap-1.5 ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>
+          <span ref={gaugeTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Gauge size={15} /></span>
+          <span>{exam ? 'Gauge manifold' : 'Read the gauges'}</span>
+        </button>
       </div>}
       <div className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
         {view === 'loop' ? (
