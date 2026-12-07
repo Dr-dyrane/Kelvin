@@ -65,7 +65,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
               </th>
               {columns.map(({ name, use, tone }) => (
                 <th scope="col" key={name} className={'sticky top-0 kelvin-table-header px-1 py-2.5 text-center ' + opaque}>
-                  <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[guide && name === 'R-32' ? 'blue' : tone].soft}>{name}
+                  <span className={"kelvin-weight-medium flex min-h-11 flex-col justify-center rounded-xl leading-tight " + T.C[tone].soft}>{name}
                     <span className="kelvin-type-small ">psig</span>
                   </span>
                   {use && <span className="kelvin-type-caption mt-1 block break-words">{use}</span>}
@@ -79,7 +79,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
               const traced = active && (!practice || correct);
               return (
                 <tr key={temp} onClick={() => setPicked(temp)}
-                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + (practice && !correct ? T.C.amber.soft : guide ? T.C.blue.soft : T.C.amber.solid) : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
+                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + (practice && !correct ? T.C.amber.soft : T.C.amber.solid) : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
                   <th scope="row" className={active ? 'rounded-l-xl text-center' : 'text-center'}>
                     <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active}
                       className="kelvin-weight-medium min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
