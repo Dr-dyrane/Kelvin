@@ -426,3 +426,9 @@ title; exact drill stems and visible badges are not shortened.
 - The refillable tank puts the control beside the level and inlet feedback. The disposable fitting visibly seats in the indicated direction, with a static result when animation is reduced.
 - The work-order lesson, Lab sorter, and Reel case use the same AC cutaways. The four sorter answers reflow at larger text sizes. Story and lesson exits start from the actual interrupted pose; a resting finger pauses story advance.
 - P/T scrubbing normally applies at most one pointer update per frame and commits the final pointer position. Vertical swipes over the plot stay scroll gestures. Curve geometry stays cached per refrigerant/range and the result no longer re-enters on every reading. Published rows, calculation anchors, and exam behavior are unchanged.
+
+### First lesson to a short round
+
+- Story playback holds until the reading touch ends, even after the browser takes over a vertical pan. Swipe direction still uses Pointer Events and does not block native scrolling or zoom.
+- After a successful first mission, the next lesson remains primary. A secondary shortcut opens the existing mixed Core Quick Round and restores focus on dismissal.
+- The round names the topics missed, in learner-facing language. Question selection, answer keys, scoring, and both proctored exams are unchanged.

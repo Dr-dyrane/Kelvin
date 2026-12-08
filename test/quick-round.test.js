@@ -52,3 +52,11 @@ test('invalid or old persisted data can start a new round rather than showing a 
   assert.equal(state.history.length, 1);
   assert.equal(startQuickRound(state, [], 'retry').attempt.ids.length, 3);
 });
+
+test('beginner review labels cover each Quick Round topic without duplicates', async () => {
+  const { quickReviewTopics } = await import('../src/quickRoundCopy.js');
+  const domains = [...new Set(QUICK_ROUND_BANK.map(q => q.dom))];
+  assert.equal(quickReviewTopics(domains).length, domains.length);
+  assert.deepEqual(quickReviewTopics(['PT & Math', 'PT & Math', 'Tanks & DOT']), ['pressure and temperature', 'cylinder safety']);
+  assert.deepEqual(quickReviewTopics([]), []);
+});

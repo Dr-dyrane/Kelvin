@@ -91,6 +91,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const searchLaunch = useRef(null);
   const assessmentLaunch = useRef(null);
   const studyOptionsLaunch = useRef(null);
+  const quickRoundLaunch = useRef(null);
   const [searchQ, setSearchQ] = useState('');
   const [searchScope, setSearchScope] = useState('All');
 
@@ -258,6 +259,12 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     sfx.tap();
     setUniversal('study');
   }
+  function openQuickRound(opener) {
+    quickRoundLaunch.current = opener;
+    sfx.tap();
+    setQuickRoundOpen(true);
+  }
+
   function openProctor(opener = studyOptionsLaunch.current) {
     assessmentLaunch.current = opener;
     setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
@@ -459,7 +466,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
-              result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
+              result={result} onQuickRound={event => openQuickRound(event.currentTarget)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
@@ -616,7 +623,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         onSelect={id => {
           setStudyOptions(false);
           switch (id) {
-            case 'round': sfx.tap(); setQuickRoundOpen(true); break;
+            case 'round': openQuickRound(studyOptionsLaunch.current); break;
             case 'drills': openTypePractice('All'); break;
             case 'proctor': openProctor(); break;
             case 'typeLessons': openUniversal('study'); break;
@@ -627,7 +634,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} onClose={() => setQuickRoundOpen(false)}
+      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} returnFocusRef={quickRoundLaunch} onClose={() => setQuickRoundOpen(false)}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
         completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}

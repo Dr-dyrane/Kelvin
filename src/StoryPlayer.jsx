@@ -63,6 +63,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   const face = useRef(null);
   const quizButton = useRef(null);
   const gesture = useRef(null);
+  const contacts = useRef(new Set());
   const pending = useRef(null);
   const exitTimer = useRef(null);
   const previousTurn = useIconTurn();
@@ -135,6 +136,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     const pauseInBackground = () => {
       if (!document.hidden) return;
       gesture.current = null;
+      contacts.current.clear();
       setTrackingTouch(false);
       setPlaying(false);
     };
@@ -167,14 +169,26 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   function onPointerDown(event) {
     if (pending.current || !event.isPrimary || event.pointerType !== 'touch' || event.target.closest(interactive)) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    if (playing) setTrackingTouch(true);
+  }
+
+  // A native pan or pinch cancels pointer tracking before the fingers lift.
+  // Keep playback tied to physical contacts without consuming the gesture.
+  function onTouchStart(event) {
+    if (event.touches.length > 1) gesture.current = null;
+    if (pending.current || (!contacts.current.size && event.target.closest(interactive))) return;
+    for (const touch of Array.from(event.changedTouches)) contacts.current.add(touch.identifier);
+    setTrackingTouch(contacts.current.size > 0);
+  }
+
+  function onTouchFinish(event) {
+    for (const touch of Array.from(event.changedTouches)) contacts.current.delete(touch.identifier);
+    setTrackingTouch(contacts.current.size > 0);
   }
 
   function clearGesture(event) {
     const start = gesture.current;
     if (!start || start.id !== event.pointerId) return null;
     gesture.current = null;
-    setTrackingTouch(false);
     return start;
   }
 
@@ -232,7 +246,8 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         </div>
       </header>
       <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp} onPointerCancel={clearGesture} onLostPointerCapture={clearGesture}>
+        onPointerUp={onPointerUp} onPointerCancel={clearGesture} onLostPointerCapture={clearGesture}
+        onTouchStartCapture={onTouchStart} onTouchEndCapture={onTouchFinish} onTouchCancelCapture={onTouchFinish}>
         <div ref={face} className="kelvin-story-face">
           {!check ? <>
             {art ? <div className="kelvin-story-art"><StudyIllustration id={art} /></div>
