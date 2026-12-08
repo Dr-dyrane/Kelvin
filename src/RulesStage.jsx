@@ -1,3 +1,4 @@
+import EquipmentCutaway from './EquipmentCutaway.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -11,45 +12,38 @@ const EQUIPMENT = [
 const ANSWERS = ['Type I', 'Type II', 'Type III', 'Universal'];
 const LINE = 'kelvin-motion-mechanism';
 
-function Artwork({ item, T }) {
+function Artwork({ item, highlighted = false }) {
   const id = useId();
   const drawingRef = useRef(null);
   usePhaseReveal(drawingRef, item.id, { durationToken: '--kelvin-motion-equipment-reveal', durationFallback: 360 });
-  const accent = item.trap ? (T.dark ? '#FBBF24' : '#92400E') : item.color === 'emerald' ? (T.dark ? '#6EE7B7' : '#047857') : (T.dark ? '#93C5FD' : '#0066CC');
-  const ink = T.dark ? '#E4E4E7' : '#1F2937';
-  const shade = T.dark ? '#52525B' : '#CBD5E1';
-  const shell = T.dark ? '#3F3F46' : '#FFFFFF';
-  const plate = T.dark ? '#27272A' : '#E2E8F0';
+  const accent = item.color === 'emerald' ? 'var(--kelvin-emerald-data)' : 'var(--kelvin-blue-data)';
+  const ink = 'var(--kelvin-inset-ink)';
+  const shade = 'color-mix(in srgb, var(--kelvin-inset) 66%, var(--kelvin-muted))';
+  const shell = 'var(--kelvin-card)';
+  const plate = 'var(--kelvin-inset)';
   const fixed = { stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round', fill: 'none' };
   const reflect = { stroke: accent, strokeWidth: 3, strokeLinecap: 'round', fill: 'none' };
+  const labels = {
+    window: 'Window unit in one cabinet with a sealed refrigerant loop',
+    split: 'Indoor and outdoor units joined by refrigerant lines',
+    roof: 'Packaged rooftop unit with condenser fan and roof curb',
+    chiller: 'Centrifugal chiller with compressor and two heat exchanger vessels',
+  };
+  if (item.id === 'window' || item.id === 'split') return (
+    <div ref={drawingRef} role="img" aria-label={labels[item.id]}
+      className="kelvin-scroll-ink mx-auto grid w-full max-w-[420px] aspect-[20/9] place-items-center">
+      <EquipmentCutaway split={item.id === 'split'} revealed={highlighted} className="block h-full w-auto max-w-full max-h-full" />
+    </div>
+  );
   return (
-    <svg ref={drawingRef} viewBox="0 0 320 144" className="kelvin-scroll-ink mx-auto block h-auto w-full max-w-[420px]" role="img" aria-label={
-      { window: 'Window unit showing a sealed circuit inside a single cabinet', split: 'Indoor head and outdoor condenser joined by field-installed refrigerant lines', roof: 'Packaged rooftop unit with condenser fan and roof curb', chiller: 'Centrifugal chiller with a scroll-shaped compressor and two heat exchanger vessels' }[item.id]
-    }>
+    <svg ref={drawingRef} viewBox="0 0 320 144" className="kelvin-scroll-ink mx-auto block h-auto w-full max-w-[420px]"
+      role="img" aria-label={labels[item.id]}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
           <stop stopColor={shell}/><stop offset="1" stopColor={shade}/>
         </linearGradient>
       </defs>
       <ellipse cx="160" cy="121" rx="126" ry="8" fill={ink} opacity=".12"/>
-      {item.id === 'window' && <g>
-        <rect x="53" y="26" width="213" height="94" rx="13" fill={`url(#${id})`}/>
-        <rect x="68" y="37" width="125" height="65" rx="8" fill={plate}/>
-        {[49, 59, 69, 79, 89].map(y => <path key={y} d={`M80 ${y}h101`} {...fixed} opacity=".75"/>)}
-        <rect x="206" y="41" width="46" height="57" rx="9" fill={plate}/>
-        <path d="M218 59v18a5 5 0 0 0 5 5h14a5 5 0 0 0 5-5V59a5 5 0 0 0-5-5h-14a5 5 0 0 0-5 5Z" {...reflect}/>
-        <circle cx="230" cy="68" r="3.5" fill={accent}/>
-      </g>}
-      {item.id === 'split' && <g>
-        <rect x="30" y="31" width="126" height="41" rx="12" fill={`url(#${id})`}/>
-        <path d="M43 61h98" {...fixed}/>
-        <rect x="210" y="47" width="76" height="72" rx="10" fill={`url(#${id})`}/>
-        <circle cx="246" cy="82" r="22" fill={plate}/>
-        <path d="M246 79c-5-19 12-17 9-9l-7 11c16-11 21 5 12 7l-13-3c13 15-3 20-6 11l1-11c-15 9-23-4-14-7l14 3Z" fill={ink}/>
-        <circle cx="246" cy="82" r="4" fill={shell}/>
-        <path d="M151 68h16a8 8 0 0 1 8 8v23a7 7 0 0 0 7 7h26m-61-32h16a6 6 0 0 1 6 6v26a7 7 0 0 0 7 7h32" {...reflect}/>
-        <path d="M172 85h6m-6 9h6" {...fixed}/>
-      </g>}
       {item.id === 'roof' && <g>
         <path d="M60 103h205l21 12H42Z" fill={shade}/>
         <rect x="59" y="31" width="206" height="68" rx="8" fill={`url(#${id})`}/>
@@ -108,7 +102,7 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
     setAnswer(null);
   }
   return (
-    <section aria-label="Appliance certification sorter" className={`min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
+    <section aria-label="Appliance certification sorter" className={`kelvin-rules-sorter min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
       {!guide && <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p className={`kelvin-type-small ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
         <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
@@ -116,7 +110,7 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
       {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
       {!universal && <>
         <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
-          <Artwork item={item} T={T}/>
+          <Artwork item={item} highlighted={guide || answer !== null} />
           <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5 px-1 pb-2 text-center">
             <button type="button" aria-label={exam ? 'Previous appliance' : 'Previous machine'} onClick={() => step(-1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
             <div aria-live="polite" className="min-w-0">
@@ -132,11 +126,11 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
             <p className={`kelvin-type-callout ${T.sub}`}>{exam ? item.exam : item.simple}</p>
           </div>
         ) : <>
-        <div role="group" aria-label="Which certificate covers this appliance?" className="flex min-w-0 flex-wrap gap-1.5">
-          <p className="kelvin-type-callout basis-full ">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
+        <div role="group" aria-label="Which certificate covers this appliance?" className="kelvin-rules-answers min-w-0 gap-1.5">
+          <p className="kelvin-type-callout col-span-full">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
             <button key={type} type="button" aria-pressed={answer === type} onClick={() => { sfx?.tap?.(); setAnswer(type); }}
-              className={`kelvin-weight-semibold min-h-11 min-w-0 flex-1 rounded-full px-2.5 text-xs ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
+              className={`kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1 wrap-anywhere ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
               {type}
             </button>,
           )}
@@ -172,7 +166,9 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
   const correct = answer === item.type;
 
   useEffect(() => {
-    if (moved.current) heading.current?.focus({ preventScroll: true });
+    if (!moved.current) return;
+    moved.current = false;
+    heading.current?.focus({ preventScroll: true });
   }, [index]);
 
   function next() {
@@ -185,7 +181,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
       <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto max-w-[220px]">
-        <Artwork item={item} T={T} />
+        <Artwork item={item} highlighted={answer !== null} />
       </div>
       <div className="space-y-1">
         <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title">

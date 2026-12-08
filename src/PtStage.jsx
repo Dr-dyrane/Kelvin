@@ -67,7 +67,7 @@ const warmBlend = blendChart.rows.filter(([temp]) => temp >= 0 && temp <= 75).ma
 function Choice({ children, T, selected, onClick, tone }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onClick}
-      className={"kelvin-weight-semibold min-w-0 min-h-11 rounded-full px-3 py-1.5 text-xs leading-tight " + spring + " "
+      className={"kelvin-weight-semibold touch-manipulation min-w-0 min-h-11 rounded-full px-3 py-1.5 text-xs leading-tight " + spring + " "
         + (selected ? (tone ? T.C[tone].solid : T.chipOn) : T.chip)}>
       {children}
     </button>
@@ -108,17 +108,23 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
 
   const low = Math.floor(dew(first) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
   const high = Math.ceil(bubble(last) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
-  const { x, y } = ptScales(first, last, low, high);
-  const samples = fn => Array.from({ length: 101 }, (_, i) => {
-    const f = first + (last - first) * i / 100;
-    return [f, fn(f)];
-  });
-  const bubbleLine = ptLine(samples(bubble), x, y);
+  const { bubbleLine, dewLine, band } = useMemo(() => {
+    const { x, y } = ptScales(first, last, low, high);
+    const samples = fn => Array.from({ length: 101 }, (_, i) => {
+      const f = first + (last - first) * i / 100;
+      return [f, fn(f)];
+    });
+    const bubbleLine = ptLine(samples(bubble), x, y);
+    if (!blend) return { bubbleLine, dewLine: '', band: null };
+    const dewPoints = samples(dew);
+    const dewLine = ptLine(dewPoints, x, y);
+    const band = bubbleLine + ptLine(dewPoints.reverse(), x, y).replace(/^M/, ' L') + ' Z';
+    return { bubbleLine, dewLine, band };
+  }, [first, last, low, high, blend, bubble, dew]);
   const series = [{ name: blend ? 'Bubble' : fluid, path: bubbleLine,
     color: ptStroke(blend ? 'Bubble' : fluid), active: !blend || subcool, pressure: !blend || subcool ? pressure : null }];
-  if (blend) series.push({ name: 'Dew', path: ptLine(samples(dew), x, y), color: ptStroke('Dew'),
+  if (blend) series.push({ name: 'Dew', path: dewLine, color: ptStroke('Dew'),
     active: !subcool, dashed: true, pressure: !subcool ? pressure : null });
-  const band = blend ? bubbleLine + ptLine(samples(dew).reverse(), x, y).replace(/^M/, ' L') + ' Z' : null;
   const tempTicks = lowRange ? [-25, -15, -5, 2, 8] : [0, 15, 30, 45, 60, 75];
 
   function selectFluid(value) {
@@ -208,7 +214,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         {validLine
           ? <div className="kelvin-weight-semibold flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm tabular-nums">
             <span>{subcool ? fixed(sat) : fixed(measured)}°F − {subcool ? fixed(measured) : fixed(sat)}°F</span>
-            <output key={result} className="kelvin-type-value kelvin-motion-value" aria-label={mode === 'subcool' ? 'Subcooling result' : 'Superheat result'}>= {fixed(result)}°F</output>
+            <output key={mode} className="kelvin-type-value kelvin-motion-value" aria-label={mode === 'subcool' ? 'Subcooling result' : 'Superheat result'}>= {fixed(result)}°F</output>
           </div>
           : <p className="kelvin-type-callout ">Enter a line temperature from −100°F to 300°F.</p>}
         {result != null && (

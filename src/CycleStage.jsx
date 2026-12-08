@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Fan, Gauge } from 'lucide-react';
 import { useIconTurn } from './useIconTurn.js';
 
@@ -10,10 +10,10 @@ const parts = [
 ];
 
 const lines = [
-  { d: 'M110 65H244', tone: 'hot', arrow: 'M177 60l7 5-7 5', time: '2.35s', label: ['Hot gas', 'Hot vapor', 177, 48] },
-  { d: 'M270 91V165', tone: 'liquid', arrow: 'M265 129l5 7 5-7', time: '2s', label: ['Liquid', 'Liquid', 288, 134] },
-  { d: 'M244 191H110', tone: 'flash', arrow: 'M177 186l-7 5 7 5', time: '2.6s', label: ['Bubbly mix', 'Flash gas + liquid', 177, 220] },
-  { d: 'M85 165V91', tone: 'cool', arrow: 'M80 123l5-7 5 7', time: '2s', label: ['Cool gas', 'Cool vapor', 68, 134] },
+  { d: 'M110 65H244', tone: 'hot', arrow: 'M177 60l7 5-7 5', label: ['Hot gas', 'Hot vapor', 177, 48] },
+  { d: 'M270 91V165', tone: 'liquid', arrow: 'M265 129l5 7 5-7', label: ['Liquid', 'Liquid', 288, 134] },
+  { d: 'M244 191H110', tone: 'flash', arrow: 'M177 186l-7 5 7 5', label: ['Bubbly mix', 'Flash gas + liquid', 177, 220] },
+  { d: 'M85 165V91', tone: 'cool', arrow: 'M80 123l5-7 5 7', label: ['Cool gas', 'Cool vapor', 68, 134] },
 ];
 const palettes = {
   dark: { hot: '#FB7185', liquid: '#FBBF24', flash: '#34D399', cool: '#60A5FA', ink: '#F5F5F7', quiet: '#D4D4D8', surface: '#16161A' },
@@ -28,6 +28,37 @@ function PartSymbol({ index, ink }) {
   return <g {...style}><path d="M-13-7H9q4 0 4 4t-4 4H-9q-4 0-4 4t4 4h22M-10-12v3m7-3v3m7-3v3m7-3v3M-8 12v3m7-3v3m7-3v3" /></g>;
 }
 
+function RefrigerantFlow({ P, selected, guide }) {
+  const group = useRef(null);
+  const order = [0, 1, 2, 3].map((i) => (i + selected) % 4);
+  const points = [...order, selected].map((i) => `${parts[i].x},${parts[i].y}`);
+  const colors = [...order, selected].map((i) => P[lines[i].tone]);
+  const end = guide ? 2.2 : 4.3;
+  const firstSpan = selected % 2 === 0 ? 185 / 622 : 126 / 622;
+  const colorTimes = `0;${firstSpan};0.5;${0.5 + firstSpan};1`;
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+    for (const animation of group.current?.querySelectorAll('[data-cycle-offset]') ?? []) {
+      animation.beginElementAt?.(Number(animation.getAttribute('data-cycle-offset')));
+    }
+  }, [selected, guide]);
+
+  return <g ref={group} aria-hidden="true" data-cycle-motion className="pointer-events-none hidden motion-safe:block">
+    {[0, 1, 2].map((i) => <g key={i} opacity="0">
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.91;1" dur={`${end}s`}
+        begin="indefinite" data-cycle-offset={i * -.20} />
+      <animateMotion path={guide ? lines[selected].d : `M${points.join('L')}`} dur={`${end}s`}
+        begin="indefinite" data-cycle-offset={i * -.20} calcMode="paced" />
+      <circle r={i === 0 ? '3.8' : i === 1 ? '3.1' : '2.6'} fill={colors[0]}>
+        {!guide && <animate attributeName="fill" keyTimes={colorTimes} values={colors.join(';')} calcMode="discrete"
+          begin="indefinite" data-cycle-offset={i * -.20} dur={`${end}s`} />}
+      </circle>
+    </g>)}
+  </g>;
+}
+
 function Loop({ id, P, selected, select, divided, exam, guide }) {
   return (
     <svg viewBox="0 0 355 263" className="block h-auto w-full min-w-0" aria-labelledby={id + 'loop'} role="group">
@@ -36,31 +67,28 @@ function Loop({ id, P, selected, select, divided, exam, guide }) {
         <path d="M30 28L326 230H352V16H30Z" fill={P.hot} opacity=".09" />
         <path d="M30 28L326 230H6V28Z" fill={P.cool} opacity=".10" />
         <path d="M30 28L326 230" stroke={P.quiet} strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
-        <text x={guide ? 341 : 330} y={guide ? 16 : 21} textAnchor="end" fill={P.hot} fontSize="12" fontWeight="800">High side</text>
-        <text x="23" y={guide ? 249 : 244} fill={P.cool} fontSize="12" fontWeight="800">Low side</text>
+        <text x="338" y="15" textAnchor="end" fill={P.hot} fontSize="12" fontWeight="800">High side</text>
+        <text x="18" y="253" fill={P.cool} fontSize="12" fontWeight="800">Low side</text>
       </g>}
-      {lines.map(({ d, tone, arrow, time, label }, index) => (
+      {lines.map(({ d, tone, arrow, label }, index) => (
         <g key={tone} aria-hidden="true">
           <path d={d} fill="none" stroke={P[tone]} strokeWidth={index === selected ? 8 : index === 2 ? 6 : 5} strokeOpacity={index === selected ? '.42' : '.27'} strokeLinecap="round" />
-          <path d={d} fill="none" stroke={P[tone]} strokeWidth="2.7" strokeDasharray={index === 2 ? '2 5' : undefined} strokeLinecap="round" />
+          <path d={d} fill="none" stroke={P[tone]} strokeWidth="2.7" strokeDasharray={index === 2 ? '2 5' : index !== 1 ? '6 3' : undefined} strokeLinecap="round" />
           <path d={arrow} fill="none" stroke={P[tone]} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           <text x={label[2]} y={label[3]} textAnchor={index === 1 ? 'start' : index === 3 ? 'end' : 'middle'} fill={P[tone]} fontSize="11.5" fontWeight="800">{label[exam ? 1 : 0]}</text>
-          {(!guide || index === selected) && [0, 1, 2].map((i) => <circle key={i} r={index === 2 ? 2.8 + i * .6 : 3.1} fill={index === 2 && i === 1 ? P.liquid : P[tone]} className="hidden motion-safe:block">
-            <animateMotion path={d} begin={(-i * .55) + 's'} dur={time} repeatCount="indefinite" />
-          </circle>)}
           {index === 2 && <g fill="none" stroke={P.flash} strokeWidth="2"><circle cx="224" cy="182" r="3.5" /><circle cx="211" cy="175" r="2.5" /><circle cx="204" cy="185" r="2.5" /></g>}
         </g>
       ))}
+      <RefrigerantFlow P={P} selected={selected} guide={guide} />
       {parts.map(({ name, short, x, y, color }, index) => {
         const active = selected === index;
         return (
           <g transform={`translate(${x} ${y})`} key={name} role="button" tabIndex="0" aria-label={exam ? name : short + ' (' + name + ')'} aria-pressed={active}
-            onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="group cursor-pointer focus-visible:outline-none">
+            onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="group cursor-pointer outline-none">
             <circle r="29" fill="none" stroke={P.ink} strokeWidth="2" className="opacity-0 group-focus-visible:opacity-100" />
             {divided && (index === 0 || index === 2) && <circle r="31" fill={color} opacity=".2" />}
-            {!guide && index === 0 && <circle r="28" fill={P.hot} opacity=".2" className="hidden motion-safe:block" aria-hidden="true"><animate attributeName="r" values="25;34;25" dur="1.9s" repeatCount="indefinite" /></circle>}
             <circle r="25" fill={active ? color : P.surface} />
-            <circle r={guide ? 33 : 29} fill="transparent" />
+            <circle r="34" fill="transparent" />
             <PartSymbol index={index} ink={active && index !== 1 ? '#FFFFFF' : active ? '#111827' : P.ink} />
             <text x="0" y={index < 2 ? -35 : 42} textAnchor="middle" fill={P.ink} fontSize="12" fontWeight="850">{exam || guide ? name : short}</text>
           </g>
@@ -93,7 +121,6 @@ function dialPoint(angle, radius) {
 }
 
 function Dial({ x, color, number, unit, angle, title, figures, selected }) {
-  const [nx, ny] = dialPoint(angle, 34);
   return (
     <g transform={`translate(${x} 76)`}>
       {selected && <circle r="58" fill={color} opacity=".2" />}
@@ -105,7 +132,8 @@ function Dial({ x, color, number, unit, angle, title, figures, selected }) {
         return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#FFF" opacity={i % 3 === 0 ? '1' : '.72'} strokeWidth={i % 3 === 0 ? 2.5 : 1.5} />;
       })}
       {figures.map(([n, xx, yy]) => <text x={xx} y={yy} key={n} textAnchor="middle" fill="#FFF" fontSize="9.5" fontWeight="750">{n}</text>)}
-      <path d={`M0 0L${nx} ${ny}`} stroke="#FFF" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M0 5V-34" stroke="#FFF" strokeWidth="3.2" strokeLinecap="round" data-cycle-needle={x}
+        style={{ transform: `rotate(${angle}deg)` }} className="motion-safe:transition-transform motion-safe:duration-[var(--kelvin-motion-mechanism)] motion-safe:ease-[var(--kelvin-ease-settle)]" />
       <circle r="5" fill="#FFF" />
       <text textAnchor="middle" y="26" fill="#FFF" fontSize="12" fontWeight="900" className="tabular-nums">{number} {unit}</text>
       <text textAnchor="middle" y="43" fill="#FFF" fontSize="9.5" fontWeight="750">{title}</text>
@@ -114,6 +142,9 @@ function Dial({ x, color, number, unit, angle, title, figures, selected }) {
 }
 
 function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
+  const scenarioPressure = Number(sample?.pressure ?? 118);
+  const sampleNeedle = Number.isFinite(scenarioPressure)
+    ? -65 + (Math.max(0, Math.min(500, scenarioPressure)) / 500) * 193 : -19.452;
   const keyTargets = [
     [29, 20, 120, 118],
     [206, 20, 120, 118],
@@ -132,21 +163,28 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
         <circle cx="91" cy="160" r="12" fill="#0066CC" /><circle cx="264" cy="160" r="12" fill="#DC2626" />
         <path d="M85 160h12m161 0h12" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
         <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">{exam ? 'Manifold' : 'Gauge set'}</text>
-        <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : -19.2} number={vacuum ? '15' : sample?.pressure ?? '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
+        <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : sampleNeedle} number={vacuum ? '15' : sample?.pressure ?? '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
           figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} />
         <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title={guide ? 'High side' : '0–800 psig'}
           figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} />
-        <rect x="140" y="190" width="75" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
+        <rect x="139" y="190" width="77" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
         <text x="177" y="207" fill={selected === 2 ? '#111827' : P.liquid} textAnchor="middle" fontSize="11.5" fontWeight="850" paintOrder="stroke" stroke={selected === 2 ? 'none' : P.surface} strokeWidth="3.5">{exam ? 'Service hose' : 'Middle hose'}</text>
         <path d="M36 243h94m95 0h94" stroke={P.quiet} strokeWidth="3.5" strokeLinecap="round" />
+        {selected === 3 && <path d="M36 243h94m95 0h94" fill="none" stroke={P.ink} opacity=".19" strokeWidth="10" strokeLinecap="round" />}
         <rect x="57" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#0066CC' : P.surface} />
         <rect x="257" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#DC2626' : P.surface} />
         <path d="M67 240h22m-11-5v10m188-5h22m-11-5v10" stroke={selected === 3 ? '#FFF' : P.ink} strokeWidth="2.5" strokeLinecap="round" />
         <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{sample ? `Pipe clamp · ${sample.pipe}°F` : exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
       </g>
-      {keyTargets.map(([x, y, w, h], index) => <rect key={GAUGE_TARGETS[index]} x={x} y={y} width={w} height={h} fill="transparent" role="button" tabIndex="0"
-        aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="cursor-pointer focus-visible:outline focus-visible:outline-2"
-        onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} />)}
+      {keyTargets.map(([x, y, w, h], index) => <g key={GAUGE_TARGETS[index]} role="button" tabIndex="0"
+        aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="group cursor-pointer outline-none"
+        onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }}>
+        <rect x={x} y={y} width={w} height={h} fill="transparent" />
+        {index < 2 ? <circle cx={index === 0 ? 89 : 266} cy="76" r="56" fill="none" stroke={P.ink} strokeWidth="2"
+          className="pointer-events-none opacity-0 group-focus-visible:opacity-100" />
+          : <rect x={x + 2} y={index === 2 ? 185 : 225} width={w - 4} height={index === 2 ? 38 : 29} rx="15" fill="none"
+            stroke={P.ink} strokeWidth="2" className="pointer-events-none opacity-0 group-focus-visible:opacity-100" />}
+      </g>)}
     </svg>
   );
 }
@@ -205,42 +243,22 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         ) : (
           <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} />
         )}
-        {guide && <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
-          <h3 className="kelvin-type-label">{guideTitle}</h3>
+        <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="kelvin-type-label">{guideTitle}</h3>
+            {view === 'loop' && exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
+          </div>
           <p className={`kelvin-type-caption ${T.sub}`}>{guideNote}</p>
-        </div>}
+          {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>}
+        </div>
       </div>
-      {guide && <p className={`kelvin-type-caption ${T.muted}`}>{view === 'loop'
-        ? 'Heat moves from indoors to outdoors. Tap a part to follow it.'
-        : 'Dials read pressure. Clamps read pipe temperature. Tap a part to see what it does.'}</p>}
-      {view === 'loop' ? (
-        <>
-          {!guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))} className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
-          {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a cycle component">
-            {parts.map((item, index) => <button key={item.name} type="button" aria-pressed={part === index} onClick={() => selectPart(index)} className={`${control} ${part === index ? T.C.blue.solid : T.chip}`}>{exam ? item.name : item.short}</button>)}
-          </div>}
-          {!guide && <div aria-live="polite" className={`rounded-[22px] p-3 space-y-2 ${T.well}`}>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="kelvin-type-headline break-words">{exam ? current.name : current.short}</h3>
-              {exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
-            </div>
-            <p className={`kelvin-type-caption ${T.sub}`}>{exam ? current.rule : current.simple}</p>
-            <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>
-          </div>}
-        </>
-      ) : (
-        <>
-          <p className={`kelvin-type-small ${T.muted}`}>{guide ? 'Example readings, not service targets.' : 'Illustrative readings, not service targets. The vacuum example only demonstrates the blue scale.'}</p>
-          <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })} className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>{guide ? 'Show blue vacuum scale' : `Blue gauge: ${vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}`}</button>
-          {!guide && <div className="flex flex-wrap gap-1.5" aria-label="Choose a manifold component">
-            {(exam ? ['Low side', 'High side', 'Center hose', 'Line probes'] : GAUGE_PLAIN).map((label, index) => <button key={label} type="button" aria-pressed={gauge === index} onClick={() => selectGauge(index)} className={`${control} ${gauge === index ? T.C.blue.solid : T.chip}`}>{label}</button>)}
-          </div>}
-          {!guide && <div aria-live="polite" className={`rounded-[22px] p-3 space-y-1.5 ${T.well}`}>
-            <h3 className="kelvin-type-headline break-words">{exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]}</h3>
-            <p className={`kelvin-type-caption ${T.sub}`}>{GAUGE_NOTES[gauge][exam ? 'exam' : 'simple']}</p>
-          </div>}
-        </>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {view === 'loop' && !guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))}
+          className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
+        {view === 'gauge' && <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })}
+          className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>Blue gauge: {vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}</button>}
+        <p className={`min-w-0 kelvin-type-small ${T.muted}`}>{view === 'loop' ? 'Tap a part to follow the refrigerant.' : 'Tap the gauges, hoses, or clips. Readings are examples.'}</p>
+      </div>
     </section>
   );
 }

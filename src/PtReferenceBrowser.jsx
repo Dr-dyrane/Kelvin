@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, SegmentedSwitch } from './learningUI.jsx';
@@ -15,17 +15,20 @@ import { PT_REFERENCE, PT_REFERENCE_COUNT, PT_REFERENCE_GASES, ptReferenceRows }
 const gasIdentities = Object.fromEntries(REFRIGERANTS.map(({ ref, family }) => [ref, refrigerantIdentity(family)]));
 
 function ReferenceCurve({ T, gas, rows, index, onIndex }) {
-  const points = rows.flatMap(({ readings }) => readings.map(({ reading }) => reading?.gaugeEquivalent).filter(value => value != null));
-  const first = rows[0].temp, last = rows.at(-1).temp;
-  const min = Math.min(...points), max = Math.max(...points);
-  const low = Math.floor(min), high = Math.ceil(max);
-  const { x, y } = ptScales(first, last, low, high);
+  const { first, last, low, high, curves, tempTicks } = useMemo(() => {
+    const points = rows.flatMap(({ readings }) => readings.map(({ reading }) => reading?.gaugeEquivalent).filter(value => value != null));
+    const first = rows[0].temp, last = rows.at(-1).temp;
+    const low = Math.floor(Math.min(...points)), high = Math.ceil(Math.max(...points));
+    const { x, y } = ptScales(first, last, low, high);
+    const curves = rows[0].readings.map(({ phase }, c) => ({
+      name: phase, path: ptLine(rows.map(({ temp, readings }) => [temp, readings[c].reading?.gaugeEquivalent]), x, y),
+      color: ptStroke(phase === 'Pressure' ? gas : phase), dashed: phase === 'Dew',
+    }));
+    const tempTicks = Array.from({ length: 5 }, (_, i) => rows[Math.round(i * (rows.length - 1) / 4)].temp);
+    return { first, last, low, high, curves, tempTicks };
+  }, [gas, rows]);
   const active = rows[index];
-  const series = rows[0].readings.map(({ phase }, c) => ({
-    name: phase, path: ptLine(rows.map(({ temp, readings }) => [temp, readings[c].reading?.gaugeEquivalent]), x, y),
-    color: ptStroke(phase === 'Pressure' ? gas : phase), dashed: phase === 'Dew', pressure: active.readings[c].reading?.gaugeEquivalent,
-  }));
-  const tempTicks = Array.from({ length: 5 }, (_, i) => rows[Math.round(i * (rows.length - 1) / 4)].temp);
+  const series = curves.map((curve, i) => ({ ...curve, pressure: active.readings[i].reading?.gaugeEquivalent }));
   const nearestRow = temp => rows.reduce((best, row, i) => Math.abs(row.temp - temp) < Math.abs(rows[best].temp - temp) ? i : best, 0);
   return <div className="min-w-0 space-y-2">
     <figure className={`rounded-2xl px-2 py-1 ${T.well}`}>
@@ -84,7 +87,7 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
   const [mode, setMode] = useState(initialMode);
   const [index, setIndex] = useState(17);
   const heading = useRef(null), chooser = useRef(null), previousPicker = useRef(picker);
-  const rows = ptReferenceRows(gas);
+  const rows = useMemo(() => ptReferenceRows(gas), [gas]);
   function show(next) {
     if (next) setSearch('');
     setPicker(next);

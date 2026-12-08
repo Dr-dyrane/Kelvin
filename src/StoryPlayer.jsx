@@ -14,26 +14,37 @@ const CARD_TIME = 8500;
 const EXIT_FALLBACK = 190;
 const interactive = 'button, a, input, textarea, select, [contenteditable]';
 
-function useStoryPlayback(index, playing, onAdvance) {
+function useStoryPlayback(index, playing, onAdvance, holding) {
   const fill = useRef(null);
   const elapsed = useRef(0);
   useIso(() => { elapsed.current = 0; }, [index]);
-  useEffect(() => {
-    if (!playing) return undefined;
+  useIso(() => {
     const target = fill.current;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const paint = () => {
+      const fraction = Math.max(0, Math.min(1, elapsed.current / CARD_TIME));
+      // A still segment represents the current card under Reduce Motion.
+      const nextScale = preference.matches ? '1 1' : (playing || holding || fraction > 0 ? fraction : 1) + ' 1';
+      if (target && target.style.scale !== nextScale) target.style.scale = nextScale;
+    };
+    paint();
+    preference.addEventListener?.('change', paint);
+    if (!playing) return () => preference.removeEventListener?.('change', paint);
     const started = performance.now() - elapsed.current;
     let frame = 0;
     const tick = now => {
       elapsed.current = Math.max(0, Math.min(CARD_TIME, now - started));
-      if (target) target.style.scale = preference.matches ? '1 1' : (elapsed.current / CARD_TIME) + ' 1';
+      paint();
       if (elapsed.current < CARD_TIME) frame = requestAnimationFrame(tick);
-      else { elapsed.current = 0; onAdvance(); }
+      else onAdvance();
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [index, onAdvance, playing]);
-  return fill;
+    return () => {
+      cancelAnimationFrame(frame);
+      preference.removeEventListener?.('change', paint);
+    };
+  }, [index, onAdvance, playing, holding]);
+  return [fill, () => { if (elapsed.current >= CARD_TIME) elapsed.current = 0; }];
 }
 
 export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter, tap, contrast }) {
@@ -41,6 +52,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   const [check, setCheck] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [trackingTouch, setTrackingTouch] = useState(false);
   const [closing, setClosing] = useState(false);
   const max = deck.items.length - 1;
   const [title, note, number, art, retrieval] = deck.items[index];
@@ -62,7 +74,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     if (index < max) setIndex(index + 1);
     else setPlaying(false); // Hold the last card instead of closing on the learner.
   }, [index, max]);
-  const fill = useStoryPlayback(index, playing && !check && !closing, advance);
+  const [fill, resetFinishedTimer] = useStoryPlayback(index, playing && !trackingTouch && !check && !closing, advance, playing && trackingTouch);
   usePhaseReveal(face, index + ':' + check, { changeOnly: true, depth: index * 2 + Number(check) });
   useIso(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [index, check]);
 
@@ -81,6 +93,12 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     const delay = motionExitDelay(dialog.current, '--kelvin-motion-sheet-exit', EXIT_FALLBACK);
     if (!delay) { action(); return; }
     pending.current = action;
+    const el = dialog.current;
+    if (el) {
+      const current = getComputedStyle(el);
+      el.style.setProperty('--kelvin-story-exit-from-transform', current.transform);
+      el.style.setProperty('--kelvin-story-exit-from-opacity', current.opacity);
+    }
     setClosing(true);
     exitTimer.current = setTimeout(finishExit, delay);
   }
@@ -114,7 +132,12 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   }, [opener]);
 
   useEffect(() => {
-    const pauseInBackground = () => { if (document.hidden) setPlaying(false); };
+    const pauseInBackground = () => {
+      if (!document.hidden) return;
+      gesture.current = null;
+      setTrackingTouch(false);
+      setPlaying(false);
+    };
     document.addEventListener('visibilitychange', pauseInBackground);
     return () => document.removeEventListener('visibilitychange', pauseInBackground);
   }, []);
@@ -128,6 +151,9 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     moving.play(delta);
     setCheck(false);
     setRevealed(false);
+    // The question controls disappear on a card change. Keep keyboard
+    // focus inside the story even when navigation came from an arrow key.
+    if (check && face.current?.contains(document.activeElement)) quizButton.current?.focus({ preventScroll: true });
     setIndex(index + delta);
   }
 
@@ -139,14 +165,22 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   }
 
   function onPointerDown(event) {
-    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest(interactive)) return;
+    if (pending.current || !event.isPrimary || event.pointerType !== 'touch' || event.target.closest(interactive)) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    if (playing) setTrackingTouch(true);
+  }
+
+  function clearGesture(event) {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return null;
+    gesture.current = null;
+    setTrackingTouch(false);
+    return start;
   }
 
   function onPointerUp(event) {
-    const start = gesture.current;
-    gesture.current = null;
-    if (!start || start.id !== event.pointerId) return;
+    const start = clearGesture(event);
+    if (!start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.45 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
@@ -190,7 +224,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
             {check ? 'Back to card' : 'Quick check'}
           </button>
           <button type="button" aria-label={playing ? 'Pause story' : 'Play story'} disabled={check}
-            className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch" onClick={() => { tap(); setPlaying(!playing); }}>
+            className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch" onClick={() => { tap(); if (!playing) resetFinishedTimer(); setPlaying(!playing); }}>
             {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
           </button>
           <button type="button" aria-label="Close story" onClick={() => leave()}
@@ -198,7 +232,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         </div>
       </header>
       <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp} onPointerCancel={() => { gesture.current = null; }}>
+        onPointerUp={onPointerUp} onPointerCancel={clearGesture} onLostPointerCapture={clearGesture}>
         <div ref={face} className="kelvin-story-face">
           {!check ? <>
             {art ? <div className="kelvin-story-art"><StudyIllustration id={art} /></div>

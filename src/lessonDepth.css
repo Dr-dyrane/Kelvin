@@ -20,6 +20,10 @@
 }
 
 @keyframes kelvin-lesson-return {
-  from { transform: none; opacity: 1; border-radius: 0; }
+  from {
+    transform: var(--kelvin-return-from-transform, none);
+    opacity: var(--kelvin-return-from-opacity, 1);
+    border-radius: var(--kelvin-return-from-radius, 0px);
+  }
   to { transform: translateY(.875rem) scale(.975); opacity: 0; border-radius: 1.25rem; }
 }

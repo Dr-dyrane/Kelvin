@@ -7,6 +7,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function useLessonDepth(activeId, dismiss, fallbackFocus) {
   const source = useRef(null);
+  const surface = useRef(null);
   const returnFocus = useRef(null);
   const timer = useRef(null);
   const [motion, setMotion] = useState(null);
@@ -65,7 +66,15 @@ export function useLessonDepth(activeId, dismiss, fallbackFocus) {
     }
     const delay = motionExitDelay(document.documentElement, '--kelvin-motion-lesson-return', RETURN_FALLBACK);
     if (!delay) { finish(); return; }
-    setMotion(previous => ({ ...previous, phase: 'return' }));
+    // Sample before switching animations: a quick close can arrive while
+    // the foreground is still lifting from the card.
+    const current = surface.current && getComputedStyle(surface.current);
+    const start = {
+      '--kelvin-return-from-transform': current?.transform || 'none',
+      '--kelvin-return-from-opacity': current?.opacity || '1',
+      '--kelvin-return-from-radius': current?.borderRadius || '0px',
+    };
+    setMotion(previous => ({ phase: 'return', style: { ...previous?.style, ...start } }));
     // A canceled animation (e.g. appearance changes) must never trap the lesson.
     timer.current = window.setTimeout(finish, delay);
   }
@@ -74,18 +83,24 @@ export function useLessonDepth(activeId, dismiss, fallbackFocus) {
     if (event.target === event.currentTarget && event.animationName === 'kelvin-lesson-return' && timer.current !== null) finish();
   }
 
-  return { liftFrom, close, motion, onAnimationEnd };
+  return { liftFrom, close, motion, onAnimationEnd, surface };
 }
 
 // One surface governs both guided missions and the longer lesson player.
 export const LessonSurface = forwardRef(function LessonSurface({ label, depth, children }, ref) {
+  const surface = depth?.surface;
+  const capture = useCallback(node => {
+    if (surface) surface.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }, [ref, surface]);
   const returning = depth?.motion?.phase === 'return';
   const stopDuringReturn = event => {
     if (!returning) return;
     event.preventDefault();
     event.stopPropagation();
   };
-  return <div ref={ref} data-kelvin-overlay data-depth={depth?.motion?.phase} tabIndex={-1} role="dialog"
+  return <div ref={capture} data-kelvin-overlay data-depth={depth?.motion?.phase} tabIndex={-1} role="dialog"
     aria-modal="true" aria-label={label} style={depth?.motion?.style} onAnimationEnd={depth?.onAnimationEnd}
     onClickCapture={stopDuringReturn} onKeyDownCapture={stopDuringReturn}
     className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">

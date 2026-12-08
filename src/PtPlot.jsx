@@ -1,9 +1,8 @@
-import { useId, useRef, useState } from 'react';
-
+import { useId } from 'react';
 import { PT_FRAME, ptScales, prettyPtTicks } from './ptPlotGeometry.js';
+import { usePtScrub } from './usePtScrub.js';
 
 const { left, right, top, base } = PT_FRAME;
-const limit = value => Math.max(0, Math.min(1, value));
 const ink = 'var(--kelvin-inset-ink)';
 const muted = 'var(--kelvin-muted)';
 const plotBed = 'M46 18Q46 15 50 15H331Q335 15 335 19V160Q335 164 331 164H50Q46 164 46 160Z';
@@ -13,8 +12,7 @@ const footerLip = 'M46 158Q46 164 52 164H329Q335 164 335 158V162Q335 170 328 170
 // math, and the associated keyboard-operable slider belong to the caller.
 export default function PtPlot({ label, first, last, low, high, temp, tempTicks, series, onScrub, band, glide, area = true, axis = 'psig' }) {
   const id = useId();
-  const [dragging, setDragging] = useState(false);
-  const gesture = useRef(null);
+  const { dragging, handlers } = usePtScrub(first, last, onScrub);
   const { x, y } = ptScales(first, last, low, high);
   const selected = series.find(line => line.active) ?? (series.length === 1 ? series[0] : null);
   const active = selected ?? series[0];
@@ -22,35 +20,9 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
   const py = active.pressure == null ? base : y(active.pressure);
   const ticks = prettyPtTicks(low, high);
   const plotArea = area && series.length === 1 && !active.path.trim().slice(1).includes('M');
-  function scrub(event) {
-    const svg = event.currentTarget;
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse());
-    onScrub(first + (last - first) * limit((local.x - left) / (right - left)));
-  }
-  function stop() { gesture.current = null; setDragging(false); }
   return <svg viewBox="0 0 354 206" role="img" aria-label={label}
     className="kelvin-pt-plot block h-auto w-full select-none cursor-ew-resize touch-pan-y tabular-nums"
-    onPointerDown={event => {
-      if (event.button !== 0 || gesture.current) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
-      gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: event.pointerType === 'mouse' };
-      if (gesture.current.horizontal) { setDragging(true); scrub(event); }
-    }} onPointerMove={event => {
-      const start = gesture.current;
-      if (!start || start.id !== event.pointerId) return;
-      const dx = Math.abs(event.clientX - start.x), dy = Math.abs(event.clientY - start.y);
-      if (!start.horizontal && dy > 7 && dy > dx) { stop(); return; }
-      if (start.horizontal || dx > 7) { start.horizontal = true; setDragging(true); scrub(event); }
-    }} onPointerUp={event => {
-      const start = gesture.current;
-      if (start?.id === event.pointerId && !start.horizontal) scrub(event);
-      stop();
-    }} onPointerCancel={stop} onLostPointerCapture={stop}>
+    {...handlers}>
     <defs>
       <linearGradient id={id + '-field'} x1="0%" y1="100%" x2="100%" y2="0%">
         <stop stopColor={active.color} stopOpacity="0"/>

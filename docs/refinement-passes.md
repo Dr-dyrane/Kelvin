@@ -418,3 +418,11 @@ title; exact drill stems and visible badges are not shortened.
 
 - **Read the work order** uses the two illustrated units as the choices. This removes the two duplicate text buttons. At larger text sizes each choice stacks with its art beside its label; the selection reveals and traces the meaningful pipework using the shared, reduced-motion-aware timing.
 - **Moisture vs. Leak** shows suction direction while the pump is connected and keeps the physical hose visible when flow stops. Plot labels are larger and the moisture example is explained in a wrapping legend, not printed over the curve.
+
+### Motion and illustration pass across Lab and lessons
+
+- The cooling rig highlights the part being explained, traces one continuous cycle, and connects the teaching pressure to the actual gauge needle. Removing duplicate controls made the illustration the control without removing keyboard access.
+- Ozone shows the same atom moving between labeled endpoints; the safety illustration shows flame spread rather than a taller shape. Manual steps are readable with motion off, and automatic motion stops when the illustration is out of view or the tab is hidden.
+- The refillable tank puts the control beside the level and inlet feedback. The disposable fitting visibly seats in the indicated direction, with a static result when animation is reduced.
+- The work-order lesson, Lab sorter, and Reel case use the same AC cutaways. The four sorter answers reflow at larger text sizes. Story and lesson exits start from the actual interrupted pose; a resting finger pauses story advance.
+- P/T scrubbing normally applies at most one pointer update per frame and commits the final pointer position. Vertical swipes over the plot stay scroll gestures. Curve geometry stays cached per refrigerant/range and the result no longer re-enters on every reading. Published rows, calculation anchors, and exam behavior are unchanged.

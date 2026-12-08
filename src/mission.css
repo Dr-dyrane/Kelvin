@@ -18,6 +18,14 @@
       text-align: start;
     }
   }
+  .kelvin-rules-sorter { container: kelvin-rules-sorter / inline-size; }
+  .kelvin-rules-answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @container kelvin-rules-sorter (max-width: 18.5rem) {
+    .kelvin-rules-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container kelvin-rules-sorter (max-width: 8rem) {
+    .kelvin-rules-answers { grid-template-columns: minmax(0, 1fr); }
+  }
   .kelvin-mission-step[aria-current="step"] {
     color: var(--kelvin-violet-soft-ink);
     background: var(--kelvin-violet-soft);

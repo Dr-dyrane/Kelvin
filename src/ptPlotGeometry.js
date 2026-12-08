@@ -26,3 +26,12 @@ export function prettyPtTicks(low, high) {
   return Array.from({ length: Math.floor(high / step) - Math.ceil(low / step) + 1 }, (_, i) =>
     Number(((Math.ceil(low / step) + i) * step).toPrecision(8)));
 }
+
+// A short diagonal wobble should neither move the reading nor compete with
+// vertical sheet scrolling. Once a direction wins, keep it for this gesture.
+export function ptDragIntent(dx, dy, slop = 7) {
+  const x = Math.abs(dx), y = Math.abs(dy);
+  if (y > slop && y >= x) return 'vertical';
+  if (x > slop && x > y) return 'horizontal';
+  return null;
+}
