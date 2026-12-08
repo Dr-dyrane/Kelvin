@@ -1,5 +1,6 @@
-const CACHE_NAME = 'kelvin-v41-cache-v100';
-const SHELL_FILES = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'kelvin-v41-cache-v101';
+const APP_PATHS = new Set(['/', '/index.html']);
+const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -10,7 +11,9 @@ self.addEventListener('install', (event) => {
     const assets = Array.from(new Set(
       Array.from(html.matchAll(/(?:src|href)=(["'])(\/assets\/[^"']+)\1/g), (m) => m[2])
     ));
-    await cache.addAll([...SHELL_FILES.filter((path) => path !== '/index.html'), ...assets]);
+    await cache.addAll([...PUBLIC_FILES, ...assets]);
+    // Keep the installed shell paired with the files this worker precached.
+    // Don't overwrite it with newer HTML before its own cache is ready.
     await cache.put('/index.html', shell);
     await self.skipWaiting();
   })());
@@ -24,24 +27,48 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-// Network first: prefer the current release online; keep a complete local shell.
+function unavailable() {
+  return new Response(
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Kelvin unavailable</title><main><h1>Kelvin couldn’t open</h1><p>Reconnect, then <a href="/">try opening Kelvin again</a>.</p></main></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  const url = new URL(request.url);
+  const { origin, pathname } = new URL(request.url);
   const navigation = request.mode === 'navigate';
-  const publicAsset = url.pathname.startsWith('/assets/') || SHELL_FILES.includes(url.pathname);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !(navigation || publicAsset)) return;
+  const asset = pathname.startsWith('/assets/');
+  if (request.method !== 'GET' || origin !== self.location.origin
+    || !(navigation || asset || PUBLIC_FILES.has(pathname))) return;
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(request);
-      if (response.ok) await cache.put(request, response.clone()).catch(() => {});
-      return response;
-    } catch {
-      const cached = await cache.match(request, { ignoreVary: publicAsset });
+    // Build assets have content hashes; prefer the installed file instead of
+    // depending on an older release's files still being on the server.
+    if (asset && !navigation) {
+      const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
-      if (navigation) return (await cache.match('/index.html')) || Response.error();
-      return Response.error();
     }
+
+    let response;
+    try {
+      response = await fetch(request);
+      if (response.ok && !navigation && response.status === 200
+        && (!asset || !/^text\/html/i.test(response.headers.get('Content-Type') || ''))) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      if (!navigation || !APP_PATHS.has(pathname) || response.status < 500) return response;
+    } catch {}
+
+    if (navigation && APP_PATHS.has(pathname)) {
+      return (await cache.match('/index.html')) || response || unavailable();
+    }
+    if (navigation) {
+      const missing = await cache.match('/404.html');
+      if (missing) return new Response(missing.body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      return unavailable();
+    }
+    return (await cache.match(request, { ignoreVary: true })) || Response.error();
   })());
 });

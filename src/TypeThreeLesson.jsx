@@ -1,0 +1,43 @@
+import { useId, useRef } from 'react';
+import { useIso } from './appHooks.js';
+import { StudyDisclosure } from './StudyControls.jsx';
+import { TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import TypeThreeArt from './TypeThreeArt.jsx';
+
+export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
+  const promptId = useId();
+  const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
+  const guide = TYPE_THREE_GUIDES[item.id];
+  const showAnswer = revealed;
+  useIso(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (showAnswer ? feedback.current : prompt.current)?.focus({ preventScroll: true });
+  }, [showAnswer]);
+
+  return <>
+    <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
+    <div className={`rounded-[20px] p-2 ${T.well}`}>
+      <TypeThreeArt lessonId={item.id} shown={showAnswer} />
+    </div>
+    {!showAnswer ? <>
+      <p id={promptId} ref={prompt} tabIndex={-1} className="kelvin-type-body outline-none">{guide.prompt}</p>
+      <div role="group" aria-labelledby={promptId} className="grid gap-2">
+        {guide.choices.map(({ id, label }) => <button key={id} type="button"
+          className={`kelvin-choice-press w-full rounded-[20px] min-h-11 px-3 py-2 text-start kelvin-type-label ${T.sheetCard}`}
+          onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
+      </div>
+    </> : <>
+      <div ref={feedback} tabIndex={-1} role="status" className={`space-y-1 rounded-2xl p-3 outline-none ${T.well}`}>
+        <p className="kelvin-type-callout">{picked === guide.answer ? 'Right. ' : 'Here’s what happens. '}{guide.reveal}</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
+      </div>
+      <StudyDisclosure T={T} label={lens === 'exam' ? 'Technical reference' : 'Exam wording'}>
+        <p className="kelvin-type-callout">{item.exam}</p>
+        {item.detail && <p className="kelvin-type-callout mt-2">{item.detail}</p>}
+      </StudyDisclosure>
+      <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Predict again</button>
+    </>}
+  </>;
+}

@@ -1,6 +1,6 @@
 import { TYPE_ONE_PATH } from './typeOnePath.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
-import { TYPE_TWO_GUIDES } from './typeTwoGuides.js';
+import { TYPE_GUIDES } from './typeGuides.js';
 import { db } from './appHooks.js';
 
 export const TYPE_LESSON_DRAFT_KEY = 'kelvin_type_lesson_draft_v41';
@@ -18,7 +18,7 @@ export function normalizeTypeLessonDraft(value) {
     && new Set(savedOrder).size === ids.length && savedOrder.every(id => ids.includes(id))
     ? [...savedOrder] : ids.map(id => (id + item.id.length) % ids.length);
   const stage = value.stage === 'check' ? 'check' : 'learn';
-  const guide = TYPE_TWO_GUIDES[item.id];
+  const guide = TYPE_GUIDES[item.id];
   const prediction = guide?.valid(value.prediction) ? value.prediction : null;
   const legacyReveal = Boolean((item.variant || Object.hasOwn(TYPE_ONE_PATH, item.id)) && value.active === true);
   return {

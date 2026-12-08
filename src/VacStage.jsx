@@ -110,8 +110,12 @@ export default function VacStage({ T, lens, sfx }) {
         className={'relative min-w-0 rounded-[22px] ' + T.well}>
         <svg viewBox="0 0 360 150" className="block h-auto w-full select-none" role="img" aria-labelledby={rigLabel} style={{ fontFamily: 'inherit' }}>
           <title id={rigLabel}>The pump on the left draws through a short, wide hose and isolation valve. The micron gauge is on the far side of the system.</title>
-          <path d="M57 103H171 M233 103H285V76" fill="none" stroke={steel} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M57 103H171 M233 103H285V76" fill="none" stroke={blue} strokeWidth="3" strokeLinecap="round" strokeDasharray={closed ? '0 1' : '5 7'}/>
+          <path d="M63 103H94 M114 103H171 M233 103H289.5V76" fill="none" stroke={steel} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M114 103H171 M233 103H289.5V76" fill="none" stroke={blue} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={closed ? '.65' : '.9'}/>
+          {!closed && <g data-vacuum-flow>
+            <path d="M171 103H65" pathLength="100" fill="none" stroke={T.dark ? '#BFDBFE' : '#DBEAFE'} strokeWidth="3.5" strokeLinecap="round" className="kelvin-flow motion-reduce:hidden"/>
+            <path d="m141 98-6 5 6 5m-55-10-6 5 6 5" fill="none" stroke={T.dark ? '#DBEAFE' : '#FFFFFF'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>}
           <rect x="63" y="95" width="12" height="16" rx="3" fill={ink}/>
           <rect x="151" y="95" width="12" height="16" rx="3" fill={ink}/>
           <rect x="23" y="85" width="40" height="32" rx="8" fill={closed ? steel : '#0066CC'}/>
@@ -122,11 +126,11 @@ export default function VacStage({ T, lens, sfx }) {
           {answer !== null && sample === 1 && <g fill="#FFFFFF"><path d="M194 88c-3 6-7 9-7 13a7 7 0 1 0 14 0c0-4-4-7-7-13Z"/><path d="M211 97c-2 5-5 7-5 10a5 5 0 1 0 10 0c0-3-3-5-5-10Z"/></g>}
           {answer !== null && sample === 2 && <g fill="none" stroke={red} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M193 68l2-9m7 10 7-9m-8 14 4 8-5 8 5 8"/><path d="m200 95 5 4 4-4"/></g>}
           <rect x="244" y="25" width="91" height="52" rx="13" fill={surface}/>
-          <text x="289.5" y="44" textAnchor="middle" fontSize="10" fontWeight="800" fill={muted}>MICRON GAUGE</text>
+          <text x="289.5" y="44" textAnchor="middle" fontSize="11" fontWeight="800" fill={muted}>MICRON GAUGE</text>
           <text x="289.5" y="62" textAnchor="middle" fontSize="17" fontWeight="900" fill={ink} className="tabular-nums">{microns.toLocaleString('en-US')} µm</text>
-          <text x="43" y="136" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>Pump {closed ? 'off' : 'on'}</text>
-          <text x="201" y="139" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>System</text>
-          <text x="104" y="57" textAnchor="middle" fontSize="11" fontWeight="850" fill={muted}>{closed ? (exam ? 'Isolated' : 'Valve closed') : (exam ? 'Isolation valve' : 'Turn valve')}</text>
+          <text x="43" y="136" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>Pump {closed ? 'off' : 'on'}</text>
+          <text x="201" y="139" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>System</text>
+          <text x="104" y="62" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>{closed ? (exam ? 'Isolated' : 'Valve closed') : (exam ? 'Isolation valve' : 'Turn valve')}</text>
         </svg>
         <button type="button" aria-label={closed ? 'Open isolation valve and reset' : 'Close isolation valve'} aria-pressed={closed}
           onClick={(event) => { if (event.detail === 0 || !moved.current) turnValve(); moved.current = false; }}
@@ -155,27 +159,26 @@ export default function VacStage({ T, lens, sfx }) {
         </button>
       </div>
       <div className={'min-w-0 rounded-[22px] px-1 pt-2 ' + T.well}>
-        <svg viewBox="0 0 360 205" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
+        <svg viewBox="0 0 360 192" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
           <title id={chartLabel}>Simulated absolute pressure in microns over time, with a 500 micron reference and 1,300 micron moisture zone.</title>
           <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={blue} stopOpacity=".35"/><stop offset="1" stopColor={blue} stopOpacity=".04"/></linearGradient></defs>
-          <text x="51" y="18" fill={muted} fontSize="12" fontWeight="800">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
+          <text x="12" y="17" fill={muted} fontSize="13.5" fontWeight="800">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
           <path d="M51 26v128h282" stroke={muted} strokeOpacity=".65" strokeWidth="1.5" fill="none"/>
           <rect x="51" y={yAt(1470)} width="282" height={yAt(1150) - yAt(1470)} rx="4" fill={amber} fillOpacity=".14"/>
           <path d={'M51 ' + yAt(500) + 'H333'} stroke={blue} strokeWidth="1.7" strokeDasharray="5 4"/>
           <path d={'M51 ' + yAt(4000) + 'H333'} stroke={muted} strokeOpacity=".35" strokeWidth="1.4" strokeDasharray="2 6"/>
-          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + 3.6} textAnchor="end" fill={color} fontSize="11" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
-          <text x="330" y={yAt(1300) - 10} textAnchor="end" fill={amber} fontSize="10.5" fontWeight="850">{exam ? 'Example moisture zone' : 'Water vapor may level off here'}</text>
+          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + 3.6} textAnchor="end" fill={color} fontSize="13.5" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
           <path d={area} fill={'url(#' + fillId + ')'}/>
           <path d={trace} fill="none" stroke={blue} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
           {closed && <path d={'M' + currentX + ' ' + currentY + 'V154'} stroke={blue} strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="4 4"/>}
           <circle cx={currentX} cy={currentY} r="5.5" fill={blue} stroke={surface} strokeWidth="2"/>
-          {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="11" fontWeight="800" className="tabular-nums">{sec}</text>)}
-          <text x="192" y="191" textAnchor="middle" fill={muted} fontSize="11.5" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
+          {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="13.5" fontWeight="800" className="tabular-nums">{sec}</text>)}
+          <text x="192" y="189" textAnchor="middle" fill={muted} fontSize="13" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
-        <p className={"kelvin-scroll-anchor flex items-center gap-1.5 kelvin-type-caption px-3 pb-2.5 tabular-nums " + T.sub}>
-          <Gauge size={14} className="kelvin-scroll-ink shrink-0" aria-hidden="true" />
-          {exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}
-        </p>
+        <ul aria-label="Vacuum plot legend" className={"kelvin-scroll-anchor flex flex-wrap items-center gap-x-3 gap-y-1.5 kelvin-type-caption px-3 pb-2.5 pt-1 tabular-nums " + T.sub}>
+          <li className="inline-flex items-center gap-1.5"><Gauge size={14} className="kelvin-scroll-ink shrink-0" aria-hidden="true" />{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</li>
+          <li className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: amber, opacity: '.66' }}/>{exam ? 'Example moisture zone' : 'Water vapor may level off here'}</li>
+        </ul>
       </div>
       {closed ? (
         <div className="space-y-2">

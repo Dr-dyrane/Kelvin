@@ -116,3 +116,17 @@ not behind text, control groups, chart rows or assessments. It is quieter in
 light mode and removed in the contrast and reduced-transparency variants.
 The Path halo appears on the spotlighted icon only; motion-reduced Path
 keeps its existing static state. Do not add a competing glow to glass controls.
+
+### Release quality gates
+
+Guided equipment lessons use a common prediction, reveal, no-hint quick check,
+and relevant practice handoff. State, assessment questions, and drawing code
+live separately. New figures use the same appearance and motion roles;
+meaning is also available in text. The static missing-page view is intentionally
+self-contained so it still works if no app assets load. The in-app recovery
+screen uses Kelvin's normal surfaces and never clears saved records.
+
+Run `npm test` and `npm run build` before release. Normal-text contrast
+for opaque reading and status roles, body weight, field sizing, and CSS cascade
+order are covered by checks. Review glass on the rendered background and
+test mobile viewport, text enlargement, and reduced motion separately.

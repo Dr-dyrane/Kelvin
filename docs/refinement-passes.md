@@ -406,3 +406,15 @@ title; exact drill stems and visible badges are not shortened.
 - The last Type II lesson shows the split between leaking and nonleaking portions. The exception is not a shortcut for the whole system; the isolated nonleaking portion still uses its applicable Table 1 level when opened or disposed of.
 - Notes link to § 82.156(a)(2) and identify the conditions and pressure ceiling. The original check asks about the nonleaking part; the existing linked drill flips the question to the leaking part.
 - All seven Type II lessons now have an interactive first decision and lead to an unchanged recall check and a related drill. Type III remains next; existing assessment behavior is unchanged.
+
+### Type III and release reliability
+
+- All five Type III lessons now open on a visual prediction. The series covers air entering a low-pressure shell, vapor remaining after bulk liquid recovery, the direction of heat transfer and freeze risk, approved warming rather than shop air, and pressure rebound as refrigerant leaves oil. Existing checks, drill banks, scoring, and saved answers stay intact.
+- Missing links have a stand-alone page with a real 404 status on the host; missing assets no longer masquerade as the app. The offline worker pairs a cached shell with its hashed assets, retains the quick-round entry, and uses that shell for a temporary server error at home. The React recovery screen offers both retry and reload without touching saved work.
+- Equipment illustrations are built as a separate, preloaded bundle so the main entry can stay smaller without delaying offline use. The design checks enforce normal-text contrast for opaque reading/status roles and protect regular body type and the 16 px search field minimum. This is not a blanket contrast certification for translucent glass.
+- Verified rollout gates: a draft saved in the prior release resumes and completes offline after the update; Type III route, Quick Round, P/T controls, Core Proctor and Universal practice still work. Physical iPhone Safari/Home Screen remains the device check, especially keyboard and safe-area behavior.
+
+### Illustration and motion refinements
+
+- **Read the work order** uses the two illustrated units as the choices. This removes the two duplicate text buttons. At larger text sizes each choice stacks with its art beside its label; the selection reveals and traces the meaningful pipework using the shared, reduced-motion-aware timing.
+- **Moisture vs. Leak** shows suction direction while the pump is connected and keeps the physical hose visible when flow stops. Plot labels are larger and the moisture example is explained in a wrapping legend, not printed over the curve.

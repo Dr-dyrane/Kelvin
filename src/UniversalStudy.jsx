@@ -19,13 +19,16 @@ import { TYPE_II_REPAIR } from './typeTwoRepair.js';
 import TypeTwoCharge from './TypeTwoCharge.jsx';
 import { TYPE_II_CHARGE } from './typeTwoCharge.js';
 import TypeTwoLeak from './TypeTwoLeak.jsx';
-import { TYPE_TWO_GUIDES } from './typeTwoGuides.js';
+import { TYPE_GUIDES } from './typeGuides.js';
+import { TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import TypeThreeLesson from './TypeThreeLesson.jsx';
 import { TYPE_II_LEAK } from './typeTwoLeak.js';
 import { TYPE_II_RECOVERY } from './typeTwoRecovery.js';
 import { TYPE_II_WORK_ORDER } from './typeTwoWorkOrder.js';
 import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
 
-const TYPE_TWO_VIEWS = {
+const TYPE_VIEWS = {
+  ...Object.fromEntries(Object.keys(TYPE_THREE_GUIDES).map(id => [id, TypeThreeLesson])),
   [TYPE_II_WORK_ORDER]: TypeTwoWorkOrder,
   [TYPE_II_RECOVERY]: TypeTwoRecovery,
   [TYPE_II_LEAK]: TypeTwoLeak,
@@ -52,9 +55,9 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const item = group?.lessons.find(l => l.id === lessonId);
   const typeOne = section === TYPE_I;
   const cue = typeOne && TYPE_ONE_PATH[item?.id];
-  const GuidedTypeLesson = TYPE_TWO_VIEWS[item?.id];
+  const GuidedTypeLesson = TYPE_VIEWS[item?.id];
   const guided = Boolean(cue || GuidedTypeLesson);
-  const finishedGuide = TYPE_TWO_GUIDES[finishedLesson] ?? TYPE_ONE_PATH[finishedLesson];
+  const finishedGuide = TYPE_GUIDES[finishedLesson] ?? TYPE_ONE_PATH[finishedLesson];
   const finishedPractice = finishedGuide?.practice;
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;

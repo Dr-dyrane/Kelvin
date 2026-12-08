@@ -1,11 +1,12 @@
 import { formatStudyReference, themeLabel } from './studyCopy.js';
-import { Component, useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
-  Bookmark, RotateCcw, Compass, Film, Table2, Sliders,
-  ShieldAlert, Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
+  Bookmark, Compass, Film, Table2, Sliders,
+  Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
+import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
@@ -49,33 +50,6 @@ import { finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.j
 import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { StudyNotes, BoilingPointReference } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
-
-// ============================================================================
-// App shell and recovery
-// ============================================================================
-class KelvinErrorBoundary extends Component {
-  constructor(p) { super(p); this.state = { err: null }; }
-  static getDerivedStateFromError(err) { return { err }; }
-  render() {
-    if (!this.state.err) return this.props.children;
-    const d = this.props.dark;
-    return (
-      <div className={`min-h-[100dvh] flex items-center justify-center p-6 ${d ? 'bg-[#000000] text-[#F5F5F7]' : 'bg-[#F2F3F7] text-[#111114]'}`}>
-        <div className={`max-w-sm w-full rounded-[34px] p-7 text-center space-y-4 ${d ? 'bg-[#16161A] shadow-2xl' : 'bg-[#FFFFFF] shadow-xl'}`}>
-          <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center bg-[#DC2626] text-white">
-            <ShieldAlert className="w-7 h-7 text-white" />
-          </div>
-          <h2 className="kelvin-type-title">Kelvin couldn’t load this screen</h2>
-          <p className="kelvin-type-row-detail opacity-80">Try opening your study session again.</p>
-          <button type="button" onClick={() => this.setState({ err: null })}
-            className="w-full h-11 rounded-full bg-[#0066CC] text-white kelvin-type-label flex items-center justify-center gap-2">
-            <RotateCcw className="w-4 h-4 text-white" /><span>Try again</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-}
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
@@ -694,7 +668,7 @@ export default function App() {
   }, [dark, T.appearance]);
 
   return (
-    <KelvinErrorBoundary dark={dark}>
+    <KelvinErrorBoundary T={T}>
       <KelvinApp themeMode={themeMode} setThemeMode={setThemeMode} T={T} />
     </KelvinErrorBoundary>
   );

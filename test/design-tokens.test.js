@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const read = name => readFileSync(new URL('../src/' + name, import.meta.url), 'utf8');
+const source = read('tokens.css');
+const props = text => Object.fromEntries(Array.from(text.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g), ([, key, val]) => [key, val.trim()]));
+const light = props(source.match(/^:root \{([^}]*)\}/m)[1]);
+const dark = { ...light, ...props(source.match(/^:root\[data-kelvin-appearance="dark"\][^{]*\{([^}]*)\}/m)[1]) };
+const contrast = { ...dark, ...props(source.match(/^:root\[data-kelvin-appearance="contrast"\] \{([^}]*)\}/m)[1]) };
+
+function resolve(palette, token) {
+  const val = palette['kelvin-' + token];
+  const next = /^var\(--kelvin-([\w-]+)\)$/.exec(val);
+  return next ? resolve(palette, next[1]) : val;
+}
+function luminance(val) {
+  assert.match(val, /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i);
+  const raw = val.length === 4 ? [...val.slice(1)].map(c => c + c).join('') : val.slice(1);
+  const [r,g,b] = raw.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  return .2126*r + .7152*g + .0722*b;
+}
+function ratio(fg, bg) {
+  const l = [luminance(fg), luminance(bg)].sort((a,b) => b-a);
+  return (l[0] + .05) / (l[1] + .05);
+}
+for (const [theme, palette] of Object.entries({ light, dark, contrast })) {
+  test(theme + ': opaque reading and status roles meet normal-text AA contrast', () => {
+    const pairs = [['ink','card'], ['ink','sheet-card'], ['inset-ink','inset'], ['muted','inset'], ['chip-ink','chip'], ['active-ink','active-fill']];
+    for (const tone of ['blue', 'emerald', 'amber', 'red', 'violet']) {
+      pairs.push([tone === 'amber' ? 'amber-solid-ink' : 'solid-ink', tone + '-solid'], [tone + '-soft-ink', tone + '-soft']);
+    }
+    for (const [fg,bg] of pairs) assert.ok(ratio(resolve(palette,fg),resolve(palette,bg)) >= 4.5, fg + ' on ' + bg);
+  });
+}
+test('reading text stays regular and searchable fields retain a 16px minimum', () => {
+  const type = read('typography.css');
+  assert.match(type, /--kelvin-weight-regular:\s*400/);
+  assert.match(type, /\.kelvin-type-body\s*\{[^}]*font-weight:\s*var\(--kelvin-weight-regular\)/);
+  assert.match(type, /\.kelvin-type-field\s*\{[^}]*font-size:\s*max\(16px,/);
+});

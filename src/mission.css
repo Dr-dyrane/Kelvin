@@ -2,6 +2,22 @@
   .kelvin-mission-preview {
     background-image: linear-gradient(120deg, var(--kelvin-violet-soft), transparent 78%);
   }
+  .kelvin-equipment-gallery {
+    container: kelvin-equipment-gallery / inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: .5rem;
+  }
+  .kelvin-equipment-tile { align-content: start; text-align: center; }
+  @container kelvin-equipment-gallery (max-width: 17.49rem) {
+    .kelvin-equipment-tile {
+      display: grid;
+      grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+      align-items: center;
+      gap: .5rem;
+      text-align: start;
+    }
+  }
   .kelvin-mission-step[aria-current="step"] {
     color: var(--kelvin-violet-soft-ink);
     background: var(--kelvin-violet-soft);
