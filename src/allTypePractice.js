@@ -10,3 +10,10 @@ export function nextExpandedTypeQuestion(section, answers) {
   const i = ALL_TYPE_PRACTICE[section].findIndex(({ id }) => !Number.isInteger(answers[id]));
   return Math.max(0, i);
 }
+
+
+export function exactTypePracticeIndex(section, questionId) {
+  return Object.hasOwn(ALL_TYPE_PRACTICE, section)
+    ? ALL_TYPE_PRACTICE[section].findIndex(({ id }) => id === questionId)
+    : -1;
+}

@@ -12,7 +12,7 @@ import PracticeResources from './PracticeResources.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { TYPE_OPTIONS } from './typePracticeBank.js';
 
-import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from './allTypePractice.js';
+import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
 export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
@@ -57,6 +57,13 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     focusRetriedQuestion.current = false;
     setMissingQuestion(false);
     setAttemptReview(null);
+    if (initialMode === 'practice' && initialQuestionId != null && Object.hasOwn(ALL_TYPE_PRACTICE, initialDomain)) {
+      const index = exactTypePracticeIndex(initialDomain, initialQuestionId);
+      setMode('practice');
+      setDom(initialDomain);
+      setPracticeIdx(index >= 0 ? index : nextExpandedTypeQuestion(initialDomain, typeAnswers));
+      return;
+    }
     if (initialMode === 'practice' && initialQuestionId != null) {
       const launch = findCoreDrillLaunch(initialQuestionId);
       setMode('practice');

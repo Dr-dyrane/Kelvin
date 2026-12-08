@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ALL_TYPE_PRACTICE, exactTypePracticeIndex } from '../src/allTypePractice.js';
+import { TYPE_I, TYPE_ONE_PATH, TYPE_ONE_RECOVERY } from '../src/typeOnePath.js';
+import { normalizeTypeLessonDraft } from '../src/typeLessonDraft.js';
+import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
+
+test('each Type I lesson links to a distinct practice case without changing the 27-question pool', () => {
+  assert.deepEqual(UNIVERSAL_LESSONS[TYPE_I].lessons.map(l => l.id), Object.keys(TYPE_ONE_PATH));
+  const pool = ALL_TYPE_PRACTICE[TYPE_I];
+  assert.equal(pool.length, 27);
+  const indices = Object.values(TYPE_ONE_PATH).map(c => exactTypePracticeIndex(TYPE_I, c.practice));
+  assert.equal(new Set(indices).size, 5);
+  assert.ok(indices.every(index => index >= 0));
+  assert.equal(exactTypePracticeIndex(TYPE_I, 'q_ch6'), -1);
+  assert.equal(exactTypePracticeIndex('Type II', TYPE_ONE_PATH.small.practice), -1);
+});
+
+test('Type I saves a newly revealed clue, including for lessons without legacy diagrams', () => {
+  const draft = normalizeTypeLessonDraft({ section: TYPE_I, lessonId: 'small', active: true });
+  assert.equal(draft.active, true);
+  const check = normalizeTypeLessonDraft({ ...draft, stage: 'check', selected: 0 });
+  assert.deepEqual(check.optionOrder, draft.optionOrder);
+  assert.equal(check.selected, 0);
+  assert.equal(normalizeTypeLessonDraft({ section: 'Type II', lessonId: 'type2-class', active: true }).active, false);
+});
+
+test('Type I recovery examples distinguish the older-machine and vacuum routes', () => {
+  assert.deepEqual(TYPE_ONE_RECOVERY.map(row => row[2]), ['80%', '90%', '80%', '4 in Hg vacuum']);
+});

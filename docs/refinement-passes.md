@@ -281,3 +281,20 @@ Kelvin stays a PWA. Alexander is already testing on a physical iPhone;
 the screenshots he reports are real-device evidence. The browser sweep
 adds repeatable narrow/large-text and keyboard checks, not a claim that
 every Safari, VoiceOver or standalone case has been tested.
+
+### Pass log · Type I lesson-to-practice path
+
+Type I keeps its five lesson IDs and 27 practice questions. Each lesson
+starts with a visual and reveals one clue before its original check. At
+completion, the learner can move to the next lesson or a matched case in
+Drills. Closing the case returns to Type I. The check and diagram state
+still resume locally. Core and the assessment banks and scoring are unchanged.
+
+Recovery choices were checked against [40 CFR § 82.156(b)](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156):
+use the recovery equipment date, distinguish working and nonworking
+compressors on newer equipment, and keep the 4 inches Hg vacuum
+alternative separate. [EPA safe-disposal guidance](https://www.epa.gov/section608/stationary-refrigeration-safe-disposal-requirements)
+distinguishes the signed statement from a qualifying regular-supplier
+contract; a sticker does not verify recovery. This completes the Type I
+learning flow, not an exhaustive audit of every EPA test topic or a change
+to the native app plan.

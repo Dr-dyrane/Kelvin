@@ -127,6 +127,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [verbatimCh, setVerbatimCh] = useState(null);
   const manualOpener = useRef(null);
   const [universal, setUniversal] = useState(null);
+  const [typeStudyEntry, setTypeStudyEntry] = useState(null);
   const [studyOptions, setStudyOptions] = useState(false);
   const quickEntry = useRef(typeof window !== 'undefined' && isQuickEntry(window.location.search));
   const [quickRoundOpen, setQuickRoundOpen] = useState(quickEntry.current);
@@ -242,13 +243,15 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setExamDom('All');
     setExamOpen(true);
   }
-  function openTypePractice(section) {
+  function openTypePractice(section, questionId = null) {
     assessmentLaunch.current = studyOptionsLaunch.current;
-    setInitialQuestionId(null);
+    setInitialQuestionId(questionId);
+    setTypeStudyEntry(questionId ? section : null);
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which) {
     if (which === 'exam') assessmentLaunch.current = studyOptionsLaunch.current ?? assessmentLaunch.current;
+    setTypeStudyEntry(null);
     sfx.tap(); setUniversal(which);
   }
   function openProctor(opener = studyOptionsLaunch.current) {
@@ -593,8 +596,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         }} />}
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} onClose={() => setQuickRoundOpen(false)}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
-      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens}
-        onClose={() => setUniversal(null)} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
+      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} returnFocusRef={studyOptionsLaunch}
+        onClose={() => { setUniversal(null); setTypeStudyEntry(null); }} onPractice={openTypePractice} onExam={() => openUniversal('exam')} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
       {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
         onClose={() => setUniversal(null)} />}
@@ -602,7 +605,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
         dueLessonCount={dueList.length} onRecallDue={openRecallFromDrills}
-        onClose={() => { setExamOpen(false); setInitialQuestionId(null); }} T={T} sfx={sfx}
+        onClose={() => {
+          setExamOpen(false);
+          if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');
+          setInitialQuestionId(null);
+        }} T={T} sfx={sfx}
         missedIds={missedIds} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
     </div>

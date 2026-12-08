@@ -1,3 +1,4 @@
+import { TYPE_ONE_PATH } from './typeOnePath.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 
 export const TYPE_LESSON_DRAFT_KEY = 'kelvin_type_lesson_draft_v41';
@@ -16,7 +17,7 @@ export function normalizeTypeLessonDraft(value) {
   const stage = value.stage === 'check' ? 'check' : 'learn';
   return {
     section, lessonId: item.id, stage,
-    active: Boolean(item.variant && value.active === true),
+    active: Boolean((item.variant || Object.hasOwn(TYPE_ONE_PATH, item.id)) && value.active === true),
     selected: stage === 'check' && ids.includes(value.selected) ? value.selected : null,
     optionOrder,
   };

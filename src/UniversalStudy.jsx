@@ -6,30 +6,36 @@ import TypeVisual from './TypeVisual.jsx';
 import { db, useStore } from './appHooks.js';
 import { normalizeTypeLessonDraft, openTypeLessonDraft, TYPE_LESSON_DRAFT_KEY } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
+import { IdentityRow } from './StudyIdentity.jsx';
+import TypeOneLesson from './TypeOneLesson.jsx';
+import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
 
-export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam }) {
+export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, returnFocusRef }) {
   const [completed, setCompleted] = useStore('kelvin_type_lessons_v41', {});
   const [draft, setDraft] = useState(() => normalizeTypeLessonDraft(db.get(TYPE_LESSON_DRAFT_KEY, null)));
-  const [section, setSection] = useState(null);
+  const [section, setSection] = useState(initialSection ?? null);
+  const [finishedLesson, setFinishedLesson] = useState(null);
   const [lessonId, setLessonId] = useState(null);
   const { stage = 'learn', active = false, selected = null, optionOrder = [] } = draft ?? {};
   const group = UNIVERSAL_LESSONS[section];
   const item = group?.lessons.find(l => l.id === lessonId);
+  const typeOne = section === TYPE_I;
+  const cue = typeOne && TYPE_ONE_PATH[item?.id];
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;
   const titleId = useId();
   const heading = useRef(null);
 
   useEffect(() => {
-    const previous = document.activeElement;
+    const previous = returnFocusRef?.current ?? document.activeElement;
     return () => {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [returnFocusRef]);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-  }, [section, lessonId, stage]);
+  }, [section, lessonId, stage, finishedLesson]);
 
   useEffect(() => {
     const dialog = heading.current?.closest('[role="dialog"]');
@@ -60,6 +66,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     const restored = openTypeLessonDraft(draft, which, id);
     if (!restored) return;
     sfx.tap();
+    setFinishedLesson(null);
     setSection(which);
     setLessonId(id);
     saveDraft(restored);
@@ -69,16 +76,19 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   }
   function openSection(which) {
     sfx.tap();
+    setFinishedLesson(null);
     setSection(which);
     setLessonId(null);
   }
   function back() {
     if (item) return openSection(section);
     sfx.tap();
+    setFinishedLesson(null);
     setSection(null);
   }
   const resume = UNIVERSAL_LESSONS[draft?.section]?.lessons.find(l => l.id === draft?.lessonId);
   const next = group && nextUniversalLesson(group.lessons, completed);
+  const typeOneNext = typeOne && resume && draft.section === TYPE_I ? resume.id : next;
 
   return (
     <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
@@ -90,14 +100,15 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         <button type="button" aria-label="Close Universal lessons" onClick={onClose}
           className={`grid size-11 shrink-0 place-items-center rounded-full ${T.glass}`}><X size={18} aria-hidden="true" /></button>
       </div>}
-      footer={item && <button type="button" disabled={stage === 'check' && !correct}
+      footer={item && <button type="button" disabled={stage === 'check' ? !correct : Boolean(cue && !active)}
         className={`min-h-11 w-full rounded-full px-4 kelvin-type-label disabled:opacity-50 ${T.primary}`}
         onClick={() => {
           sfx.tap();
           if (stage === 'learn') { updateDraft({ stage: 'check' }); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
           saveDraft(null);
-          openSection(section);
+          if (cue) { setLessonId(null); setFinishedLesson(item.id); }
+          else openSection(section);
         }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</button>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">Pick your equipment</h3>
@@ -115,7 +126,34 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </button>))}
         <button type="button" onClick={onExam} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.chip}`}>Open Universal practice exam</button>
       </section>}
-      {group && !item && <section aria-labelledby={titleId} className="space-y-3 min-w-0">
+      {typeOne && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-3 kelvin-type-one">
+        <header className="space-y-1">
+          <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>{group.lessons.filter(l => completed[l.id]).length}/{group.lessons.length} lessons finished</p>
+          <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{finishedLesson ? 'Lesson complete' : group.label}</h3>
+          {finishedLesson ? <p className={`kelvin-type-body ${T.sub}`}>{group.lessons.find(l => l.id === finishedLesson)?.title}</p>
+            : <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>}
+        </header>
+        {typeOneNext && <button type="button" onClick={() => openLesson(section, typeOneNext)}
+          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
+          {resume?.id === typeOneNext ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
+        </button>}
+        {finishedLesson && <button type="button" onClick={() => onPractice(section, TYPE_ONE_PATH[finishedLesson].practice)}
+          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${typeOneNext ? T.chip : T.primary}`}>Try a practice case</button>}
+        {!finishedLesson && <>
+          <ul aria-label="Type I lessons" className="kelvin-identity-group kelvin-sheet-directory">
+            {group.lessons.map(l => <li key={l.id}>
+              <IdentityRow T={T} identity={TYPE_ONE_PATH[l.id].identity} compact title={l.title}
+                label={completed[l.id] ? l.title + ', finished' : l.title}
+                value={completed[l.id] ? 'Done' : undefined} onClick={() => openLesson(section, l.id)} />
+            </li>)}
+          </ul>
+          <button type="button" onClick={() => onPractice(section)}
+            className={`min-h-11 w-full rounded-full px-3 kelvin-type-label ${typeOneNext ? T.chip : T.primary}`}>Practice Type I</button>
+        </>}
+        {finishedLesson && <button type="button" onClick={() => { setFinishedLesson(null); heading.current?.focus(); }}
+          className={`kelvin-type-label min-h-11 px-2 ${T.sub}`}>All Type I lessons</button>}
+      </section>}
+      {group && !item && !typeOne && <section aria-labelledby={titleId} className="space-y-3 min-w-0">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">{group.label}</h3>
         <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>
         {next && <button type="button" onClick={() => openLesson(section, next)}
@@ -130,8 +168,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         <button type="button" onClick={() => onPractice(section)} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${next ? T.chip : T.primary}`}>Practice {section}</button>
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
-        <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">{stage === 'learn' ? item.title : 'Make the call'}</h3>
-        {stage === 'learn' ? <>
+        <h3 id={titleId} ref={heading} tabIndex={-1} className={`${cue ? 'kelvin-type-title' : 'kelvin-type-display'} outline-none`}>{stage === 'learn' ? item.title : 'Make the call'}</h3>
+        {stage === 'learn' ? (cue
+          ? <TypeOneLesson item={item} cue={cue} active={active} lens={lens} T={T}
+              onReveal={() => { sfx.tap(); updateDraft({ active: !active }); }} />
+          : <>
           <p className={`kelvin-type-body ${T.sub}`}>{item.learn}</p>
           {item.variant && <>
             <TypeVisual domain={group.domain} variant={item.variant} active={active} />
@@ -145,7 +186,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           {item.detail && <StudyDisclosure T={T} label="Good to know">
             <p className="kelvin-type-callout">{item.detail}</p>
           </StudyDisclosure>}
-        </> : <>
+        </>) : <>
           <p className="kelvin-type-body">{item.prompt}</p>
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
             onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else sfx.tap(); }}
@@ -157,7 +198,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={() => updateDraft({ stage: 'learn' })}>Review the lesson</button>}
           </div>}
         </>}
-        <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>
+        {(!cue || active || stage === 'check') && <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>}
       </section>}
     </NativeSheet>
   );
