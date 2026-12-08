@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
 import TypeVisual from './TypeVisual.jsx';
-import { db, useIso } from './appHooks.js';
-import { normalizeTypeLessonDraft, openTypeLessonDraft, TYPE_LESSON_DRAFT_KEY } from './typeLessonDraft.js';
+import { useIso } from './appHooks.js';
+import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, writeTypeTrailDraft } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
@@ -12,11 +12,13 @@ import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {
   const [draft, setDraft] = useState(() => {
-    const saved = db.get(TYPE_LESSON_DRAFT_KEY, null);
-    return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : normalizeTypeLessonDraft(saved);
+    const saved = readTypeTrailDraft(initialSection);
+    return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : saved;
   });
   const initialDraft = useRef(initialLesson ? draft : null);
-  useIso(() => { if (initialDraft.current) db.set(TYPE_LESSON_DRAFT_KEY, initialDraft.current); }, []);
+  useIso(() => {
+    if (initialDraft.current) writeTypeTrailDraft(initialDraft.current.section, initialDraft.current);
+  }, []);
   const [section, setSection] = useState(initialSection ?? null);
   const [finishedLesson, setFinishedLesson] = useState(null);
   const [lessonId, setLessonId] = useState(initialLesson ?? null);
@@ -63,11 +65,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
 
   function saveDraft(value) {
     // Persist in the interaction so closing the sheet immediately cannot drop the last step.
-    db.set(TYPE_LESSON_DRAFT_KEY, value);
+    writeTypeTrailDraft(value?.section ?? section, value);
     setDraft(value);
   }
   function openLesson(which, id) {
-    const restored = openTypeLessonDraft(draft, which, id);
+    const restored = openTypeLessonDraft(readTypeTrailDraft(which), which, id);
     if (!restored) return;
     sfx.tap();
     setFinishedLesson(null);
@@ -83,16 +85,18 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     setFinishedLesson(null);
     setSection(which);
     setLessonId(null);
+    setDraft(readTypeTrailDraft(which));
   }
   function back() {
     if (item) return openSection(section);
     sfx.tap();
     setFinishedLesson(null);
     setSection(null);
+    setDraft(readTypeTrailDraft());
   }
   const resume = UNIVERSAL_LESSONS[draft?.section]?.lessons.find(l => l.id === draft?.lessonId);
-  const next = group && nextUniversalLesson(group.lessons, completed);
-  const typeOneNext = typeOne && resume && draft.section === TYPE_I ? resume.id : next;
+  const next = group && (resume && draft.section === section && completed[resume.id] !== true
+    ? resume.id : nextUniversalLesson(group.lessons, completed));
 
   return (
     <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
@@ -137,12 +141,12 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           {finishedLesson ? <p className={`kelvin-type-body ${T.sub}`}>{group.lessons.find(l => l.id === finishedLesson)?.title}</p>
             : <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>}
         </header>
-        {typeOneNext && <button type="button" onClick={() => openLesson(section, typeOneNext)}
+        {next && <button type="button" onClick={() => openLesson(section, next)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
-          {resume?.id === typeOneNext ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
+          {resume?.id === next ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
         </button>}
         {finishedLesson && <button type="button" onClick={() => onPractice(section, TYPE_ONE_PATH[finishedLesson].practice)}
-          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${typeOneNext ? T.chip : T.primary}`}>Try a practice case</button>}
+          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>Try a practice case</button>}
         {!finishedLesson && <>
           <ul aria-label="Type I lessons" className="kelvin-identity-group kelvin-sheet-directory">
             {group.lessons.map(l => <li key={l.id}>
@@ -152,7 +156,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             </li>)}
           </ul>
           <button type="button" onClick={() => onPractice(section)}
-            className={`min-h-11 w-full rounded-full px-3 kelvin-type-label ${typeOneNext ? T.chip : T.primary}`}>Practice Type I</button>
+            className={`min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>Practice Type I</button>
         </>}
         {finishedLesson && <button type="button" onClick={() => { setFinishedLesson(null); heading.current?.focus(); }}
           className={`kelvin-type-label min-h-11 px-2 ${T.sub}`}>All Type I lessons</button>}

@@ -1,7 +1,9 @@
 import { TYPE_ONE_PATH } from './typeOnePath.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
+import { db } from './appHooks.js';
 
 export const TYPE_LESSON_DRAFT_KEY = 'kelvin_type_lesson_draft_v41';
+export const TYPE_LESSON_DRAFTS_KEY = 'kelvin_type_lesson_drafts_v41';
 
 export function normalizeTypeLessonDraft(value) {
   const section = value?.section;
@@ -26,4 +28,34 @@ export function normalizeTypeLessonDraft(value) {
 export function openTypeLessonDraft(previous, section, lessonId) {
   return normalizeTypeLessonDraft(previous?.section === section && previous?.lessonId === lessonId
     ? previous : { section, lessonId });
+}
+
+function readTrailDrafts(storage) {
+  const archive = storage.get(TYPE_LESSON_DRAFTS_KEY, {});
+  const legacy = normalizeTypeLessonDraft(storage.get(TYPE_LESSON_DRAFT_KEY, null));
+  const drafts = Object.fromEntries(Object.keys(UNIVERSAL_LESSONS).flatMap(section => {
+    const current = normalizeTypeLessonDraft(archive?.[section]);
+    return current?.section === section ? [[section, current]] : [];
+  }));
+  if (legacy) drafts[legacy.section] = legacy;
+  return { drafts, legacy };
+}
+
+export function readTypeTrailDraft(section = null, storage = db) {
+  const { drafts, legacy } = readTrailDrafts(storage);
+  if (section) return Object.hasOwn(drafts, section) ? drafts[section] : null;
+  return legacy ?? Object.values(drafts)[0] ?? null;
+}
+
+export function writeTypeTrailDraft(section, value, storage = db) {
+  const { drafts, legacy } = readTrailDrafts(storage);
+  const draft = normalizeTypeLessonDraft(value);
+  if (draft?.section === section) {
+    drafts[section] = draft;
+    storage.set(TYPE_LESSON_DRAFT_KEY, draft);
+  } else if (value === null) {
+    delete drafts[section];
+    if (legacy?.section === section) storage.set(TYPE_LESSON_DRAFT_KEY, Object.values(drafts)[0] ?? null);
+  } else return;
+  storage.set(TYPE_LESSON_DRAFTS_KEY, drafts);
 }

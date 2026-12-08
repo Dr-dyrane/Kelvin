@@ -1,0 +1,42 @@
+@layer components {
+  .kelvin-trail-switch-region {
+    container: kelvin-trail-switch / inline-size;
+    inline-size: min(100%, 21rem);
+    min-inline-size: 0;
+  }
+  .kelvin-compact-switch.kelvin-trail-switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    inline-size: 100%;
+    text-align: center;
+  }
+  .kelvin-trail-switch-extra { display: none; }
+  .kelvin-trail-switch-label {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 26px;
+    padding-inline: 2px;
+    border-radius: inherit;
+    overflow-wrap: normal;
+  }
+  @container kelvin-trail-switch (max-width: 16rem) {
+    .kelvin-compact-switch.kelvin-trail-switch {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2px;
+    }
+    .kelvin-trail-switch .kelvin-glass-selection { display: none; }
+    .kelvin-trail-switch .kelvin-compact-switch-track {
+      inset-block-end: auto;
+      block-size: 32px;
+    }
+    .kelvin-trail-switch .kelvin-trail-switch-extra {
+      display: block;
+      inset-block-start: calc(50% + 7px);
+    }
+    .kelvin-trail-switch [aria-pressed="true"] .kelvin-trail-switch-label {
+      background-color: var(--kelvin-glass-selected);
+      box-shadow: var(--kelvin-glass-selected-highlight);
+    }
+  }
+}

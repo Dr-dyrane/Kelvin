@@ -14,3 +14,14 @@
 @media (width >= 48rem) {
   .kelvin-choice-sheet.kelvin-search-sheet[data-side] { --choice-width: 31.25rem; }
 }
+
+@layer components {
+  /* Scan first; the result title and chapter/class badge stay fully visible.
+     The detail remains in the accessible name and in the opened destination. */
+  .kelvin-search-result .kelvin-identity-detail {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}

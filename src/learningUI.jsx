@@ -42,20 +42,23 @@ export function PhasePane({ phase, children, fadeOnly = false, depth }) {
 export function SegmentedSwitch({ T, label, options, active, onChange, surface = 'mobile' }) {
   const desk = surface === 'desktop';
   const inset = surface === 'inset';
-  const compact = surface === 'compact';
+  const trail = surface === 'trail';
+  const compact = surface === 'compact' || trail;
   const style = { '--kelvin-switch-inset': compact ? '3px' : '.25rem', '--kelvin-switch-count': options.length,
     '--kelvin-switch-index': Math.max(0, options.findIndex(([value]) => value === active)) };
-  return <div role="group" aria-label={label} style={style}
-    className={`kelvin-glass-switch rounded-full grid grid-cols-2 items-center ${compact ? 'kelvin-compact-switch'
+  const control = <div role="group" aria-label={label} style={style}
+    className={`kelvin-glass-switch rounded-full grid items-center ${trail ? 'kelvin-trail-switch' : 'grid-cols-2'} ${compact ? 'kelvin-compact-switch'
       : desk || inset ? `p-1 text-center ${T.well}` : `p-1 kelvin-lens-mobile mx-auto ${T.orb}`}`}>
     {compact && <span aria-hidden="true" className={`kelvin-compact-switch-track rounded-full ${T.orb}`} />}
+    {trail && <span aria-hidden="true" className={`kelvin-compact-switch-track kelvin-trail-switch-extra rounded-full ${T.orb}`} />}
     <GlassSelection />
     {options.map(([value, name]) => (
       <button key={value} type="button" onClick={() => { if (active !== value) onChange(value); }}
         aria-pressed={active === value} className={`kelvin-glass-button rounded-full min-w-0 ${compact ? 'kelvin-compact-switch-button kelvin-choice-press kelvin-type-caption kelvin-weight-medium'
-          : `kelvin-weight-semibold text-xs ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'kelvin-lens-mobile-label'}`}`}>{name}</button>
+          : `kelvin-weight-semibold text-xs ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'kelvin-lens-mobile-label'}`}`}>{trail ? <span className="kelvin-trail-switch-label">{name}</span> : name}</button>
     ))}
   </div>;
+  return trail ? <div className="kelvin-trail-switch-region">{control}</div> : control;
 }
 
 export function LensSwitch({ T, lens, setLens, sfx, surface }) {

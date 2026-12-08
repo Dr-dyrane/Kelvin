@@ -322,3 +322,35 @@ appearance alternative. The expanded P/T reference uses existing
 materials and refrigerant identities. Its table and curve share the
 selected temperature, and the amber table straightedge has a text arrow
 as well as color. The printed figures, pressure data and exams are untouched.
+
+### Pass log · Trail and sheet layout review
+
+- **Path:** Core stays the default. All three Type trails use real lesson
+  waypoints and resume actions rather than placeholder roadmaps. A draft in
+  one Type no longer replaces a draft in another. Path browsing does not
+  reclassify a lesson, set a score, or change Core progress.
+- **Chart:** Removed the competing P/T buttons seen in the iPhone screenshot.
+  One P/T entry opens the worked example. The manual table, teaching curve and
+  full 2026 reference live under **Chart tools** in that sheet. Moving back
+  restores the button that opened each view. Boiling points remain their own
+  tool; they are not the same as a pressure-dependent saturation curve.
+- **Study sheets:** The diagram directory now uses the same translucent
+  list treatment as Search, Resources and Study options.
+- **Review:** Chromium sweep included Path, Story browsing/player, Study
+  options and Quick Round; Search entry/results; Reel feed and action sheet;
+  Chart, compare, P/T phases and boiling points; Lab and the tool picker;
+  Drills, Resources, Proctor and its chart. Checked at 390px dark, 320px
+  light with 200% text, and 430px tinted. This does not claim every content
+  combination, physical keyboard, VoiceOver or standalone iPhone state.
+
+The visual review also moved Lab's full P/T reference below the teaching
+curve so the gas that controls the active exercise comes first. Search
+keeps two lines of secondary preview instead of competing with the result
+title; exact drill stems and visible badges are not shortened.
+
+| Surface | What to keep watching |
+| --- | --- |
+| Path and Type lessons | One resume action; separate course state; no extra action in the ribbon. Type II/III trail access does not imply their curricula received Type I's visual rewrite. |
+| Reel and Story | Preserve the swipe cue, one focal visual, same-sheet actions and return location. Evaluate whether a persistent progress cue adds anything before adding it. |
+| Chart, Compare and Lab | Keep tools distinct from filters and charts solid. Next visual pass should check first-viewport hierarchy on the remaining equipment illustrations, one stage at a time. |
+| Search, Study and assessment | Keep text, focus and dismissal usable with the keyboard; leave the question, scores and closed-book aids untouched. Verify iPhone standalone behavior from device feedback. |

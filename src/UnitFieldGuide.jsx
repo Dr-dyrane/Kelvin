@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Table2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { PtReferenceContent } from './PtReferenceBrowser.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
@@ -87,49 +88,79 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
   );
 }
 
+const CHART_VIEWS = [
+  ['table', 'ptTable', 'Manual study table', 'The Figure 2 rows used in this example.'],
+  ['curve', 'pt', 'Live teaching curve', 'Try pressure and pipe-temperature math.'],
+  ['reference', 'refrigerantCollection', 'All P/T refrigerants', 'Browse the full ESCO 2026 reference.'],
+];
+
 function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
   const [phase, setPhase] = useState('example');
   const [row, setRow] = useState(45);
   const [practiceRow, setPracticeRow] = useState(null);
+  const [pickingGas, setPickingGas] = useState(false);
   const nextFocus = useRef(null);
   const pane = useRef(null);
-  const tableAction = useRef(null);
-  const curveAction = useRef(null);
+  const toolsAction = useRef(null);
   const practiceAction = useRef(null);
   useIso(() => {
     if (!nextFocus.current) return;
-    const target = nextFocus.current === 'table' ? tableAction.current
-      : nextFocus.current === 'curve' ? curveAction.current
-      : nextFocus.current === 'practice' ? practiceAction.current : pane.current;
+    const target = nextFocus.current === 'tools' ? toolsAction.current
+      : nextFocus.current === 'practice' ? practiceAction.current
+      : nextFocus.current.startsWith('view:') ? pane.current?.querySelector('[data-identity-action="' + nextFocus.current.slice(5) + '"]')
+      : pane.current;
     target?.focus({ preventScroll: true });
     nextFocus.current = null;
   }, [phase]);
 
   function go(target) {
     sfx.tap();
-    nextFocus.current = target === 'example' ? phase : 'pane';
+    nextFocus.current = target === 'example' ? phase : target === 'tools' && phase !== 'example' ? 'view:' + phase : 'pane';
     if (target === 'practice') setPracticeRow(null);
+    if (target !== 'reference') setPickingGas(false);
     setPhase(target);
   }
+  function back() {
+    if (phase === 'reference' && pickingGas) setPickingGas(false);
+    else go(phase === 'practice' || phase === 'tools' ? 'example' : 'tools');
+  }
 
-  const action = `kelvin-choice-press min-w-0 min-h-11 flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption kelvin-canvas-control kelvin-glass-clear`;
+  const actionBase = 'kelvin-choice-press min-w-0 min-h-[44px] flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption';
+  const action = actionBase + ' kelvin-canvas-control kelvin-glass-clear';
   const footer = phase === 'example' ? (
-    <div className="grid grid-cols-3 gap-1.5">
-      <button ref={practiceAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('practice')}><Crosshair size={15} className="shrink-0" aria-hidden="true" />Try a lookup</button>
-      <button ref={tableAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('table')}><Table2 size={15} className="shrink-0" aria-hidden="true" />Full table</button>
-      <button ref={curveAction} type="button" className={action + ' !px-1 gap-1'} onClick={() => go('curve')}><ChartNoAxesCombined size={15} className="shrink-0" aria-hidden="true" />Live curve</button>
+    <div className="grid grid-cols-2 gap-2">
+      <button ref={practiceAction} type="button" className={`${actionBase} ${T.primary}`} onClick={() => go('practice')}>
+        <Crosshair size={15} className="shrink-0" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Try a lookup</span>
+      </button>
+      <button ref={toolsAction} type="button" className={action} onClick={() => go('tools')}>
+        <Table2 size={15} className="shrink-0" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Chart tools</span>
+      </button>
     </div>
-  ) : (
-    <button type="button" className={action} onClick={() => go('example')}><ArrowLeft size={16} aria-hidden="true" />Back to example</button>
+  ) : pickingGas ? null : (
+    <button type="button" className={action} onClick={back}><ArrowLeft size={16} aria-hidden="true" />
+      {phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools'}
+    </button>
   );
+  const title = ({ example: 'Worked example', practice: 'Practice lookup', tools: 'Chart tools',
+    table: 'Manual study table', curve: 'Live teaching curve', reference: 'ESCO 2026 P/T reference' })[phase];
 
   return (
     <ChoiceSheet T={T} label="P/T Chart" side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
-      onClose={onClose} onEscape={phase === 'example' ? undefined : () => go('example')} returnFocusRef={returnFocusRef}>
-      <section ref={pane} tabIndex={-1} aria-label={phase === 'table' ? 'Full P/T table' : phase === 'curve' ? 'Live P/T curve' : phase === 'practice' ? 'Practice lookup' : 'Worked example'} className="min-w-0 focus:outline-none">
-          {phase === 'curve'
-            ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
-            : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
+      onClose={onClose} onEscape={phase === 'example' ? undefined : back} returnFocusRef={returnFocusRef}>
+      <section ref={pane} tabIndex={-1} aria-label={title} className="min-w-0 space-y-2 focus:outline-none">
+        {phase === 'tools' ? <>
+          <h3 className="kelvin-type-title px-1">Chart tools</h3>
+          <div className="kelvin-identity-group kelvin-sheet-directory">
+            {CHART_VIEWS.map(([id, identity, label, detail]) => (
+              <IdentityRow key={id} T={T} identity={identity} title={label} detail={detail} compact actionId={id} onClick={() => go(id)} />
+            ))}
+          </div>
+        </> : phase === 'reference' ? <>
+          {!pickingGas && <h3 className="kelvin-type-title px-1">ESCO 2026 reference</h3>}
+          <PtReferenceContent T={T} initialMode="table" picker={pickingGas} setPicker={setPickingGas} />
+        </>
+          : phase === 'curve' ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
+          : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
               guide={phase === 'practice'
                 ? { row: practiceRow, onRow: setPracticeRow, practice: true }
                 : { row, onRow: setRow, full: phase === 'table' }} />}
@@ -142,7 +173,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef }} />;
   if (guideId === 'index') return (
     <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
-      <div className={`kelvin-identity-group ${T.sheetCard}`}>
+      <div className="kelvin-identity-group kelvin-sheet-directory">
         <IdentityRow T={T} identity="diagrams" title={WALKTHROUGH_TITLE}
           detail="Cooling cycle, P/T chart, and gauges" onClick={() => onChoose('pages34')} />
         {GUIDES.map(({ id, identity, title }) =>

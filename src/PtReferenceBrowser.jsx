@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane, SegmentedSwitch, StudyTool } from './learningUI.jsx';
+import { PhasePane, SegmentedSwitch } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { REFRIGERANTS } from './refrigerants.js';
 import { refrigerantIdentity } from './studyIdentity.js';
@@ -94,35 +94,30 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
   </div>;
 }
 
-export default function PtReferenceBrowser({ T, initialMode = 'curve', shortcut = false }) {
-  const [open, setOpen] = useState(false);
-  const [picker, setPicker] = useState(false);
+export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
   const [gas, setGas] = useState('R-32');
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState(initialMode);
   const [index, setIndex] = useState(17);
-  const heading = useRef(null), chooser = useRef(null), pending = useRef(null);
+  const heading = useRef(null), chooser = useRef(null), previousPicker = useRef(picker);
   const rows = ptReferenceRows(gas);
   function show(next) {
     if (next) setSearch('');
-    pending.current = next ? 'heading' : 'chooser';
     setPicker(next);
   }
   useIso(() => {
-    if (!open || !pending.current) return;
-    (pending.current === 'heading' ? heading.current : chooser.current)?.focus({ preventScroll: true });
-    pending.current = null;
-  }, [open, picker]);
-  const label = 'All P/T refrigerants';
+    if (previousPicker.current === picker) return;
+    previousPicker.current = picker;
+    const target = picker ? heading.current : chooser.current;
+    const scroller = target?.closest('[data-kelvin-sheet-scroll]');
+    if (scroller) scroller.scrollTop = 0;
+    target?.focus({ preventScroll: true });
+  }, [picker]);
   const needle = search.toLowerCase().replace(/[^a-z0-9]/g, '');
   const gases = PT_REFERENCE_GASES.filter(ref => ref.toLowerCase().replace(/[^a-z0-9]/g, '').includes(needle));
   function choose(ref) { setGas(ref); setIndex(17); show(false); }
 
-  return <>
-    {shortcut ? <StudyTool identity="ptTable" aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>Full P/T</StudyTool>
-      : <IdentityRow T={T} identity="ptTable" title={label} value={PT_REFERENCE_COUNT} compact onClick={() => setOpen(true)} />}
-    <ChoiceSheet T={T} open={open} label="ESCO 2026 P/T reference" studyHeight containPageScroll contentKey={picker ? 'pick' : 'read-' + gas}
-      onEscape={picker ? () => show(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
+  return (
       <PhasePane phase={picker ? 'pick' : 'read'} fadeOnly>
         {picker ? <section className="space-y-2">
           <button type="button" onClick={() => show(false)} className={`kelvin-type-caption flex min-h-11 gap-2 items-center rounded-full px-3 ${T.chip}`}><ArrowLeft size={16} aria-hidden="true" />Back to reference</button>
@@ -149,6 +144,18 @@ export default function PtReferenceBrowser({ T, initialMode = 'curve', shortcut 
           <a className={`inline-flex items-center min-h-11 kelvin-type-caption underline ${T.sub}`} href={ESCO_PT_URL} target="_blank" rel="noopener noreferrer">Source: ESCO 2026 chart ↗</a>
         </section>}
       </PhasePane>
+  );
+}
+
+export default function PtReferenceBrowser({ T, initialMode = 'curve' }) {
+  const [open, setOpen] = useState(false);
+  const [picker, setPicker] = useState(false);
+  return <>
+    <IdentityRow T={T} identity="ptTable" title="All P/T refrigerants" value={PT_REFERENCE_COUNT} compact
+      onClick={() => setOpen(true)} />
+    <ChoiceSheet T={T} open={open} label="ESCO 2026 P/T reference" studyHeight containPageScroll
+      onEscape={picker ? () => setPicker(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
+      <PtReferenceContent T={T} initialMode={initialMode} picker={picker} setPicker={setPicker} />
     </ChoiceSheet>
   </>;
 }

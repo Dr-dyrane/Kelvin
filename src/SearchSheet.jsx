@@ -94,7 +94,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
               <li key={hit.kind + '-' + (hit.id ?? hit.ref?.ref ?? index)} className="min-w-0">
                 <IdentityRow T={T} identity={searchIdentity(hit)} title={hit.title}
                   detail={hit.kind === 'q' ? undefined : hit.sub} value={hit.badge}
-                  compact onClick={() => onChoose(hit)} />
+                  compact className="kelvin-search-result" onClick={() => onChoose(hit)} />
               </li>
             ))}
           </ul>
