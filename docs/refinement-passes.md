@@ -390,3 +390,8 @@ title; exact drill stems and visible badges are not shortened.
 
 - Match two pieces of a work order: the amount added on this visit and the system's documented full charge. A proportional bar and the worked fraction show which number belongs underneath. The refill percentage is explicitly not an annual leak rate.
 - The four full-charge determination routes remain behind a disclosure based on 40 CFR § 82.152. The original no-hint denominator check and existing recovery practice are unchanged; only this lesson's entry and practice handoff are new.
+
+### Type II: Make the repair count
+
+- A service ticket tells one story: the leak was repaired without opening the circuit and the initial test passed. Learners choose whether to close the ticket. The reveal adds the missing follow-up and both records.
+- Optional notes distinguish when the repair clock starts from when the follow-up is due, within the covered § 82.157 scenario. The existing quick check and linked retail-rack practice keep their original answers. Proctor and reference tables are untouched.

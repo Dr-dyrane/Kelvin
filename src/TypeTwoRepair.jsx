@@ -1,0 +1,63 @@
+import { useRef } from 'react';
+import { useIso } from './appHooks.js';
+import { IdentityOrb } from './StudyIdentity.jsx';
+import { StudyDisclosure } from './StudyControls.jsx';
+import { REPAIR_CHOICES } from './typeTwoRepair.js';
+
+const steps = [
+  { identity: 'equipment', label: 'Leak repaired', detail: 'The circuit stayed closed.' },
+  { identity: 'pressure', label: 'Initial test passed', detail: 'Checked before adding refrigerant.' },
+  { identity: 'question', label: 'Follow-up verification', detail: 'Check that the repair held and document the test.' },
+];
+
+export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onReset }) {
+  const prompt = useRef(null), status = useRef(null), moveFocus = useRef(false);
+  useIso(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (revealed ? status.current : prompt.current)?.focus({ preventScroll: true });
+  }, [revealed]);
+
+  return <>
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">
+      This rack is covered by Section 608’s leak-repair rule. The first test passed. Is the job finished?
+    </p>}
+    <section className="kelvin-mission-preview kelvin-core-bench rounded-[23px] p-3" aria-label="Service ticket">
+      <h4 className={`kelvin-type-caption ${T.sub}`}>Service ticket · Retail rack</h4>
+      <ol className="mt-2 kelvin-identity-group">
+        {steps.map(({ identity, label, detail }, i) => <li key={label}
+          className={`flex min-w-0 items-center gap-2 px-1 py-1.5 ${i === 2 && revealed ? 'kelvin-mission-reveal' : ''}`}>
+          <IdentityOrb T={T} identity={i === 2 && revealed ? 'exam' : identity} compact />
+          <div className="min-w-0">
+            <p className="kelvin-type-label">{i === 2 && !revealed ? 'What’s missing?' : label}</p>
+            {(i < 2 || revealed) && <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>}
+          </div>
+        </li>)}
+      </ol>
+    </section>
+    {!revealed ? <div role="group" aria-label="Choose how to finish the job" className="grid gap-2">
+      {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button"
+        className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
+    </div> : <>
+      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+        {picked === 'follow-up' ? 'Right. ' : ''}The first test checks the fix. The follow-up checks that it held. Keep a record of both.
+      </p>
+      <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 timing' : 'Two deadlines to know'}>
+        <dl className="kelvin-identity-group kelvin-sheet-directory">
+          <div className="kelvin-identity-fact flex-col items-start">
+            <dt className="kelvin-identity-row-label kelvin-type-label">Repair window</dt>
+            <dd className="kelvin-type-caption kelvin-identity-row-label">Normally 30 days from the refrigerant addition that showed the rate was over the limit. The 120-day window applies when an industrial process shutdown is required.</dd>
+          </div>
+          <div className="kelvin-identity-fact flex-col items-start">
+            <dt className="kelvin-identity-row-label kelvin-type-label">Follow-up test</dt>
+            <dd className="kelvin-type-caption kelvin-identity-row-label">Normally within 10 days of the successful initial test. If the system or part was evacuated for the repair, count from the return to normal operation.</dd>
+          </div>
+        </dl>
+        <p className={`kelvin-type-caption ${T.sub}`}>These clocks apply to covered repairs. Check the rule for exceptions and extensions.</p>
+      </StudyDisclosure>
+      <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the ticket again</button>
+    </>}
+  </>;
+}
