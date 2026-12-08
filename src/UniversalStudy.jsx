@@ -10,6 +10,8 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
 import TypeTwoRecovery from './TypeTwoRecovery.jsx';
+import TypeTwoCharge from './TypeTwoCharge.jsx';
+import { TYPE_II_CHARGE } from './typeTwoCharge.js';
 import TypeTwoLeak from './TypeTwoLeak.jsx';
 import { TYPE_TWO_GUIDES } from './typeTwoGuides.js';
 import { TYPE_II_LEAK } from './typeTwoLeak.js';
@@ -21,6 +23,7 @@ const TYPE_TWO_VIEWS = {
   [TYPE_II_WORK_ORDER]: TypeTwoWorkOrder,
   [TYPE_II_RECOVERY]: TypeTwoRecovery,
   [TYPE_II_LEAK]: TypeTwoLeak,
+  [TYPE_II_CHARGE]: TypeTwoCharge,
 };
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {
@@ -42,7 +45,8 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const cue = typeOne && TYPE_ONE_PATH[item?.id];
   const GuidedTypeLesson = TYPE_TWO_VIEWS[item?.id];
   const guided = Boolean(cue || GuidedTypeLesson);
-  const finishedPractice = TYPE_TWO_GUIDES[finishedLesson]?.practice ?? TYPE_ONE_PATH[finishedLesson]?.practice;
+  const finishedGuide = TYPE_TWO_GUIDES[finishedLesson] ?? TYPE_ONE_PATH[finishedLesson];
+  const finishedPractice = finishedGuide?.practice;
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;
   const titleId = useId();
@@ -162,7 +166,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           {resume?.id === next ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
         </button>}
         {finishedLesson && <button type="button" onClick={() => onPractice(section, finishedPractice)}
-          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>Try a practice case</button>}
+          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>{finishedGuide?.practiceLabel ?? 'Try a practice case'}</button>}
         {!finishedLesson && <>
           <ul aria-label="Type I lessons" className="kelvin-identity-group kelvin-sheet-directory">
             {group.lessons.map(l => <li key={l.id}>

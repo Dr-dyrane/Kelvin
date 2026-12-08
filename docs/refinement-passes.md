@@ -385,3 +385,8 @@ title; exact drill stems and visible badges are not shortened.
 - A qualitative service history shows two top-ups and repeat loss. Learners choose the next move, then see why repeat loss calls for investigation rather than another blind top-up. The diagram deliberately has no measured values or implied annual leak rate.
 - The optional Section 608 notes state the refrigerant and charge scope before showing the thresholds in § 82.157; AIM Act applicability is separate. The existing commercial-refrigeration check and matched comfort-cooling drill retain their original wording and scoring.
 - Shared Type II guide wiring now handles prediction persistence, reveal/reset, and matched-drill routing for the three visual lessons.
+
+### Type II: Know what full means
+
+- Match two pieces of a work order: the amount added on this visit and the system's documented full charge. A proportional bar and the worked fraction show which number belongs underneath. The refill percentage is explicitly not an annual leak rate.
+- The four full-charge determination routes remain behind a disclosure based on 40 CFR § 82.152. The original no-hint denominator check and existing recovery practice are unchanged; only this lesson's entry and practice handoff are new.
