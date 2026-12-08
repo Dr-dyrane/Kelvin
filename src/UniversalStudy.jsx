@@ -10,9 +10,18 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
 import TypeTwoRecovery from './TypeTwoRecovery.jsx';
-import { TYPE_II_RECOVERY, RECOVERY_PRACTICE } from './typeTwoRecovery.js';
-import { TYPE_II_WORK_ORDER, WORK_ORDER_PRACTICE } from './typeTwoWorkOrder.js';
+import TypeTwoLeak from './TypeTwoLeak.jsx';
+import { TYPE_TWO_GUIDES } from './typeTwoGuides.js';
+import { TYPE_II_LEAK } from './typeTwoLeak.js';
+import { TYPE_II_RECOVERY } from './typeTwoRecovery.js';
+import { TYPE_II_WORK_ORDER } from './typeTwoWorkOrder.js';
 import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
+
+const TYPE_TWO_VIEWS = {
+  [TYPE_II_WORK_ORDER]: TypeTwoWorkOrder,
+  [TYPE_II_RECOVERY]: TypeTwoRecovery,
+  [TYPE_II_LEAK]: TypeTwoLeak,
+};
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {
   const [draft, setDraft] = useState(() => {
@@ -31,10 +40,9 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const item = group?.lessons.find(l => l.id === lessonId);
   const typeOne = section === TYPE_I;
   const cue = typeOne && TYPE_ONE_PATH[item?.id];
-  const workOrder = item?.id === TYPE_II_WORK_ORDER;
-  const recovery = item?.id === TYPE_II_RECOVERY;
-  const guided = Boolean(cue || workOrder || recovery);
-  const finishedPractice = finishedLesson === TYPE_II_WORK_ORDER ? WORK_ORDER_PRACTICE : finishedLesson === TYPE_II_RECOVERY ? RECOVERY_PRACTICE : TYPE_ONE_PATH[finishedLesson]?.practice;
+  const GuidedTypeLesson = TYPE_TWO_VIEWS[item?.id];
+  const guided = Boolean(cue || GuidedTypeLesson);
+  const finishedPractice = TYPE_TWO_GUIDES[finishedLesson]?.practice ?? TYPE_ONE_PATH[finishedLesson]?.practice;
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;
   const titleId = useId();
@@ -185,12 +193,8 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
         <h3 id={titleId} ref={heading} tabIndex={-1} className={`${guided ? 'kelvin-type-title' : 'kelvin-type-display'} outline-none`}>{stage === 'learn' ? item.title : 'Make the call'}</h3>
-        {stage === 'learn' ? (recovery
-          ? <TypeTwoRecovery item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
-              onPick={prediction => { sfx.tap(); updateDraft({ prediction, active: true }); }}
-              onReset={() => { sfx.tap(); updateDraft({ prediction: null, active: false }); }} />
-          : workOrder
-          ? <TypeTwoWorkOrder item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
+        {stage === 'learn' ? (GuidedTypeLesson
+          ? <GuidedTypeLesson item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
               onPick={prediction => { sfx.tap(); updateDraft({ prediction, active: true }); }}
               onReset={() => { sfx.tap(); updateDraft({ prediction: null, active: false }); }} />
           : cue

@@ -379,3 +379,9 @@ title; exact drill stems and visible badges are not shortened.
 
 - Match a 180 lb high-pressure work order to the 2020 recovery-equipment column in an interactive excerpt of 40 CFR § 82.156(a), Table 1. Highlight the right cell after a choice and explain why zero vacuum does not mean skip recovery.
 - Keep the existing 240 lb quick check as transfer across the 200 lb boundary. Link the existing medium-pressure 210 lb drill as another case; no answers, official reference data, or exam logic changed. Previously saved lesson/check drafts remain valid.
+
+### Type II: A top-up isn’t a fix
+
+- A qualitative service history shows two top-ups and repeat loss. Learners choose the next move, then see why repeat loss calls for investigation rather than another blind top-up. The diagram deliberately has no measured values or implied annual leak rate.
+- The optional Section 608 notes state the refrigerant and charge scope before showing the thresholds in § 82.157; AIM Act applicability is separate. The existing commercial-refrigeration check and matched comfort-cooling drill retain their original wording and scoring.
+- Shared Type II guide wiring now handles prediction persistence, reveal/reset, and matched-drill routing for the three visual lessons.

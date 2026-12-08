@@ -1,0 +1,79 @@
+import { useId, useRef } from 'react';
+import { useIso } from './appHooks.js';
+import { StudyDisclosure } from './StudyControls.jsx';
+import { LEAK_CHOICES, SECTION_608_LEAK_RATES } from './typeTwoLeak.js';
+
+function LeakHistory({ revealed, T }) {
+  const id = useId();
+  const ink = 'var(--kelvin-inset-ink)';
+  const amber = 'var(--kelvin-amber-soft-ink)';
+  const green = 'var(--kelvin-emerald-data)';
+  const blue = 'var(--kelvin-blue-data)';
+  const trace = 'M27 37C49 41 68 56 88 63V37C110 41 130 56 151 63V37C172 41 194 56 215 63';
+  return <figure className="kelvin-mission-preview kelvin-core-bench rounded-[23px] px-3 py-2">
+    <div className="flex flex-wrap justify-between gap-x-2 kelvin-type-caption">
+      <span>Refrigerant remaining</span>
+      <span className={T.sub}>Illustration, not a measured rate</span>
+    </div>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 300 101" className="block h-auto w-full">
+      <defs>
+        <linearGradient id={id + '-wash'} x2="0" y2="1">
+          <stop stopColor={blue} stopOpacity=".22"/><stop offset="1" stopColor={blue} stopOpacity=".02"/>
+        </linearGradient>
+        <radialGradient id={id + '-marker'} cx=".35" cy=".3" r=".8">
+          <stop stopColor={ink} stopOpacity=".88"/><stop offset="1" stopColor={amber}/>
+        </radialGradient>
+      </defs>
+      <path d="M27 22h248v63H27z" fill={`url(#${id}-wash)`}/>
+      <path d="M27 24v61h248m-248-48h248m-248 24h248" fill="none" stroke={ink} strokeOpacity=".24" strokeDasharray="2 4"/>
+      <path d={trace} fill="none" stroke={blue} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+      <g stroke={amber} strokeWidth="2.4">
+        <path d="M88 60V39M151 60V39" fill="none"/>
+        <circle cx="88" cy="37" r="4.2" fill={`url(#${id}-marker)`}/>
+        <circle cx="151" cy="37" r="4.2" fill={`url(#${id}-marker)`}/>
+      </g>
+      {revealed && <g className="kelvin-mission-reveal">
+        <circle cx="215" cy="63" r="7.5" fill="none" stroke={amber} strokeOpacity=".7"/>
+        <circle cx="215" cy="63" r="4.4" fill={amber}/>
+        <path d="M221 63h53" fill="none" stroke={green} strokeWidth="3" strokeDasharray="4 5" strokeLinecap="round"/>
+      </g>}
+      <text x="275" y="98" textAnchor="end" fill={ink} fontSize="11">Time →</text>
+    </svg>
+    <figcaption className={`kelvin-type-caption ${T.sub}`}>Top-ups briefly restore the charge. {revealed && 'Dashed line: what holding steady after a successful repair could look like.'}</figcaption>
+  </figure>;
+}
+
+export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, onReset }) {
+  const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
+  useIso(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (revealed ? feedback.current : prompt.current)?.focus({ preventScroll: true });
+  }, [revealed]);
+
+  return <>
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">The same unit is low again after two top-ups. What’s your next move?</p>}
+    <LeakHistory revealed={revealed} T={T} />
+    {!revealed ? <div role="group" aria-label="Choose the next move" className="grid gap-2">
+      {LEAK_CHOICES.map(({ id, label }) => <button key={id} type="button"
+        className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
+    </div> : <>
+      <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+        {picked === 'look-for-leak' ? 'Right. ' : ''}Repeated low charge is a clue, not proof. Investigate for a leak; adding refrigerant doesn’t fix the cause.
+      </p>
+      <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 thresholds' : 'When the rule applies'}>
+        <p className="kelvin-type-callout">{item.exam}</p>
+        <dl className="kelvin-identity-group kelvin-sheet-directory">
+          {SECTION_608_LEAK_RATES.map(([name, value]) => <div key={name} className="kelvin-identity-fact">
+            <dt className="kelvin-identity-row-label kelvin-type-caption min-w-0">{name}</dt>
+            <dd className="kelvin-identity-value kelvin-type-label tabular-nums">{value}</dd>
+          </div>)}
+        </dl>
+        <p className={`kelvin-type-caption ${T.sub}`}>{item.detail}</p>
+      </StudyDisclosure>
+      <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the diagnosis again</button>
+    </>}
+  </>;
+}
