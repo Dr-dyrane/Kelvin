@@ -6,6 +6,9 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import { REFRIGERANTS } from './refrigerants.js';
 import { refrigerantIdentity } from './studyIdentity.js';
 import { useIso } from './appHooks.js';
+import PtPlot from './PtPlot.jsx';
+import { ptLine, ptScales } from './ptPlotGeometry.js';
+import { ptStroke } from './ptVisuals.js';
 import { ESCO_PT_URL } from './escoPt2026.js';
 import { PT_REFERENCE, PT_REFERENCE_COUNT, PT_REFERENCE_GASES, ptReferenceRows } from './ptReferenceSeries.js';
 
@@ -14,43 +17,24 @@ const gasIdentities = Object.fromEntries(REFRIGERANTS.map(({ ref, family }) => [
 function ReferenceCurve({ T, gas, rows, index, onIndex }) {
   const points = rows.flatMap(({ readings }) => readings.map(({ reading }) => reading?.gaugeEquivalent).filter(value => value != null));
   const first = rows[0].temp, last = rows.at(-1).temp;
-  const low = Math.min(...points), high = Math.max(...points);
-  const x = temp => 47 + 265 * (temp - first) / (last - first);
-  const y = pressure => 135 - 115 * (pressure - low) / (high - low || 1);
+  const min = Math.min(...points), max = Math.max(...points);
+  const low = Math.floor(min), high = Math.ceil(max);
+  const { x, y } = ptScales(first, last, low, high);
   const active = rows[index];
-  const names = rows[0].readings;
-  const tones = ['var(--kelvin-blue-data)', 'var(--kelvin-amber-soft-ink)'];
+  const series = rows[0].readings.map(({ phase }, c) => ({
+    name: phase, path: ptLine(rows.map(({ temp, readings }) => [temp, readings[c].reading?.gaugeEquivalent]), x, y),
+    color: ptStroke(phase === 'Pressure' ? gas : phase), dashed: phase === 'Dew', pressure: active.readings[c].reading?.gaugeEquivalent,
+  }));
+  const tempTicks = Array.from({ length: 5 }, (_, i) => rows[Math.round(i * (rows.length - 1) / 4)].temp);
+  const nearestRow = temp => rows.reduce((best, row, i) => Math.abs(row.temp - temp) < Math.abs(rows[best].temp - temp) ? i : best, 0);
   return <div className="min-w-0 space-y-2">
     <figure className={`rounded-2xl px-2 py-1 ${T.well}`}>
-      <svg viewBox="0 0 330 165" role="img" aria-label={`${gas} saturation curve, temperature in Fahrenheit and gauge pressure in psig equivalent`}
-        className="block w-full h-auto tabular-nums" fill="none">
-        <path d="M47 18v117h265" stroke="currentColor" opacity=".4"/>
-        <path d={`M${x(active.temp)} 18v117`} stroke="currentColor" opacity=".5" strokeDasharray="4 4"/>
-        {names.map(({ phase }, c) => {
-          let pen = false;
-          const path = rows.map(({ temp, readings }) => {
-            const p = readings[c].reading?.gaugeEquivalent;
-            if (p == null) { pen = false; return ''; }
-            const move = pen ? 'L' : 'M';
-            pen = true;
-            return move + x(temp) + ' ' + y(p);
-          }).join(' ');
-          const current = active.readings[c].reading?.gaugeEquivalent;
-          return <g key={phase} stroke={tones[c]} strokeWidth="2.5">
-            <path d={path} strokeDasharray={c ? '5 4' : undefined} />
-            {current != null && <circle cx={x(active.temp)} cy={y(current)} r="4" fill={tones[c]} />}
-          </g>;
-        })}
-        <g fill="currentColor" fontSize="10">
-          <text x="42" y="24" textAnchor="end">{high.toFixed(0)}</text>
-          <text x="42" y="136" textAnchor="end">{low.toFixed(0)}</text>
-          <text x="47" y="151" textAnchor="middle">{first}°</text>
-          <text x="311" y="151" textAnchor="middle">{last}°F</text>
-          <text x="49" y="13">psig equivalent</text>
-        </g>
-      </svg>
+      <PtPlot label={gas + ' saturation curve from the ESCO 2026 chart, Fahrenheit and gauge pressure'}
+        first={first} last={last} low={low} high={high} temp={active.temp} tempTicks={tempTicks}
+        series={series} axis={low < 0 ? 'psig equivalent' : 'psig'} area={false}
+        onScrub={temp => onIndex(nearestRow(temp))} />
     </figure>
-    <label className="kelvin-type-caption block">Temperature · <strong>{active.temp}°F</strong>
+    <label className="kelvin-type-caption block">Temperature · {active.temp}°F
       <input type="range" min={0} max={rows.length - 1} value={index} onChange={event => onIndex(Number(event.target.value))}
         aria-valuetext={active.temp + ' degrees Fahrenheit'} className="block min-h-[44px] w-full accent-[var(--kelvin-blue-data)] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2" />
     </label>
@@ -60,7 +44,7 @@ function ReferenceCurve({ T, gas, rows, index, onIndex }) {
         <dd className="kelvin-identity-value tabular-nums kelvin-type-caption">{reading?.label ?? 'Not listed'}</dd>
       </div>)}
     </dl>
-    <p className={`kelvin-type-caption ${T.sub}`}>The curve connects published points. Vacuum is below zero on the plot; readings keep the source’s units.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>Published rows only. {low < 0 ? 'Below zero is vacuum. Readings keep the units shown in the table.' : 'Drag the graph or use the slider to select a row.'}</p>
   </div>;
 }
 
@@ -147,7 +131,7 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
   );
 }
 
-export default function PtReferenceBrowser({ T, initialMode = 'curve' }) {
+export default function PtReferenceBrowser({ T, initialMode = 'table' }) {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
   return <>

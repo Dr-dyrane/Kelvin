@@ -29,7 +29,25 @@ export const TYPE_TRAILS = Object.fromEntries(Object.entries(UNIVERSAL_LESSONS).
   }] }];
 }));
 
-export const STUDY_TRAILS = [['core', 'Core'], ...Object.entries(TYPE_TRAILS).map(([id, { section }]) => [id, section])];
+export const TRACKS = [['core', 'Core'], ...Object.entries(TYPE_TRAILS).map(([id, { section }]) => [id, section])];
+export const STUDY_TRAILS = [...TRACKS, ['universal', 'Universal']];
+
+export function universalTrailStatus(coreProgress, completed, readDraft) {
+  const courses = TRACKS.map(([id, name]) => {
+    if (id === 'core') return { id, name, total: coreProgress.total, finished: coreProgress.finished,
+      next: coreProgress.next, resuming: coreProgress.resuming, identity: 'chapter' };
+    const trail = TYPE_TRAILS[id];
+    const status = typeTrailStatus(trail, completed, readDraft(name));
+    return { id, name, label: trail.label, identity: trail.units[0].chs[0].identity, total: trail.lessons.length, ...status };
+  });
+  return {
+    courses,
+    total: courses.reduce((sum, course) => sum + course.total, 0),
+    finished: courses.reduce((sum, course) => sum + course.finished, 0),
+    next: courses.find(course => course.resuming && course.next && course.finished < course.total)
+      ?? courses.find(course => course.next && course.finished < course.total) ?? null,
+  };
+}
 
 export function typeTrailStatus(trail, completed, draft) {
   if (!trail) return null;

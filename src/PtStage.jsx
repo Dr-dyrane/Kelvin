@@ -5,6 +5,8 @@ import { useId, useMemo, useState } from 'react';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
 import { REFRIGERANTS } from './refrigerants.js';
 import { refrigerantIdentity } from './studyIdentity.js';
+import PtPlot from './PtPlot.jsx';
+import { ptLine, ptScales } from './ptPlotGeometry.js';
 import { PT_SERIES_TONE, ptStroke } from './ptVisuals.js';
 
 const fluids = ['R-22', 'R-410A', 'R-32', 'R-454B'];
@@ -14,7 +16,6 @@ const options = [
   ['subcool', 'Subcooling', 'Warm coil', Sun, 'amber'],
   ['superheat', 'Superheat', 'Cold coil', Snowflake, 'blue'],
 ];
-const frame = { left: 57, right: 339, top: 21, base: 184 };
 const spring = 'kelvin-motion-mechanism motion-safe:active:scale-[0.97]';
 const round = (v, places = 1) => Number.isFinite(v) ? Number(v.toFixed(places)) : 0;
 const fixed = (v) => v == null ? '—' : v.toFixed(1);
@@ -79,7 +80,6 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   const [temp, setTemp] = useState(focusGlide ? 0 : 45);
   const [mode, setMode] = useState('superheat');
   const [line, setLine] = useState(focusGlide ? '10' : '55');
-  const [dragging, setDragging] = useState(false);
   const key = useId().replace(/:/g, '');
   const blend = fluid === 'R-454B';
   const lowRange = blend && cold;
@@ -107,24 +107,17 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
 
   const low = Math.floor(dew(first) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
   const high = Math.ceil(bubble(last) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
-  const x = (v) => frame.left + (frame.right - frame.left) * (v - first) / (last - first);
-  const y = (v) => frame.base - (frame.base - frame.top) * (v - low) / (high - low);
-  function series(fn, reverse = false) {
-    return Array.from({ length: 101 }, (_, i) => {
-      const f = first + (last - first) * (reverse ? (100 - i) : i) / 100;
-      return x(f).toFixed(2) + ',' + y(fn(f)).toFixed(2);
-    }).join(' L ');
-  }
-  const bubbleLine = series(bubble);
-  const dewLine = blend ? series(dew) : '';
-  const colors = {
-    bubble: ptStroke(blend ? 'Bubble' : fluid), dew: ptStroke('Dew'),
-    grid: 'var(--kelvin-muted)', ink: 'var(--kelvin-inset-ink)', hint: 'var(--kelvin-amber-soft-ink)',
-  };
-  const liveColor = blend && !subcool ? colors.dew : colors.bubble;
-  const px = x(sat);
-  const py = y(pressure);
-  const ticks = Array.from({ length: 5 }, (_, i) => round(low + (high - low) * i / 4));
+  const { x, y } = ptScales(first, last, low, high);
+  const samples = fn => Array.from({ length: 101 }, (_, i) => {
+    const f = first + (last - first) * i / 100;
+    return [f, fn(f)];
+  });
+  const bubbleLine = ptLine(samples(bubble), x, y);
+  const series = [{ name: blend ? 'Bubble' : fluid, path: bubbleLine,
+    color: ptStroke(blend ? 'Bubble' : fluid), active: !blend || subcool, pressure: !blend || subcool ? pressure : null }];
+  if (blend) series.push({ name: 'Dew', path: ptLine(samples(dew), x, y), color: ptStroke('Dew'),
+    active: !subcool, dashed: true, pressure: !subcool ? pressure : null });
+  const band = blend ? bubbleLine + ptLine(samples(dew).reverse(), x, y).replace(/^M/, ' L') + ' Z' : null;
   const tempTicks = lowRange ? [-25, -15, -5, 2, 8] : [0, 15, 30, 45, 60, 75];
 
   function selectFluid(value) {
@@ -158,14 +151,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
     setLine(String(round(clamp((validLine ? measured : sat) + delta, -100, 300))));
   }
 
-  function scrubGraph(event) {
-    const matrix = event.currentTarget.getScreenCTM();
-    if (!matrix) return;
-    const point = event.currentTarget.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse());
-    const value = first + (last - first) * clamp((local.x - frame.left) / (frame.right - frame.left), 0, 1);
+  function scrubGraph(value) {
     const closest = rows.reduce((best, row) => Math.abs(row[0] - value) < Math.abs(best - value) ? row[0] : best, first);
     setTemp(Math.abs(value - closest) < 0.65 ? closest : round(value));
   }
@@ -266,64 +252,15 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           {blend
             ? (
               <div className="kelvin-weight-medium flex min-w-0 flex-wrap gap-1.5 text-[11px] ">
-                <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>{lensExam ? 'Bubble · liquid' : 'Liquid edge'}</span>
-                <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>{lensExam ? 'Dew · vapor' : 'Vapor edge'}</span>
+                <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>{lensExam ? 'Bubble · solid' : 'Liquid edge · solid'}</span>
+                <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>{lensExam ? 'Dew · dashed' : 'Vapor edge · dashed'}</span>
               </div>
             ) : <span className={"kelvin-weight-medium rounded-full px-2 py-1 text-[11px] " + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
           <span className="kelvin-weight-semibold text-[11px] tabular-nums">{fixed(pressure)} psig · {fixed(sat)}°F</span>
         </div>
-        <svg viewBox="0 0 354 224" className="block h-auto w-full select-none cursor-ew-resize touch-pan-y"
-          aria-hidden="true" onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setDragging(true);
-            scrubGraph(e);
-          }} onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) scrubGraph(e);
-          }} onPointerUp={() => setDragging(false)} onLostPointerCapture={() => setDragging(false)}>
-          <defs>
-            <radialGradient id={key + '-pt-reticle'}>
-              <stop offset="0%" stopColor={liveColor} stopOpacity="0.37" />
-              <stop offset="100%" stopColor={liveColor} stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id={key + '-pt-glide'} x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor={colors.bubble} stopOpacity="0.18" />
-              <stop offset="100%" stopColor={colors.dew} stopOpacity="0.45" />
-            </linearGradient>
-          </defs>
-          <g fill={colors.grid} fontSize="12" fontWeight="700" className="tabular-nums">
-            {ticks.map((value) => (
-              <g key={value} transform={'translate(0 ' + y(value) + ')'}>
-                <path d={'M' + frame.left + ' 0 H' + frame.right} stroke={colors.grid} strokeOpacity="0.3" strokeWidth="1.5" strokeDasharray="2 5" />
-                <text x={frame.left - 8} y="4" textAnchor="end">{value}</text>
-              </g>
-            ))}
-            {tempTicks.map((value) => (
-              <g key={value} transform={'translate(' + x(value) + ' 0)'}>
-                <text y={frame.base + 16} textAnchor="middle">{value}°</text>
-              </g>
-            ))}
-            <text x="13" y="111" transform="rotate(-90 13 111)" textAnchor="middle">Pressure · psig</text>
-            <text x="198" y="220" textAnchor="middle">{lensExam ? 'Saturation temp · °F' : 'Chart temperature · °F'}</text>
-          </g>
-          <path d={'M' + frame.left + ' ' + frame.top + ' V' + frame.base + ' H' + frame.right} fill="none" stroke={colors.grid} strokeWidth="2" />
-          {blend && <path d={'M ' + bubbleLine + ' L ' + series(dew, true) + ' Z'} fill={'url(#' + key + '-pt-glide)'} />}
-          <path d={'M ' + bubbleLine} fill="none" stroke={colors.bubble} strokeOpacity="0.17" strokeWidth="9" strokeLinecap="round" />
-          <path d={'M ' + bubbleLine} fill="none" stroke={colors.bubble} strokeWidth={subcool || !blend ? 4 : 2.8} className="kelvin-pt-curve" strokeLinecap="round" />
-          {blend && <>
-            <path d={'M ' + dewLine} fill="none" stroke={colors.dew} strokeOpacity="0.18" strokeWidth="9" strokeLinecap="round" />
-            <path d={'M ' + dewLine} fill="none" stroke={colors.dew} strokeWidth={!subcool ? 4 : 2.8} className="kelvin-pt-curve" strokeLinecap="round" />
-          </>}
-          <path d={'M' + frame.left + ' ' + py + ' H' + px + ' V' + frame.base}
-            fill="none" stroke={colors.ink} strokeWidth="2" strokeDasharray="4 5" strokeOpacity={dragging ? '0.9' : '0.68'}
-            className="motion-safe:transition-opacity motion-safe:duration-300" />
-          {counterpart != null && <>
-            <path d={'M' + px + ' ' + py + ' H' + x(counterpart)} stroke={colors.hint} strokeWidth="3" strokeDasharray="3 3" />
-            <circle cx={x(counterpart)} cy={py} r="4.7" fill={colors.hint} />
-          </>}
-          <circle cx={px} cy={py} r={dragging ? 23 : 19} className="kelvin-pt-halo" fill={'url(#' + key + '-pt-reticle)'} />
-          <circle cx={px} cy={py} r="6.6" fill={liveColor} stroke="#FFFFFF" strokeWidth="2" />
-        </svg>
+        <PtPlot label={fluid + ' pressure–temperature practice curve'} first={first} last={last}
+          low={low} high={high} temp={sat} tempTicks={tempTicks} series={series}
+          band={band} glide={counterpart} onScrub={scrubGraph} />
         <label htmlFor={key + '-pt-range'} className="kelvin-weight-semibold block pt-1 text-[11px] ">
           {lensExam ? 'Drag the curve or scrub here' : 'Slide right. Watch both pressure and temperature rise.'}
         </label>

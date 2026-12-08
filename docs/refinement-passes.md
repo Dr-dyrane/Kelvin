@@ -354,3 +354,10 @@ title; exact drill stems and visible badges are not shortened.
 | Reel and Story | Preserve the swipe cue, one focal visual, same-sheet actions and return location. Evaluate whether a persistent progress cue adds anything before adding it. |
 | Chart, Compare and Lab | Keep tools distinct from filters and charts solid. Next visual pass should check first-viewport hierarchy on the remaining equipment illustrations, one stage at a time. |
 | Search, Study and assessment | Keep text, focus and dismissal usable with the keyboard; leave the question, scores and closed-book aids untouched. Verify iPhone standalone behavior from device feedback. |
+
+### Universal Path and a shared P/T plot
+
+- Universal is a guide through the existing Core, Type I, Type II, and Type III trails, not a fifth course. Its main action resumes unfinished work; once the four trails are complete, it opens the existing Universal practice exam. Choose any trail directly from the same view.
+- The simulation and the published lookup previously had independent layouts and different color keys. They now share axes, series identities, touch scrubbing, and a keyboard-operable slider. The two stay separate for accuracy: the practice curve can interpolate between teaching anchors, while the 2026 reference opens on its exact table and the optional curve selects only published rows.
+- Chart visual direction: use restrained tints, quieter grid lines, and a guide line tied to the current reading. Liquid and vapor are distinguished by solid vs. dashed marks as well as color. Decorative motion respects Reduce Motion and never moves known values between readings.
+- Still open: apply this visual clarity to the remaining equipment illustrations one at a time; validate PWA gestures on physical iPhone without replacing existing assessment or manual data.

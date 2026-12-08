@@ -90,8 +90,8 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
 
 const CHART_VIEWS = [
   ['table', 'ptTable', 'Manual study table', 'The Figure 2 rows used in this example.'],
-  ['curve', 'pt', 'Live teaching curve', 'Try pressure and pipe-temperature math.'],
-  ['reference', 'refrigerantCollection', 'All P/T refrigerants', 'Browse the full ESCO 2026 reference.'],
+  ['curve', 'pt', 'Practice with math', 'Use a simulated gauge and pipe thermometer.'],
+  ['reference', 'refrigerantCollection', 'All P/T refrigerants', 'Look up a refrigerant in the ESCO 2026 table.'],
 ];
 
 function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
@@ -142,7 +142,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
     </button>
   );
   const title = ({ example: 'Worked example', practice: 'Practice lookup', tools: 'Chart tools',
-    table: 'Manual study table', curve: 'Live teaching curve', reference: 'ESCO 2026 P/T reference' })[phase];
+    table: 'Manual study table', curve: 'Practice with math', reference: 'ESCO 2026 P/T reference' })[phase];
 
   return (
     <ChoiceSheet T={T} label="P/T Chart" side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}

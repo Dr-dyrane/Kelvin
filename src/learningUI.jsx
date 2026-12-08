@@ -50,7 +50,6 @@ export function SegmentedSwitch({ T, label, options, active, onChange, surface =
     className={`kelvin-glass-switch rounded-full grid items-center ${trail ? 'kelvin-trail-switch' : 'grid-cols-2'} ${compact ? 'kelvin-compact-switch'
       : desk || inset ? `p-1 text-center ${T.well}` : `p-1 kelvin-lens-mobile mx-auto ${T.orb}`}`}>
     {compact && <span aria-hidden="true" className={`kelvin-compact-switch-track rounded-full ${T.orb}`} />}
-    {trail && <span aria-hidden="true" className={`kelvin-compact-switch-track kelvin-trail-switch-extra rounded-full ${T.orb}`} />}
     <GlassSelection />
     {options.map(([value, name]) => (
       <button key={value} type="button" onClick={() => { if (active !== value) onChange(value); }}
