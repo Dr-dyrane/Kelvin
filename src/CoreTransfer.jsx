@@ -55,7 +55,7 @@ export function CoreMissionScenario({ chapter, title, hook, lens, T, selected, o
   const row = cases[`${chapter}:1`] ?? cases[`${chapter}:0`];
   const [, learn, exam, answer, distractor] = row;
   const choices = chapter % 2 ? [distractor, answer] : [answer, distractor];
-  return <section aria-labelledby={id} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
+  return <section aria-labelledby={id} className={`kelvin-course-card rounded-[28px] space-y-3 ${T.card}`}>
     <h2 id={id} className="kelvin-type-title">{title}</h2>
     {visual}
     {hook && <p className={`kelvin-type-caption ${T.sub}`}>{hook}</p>}

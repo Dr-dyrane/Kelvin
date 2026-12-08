@@ -14,6 +14,7 @@ export default defineConfig({
       manualChunks(id) {
         if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
         if (/\/src\/(humanLessons|studySupplements)\.js$/.test(id)) return 'lesson-copy';
+        if (/\/src\/(CoreBenchScenes\.jsx|coreBenchScenes\.js)$/.test(id)) return 'core-art';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
       },
     } },

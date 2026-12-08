@@ -1,6 +1,9 @@
 import { useId } from 'react';
+import CoreBenchScenes from './CoreBenchScenes.jsx';
+import { CORE_BENCH_SCENES } from './coreBenchScenes.js';
 
 export const CORE_BENCH_CUES = Object.freeze({
+  ...CORE_BENCH_SCENES,
   ch5: { title: 'Follow the heat', action: 'Show where heat goes' },
   ch7: { title: 'Read the tools', action: 'Show both readings' },
 });
@@ -33,6 +36,8 @@ function Tools({ revealed }) {
 
 export default function CoreBenchArt({ chapterId, revealed = false }) {
   const id = useId();
+  const cue = CORE_BENCH_SCENES[chapterId];
+  if (cue) return <CoreBenchScenes chapterId={chapterId} cue={cue} revealed={revealed} />;
   const heat = chapterId === 'ch5';
   const description = heat
     ? (revealed ? 'Heat enters the indoor coil and leaves the outdoor coil.' : 'Two coils in one loop, across an indoor–outdoor divider.')

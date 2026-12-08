@@ -266,3 +266,18 @@ The Core R-32 lookup explanation now names the 2026 chart and its 133.0 psig
 row. Chapter 6 still teaches with the printed Figure 2 example (133.1 psig).
 The assessment prompt, 45°F key, tables, and scoring are unchanged; a test
 guards the source split.
+
+### Pass log · Visual-first Core complete
+
+Chapter 2 retains its equipment mission and Chapters 5–7 keep their existing
+bench scenes. Chapters 3–4 and 8–16 now open with a short visual situation.
+The clue changes that same scene and labels what matters; a new example
+then checks transfer without the clue. Ozone versus warming, safety codes,
+blend endpoints, and the solid-versus-dashed vacuum traces have distinct
+shapes or labels, not color alone. Full chapters, diagrams, existing drafts,
+delayed recall, exam content and scoring are unchanged.
+
+Kelvin stays a PWA. Alexander is already testing on a physical iPhone;
+the screenshots he reports are real-device evidence. The browser sweep
+adds repeatable narrow/large-text and keyboard checks, not a claim that
+every Safari, VoiceOver or standalone case has been tested.

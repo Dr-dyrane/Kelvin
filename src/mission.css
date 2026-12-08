@@ -102,3 +102,36 @@
     .kelvin-core-bench { background: var(--kelvin-inset); }
   }
 }
+
+@layer components {
+  .kelvin-core-bench-labels[data-three] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .375rem;
+  }
+}
+
+@layer components {
+  .kelvin-core-scene > :is(svg, figcaption) { inline-size: min(100%, 15rem); }
+  .kelvin-core-scene > svg { block-size: auto; }
+  .kelvin-core-trend-key {
+    display: inline-block;
+    margin-inline-end: .3125em;
+    inline-size: 1em;
+    block-size: .15em;
+    vertical-align: .2em;
+    background: currentColor;
+  }
+  .kelvin-core-trend-key[data-dashed] {
+    background: linear-gradient(90deg, currentColor 38%, transparent 38% 62%, currentColor 62%);
+  }
+}
+
+@layer components {
+  .kelvin-course-steps { padding-inline: clamp(12px, 4vw, 16px); }
+  .kelvin-course-card { padding: 1rem; }
+  .kelvin-course-steps .kelvin-course-card { padding: clamp(12px, 4vw, 16px); }
+  .kelvin-course-supplement > button {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}

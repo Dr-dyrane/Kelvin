@@ -16,11 +16,17 @@ import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission } from './courseMissions.js';
 
 const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
+const missionTools = {
+  ch5: 'Cooling loop', ch7: 'Manifold', ch8: 'Vacuum gauge', ch9: 'Ozone demo',
+  ch10: 'Safety grid', ch11: 'Blend chart', ch12: 'Oil and safety',
+  ch14: 'Recovery tank', ch15: 'Vacuum graph', ch16: 'Cylinder types',
+};
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
   const mission = getCourseMission(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
   const visualMission = pressurePilot || Boolean(benchCue);
+  const toolLabel = missionTools[chapter.id];
   const [step, setStep] = useState(draft?.step ?? 0);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
@@ -84,23 +90,25 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         : <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
         {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{label}</li>)}
       </ol>}
-      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain px-4 pt-2">
+      <div ref={scroller} tabIndex={-1} className={`kelvin-lesson-scroll flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain pt-2 ${benchCue ? 'kelvin-course-steps' : 'px-4'}`}>
         <div className="mx-auto max-w-xl space-y-3">
           <LessonCardStack step={step}>
           {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
             visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
-          {step === 1 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
+          {step === 1 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] space-y-3 ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">{benchCue?.title ?? 'Spot the clue'}</h2>
             {benchCue ? <CoreBenchArt chapterId={chapter.id} revealed={revealed} /> : <CourseMissionArt chapterId={chapter.id} />}
             {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>{benchCue?.action ?? 'Reveal the clue'}</button>
               : <p ref={clueFeedback} tabIndex={benchCue ? -1 : undefined} role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
-            {revealed && chapter.num >= 5 && <StudyDisclosure T={T} label="Explore the equipment">
-              <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} useFigure={false} />
-            </StudyDisclosure>}
+            {revealed && toolLabel && <div className="kelvin-course-supplement">
+              <StudyDisclosure T={T} label={toolLabel}>
+                <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} useFigure={false} />
+              </StudyDisclosure>
+            </div>}
           </section>}
-          {step === 2 && <section aria-labelledby={titleId} className={`rounded-[28px] p-4 space-y-3 ${T.card}`}>
+          {step === 2 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] space-y-3 ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">A new situation</h2>
             <p className={`kelvin-type-body ${T.sub}`}>{mission.transfer.prompt}</p>
             <div className="grid gap-2" role="group" aria-labelledby={titleId}>
