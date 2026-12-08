@@ -9,6 +9,8 @@ import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
+import TypeTwoRecovery from './TypeTwoRecovery.jsx';
+import { TYPE_II_RECOVERY, RECOVERY_PRACTICE } from './typeTwoRecovery.js';
 import { TYPE_II_WORK_ORDER, WORK_ORDER_PRACTICE } from './typeTwoWorkOrder.js';
 import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
 
@@ -30,8 +32,9 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const typeOne = section === TYPE_I;
   const cue = typeOne && TYPE_ONE_PATH[item?.id];
   const workOrder = item?.id === TYPE_II_WORK_ORDER;
-  const guided = Boolean(cue || workOrder);
-  const finishedPractice = finishedLesson === TYPE_II_WORK_ORDER ? WORK_ORDER_PRACTICE : TYPE_ONE_PATH[finishedLesson]?.practice;
+  const recovery = item?.id === TYPE_II_RECOVERY;
+  const guided = Boolean(cue || workOrder || recovery);
+  const finishedPractice = finishedLesson === TYPE_II_WORK_ORDER ? WORK_ORDER_PRACTICE : finishedLesson === TYPE_II_RECOVERY ? RECOVERY_PRACTICE : TYPE_ONE_PATH[finishedLesson]?.practice;
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
   const correct = selected === 0;
   const titleId = useId();
@@ -139,7 +142,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </button>))}
         <button type="button" onClick={onExam} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.chip}`}>Open Universal practice exam</button>
       </section>}
-      {(typeOne || finishedLesson === TYPE_II_WORK_ORDER) && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-3 kelvin-type-one">
+      {(typeOne || finishedPractice) && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-3 kelvin-type-one">
         <header className="space-y-1">
           <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>{group.lessons.filter(l => completed[l.id]).length}/{group.lessons.length} lessons finished</p>
           <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{finishedLesson ? 'Lesson complete' : group.label}</h3>
@@ -182,7 +185,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
         <h3 id={titleId} ref={heading} tabIndex={-1} className={`${guided ? 'kelvin-type-title' : 'kelvin-type-display'} outline-none`}>{stage === 'learn' ? item.title : 'Make the call'}</h3>
-        {stage === 'learn' ? (workOrder
+        {stage === 'learn' ? (recovery
+          ? <TypeTwoRecovery item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
+              onPick={prediction => { sfx.tap(); updateDraft({ prediction, active: true }); }}
+              onReset={() => { sfx.tap(); updateDraft({ prediction: null, active: false }); }} />
+          : workOrder
           ? <TypeTwoWorkOrder item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
               onPick={prediction => { sfx.tap(); updateDraft({ prediction, active: true }); }}
               onReset={() => { sfx.tap(); updateDraft({ prediction: null, active: false }); }} />

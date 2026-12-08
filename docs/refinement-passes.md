@@ -374,3 +374,8 @@ title; exact drill stems and visible badges are not shortened.
 - One visual decision first: two systems with the same charge, but only one refrigerant circuit was joined on site. Selecting a work order exposes the physical clue and explains why weight alone is insufficient.
 - The original quick check is a new equipment case, not a repeat of the pictured choices. The finish screen offers the next lesson or an existing matched drill. Existing question IDs, saved answer choices, and exam scoring are unchanged.
 - Scope: first Type II lesson only. Review the flow on iPhone before applying the pattern to other Type II or Type III lessons.
+
+### Type II: Find the right row
+
+- Match a 180 lb high-pressure work order to the 2020 recovery-equipment column in an interactive excerpt of 40 CFR § 82.156(a), Table 1. Highlight the right cell after a choice and explain why zero vacuum does not mean skip recovery.
+- Keep the existing 240 lb quick check as transfer across the 200 lb boundary. Link the existing medium-pressure 210 lb drill as another case; no answers, official reference data, or exam logic changed. Previously saved lesson/check drafts remain valid.

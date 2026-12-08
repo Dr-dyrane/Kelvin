@@ -1,0 +1,84 @@
+import { useId, useRef } from 'react';
+import { useIso } from './appHooks.js';
+import { StudyDisclosure } from './StudyControls.jsx';
+import { RECOVERY_COLUMNS, RECOVERY_ROWS, RECOVERY_WORKED_CELL } from './typeTwoRecovery.js';
+
+function RecoveryStamp() {
+  const id = useId();
+  const ink = 'var(--kelvin-inset-ink)';
+  const amber = 'var(--kelvin-amber-soft-ink)';
+  const blue = 'var(--kelvin-blue-data)';
+  return <svg aria-hidden="true" viewBox="0 0 95 60" className="h-auto w-full">
+    <defs>
+      <linearGradient id={id} x2="0%" y2="100%">
+        <stop stopColor={blue} stopOpacity=".65"/><stop offset="1" stopColor={blue} stopOpacity=".19"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="46" cy="53" rx="39" ry="5" fill={blue} opacity=".17"/>
+    <path d="M14 25l9-7h43l-8 7z" fill={blue} opacity=".59"/>
+    <path d="m58 25 8-7v27l-8 7z" fill={blue} opacity=".28"/>
+    <rect x="14" y="24" width="44" height="28" rx="5" fill={`url(#${id})`}/>
+    <path d="M24 18v-6h23v6" fill="none" stroke={ink} strokeOpacity=".58" strokeWidth="3" strokeLinecap="round"/>
+    <path d="M55 39h12q10 0 10-10v-8" fill="none" stroke={amber} strokeWidth="2.6" strokeLinecap="round"/>
+    <circle cx="76" cy="15" r="10" fill={ink}/>
+    <circle cx="76" cy="15" r="7.9" fill="var(--kelvin-inset)"/>
+    <path d="m76 15 3-4" fill="none" stroke={amber} strokeWidth="1.8" strokeLinecap="round"/>
+    <path d="M22 34h12m-12 5h12m-12 5h12" fill="none" stroke={ink} strokeOpacity=".51" strokeWidth="1.8" strokeLinecap="round"/>
+    <circle cx="46" cy="40" r="4" fill={amber}/>
+  </svg>;
+}
+
+export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onReset, item }) {
+  const intro = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
+  useIso(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (revealed ? feedback.current : intro.current)?.focus({ preventScroll: true });
+  }, [revealed]);
+
+  const correct = picked === RECOVERY_WORKED_CELL;
+  return <>
+    <div className="kelvin-mission-preview kelvin-core-bench rounded-[23px] p-3 flex min-w-0 flex-wrap items-center gap-x-3">
+      <div className="min-w-0 flex-1 basis-36 space-y-1">
+        <p className="kelvin-type-label">High pressure · 180 lb full charge</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>Recovery machine made in 2020</p>
+      </div>
+      <span className="block w-20"><RecoveryStamp /></span>
+    </div>
+    {!revealed ? <>
+      <p ref={intro} tabIndex={-1} className="kelvin-type-body">Match the pressure class and full charge. Tap the cell you’d use.</p>
+      <div className={`rounded-[20px] px-2 py-1 ${T.well}`}>
+        <table className="w-full table-fixed text-center kelvin-type-caption tabular-nums">
+          <caption className="py-2 text-start">Standard targets · in. Hg vacuum</caption>
+          <thead><tr>
+            <th className="w-[35%] p-1 text-start" scope="col">Pressure</th>
+            {RECOVERY_COLUMNS.map(name => <th key={name} className="p-1" scope="col">{name}</th>)}
+          </tr></thead>
+          <tbody>{RECOVERY_ROWS.map(({ pressure, cells }) => <tr key={pressure}>
+            <th className="p-1 text-start font-normal" scope="row">{pressure}</th>
+            {cells.map(({ id, vacuum }, i) => <td className="p-0.5" key={id}>
+              <button type="button" aria-label={`${pressure}, ${RECOVERY_COLUMNS[i]}, ${vacuum} inches Hg vacuum`}
+                className={`kelvin-choice-press kelvin-type-label w-full min-h-11 rounded-2xl ${T.flatSheet}`}
+                onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{vacuum}</button>
+            </td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </> : <>
+      <div className={`kelvin-mission-reveal flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3 ${T.C.amber.soft}`}>
+        <span className="kelvin-type-label">High pressure · Under 200 lb</span>
+        <span className="kelvin-type-value tabular-nums">0 in. Hg vacuum</span>
+      </div>
+      <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+        {picked ? correct ? 'That’s the match. ' : 'Match both clues: high pressure and under 200 lb. ' : ''}
+        Zero means no vacuum below atmospheric pressure is required here. It does not mean skip recovery.
+      </p>
+      <StudyDisclosure T={T} label={lens === 'exam' ? 'Table notes' : 'Why the machine date matters'}>
+        <p className="kelvin-type-callout">{item.exam}</p>
+        <p className="kelvin-type-callout">This exercise uses the column for machines made or imported on or after November 15, 1993. See Table 1 and its exceptions before using the rule in the field.</p>
+      </StudyDisclosure>
+      <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the table again</button>
+    </>}
+  </>;
+}
