@@ -287,3 +287,30 @@
     min-block-size: 44px;
   }
 }
+
+@layer components {
+  /* Smaller visual chrome, full sized interaction. Both controls share the
+     same selection motion and solid accessibility fallback as the app shell. */
+  .kelvin-compact-switch {
+    --kelvin-compact-switch-edge: 6px;
+    inline-size: min(100%, max(168px, 8rem));
+    padding-inline: var(--kelvin-switch-inset);
+  }
+  .kelvin-compact-switch-track {
+    position: absolute;
+    inset: var(--kelvin-compact-switch-edge) 0;
+    pointer-events: none;
+  }
+  .kelvin-compact-switch > .kelvin-glass-selection {
+    inset-block: calc(var(--kelvin-compact-switch-edge) + var(--kelvin-switch-inset));
+  }
+  .kelvin-compact-switch-button {
+    min-block-size: var(--kelvin-chrome-target);
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-compact-switch-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}

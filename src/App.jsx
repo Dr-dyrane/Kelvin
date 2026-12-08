@@ -452,7 +452,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <SegmentedSwitch T={T} label="Study trail" surface="inset" options={[[ 'core', 'Core' ], [ 'type1', 'Type I' ]]}
+            <SegmentedSwitch T={T} label="Study trail" surface="compact" options={[[ 'core', 'Core' ], [ 'type1', 'Type I' ]]}
               active={trailView} onChange={value => { sfx.tap(); setTrailView(value); }} />
             {typeTrail ? <>
               <section aria-label="Type I study" className={`space-y-3 rounded-[26px] p-4 ${T.canvasCard}`}>

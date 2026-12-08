@@ -312,3 +312,13 @@ Curve, including bubble/dew channels, vacuum readings in source units, and
 visible missing values. The ten directory-only refrigerants are named but
 show no curve or table values. Manual Figure 2, the four-gas teaching lab,
 and Proctor remain separate with their original numbers.
+
+### Pass log · Compact trail and reference controls
+
+The Core / Type I and Curve / Table switches now use Kelvin's shared
+compact segmented control. A 32px visual pill sits inside two 44px
+minimum targets; the labels keep their text sizing and the solid
+appearance alternative. The expanded P/T reference uses existing
+materials and refrigerant identities. Its table and curve share the
+selected temperature, and the amber table straightedge has a text arrow
+as well as color. The printed figures, pressure data and exams are untouched.
