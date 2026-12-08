@@ -1,8 +1,9 @@
 @layer components {
   .kelvin-trail-switch-region {
     container: kelvin-trail-switch / inline-size;
-    inline-size: min(100%, 21rem);
+    inline-size: min(100%, 28rem);
     min-inline-size: 0;
+    margin-inline: auto;
   }
   .kelvin-compact-switch.kelvin-trail-switch {
     display: grid;
@@ -19,14 +20,13 @@
     border-radius: inherit;
     overflow-wrap: normal;
   }
-  @container kelvin-trail-switch (max-width: 19rem) {
+  @container kelvin-trail-switch (max-width: 16rem) {
     .kelvin-compact-switch.kelvin-trail-switch {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: 2px;
     }
     .kelvin-trail-switch .kelvin-glass-selection { display: none; }
     .kelvin-trail-switch .kelvin-compact-switch-track { display: none; }
-    .kelvin-trail-switch .kelvin-glass-button:last-child { grid-column: 1 / -1; }
     .kelvin-trail-switch .kelvin-trail-switch-label {
       min-block-size: 32px;
       background: var(--kelvin-glass);

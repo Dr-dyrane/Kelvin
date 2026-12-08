@@ -4,8 +4,43 @@ import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
+import { IdentityOrb } from './StudyIdentity.jsx';
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, recallChapter, draft }) {
+function MissionFrame({ T, children, label = 'Next up' }) {
+  return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>{children}</section>;
+}
+
+function MissionAction({ T, actionRef, onClick, children }) {
+  return <button ref={actionRef} type="button" onClick={onClick} aria-haspopup="dialog"
+    className={`kelvin-type-label kelvin-choice-press min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
+    {children}<ChevronRight size={16} className="shrink-0" aria-hidden="true" />
+  </button>;
+}
+
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen }) {
+  const lesson = track.lessons.find(({ id }) => id === progress.next);
+  const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
+  return <MissionFrame T={T} label={`${track.section} study`}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className={`kelvin-type-small rounded-full px-3 py-1 ${T.C[track.units[0].tone].soft}`}>
+        {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
+      </span>
+      <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{progress.finished}/{track.lessons.length} finished</span>
+    </div>
+    <h1 className="kelvin-type-display">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+      <IdentityOrb T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} compact />
+      <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
+        {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
+      </p>
+    </div>
+    <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
+      {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
+    </MissionAction>
+  </MissionFrame>;
+}
+
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, recallChapter, draft, handoff }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -14,10 +49,10 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   return (
-    <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label="Next up">
+    <MissionFrame T={T}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
-          {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core practice' : course ? 'Next mission' : 'Next lesson'}
+          {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}
         </span>
         {done > 0 && <span className="kelvin-type-caption tabular-nums">{done}/{total} finished</span>}
       </div>}
@@ -35,7 +70,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       <div className="kelvin-path-mission-detail">
         <p className={`kelvin-type-caption ${T.sub}`}>
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
-            : complete ? 'Ready to put the pieces together? Try one closed-book Core practice test.'
+            : complete ? handoff.detail
             : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
             : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
             : course ? course.hook
@@ -44,17 +79,15 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
       </div>
-      <button ref={actionRef} type="button" onClick={recall ? onRecall : onOpen}
-        className={`kelvin-type-label min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
-        {recall ? 'Try one question' : complete ? 'Take the Core practice test' : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
-        <ChevronRight size={16} className="shrink-0" aria-hidden="true" />
-      </button>
+      <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen}>
+        {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
+      </MissionAction>
       {recall && <button type="button" onClick={onSkipRecall}
-        className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>{done === total ? 'Practice test instead' : 'Keep going instead'}</button>}
+        className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>Keep going instead</button>}
       {completedFirst && result.needsPractice && <button type="button" onClick={onRetry}
         className={`kelvin-type-label min-h-11 rounded-full px-3 flex items-center gap-2 ${T.chip}`}>
         <RotateCcw size={15} aria-hidden="true" /> Try the mission again
       </button>}
-    </section>
+    </MissionFrame>
   );
 }

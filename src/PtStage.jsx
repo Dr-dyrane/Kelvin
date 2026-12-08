@@ -6,6 +6,7 @@ import { ESCO_PT_TABLES } from './escoPt2026.js';
 import { REFRIGERANTS } from './refrigerants.js';
 import { refrigerantIdentity } from './studyIdentity.js';
 import PtPlot from './PtPlot.jsx';
+import PtCoilCue from './PtCoilCue.jsx';
 import { ptLine, ptScales } from './ptPlotGeometry.js';
 import { PT_SERIES_TONE, ptStroke } from './ptVisuals.js';
 
@@ -178,9 +179,15 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
             <dd className="kelvin-weight-medium text-base ">{fixed(sat)}°F</dd>
           </div>}
         </dl>}
-        <label htmlFor={key + '-pt-line'} className="kelvin-weight-semibold block text-xs ">
-          {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'Pipe thermometer'} · °F
-        </label>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2">
+          <div className="min-w-0 flex-1 basis-32">
+            <label htmlFor={key + '-pt-line'} className="kelvin-type-label block">
+              {lensExam ? (subcool ? 'Measured liquid line' : 'Measured suction line') : 'Pipe thermometer'} · °F
+            </label>
+            {!lensExam && <p className={"kelvin-type-caption " + T.sub}>{subcool ? 'After the warm coil' : 'After the cold coil'}</p>}
+          </div>
+          <span className="block basis-24 shrink-0"><PtCoilCue liquid={subcool} /></span>
+        </div>
         <div className="flex min-w-0 items-center gap-2">
           <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
             className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>−</button>

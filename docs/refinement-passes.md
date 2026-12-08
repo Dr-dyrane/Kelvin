@@ -361,3 +361,10 @@ title; exact drill stems and visible badges are not shortened.
 - The simulation and the published lookup previously had independent layouts and different color keys. They now share axes, series identities, touch scrubbing, and a keyboard-operable slider. The two stay separate for accuracy: the practice curve can interpolate between teaching anchors, while the 2026 reference opens on its exact table and the optional curve selects only published rows.
 - Chart visual direction: use restrained tints, quieter grid lines, and a guide line tied to the current reading. Liquid and vapor are distinguished by solid vs. dashed marks as well as color. Decorative motion respects Reduce Motion and never moves known values between readings.
 - Still open: apply this visual clarity to the remaining equipment illustrations one at a time; validate PWA gestures on physical iPhone without replacing existing assessment or manual data.
+
+### Four tracks, one Path; depth without distorted data
+
+- Universal stays an exam destination. The Path switch shows the four actual study tracks with equal touch targets, and the mission card carries learners to their next unfinished track.
+- Type I–III use the same mission hierarchy and winding waypoints as Core. Their own lesson order, saved progress, and equipment context stay intact.
+- The P/T chart uses a softly lit plot surface and a dimensional selection marker. Its axes, actual data position, line style, and touch mapping remain flat and unchanged. This adds depth to the material, not to the numbers.
+- The pipe math controls add a Kelvin-drawn cutaway of the clamp on the selected coil's outlet. The flow cue plays briefly on mode change; Reduce Motion shows the same location and direction without movement.

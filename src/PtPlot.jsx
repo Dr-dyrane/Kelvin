@@ -6,6 +6,8 @@ const { left, right, top, base } = PT_FRAME;
 const limit = value => Math.max(0, Math.min(1, value));
 const ink = 'var(--kelvin-inset-ink)';
 const muted = 'var(--kelvin-muted)';
+const plotBed = 'M46 18Q46 15 50 15H331Q335 15 335 19V160Q335 164 331 164H50Q46 164 46 160Z';
+const footerLip = 'M46 158Q46 164 52 164H329Q335 164 335 158V162Q335 170 328 170H52Q46 170 46 162Z';
 
 // One plotting grammar for teaching estimates and published rows. Data, scales,
 // math, and the associated keyboard-operable slider belong to the caller.
@@ -50,6 +52,19 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
       stop();
     }} onPointerCancel={stop} onLostPointerCapture={stop}>
     <defs>
+      <linearGradient id={id + '-field'} x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop stopColor={active.color} stopOpacity="0"/>
+        <stop offset="100%" stopColor={active.color} stopOpacity=".13"/>
+      </linearGradient>
+      <linearGradient id={id + '-lip'} x2="0%" y2="100%">
+        <stop stopColor={active.color} stopOpacity=".39"/>
+        <stop offset="100%" stopColor={active.color} stopOpacity=".04"/>
+      </linearGradient>
+      <radialGradient id={id + '-glass'} cx="34%" cy="27%" r="74%">
+        <stop stopColor="white" stopOpacity=".85"/>
+        <stop offset="48%" stopColor="white" stopOpacity=".16"/>
+        <stop offset="100%" stopColor="black" stopOpacity=".23"/>
+      </radialGradient>
       <linearGradient id={id + '-area'} x2="0%" y2="100%">
         <stop stopColor={active.color} stopOpacity=".28" /><stop offset="100%" stopColor={active.color} stopOpacity=".02" />
       </linearGradient>
@@ -60,6 +75,10 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
         <stop stopColor={active.color} stopOpacity=".42"/><stop offset="100%" stopColor={active.color} stopOpacity="0"/>
       </radialGradient>
     </defs>
+    <g aria-hidden="true" pointerEvents="none">
+      <path d={plotBed} fill={'url(#' + id + '-field)'} />
+      <path d={footerLip} fill={'url(#' + id + '-lip)'} />
+    </g>
     <g fill={ink} fontSize="12">
       <text x={left} y="12">{axis}</text>
       {ticks.map(value => <g key={value} transform={'translate(0 ' + y(value) + ')'}>
@@ -83,7 +102,11 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
     </g>}
     {selected?.pressure != null && <circle cx={px} cy={py} r={dragging ? 23 : 16} className="kelvin-pt-halo" fill={'url(#' + id + '-halo)'} />}
     {series.map(({ name, pressure, color }, i) => pressure != null &&
-      <circle key={name} cx={px} cy={y(pressure)} r={!selected || series[i] === selected ? 5.5 : 3.5} fill={color}
-        stroke="var(--kelvin-inset-ink)" strokeWidth="1.25" />)}
+      <g key={name} transform={'translate(' + px + ' ' + y(pressure) + ')'}>
+        <circle r={!selected || series[i] === selected ? 6 : 3.5} fill={color}
+          stroke={ink} strokeWidth="1.25" />
+        <circle r={!selected || series[i] === selected ? 5.35 : 2.85}
+          fill={'url(#' + id + '-glass)'} aria-hidden="true" />
+      </g>)}
   </svg>;
 }

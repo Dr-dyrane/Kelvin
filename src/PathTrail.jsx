@@ -37,9 +37,8 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
 
   return (
     <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': tone.hex }}>
-      {typeName ? <h2 id={heading} className="sr-only">{unitLabel}</h2>
-        : <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
-            headingId={heading} progress={[done, total]} />}
+      <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
+        headingId={heading} progress={[done, total]} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
       <div className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>

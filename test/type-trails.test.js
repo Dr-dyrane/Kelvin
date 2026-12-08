@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, universalTrailStatus } from '../src/typeTrails.js';
+import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, nextStudyTrack } from '../src/typeTrails.js';
 import { STUDY_IDENTITY } from '../src/studyIdentity.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 import { TYPE_LESSON_DRAFT_KEY, readTypeTrailDraft, writeTypeTrailDraft } from '../src/typeLessonDraft.js';
 
 test('each Type trail links to the existing lessons in course order with valid icons', () => {
-  assert.deepEqual(STUDY_TRAILS, [['core', 'Core'], ['type1', 'Type I'], ['type2', 'Type II'], ['type3', 'Type III'], ['universal', 'Universal']]);
+  assert.deepEqual(STUDY_TRAILS, [['core', 'Core'], ['type1', 'Type I'], ['type2', 'Type II'], ['type3', 'Type III']]);
   for (const trail of Object.values(TYPE_TRAILS)) {
     const checkpoints = trail.units.flatMap(unit => unit.chs);
     assert.deepEqual(checkpoints.map(item => item.id), UNIVERSAL_LESSONS[trail.section].lessons.map(item => item.id));
@@ -14,26 +14,19 @@ test('each Type trail links to the existing lessons in course order with valid i
   }
 });
 
-test('Universal advances through the real courses, follows an unfinished draft and has no fifth course', () => {
-  const core = { total: 15, finished: 0, next: 'ch2', resuming: false };
+test('completion advances in course order, skips completed tracks, and preserves the destination draft', () => {
+  const core = { total: 15, finished: 15, next: 'ch2', resuming: false };
   const noDraft = () => null;
-  let result = universalTrailStatus(core, {}, noDraft);
-  assert.deepEqual(result.courses.map(course => course.id), ['core', 'type1', 'type2', 'type3']);
-  assert.equal(result.total, 32);
-  assert.equal(result.next.next, 'ch2');
   const typeThreeDraft = name => name === 'Type III' ? { section: name, lessonId: 'type3-oil' } : null;
-  result = universalTrailStatus(core, {}, typeThreeDraft);
-  assert.equal(result.next.id, 'type3');
-  assert.equal(result.next.next, 'type3-oil');
-  const allLessons = Object.values(TYPE_TRAILS).flatMap(({ lessons }) => lessons.map(({ id }) => [id, true]));
-  const all = Object.fromEntries(allLessons);
-  result = universalTrailStatus({ ...core, finished: 15 }, {}, noDraft);
-  assert.equal(result.next.id, 'type1');
-  result = universalTrailStatus({ ...core, finished: 15 }, { ...all, 'type2-class': false }, noDraft);
-  assert.equal(result.next.id, 'type2');
-  result = universalTrailStatus({ ...core, finished: 15 }, all, typeThreeDraft);
-  assert.equal(result.finished, 32);
-  assert.equal(result.next, null);
+  assert.equal(nextStudyTrack('core', core, {}, noDraft).id, 'type1');
+  assert.equal(nextStudyTrack('type1', core, {}, noDraft).id, 'type2');
+  assert.deepEqual(nextStudyTrack('type2', core, {}, typeThreeDraft), {
+    id: 'type3', name: 'Type III', next: 'type3-oil', resuming: true,
+  });
+  const all = Object.fromEntries(Object.values(TYPE_TRAILS).flatMap(({ lessons }) => lessons.map(({ id }) => [id, true])));
+  assert.equal(nextStudyTrack('core', core, { ...all, 'type2-class': false }, noDraft).id, 'type2');
+  assert.equal(nextStudyTrack('type3', { ...core, finished: 9, next: 'ch11' }, all, noDraft).next, 'ch11');
+  assert.equal(nextStudyTrack('type3', core, all, typeThreeDraft), null);
 });
 
 test('per-Type resume favors its valid unfinished draft, updates progress and never sends a completed draft as next', () => {

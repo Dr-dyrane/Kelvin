@@ -12,7 +12,7 @@ import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
 import { UniversalBadgesSheet } from './UniversalRewards.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
-import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, universalTrailStatus } from './typeTrails.js';
+import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, nextStudyTrack } from './typeTrails.js';
 import { readTypeTrailDraft } from './typeLessonDraft.js';
 import LessonModal from './LessonPlayer.jsx';
 import { useLessonDepth } from './lessonDepth.jsx';
@@ -28,7 +28,7 @@ import { GlassSelection, PageFrame, LensSwitch, SegmentedSwitch, beatCopy, Study
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
-import PathMissionCard from './PathMissionCard.jsx';
+import PathMissionCard, { TypePathMissionCard } from './PathMissionCard.jsx';
 import ReelFeed from './ReelFeed.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
@@ -36,7 +36,6 @@ import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
-import UniversalPath from './UniversalPath.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
@@ -89,7 +88,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [trailView, setTrailView] = useStore('kelvin_trail_v41', 'core');
   const [typeCompleted, setTypeCompleted] = useStore('kelvin_type_lessons_v41', {});
   const typeTrail = Object.hasOwn(TYPE_TRAILS, trailView) ? TYPE_TRAILS[trailView] : null;
-  const universalTrail = trailView === 'universal';
+  const activeTrail = typeTrail ? trailView : 'core';
   const [lens, setLens] = useStore('kelvin_lens_v41', 'simple');
   const human = lens === 'simple';
   const [mastery, setMastery] = useStore('kelvin_mastery_v41', {});
@@ -113,7 +112,6 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const reelScrollRef = useRef(null);
   const pathAction = useRef(null);
-  const focusTrailAction = useRef(false);
   const [pathActionVisible, setPathActionVisible] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
@@ -137,6 +135,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [universal, setUniversal] = useState(null);
   const [typeStudyEntry, setTypeStudyEntry] = useState(null);
   const [typeStudyLesson, setTypeStudyLesson] = useState(null);
+  const [typeEntryFromHandoff, setTypeEntryFromHandoff] = useState(false);
   const typeTrailLaunch = useRef(null);
   const typeDraft = typeTrail ? readTypeTrailDraft(typeTrail.section) : null;
   const trailProgress = typeTrailStatus(typeTrail, typeCompleted, typeDraft);
@@ -196,19 +195,16 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
-  const journey = universalTrail ? universalTrailStatus({ total: CORE_PATH.length, finished: doneCount,
-    next: missionTarget.id, resuming: Boolean(resumed) }, typeCompleted, readTypeTrailDraft) : null;
-  const journeyLabel = !journey?.next ? 'Practice Universal exam'
-    : `${journey.next.resuming || journey.next.finished ? 'Continue' : 'Start'} ${journey.next.name}`;
+  const handoffTrack = nextStudyTrack(activeTrail, { total: CORE_PATH.length, finished: doneCount,
+    next: missionTarget.id, resuming: Boolean(resumed) }, typeCompleted, readTypeTrailDraft);
+  const handoff = handoffTrack
+    ? { label: `${handoffTrack.resuming ? 'Continue' : 'Start'} ${handoffTrack.name}`,
+        detail: `Next up: ${handoffTrack.name}.` }
+    : { label: 'Practice Universal exam', detail: 'Put all four tracks together in Universal practice.' };
   const recommendation = recommendPath({ resumed, dueList, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
   const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall';
-  useIso(() => {
-    if (!focusTrailAction.current) return;
-    focusTrailAction.current = false;
-    pathAction.current?.focus();
-  }, [trailView]);
   useEffect(() => {
     if (tab !== 'path') { setPathActionVisible(true); return undefined; }
     const button = pathAction.current;
@@ -265,7 +261,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setExamOpen(true);
   }
   function openTypePractice(section, questionId = null) {
-    assessmentLaunch.current = (universal === 'study' ? typeTrailLaunch.current : null) ?? studyOptionsLaunch.current;
+    assessmentLaunch.current = (universal === 'study' ? (typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current) : null) ?? studyOptionsLaunch.current;
     setInitialQuestionId(questionId);
     setTypeStudyEntry(questionId ? section : null);
     setTypeStudyLesson(null);
@@ -275,14 +271,16 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     if (which === 'exam') assessmentLaunch.current = opener ?? studyOptionsLaunch.current ?? assessmentLaunch.current;
     setTypeStudyEntry(null);
     setTypeStudyLesson(null);
+    setTypeEntryFromHandoff(false);
     typeTrailLaunch.current = null;
     sfx.tap(); setUniversal(which);
   }
-  function openTypeTrail(lessonId, opener, section = typeTrail?.section) {
+  function openTypeTrail(lessonId, opener, section = typeTrail?.section, fromHandoff = false) {
     if (!section) return;
     typeTrailLaunch.current = opener;
     setTypeStudyEntry(section);
     setTypeStudyLesson(lessonId ?? null);
+    setTypeEntryFromHandoff(fromHandoff);
     sfx.tap();
     setUniversal('study');
   }
@@ -295,24 +293,25 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     setActiveChId(id);
   }
   function openMission(event) {
-    if (!resumed && doneCount === CORE_PATH.length) { openProctor(event?.currentTarget ?? pathAction.current); return; }
+    if (!resumed && doneCount === CORE_PATH.length) { advanceTrack(event); return; }
     sfx.tap(); openPathLesson(missionTarget.id, event?.currentTarget ?? pathAction.current);
   }
-  function openUniversalMission(event) {
+  function advanceTrack(event) {
     const opener = event?.currentTarget ?? pathAction.current;
-    if (!journey.next) openUniversal('exam', opener);
-    else if (journey.next.id === 'core') {
+    if (!handoffTrack) { openUniversal('exam', opener); return; }
+    setTrailView(handoffTrack.id);
+    if (handoffTrack.id === 'core') {
       sfx.tap();
-      openPathLesson(journey.next.next, opener);
-    } else openTypeTrail(journey.next.next, opener, journey.next.name);
+      openPathLesson(handoffTrack.next, opener);
+    } else openTypeTrail(handoffTrack.next, opener, handoffTrack.name, true);
+  }
+  function openTypeMission(event) {
+    if (!trailProgress.next) { advanceTrack(event); return; }
+    openTypeTrail(trailProgress.next, event.currentTarget);
   }
   function selectTrail(value) {
     sfx.tap();
     setTrailView(value);
-  }
-  function openTrailDirectoryItem(value) {
-    focusTrailAction.current = true;
-    selectTrail(value);
   }
   function skipRecall(event) {
     if (nextReview) setDeferred((prior) => [...prior, nextReview.id]);
@@ -334,12 +333,11 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   }
   const action = dockAction(tab, { resumed: Boolean(resumed), doneCount, total: CORE_PATH.length, missionLabel,
     reelFilter, labTab, lastLabTool: lastLabTool.current, recall: focus === 'recall' && !reviewChapter, complete: focus === 'complete' });
-  const dockShortcut = tab === 'path' && universalTrail
-    ? { label: journeyLabel, Icon: ChevronRight, onPress: openUniversalMission }
-    : tab === 'path' && typeTrail
-    ? { label: trailProgress.next ? `Continue ${typeTrail.section}` : `Review ${typeTrail.section}`, Icon: ChevronRight, onPress: event => openTypeTrail(trailProgress.next, event.currentTarget) }
+  const dockShortcut = tab === 'path' && typeTrail
+    ? { label: trailProgress.next ? `Continue ${typeTrail.section}` : handoff.label, Icon: ChevronRight, onPress: openTypeMission }
     : action ? {
     ...action,
+    ...(tab === 'path' && action.command === 'proctor' ? { label: handoff.label } : {}),
     Icon: DOCK_ICONS[action.icon],
     onPress: event => {
       if (action.command === 'lesson' || action.command === 'proctor') openMission(event);
@@ -477,19 +475,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {tab === 'path' && (
           <PageFrame tab="path">
             <SegmentedSwitch T={T} label="Study trail" surface="trail" options={STUDY_TRAILS}
-              active={typeTrail || universalTrail ? trailView : 'core'} onChange={selectTrail} />
-            {universalTrail ? <UniversalPath T={T} journey={journey} label={journeyLabel} actionRef={pathAction}
-              onOpen={openUniversalMission} onSelect={openTrailDirectoryItem} /> : typeTrail ? <>
-              <section aria-label={`${typeTrail.section} study`} className={`space-y-3 rounded-[26px] p-4 ${T.canvasCard}`}>
-                <div className="flex min-w-0 items-baseline flex-wrap justify-between gap-1">
-                  <h1 className="kelvin-type-title">{typeTrail.label}</h1>
-                  <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{trailProgress.finished}/{typeTrail.lessons.length} finished</span>
-                </div>
-                <button type="button" ref={pathAction} onClick={event => openTypeTrail(trailProgress.next, event.currentTarget)}
-                  className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
-                  {trailProgress.resuming ? 'Continue lesson' : trailProgress.next ? 'Next lesson' : `Review ${typeTrail.section}`}
-                </button>
-              </section>
+              active={activeTrail} onChange={selectTrail} />
+            {typeTrail ? <>
+              <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
+                actionRef={pathAction} onOpen={openTypeMission} />
               <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
                 nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
             </> : <>
@@ -497,7 +486,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
               result={result} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
-              recallChapter={nextReview} draft={drafts[missionTarget.id]}
+              recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
             {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
@@ -667,8 +656,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} onClose={() => setQuickRoundOpen(false)}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
-        completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
-        onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice} onExam={() => openUniversal('exam', typeTrailLaunch.current)} />}
+        completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
+        onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice}
+        onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
       {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
         onClose={() => setUniversal(null)} />}
