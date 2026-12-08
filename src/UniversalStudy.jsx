@@ -10,6 +10,8 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
 import TypeTwoRecovery from './TypeTwoRecovery.jsx';
+import TypeTwoIsolation from './TypeTwoIsolation.jsx';
+import { TYPE_II_ISOLATION } from './typeTwoIsolation.js';
 import TypeTwoTanks from './TypeTwoTanks.jsx';
 import { TYPE_II_TANKS } from './typeTwoTanks.js';
 import TypeTwoRepair from './TypeTwoRepair.jsx';
@@ -30,6 +32,7 @@ const TYPE_TWO_VIEWS = {
   [TYPE_II_CHARGE]: TypeTwoCharge,
   [TYPE_II_REPAIR]: TypeTwoRepair,
   [TYPE_II_TANKS]: TypeTwoTanks,
+  [TYPE_II_ISOLATION]: TypeTwoIsolation,
 };
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {

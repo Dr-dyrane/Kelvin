@@ -400,3 +400,9 @@ title; exact drill stems and visible badges are not shortened.
 
 - Pick a route before either vessel is named. The original cutaways reveal the receiver after the condenser and the accumulator on the compressor return. Text makes the distinction independent of color or shell shape.
 - The original quick check still tests compressor protection without a visible hint. The linked practice case asks about receiver storage, not the same question.
+
+### Type II: Separate the leak
+
+- The last Type II lesson shows the split between leaking and nonleaking portions. The exception is not a shortcut for the whole system; the isolated nonleaking portion still uses its applicable Table 1 level when opened or disposed of.
+- Notes link to § 82.156(a)(2) and identify the conditions and pressure ceiling. The original check asks about the nonleaking part; the existing linked drill flips the question to the leaking part.
+- All seven Type II lessons now have an interactive first decision and lead to an unchanged recall check and a related drill. Type III remains next; existing assessment behavior is unchanged.
