@@ -3,19 +3,23 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
 import TypeVisual from './TypeVisual.jsx';
-import { db, useStore } from './appHooks.js';
+import { db, useIso } from './appHooks.js';
 import { normalizeTypeLessonDraft, openTypeLessonDraft, TYPE_LESSON_DRAFT_KEY } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
 
-export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, returnFocusRef }) {
-  const [completed, setCompleted] = useStore('kelvin_type_lessons_v41', {});
-  const [draft, setDraft] = useState(() => normalizeTypeLessonDraft(db.get(TYPE_LESSON_DRAFT_KEY, null)));
+export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {
+  const [draft, setDraft] = useState(() => {
+    const saved = db.get(TYPE_LESSON_DRAFT_KEY, null);
+    return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : normalizeTypeLessonDraft(saved);
+  });
+  const initialDraft = useRef(initialLesson ? draft : null);
+  useIso(() => { if (initialDraft.current) db.set(TYPE_LESSON_DRAFT_KEY, initialDraft.current); }, []);
   const [section, setSection] = useState(initialSection ?? null);
   const [finishedLesson, setFinishedLesson] = useState(null);
-  const [lessonId, setLessonId] = useState(null);
+  const [lessonId, setLessonId] = useState(initialLesson ?? null);
   const { stage = 'learn', active = false, selected = null, optionOrder = [] } = draft ?? {};
   const group = UNIVERSAL_LESSONS[section];
   const item = group?.lessons.find(l => l.id === lessonId);

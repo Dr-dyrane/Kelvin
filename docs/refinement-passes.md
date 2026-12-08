@@ -298,3 +298,17 @@ distinguishes the signed statement from a qualifying regular-supplier
 contract; a sticker does not verify recovery. This completes the Type I
 learning flow, not an exhaustive audit of every EPA test topic or a change
 to the native app plan.
+
+### Pass log · Type I trail and full P/T browsing
+
+Path defaults to Core and has a Type I switch. Type I reuses the winding
+trail and topic orbs with five tappable checkpoints, its own progress, and
+a direct resume action. Core, Type I and their saved state stay separate.
+
+The scanned manual p. 16 is a 26-entry refrigerant directory, not a
+saturation dataset. The separate ESCO 2026 P/T chart has 18 refrigerants
+(16 overlap the directory). Chart and Lab now offer its per-gas Table and
+Curve, including bubble/dew channels, vacuum readings in source units, and
+visible missing values. The ten directory-only refrigerants are named but
+show no curve or table values. Manual Figure 2, the four-gas teaching lab,
+and Proctor remain separate with their original numbers.

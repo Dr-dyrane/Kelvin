@@ -1,4 +1,5 @@
 import { PhasePane, StudyPageHeader, StudyTool, StudyTools } from './learningUI.jsx';
+import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 import { StudyPicker, StudyDisclosure } from './StudyControls.jsx';
 import { Search, X } from 'lucide-react';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -44,6 +45,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         <StudyTool identity="compare" aria-label="Compare Gases" aria-haspopup="dialog" onClick={onCompare}>Compare</StudyTool>
         <StudyTool identity="ptTable" aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
         {boilingReference}
+        <PtReferenceBrowser T={T} initialMode="table" shortcut />
       </StudyTools>
       <p className={`kelvin-type-caption px-1 ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>
       <PhasePane phase={filter} fadeOnly>

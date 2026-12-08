@@ -24,21 +24,22 @@ function trackFor(positions) {
   return path + ` V ${positions.length * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, projector }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, projector, typeTrail }) {
   const heading = useId();
   const gradient = useId();
   const chapters = unit.chs;
   const total = chapters.length;
   const done = chapters.filter(chapter => mastery[chapter.id]?.ts).length;
-  const unitLabel = human ? unitLabels[unit.uId] ?? unit.title : unit.title;
+  const unitLabel = human && !typeTrail ? unitLabels[unit.uId] ?? unit.title : unit.title;
   const tone = T.C[unit.tone] ?? T.C.blue;
   const positions = useMemo(() => Array.from({ length: total }, (_, i) => POINTS[i % POINTS.length]), [total]);
   const track = useMemo(() => projector ? projector(positions, STEP, FIRST_Y) : trackFor(positions), [positions, projector]);
 
   return (
     <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': tone.hex }}>
-      <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
-        headingId={heading} progress={[done, total]} />
+      {typeTrail ? <h2 id={heading} className="sr-only">{unitLabel}</h2>
+        : <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
+            headingId={heading} progress={[done, total]} />}
       <div className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>
@@ -59,14 +60,14 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const applied = Boolean(mastery[chapter.id]?.appliedAt);
             const done = state === 'remembered' || applied;
             const current = missionId === chapter.id;
-            const identity = done ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
-              : WAYPOINTS[chapter.num - 1] ?? 'chapter';
+            const identity = done || (typeTrail && state === 'finished') ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
+              : chapter.identity ?? WAYPOINTS[chapter.num - 1] ?? 'chapter';
             const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             return (
               <li key={chapter.id} className="kelvin-trail-stop" style={{ '--trail-x': positions[index] + '%' }} data-side={index % 2 === 0 ? 'left' : 'right'}>
-                <button type="button" aria-label={`Chapter ${chapter.num}: ${label}`}
+                <button type="button" aria-label={`${typeTrail ? 'Type I lesson' : 'Chapter'} ${chapter.num}: ${label}`}
                   aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                   aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className="kelvin-trail-waypoint" aria-hidden="true">
@@ -119,9 +120,9 @@ export default function PathTrail(props) {
     return () => { live = false; motion.removeEventListener?.('change', start); load?.disconnect(); };
   }, []);
   return (
-    <nav ref={nav} aria-label="Core lesson trail" className="kelvin-path-trail">
+    <nav ref={nav} aria-label={props.typeTrail ? "Type I lesson trail" : "Core lesson trail"} className="kelvin-path-trail">
       {props.units.map(unit => <PathUnit key={unit.uId} {...props} unit={unit} projector={projector} />)}
-      <p className="kelvin-path-finish kelvin-type-caption"><Flag size={15} aria-hidden="true" /> End of Core trail</p>
+      <p className="kelvin-path-finish kelvin-type-caption"><Flag size={15} aria-hidden="true" /> {props.typeTrail ? 'End of Type I trail' : 'End of Core trail'}</p>
     </nav>
   );
 }
