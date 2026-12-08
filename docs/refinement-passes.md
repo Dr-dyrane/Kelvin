@@ -395,3 +395,8 @@ title; exact drill stems and visible badges are not shortened.
 
 - A service ticket tells one story: the leak was repaired without opening the circuit and the initial test passed. Learners choose whether to close the ticket. The reveal adds the missing follow-up and both records.
 - Optional notes distinguish when the repair clock starts from when the follow-up is due, within the covered § 82.157 scenario. The existing quick check and linked retail-rack practice keep their original answers. Proctor and reference tables are untouched.
+
+### Type II: Two tanks, two jobs
+
+- Pick a route before either vessel is named. The original cutaways reveal the receiver after the condenser and the accumulator on the compressor return. Text makes the distinction independent of color or shell shape.
+- The original quick check still tests compressor protection without a visible hint. The linked practice case asks about receiver storage, not the same question.
