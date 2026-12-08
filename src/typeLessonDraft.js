@@ -1,5 +1,6 @@
 import { TYPE_ONE_PATH } from './typeOnePath.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
+import { TYPE_II_WORK_ORDER, WORK_ORDER_CASES } from './typeTwoWorkOrder.js';
 import { db } from './appHooks.js';
 
 export const TYPE_LESSON_DRAFT_KEY = 'kelvin_type_lesson_draft_v41';
@@ -17,9 +18,13 @@ export function normalizeTypeLessonDraft(value) {
     && new Set(savedOrder).size === ids.length && savedOrder.every(id => ids.includes(id))
     ? [...savedOrder] : ids.map(id => (id + item.id.length) % ids.length);
   const stage = value.stage === 'check' ? 'check' : 'learn';
+  const workOrder = item.id === TYPE_II_WORK_ORDER;
+  const prediction = workOrder && WORK_ORDER_CASES.some(({ id }) => id === value.prediction) ? value.prediction : null;
   return {
     section, lessonId: item.id, stage,
-    active: Boolean((item.variant || Object.hasOwn(TYPE_ONE_PATH, item.id)) && value.active === true),
+    ...(workOrder ? { prediction } : {}),
+    active: workOrder ? prediction !== null || stage === 'check'
+      : Boolean((item.variant || Object.hasOwn(TYPE_ONE_PATH, item.id)) && value.active === true),
     selected: stage === 'check' && ids.includes(value.selected) ? value.selected : null,
     optionOrder,
   };

@@ -368,3 +368,9 @@ title; exact drill stems and visible badges are not shortened.
 - Type I–III use the same mission hierarchy and winding waypoints as Core. Their own lesson order, saved progress, and equipment context stay intact.
 - The P/T chart uses a softly lit plot surface and a dimensional selection marker. Its axes, actual data position, line style, and touch mapping remain flat and unchanged. This adds depth to the material, not to the numbers.
 - The pipe math controls add a Kelvin-drawn cutaway of the clamp on the selected coil's outlet. The flow cue plays briefly on mode change; Reduce Motion shows the same location and direction without movement.
+
+### Type II pilot: Read the work order
+
+- One visual decision first: two systems with the same charge, but only one refrigerant circuit was joined on site. Selecting a work order exposes the physical clue and explains why weight alone is insufficient.
+- The original quick check is a new equipment case, not a repeat of the pictured choices. The finish screen offers the next lesson or an existing matched drill. Existing question IDs, saved answer choices, and exam scoring are unchanged.
+- Scope: first Type II lesson only. Review the flow on iPhone before applying the pattern to other Type II or Type III lessons.
