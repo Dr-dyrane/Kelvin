@@ -12,7 +12,8 @@ const exactGwp = /^\d+(?:\.\d+)?(?: \(Base\))?$/;
 
 export function CompareGasSheet({ T, onClose, ...props }) {
   const [slot, setSlot] = useState(null);
-  return <ChoiceSheet T={T} label="Compare Gases" icon={ArrowLeftRight} onClose={onClose}
+  return <ChoiceSheet T={T} label={slot === null ? 'Compare Gases' : `Choose gas ${slot === 0 ? 'A' : 'B'}`} icon={ArrowLeftRight} onClose={onClose}
+    onBack={slot === null ? undefined : () => setSlot(null)} backLabel="Back to comparison"
     onEscape={slot !== null ? () => setSlot(null) : undefined}>
     <SmartCompareCard T={T} {...props} inSheet slot={slot} setSlot={setSlot} />
   </ChoiceSheet>;
@@ -62,7 +63,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
     back();
   };
   const step = slot === null ? null : <CompareGasPicker key={slot} T={T} slot={slot} selected={gases[slot].ref}
-    onChoose={choose} back={pickerInline ? back : undefined} />;
+    onChoose={choose} focusSheetTitle={pickerInline} />;
 
   return <>
     <PhasePane phase={showingPicker ? `gas-${slot}` : 'compare'} depth={showingPicker ? 1 : 0}>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Crosshair, Table2 } from 'lucide-react';
+import { ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PtReferenceContent } from './PtReferenceBrowser.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
@@ -136,27 +136,23 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef }) {
         <Table2 size={15} className="shrink-0" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Chart tools</span>
       </button>
     </div>
-  ) : pickingGas ? null : (
-    <button type="button" className={action} onClick={back}><ArrowLeft size={16} aria-hidden="true" />
-      {phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools'}
-    </button>
-  );
-  const title = ({ example: 'Worked example', practice: 'Practice lookup', tools: 'Chart tools',
+  ) : null;
+  const title = pickingGas ? 'Choose refrigerant' : ({ example: 'P/T Chart', practice: 'Practice lookup', tools: 'Chart tools',
     table: 'Manual study table', curve: 'Practice with math', reference: 'ESCO 2026 P/T reference' })[phase];
+  const backLabel = pickingGas ? 'Back to reference' : phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools';
 
   return (
-    <ChoiceSheet T={T} label="P/T Chart" side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
+    <ChoiceSheet T={T} label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
+      onBack={phase !== 'example' ? back : undefined} backLabel={backLabel}
       onClose={onClose} onEscape={phase === 'example' ? undefined : back} returnFocusRef={returnFocusRef}>
       <section ref={pane} tabIndex={-1} aria-label={title} className="min-w-0 space-y-2 focus:outline-none">
         {phase === 'tools' ? <>
-          <h3 className="kelvin-type-title px-1">Chart tools</h3>
           <div className="kelvin-identity-group kelvin-sheet-directory">
             {CHART_VIEWS.map(([id, identity, label, detail]) => (
               <IdentityRow key={id} T={T} identity={identity} title={label} detail={detail} compact actionId={id} onClick={() => go(id)} />
             ))}
           </div>
         </> : phase === 'reference' ? <>
-          {!pickingGas && <h3 className="kelvin-type-title px-1">ESCO 2026 reference</h3>}
           <PtReferenceContent T={T} initialMode="table" picker={pickingGas} setPicker={setPickingGas} />
         </>
           : phase === 'curve' ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />

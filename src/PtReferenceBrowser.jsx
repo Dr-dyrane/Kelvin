@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Table2 } from 'lucide-react';
+import { ChevronRight, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, SegmentedSwitch } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -95,8 +95,8 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
   useIso(() => {
     if (previousPicker.current === picker) return;
     previousPicker.current = picker;
-    const target = picker ? heading.current : chooser.current;
-    const scroller = target?.closest('[data-kelvin-sheet-scroll]');
+    const target = picker ? heading.current?.closest('dialog')?.querySelector('header h2') : chooser.current;
+    const scroller = (picker ? heading.current : target)?.closest('[data-kelvin-sheet-scroll]');
     if (scroller) scroller.scrollTop = 0;
     target?.focus({ preventScroll: true });
   }, [picker]);
@@ -106,9 +106,7 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
 
   return (
       <PhasePane phase={picker ? 'pick' : 'read'} fadeOnly>
-        {picker ? <section className="space-y-2">
-          <button type="button" onClick={() => show(false)} className={`kelvin-type-caption flex min-h-11 gap-2 items-center rounded-full px-3 ${T.chip}`}><ArrowLeft size={16} aria-hidden="true" />Back to reference</button>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">Choose refrigerant</h3>
+        {picker ? <section ref={heading} className="space-y-2">
           <p className={`kelvin-type-caption ${T.sub}`}>{PT_REFERENCE_COUNT} have readings in the 2026 reference.</p>
           <input type="search" inputMode="search" autoComplete="off" aria-label="Find a refrigerant" placeholder="Search by refrigerant number"
             value={search} onChange={event => setSearch(event.target.value)}
@@ -140,7 +138,8 @@ export default function PtReferenceBrowser({ T, initialMode = 'table' }) {
   return <>
     <IdentityRow T={T} identity="ptTable" title="All P/T refrigerants" value={PT_REFERENCE_COUNT} compact
       onClick={() => setOpen(true)} />
-    <ChoiceSheet T={T} open={open} label="ESCO 2026 P/T reference" studyHeight containPageScroll
+    <ChoiceSheet T={T} open={open} label={picker ? "Choose refrigerant" : "ESCO 2026 P/T reference"} studyHeight containPageScroll
+      onBack={picker ? () => setPicker(false) : undefined} backLabel="Back to reference"
       onEscape={picker ? () => setPicker(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
       <PtReferenceContent T={T} initialMode={initialMode} picker={picker} setPicker={setPicker} />
     </ChoiceSheet>

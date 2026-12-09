@@ -35,7 +35,7 @@ import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { HubNavigation, ProfileOrb, StudyMenu, StudyHub } from './StudyHub.jsx';
+import { HubNavigation, ProfileOrb, StudyHub } from './StudyHub.jsx';
 import { actionableReview, addStudyScore, PROFILE_KEY, SCORES_KEY } from './studyHubData.js';
 import { parseReviewTarget } from './reminderPlan.js';
 import { useStudyReminders } from './studyReminders.jsx';
@@ -65,6 +65,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const logScore = (kind, id, score) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now() }));
   const [profile, setProfile] = useStore(PROFILE_KEY, { name: '', examDate: '' });
   const [hubPage, setHubPage] = useState(null);
+  const [hubParents, setHubParents] = useState([]);
   const [studyMenuOpen, setStudyMenuOpen] = useState(false);
   const [incomingReview, setIncomingReview] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('review') : null);
   useEffect(() => {
@@ -222,6 +223,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       setExamOpen(true);
       return;
     }
+    setHubParents([]);
     setHubPage('study');
   }, [incomingReview, anyModal, hubPage, showWarmup, reviewQueue]);
   const handoffTrack = nextStudyTrack(activeTrail, { total: CORE_PATH.length, finished: doneCount,
@@ -430,8 +432,20 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const dueBadge = reviewQueue.total;
   function closeHub(restoreFocus = false) {
+    setHubParents([]);
     setHubPage(null);
     if (wide && restoreFocus) requestAnimationFrame(() => hubOpener.current?.focus({ preventScroll: true }));
+  }
+  const hubParent = hubParents.at(-1);
+  function goDeeperInHub(page) {
+    setHubParents(stack => [...stack, hubPage]);
+    setHubPage(page);
+  }
+  function goBackInHub() {
+    sfx.tap();
+    setHubParents(stack => stack.slice(0, -1));
+    setHubPage(hubParent === 'menu' ? null : hubParent);
+    if (hubParent === 'menu') setStudyMenuOpen(true);
   }
   function chooseHub(page, event) {
     setStudyMenuOpen(false);
@@ -443,6 +457,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       navigateTab('reel', { top: true });
     } else {
       if (wide) window.scrollTo(0, 0);
+      setHubParents(wide ? [] : ['menu']);
       setHubPage(page);
     }
   }
@@ -537,7 +552,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             </button>
         </header>
 
-        {hubPage && <StudyHub T={T} page={hubPage} wide={wide} opener={hubOpener} onClose={() => closeHub(true)} onChange={setHubPage}
+        {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener}
+          onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
+          onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
           primaryLabel={(typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson' : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label}
@@ -628,8 +645,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* HEAVY BLURRED OVERLAYS & OPAQUE LEGIBLE SHEETS                        */}
       {/* ==================================================================== */}
 
-      {studyMenuOpen && !wide && <StudyMenu T={T} opener={hubOpener} onClose={() => setStudyMenuOpen(false)} onChoose={chooseHub}
-        themeMode={themeMode} />}
       <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
         onChoose={(hit) => {

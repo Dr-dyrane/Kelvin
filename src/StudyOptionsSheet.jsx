@@ -1,4 +1,4 @@
-import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -19,7 +19,10 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
   const lastGroup = useRef(null);
   const section = groupList.find(group => group.id === active);
   useEffect(() => {
-    if (active) title.current?.focus({ preventScroll: true });
+    if (active) {
+      title.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
+      title.current?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
+    }
     else lastGroup.current?.focus({ preventScroll: true });
   }, [active]);
   const choose = (id, event) => {
@@ -27,7 +30,8 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
     sfx.tap();
     setActive(id);
   };
-  return <ChoiceSheet T={T} open side="left" label="Study options" icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}>
+  return <ChoiceSheet T={T} open side="left" label={section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
+    onBack={section ? () => choose(null) : undefined} backLabel="Back to study options">
     <PhasePane phase={active ?? 'overview'} depth={section ? 1 : 0}>
       <div hidden={Boolean(section)} className="space-y-3">
         <div className={`kelvin-identity-group ${T.well}`}>
@@ -38,11 +42,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
             title={label} detail={hint} onClick={e => choose(id, e)} />)}
         </div>
       </div>
-      {section && <section className="min-w-0 space-y-3">
-        <button type="button" onClick={() => choose(null)} className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full px-3 flex items-center gap-2 ${T.chip}`}>
-          <ArrowLeft size={16} aria-hidden="true" /> Back to study options
-        </button>
-        <h3 ref={title} tabIndex={-1} className="kelvin-type-title">{section.label}</h3>
+      {section && <section ref={title} className="min-w-0 space-y-3">
         <div className="kelvin-identity-group kelvin-sheet-directory">
           {section.items.map(([id, label]) => <IdentityRow key={id} T={T} identity={ITEM_IDENTITIES[id]}
             title={label} onClick={() => onSelect(id)} />)}

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Eye, Minus, Wind } from 'lucide-react';
+import { ArrowRight, Eye, Minus, Wind } from 'lucide-react';
 import PtPlot from './PtPlot.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
@@ -55,15 +55,11 @@ function AirCue({ T }) {
   </div>;
 }
 
-export default function QuickReview({ T, id, item, step, picked, headingRef, onNext, onAnswer, onBack }) {
+export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer }) {
   const read = step === 'clue';
   const checked = picked !== null;
   const correct = picked === item.answer;
   return <>
-    <button type="button" onClick={onBack} className={`${quickRoundButton} ${T.chip}`}>
-      <ArrowLeft size={16} aria-hidden="true" /> Back to results
-    </button>
-    <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-title">{read ? item.title : 'Try a new example'}</h3>
     {read ? <>
       <p className={`kelvin-type-callout ${T.sub}`}>{item.clue}</p>
       {item.art === 'pt' ? <ReviewPlot id={id} T={T} /> : item.art ? <StudyIllustration id={item.art} compact /> : <AirCue T={T} />}

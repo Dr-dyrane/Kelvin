@@ -1,40 +1,33 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft, Bell, Bookmark, CalendarDays, Check, ChevronRight, CircleUserRound, Download, Sun, Settings, Upload, UserRound, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { inspectStudyBackup, makeStudyBackup, restoreStudyBackup } from './studyHubData.js';
 
 export const HUB_NAV = [
-  ['study', 'My Study', CircleUserRound],
-  ['saved', 'Saved', Bookmark],
-  ['settings', 'Settings', Settings],
+  ['study', 'My Study', 'profile'],
+  ['saved', 'Saved', 'saved'],
+  ['settings', 'Settings', 'settings'],
 ];
 const layout = 'kelvin-type-label kelvin-choice-press flex min-h-11 min-w-0 items-center gap-2 rounded-2xl px-3 py-2 text-left';
 const input = 'kelvin-study-field block min-h-11 w-full min-w-0 rounded-xl px-3 py-2';
 
-export function HubNavigation({ T, current, onChoose }) {
-  return <nav aria-label="Personal study" className="grid gap-1">
-    {HUB_NAV.map(([id, label, Icon]) =>
-      <button type="button" key={id} className={`${layout} ${current === id ? T.chipOn : T.chip}`}
-        aria-current={current === id ? 'page' : undefined} onClick={event => onChoose(id, event)}>
-        <Icon size={17} className="shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1">{label}</span><ChevronRight size={14} className="shrink-0" aria-hidden="true" />
-      </button>)}
+export function HubNavigation({ T, current, onChoose, themeMode }) {
+  return <nav aria-label="Personal study" className="kelvin-identity-group kelvin-sheet-directory">
+    {HUB_NAV.map(([id, title, identity]) => <IdentityRow key={id} T={T} identity={identity}
+      title={title} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
+      onClick={event => onChoose(id, event)} />)}
+    {themeMode && <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />}
   </nav>;
 }
 
 const displayModes = [['light', 'Light'], ['dark', 'Dark']];
 
 function AppearanceRow({ T, themeMode, open }) {
-  const valueId = useId();
   const mode = themeMode === 'tinted' ? 'High contrast' : themeMode === 'auto' ? 'Device' : themeMode === 'light' ? 'Light' : 'Dark';
-  return <button type="button" className={`${layout} w-full ${T.chip}`} onClick={open}
-    aria-label="Appearance" aria-describedby={valueId}>
-    <Sun size={17} className="shrink-0" aria-hidden="true" /><span className="flex-1 min-w-0 break-words">Appearance</span>
-    <span id={valueId} className={`kelvin-type-caption break-words ${T.sub}`}>{mode}</span>
-    <ChevronRight size={15} className="shrink-0" aria-hidden="true" />
-  </button>;
+  return <IdentityRow T={T} identity="appearance" title="Appearance" valueNote={mode}
+    label="Appearance" describeValue compact onClick={open} />;
 }
 
 function AppearanceSwitch({ label, checked, change }) {
@@ -52,11 +45,10 @@ function ModeThumbnail({ mode }) {
   </span>;
 }
 
-function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggleContrast, goBack }) {
+function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggleContrast }) {
   const effective = baseMode === 'auto' ? sysDark ? 'dark' : 'light' : baseMode;
   const contrast = themeMode === 'tinted';
   return <>
-    <button type="button" className={`${layout} ${T.chip}`} onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back to Settings</button>
     <section className={`rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Light or Dark">
       <div className="kelvin-appearance-previews" role="group" aria-label="Choose Light or Dark">
         {displayModes.map(([mode,label]) => <button type="button" key={mode} aria-pressed={effective === mode}
@@ -82,13 +74,6 @@ export function ProfileOrb({ name, ...props }) {
     className="kelvin-profile-orb kelvin-header-target kelvin-motion-touch" {...props}>
     {initials ? <span aria-hidden="true">{initials}</span> : <UserRound size={25} strokeWidth={1.65} aria-hidden="true" />}
   </button>;
-}
-
-export function StudyMenu({ T, opener, onClose, onChoose, themeMode }) {
-  return <ChoiceSheet T={T} side="bottom" label="Study menu" className="kelvin-study-menu" returnFocusRef={opener} containPageScroll onClose={onClose}>
-    <HubNavigation T={T} onChoose={onChoose} />
-    <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />
-  </ChoiceSheet>;
 }
 
 function readableDate(value) {
@@ -157,7 +142,7 @@ function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, saved
     <div className="kelvin-identity-group kelvin-sheet-directory">
       <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
       <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
-      <IdentityRow T={T} identity="tools" title="Settings" onClick={onSettings} />
+      <IdentityRow T={T} identity="settings" title="Settings" onClick={onSettings} />
     </div>
   </>;
 }
@@ -197,18 +182,22 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
       </label>
       <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
     </section>
-    <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
+    <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
       <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
+      <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
+    </section>
+    <section className={`rounded-[24px] px-3 py-1 ${T.canvasCard}`}>
       <button type="button" role="switch" aria-checked={!muted} onClick={() => setMuted(!muted)} className={`${layout} w-full justify-between ${T.chip}`}>
         Sound <span aria-hidden="true">{muted ? 'Off' : 'On'}</span>
       </button>
     </section>
-    <button type="button" className={`${layout} w-full ${T.chip}`} onClick={openReminders}><Bell size={17} aria-hidden="true" />Reminders<ChevronRight className="ml-auto shrink-0" size={15} aria-hidden="true" /></button>
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
       <h3 className="kelvin-type-headline">Study backup</h3>
       <p className={`kelvin-type-caption ${T.sub}`}>Progress is saved on this device. Take a backup before switching phones or clearing browser data.</p>
-      <button type="button" className={`${layout} w-full ${T.chip}`} onClick={download}><Download size={17} aria-hidden="true" />Download backup</button>
-      <button type="button" className={`${layout} w-full ${T.chip}`} onClick={() => upload.current?.click()}><Upload size={17} aria-hidden="true" />Choose a backup</button>
+      <div className="kelvin-identity-group kelvin-sheet-directory">
+        <IdentityRow T={T} identity="download" title="Download backup" compact affordance={false} onClick={download} />
+        <IdentityRow T={T} identity="restore" title="Choose a backup" compact onClick={() => upload.current?.click()} />
+      </div>
       <input ref={upload} type="file" hidden accept=".json,application/json" onChange={event => { preview(event.target.files?.[0]); event.target.value = ''; }} />
       {backup && <div className={`rounded-2xl p-3 space-y-2 ${T.well}`}>
         <h4 ref={actionHeading} tabIndex={-1} className="kelvin-type-label">Restore this backup?</h4>
@@ -221,9 +210,9 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
   </>;
 }
 
-export function StudyHub({ T, page, wide, opener, onClose, onChange, ...props }) {
+export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
-  const title = page === 'study' ? 'My Study' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
+  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
   useEffect(() => {
     const el = body.current;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
@@ -232,15 +221,16 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, ...props })
   }, [page, wide]);
   const content = <div ref={body} className="space-y-3 min-w-0">
     {wide && <header className="flex items-center justify-between gap-3">
+      {onBack && <button type="button" className="kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control" aria-label={backLabel} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" /></button>}
       <h1 tabIndex={-1} className="kelvin-type-display">{title}</h1>
       <button type="button" className={`${layout} ${T.chip}`} onClick={onClose}>Back to study</button>
     </header>}
-    {page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
+    {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
+      page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} /> :
-      page === 'appearance' ? <AppearanceSettings T={T} {...props} goBack={() => onChange('settings')} /> :
-        <><button type="button" className={`${layout} ${T.chip}`} onClick={() => onChange('settings')}><ArrowLeft size={16} aria-hidden="true" />Back to Settings</button>
-        <StudyReminders T={T} reminders={props.reminders} /></>}
+      page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :
+        <StudyReminders T={T} reminders={props.reminders} />}
   </div>;
   if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight containPageScroll returnFocusRef={opener} onClose={onClose}>{content}</ChoiceSheet>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={page !== 'menu'} className={page === 'menu' ? 'kelvin-study-menu' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={onBack} backLabel={backLabel}>{content}</ChoiceSheet>;
 }

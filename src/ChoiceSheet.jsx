@@ -1,7 +1,7 @@
 import { motionExitDelay } from './motionTiming.js';
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 
 // A fallback for interrupted animations or engines that omit animationend.
@@ -19,7 +19,7 @@ function canScrollVertically(target, region, delta) {
 
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
-  children, roomy = false, icon: Icon, header, footer, contentKey,
+  children, roomy = false, icon: Icon, header, footer, contentKey, onBack, backLabel = 'Back',
   studyHeight = false, containPageScroll = false, className = '', viewportStyle, initialFocusRef, returnFocusRef,
 }) {
   const dialog = useRef(null);
@@ -193,12 +193,14 @@ export default function ChoiceSheet({
         <span />
       </div>
       {(!custom || headerContent) && <header data-kelvin-sheet-scroll={studyHeight || undefined}
-        className={`kelvin-choice-sheet-header ${custom ? 'kelvin-choice-sheet-custom' : ''}`}>
+        className={`kelvin-choice-sheet-header ${custom ? 'kelvin-choice-sheet-custom' : onBack ? 'kelvin-choice-sheet-deeper' : ''}`}>
         {custom ? headerContent : <>
-          {Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
-          <h2 id={id} ref={heading} tabIndex={-1} className="kelvin-type-headline min-w-0 flex-1 break-words">{label}</h2>
+          {onBack ? <button type="button" onClick={onBack} aria-label={backLabel}
+            className="kelvin-choice-press grid shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control"><ChevronLeft size={20} className="rtl:rotate-180" aria-hidden="true" /></button>
+            : Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
+          <h2 id={id} ref={heading} tabIndex={-1} className="kelvin-type-headline min-w-0 flex-1 wrap-anywhere">{label}</h2>
           <button type="button" onClick={dismiss} aria-label={`Close ${label}`}
-            className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control`}><X size={18} aria-hidden="true" /></button>
+            className={`kelvin-choice-press grid ${onBack ? "" : "size-11"} shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control`}><X size={18} aria-hidden="true" /></button>
         </>}
       </header>}
       <div key={contentKey} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body min-w-0 space-y-3">{children}</div>

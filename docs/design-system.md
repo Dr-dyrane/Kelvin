@@ -130,3 +130,18 @@ Run `npm test` and `npm run build` before release. Normal-text contrast
 for opaque reading and status roles, body weight, field sizing, and CSS cascade
 order are covered by checks. Review glass on the rendered background and
 test mobile viewport, text enlargement, and reduced motion separately.
+
+### Deeper sheets
+
+Use the same `ChoiceSheet` dialog for a deeper view, not a stack of dialogs.
+Set its title to the current view and pass `onBack` and a descriptive
+`backLabel` (for assistive technology only). The shared header gives Back and
+Close equal touch targets and centers the title between them. Back goes one
+step; Close dismisses the sheet. Keep the outer dialog and scroll containment
+mounted, focus the new title when entering a picker, and restore focus to the
+selected row when returning where the row is still present. Full desktop pages
+can use their sidebar and page navigation rather than emulating a mobile sheet.
+
+Use the shared `IdentityRow` and semantic orb colors for grouped navigation
+and actions. Keep theme previews, switches, form inputs, and report metrics
+distinct: they are controls or data, not links to another view.

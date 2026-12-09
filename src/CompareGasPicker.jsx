@@ -1,28 +1,21 @@
-import { ArrowLeft, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { REFRIGERANTS } from './refrigerants.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { refrigerantIdentity } from './studyIdentity.js';
 
-export default function CompareGasPicker({ T, slot, selected, onChoose, back }) {
+export default function CompareGasPicker({ T, selected, onChoose, focusSheetTitle }) {
   const [query, setQuery] = useState('');
   const heading = useRef(null);
   const key = query.trim().toLowerCase();
   const results = REFRIGERANTS.filter(gas => !key || `${gas.ref} ${gas.family} ${gas.name} ${gas.ashrae} ${gas.use}`.toLowerCase().includes(key));
   useLayoutEffect(() => {
-    if (!back || !heading.current) return;
+    if (!focusSheetTitle || !heading.current) return;
     const scroller = heading.current.closest('.kelvin-choice-sheet-body');
     if (scroller) scroller.scrollTop = 0;
-    heading.current.focus({ preventScroll: true });
-  }, [slot, back]);
-  return <section className="min-w-0 space-y-2">
-    {back && <>
-      <button type="button" onClick={back}
-        className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full px-3 flex items-center gap-2 ${T.chip}`}>
-        <ArrowLeft size={16} aria-hidden="true" /> Back to comparison
-      </button>
-      <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">Choose gas {slot === 0 ? 'A' : 'B'}</h3>
-    </>}
+    heading.current.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
+  }, [focusSheetTitle]);
+  return <section ref={heading} className="min-w-0 space-y-2">
     <label className={`flex min-h-11 items-center gap-2 rounded-full px-3 ${T.well}`}>
       <Search size={16} className="shrink-0" aria-hidden="true" />
       <input type="search" aria-label="Find a refrigerant" placeholder="Find a refrigerant" value={query}
