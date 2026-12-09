@@ -49,14 +49,16 @@
   }
   :root[data-kelvin-appearance="contrast"] .kelvin-choice-sheet::backdrop { background: rgb(0 0 0 / 83%); backdrop-filter: none; }
   .kelvin-choice-sheet-header { display: flex; align-items: center; gap: .625rem; padding: .75rem 1rem; flex: none; }
-  .kelvin-choice-sheet-header.kelvin-choice-sheet-deeper {
+  .kelvin-sheet-nav-header { display: flex; align-items: center; gap: .625rem; }
+  .kelvin-sheet-nav-header.kelvin-sheet-nav-centered {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     gap: clamp(6px, 2vw, 10px);
     text-align: center;
   }
-  .kelvin-choice-sheet-deeper > button { inline-size: 44px; block-size: 44px; }
-  .kelvin-choice-sheet-header h2:focus { outline: none; }
+  .kelvin-sheet-nav-button { inline-size: 44px; block-size: 44px; }
+  .kelvin-sheet-nav-header :is(h1,h2):focus { outline: none; }
+  .kelvin-sheet-nav-subtitle { color: var(--kelvin-secondary); }
   .kelvin-choice-sheet-body {
     padding: .25rem 1rem 1rem;
     min-block-size: 0;

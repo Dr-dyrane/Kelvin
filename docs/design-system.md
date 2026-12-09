@@ -145,3 +145,16 @@ can use their sidebar and page navigation rather than emulating a mobile sheet.
 Use the shared `IdentityRow` and semantic orb colors for grouped navigation
 and actions. Keep theme previews, switches, form inputs, and report metrics
 distinct: they are controls or data, not links to another view.
+
+The shared header and its back/close buttons live in `SheetNavigation.jsx`.
+Use `ChoiceSheet` for in-sheet steps, and the same `SheetHeader` in legacy
+sheets. For choices like card flips, use the same `NavigationButton` in the
+existing toolbar. A primary action that skips onboarding is not a sheet
+Back. Previous-question and previous-card controls are sequential paging,
+not a return to a parent view.
+
+For every design-system change, first inventory both the shared component and
+older one-off versions throughout Path, Reel, Chart, Lab, Study and
+assessment. Migrate matching interactions in the same pass. Check a parent →
+child → Back round trip and Close from the child on a narrow viewport; leave
+questions, scoring, and unrelated actions unchanged.

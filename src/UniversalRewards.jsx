@@ -9,7 +9,7 @@ import { BADGES, BADGES_KEY } from './universalReview.js';
 
 const button = 'kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4';
 
-export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, onClose }) {
+export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, onBack, onClose }) {
   const [phase, setPhase] = useState(picked ? 'feedback' : 'study');
   const [active, setActive] = useState(false);
   const focus = useRef(null);
@@ -21,7 +21,9 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
   }, [phase]);
   const right = picked === review.opts[0];
 
-  return <ChoiceSheet T={T} side="bottom" label={'Review ' + review.topic.toLowerCase()} icon={Target} onClose={onClose}>
+  return <ChoiceSheet T={T} side="bottom" label={phase === 'check' ? 'Try one question' : 'Review ' + review.topic.toLowerCase()} icon={Target} onClose={onClose}
+    onBack={phase === 'check' ? () => { sfx.tap(); setPhase('study'); } : onBack}
+    backLabel={phase === 'check' ? 'Back to clue' : 'Back to results'}>
     <section key={phase} className="kelvin-study-choice-panel min-w-0 space-y-2.5">
       {phase === 'study' ? <>
         {review.domain && review.variant
@@ -47,17 +49,16 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
           <p className="kelvin-type-caption">{review.why}</p>
         </div>
         {right && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}><Award size={16} aria-hidden="true" /> In your badges: Corrected a miss</p>}
-        <button type="button" onClick={onClose} className={`${button} ${T.primary}`}>Back to results</button>
         <a href={review.source} target="_blank" rel="noreferrer" className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}>Read more ↗</a>
       </>}
     </section>
   </ChoiceSheet>;
 }
 
-export function UniversalBadgesSheet({ badges, T, onClose }) {
+export function UniversalBadgesSheet({ badges, T, onBack, onClose }) {
   const collection = badges ?? db.get(BADGES_KEY, {});
   const earned = BADGES.filter(item => collection?.[item.id] === true);
-  return <ChoiceSheet T={T} side="bottom" label="Practice badges" icon={Award} onClose={onClose}>
+  return <ChoiceSheet T={T} side="bottom" label="Practice badges" icon={Award} onClose={onClose} onBack={onBack} backLabel="Back to results">
     {earned.length ? <ul className="space-y-1.5">
       {earned.map(({ id, label, note }) => {
         const Icon = id === 'all-four' ? Sparkles : id === 'correction' ? Target : Check;

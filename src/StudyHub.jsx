@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { inspectStudyBackup, makeStudyBackup, restoreStudyBackup } from './studyHubData.js';
 
@@ -220,11 +221,8 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
   }, [page, wide]);
   const content = <div ref={body} className="space-y-3 min-w-0">
-    {wide && <header className="flex items-center justify-between gap-3">
-      {onBack && <button type="button" className="kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control" aria-label={backLabel} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" /></button>}
-      <h1 tabIndex={-1} className="kelvin-type-display">{title}</h1>
-      <button type="button" className={`${layout} ${T.chip}`} onClick={onClose}>Back to study</button>
-    </header>}
+    {wide && <SheetHeader title={title} heading="h1" onBack={onBack} backLabel={backLabel}
+      onClose={onClose} closeLabel="Close study panel" />}
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} /> :

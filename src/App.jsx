@@ -129,6 +129,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [trailChapter, setTrailChapter] = useState(null);
   const trailOpener = useRef(null);
   const guideOpener = useRef(null);
+  const guideFromDirectory = useRef(false);
+  const guideReturn = useRef(null);
   const [guideId, setGuideId] = useState(null);
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
@@ -251,6 +253,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   function openGuide(id, opener) {
     sfx.tap();
     guideOpener.current = opener;
+    guideFromDirectory.current = false;
+    guideReturn.current = null;
     setGuideId(id);
   }
   function openManual(chapter, opener = document.activeElement) {
@@ -713,8 +717,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
         {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
       </ChoiceSheet>}
-      {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx} onChoose={id => { sfx.tap(); setGuideId(id); }}
-        returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
+      {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx}
+        onChoose={id => { sfx.tap(); guideFromDirectory.current = true; setGuideId(id); }}
+        onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
+        restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
       {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         icon={Compass} onClose={() => setTrailChapter(null)}>
         <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>

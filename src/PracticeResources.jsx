@@ -7,9 +7,8 @@ const links = [
   [PUBLISHER_MOCK_PDF, FileText, 'Practice test PDF', '100 questions from another publisher.'],
 ];
 
-export default function PracticeResources({ T, headingRef, type }) {
-  return <section className="min-w-0 space-y-2" aria-labelledby="kelvin-practice-resources">
-    <h3 ref={headingRef} id="kelvin-practice-resources" tabIndex={-1} className="kelvin-type-title px-1">Practice resources</h3>
+export default function PracticeResources({ T, type }) {
+  return <section className="min-w-0 space-y-2" aria-label="Practice resources">
     <ul className="kelvin-identity-group kelvin-sheet-directory">
       {links.filter(([href]) => !type || href !== INDEPENDENT_CORE).map(([href, Icon, title, note]) => (
         <li key={href}>

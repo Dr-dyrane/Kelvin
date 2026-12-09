@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane } from './learningUI.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
@@ -28,7 +27,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
   const [phase, setPhase] = useState('overview');
   const [pair, setPair] = useState(() => [gas.ref === 'R-410A' ? 'R-454B' : 'R-410A', gas.ref]);
   const [visited, setVisited] = useState(false);
-  const heading = useRef(null);
+  const body = useRef(null);
   const previousRow = useRef(null);
   const overview = phase === 'overview';
   const exam = lens === 'exam';
@@ -40,22 +39,24 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
     setPhase(next);
   }
   useLayoutEffect(() => {
-    if (!visited || !heading.current) return;
-    const content = heading.current.closest('.kelvin-choice-sheet-body');
+    if (!visited || !body.current) return;
+    const content = body.current.closest('.kelvin-choice-sheet-body');
     if (content) content.scrollTop = 0;
     const target = overview && previousRow.current && content
       ? Array.from(content.querySelectorAll('[data-identity-action]')).find(el => el.dataset.identityAction === previousRow.current)
       : null;
-    (target || heading.current).focus({ preventScroll: true });
+    (target || body.current.closest('dialog')?.querySelector('header h2'))?.focus({ preventScroll: true });
   }, [phase, visited, overview]);
 
-  return <ChoiceSheet T={T} label={gas.ref} onClose={onClose}>
+  const title = overview ? gas.ref : phase === 'makeup' && exam ? 'Composition' : PHASES[phase];
+  return <ChoiceSheet T={T} label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
+    containPageScroll onBack={overview ? undefined : () => move('overview')} backLabel={`Back to ${gas.ref} overview`}>
     <PhasePane phase={phase} depth={overview ? 0 : 1}>
-      {overview ? <div className="space-y-3">
+      {overview ? <div ref={body} className="space-y-3">
         <div className="kelvin-identity-fact py-0">
           <IdentityOrb identity={refrigerantIdentity(gas.family)} T={T} />
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            <h3 ref={heading} tabIndex={-1} className="kelvin-type-row-title">{gas.use}</h3>
+            <h3 className="kelvin-type-row-title">{gas.use}</h3>
             <p className={`kelvin-type-caption ${T.sub}`}>{gas.family}</p>
           </div>
         </div>
@@ -65,12 +66,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
           <IdentityRow T={T} identity="composition" actionId="makeup" title={exam ? 'Composition' : PHASES.makeup} onClick={e => move('makeup', e)} />
           <IdentityRow T={T} identity="compare" actionId="compare" title={PHASES.compare} onClick={e => move('compare', e)} />
         </div>
-      </div> : <div className="space-y-3">
-        <button type="button" onClick={() => move('overview')}
-          className={`kelvin-choice-press kelvin-type-label inline-flex min-h-11 items-center gap-2 rounded-full px-3 ${T.well}`}>
-          <ArrowLeft size={16} aria-hidden="true" /> Overview
-        </button>
-        <h3 ref={heading} tabIndex={-1} className="kelvin-type-title px-1">{phase === 'makeup' && exam ? 'Composition' : PHASES[phase]}</h3>
+      </div> : <div ref={body} className="space-y-3">
         {phase === 'safety' && <>
           <dl className={`kelvin-identity-group ${T.sheetCard}`}>
             <Fact T={T} identity={safe?.identity ?? 'safety'} label={exam ? 'ASHRAE 34 safety class' : 'Safety class'}

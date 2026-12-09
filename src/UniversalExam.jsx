@@ -107,12 +107,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
   );
   let footer;
   if (panel) {
-    footer = panel === 'submit' ? (
-      <div className="flex items-stretch gap-2">
-        <button type="button" className={`${fullButton} flex-1 ${T.glass}`} onClick={() => setPanel(null)}>Go back</button>
-        <button type="button" className={`${fullButton} flex-1 ${T.C.blue.solid}`} onClick={submit}>Submit exam</button>
-      </div>
-    ) : <button type="button" className={`${fullButton} w-full ${T.glass}`} onClick={() => setPanel(null)}>Back to question</button>;
+    footer = panel === 'submit' ? <button type="button" className={`${fullButton} w-full ${T.C.blue.solid}`} onClick={submit}>Submit exam</button> : null;
   } else if (!q || results) {
     footer = <button type="button" className={`${fullButton} w-full ${results && review && !pickedReview ? T.chip : T.C.blue.solid}`} onClick={start}>{results ? 'Start a new exam' : 'Start 100 questions'}</button>;
   } else {
@@ -130,16 +125,17 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
   return (
     <>
     <ChoiceSheet open={open} studyHeight onClose={onClose} onEscape={panel ? () => setPanel(null) : undefined}
-      returnFocusRef={returnFocusRef} T={T} header={header} footer={footer}
-      contentKey={contentKey} label="Universal practice exam">
+      returnFocusRef={returnFocusRef} T={T} header={panel ? undefined : header} footer={footer}
+      onBack={panel ? () => setPanel(null) : undefined} backLabel="Back to question"
+      titleRef={panel ? titleRef : undefined} closeLabel="Save and close Universal practice"
+      contentKey={contentKey} label={{ pt: 'Pressure–temperature chart', calculator: 'Calculator',
+        grid: 'Questions', submit: 'Ready to submit?' }[panel] ?? 'Universal practice exam'}>
       {panel === 'pt' ? (
         <section className="space-y-3 min-w-0">
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Pressure–temperature chart</h2>
           <OfficialPtChart T={T} />
         </section>
       ) : panel === 'calculator' ? (
         <section className={`${card} ${T.sheetCard}`}>
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Calculator</h2>
           <output aria-label="Calculator display" aria-live="polite" className={`block min-w-0 break-all px-3 py-2 rounded-xl text-right kelvin-type-value tabular-nums ${T.well}`}>{calc.display}</output>
           <div className="grid grid-cols-4 gap-2">
             {calcKeys.map((key) => (
@@ -151,7 +147,6 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
         </section>
       ) : panel === 'grid' ? (
         <section className="min-w-0 space-y-3">
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Questions</h2>
           <StudyPicker T={T} label="Exam section" value={gridSection} onChange={value => setGridSection(Number(value))} side="left"
             options={SECTIONS.map((name, i) => [i, name, `${pools[i].filter(q => attempt.answers[questionKey(i, q.id)]).length}/${PER_SECTION} answered`])} />
           <div className={`grid min-w-0 grid-cols-5 gap-1.5 rounded-2xl p-3 ${T.sheetCard}`}>
@@ -173,7 +168,6 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
         </section>
       ) : panel === 'submit' ? (
         <section className={`${card} ${T.sheetCard}`}>
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline">Ready to submit?</h2>
           <p className={`kelvin-type-callout ${T.sub}`}>{answered === TOTAL ? 'All 100 questions have an answer.' : `${TOTAL - answered} unanswered. Skipped questions count as incorrect.`}</p>
           <p className={`kelvin-type-callout ${T.sub}`}>You’ll see a score for each section. You can’t change answers after submitting.</p>
           <button type="button" className={`${fullButton} ${T.chip}`} onClick={() => changePanel('grid')}>Open question list</button>
@@ -228,8 +222,8 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
       )}
     </ChoiceSheet>
     {open && results && review && resultsSheet === 'review' && <UniversalReviewSheet review={review}
-      T={T} seed={attempt.seed} sfx={sfx} picked={pickedReview} onAnswer={onReviewAnswer} onClose={() => setResultsSheet(null)} />}
-    {open && results && resultsSheet === 'badges' && <UniversalBadgesSheet badges={badges} T={T} onClose={() => setResultsSheet(null)} />}
+      T={T} seed={attempt.seed} sfx={sfx} picked={pickedReview} onAnswer={onReviewAnswer} onBack={() => setResultsSheet(null)} onClose={onClose} />}
+    {open && results && resultsSheet === 'badges' && <UniversalBadgesSheet badges={badges} T={T} onBack={() => setResultsSheet(null)} onClose={onClose} />}
     </>
   );
 }

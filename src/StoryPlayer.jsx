@@ -1,3 +1,4 @@
+import { NavigationButton } from './SheetNavigation.jsx';
 import { motionExitDelay } from './motionTiming.js';
 import { useIconTurn } from './useIconTurn.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -62,6 +63,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   const scroller = useRef(null);
   const face = useRef(null);
   const quizButton = useRef(null);
+  const restoreCheckFocus = useRef(false);
   const gesture = useRef(null);
   const contacts = useRef(new Set());
   const pending = useRef(null);
@@ -78,6 +80,12 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
   const [fill, resetFinishedTimer] = useStoryPlayback(index, playing && !trackingTouch && !check && !closing, advance, playing && trackingTouch);
   usePhaseReveal(face, index + ':' + check, { changeOnly: true, depth: index * 2 + Number(check) });
   useIso(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [index, check]);
+
+  useIso(() => {
+    if (!restoreCheckFocus.current) return;
+    restoreCheckFocus.current = false;
+    quizButton.current?.focus({ preventScroll: true });
+  }, [index, check]);
 
   function finishExit() {
     const action = pending.current;
@@ -155,11 +163,12 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
     setRevealed(false);
     // The question controls disappear on a card change. Keep keyboard
     // focus inside the story even when navigation came from an arrow key.
-    if (check && face.current?.contains(document.activeElement)) quizButton.current?.focus({ preventScroll: true });
+    if (check && (face.current?.contains(document.activeElement) || document.activeElement === quizButton.current)) restoreCheckFocus.current = true;
     setIndex(index + delta);
   }
 
   function toggleCheck() {
+    restoreCheckFocus.current = true;
     tap();
     setPlaying(false);
     setCheck(!check);
@@ -216,7 +225,6 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         if (event.key === 'Escape' && check) {
           event.preventDefault();
           toggleCheck();
-          quizButton.current?.focus({ preventScroll: true });
         }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
@@ -230,13 +238,12 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
           </span>)}
         </div>
         <div className="kelvin-story-toolbar">
+          {check && <NavigationButton buttonRef={quizButton} label="Back to card" onClick={toggleCheck} />}
           <h2 id={nameId} ref={header} tabIndex={-1} className="kelvin-type-label">{label}</h2>
           <output className="kelvin-story-position kelvin-type-caption tabular-nums"
             aria-label={`Card ${index + 1} of ${max + 1}`}>{index + 1}/{max + 1}</output>
-          <button ref={quizButton} type="button" aria-pressed={check} onClick={toggleCheck}
-            className="kelvin-story-control kelvin-motion-touch kelvin-type-label kelvin-story-check">
-            {check ? 'Back to card' : 'Quick check'}
-          </button>
+          {!check && <button ref={quizButton} type="button" onClick={toggleCheck}
+            className="kelvin-story-control kelvin-motion-touch kelvin-type-label kelvin-story-check">Quick check</button>}
           <button type="button" aria-label={playing ? 'Pause story' : 'Play story'} disabled={check}
             className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch" onClick={() => { tap(); if (!playing) resetFinishedTimer(); setPlaying(!playing); }}>
             {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}

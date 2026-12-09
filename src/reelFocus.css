@@ -39,8 +39,7 @@
   .kelvin-reel-card-header { justify-content: space-between; gap: .5rem; }
   .kelvin-reel-card-actions { gap: .375rem; justify-content: flex-end; }
   .kelvin-reel-card-actions,
-  .kelvin-reel-card-back { margin-inline-start: auto; max-inline-size: 100%; }
-  :is(.kelvin-reel-context, .kelvin-reel-card-back, .kelvin-reel-diagram) {
+  :is(.kelvin-reel-context, .kelvin-reel-diagram) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }

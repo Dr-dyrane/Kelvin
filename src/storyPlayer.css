@@ -62,8 +62,8 @@
 .kelvin-story-control:active { background: rgb(255 255 255 / 26%); }
 .kelvin-story-control:disabled { opacity: .45; }
 .kelvin-story-orb { flex: 0 0 2.75rem; padding-inline: 0; }
-.kelvin-story-check[aria-pressed="true"], .kelvin-story-open { background: #f3e1f1; color: #31162d; }
-.kelvin-story-check[aria-pressed="true"]:active, .kelvin-story-open:active { background: #e6c6e1; color: #31162d; }
+.kelvin-story-open { background: #f3e1f1; color: #31162d; }
+.kelvin-story-open:active { background: #e6c6e1; color: #31162d; }
 .kelvin-story-open { flex: 1; }
 .kelvin-story-scroll {
   overflow-y: auto;

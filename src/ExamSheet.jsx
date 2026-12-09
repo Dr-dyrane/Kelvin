@@ -38,6 +38,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const [tool, setTool] = useState(null);
   const resourcesTrigger = useRef(null);
   const resourcesHeading = useRef(null);
+  const referenceTrigger = useRef(null);
   const resourcesReturn = useRef(null);
   const questionHeading = useRef(null);
   const focusRetriedQuestion = useRef(false);
@@ -196,7 +197,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     setCMem(cur); setCOp(k); setCFresh(true);
   };
 
-  const openTool = (id) => {
+  const openTool = (id, event) => {
+    referenceTrigger.current = event?.currentTarget?.getAttribute('aria-label') ?? null;
     sfx.tap();
     setShowGrid(false);
     setTool((current) => current === id ? null : id);
@@ -226,6 +228,19 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const canReviewMissed = attemptMistakes.length > 0;
   const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
+  const referenceTitle = tool === 'pt' ? 'Pressure–temperature chart' : tool === 'calc' ? 'Calculator' : showingResources ? 'Practice resources' : 'Questions';
+  useIso(() => {
+    if (!open) { referenceTrigger.current = null; return; }
+    if (showingReference) resourcesHeading.current?.focus({ preventScroll: true });
+    else if (referenceTrigger.current) {
+      const label = referenceTrigger.current;
+      referenceTrigger.current = null;
+      const target = label === 'question-grid' ? questionListTrigger.current
+        : [...(questionHeading.current?.closest('dialog')?.querySelectorAll('button[aria-label]') ?? [])]
+          .find(el => el.getAttribute('aria-label') === label);
+      (target ?? questionHeading.current)?.focus({ preventScroll: true });
+    }
+  }, [open, showingReference, tool]);
   const showDue = mode === 'practice' && dom === 'All' && !showingReference
     && !missingQuestion && initialQuestionId == null && (dueLessonCount > 0 || missedIds.length > 0);
   useIso(() => {
@@ -254,8 +269,11 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
 
   return (
     <ChoiceSheet open={open} studyHeight className={mode === 'practice' ? 'kelvin-practice-sheet' : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
-      label={confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
-      header={(dismiss) => !confirmRestart && (
+      label={!confirmRestart && showingReference ? referenceTitle : confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
+      onBack={!confirmRestart && showingReference ? showingResources ? backFromResources : clearReference : undefined}
+      backLabel={submitted && mode === 'proctor' && !showingResources ? 'Back to results' : 'Back to question'}
+      titleRef={resourcesHeading} closeLabel="Close assessment"
+      header={!confirmRestart && showingReference ? undefined : (dismiss) => !confirmRestart && (
         <div className={`min-w-0 ${mode === 'practice' ? 'kelvin-practice-header' : 'space-y-2.5'}`}>
           <div className="kelvin-assessment-toolbar flex items-center justify-between gap-2">
             <div className={`flex min-w-0 rounded-full p-0.5 ${T.well}`}>
@@ -265,15 +283,15 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                 className={`rounded-full kelvin-type-small kelvin-glass-choice ${mode === 'practice' ? 'kelvin-practice-mode' : 'px-2.5 min-h-11'}`}>Proctor</button>
             </div>
             <div className={`kelvin-assessment-tools flex items-center rounded-full ${T.glass}`}>
-              <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={() => openTool('pt')} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Thermometer className="size-4" aria-hidden="true" /></button>
-              <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={() => openTool('calc')} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Calculator className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="PT Chart" aria-pressed={tool === 'pt'} title="PT Chart" onClick={e => openTool('pt', e)} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Thermometer className="size-4" aria-hidden="true" /></button>
+              <button type="button" aria-label="Calculator" aria-pressed={tool === 'calc'} title="Calculator" onClick={e => openTool('calc', e)} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full kelvin-glass-choice`}><Calculator className="size-4" aria-hidden="true" /></button>
               <button type="button" aria-label="Close assessment" onClick={dismiss} className={`grid ${mode === 'practice' ? 'kelvin-header-target' : 'size-11'} shrink-0 place-items-center rounded-full`}><X className="size-4" aria-hidden="true" /></button>
             </div>
           </div>
           {mode === 'proctor' && !submitted && (
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className={`kelvin-type-caption ${T.sub}`}>Pass mark · 18/25</span>
-              <button ref={questionListTrigger} type="button" aria-expanded={showGrid} aria-label={showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25 answered`} onClick={() => { setTool(null); setShowGrid(!showGrid); }}
+              <button ref={questionListTrigger} type="button" aria-expanded={showGrid} aria-label={showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25 answered`} onClick={() => { referenceTrigger.current = 'question-grid'; setTool(null); setShowGrid(!showGrid); }}
                 className={`kelvin-type-small min-h-11 rounded-full px-3 ${T.chip}`}>{showGrid ? 'Hide question list' : `Questions · ${Object.keys(ans).length}/25`}</button>
             </div>
           )}
@@ -281,11 +299,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
         </div>
       )}
       footer={
-        confirmRestart ? null : showingResources ? (
-          <button type="button" onClick={backFromResources} className={`kelvin-type-label min-h-[44px] w-full rounded-full ${T.glass}`}>Back to question</button>
-        ) : showingReference ? (
-          <button type="button" onClick={clearReference} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.glass}`}>{submitted && mode === 'proctor' ? 'Back to results' : 'Back to question'}</button>
-        ) : mode === 'proctor' && !submitted ? (
+        confirmRestart || showingReference ? null : mode === 'proctor' && !submitted ? (
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
             <button type="button" onClick={() => {
@@ -328,7 +342,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
               <BookOpen size={16} aria-hidden="true" /> <span>Resources</span>
             </button>
           </div>}
-        {showingResources && <PracticeResources T={T} type={Boolean(typeBank)} headingRef={resourcesHeading} />}
+        {showingResources && <PracticeResources T={T} type={Boolean(typeBank)} />}
         {tool === 'pt' && (
           <section className="space-y-3">
             <OfficialPtChart T={T} />
