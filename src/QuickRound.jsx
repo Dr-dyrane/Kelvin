@@ -14,7 +14,7 @@ function freshSeed() {
   return String(Date.now()) + '-' + Math.random().toString(36).slice(2);
 }
 
-export default function QuickRound({ T, missedIds, onResult, onClose, returnFocusRef, afterFirstLesson, sfx }) {
+export default function QuickRound({ T, missedIds, onResult, onClose, returnFocusRef, afterFirstLesson, onComplete, sfx }) {
   const [state, setState] = useState(() => {
     const saved = restoreRoundState(db.get(QUICK_ROUND_KEY, null));
     return saved.attempt && saved.attempt.step < ROUND_SIZE ? saved : startQuickRound(saved, missedIds, freshSeed(), { afterFirstLesson });
@@ -122,7 +122,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
           <p className="kelvin-type-label">{q.shortOpts[0]}</p>
           <p className="kelvin-type-caption">{q.trap}</p>
         </div>
-        <button type="button" onClick={() => { sfx.tap(); update(advanceRound(state)); }}
+        <button type="button" onClick={() => { sfx.tap(); const next = advanceRound(state); if (next !== state && next.attempt.step === ROUND_SIZE) onComplete?.(attempt.seed, score); update(next); }}
           className={`${shortButton} w-full ${T.primary}`}>
           {attempt.step + 1 === ROUND_SIZE ? 'Finish round' : 'Next question'} <ArrowRight size={16} aria-hidden="true" />
         </button>

@@ -18,7 +18,7 @@ const iconButton = 'grid size-11 shrink-0 place-items-center rounded-full kelvin
 const fullButton = 'kelvin-type-label min-h-11 rounded-full px-3';
 const card = 'min-w-0 space-y-3 rounded-[28px] p-4 sm:p-5';
 
-export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks, returnFocusRef }) {
+export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks, onComplete, returnFocusRef }) {
   const banks = useMemo(() => ({ ...typeBanks, Core: EXAM_BANK }), [typeBanks]);
   const [saved, setSaved] = useState(() => db.get(UNIVERSAL_KEY, null));
   const [panel, setPanel] = useState(null);
@@ -84,6 +84,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
   };
   const submit = () => {
     setPanel(null);
+    onComplete?.(attempt.seed, scoreUniversal(pools, attempt.answers).reduce((sum, section) => sum + section.correct, 0));
     update({ ...attempt, submitted: true });
     sfx?.tap();
   };

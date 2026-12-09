@@ -1,0 +1,27 @@
+@layer components {
+  .kelvin-study-field {
+    margin-block-start: .375rem;
+    font-size: max(16px, .9375rem);
+    font-weight: 400;
+    background: var(--kelvin-inset);
+    color: var(--kelvin-ink);
+  }
+  .kelvin-study-track progress { height: .36rem; accent-color: var(--kelvin-violet-data); margin-block-start: .2rem; }
+
+  @media (width < 48rem) {
+    .kelvin-choice-sheet[data-side="drawer"] {
+      --choice-x: -4rem;
+      --choice-y: 0px;
+      --choice-out-y: 0px;
+      inline-size: min(19rem, calc(100% - 2.75rem));
+      max-inline-size: none;
+      block-size: 100dvh;
+      max-block-size: none;
+      margin: 0 auto 0 0;
+      border-radius: 0 1.75rem 1.75rem 0;
+    }
+    .kelvin-choice-sheet[data-side="drawer"] .kelvin-choice-sheet-handle { display: none; }
+    .kelvin-choice-sheet[data-side="drawer"] .kelvin-choice-sheet-header { padding-block-start: max(.75rem,var(--safe-top,0px)); }
+  }
+  .kelvin-personal-sidebar { overflow-y: auto; overscroll-behavior: contain; }
+}

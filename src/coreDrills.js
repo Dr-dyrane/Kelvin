@@ -7,7 +7,7 @@ export function corePracticePool(domain, missedIds = []) {
   if (domain === 'New Core cases') return CORE_CASES;
   if (domain === 'Focus') {
     const missed = CORE_DRILLS.filter((question) => missedIds.includes(question.id));
-    return missed.length ? missed : CORE_DRILLS.filter((question) => question.dom === 'PT & Math');
+    return missed;
   }
   return domain === 'All' ? CORE_DRILLS : CORE_DRILLS.filter((question) => question.dom === domain);
 }

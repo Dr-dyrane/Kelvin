@@ -1,0 +1,98 @@
+import { CORE_DRILLS } from './coreDrills.js';
+import { restoreRoundState } from './quickRound.js';
+
+export const PROFILE_KEY = 'kelvin_study_profile_v1';
+export const SCORES_KEY = 'kelvin_study_scores_v1';
+const SCORE_TYPES = { quick:3, core:25, universal:100 };
+function validScore(entry) {
+  return plain(entry) && typeof entry.id === 'string' && entry.id.length <= 150
+    && Object.hasOwn(SCORE_TYPES,entry.kind) && Number.isInteger(entry.score)
+    && entry.score >= 0 && entry.score <= SCORE_TYPES[entry.kind] && Number.isSafeInteger(entry.at) && entry.at >= 0 && entry.at <= 8640000000000000;
+}
+export function addStudyScore(history, entry) {
+  if (!validScore(entry) || history.some(item => item.id === entry.id && item.kind === entry.kind)) return history;
+  return [entry, ...history].slice(0, 30);
+}
+const drillIds = new Set(CORE_DRILLS.map(q => q.id));
+
+export function actionableReview(dueLessons, missed) {
+  const questions = [...new Set(Array.isArray(missed) ? missed.filter(id => drillIds.has(id)) : [])];
+  return { lessons: dueLessons, questions, total: dueLessons.length + questions.length };
+}
+
+// Only portable, stable study records go in a file, never push credentials,
+// an active proctored attempt, or unrelated site storage.
+const types = {
+  kelvin_mastery_v41: simpleRecords,
+  kelvin_lesson_drafts_v41: value => simpleRecords(value) && Object.values(value).every(record =>
+    (record.step === undefined || (Number.isInteger(record.step) && record.step >= 0 && record.step <= 3))),
+  kelvin_type_lessons_v41: plain,
+  kelvin_type_lesson_draft_v41: plain,
+  kelvin_type_lesson_drafts_v41: plain,
+  kelvin_type_practice_v41: plain,
+  kelvin_universal_badges_v41: plain,
+  kelvin_saved_v41: ids,
+  kelvin_missed_v41: ids,
+  kelvin_best_proc_v41: value => Number.isInteger(value) && value >= 0 && value <= 25,
+  kelvin_quick_round_v41: plain,
+  [SCORES_KEY]: value => Array.isArray(value) && value.length <= 30 && value.every(validScore),
+  kelvin_mute_v41: value => typeof value === 'boolean',
+  kelvin_theme_v41: value => ['auto','light','dark','tinted'].includes(value),
+  kelvin_lens_v41: value => ['simple','exam'].includes(value),
+  [PROFILE_KEY]: value => plain(value) && typeof value.name === 'string' && value.name.length <= 40
+    && typeof value.examDate === 'string' && /^(?:\d{4}-\d{2}-\d{2})?$/.test(value.examDate),
+};
+function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function simpleRecords(value) {
+  return plain(value) && Object.values(value).every(record => plain(record)
+    && Object.values(record).every(field => field === null || ['string','number','boolean'].includes(typeof field)));
+}
+function ids(value) { return Array.isArray(value) && value.length <= 250 && value.every(v => typeof v === 'string' && v.length <= 100); }
+
+function safeTree(value, depth = 0) {
+  if (depth > 9) return false;
+  if (Array.isArray(value)) return value.length <= 300 && value.every(item => safeTree(item, depth + 1));
+  if (plain(value)) {
+    const pairs = Object.entries(value);
+    return pairs.length <= 300 && pairs.every(([key, item]) => !['__proto__','constructor','prototype'].includes(key) && key.length <= 120 && safeTree(item, depth + 1));
+  }
+  return value === null || typeof value === 'boolean' || Number.isFinite(value) || (typeof value === 'string' && value.length <= 2048);
+}
+export function inspectStudyBackup(text) {
+  if (typeof text !== 'string' || text.length > 350000) throw new Error('That file is too large to be a Kelvin backup.');
+  let envelope;
+  try { envelope = JSON.parse(text); } catch { throw new Error('This file isn’t a Kelvin backup.'); }
+  if (envelope?.format !== 'kelvin-study' || envelope.version !== 1 || !plain(envelope.records)) throw new Error('This file isn’t a supported Kelvin backup.');
+  const records = Object.fromEntries(Object.entries(envelope.records).filter(([key, value]) =>
+    Object.hasOwn(types, key) && types[key](value) && safeTree(value)));
+  if (Object.hasOwn(records, 'kelvin_quick_round_v41')) records.kelvin_quick_round_v41 = restoreRoundState(records.kelvin_quick_round_v41);
+  if (!Object.keys(records).length) throw new Error('This backup doesn’t contain any study data Kelvin can restore.');
+  return records;
+}
+
+export function makeStudyBackup(storage) {
+  const records = {};
+  for (const [key, valid] of Object.entries(types)) {
+    try {
+      const value = JSON.parse(storage.getItem(key));
+      if (valid(value) && safeTree(value)) records[key] = value;
+    } catch { /* One malformed legacy record should not block export. */ }
+  }
+  return JSON.stringify({ format: 'kelvin-study', version: 1, exportedAt: new Date().toISOString(), records }, null, 2);
+}
+
+export function restoreStudyBackup(storage, records) {
+  const valid = inspectStudyBackup(JSON.stringify({ format: 'kelvin-study', version: 1, records }));
+  const previous = [];
+  try {
+    for (const [key, value] of Object.entries(valid)) {
+      previous.push([key, storage.getItem(key)]);
+      storage.setItem(key, JSON.stringify(value));
+    }
+  } catch (err) {
+    for (const [key, value] of previous.reverse()) {
+      try { if (value === null) storage.removeItem(key); else storage.setItem(key, value); } catch { /* storage unavailable */ }
+    }
+    throw err;
+  }
+}

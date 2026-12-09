@@ -16,6 +16,7 @@ export default defineConfig({
         if (/\/src\/(humanLessons|studySupplements)\.js$/.test(id)) return 'lesson-copy';
         if (/\/src\/(PtReferenceBrowser\.jsx|ptReferenceSeries\.js)$/.test(id)) return 'reference-explorer';
         if (/\/src\/(CoreBenchScenes\.jsx|coreBenchScenes\.js)$/.test(id)) return 'core-art';
+        if (/\/src\/(StudyHub|studyReminders)\.jsx$/.test(id)) return 'study-hub';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
         // The guided equipment lessons use ordinary static imports. Splitting
         // their illustrations out keeps the entry less crowded while retaining

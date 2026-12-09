@@ -1,9 +1,9 @@
-import { formatStudyReference, themeLabel } from './studyCopy.js';
+import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, Compass, Film, Table2, Sliders,
-  Sun, Moon, Contrast, Monitor, ArrowLeftRight, WifiOff, BookOpen
+  CircleUserRound, ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
@@ -35,6 +35,10 @@ import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { HubNavigation, StudyDrawer, StudyHub } from './StudyHub.jsx';
+import { actionableReview, addStudyScore, PROFILE_KEY, SCORES_KEY } from './studyHubData.js';
+import { parseReviewTarget } from './reminderPlan.js';
+import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
@@ -57,6 +61,31 @@ const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compar
 
 function KelvinApp({ themeMode, setThemeMode, T }) {
   const online = useOnlineStatus();
+  const [scores, setScores] = useStore(SCORES_KEY, []);
+  const logScore = (kind, id, score) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now() }));
+  const [profile, setProfile] = useStore(PROFILE_KEY, { name: '', examDate: '' });
+  const [hubPage, setHubPage] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [incomingReview, setIncomingReview] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('review') : null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('review')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('review');
+      window.history.replaceState(window.history.state, '', url);
+    }
+    const accept = event => { if (event.data?.type === 'kelvin-review') setIncomingReview(event.data.target || 'study'); };
+    navigator.serviceWorker?.addEventListener('message', accept);
+    return () => navigator.serviceWorker?.removeEventListener('message', accept);
+  }, []);
+  const hubOpener = useRef(null);
+  const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 48rem)').matches);
+  useEffect(() => {
+    const query = matchMedia('(min-width: 48rem)');
+    const update = () => { setWide(query.matches); if (query.matches) setDrawerOpen(false); };
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
   const [showWarmup, setShowWarmup] = useState(false);
   const [tab, setTab] = useStore('kelvin_tab_v41', 'path');
   const [trailView, setTrailView] = useStore('kelvin_trail_v41', 'core');
@@ -136,7 +165,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen);
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || drawerOpen || (hubPage && !wide));
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -170,6 +199,31 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
+  const reviewQueue = useMemo(() => actionableReview(dueList, missedIds), [dueList, missedIds]);
+  const futureReview = CORE_PATH.flatMap(chapter => {
+    const record = mastery[chapter.id];
+    return record?.ts ? [{ id:chapter.id, due:Math.max(record.ts, record.reviewAt ?? 0, record.rememberedAt ?? 0) + 86400000 }] : [];
+  }).sort((a,b)=>a.due-b.due)[0];
+  const notificationReview = reviewQueue.lessons[0] ? `lesson:${reviewQueue.lessons[0].id}`
+    : reviewQueue.questions[0] ? `question:${reviewQueue.questions[0]}` : futureReview ? `lesson:${futureReview.id}` : null;
+  const reminders = useStudyReminders(notificationReview, reviewQueue.total ? 0 : futureReview?.due ?? null);
+  useEffect(() => {
+    if (!incomingReview || anyModal || hubPage || showWarmup) return;
+    const target = parseReviewTarget(incomingReview);
+    setIncomingReview(null);
+    if (target?.kind === 'lesson') {
+      const chapter = reviewQueue.lessons.find(ch => ch.id === target.id);
+      if (chapter) { openRecall(chapter, null); return; }
+    }
+    if (target?.kind === 'question' && reviewQueue.questions.includes(target.id)) {
+      setInitialQuestionId(target.id);
+      setExamMode('practice');
+      setExamDom('All');
+      setExamOpen(true);
+      return;
+    }
+    setHubPage('study');
+  }, [incomingReview, anyModal, hubPage, showWarmup, reviewQueue]);
   const handoffTrack = nextStudyTrack(activeTrail, { total: CORE_PATH.length, finished: doneCount,
     next: missionTarget.id, resuming: Boolean(resumed) }, typeCompleted, readTypeTrailDraft);
   const handoff = handoffTrack
@@ -374,9 +428,43 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const filteredChart = useMemo(() => selectRefrigerants(chartFilter, chartQ), [chartFilter, chartQ]);
   const searchHits = useMemo(() => selectSearchHits(searchScope, searchQ, human), [searchScope, searchQ, human]);
 
-  const cycleTheme = () => { const order = ['auto', 'light', 'dark', 'tinted']; sfx.tap(); setThemeMode(order[(order.indexOf(themeMode) + 1) % 4]); };
-  const ThemeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : themeMode === 'tinted' ? Contrast : Monitor;
-  const dueBadge = dueList.length + missedIds.length;
+  const dueBadge = reviewQueue.total;
+  function closeHub(restoreFocus = false) {
+    setHubPage(null);
+    if (wide && restoreFocus) requestAnimationFrame(() => hubOpener.current?.focus({ preventScroll: true }));
+  }
+  function chooseHub(page, event) {
+    setDrawerOpen(false);
+    sfx.tap();
+    if (wide && event?.currentTarget) hubOpener.current = event.currentTarget;
+    if (page === 'saved') {
+      closeHub();
+      changeReelFilter('Saved');
+      navigateTab('reel', { top: true });
+    } else {
+      if (wide) window.scrollTo(0, 0);
+      setHubPage(page);
+    }
+  }
+  function continueFromHub() {
+    closeHub();
+    navigateTab('path', { top: true });
+    const opener = hubOpener.current;
+    if (typeTrail) openTypeMission({ currentTarget: opener });
+    else openMission({ currentTarget: opener });
+  }
+  function reviewFromHub() {
+    closeHub();
+    openRecall(reviewQueue.lessons[0], hubOpener.current);
+  }
+  function missedFromHub() {
+    closeHub();
+    openDrills({ currentTarget: hubOpener.current });
+    setExamDom('Focus');
+  }
+  const tracks = [{ id: 'core', title: 'Core', done: doneCount, total: CORE_PATH.length },
+    ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
+      total: track.lessons.length, done: typeTrailStatus(track, typeCompleted, null).finished }))];
 
   if (showWarmup) return (
     <main className={`kelvin-first-screen kelvin-motion-page kelvin-atmosphere min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
@@ -390,14 +478,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     <div data-kelvin-destination={tab} className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside data-kelvin-background className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
-        <div className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between ${T.glass}`}>
+        <div className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between gap-4 kelvin-personal-sidebar ${T.glass}`}>
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1 pt-1 pb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.C.blue.solid}`}><Sparkles className="w-4 h-4 text-white" /></div>
                 <div className="min-w-0"><div className="kelvin-weight-medium text-sm truncate">Kelvin</div><div className={`kelvin-weight-medium text-[10px] ${T.muted}`}>EPA 608 study guide</div></div>
               </div>
-              <button type="button" onClick={cycleTheme} className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${T.chip}`} title={`Appearance: ${themeLabel(themeMode)}`} aria-label={`Appearance: ${themeLabel(themeMode)}`}><ThemeIcon size={16} aria-hidden="true" /></button>
             </div>
             <button type="button" onClick={openSearch}
               className={`kelvin-weight-semibold w-full h-10 rounded-full px-3.5 flex items-center gap-2.5 text-xs ${T.chip}`}>
@@ -407,7 +494,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
               style={{ '--kelvin-switch-index': Math.max(0, NAV_ITEMS.findIndex(({ id }) => id === tab)) }}>
               <GlassSelection />
               {NAV_ITEMS.map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); navigateTab(id); }}
+                <button key={id} type="button" aria-current={!hubPage && tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); closeHub(); navigateTab(id); }}
                   className="kelvin-glass-button kelvin-type-label w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2">
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
@@ -415,9 +502,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </nav>
           </div>
           <div className="space-y-2">
+            <HubNavigation T={T} current={hubPage === 'reminders' ? 'settings' : hubPage} onChoose={chooseHub} />
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
-            <button type="button" onClick={() => setMuted(!muted)} className={`kelvin-weight-semibold w-full h-9 rounded-full text-xs ${muted ? T.C.amber.solid : T.chip}`}>{muted ? 'Sound: Off' : 'Sound: On'}</button>
             <button type="button" onClick={openDrills} aria-haspopup="dialog"
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
               <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /><span>Drills &amp; Proctor</span>
@@ -432,8 +519,9 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <div className="relative kelvin-header-target">
-              <button type="button" onClick={cycleTheme} aria-label="Appearance" title={themeLabel(themeMode)} className={`kelvin-motion-touch kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
-                <ThemeIcon size={16} aria-hidden="true" />
+              <button type="button" onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setDrawerOpen(true); }}
+                aria-label="Study menu" aria-haspopup="dialog" className={`kelvin-motion-touch kelvin-header-target rounded-full grid place-items-center ${T.orb}`}>
+                <CircleUserRound size={18} aria-hidden="true" />
               </button>
               {!online && <span role="status" title="Offline; your study material is still available"
                 className={`pointer-events-none absolute -bottom-0.5 -right-0.5 size-5 grid place-items-center rounded-full ${T.C.amber.soft}`}>
@@ -452,6 +540,13 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </button>
         </header>
 
+        {hubPage && <StudyHub T={T} page={hubPage} wide={wide} opener={hubOpener} onClose={() => closeHub(true)} onChange={setHubPage}
+          profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} setThemeMode={setThemeMode}
+          muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
+          primaryLabel={(typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson' : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label}
+          onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
+          onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
+        <div className={wide && hubPage ? 'hidden' : 'contents'}>
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
@@ -529,12 +624,14 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
           setTab={(id) => { if (tab !== id) { sfx.tap(); navigateTab(id); } }}
           action={tab === 'path' && pathActionVisible ? null : dockShortcut}
           onSearch={openSearch} />
+        </div>
       </div>
 
       {/* ==================================================================== */}
       {/* HEAVY BLURRED OVERLAYS & OPAQUE LEGIBLE SHEETS                        */}
       {/* ==================================================================== */}
 
+      {drawerOpen && !wide && <StudyDrawer T={T} opener={hubOpener} onClose={() => setDrawerOpen(false)} onChoose={chooseHub} />}
       <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
         onChoose={(hit) => {
@@ -634,25 +731,25 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'} returnFocusRef={quickRoundLaunch} onClose={() => setQuickRoundOpen(false)}
+      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'} returnFocusRef={quickRoundLaunch} onComplete={(id, score) => logScore('quick', id, score)} onClose={() => setQuickRoundOpen(false)}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
         completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
         onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice}
         onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
-      {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE}
+      {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE} onComplete={(id, score) => logScore('universal', id, score)}
         onClose={() => setUniversal(null)} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
-        dueLessonCount={dueList.length} onRecallDue={openRecallFromDrills}
+        dueLessonCount={reviewQueue.lessons.length} onRecallDue={openRecallFromDrills}
         onClose={() => {
           setExamOpen(false);
           if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');
           setInitialQuestionId(null);
         }} T={T} sfx={sfx}
-        missedIds={missedIds} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
+        onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
     </div>
   );

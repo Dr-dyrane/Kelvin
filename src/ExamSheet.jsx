@@ -14,7 +14,7 @@ import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, returnFocusRef }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onComplete, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -42,6 +42,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const questionHeading = useRef(null);
   const focusRetriedQuestion = useRef(false);
   const [seed, setSeed] = useState(1);
+  const startedAt = useRef(Date.now());
   const [cDisp, setCDisp] = useState('0');
   const [cMem, setCMem] = useState(null);
   const [cOp, setCOp] = useState(null);
@@ -79,6 +80,16 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
       });
       return;
     }
+    if (initialMode === 'practice' && initialDomain === 'Focus' && missedIds.length) {
+      setMode('practice');
+      setDom('Focus');
+      focusRetriedQuestion.current = true;
+      setAttemptReview([...missedIds]);
+      setPracticeIdx(0);
+      setConf('sure');
+      setPracticeAnswers(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !missedIds.includes(id))));
+      return;
+    }
     if (initialMode) setMode(initialMode);
     if (initialDomain) {
       setDom(initialDomain);
@@ -94,7 +105,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     }
   }, [open, confirmRestart]);
 
-  const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, 'Focus', 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
+  const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, ...((attemptReview ?? missedIds).length ? ['Focus'] : []), 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
   const typeBank = mode === 'practice' && Object.hasOwn(ALL_TYPE_PRACTICE, dom) ? ALL_TYPE_PRACTICE[dom] : null;
   const pool = useMemo(() => {
@@ -121,6 +132,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     setConfirmRestart(false);
     setMode('proctor');
     setSeed(s => s + 1);
+    startedAt.current = Date.now();
     setProctorIdx(0);
     setAns({});
     setFlags([]);
@@ -277,7 +289,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
             <button type="button" onClick={() => {
-              if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); if (rightCount > bestProctor) setBestProctor(rightCount); }
+              if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); onComplete?.(`${startedAt.current}-${seed}`, rightCount); if (rightCount > bestProctor) setBestProctor(rightCount); }
             }} className={`flex-1 h-11 rounded-full kelvin-type-label ${idx < 24 ? T.C.blue.solid : T.C.emerald.solid}`}>
               {idx < 24 ? 'Next Question' : `Submit Proctor Exam (${Object.keys(ans).length}/25)`}
             </button>

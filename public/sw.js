@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v104';
+const CACHE_NAME = 'kelvin-v41-cache-v105';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
@@ -70,5 +70,32 @@ self.addEventListener('fetch', (event) => {
       return unavailable();
     }
     return (await cache.match(request, { ignoreVary: true })) || Response.error();
+  })());
+});
+
+// Every received push is visible. Payloads never contain personal study data
+// and notification clicks are restricted to the Kelvin root and review token.
+self.addEventListener('push', event => {
+  let target;
+  try { target = event.data?.json()?.target; } catch { /* malformed payload */ }
+  event.waitUntil(self.registration.showNotification('Kelvin', {
+    body: 'A quick review is ready when you are.',
+    tag: 'kelvin-study-review',
+    icon: '/favicon.svg',
+    data: { target: typeof target === 'string' && target.length <= 70 ? target : '' },
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = event.notification.data?.target || 'study';
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type:'window', includeUncontrolled:true });
+    const client = windows.find(win => new URL(win.url).origin === self.location.origin);
+    if (client) {
+      client.postMessage({ type:'kelvin-review', target });
+      return client.focus();
+    }
+    return self.clients.openWindow('/?review=' + encodeURIComponent(target));
   })());
 });
