@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bell, Bookmark, ChevronRight, CircleUserRound, Download, Settings, Upload } from 'lucide-react';
+import { ArrowLeft, Bell, Bookmark, CalendarDays, ChevronRight, CircleUserRound, Contrast, Download, Monitor, Moon, Settings, Sun, Upload, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -24,18 +24,80 @@ export function HubNavigation({ T, current, onChoose }) {
   </nav>;
 }
 
-export function StudyDrawer({ T, opener, onClose, onChoose }) {
-  return <ChoiceSheet T={T} side="drawer" label="Study menu" icon={CircleUserRound} returnFocusRef={opener} containPageScroll onClose={onClose}>
+const APPEARANCE = [
+  ['auto', 'System', Monitor], ['light', 'Light', Sun],
+  ['dark', 'Dark', Moon], ['tinted', 'High contrast', Contrast],
+];
+
+export function AppearanceControls({ T, value, onChange }) {
+  return <fieldset className="kelvin-appearance min-w-0">
+    <legend className={`kelvin-type-caption ${T.sub}`}>Appearance</legend>
+    <div className="kelvin-appearance-options">
+      {APPEARANCE.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={value === id}
+        className={`kelvin-choice-press kelvin-type-caption ${value === id ? T.chipOn : T.chip}`}
+        onClick={() => onChange(id)}><Icon size={17} aria-hidden="true" /><span>{label}</span></button>)}
+    </div>
+  </fieldset>;
+}
+
+export function ProfileOrb({ name, ...props }) {
+  const initials = name?.trim().split(/\s+/u).slice(0,2)
+    .map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+  return <button type="button" aria-label="Study menu" aria-haspopup="dialog"
+    className="kelvin-profile-orb kelvin-header-target kelvin-motion-touch" {...props}>
+    {initials ? <span aria-hidden="true">{initials}</span> : <UserRound size={25} strokeWidth={1.65} aria-hidden="true" />}
+  </button>;
+}
+
+export function StudyMenu({ T, opener, onClose, onChoose, themeMode, setThemeMode }) {
+  return <ChoiceSheet T={T} side="bottom" label="Study menu" className="kelvin-study-menu" returnFocusRef={opener} containPageScroll onClose={onClose}>
     <HubNavigation T={T} onChoose={onChoose} />
+    <AppearanceControls T={T} value={themeMode} onChange={setThemeMode} />
   </ChoiceSheet>;
 }
 
+function readableDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return '';
+  const date = new Date(value + 'T12:00:00Z');
+  return Number.isNaN(+date) ? '' : new Intl.DateTimeFormat(undefined, {
+    month:'short', day:'numeric', year:'numeric', timeZone:'UTC',
+  }).format(date);
+}
+
+function ExamDateField({ value, onChange, T }) {
+  const date = readableDate(value);
+  return <div className="space-y-1">
+    <p className="kelvin-type-label">Exam date <span className={T.sub}>(optional)</span></p>
+    <div className="kelvin-exam-date-group">
+      <label className="kelvin-exam-date min-w-0">
+        <span aria-hidden="true" className={`flex min-w-0 items-center gap-2 kelvin-type-callout ${date ? '' : T.sub}`}>
+          <CalendarDays size={17} className="shrink-0" /><span className="min-w-0 flex-1">{date || 'Set a date'}</span>
+          <ChevronRight size={15} className="shrink-0" />
+        </span>
+        <input type="date" aria-label="Exam date (optional)" value={date ? value : ''} onChange={event => onChange(event.target.value)} />
+      </label>
+      {date && <button type="button" className={`kelvin-exam-date-clear kelvin-choice-press grid shrink-0 place-items-center rounded-full ${T.chip}`}
+        aria-label="Clear exam date" onClick={() => onChange('')}><X size={16} aria-hidden="true" /></button>}
+    </div>
+  </div>;
+}
+
+function TrackProgress({ id, title, done, total, T }) {
+  return <div className="kelvin-study-track">
+    <div className="flex items-baseline justify-between gap-2 kelvin-type-caption"><span>{title}</span><span className={`tabular-nums ${T.sub}`}>{done}/{total}</span></div>
+    <div className="kelvin-progress-track" data-track={id} role="progressbar" aria-label={title + ' progress'}
+      aria-valuemin={0} aria-valuenow={done} aria-valuemax={total} aria-valuetext={`${done} of ${total} lessons`}>
+      <span className="kelvin-progress-fill" style={{ '--kelvin-progress': `${total ? 100 * done / total : 0}%` }} />
+    </div>
+  </div>;
+}
+
 function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, savedCount, onContinue, onReview, onMissed, onBadges, onSaved, onSettings }) {
-  const date = profile.examDate;
+  const date = readableDate(profile.examDate);
   return <>
     <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
-      <p className="kelvin-type-title break-words">{profile.name ? `Your study plan, ${profile.name}` : 'Your study plan'}</p>
-      {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={date}>{date}</time></p>}
+      <p className="kelvin-type-callout break-words">{profile.name ? `Your study plan, ${profile.name}` : 'Your study plan'}</p>
+      {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
     </section>
     {review.total > 0 && <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Ready to review">
@@ -44,10 +106,7 @@ function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, saved
     </section>}
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
       <h3 className="kelvin-type-headline">Progress</h3>
-      {tracks.map(({ id, title, done, total }) => <div className="kelvin-study-track" key={id}>
-        <div className="flex items-baseline justify-between gap-2 kelvin-type-caption"><span>{title}</span><span className={`tabular-nums ${T.sub}`}>{done}/{total}</span></div>
-        <progress className="block w-full" aria-label={title + ' progress'} max={total} value={done} />
-      </div>)}
+      {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
       {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
     </section>
     {scores.length > 0 && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
@@ -101,16 +160,10 @@ function SettingsContent({ T, profile, setProfile, themeMode, setThemeMode, mute
       <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
         <input className={input} value={profile.name} maxLength={40} onChange={event => setProfile({ ...profile, name: event.target.value })} autoComplete="off" />
       </label>
-      <label className="block kelvin-type-label">Exam date <span className={T.sub}>(optional)</span>
-        <input type="date" className={input} value={profile.examDate} onChange={event => setProfile({ ...profile, examDate: event.target.value })} />
-      </label>
+      <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
     </section>
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-      <label className="block kelvin-type-label">Appearance
-        <select className={input} value={themeMode} onChange={event => setThemeMode(event.target.value)}>
-          <option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="tinted">High Contrast</option>
-        </select>
-      </label>
+      <AppearanceControls T={T} value={themeMode} onChange={setThemeMode} />
       <button type="button" role="switch" aria-checked={!muted} onClick={() => setMuted(!muted)} className={`${layout} w-full justify-between ${T.chip}`}>
         Sound <span aria-hidden="true">{muted ? 'Off' : 'On'}</span>
       </button>

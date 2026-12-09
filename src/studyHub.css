@@ -6,22 +6,114 @@
     background: var(--kelvin-inset);
     color: var(--kelvin-ink);
   }
-  .kelvin-study-track progress { height: .36rem; accent-color: var(--kelvin-violet-data); margin-block-start: .2rem; }
 
-  @media (width < 48rem) {
-    .kelvin-choice-sheet[data-side="drawer"] {
-      --choice-x: -4rem;
-      --choice-y: 0px;
-      --choice-out-y: 0px;
-      inline-size: min(19rem, calc(100% - 2.75rem));
-      max-inline-size: none;
-      block-size: 100dvh;
-      max-block-size: none;
-      margin: 0 auto 0 0;
-      border-radius: 0 1.75rem 1.75rem 0;
-    }
-    .kelvin-choice-sheet[data-side="drawer"] .kelvin-choice-sheet-handle { display: none; }
-    .kelvin-choice-sheet[data-side="drawer"] .kelvin-choice-sheet-header { padding-block-start: max(.75rem,var(--safe-top,0px)); }
+  .kelvin-profile-orb {
+    --avatar-color: var(--kelvin-violet-soft);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--kelvin-violet-soft-ink);
+    background:
+      radial-gradient(ellipse at 30% 18%, var(--kelvin-identity-light), transparent 59%),
+      linear-gradient(145deg, var(--avatar-color), color-mix(in srgb, var(--kelvin-violet-data) 42%, var(--avatar-color)));
+    box-shadow: inset 0 1px 1px var(--kelvin-identity-lip), inset 0 -2px 4px var(--kelvin-identity-floor), 0 3px 8px -2px var(--kelvin-identity-shadow);
   }
+  .kelvin-profile-orb span { font-size: 14px; font-weight: var(--kelvin-weight-semibold); line-height: 1; }
+  :root[data-kelvin-appearance="contrast"] .kelvin-profile-orb { background: var(--kelvin-violet-soft); }
+
+  .kelvin-choice-sheet.kelvin-study-menu {
+    inset-block-start: auto;
+    block-size: fit-content;
+  }
+
+  .kelvin-appearance-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.45rem), 1fr));
+    gap: .25rem;
+    margin-block-start: .425rem;
+  }
+  .kelvin-appearance-options button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    border-radius: 1rem;
+    padding: .375rem .25rem;
+    gap: .125rem;
+  }
+
+  .kelvin-exam-date-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    min-inline-size: 0;
+  }
+  .kelvin-exam-date-clear { inline-size: 44px; min-block-size: 44px; margin-inline-start: auto; }
+  .kelvin-exam-date {
+    flex: 1 1 min(100%, 9rem);
+    position: relative;
+    display: grid;
+    align-content: center;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    overflow: clip;
+    border-radius: .75rem;
+    background: var(--kelvin-inset);
+    color: var(--kelvin-ink);
+    padding: .625rem min(.75rem, 12px);
+  }
+  .kelvin-exam-date > span > span { overflow-wrap: anywhere; }
+
+  .kelvin-exam-date input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .kelvin-exam-date input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    cursor: pointer;
+  }
+  .kelvin-exam-date:has(input:focus-visible) { outline: 2px solid var(--kelvin-ink); outline-offset: -3px; }
+
+  .kelvin-progress-track {
+    --progress-tone: var(--kelvin-violet-data);
+    display: block;
+    margin-block-start: .25rem;
+    block-size: .42rem;
+    overflow: clip;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kelvin-ink) 16%, var(--kelvin-inset));
+  }
+  .kelvin-progress-track[data-track="type1"] { --progress-tone: var(--kelvin-emerald-data); }
+  .kelvin-progress-track[data-track="type2"] { --progress-tone: var(--kelvin-blue-data); }
+  .kelvin-progress-track[data-track="type3"] { --progress-tone: var(--kelvin-amber-soft-ink); }
+  .kelvin-progress-fill {
+    display: block;
+    inline-size: var(--kelvin-progress);
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(100deg, var(--progress-tone), color-mix(in srgb, var(--progress-tone) 60%, var(--kelvin-ink)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-progress-fill { transition: inline-size var(--kelvin-motion-control) var(--kelvin-ease-settle); }
+  }
+  :root[data-kelvin-appearance="contrast"] .kelvin-progress-fill { background: var(--progress-tone); }
   .kelvin-personal-sidebar { overflow-y: auto; overscroll-behavior: contain; }
 }

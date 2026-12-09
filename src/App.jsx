@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
   Bookmark, Compass, Film, Table2, Sliders,
-  CircleUserRound, ArrowLeftRight, WifiOff, BookOpen
+  ArrowLeftRight, WifiOff, BookOpen
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
@@ -35,7 +35,7 @@ import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
 import StudyOptionsSheet from './StudyOptionsSheet.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { HubNavigation, StudyDrawer, StudyHub } from './StudyHub.jsx';
+import { HubNavigation, ProfileOrb, StudyMenu, StudyHub } from './StudyHub.jsx';
 import { actionableReview, addStudyScore, PROFILE_KEY, SCORES_KEY } from './studyHubData.js';
 import { parseReviewTarget } from './reminderPlan.js';
 import { useStudyReminders } from './studyReminders.jsx';
@@ -65,7 +65,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const logScore = (kind, id, score) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now() }));
   const [profile, setProfile] = useStore(PROFILE_KEY, { name: '', examDate: '' });
   const [hubPage, setHubPage] = useState(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [studyMenuOpen, setStudyMenuOpen] = useState(false);
   const [incomingReview, setIncomingReview] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('review') : null);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('review')) {
@@ -81,7 +81,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
   const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 48rem)').matches);
   useEffect(() => {
     const query = matchMedia('(min-width: 48rem)');
-    const update = () => { setWide(query.matches); if (query.matches) setDrawerOpen(false); };
+    const update = () => { setWide(query.matches); if (query.matches) setStudyMenuOpen(false); };
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
@@ -165,7 +165,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || drawerOpen || (hubPage && !wide));
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || studyMenuOpen || (hubPage && !wide));
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -434,7 +434,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     if (wide && restoreFocus) requestAnimationFrame(() => hubOpener.current?.focus({ preventScroll: true }));
   }
   function chooseHub(page, event) {
-    setDrawerOpen(false);
+    setStudyMenuOpen(false);
     sfx.tap();
     if (wide && event?.currentTarget) hubOpener.current = event.currentTarget;
     if (page === 'saved') {
@@ -519,10 +519,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
         <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <div className="relative kelvin-header-target">
-              <button type="button" onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setDrawerOpen(true); }}
-                aria-label="Study menu" aria-haspopup="dialog" className={`kelvin-motion-touch kelvin-header-target rounded-full grid place-items-center ${T.orb}`}>
-                <CircleUserRound size={18} aria-hidden="true" />
-              </button>
+              <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
               {!online && <span role="status" title="Offline; your study material is still available"
                 className={`pointer-events-none absolute -bottom-0.5 -right-0.5 size-5 grid place-items-center rounded-full ${T.C.amber.soft}`}>
                 <WifiOff size={12} aria-hidden="true" /><span className="sr-only">Offline</span>
@@ -631,7 +628,8 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {/* HEAVY BLURRED OVERLAYS & OPAQUE LEGIBLE SHEETS                        */}
       {/* ==================================================================== */}
 
-      {drawerOpen && !wide && <StudyDrawer T={T} opener={hubOpener} onClose={() => setDrawerOpen(false)} onChoose={chooseHub} />}
+      {studyMenuOpen && !wide && <StudyMenu T={T} opener={hubOpener} onClose={() => setStudyMenuOpen(false)} onChoose={chooseHub}
+        themeMode={themeMode} setThemeMode={setThemeMode} />}
       <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
         onChoose={(hit) => {
