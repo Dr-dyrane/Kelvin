@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import {
-  ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
+  ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Clock, Cylinder,
   Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, Recycle, RotateCcw,
-  LayoutGrid, Leaf, Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Zap,
+  LayoutGrid, Leaf, Moon, Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Zap,
 } from 'lucide-react';
 import { STUDY_IDENTITY } from './studyIdentity.js';
 
-const GLYPHS = { ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Cylinder,
-  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Leaf, Recycle, RotateCcw,
+const GLYPHS = { ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Cylinder,
+  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Leaf, Moon, Recycle, RotateCcw,
   Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Zap };
 
 export function IdentityGlyph({ identity, ...props }) {

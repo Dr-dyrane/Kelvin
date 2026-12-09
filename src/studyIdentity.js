@@ -36,6 +36,8 @@ export const STUDY_IDENTITY = Object.freeze({
   settings: ['Settings', 'blue'],
   appearance: ['Sun', 'amber'],
   reminders: ['Bell', 'violet'],
+  reminderTime: ['Clock', 'blue'],
+  quietHours: ['Moon', 'violet'],
   download: ['Download', 'blue'],
   restore: ['Upload', 'violet'],
   audio: ['Volume2', 'blue'],

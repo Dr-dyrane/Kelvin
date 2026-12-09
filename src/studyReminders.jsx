@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { IdentityOrb } from './StudyIdentity.jsx';
 import { useStore } from './appHooks.js';
 import { DEFAULT_REMINDERS, REMINDERS_KEY, validateReminderPlan } from './reminderPlan.js';
 
-const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-const colorBox = 'kelvin-choice-press kelvin-type-label min-h-11 rounded-xl px-3 py-2';
+const capsule = 'kelvin-choice-press kelvin-type-label min-h-[44px] min-w-0 rounded-full px-4 py-2';
+const glass = 'kelvin-glass-clear kelvin-canvas-control';
+const pilotPattern = /^[a-zA-Z0-9_-]{22}$/;
 const api = async (body, manual = false) => {
   const response = await fetch(manual ? '/api/reminders?manual=1' : '/api/reminders', { method:'POST', headers:{ 'Content-Type':'application/json' },
     body:JSON.stringify(body), cache:'no-store' });
@@ -20,6 +24,56 @@ function installationToken() {
 function keyBytes(value) {
   const base = (value + '='.repeat((4-value.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');
   return Uint8Array.from(atob(base), c => c.charCodeAt(0));
+}
+
+function timeLabel(value) {
+  if (!/^\d{2}:\d{2}$/.test(value)) return 'Choose time';
+  const [hour, minute] = value.split(':').map(Number);
+  return new Intl.DateTimeFormat(undefined, { hour:'numeric', minute:'2-digit', timeZone:'UTC' })
+    .format(Date.UTC(2000, 0, 1, hour, minute));
+}
+
+function ReminderHeading({ T, title, children }) {
+  return <div className="kelvin-identity-fact kelvin-reminder-heading">
+    <IdentityOrb T={T} identity="reminders" compact />
+    <div className="min-w-0">
+      <h3 className="kelvin-type-row-title">{title}</h3>
+      {children && <p className={`kelvin-type-caption mt-0.5 ${T.sub}`}>{children}</p>}
+    </div>
+  </div>;
+}
+
+function ReminderTimeRow({ T, id, label, value, onChange }) {
+  return <label className="kelvin-identity-fact kelvin-native-field kelvin-reminder-time">
+    <IdentityOrb T={T} identity={id === 'time' ? 'reminderTime' : 'quietHours'} compact />
+    <span aria-hidden="true" className="kelvin-identity-row-label kelvin-type-row-title">{label}</span>
+    <span aria-hidden="true" className={`kelvin-type-caption kelvin-reminder-value ${T.sub}`}>{timeLabel(value)}</span>
+    <ChevronRight size={14} className={`shrink-0 ${T.muted}`} aria-hidden="true" />
+    <input type="time" step="900" aria-label={label} value={value} onChange={e=>onChange(e.target.value)} />
+  </label>;
+}
+
+function ScheduleSettings({ T, draft, setDraft, plan, saved, busy, registration, enable }) {
+  return <section className="min-w-0 space-y-3" aria-label="Review schedule">
+    <ReminderHeading T={T} title="Review schedule">A reminder on the days you choose, when a review is ready.</ReminderHeading>
+    <fieldset className="kelvin-reminder-days min-w-0">
+      <legend className="kelvin-type-label px-1">Days</legend>
+      <div className="kelvin-reminder-day-grid">{days.map((day,i) => {
+        const selected = draft.days.includes(i);
+        return <button key={day} type="button" aria-label={day} aria-pressed={selected}
+          className={`kelvin-reminder-day kelvin-choice-press kelvin-type-caption rounded-full ${glass}`}
+          onClick={()=>setDraft({ ...draft, days:selected ? draft.days.filter(x=>x!==i) : [...draft.days,i] })}>{day.slice(0,3)}</button>;
+      })}</div>
+    </fieldset>
+    <div className="kelvin-identity-group kelvin-sheet-directory">
+      {[['time','Reminder time'],['quietStart','Quiet hours start'],['quietEnd','Quiet hours end']].map(([id,label]) =>
+        <ReminderTimeRow T={T} key={id} id={id} label={label} value={draft[id]}
+          onChange={value=>setDraft({ ...draft,[id]:value })} />)}
+    </div>
+    <p className={`kelvin-type-caption px-1 ${T.sub}`}>{plan ? 'Times follow this device’s time zone.' : 'Choose a day and a quarter-hour time outside quiet hours.'}</p>
+    <button type="button" disabled={!plan || !registration || busy} className={`${capsule} kelvin-reminder-action w-full ${T.primary}`}
+      onClick={enable}>{saved.enabled ? 'Save reminder settings' : 'Enable reminders'}</button>
+  </section>;
 }
 
 export function useStudyReminders(target, dueAt) {
@@ -94,7 +148,7 @@ export default function StudyReminders({ T, reminders }) {
   async function sendTest(event) {
     event.preventDefault();
     const code = pilotCode.trim();
-    if (!/^[a-zA-Z0-9_-]{22}$/.test(code) || !registration || !ready?.manual || busy || pilotAccepted) return;
+    if (!pilotPattern.test(code) || !registration || !ready?.manual || busy || pilotAccepted) return;
     setBusy(true); setStatus('');
     let subscription, created = false;
     try {
@@ -144,37 +198,38 @@ export default function StudyReminders({ T, reminders }) {
     finally {setBusy(false);}
   }
 
-  return <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
-    <h3 className="kelvin-type-headline">Review reminders</h3>
-    <p className={`kelvin-type-caption ${T.sub}`}>One nudge on a selected day when a review is ready. No scores or personal details on the Lock Screen.</p>
-    {needsInstall && <p className={`kelvin-type-caption ${T.sub}`}>On iPhone or iPad, add Kelvin to your Home Screen and open it there to enable push.</p>}
-    {permission === 'denied' && <p className={`kelvin-type-caption ${T.sub}`}>Notifications are blocked on this device. You can change this in device Settings.</p>}
-    {ready?.available !== true && <p className={`kelvin-type-caption ${T.sub}`}>Scheduled reminders aren’t available right now. Due reviews still show in Kelvin.</p>}
-    <fieldset className="space-y-2 min-w-0">
-      <legend className="kelvin-type-label">Days</legend>
-      <div className="flex flex-wrap gap-1">{days.map((day,i) => {
-        const selected=draft.days.includes(i);
-        return <button key={day} type="button" aria-pressed={selected} className={`${colorBox} ${selected ? T.chipOn : T.chip}`}
-          onClick={()=>setDraft({ ...draft, days:selected ? draft.days.filter(x=>x!==i) : [...draft.days,i] })}>{day}</button>;
-      })}</div>
-    </fieldset>
-    {[['time','Reminder time'],['quietStart','Quiet hours start'],['quietEnd','Quiet hours end']].map(([id,label]) => <label key={id} className="block kelvin-type-label">{label}
-      <input type="time" step="900" className="kelvin-study-field min-h-11 w-full rounded-xl px-3" value={draft[id]}
-        onChange={event=>setDraft({ ...draft,[id]:event.target.value })} /></label>)}
-    <p className={`kelvin-type-caption ${T.sub}`}>{plan ? 'Times follow this device’s time zone.' : 'Choose a day and a quarter-hour time outside quiet hours.'}</p>
-    {ready?.available && !needsInstall && availableOnDevice() && permission !== 'denied' && <button type="button" disabled={!plan || !registration || busy}
-      className={`${colorBox} ${T.primary}`} onClick={enable}>{saved.enabled ? 'Save reminder settings' : 'Enable reminders'}</button>}
-    {saved.enabled && <button type="button" disabled={busy} className={`${colorBox} ${T.chip}`} onClick={disable}>Turn reminders off</button>}
-    {ready?.manual && !needsInstall && availableOnDevice() && permission !== 'denied' && <form onSubmit={sendTest} className="space-y-2 min-w-0">
-      <h4 className="kelvin-type-label">Test a notification</h4>
-      <p className={`kelvin-type-caption ${T.sub}`}>Send one test to this device. This doesn’t turn on scheduled reminders.</p>
+  const canNotify = !needsInstall && availableOnDevice() && permission !== 'denied';
+  const showTest = Boolean(ready?.manual && canNotify);
+  const showSchedule = Boolean(ready?.available && canNotify);
+  const deviceNote = needsInstall ? 'Add Kelvin to your Home Screen, then open it there to receive notifications.'
+    : permission === 'denied' ? 'Allow Kelvin notifications in your device’s Settings.'
+    : !availableOnDevice() ? 'Notifications aren’t available in this browser.' : '';
+  const message = <div role="status" className={`kelvin-type-caption px-2 ${T.sub}`}>{status}</div>;
+  return <div className="min-w-0 space-y-3">
+    {showTest && <form onSubmit={sendTest} className="kelvin-reminder-pilot kelvin-sheet-directory min-w-0 space-y-2">
+      <ReminderHeading T={T} title="Test a notification">Send one alert to this device.</ReminderHeading>
       {!pilotAccepted && <>
-        <label className="block kelvin-type-label">Test code<input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={22}
-          className="kelvin-study-field min-h-11 w-full min-w-0 rounded-xl px-3" value={pilotCode} onChange={event=>setPilotCode(event.target.value)} /></label>
-        <button type="submit" disabled={!registration || busy || !/^[a-zA-Z0-9_-]{22}$/.test(pilotCode.trim())} className={`${colorBox} ${T.primary}`}>Send test notification</button>
+        <label className="block min-w-0 kelvin-type-label">Test code
+          <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={22}
+            placeholder="Paste your test code" className={`kelvin-reminder-code kelvin-study-field rounded-full px-3 ${glass}`}
+            value={pilotCode} onChange={event=>setPilotCode(event.target.value)} />
+        </label>
+        <button type="submit" disabled={!registration || busy || !pilotPattern.test(pilotCode.trim())}
+          className={`${capsule} kelvin-reminder-action w-full ${T.primary}`}>{busy ? 'Requesting test…' : 'Send test notification'}</button>
       </>}
+      {message}
     </form>}
-    {pilotDevice && !saved.enabled && <button type="button" disabled={busy || !registration} className={`${colorBox} ${T.chip}`} onClick={disconnectTest}>Disconnect test device</button>}
-    {status && <p role="status" className="kelvin-type-caption">{status}</p>}
-  </section>;
+    {deviceNote && <section className="kelvin-identity-group kelvin-sheet-directory">
+      <ReminderHeading T={T} title={needsInstall ? 'Open from your Home Screen' : 'Notifications are off'}>{deviceNote}</ReminderHeading>
+    </section>}
+    {showSchedule ? <ScheduleSettings {...{ T, draft, setDraft, plan, saved, busy, registration, enable }} />
+      : ready?.available !== true && <section className="kelvin-identity-group kelvin-sheet-directory">
+        <ReminderHeading T={T} title={ready ? 'Scheduled reminders are off' : 'Checking reminders…'}>
+          {ready ? 'Due reviews still show in My Study.' : undefined}
+        </ReminderHeading>
+      </section>}
+    {saved.enabled && <button type="button" disabled={busy} className={`${capsule} w-full ${glass}`} onClick={disable}>Turn reminders off</button>}
+    {pilotDevice && !saved.enabled && <button type="button" disabled={busy || !registration} className={`${capsule} w-full ${glass}`} onClick={disconnectTest}>Disconnect test device</button>}
+    {!showTest && message}
+  </div>;
 }

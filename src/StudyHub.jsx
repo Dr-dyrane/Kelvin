@@ -90,7 +90,7 @@ function ExamDateField({ value, onChange, T }) {
   return <div className="space-y-1">
     <p className="kelvin-type-label">Exam date <span className={T.sub}>(optional)</span></p>
     <div className="kelvin-exam-date-group">
-      <label className="kelvin-exam-date min-w-0">
+      <label className="kelvin-exam-date kelvin-native-field min-w-0">
         <span aria-hidden="true" className={`flex min-w-0 items-center gap-2 kelvin-type-callout ${date ? '' : T.sub}`}>
           <CalendarDays size={17} className="shrink-0" /><span className="min-w-0 flex-1">{date || 'Set a date'}</span>
           <ChevronRight size={15} className="shrink-0" />
