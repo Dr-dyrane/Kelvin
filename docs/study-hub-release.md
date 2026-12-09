@@ -11,3 +11,21 @@ Provide separate production secrets: `KELVIN_PUSH_PUBLIC_KEY`, `KELVIN_PUSH_PRIV
 Each subscribed installation stores one future eligible review, not a repeating engagement campaign. Upserts use local days, time zone, and quiet hours. Successful or expired sends consume the job; a subsequent app visit can schedule the next one. A private subscription is removed on explicit opt-out or provider expiry, with a 90-day inactivity expiry. Before public opt-in, validate device delivery and opt-out on an installed iPhone; test overlap/deduplication against the selected datastore and set enrollment and scheduler usage limits. Configure preview separately and use a controlled pilot before enabling the public endpoint.
 
 The phone profile trigger is one full-size orb, with initials if the learner has a name. The compact menu and Settings both open the same Appearance view. Following the iPhone Settings pattern, that view shows Light and Dark previews, with a separate Match device appearance switch. High Contrast is an accessibility override and can restore the prior appearance. The optional exam date keeps the platform picker but contains it in a bounded row, so WebKit’s intrinsic date-control width cannot stretch the card. My Study uses semantic, token-colored capsule meters instead of browser-painted progress chrome.
+
+### Private manual delivery check (no datastore or scheduler)
+
+The temporary test under **Settings → Reminders** works without Redis or
+Upstash. Its Vercel function waits about 12 seconds after accepting a request
+and sends only the fixed test message to the subscription supplied by that
+device. No subscription, code, or study data is persisted server-side, and no
+recurring job runs. A response of 202 means the request was accepted, not that
+the phone received it. Only the actual device can verify a Lock Screen alert.
+
+In Production, configure the four VAPID/origin variables above, plus
+`KELVIN_PUSH_PILOT_CODE` (128 bits, unpadded base64url) and
+`KELVIN_PUSH_PILOT_UNTIL` (UTC ISO timestamp). Give the test code to the
+authorized tester privately, never put it in a URL or client bundle, and use
+a short expiry. The test stops accepting requests at expiry; it does not
+enable scheduled reminders. Do not expand this stateless endpoint to public
+use: it has no durable rate limit, retries, or queue. Reminders remain off
+until durable scheduling is configured and separately verified.

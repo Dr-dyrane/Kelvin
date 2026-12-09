@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v109';
+const CACHE_NAME = 'kelvin-v41-cache-v110';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
@@ -76,11 +76,11 @@ self.addEventListener('fetch', (event) => {
 // Every received push is visible. Payloads never contain personal study data
 // and notification clicks are restricted to the Kelvin root and review token.
 self.addEventListener('push', event => {
-  let target;
-  try { target = event.data?.json()?.target; } catch { /* malformed payload */ }
+  let target, pilot = false;
+  try { const data = event.data?.json(); pilot = data?.kind === 'pilot'; target = pilot ? 'study' : data?.target; } catch { /* malformed payload */ }
   event.waitUntil(self.registration.showNotification('Kelvin', {
-    body: 'A quick review is ready when you are.',
-    tag: 'kelvin-study-review',
+    body: pilot ? 'Your test notification arrived.' : 'A quick review is ready when you are.',
+    tag: pilot ? 'kelvin-push-test' : 'kelvin-study-review',
     icon: '/favicon.svg',
     data: { target: typeof target === 'string' && target.length <= 70 ? target : '' },
   }));
