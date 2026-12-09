@@ -1,13 +1,19 @@
 import { formatStudyReference } from './studyCopy.js';
-import { ChevronRight, RotateCcw, Zap } from 'lucide-react';
+import { ChevronRight, Compass, RotateCcw, Zap } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
-function MissionFrame({ T, children, label = 'Next up' }) {
-  return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>{children}</section>;
+function MissionFrame({ T, children, onGuide, label = 'Next up' }) {
+  return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>
+    {children}
+    {onGuide && <button type="button" onClick={onGuide} aria-label="Open Kelvin Guide"
+      className={`kelvin-choice-press kelvin-type-caption min-h-[44px] rounded-full px-3 mx-auto flex items-center gap-2 ${T.sub}`}>
+      <Compass size={16} aria-hidden="true" /> Need a hand?
+    </button>}
+  </section>;
 }
 
 function MissionAction({ T, actionRef, onClick, children }) {
@@ -17,10 +23,10 @@ function MissionAction({ T, actionRef, onClick, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen }) {
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
-  return <MissionFrame T={T} label={`${track.section} study`}>
+  return <MissionFrame T={T} label={`${track.section} study`} onGuide={onGuide}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span className={`kelvin-type-small rounded-full px-3 py-1 ${T.C[track.units[0].tone].soft}`}>
         {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
@@ -40,7 +46,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -49,7 +55,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   return (
-    <MissionFrame T={T}>
+    <MissionFrame T={T} onGuide={onGuide}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}

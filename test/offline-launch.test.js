@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('the branded launch is HTML, includes inline art, and respects reduced motion', () => {
+  const source = read('index.html');
+  const start = source.indexOf('<div id="kelvin-boot">');
+  const end = source.indexOf('<script>', start);
+  assert.notEqual(start, -1);
+  assert(end > start);
+  const shell = source.slice(start, end);
+  assert.match(shell, /<svg[^>]*viewBox=/);
+  assert.match(shell, />Kelvin<\/p>/);
+  assert.doesNotMatch(shell, /<(?:link|img|script)[^>]*(?:src|href)=/);
+  assert.match(source, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(shell, /role="status"/);
+  assert.match(shell, />Try again<\/button>/);
+});
+
+test('a stalled installed launch hands off to its own cached shell', async () => {
+  const route = 'https://kelvin.test/?review=core';
+  let listener, budget, returned;
+  runInNewContext(read('public/sw.js'), {
+    URL, Response,
+    AbortSignal: { timeout(ms) { budget = ms; return 'fallback test token'; } },
+    fetch: async (request, options) => {
+      assert.equal(request.url, route);
+      assert.equal(options.signal, 'fallback test token');
+      throw new Error('timeout');
+    },
+    caches: { open: async () => ({ match: async path => {
+      assert.equal(path, '/index.html');
+      return new Response('installed Kelvin shell');
+    } }) },
+    self: { location: { origin: 'https://kelvin.test' }, addEventListener(name, fn) {
+      if (name === 'fetch') listener = fn;
+    } },
+  });
+  listener({ request: { url: route, method: 'GET', mode: 'navigate' },
+    respondWith(promise) { returned = promise; } });
+  assert.equal(await (await returned).text(), 'installed Kelvin shell');
+  assert.equal(budget, 1500);
+});

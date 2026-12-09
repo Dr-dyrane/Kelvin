@@ -2,8 +2,22 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// The launch mark is inline; emit app CSS as non-render-blocking so it can
+// paint even when the stylesheet stalls. main.jsx waits before mounting.
+const nonBlockingAppStyles = {
+  name: 'kelvin-non-blocking-app-styles',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, ctx) {
+      if (!ctx.bundle) return html;
+      return html.replace(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/assets\/[^"]+\.css")[^>]*>/g, (link) =>
+        link.replace(/>$/, ' media="print" data-kelvin-app-style onload="this.media=\'all\'" onerror="this.dataset.failed=\'true\'">'));
+    },
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), nonBlockingAppStyles],
   build: {
     outDir: 'dist',
     sourcemap: false,

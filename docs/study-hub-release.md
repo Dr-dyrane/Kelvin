@@ -29,3 +29,12 @@ a short expiry. The test stops accepting requests at expiry; it does not
 enable scheduled reminders. Do not expand this stateless endpoint to public
 use: it has no durable rate limit, retries, or queue. Reminders remain off
 until durable scheduling is configured and separately verified.
+
+### Simple reminder controls
+
+If scheduled reminders are unavailable, show the status and keep the schedule
+out of view. Once enabled on the server, the settings surface offers one time
+and an on/off action, retaining the existing weekday and quiet-hour defaults
+(or a previously saved schedule). The private test still requires the
+short-lived pilot code, but a successful test unlocks one-button retries until
+the page reloads. Nothing changes about automatic delivery or the server expiry.

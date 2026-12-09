@@ -57,6 +57,7 @@ import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
+const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','gauges','ozone','safety','blend','recovery','vacuum','cylinders']);
 const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
 function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
@@ -465,6 +466,44 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       setHubPage(page);
     }
   }
+  function openKelvinGuide(event) {
+    hubOpener.current = event.currentTarget;
+    setStudyMenuOpen(false);
+    setHubParents([]);
+    setHubPage('guide');
+    sfx.tap();
+  }
+  function followGuide(action) {
+    const currentTarget = hubOpener.current;
+    const { id, value } = action ?? {};
+    switch (id) {
+      case 'study': case 'settings': case 'reminders':
+        sfx.tap(); goDeeperInHub(id); return;
+      case 'continue':
+        continueFromHub(); return;
+      case 'path': case 'reel': case 'chart': case 'lab':
+        sfx.tap(); closeHub(); navigateTab(id, { top: true }); return;
+      case 'trail':
+        if (!STUDY_TRAILS.some(([id]) => id === value)) return;
+        closeHub(); selectTrail(value); navigateTab('path', { top: true }); return;
+      case 'lesson':
+        if (!CORE_PATH.some(ch => ch.id === value)) return;
+        sfx.tap(); closeHub(); openPathLesson(value, currentTarget); return;
+      case 'diagram':
+        closeHub(); openGuide(ASSISTANT_DIAGRAMS.has(value) ? value : 'index', currentTarget); return;
+      case 'search':
+        closeHub(); setSearchScope('All'); setSearchQ(typeof value === 'string' ? value.slice(0, 100) : ''); openSearch({ currentTarget }); return;
+      case 'drills':
+        closeHub(); openDrills({ currentTarget }); return;
+      case 'quick':
+        closeHub(); openQuickRound(currentTarget); return;
+      case 'proctor':
+        closeHub(); openProctor(currentTarget); return;
+      case 'universal':
+        closeHub(); openUniversal('exam', currentTarget); return;
+      default: return;
+    }
+  }
   function continueFromHub() {
     closeHub();
     navigateTab('path', { top: true });
@@ -484,6 +523,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const tracks = [{ id: 'core', title: 'Core', done: doneCount, total: CORE_PATH.length },
     ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
       total: track.lessons.length, done: typeTrailStatus(track, typeCompleted, null).finished }))];
+
+  const hubPrimaryLabel = (typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson'
+    : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label;
 
   if (showWarmup) return (
     <main className={`kelvin-first-screen kelvin-motion-page kelvin-atmosphere min-h-[100dvh] w-full min-w-0 overflow-x-clip ${T.bg}`}>
@@ -558,10 +600,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
         {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener}
           onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
-          onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings' })[hubParent] ?? 'study'}`}
+          onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
-          primaryLabel={(typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson' : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label}
+          primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
+            completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
+            hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, online,
+            nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
           onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
@@ -572,13 +617,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               active={activeTrail} onChange={selectTrail} />
             {typeTrail ? <>
               <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
-                actionRef={pathAction} onOpen={openTypeMission} />
+                actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide} />
               <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
                 nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
             </> : <>
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
-              done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
+              done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />

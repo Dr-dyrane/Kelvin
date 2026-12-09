@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronRight, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
+import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -8,6 +9,7 @@ import { inspectStudyBackup, makeStudyBackup, restoreStudyBackup } from './study
 
 export const HUB_NAV = [
   ['study', 'My Study', 'profile'],
+  ['guide', 'Kelvin Guide', 'guide'],
   ['saved', 'Saved', 'saved'],
   ['settings', 'Settings', 'settings'],
 ];
@@ -213,7 +215,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
 
 export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
-  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
+  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'guide' ? 'Kelvin Guide' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
   useEffect(() => {
     const el = body.current;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
@@ -223,7 +225,11 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   const content = <div ref={body} className="space-y-3 min-w-0">
     {wide && <SheetHeader title={title} heading="h1" onBack={onBack} backLabel={backLabel}
       onClose={onClose} closeLabel="Close study panel" />}
+    {(page === 'guide' || props.showGuideHistory) && <div hidden={page !== 'guide'} className="min-w-0">
+      <KelvinGuide T={T} guideContext={props.guideContext} onAction={props.onGuideAction} />
+    </div>}
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
+      page === 'guide' ? null :
       page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :

@@ -33,6 +33,7 @@ export const STUDY_IDENTITY = Object.freeze({
   specialties: ['LayoutGrid', 'violet'],
   saved: ['Bookmark', 'violet'],
   profile: ['UserRound', 'violet'],
+  guide: ['Compass', 'violet'],
   settings: ['Settings', 'blue'],
   appearance: ['Sun', 'amber'],
   reminders: ['Bell', 'violet'],

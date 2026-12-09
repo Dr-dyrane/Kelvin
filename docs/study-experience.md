@@ -105,3 +105,18 @@ Badges mark a passed practice section, all four passed in one attempt, or a firs
 Phone tabs keep their own scroll positions for the current session. Open a new tab at its top; return to the place left in a visited tab. Search opens the specific question and keeps the answer out of the search listing. Learn and Exam remain available offline after the app is cached. Type lesson drafts preserve the diagram, question order, and selected feedback.
 
 Share `/?quick=1` to open the existing Quick Round sheet directly over Path. The link is consumed once; closing the sheet or refreshing does not reopen it. Quick Round is also available from the first Study options view.
+
+## First visits and offline study
+
+Path’s **Need a hand?** link and the Study menu open Kelvin Guide. It runs
+entirely inside the app with three quick starts, plain-language lookup in
+Kelvin’s bundled lessons and refrigerant chart, and actions that open the
+actual next lesson or tool. Questions are not saved or sent anywhere; out-of-
+scope requests get a clear fallback, not a guessed answer. Keep action IDs
+mapped to real routes as the app grows.
+
+The launch screen is part of the HTML shell and uses an inline mark and
+system fonts. It shows when loading takes time, respects Reduce Motion, and
+is removed when the app mounts. After the first successful online install,
+the service worker can open the saved shell offline. A device that has never
+loaded Kelvin still needs internet once.

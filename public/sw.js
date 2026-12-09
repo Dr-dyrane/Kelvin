@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v111';
+const CACHE_NAME = 'kelvin-v41-cache-v112';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
@@ -29,7 +29,19 @@ self.addEventListener('activate', (event) => {
 
 function unavailable() {
   return new Response(
-    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Kelvin unavailable</title><main><h1>Kelvin couldn’t open</h1><p>Reconnect, then <a href="/">try opening Kelvin again</a>.</p></main></html>',
+    `<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="color-scheme" content="light dark"><title>Kelvin unavailable</title>
+    <style>
+      body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;
+        font:1rem/1.5 system-ui,sans-serif;text-align:center;background:#f1edf5;color:#282030}
+      main{padding:1.5rem;max-width:23rem}.mark{margin:auto;display:grid;place-items:center;
+        width:3rem;height:3rem;border-radius:1rem;background:#6e4696;color:#fff;font-size:1.5rem;font-weight:600}
+      h1{font-size:1.375rem}a{display:inline-grid;place-items:center;color:inherit;min-height:44px}
+      @media(prefers-color-scheme:dark){body{background:#110a10;color:#eee4f4}}
+    </style><main><div class="mark" aria-hidden="true">K</div><h1>Kelvin couldn’t open</h1>
+    <p>This device doesn’t have a saved copy. Reconnect to open Kelvin and make it available offline.</p>
+    <a href="/">Try again</a></main></html>`,
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
 }
@@ -51,9 +63,15 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
     }
 
+    const appNavigation = navigation && APP_PATHS.has(pathname);
+    const savedShell = appNavigation ? await cache.match('/index.html') : null;
     let response;
     try {
-      response = await fetch(request);
+      // Keep normal requests network-first. On a hung connection a verified
+      // installed shell can launch without waiting on network recovery.
+      const options = savedShell && typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+        ? { signal: AbortSignal.timeout(1500) } : undefined;
+      response = await fetch(request, options);
       if (response.ok && !navigation && response.status === 200
         && (!asset || !/^text\/html/i.test(response.headers.get('Content-Type') || ''))) {
         await cache.put(request, response.clone()).catch(() => {});
@@ -61,8 +79,8 @@ self.addEventListener('fetch', (event) => {
       if (!navigation || !APP_PATHS.has(pathname) || response.status < 500) return response;
     } catch {}
 
-    if (navigation && APP_PATHS.has(pathname)) {
-      return (await cache.match('/index.html')) || response || unavailable();
+    if (appNavigation) {
+      return savedShell || response || unavailable();
     }
     if (navigation) {
       const missing = await cache.match('/404.html');

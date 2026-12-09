@@ -1,0 +1,151 @@
+import { CHAPTERS } from './syllabus.js';
+import { HUMAN_CHAPTERS } from './humanPractice.js';
+import { LESSON_WORDS } from './humanLessons.js';
+import { REFRIGERANTS } from './refrigerants.js';
+import { formatStudyReference } from './studyCopy.js';
+import { PASS_MARK, PER_SECTION, TOTAL } from './universalExam.js';
+
+const a = (id, label, identity, value) => ({ id, label, identity, ...(value ? { value } : {}) });
+const nav = {
+  next: a('continue','Open my next lesson','chapter'),
+  path: a('path','Open Path','chapter'),
+  reel: a('reel','Open Reels','reelCollection'),
+  chart: a('chart','Open the refrigerant chart','ptTable'),
+  pt: a('diagram','Open the P/T walkthrough','pt','pt'),
+  lab: a('lab','Open Lab','diagrams'),
+  diagrams: a('diagram','Browse the diagrams','diagrams','index'),
+  walk: a('diagram','Walk through pages 3–4','cycle','pages34'),
+  drill: a('drills','Open Drills','question'),
+  quick: a('quick','Start a Quick Round','round'),
+  study: a('study','Open My Study','profile'),
+  proctor: a('proctor','Open the Core practice test','exam'),
+  universal: a('universal','Open Universal practice','exam'),
+  settings: a('settings','Open Settings','settings'),
+  reminders: a('reminders','Open Reminders','reminders'),
+};
+const trail = (value, name) => a('trail',`Open the ${name} trail`,'specialties',value);
+const label = {core:'Core', type1:'Type I', type2:'Type II', type3:'Type III'};
+const rows = [
+  ['start', ['where do i start','where to start','how do i start','first time','i am new','new here','getting started','first lesson','how to use kelvin','what should i do','what next','next lesson','continue studying','make a plan','study plan','beginner'],
+    'Find your next lesson', null, [nav.next, nav.path]],
+  ['short', ['5 minutes','five minutes','short on time','quick round','three questions','quick practice','something quick','study in five','short review','quick quiz'],
+    'Practice in a few minutes', 'A Quick Round gives you three practice questions. If you miss one, Kelvin gives you a clue and a fresh example to try. Reels work well for a short visual refresher.', [nav.quick, nav.reel]],
+  ['review', ['what should i review','review my misses','missed questions','questions i missed','my progress','my study','lessons due','what is due','check my progress','how am i doing','quick memory refresh'],
+    'Pick up what needs review', null,[nav.study,nav.drill]],
+  ['path', ['what is path','what is the path','path tab','different tabs','how do the tabs work','study trail','navigate the app','lesson list'],
+    'Path is your lesson map', 'Work through Core for the shared basics. The trail switcher takes you to Type I, II, or III when you want equipment-specific lessons. Use your next lesson button to pick up where you left off.',[nav.path,nav.next]],
+  ['reel', ['what are reels','what is reel','reel tab','study reel','short videos','visual review','short visual','reels','saved reel'],
+    'Reels are quick visual refreshers', 'Each Reel gives you one idea to review. Swipe up for the next card, or try a quick check before moving on. Use Path when you want the full lesson in order.',[nav.reel,nav.path]],
+  ['chart', ['what is chart','chart tab','refrigerant chart','compare gases','compare refrigerants','find a gas','gas chart','look up a refrigerant'],
+    'Chart is for refrigerant lookups', 'Look up a refrigerant’s safety class, use, or pressure group. If you already have a gauge reading and need a temperature, open the pressure–temperature walkthrough.',[nav.chart,nav.pt]],
+  ['lab', ['what is lab','lab tab','use the lab','practice with math','experiment','interactive tools','practice tools','hands on','what can i tap'],
+    'Lab is where you try it', 'Change a pressure, follow a cooling loop, or watch how a vacuum reading moves. Try one control and notice what changes before looking at the explanation.',[nav.lab,nav.diagrams]],
+  ['pt', ['pressure temperature chart','p t chart','how to read pt','read the pt chart','how do i use the p t chart','how to use the p t chart','how do i read the p t chart','how do i use the pt chart','how do i read the pt chart','p t table','pt table','pt chart','gauge reading','pressure to temperature','temperature from pressure'],
+    'Read the pressure–temperature chart', 'Use the column for the refrigerant you actually have. Find the pressure, then read across to the corresponding saturation temperature. The walkthrough lets you try a worked example first.',[nav.pt,nav.walk]],
+  ['drill', ['how do drills work','what are drills','how to practice','practice questions','answer explanations','exam questions','study questions','drills','drill'],
+    'Use Drills for practice and explanations', 'Choose a topic in Drills when you want to answer questions and see feedback as you go. Try the practice test later if you want to check your score without hints.',[nav.drill,nav.proctor]],
+  ['exam', ['what is proctor mode','how to take a practice exam','practice test','practice exam','core test','core exam','passing score','pass mark','how many questions','test mode','proctor'],
+    'Practice for test day', `Kelvin’s Core practice test has ${PER_SECTION} questions. Universal practice has ${TOTAL} questions across four sections, with a target of ${PASS_MARK} out of ${PER_SECTION} in each. Try Drills first if you want explanations as you go.`,[nav.proctor,nav.universal]],
+  ['universal', ['open universal','universal exam','universal practice','what is universal certification','get universal','all four sections'],
+    'Universal brings all four sections together', `Study Core and Types I, II, and III. When you’re ready to check all four, Kelvin’s Universal practice exam gives you ${PER_SECTION} questions per section.`,[nav.universal,nav.path]],
+  ['settings', ['change appearance','dark mode','light mode','where are settings','font size','exam date','study backup','change settings','settings'],
+    'Find your study settings', 'On a phone, tap your avatar to open the Study menu, then choose Settings. That’s where you can change Appearance, set an exam date, or manage your study backup.',[nav.settings]],
+  ['reminders', ['notification','notifications','reminder','reminders','send test notification','push test','quiet hours'],
+    'Find your reminder controls', 'Open Reminders in Settings to see which notification options are available. The app shows due reviews in My Study even when phone reminders are off.',[nav.reminders,nav.study]],
+  ['offline', ['offline','no internet','without internet','no wifi','airplane mode','what can i use offline'],
+    'Keep studying without a connection', 'Open Kelvin while online first so the app can save what it needs. Once it’s ready, the Guide uses the lessons and references already in Kelvin. External links and notification delivery still need a connection.',[nav.path,nav.study]],
+  ['diagrams', ['show diagrams','browse diagrams','study diagrams','pages 3 and 4','pages 3 4','page 3 and 4','loop to gauges','where are diagrams'],
+    'Learn from one picture at a time', 'Start with the pages 3–4 walkthrough: follow heat around the loop, try a pressure lookup, then compare the chart temperature with a pipe reading.',[nav.walk,nav.diagrams]],
+  ...Object.entries({type1:['type i','type 1','type one'],type2:['type ii','type 2','type two'],type3:['type iii','type 3','type three']}).map(([id,names]) =>
+    [id, names, `Study ${label[id]}`, `Choose ${label[id]} on Path for its equipment lessons in order. You can go straight to an individual lesson or take the next one on that trail.`,[trail(id,label[id])]]),
+];
+const topicAliases = {
+  2:['equipment types','hermetically sealed','sealed at the factory','dorm fridge','mini split','small appliance'],
+  4:['test day','what to bring','exam day'],
+  5:['how cooling works','cooling cycle','refrigeration cycle','how does ac work','how does an ac work','where does heat go','heat pump cycle'],
+  6:['when liquids boil','pressure cooker','saturation pressure','boiling point','saturation temp'],
+  7:['read the dials','manifold gauge','blue gauge','red gauge','clip on thermometer'],
+  8:['get the pipes dry','vacuum pump','remove moisture','evacuation'],
+  9:['ozone layer','chlorine','gwp','odp','ozone'],
+  10:['flammability','safety class','ashrae','toxicity'],
+  11:['temperature glide','bubble point','dew point','boiling range','glide'],
+  12:['poe oil','polyol ester','oil that drinks water','hygroscopic oil'],
+  13:['disposing equipment','refrigerant disposal','lost certification card'],
+  14:['refrigerant recovery','recover recycle reclaim','recycle vs reclaim'],
+  15:['moisture vs leak','vacuum decay','pressure rises','micron gauge'],
+  16:['recovery cylinder','recovery tank','cylinder fill'],
+};
+const display = (s) => String(s ?? '').trim().slice(0, 160);
+const normalize = (s) => display(s).normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase()
+  .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const aliasHits = (query, aliases) => Math.max(0,...aliases.map(normalize).filter(n => n && ` ${query} `.includes(` ${n} `))
+  .map(n => (query===n ? 10 : 0) + n.split(' ').length * 3 + Math.min(n.length,36)/36));
+const glossary = CHAPTERS.flatMap(ch => (LESSON_WORDS[ch.num] ?? []).map(([term,meaning])=>({ch,term,meaning})));
+const lookup = new Map(REFRIGERANTS.map(g => [g.ref.toLowerCase().replace(/[^a-z0-9]/g,''),g]));
+const sourceFor = ch => `Kelvin lesson ${ch.num} · ${formatStudyReference(ch.page)}`;
+const goLesson = chapter => a('lesson',`Open “${HUMAN_CHAPTERS[chapter.num-1]}”`,'chapter',chapter.id);
+const prompts = ['Where do I start?','I have five minutes','How do I use the P/T chart?','What should I review?'];
+export const GUIDE_STARTERS = Object.freeze([
+  { title:'Find my next step', detail:'Start or pick up where you left off.', prompt:prompts[0], identity:'chapter' },
+  { title:'I have five minutes', detail:'Try a quick practice round.', prompt:prompts[1], identity:'round' },
+  { title:'Make sense of the chart', detail:'Try a worked pressure lookup.', prompt:prompts[2], identity:'pt' },
+]);
+export const GUIDE_EXAMPLES = Object.freeze(['What is superheat?', 'What is Lab?', 'Can I study offline?']);
+
+export function answerKelvinGuide(question, context = {}) {
+  const raw = display(question);
+  const q = normalize(raw);
+  if (!q) return null;
+  const related = prompts.filter(p => normalize(p) !== q).slice(0,2);
+  // Only run a direct gas lookup for a refrigerant actually in Kelvin. Never
+  // use a lookup to improvise operating pressures or service instructions.
+  const gases = Array.from(raw.toLowerCase().matchAll(/\br[\s\-‐‑–—]*(\d{2,4}(?:[a-z]{1,2})?(?:\(z\))?)(?![a-z0-9])/g), m => lookup.get('r'+m[1].replace(/[^a-z0-9]/g,''))).filter(Boolean);
+  const unique = [...new Map(gases.map(g => [g.ref,g])).values()];
+  if (unique.length === 1 && !/\b(pressure|psig|charge|use|fix|replace|interchange|safe|temperature|change|can i|compare)\b/.test(q)) {
+    const gas = unique[0];
+    return {kind:'gas', title:gas.ref, body:`Kelvin lists this in the ${gas.family} family, with safety class ${gas.ashrae}. Open its chart entry to see what the label means and where it’s used.`,
+      source:'Kelvin refrigerant chart', actions:[a('search',`Find ${gas.ref} in Kelvin`,'refrigerant',gas.ref),nav.chart],related};
+  }
+  if (unique.length) return {kind:'navigation',title:'Look it up before drawing a conclusion',
+    body:'Use Kelvin’s chart to check the refrigerant and its safety class. For pressure and temperature, open the worked P/T walkthrough; the Guide doesn’t guess readings or recommend substitutions.',
+    actions:[nav.chart,nav.pt],related};
+  const direct = q.match(/^chapter (\d{1,2})(?:\b|$)/) ?? q.match(/\bchapter (\d{1,2})\b/);
+  const byNumber = direct && CHAPTERS.find(ch => ch.num === Number(direct[1]));
+  const option = rows.map(row=>({row,score:aliasHits(q,row[1])})).sort((x,y)=>y.score-x.score)[0];
+  const vocab = glossary.map(item=>({item,score:aliasHits(q,[item.term,...(item.term==='PT chart' ? ['p t chart'] : [])])}))
+    .sort((x,y)=>y.score-x.score)[0];
+  const byTopic = CHAPTERS.map(ch=>({ch,score:aliasHits(q,[HUMAN_CHAPTERS[ch.num-1],...(topicAliases[ch.num] ?? [])])}))
+    .sort((x,y)=>y.score-x.score)[0];
+  const about = /\b(what (is|are|does)|define|mean|explain)\b/.test(q);
+  const wantsTool = /\b(how (do|can|should) i (use|read|open)|how to (use|read|open)|where (is|are)|open|find)\b/.test(q);
+  if (!byNumber && (!wantsTool || !option.score) && vocab.score && (vocab.score >= option.score || about && vocab.score > 3 && ['pt','exam','type1','type2','type3'].indexOf(option.row[0])===-1 && option.score < 7)) {
+    const {ch,term,meaning} = vocab.item;
+    return {kind:'term',title:term,body:meaning,source:sourceFor(ch),actions:[ch.num===1?a('search','Find this in Kelvin','chapter',term):goLesson(ch)],related};
+  }
+  if (byNumber || byTopic.score > option.score) {
+    const ch = byNumber || byTopic.ch;
+    return {kind:'lesson',title:HUMAN_CHAPTERS[ch.num-1],body:ch.beats[0].sHook,
+      source:sourceFor(ch),actions:[ch.num===1?a('search','Find the introduction','chapter','Section 608'):goLesson(ch)],related};
+  }
+  if (option.score) {
+    const [id,,title,body,actions] = option.row;
+    if (id === 'start') {
+      const count = context.doneCount ?? context.completed ?? 0;
+      const active = label[context.activeTrail] ?? 'Core';
+      const next = display(context.nextTitle ?? '');
+      const describesResume = count > 0 || active !== 'Core' || /continue/i.test(context.primaryLabel ?? '');
+      return {kind:'navigation',title:describesResume?'Pick up where you left off':'Start with one Core lesson',
+        body:describesResume ? `Keep going on your ${active} trail.${next?` Next up: ${next}.`:' Open your next lesson instead of starting over.'}`
+          : 'Start on Core, open your first lesson, and answer its quick check. That’s enough for your first visit. You don’t need to know the trade yet.',
+        actions,related};
+    }
+    const due = context.dueCount ?? 0;
+    const reviewCopy = due > 0
+      ? `My Study shows ${due} ${due === 1 ? 'item' : 'items'} ready to review. Start there to revisit an older lesson or retry a missed question.`
+      : 'My Study shows your progress, recent practice scores, and anything ready to review. If nothing is due, try a few questions in Drills.';
+    return {kind:'navigation',title,body:id==='review'?reviewCopy:body,actions,related};
+  }
+  return {kind:'fallback',title:'I don’t have a reliable answer for that',
+    body:'I can help you find your way around Kelvin and explain terms from its lessons. Try a topic name, a chapter number, or a question like “What is superheat?”',
+    actions:[a('search','Search Kelvin','chapter',raw),nav.path],related};
+}
