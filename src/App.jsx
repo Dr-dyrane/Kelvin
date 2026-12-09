@@ -59,7 +59,7 @@ const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
 const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
-function KelvinApp({ themeMode, setThemeMode, T }) {
+function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
   const online = useOnlineStatus();
   const [scores, setScores] = useStore(SCORES_KEY, []);
   const logScore = (kind, id, score) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now() }));
@@ -502,7 +502,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             </nav>
           </div>
           <div className="space-y-2">
-            <HubNavigation T={T} current={hubPage === 'reminders' ? 'settings' : hubPage} onChoose={chooseHub} />
+            <HubNavigation T={T} current={hubPage === 'reminders' || hubPage === 'appearance' ? 'settings' : hubPage} onChoose={chooseHub} />
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
             <button type="button" onClick={openDrills} aria-haspopup="dialog"
@@ -538,7 +538,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
         </header>
 
         {hubPage && <StudyHub T={T} page={hubPage} wide={wide} opener={hubOpener} onClose={() => closeHub(true)} onChange={setHubPage}
-          profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} setThemeMode={setThemeMode}
+          profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
           primaryLabel={(typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson' : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label}
           onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
@@ -629,7 +629,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
       {/* ==================================================================== */}
 
       {studyMenuOpen && !wide && <StudyMenu T={T} opener={hubOpener} onClose={() => setStudyMenuOpen(false)} onChoose={chooseHub}
-        themeMode={themeMode} setThemeMode={setThemeMode} />}
+        themeMode={themeMode} />}
       <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
         onChoose={(hit) => {
@@ -755,7 +755,17 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
 
 export default function App() {
   const [themeMode, setThemeMode] = useStore('kelvin_theme_v41', 'auto');
+  const [priorMode, setPriorMode] = useStore('kelvin_theme_base_v1', 'auto');
   const sysDark = useSystemDark();
+  const baseMode = themeMode === 'tinted' ? (['auto', 'light', 'dark'].includes(priorMode) ? priorMode : 'auto') : themeMode;
+  function changeBase(value) {
+    if (themeMode !== 'tinted') setThemeMode(value);
+    else setPriorMode(value);
+  }
+  function toggleContrast() {
+    if (themeMode === 'tinted') setThemeMode(baseMode);
+    else { setPriorMode(baseMode); setThemeMode('tinted'); }
+  }
   const dark = themeMode === 'dark' || themeMode === 'tinted' || (themeMode === 'auto' && sysDark);
   const T = useMemo(() => getTheme(dark, themeMode === 'tinted'), [dark, themeMode]);
   useIso(() => {
@@ -771,7 +781,7 @@ export default function App() {
 
   return (
     <KelvinErrorBoundary T={T}>
-      <KelvinApp themeMode={themeMode} setThemeMode={setThemeMode} T={T} />
+      <KelvinApp themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast} T={T} />
     </KelvinErrorBoundary>
   );
 }

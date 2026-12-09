@@ -37,6 +37,7 @@ const types = {
   kelvin_quick_round_v41: plain,
   [SCORES_KEY]: value => Array.isArray(value) && value.length <= 30 && value.every(validScore),
   kelvin_mute_v41: value => typeof value === 'boolean',
+  kelvin_theme_base_v1: value => ['auto','light','dark'].includes(value),
   kelvin_theme_v41: value => ['auto','light','dark','tinted'].includes(value),
   kelvin_lens_v41: value => ['simple','exam'].includes(value),
   [PROFILE_KEY]: value => plain(value) && typeof value.name === 'string' && value.name.length <= 40

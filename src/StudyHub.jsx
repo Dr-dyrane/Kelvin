@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bell, Bookmark, CalendarDays, ChevronRight, CircleUserRound, Contrast, Download, Monitor, Moon, Settings, Sun, Upload, UserRound, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ArrowLeft, Bell, Bookmark, CalendarDays, Check, ChevronRight, CircleUserRound, Download, Sun, Settings, Upload, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -24,20 +24,55 @@ export function HubNavigation({ T, current, onChoose }) {
   </nav>;
 }
 
-const APPEARANCE = [
-  ['auto', 'System', Monitor], ['light', 'Light', Sun],
-  ['dark', 'Dark', Moon], ['tinted', 'High contrast', Contrast],
-];
+const displayModes = [['light', 'Light'], ['dark', 'Dark']];
 
-export function AppearanceControls({ T, value, onChange }) {
-  return <fieldset className="kelvin-appearance min-w-0">
-    <legend className={`kelvin-type-caption ${T.sub}`}>Appearance</legend>
-    <div className="kelvin-appearance-options">
-      {APPEARANCE.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={value === id}
-        className={`kelvin-choice-press kelvin-type-caption ${value === id ? T.chipOn : T.chip}`}
-        onClick={() => onChange(id)}><Icon size={17} aria-hidden="true" /><span>{label}</span></button>)}
-    </div>
-  </fieldset>;
+function AppearanceRow({ T, themeMode, open }) {
+  const valueId = useId();
+  const mode = themeMode === 'tinted' ? 'High contrast' : themeMode === 'auto' ? 'Device' : themeMode === 'light' ? 'Light' : 'Dark';
+  return <button type="button" className={`${layout} w-full ${T.chip}`} onClick={open}
+    aria-label="Appearance" aria-describedby={valueId}>
+    <Sun size={17} className="shrink-0" aria-hidden="true" /><span className="flex-1 min-w-0 break-words">Appearance</span>
+    <span id={valueId} className={`kelvin-type-caption break-words ${T.sub}`}>{mode}</span>
+    <ChevronRight size={15} className="shrink-0" aria-hidden="true" />
+  </button>;
+}
+
+function AppearanceSwitch({ label, checked, change }) {
+  return <button type="button" role="switch" aria-checked={checked} onClick={change}
+    className="kelvin-appearance-switch kelvin-type-label kelvin-choice-press">
+    <span>{label}</span><span aria-hidden="true" className="kelvin-switch-track"><span /></span>
+  </button>;
+}
+
+function ModeThumbnail({ mode }) {
+  return <span aria-hidden="true" className="kelvin-mode-thumbnail" data-preview={mode}>
+    <span className="kelvin-preview-top"><span /><span /></span>
+    <span className="kelvin-preview-card"><span /><span /><i /></span>
+    <span className="kelvin-preview-dock"><i /><i /><i /><i /></span>
+  </span>;
+}
+
+function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggleContrast, goBack }) {
+  const effective = baseMode === 'auto' ? sysDark ? 'dark' : 'light' : baseMode;
+  const contrast = themeMode === 'tinted';
+  return <>
+    <button type="button" className={`${layout} ${T.chip}`} onClick={goBack}><ArrowLeft size={16} aria-hidden="true" />Back to Settings</button>
+    <section className={`rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Light or Dark">
+      <div className="kelvin-appearance-previews" role="group" aria-label="Choose Light or Dark">
+        {displayModes.map(([mode,label]) => <button type="button" key={mode} aria-pressed={effective === mode}
+          className="kelvin-mode-option kelvin-type-label kelvin-choice-press" onClick={() => changeBase(mode)}>
+          <ModeThumbnail mode={mode} /><span>{label}</span>
+          <span className="kelvin-mode-check" aria-hidden="true">{effective === mode && <Check size={13} strokeWidth={2.5} />}</span>
+        </button>)}
+      </div>
+      <AppearanceSwitch label="Match device appearance" checked={baseMode === 'auto'}
+        change={() => changeBase(baseMode === 'auto' ? effective : 'auto')} />
+    </section>
+    <section className={`rounded-[24px] px-4 py-2 ${T.canvasCard}`} aria-label="Display accessibility">
+      <AppearanceSwitch label="High contrast" checked={contrast} change={toggleContrast} />
+      <p className={`kelvin-type-caption pb-2 ${T.sub}`}>Uses Kelvin’s dark high-contrast palette until you turn it off.</p>
+    </section>
+  </>;
 }
 
 export function ProfileOrb({ name, ...props }) {
@@ -49,10 +84,10 @@ export function ProfileOrb({ name, ...props }) {
   </button>;
 }
 
-export function StudyMenu({ T, opener, onClose, onChoose, themeMode, setThemeMode }) {
+export function StudyMenu({ T, opener, onClose, onChoose, themeMode }) {
   return <ChoiceSheet T={T} side="bottom" label="Study menu" className="kelvin-study-menu" returnFocusRef={opener} containPageScroll onClose={onClose}>
     <HubNavigation T={T} onChoose={onChoose} />
-    <AppearanceControls T={T} value={themeMode} onChange={setThemeMode} />
+    <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />
   </ChoiceSheet>;
 }
 
@@ -127,7 +162,7 @@ function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, saved
   </>;
 }
 
-function SettingsContent({ T, profile, setProfile, themeMode, setThemeMode, muted, setMuted, openReminders }) {
+function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders }) {
   const upload = useRef(null);
   const actionHeading = useRef(null);
   const [backup, setBackup] = useState(null);
@@ -163,7 +198,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, setThemeMode, mute
       <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
     </section>
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-      <AppearanceControls T={T} value={themeMode} onChange={setThemeMode} />
+      <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
       <button type="button" role="switch" aria-checked={!muted} onClick={() => setMuted(!muted)} className={`${layout} w-full justify-between ${T.chip}`}>
         Sound <span aria-hidden="true">{muted ? 'Off' : 'On'}</span>
       </button>
@@ -188,11 +223,12 @@ function SettingsContent({ T, profile, setProfile, themeMode, setThemeMode, mute
 
 export function StudyHub({ T, page, wide, opener, onClose, onChange, ...props }) {
   const body = useRef(null);
-  const title = page === 'study' ? 'My Study' : page === 'reminders' ? 'Reminders' : 'Settings';
+  const title = page === 'study' ? 'My Study' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
   useEffect(() => {
     const el = body.current;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
     if (wide) el?.querySelector('h1')?.focus({ preventScroll: true });
+    else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
   }, [page, wide]);
   const content = <div ref={body} className="space-y-3 min-w-0">
     {wide && <header className="flex items-center justify-between gap-3">
@@ -200,7 +236,8 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, ...props })
       <button type="button" className={`${layout} ${T.chip}`} onClick={onClose}>Back to study</button>
     </header>}
     {page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
-      page === 'settings' ? <SettingsContent T={T} {...props} openReminders={() => onChange('reminders')} /> :
+      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} /> :
+      page === 'appearance' ? <AppearanceSettings T={T} {...props} goBack={() => onChange('settings')} /> :
         <><button type="button" className={`${layout} ${T.chip}`} onClick={() => onChange('settings')}><ArrowLeft size={16} aria-hidden="true" />Back to Settings</button>
         <StudyReminders T={T} reminders={props.reminders} /></>}
   </div>;
