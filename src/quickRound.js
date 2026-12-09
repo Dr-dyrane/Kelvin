@@ -38,7 +38,7 @@ export function restoreRoundState(value) {
   return { history, previous, attempt: { ids, seed: attempt.seed, selected: picks, step } };
 }
 
-export function startQuickRound(state, missedIds, seed) {
+export function startQuickRound(state, missedIds, seed, { afterFirstLesson = false } = {}) {
   const { history, previous } = state;
   const lastSeen = new Map();
   const recentConcern = new Map();
@@ -62,6 +62,20 @@ export function startQuickRound(state, missedIds, seed) {
     .filter(q => !excluded.has(q.id))
     .sort((a, b) => (lastSeen.get(a.id) ?? -1) - (lastSeen.get(b.id) ?? -1));
   const select = q => { chosen.push(q.id); usedTopics.add(q.dom); };
+
+  // An untouched round reached from the first lesson opens on its actual
+  // skill, then previews two accessible Core topics. Keep all other entries
+  // and saved attempts on the normal adaptive path.
+  if (afterFirstLesson && !history.length && !previous.length && !state.attempt && !knownMisses.size) {
+    const first = QUICK_LOOKUP.get('core-case-2');
+    const beginnerIds = new Set(['core-case-5', 'core-case-7', 'core-case-8', 'core-case-9', 'core-case-17', 'core-case-24']);
+    select(first);
+    for (const q of candidates) {
+      if (chosen.length >= ROUND_SIZE) break;
+      if (beginnerIds.has(q.id) && !usedTopics.has(q.dom)) select(q);
+    }
+    return { ...state, attempt: { ids: chosen, seed, selected: [], step: 0 } };
+  }
 
   // Up to two missed topics, always with another topic in the mix. When a
   // fresh example is available, don't simply repeat the missed question.

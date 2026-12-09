@@ -52,18 +52,3 @@ export const QUICK_COPY = {
   25: ['Can an empty disposable cylinder replace a reusable recovery cylinder?',
     ['No. Disposables are not for refilling.', 'Yes, if the paint looks good.', 'Yes, if it is labeled recovery.', 'Yes, if it held the same refrigerant.']],
 };
-
-const REVIEW_TOPICS = {
-  'Rules & Certs': 'certification rules',
-  'Cycle & Gauges': 'the cooling loop and gauges',
-  'PT & Math': 'pressure and temperature',
-  'Vacuum & Safety': 'vacuum and safety',
-  'Ozone & ASHRAE': 'ozone and refrigerant safety classes',
-  'Blends & Oils': 'refrigerant blends and oils',
-  'Law & 3 R’s': 'recovery, recycling, and reclaiming',
-  'Tanks & DOT': 'cylinder safety',
-};
-
-export function quickReviewTopics(domains) {
-  return [...new Set(domains.map(domain => REVIEW_TOPICS[domain]).filter(Boolean))];
-}

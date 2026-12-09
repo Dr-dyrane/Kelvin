@@ -432,3 +432,8 @@ title; exact drill stems and visible badges are not shortened.
 - Story playback holds until the reading touch ends, even after the browser takes over a vertical pan. Swipe direction still uses Pointer Events and does not block native scrolling or zoom.
 - After a successful first mission, the next lesson remains primary. A secondary shortcut opens the existing mixed Core Quick Round and restores focus on dismissal.
 - The round names the topics missed, in learner-facing language. Question selection, answer keys, scoring, and both proctored exams are unchanged.
+
+### A second chance on the idea you missed
+
+- Quick Round results link each wrong answer to its own illustrated clue and a different, ungraded example. The same sheet returns learners to their original score and then Path. The pressure examples use the existing plot and published chart rows; no need to find the right curve in Lab.
+- The first untouched round launched from the first lesson begins with the equipment rule the learner just used, then previews two broader Core topics. Saved rounds, direct entry, later adaptive rounds, and both exams retain their existing behavior.

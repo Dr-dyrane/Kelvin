@@ -53,10 +53,30 @@ test('invalid or old persisted data can start a new round rather than showing a 
   assert.equal(startQuickRound(state, [], 'retry').attempt.ids.length, 3);
 });
 
-test('beginner review labels cover each Quick Round topic without duplicates', async () => {
-  const { quickReviewTopics } = await import('../src/quickRoundCopy.js');
-  const domains = [...new Set(QUICK_ROUND_BANK.map(q => q.dom))];
-  assert.equal(quickReviewTopics(domains).length, domains.length);
-  assert.deepEqual(quickReviewTopics(['PT & Math', 'PT & Math', 'Tanks & DOT']), ['pressure and temperature', 'cylinder safety']);
-  assert.deepEqual(quickReviewTopics([]), []);
+test('each missed case has its own illustrated follow-up prompt without touching the bank', async () => {
+  const { quickReviewFor } = await import('../src/quickReview.js');
+  const { ILLUSTRATIONS } = await import('../src/illustrationCatalog.js');
+  const reviews = QUICK_ROUND_BANK.map(q => {
+    const r = quickReviewFor(q.id);
+    assert(r.title && r.why && r.clue && r.prompt !== q.shortStem, q.id);
+    assert(r.art === null || r.art === 'pt' || ILLUSTRATIONS[r.art], q.id);
+    assert.equal(new Set(r.options).size, 2);
+    assert(r.options[r.answer], q.id);
+    return r;
+  });
+  assert.equal(new Set(reviews.map(r => r.prompt)).size, QUICK_ROUND_BANK.length);
+});
+
+test('only the untouched first-lesson round opens with the equipment skill and two accessible Core cases', () => {
+  for (let i = 0; i < 50; i++) {
+    const { attempt } = startQuickRound(blank(), [], String(i), { afterFirstLesson: true });
+    assert.equal(attempt.ids[0], 'core-case-2');
+    assert.equal(attempt.ids.length, 3);
+    assert.equal(new Set(keys(attempt.ids)).size, 3);
+  }
+  const seed = 'review';
+  assert.deepEqual(startQuickRound(blank(), ['core-case-6'], seed, { afterFirstLesson: true }),
+    startQuickRound(blank(), ['core-case-6'], seed));
+  const first = startQuickRound(blank(), [], 'started');
+  assert.deepEqual(startQuickRound(first, [], seed, { afterFirstLesson: true }), startQuickRound(first, [], seed));
 });

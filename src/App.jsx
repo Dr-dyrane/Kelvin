@@ -259,10 +259,10 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
     sfx.tap();
     setUniversal('study');
   }
-  function openQuickRound(opener) {
+  function openQuickRound(opener, afterFirstLesson = false) {
     quickRoundLaunch.current = opener;
     sfx.tap();
-    setQuickRoundOpen(true);
+    setQuickRoundOpen(afterFirstLesson ? 'first-lesson' : true);
   }
 
   function openProctor(opener = studyOptionsLaunch.current) {
@@ -466,7 +466,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
-              result={result} onQuickRound={event => openQuickRound(event.currentTarget)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
+              result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
@@ -634,7 +634,7 @@ function KelvinApp({ themeMode, setThemeMode, T }) {
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} returnFocusRef={quickRoundLaunch} onClose={() => setQuickRoundOpen(false)}
+      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'} returnFocusRef={quickRoundLaunch} onClose={() => setQuickRoundOpen(false)}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
         completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}

@@ -21,8 +21,8 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
   const ticks = prettyPtTicks(low, high);
   const plotArea = area && series.length === 1 && !active.path.trim().slice(1).includes('M');
   return <svg viewBox="0 0 354 206" role="img" aria-label={label}
-    className="kelvin-pt-plot block h-auto w-full select-none cursor-ew-resize touch-pan-y tabular-nums"
-    {...handlers}>
+    className={`kelvin-pt-plot block h-auto w-full select-none tabular-nums ${onScrub ? 'cursor-ew-resize touch-pan-y' : ''}`}
+    {...(onScrub ? handlers : {})}>
     <defs>
       <linearGradient id={id + '-field'} x1="0%" y1="100%" x2="100%" y2="0%">
         <stop stopColor={active.color} stopOpacity="0"/>
