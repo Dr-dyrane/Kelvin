@@ -39,3 +39,17 @@ test('reading text stays regular and searchable fields retain a 16px minimum', (
   assert.match(type, /\.kelvin-type-body\s*\{[^}]*font-weight:\s*var\(--kelvin-weight-regular\)/);
   assert.match(type, /\.kelvin-type-field\s*\{[^}]*font-size:\s*max\(16px,/);
 });
+
+test('app canvas tokens are independent of the launch screen', () => {
+  const css = read('atmosphere.css');
+  const light = props(css.match(/^:root \{([^}]*)\}/m)[1]);
+  const dark = props(css.match(/^:root\[data-kelvin-appearance="dark"\] \{([^}]*)\}/m)[1]);
+  for (const name of ['base', 'edge', 'plum', 'wine']) {
+    const key = 'kelvin-ambient-' + name;
+    assert.ok(light[key], 'missing light ' + key);
+    assert.ok(dark[key], 'missing dark ' + key);
+    assert.notEqual(light[key], dark[key]);
+  }
+  assert.equal(dark['kelvin-home-edge'], '#201225');
+  assert.match(css, /\[data-kelvin-appearance="contrast"\] \.kelvin-atmosphere \{[^}]*background-image: none/);
+});
