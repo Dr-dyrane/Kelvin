@@ -30,16 +30,16 @@ export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide =
   return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} oneFigure={oneFigure} />;
 }
 
-export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure }) {
+export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure, focused = false }) {
   const [mode, setMode] = useState('live');
-  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} />;
+  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} />;
   const choose = (m) => { sfx.tap(); setMode(m); };
   return (
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
       <SegmentedSwitch T={T} label="How to explore the diagram" options={[[ 'live', 'Try it' ], [ 'reference', 'Study diagram' ]]}
-        active={mode} onChange={choose} surface="inset" />
+        active={mode} onChange={choose} surface="wide" />
       <PhasePane phase={mode}>
-        <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} /></div>
+        <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} /></div>
         {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
       </PhasePane>
     </section>

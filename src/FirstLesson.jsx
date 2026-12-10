@@ -112,6 +112,9 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
   return (
     <section aria-labelledby={headingId} className={panel}>
       <h2 id={headingId} className="kelvin-type-title">{FIRST_MISSION.title}</h2>
+      <p className={`kelvin-type-callout ${T.sub}`}>{exam
+        ? 'A Type I small appliance comes factory assembled, charged, and hermetically sealed, with 5 lb or less of refrigerant.'
+        : 'A small appliance comes filled and sealed from the factory. It can hold up to five pounds of refrigerant.'}</p>
       <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Both contain 4 lb of refrigerant. Which meets the Type I small-appliance definition?' : 'Both have the same amount of cooling fluid. Which counts as a small appliance?'}</p>
       <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
         {machines.map(([kind, plain, technical], index) => (

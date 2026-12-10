@@ -1,23 +1,21 @@
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { ChevronRight, Compass, RotateCcw } from 'lucide-react';
+import { ChevronRight, RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BASICS_TITLE } from './refrigerationBasics.js';
-import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { StudyTool, StudyTools } from './learningUI.jsx';
+import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
 function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
-  return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>
+  return <section className={`kelvin-next-up ${T.canvasCard}`} aria-label={label}>
     {children}
-    {onBasics && <div className="kelvin-identity-group kelvin-sheet-directory">
-      <IdentityRow T={T} identity="cycle" title={BASICS_TITLE} detail="See the loop, then try it" compact onClick={onBasics} />
-    </div>}
-    {onGuide && <button type="button" onClick={onGuide} aria-label="Open Kelvin Guide"
-      className={`kelvin-choice-press kelvin-type-caption min-h-[44px] rounded-full px-3 mx-auto flex items-center gap-2 ${T.sub}`}>
-      <Compass size={16} aria-hidden="true" /> Need a hand?
-    </button>}
+    {(onBasics || onGuide) && <StudyTools label="Help getting started">
+      {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}
+      {onGuide && <StudyTool identity="guide" aria-haspopup="dialog" aria-label="Open Kelvin Guide" onClick={onGuide}>Guide</StudyTool>}
+    </StudyTools>}
   </section>;
 }
 
@@ -38,7 +36,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
       </span>
       <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{progress.finished}/{track.lessons.length} finished</span>
     </div>
-    <h1 className="kelvin-type-display">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
+    <h1 className="kelvin-type-title">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
       <IdentityOrb T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} compact />
       <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
@@ -74,7 +72,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       {completedCourse && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
       </p>}
-      <h1 className="kelvin-type-display">
+      <h1 className="kelvin-type-title">
         {recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
       </h1>
       {focus === 'start' && <MissionPreview T={T} />}
@@ -86,7 +84,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
             : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
             : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
             : course ? course.hook
-            : first ? 'Make a call, then see what the pipes give away.'
+            : first ? 'See what makes one AC a small appliance.'
             : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}

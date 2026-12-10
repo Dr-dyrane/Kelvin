@@ -6,6 +6,7 @@
     margin-inline: auto;
   }
   .kelvin-compact-switch.kelvin-trail-switch {
+    --kelvin-compact-switch-edge: 8px;
     display: grid;
     grid-template-columns: repeat(var(--kelvin-switch-count), minmax(0, 1fr));
     inline-size: 100%;
@@ -22,6 +23,7 @@
   }
   @container kelvin-trail-switch (max-width: 16rem) {
     .kelvin-compact-switch.kelvin-trail-switch {
+    --kelvin-compact-switch-edge: 8px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: 2px;
     }

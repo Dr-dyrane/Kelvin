@@ -163,3 +163,11 @@
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+/* Short reading and picker sheets hug their content. Tall content still uses
+   the same phone cap and scrollport; fixed-height study and exam sheets opt out. */
+@layer components {
+  @media (width < 48rem) {
+    .kelvin-choice-sheet.kelvin-content-sheet[data-side]:not([data-study-height]) { block-size: fit-content; }
+  }
+}

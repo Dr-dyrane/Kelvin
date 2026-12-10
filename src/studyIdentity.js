@@ -28,6 +28,8 @@ export const STUDY_IDENTITY = Object.freeze({
   vacuum: ['Gauge', 'violet'],
   tank: ['Cylinder', 'amber'],
   diagrams: ['BookOpen', 'violet'],
+  glossary: ['Languages', 'violet'],
+  shopNotes: ['Wrench', 'blue'],
   round: ['Zap', 'violet', 'practice'],
   exam: ['ClipboardList', 'violet'],
   specialties: ['LayoutGrid', 'violet'],

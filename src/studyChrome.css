@@ -314,3 +314,48 @@
     outline-offset: -3px;
   }
 }
+
+@layer components {
+  .kelvin-study-switch-wide.kelvin-compact-switch { inline-size: 100%; }
+  .kelvin-next-up {
+    border-radius: 1.375rem;
+    padding: .75rem .875rem;
+    display: grid;
+    gap: .375rem;
+    min-inline-size: 0;
+  }
+  .kelvin-next-up .kelvin-mission-preview svg { max-block-size: 4rem; }
+  .kelvin-next-up .kelvin-study-tools,
+  .kelvin-lesson-scroll-contained .kelvin-study-tools { display: flex; flex-wrap: wrap; padding-inline: 0; gap: 0 .375rem; }
+  .kelvin-next-up .kelvin-study-tool { flex: 1 1 auto; }
+  .kelvin-lesson-scroll-contained {
+    padding: .25rem .75rem .5rem;
+    scroll-padding-block-end: .5rem;
+  }
+  .kelvin-lesson-footer.kelvin-lesson-actions {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    padding-block: .375rem calc(.375rem + var(--safe-bottom));
+  }
+  .kelvin-lesson-footer.kelvin-lesson-actions::after { content: none; }
+  .kelvin-lesson-footer .kelvin-lesson-next {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-block-size: 44px;
+    padding: .375rem 1rem;
+  }
+  .kelvin-lesson-footer-practice > button { inline-size: min(100%, 19rem); }
+  .kelvin-reading-beat { display: grid; gap: .375rem; padding: .125rem .25rem; }
+  .kelvin-reading-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .kelvin-reading-figure {
+    border-radius: 1.25rem;
+    background-color: var(--kelvin-canvas-card, var(--kelvin-glass));
+    overflow: hidden;
+  }
+  .kelvin-reading-figure svg { max-block-size: 7.5rem; }
+  .kelvin-checkpoint-summary { display: grid; gap: .375rem; }
+  .kelvin-checkpoint-summary svg { max-block-size: 5.5rem; }
+}

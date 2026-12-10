@@ -43,11 +43,13 @@ export function SegmentedSwitch({ T, label, options, active, onChange, surface =
   const desk = surface === 'desktop';
   const inset = surface === 'inset';
   const trail = surface === 'trail';
-  const compact = surface === 'compact' || trail;
+  const wide = surface === 'wide';
+  const lens = surface === 'compact';
+  const compact = surface === 'compact' || trail || wide;
   const style = { '--kelvin-switch-inset': compact ? '3px' : '.25rem', '--kelvin-switch-count': options.length,
     '--kelvin-switch-index': Math.max(0, options.findIndex(([value]) => value === active)) };
   const control = <div role="group" aria-label={label} style={style}
-    className={`kelvin-glass-switch rounded-full grid items-center ${trail ? 'kelvin-trail-switch' : 'grid-cols-2'} ${compact ? 'kelvin-compact-switch'
+    className={`kelvin-glass-switch rounded-full grid items-center ${trail ? 'kelvin-trail-switch' : 'grid-cols-2'} ${wide ? 'kelvin-study-switch-wide' : lens ? 'mx-auto' : ''} ${compact ? 'kelvin-compact-switch'
       : desk || inset ? `p-1 text-center ${T.well}` : `p-1 kelvin-lens-mobile mx-auto ${T.orb}`}`}>
     {compact && <span aria-hidden="true" className={`kelvin-compact-switch-track rounded-full ${T.orb}`} />}
     <GlassSelection />
@@ -62,7 +64,7 @@ export function SegmentedSwitch({ T, label, options, active, onChange, surface =
 
 export function LensSwitch({ T, lens, setLens, sfx, surface }) {
   return <SegmentedSwitch T={T} label="Learn or Exam" options={[[ 'simple', 'Learn' ], [ 'exam', 'Exam' ]]}
-    active={lens} surface={surface} onChange={(value) => { sfx?.tap(); setLens(value); }} />;
+    active={lens} surface={surface === undefined || surface === 'lesson' ? 'compact' : surface} onChange={(value) => { sfx?.tap(); setLens(value); }} />;
 }
 
 export function beatCopy(beat, lens) {

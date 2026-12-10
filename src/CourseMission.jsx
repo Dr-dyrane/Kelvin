@@ -1,13 +1,14 @@
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, ClipboardCheck, X } from 'lucide-react';
+import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { CoreMissionScenario } from './CoreTransfer.jsx';
-import { LensSwitch } from './learningUI.jsx';
+import { LensSwitch, PhasePane } from './learningUI.jsx';
 import LessonCardStack from './LessonCardStack.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { LessonVisual } from './LearningVisual.jsx';
+import { LessonFooter, LessonPracticeAction, LessonReading } from './LessonReading.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
@@ -28,6 +29,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const visualMission = pressurePilot || Boolean(benchCue);
   const toolLabel = missionTools[chapter.id];
   const [step, setStep] = useState(draft?.step ?? 0);
+  const [practiceOpen, setPracticeOpen] = useState(draft?.prediction != null || (draft?.step ?? 0) > 0);
+  const teaching = step === 0 && !practiceOpen;
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
   const [pick, setPick] = useState(draft?.pick ?? null);
@@ -41,7 +44,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const titleId = useId();
   useIso(() => onSave(chapter.id, { kind: 'course-mission', step, prediction, revealed, pick }),
     [chapter.id, step, prediction, revealed, pick, onSave]);
-  useEffect(() => { scroller.current?.scrollTo(0, 0); scroller.current?.focus({ preventScroll: true }); }, [step]);
+  useEffect(() => { scroller.current?.scrollTo(0, 0); scroller.current?.focus({ preventScroll: true }); }, [step, teaching]);
 
   const canAdvance = step === 0 ? prediction !== null : step === 1 ? revealed : pick !== null;
   const correct = pick === mission.transfer.answer;
@@ -84,16 +87,18 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <header className="mx-auto grid w-full max-w-xl shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center px-4 pb-2 pt-3">
         <button type="button" onClick={onClose} aria-label="Save and close" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><X size={20} aria-hidden="true" /></button>
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
-        <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><ClipboardCheck size={19} aria-hidden="true" /></button>
+        <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
       {visualMission ? <p className={`kelvin-type-caption mx-auto w-full max-w-xl px-4 pb-1 ${T.muted}`}>Step {step + 1} of {steps.length}</p>
         : <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
-        {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{label}</li>)}
+        {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{i === 0 && teaching ? 'Learn' : label}</li>)}
       </ol>}
-      <div ref={scroller} tabIndex={-1} className={`kelvin-lesson-scroll flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain pt-2 ${benchCue ? 'kelvin-course-steps' : 'px-4'}`}>
+      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           <LessonCardStack step={step}>
-          {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
+          <PhasePane phase={teaching ? 'teach' : 'try'}>
+          {teaching ? <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} sfx={sfx} />
+          : pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
             visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
@@ -119,17 +124,17 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
             {pick !== null && <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C[correct ? 'emerald' : 'amber'].soft}`}>{mission.transfer.why}</p>}
           </section>}
           </>}
+          </PhasePane>
           </LessonCardStack>
           {step === 0 && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
-      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
-        <button type="button" disabled={!canAdvance} onClick={advance}
-          className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label pointer-events-auto flex min-h-12 items-center justify-center gap-2 rounded-full px-5 ${T.glass}`}>
-          {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : pressurePilot && pick === null ? 'Finish' : correct ? 'Finish mission' : 'Finish for now'}
-          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ArrowRight size={16} /></span>
-        </button>
-      </footer>
+      {teaching ? <footer className="kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions kelvin-lesson-footer-practice">
+        <LessonPracticeAction T={T} onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
+      </footer> : <LessonFooter T={T} disabled={!canAdvance} onClick={advance}>
+        {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}
+        <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ArrowRight size={16} /></span>
+      </LessonFooter>}
     </LessonSurface>
   );
 }

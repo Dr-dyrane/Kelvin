@@ -689,7 +689,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
-              onDaily={!week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
+              onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
               onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
               remembered={recalledId ? quickReviewFor(recalledId).title : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
@@ -836,18 +836,18 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
         restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
       {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
-        icon={Compass} onClose={() => setTrailChapter(null)}>
-        <div className={`space-y-3 rounded-[20px] p-4 ${T.sheetCard}`}>
-          <p className={`kelvin-type-caption ${T.sub}`}>Chapter {trailChapter.num} · {formatStudyReference(trailChapter.page)}</p>
-          <StudyIllustration chapter={trailChapter.num} />
+        subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
+        onClose={() => setTrailChapter(null)}
+        footer={<button type="button" onClick={() => { sfx.tap(); openPathLesson(trailChapter.id, trailOpener.current); setTrailChapter(null); }}
+          className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
+          {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
+        </button>}>
+        <div className="kelvin-checkpoint-summary min-w-0">
+          <StudyIllustration chapter={trailChapter.num} compact />
           <p className="kelvin-type-body">{human
             ? (illustrationFor({ chapter: trailChapter.num })?.[0] ?? trailChapter.beats[0].sHook)
             : beatCopy(trailChapter.beats[0], lens)[1]}</p>
         </div>
-        <button type="button" onClick={() => { sfx.tap(); openPathLesson(trailChapter.id, trailOpener.current); setTrailChapter(null); }}
-          className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
-          {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
-        </button>
       </ChoiceSheet>}
       {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} returnFocusRef={studyOptionsLaunch} onClose={() => setStudyOptions(false)}
         onSelect={id => {

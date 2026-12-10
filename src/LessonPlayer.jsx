@@ -1,13 +1,12 @@
-import { formatStudyReference } from './studyCopy.js';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { BookOpen, Check, ChevronRight, Delete, HelpCircle, Lock, Volume2, Wrench, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Delete, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
-import { LensSwitch, BeatCopy, beatCopy } from './learningUI.jsx';
-import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
+import { LensSwitch, SegmentedSwitch, StudyTools } from './learningUI.jsx';
+import { LessonDiagram, LessonFooter, LessonReading } from './LessonReading.jsx';
 import { STUDY_NOTES } from './studySupplements.js';
 import { StudyNotes } from './StudyReference.jsx';
 import { LESSON_WORDS } from './humanLessons.js';
@@ -111,8 +110,8 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
 // ============================================================================
 // 5. LESSON PLAYER & OPAQUE FROSTED DRILL / PROCTOR SHEET
 // ============================================================================
-function WordsUnlocked({ words, T }) {
-  return <StudyDisclosure T={T} label="Plain-English words">
+function WordsUnlocked({ words, T, compact = false }) {
+  return <StudyDisclosure T={T} label="Plain-English words" shortcut={compact ? 'glossary' : undefined} shortcutLabel="Words">
     <div className="px-3 pb-2 pt-3">
       <h3 className="kelvin-type-headline mb-2 ">Words to know</h3>
       <dl className="space-y-2">{words.map(([word, meaning]) => <div key={word} className={`rounded-xl px-3 py-2 ${T.well}`}>
@@ -194,64 +193,41 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
         className={`max-w-xl w-full mx-auto px-4 grid gap-1.5 pb-2 ${guided ? 'grid-cols-3' : 'grid-cols-4'}`}>
         {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
       </div>}
-      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip px-4 pt-2">
-        <div ref={lessonBody} className="max-w-xl mx-auto space-y-4">
+      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip">
+        <div ref={lessonBody} className="max-w-xl mx-auto space-y-2">
           {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}
             picked={picked} onAnswer={setAnswer} firstPass={firstPass} transfer={transfer} />}
           {beat.kind === 'teach' && !guided && (
             <>
-              <div className={`rounded-[30px] p-5 space-y-3 ${T.card}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[11px] ${T.C[ch.tone].soft}`}>Chapter {ch.num} · {formatStudyReference(ch.page)} · Step {step + 1} of 4</span>
-                  {ch.aimNote && <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-[10px] ${T.C.amber.solid}`}>Manual Context • Not Tested on 608 Exam</span>}
-                </div>
-                <BeatCopy beat={beat} lens={lens} />
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onClick={() => sfx.speak(beat.id, [...beatCopy(beat, lens), ...(!human ? [beat.bayCue] : [])].join('. '))}
-                    className={`kelvin-weight-semibold px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${sfx.speaking === beat.id ? T.C.blue.solid : T.chip}`}>
-                    <Volume2 className="w-3.5 h-3.5" /><span>{sfx.speaking === beat.id ? 'Stop' : 'Speak'}</span>
-                  </button>
-                </div>
-                {!human && (
-                  <StudyDisclosure T={T} label="Shop notes">
-                    <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs flex items-start gap-2 ${T.C.blue.soft}`}><Wrench className="w-4 h-4 shrink-0 mt-0.5" /><span>{ch.bayCue}</span></div>
-                    <div className={`kelvin-weight-medium rounded-2xl p-3.5 text-xs ${T.C.amber.soft}`}>{ch.trap}</div>
-                    {ch.aimNote && <div className={`kelvin-weight-medium rounded-2xl p-3 text-[11px] ${T.well}`}>{ch.aimNote}</div>}
-                  </StudyDisclosure>
-                )}
-              </div>
-              {hasCoreTransfer(ch.num, step) ? <>
-                <CoreTransfer chapter={ch.num} step={step} selected={visualChoice} onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />
-                {ch.num >= 5 && ch.num !== 13 && <StudyDisclosure key={ch.num + ':' + step} T={T} label="Explore the diagram" roomy>
-                  <LessonVisual chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens} useFigure={FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />
+              <LessonReading chapter={ch} beat={beat} lens={lens} T={T} sfx={sfx} visual={!hasCoreTransfer(ch.num, step)} />
+              {hasCoreTransfer(ch.num, step) && <CoreTransfer chapter={ch.num} step={step} selected={visualChoice}
+                onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />}
+              <StudyTools label="Lesson tools">
+                <LessonDiagram key={ch.num + ':' + step} chapter={ch} T={T} sfx={sfx} lens={lens} />
+                <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} compact />
+                {!human && <StudyDisclosure T={T} shortcut="shopNotes" shortcutLabel="Shop notes" label="Shop notes">
+                  <p className={`kelvin-type-body ${T.sub}`}>{ch.bayCue}</p>
+                  <p className={`kelvin-type-callout rounded-2xl p-3 ${T.C.amber.soft}`}>{ch.trap}</p>
+                  {ch.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>{ch.aimNote}</p>}
                 </StudyDisclosure>}
-              </> : <LessonVisual key={ch.num + ':' + step} chapter={ch.num} stage={ch.stage} T={T} sfx={sfx} lens={lens}
-                useFigure={step === 0 && FIGURE_CHAPTERS.some(([n]) => n === ch.num)} />}
+              </StudyTools>
               {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
-          {(!guided || step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
+          {(!guided && beat.kind !== 'teach' || guided && step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
           {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx} step={links} onStep={setLinks} />}
           {beat.kind === 'final' && !guided && (
             <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
-              <div className="flex items-center justify-between gap-2">
-                <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('num'); }} className={`kelvin-weight-semibold px-3 py-1 rounded-full text-xs ${finalSub === 'num' ? T.C.blue.solid : ''}`}>Keypad</button>
-                  <button type="button" onClick={() => { sfx.tap(); setFinalSub('quiz'); }} className={`kelvin-weight-semibold px-3 py-1 rounded-full text-xs ${finalSub === 'quiz' ? T.C.amber.solid : ''}`}>Exam check</button>
-                </div>
-                {finalSub === 'quiz' && (
-                  <div className={`flex rounded-full p-0.5 ${T.well}`}>
-                    <button type="button" onClick={() => setConf('sure')} className={`kelvin-weight-semibold px-2.5 py-1 rounded-full text-[11px] flex items-center gap-1 ${conf === 'sure' ? T.C.emerald.solid : ''}`}><Lock className="w-3 h-3" /><span>100% Sure</span></button>
-                    <button type="button" onClick={() => setConf('guess')} className={`kelvin-weight-semibold px-2.5 py-1 rounded-full text-[11px] flex items-center gap-1 ${conf === 'guess' ? T.C.amber.solid : ''}`}><HelpCircle className="w-3 h-3" /><span>Guessing</span></button>
-                  </div>
-                )}
-              </div>
+              <SegmentedSwitch T={T} surface="wide" label="Lesson check" options={[[ 'num', 'Keypad' ], [ 'quiz', 'Exam check' ]]}
+                active={finalSub} onChange={value => { sfx.tap(); setFinalSub(value); }} />
               {finalSub === 'num' ? (
                 <NumericRecallGate gate={numberGate} T={T} sfx={sfx} onSolved={() => { setNumDone(true); setFinalSub('quiz'); }} />
               ) : (
                 <div className="space-y-3">
                   {human && <p className={`kelvin-type-caption ${T.sub}`}>Try it the way it’s asked on test day.</p>}
-                  <h2 className="kelvin-type-title ">{renderStem(ch.qStem, true)}</h2>
+                  <h2 className="kelvin-type-title">{renderStem(ch.qStem, true)}</h2>
+                  <SegmentedSwitch T={T} surface="wide" label="Answer confidence" options={[[ 'sure', '100% Sure' ], [ 'guess', 'Guessing' ]]}
+                    active={conf} onChange={setConf} />
                   <div className="space-y-2">
                     {quizOpts.map((o, i) => (
                       <button key={o.item} type="button" disabled={correct}
@@ -268,13 +244,10 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
           )}
         </div>
       </div>
-      <footer className="kelvin-lesson-actions pointer-events-none absolute inset-x-0 bottom-0 kelvin-layer-actions flex justify-center">
-        <button type="button" disabled={!canNext}
-          onClick={advance}
-          className={`kelvin-lesson-next kelvin-motion-touch kelvin-weight-semibold pointer-events-auto min-h-12 rounded-full px-5 text-sm flex items-center justify-center gap-2 ${T.glass}`}>
-          <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span><ChevronRight className="w-4 h-4" />
-        </button>
-      </footer>
+      <LessonFooter T={T} disabled={!canNext} onClick={advance}>
+        <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </LessonFooter>
     </LessonSurface>
   );
 }

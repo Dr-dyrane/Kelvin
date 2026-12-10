@@ -15,7 +15,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-3">
       <StudyPageHeader id={id} title="Refrigerants">
-        <StudyDisclosure T={T} label="How to read the chart" iconOnly roomy>
+        <StudyDisclosure T={T} label="How to read the chart" shortcut="guide" shortcutLabel="Read the chart" roomy>
           <div className={`space-y-2 pb-3 text-xs leading-relaxed ${T.sub}`}>
             <p><strong>Safety:</strong> A means lower toxicity; B means higher toxicity. The number describes flammability under the classification tests.</p>
             <ul className="flex flex-wrap gap-1.5">
@@ -33,7 +33,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           <Search size={16} aria-hidden="true" className="shrink-0" />
           <input type="text" inputMode="search" value={query} onChange={(e) => setQuery(e.target.value)}
             aria-label="Find a cooling gas" placeholder={exam ? 'Search by refrigerant, family or class' : 'Search by gas or use'}
-            className="h-11 min-w-0 flex-1 bg-transparent text-base focus:outline-none" />
+            className="kelvin-type-field min-h-11 min-w-0 flex-1 bg-transparent focus:outline-none" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2"><X size={16} aria-hidden="true" /></button>}
         </div>

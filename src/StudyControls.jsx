@@ -61,7 +61,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
-        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
+        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
         {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
@@ -70,7 +70,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         </span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
@@ -111,7 +111,7 @@ export function StudyDisclosure({ T, label, children, side = 'right', roomy = fa
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
       </button>}
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} containPageScroll>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} containPageScroll className="kelvin-content-sheet">
         {open && <div className="min-w-0 space-y-3">{children}</div>}
       </ChoiceSheet>
     </>
