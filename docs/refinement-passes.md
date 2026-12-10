@@ -437,3 +437,19 @@ title; exact drill stems and visible badges are not shortened.
 
 - Quick Round results link each wrong answer to its own illustrated clue and a different, ungraded example. The same sheet returns learners to their original score and then Path. The pressure examples use the existing plot and published chart rows; no need to find the right curve in Lab.
 - The first untouched round launched from the first lesson begins with the equipment rule the learner just used, then previews two broader Core topics. Saved rounds, direct entry, later adaptive rounds, and both exams retain their existing behavior.
+
+### Quieter recent views
+
+- My Study puts the next action and due reviews first. Progress and recent
+  scores share one optional pane in the same sheet. Backup options are an
+  existing Settings destination, no longer a full block on the first view;
+  choosing a file replaces those options with a confirmation and a back caret.
+- Kelvin Guide keeps its entry choices, the ask field, and one answer at a
+  time. No repeated headline, question echo, or second set of suggestion
+  chips. Notification settings show the relevant state once.
+- Refrigeration Basics keeps the same sheet and uses the shared, reduced-
+  motion-aware transition between a visual, its check, and the result.
+  The full chart remains optional; no scoring or curriculum changes.
+- Keep smaller shared type roles for supporting copy; keep text inputs large
+  enough for mobile focus. Do not shrink exam stems or chart data globally
+  to make screens look quieter.

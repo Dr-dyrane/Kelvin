@@ -5,6 +5,7 @@ import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
+import { PhasePane } from './learningUI.jsx';
 import { inspectStudyBackup, makeStudyBackup, restoreStudyBackup } from './studyHubData.js';
 
 export const HUB_NAV = [
@@ -115,11 +116,12 @@ function TrackProgress({ id, title, done, total, T }) {
   </div>;
 }
 
-function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, savedCount, onContinue, onReview, onMissed, onBadges, onSaved, onSettings }) {
+function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onContinue, onReview, onMissed, onBadges, onSaved, onSettings, onProgress }) {
   const date = readableDate(profile.examDate);
+  const finished = tracks.reduce((sum, track) => sum + track.done, 0);
   return <>
     <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
-      <p className="kelvin-type-callout break-words">{profile.name ? `Your study plan, ${profile.name}` : 'Your study plan'}</p>
+      {profile.name && <p className="kelvin-type-caption break-words">{`Your study plan, ${profile.name}`}</p>}
       {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
     </section>
@@ -127,13 +129,23 @@ function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, saved
       {review.lessons.length > 0 && <IdentityRow T={T} identity="storyFocus" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}
+    <div className="kelvin-identity-group kelvin-sheet-directory">
+      <IdentityRow T={T} identity="chapter" title="Progress" valueNote={`${finished} finished`} onClick={onProgress} />
+      <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
+      <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
+      <IdentityRow T={T} identity="settings" title="Settings" onClick={onSettings} />
+    </div>
+  </>;
+}
+
+function StudyProgress({ T, tracks, best, scores }) {
+  return <>
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
-      <h3 className="kelvin-type-headline">Progress</h3>
       {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
       {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
     </section>
     {scores.length > 0 && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-      <h3 className="kelvin-type-headline">Recent scores</h3>
+      <h3 className="kelvin-type-label">Recent scores</h3>
       {scores.slice(0,3).map(({kind,id,score,at}) => {
         const [label,total] = kind === 'quick' ? ['Quick Round',3] : kind === 'core' ? ['Core practice test',25] : ['Universal practice',100];
         return <div key={kind+id} className="flex justify-between gap-2 kelvin-type-caption">
@@ -142,20 +154,40 @@ function MyStudy({ T, profile, tracks, best, scores, review, primaryLabel, saved
         </div>;
       })}
     </section>}
-    <div className="kelvin-identity-group kelvin-sheet-directory">
-      <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
-      <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
-      <IdentityRow T={T} identity="settings" title="Settings" onClick={onSettings} />
-    </div>
   </>;
 }
 
-function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders }) {
+function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup }) {
+  return <>
+    <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
+      <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
+        <input className={input} value={profile.name} maxLength={40} onChange={event => setProfile({ ...profile, name: event.target.value })} autoComplete="off" />
+      </label>
+      <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
+    </section>
+    <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
+      <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
+      <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
+      <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
+    </section>
+    <AppearanceSwitch label="Sound" checked={!muted} change={() => setMuted(!muted)} />
+  </>;
+}
+
+function StudyBackup({ T, backup, setBackup }) {
   const upload = useRef(null);
   const actionHeading = useRef(null);
-  const [backup, setBackup] = useState(null);
+  const backupOptions = useRef(null);
   const [status, setStatus] = useState('');
-  useEffect(() => { if (backup) actionHeading.current?.focus({ preventScroll: true }); }, [backup]);
+  const confirmed = useRef(false);
+  useEffect(() => {
+    if (backup) actionHeading.current?.focus({ preventScroll: true });
+    else if (confirmed.current) {
+      setStatus('');
+      backupOptions.current?.querySelector('[data-identity-action=choose-backup]')?.focus({ preventScroll: true });
+    }
+    confirmed.current = Boolean(backup);
+  }, [backup]);
   function download() {
     try {
       const url = URL.createObjectURL(new Blob([makeStudyBackup(localStorage)], { type: 'application/json' }));
@@ -170,52 +202,42 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
     setBackup(null); setStatus('');
     try {
       if (file.size > 350000) throw new Error('That file is too large to be a Kelvin backup.');
-      setBackup(inspectStudyBackup(await file.text()));
+      const records = inspectStudyBackup(await file.text());
+      if (upload.current?.isConnected) setBackup(records);
     } catch (error) { setStatus(error.message); }
   }
   function apply() {
     try { restoreStudyBackup(localStorage, backup); location.reload(); }
     catch { setStatus('Restore failed. Your previous data was kept where possible.'); }
   }
-  return <>
-    <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
-      <h3 className="kelvin-type-headline">Profile</h3>
-      <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
-        <input className={input} value={profile.name} maxLength={40} onChange={event => setProfile({ ...profile, name: event.target.value })} autoComplete="off" />
-      </label>
-      <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
-    </section>
-    <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
-      <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
-      <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
-    </section>
-    <section className={`rounded-[24px] px-3 py-1 ${T.canvasCard}`}>
-      <button type="button" role="switch" aria-checked={!muted} onClick={() => setMuted(!muted)} className={`${layout} w-full justify-between ${T.chip}`}>
-        Sound <span aria-hidden="true">{muted ? 'Off' : 'On'}</span>
-      </button>
-    </section>
-    <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-      <h3 className="kelvin-type-headline">Study backup</h3>
-      <p className={`kelvin-type-caption ${T.sub}`}>Progress is saved on this device. Take a backup before switching phones or clearing browser data.</p>
-      <div className="kelvin-identity-group kelvin-sheet-directory">
-        <IdentityRow T={T} identity="download" title="Download backup" compact affordance={false} onClick={download} />
-        <IdentityRow T={T} identity="restore" title="Choose a backup" compact onClick={() => upload.current?.click()} />
-      </div>
+  return <PhasePane phase={backup ? 'confirm' : 'options'} fadeOnly>
+    <section className="min-w-0 space-y-3">
+      {backup ? <>
+        <h3 ref={actionHeading} tabIndex={-1} className="kelvin-type-title">Restore this backup?</h3>
+        <p className={`kelvin-type-body ${T.sub}`}>This replaces matching progress and preferences on this device.</p>
+        <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={apply}>Restore and reopen Kelvin</button>
+
+      </> : <>
+        <p className={`kelvin-type-caption px-2 ${T.sub}`}>Back up your progress before switching devices or clearing browser data.</p>
+        <div ref={backupOptions} className="kelvin-identity-group kelvin-sheet-directory">
+          <IdentityRow T={T} identity="download" title="Download backup" compact affordance={false} onClick={download} />
+          <IdentityRow T={T} identity="restore" title="Choose a backup" actionId="choose-backup" compact onClick={() => upload.current?.click()} />
+        </div>
+      </>}
       <input ref={upload} type="file" hidden accept=".json,application/json" onChange={event => { preview(event.target.files?.[0]); event.target.value = ''; }} />
-      {backup && <div className={`rounded-2xl p-3 space-y-2 ${T.well}`}>
-        <h4 ref={actionHeading} tabIndex={-1} className="kelvin-type-label">Restore this backup?</h4>
-        <p className="kelvin-type-caption">The saved progress and preferences in this file will replace the matching records on this device.</p>
-        <button type="button" className={`${layout} ${T.primary}`} onClick={apply}>Restore and reopen Kelvin</button>
-        <button type="button" className={`${layout} ${T.chip}`} onClick={() => setBackup(null)}>Cancel</button>
-      </div>}
-      {status && <p role="status" className="kelvin-type-caption">{status}</p>}
+      <p role="status" className="kelvin-type-caption">{status}</p>
     </section>
-  </>;
+  </PhasePane>;
 }
+
 
 export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
-  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'guide' ? 'Kelvin Guide' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : 'Settings';
+  const [backup, setBackup] = useState(null);
+  const confirmingBackup = page === 'backup' && Boolean(backup);
+  const back = confirmingBackup ? () => setBackup(null) : onBack;
+  const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
+  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'guide' ? 'Kelvin Guide' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : page === 'progress' ? 'Progress' : page === 'backup' ? 'Study backup' : 'Settings';
   useEffect(() => {
     const el = body.current;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
@@ -223,18 +245,22 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
   }, [page, wide]);
   const content = <div ref={body} className="space-y-3 min-w-0">
-    {wide && <SheetHeader title={title} heading="h1" onBack={onBack} backLabel={backLabel}
+    {wide && <SheetHeader title={title} heading="h1" onBack={back} backLabel={activeBackLabel}
       onClose={onClose} closeLabel="Close study panel" />}
+    <PhasePane phase={page} fadeOnly>
     {(page === 'guide' || props.showGuideHistory) && <div hidden={page !== 'guide'} className="min-w-0">
       <KelvinGuide T={T} guideContext={props.guideContext} onAction={props.onGuideAction} />
     </div>}
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
-      page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} /> :
-      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} /> :
+      page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
+      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :
+      page === 'progress' ? <StudyProgress T={T} {...props} /> :
+      page === 'backup' ? <StudyBackup T={T} backup={backup} setBackup={setBackup} /> :
         <StudyReminders T={T} reminders={props.reminders} />}
+    </PhasePane>
   </div>;
   if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={page !== 'menu'} className={page === 'menu' ? 'kelvin-study-menu' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={onBack} backLabel={backLabel}>{content}</ChoiceSheet>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={page !== 'menu'} className={page === 'menu' ? 'kelvin-study-menu' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={confirmingBackup ? back : undefined}>{content}</ChoiceSheet>;
 }

@@ -27,7 +27,11 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
 
   useIso(() => {
     if (pendingFocus.current === 'detail') detailButton.current?.focus({ preventScroll: true });
-    if (pendingFocus.current === 'heading') (full ? sheetTitle.current : heading.current)?.focus({ preventScroll: true });
+    if (pendingFocus.current === 'heading') {
+      const target = full ? sheetTitle.current : heading.current;
+      target?.closest('dialog')?.querySelector('.kelvin-choice-sheet-body')?.scrollTo(0, 0);
+      target?.focus({ preventScroll: true });
+    }
     pendingFocus.current = null;
   }, [step, full, phase]);
 
@@ -106,8 +110,9 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     <ChoiceSheet T={T} label={full ? 'Full P/T table' : guided ? BASICS_TITLE : 'From loop to gauges'} titleRef={sheetTitle} side="right"
       onBack={full ? toggleReference : canGoBack ? goBack : onBack} backLabel={full ? 'Back to worked example' : canGoBack ? 'Previous step' : 'Back to study diagrams'} roomy containPageScroll studyHeight
       returnFocusRef={returnFocusRef} onClose={onClose}
-      onEscape={full ? toggleReference : undefined} footer={footer} contentKey={full ? 'full-chart' : `${current.id}-${phase}`}>
-      {guided && (checking || summary) ? <PhasePane phase={`${current.id}-${phase}`} fadeOnly>
+      onEscape={full ? toggleReference : undefined} footer={full && guided ? undefined : footer}>
+      <PhasePane phase={full ? 'full-chart' : `${current.id}-${phase}`} fadeOnly>
+      {guided && (checking || summary) ? <>
         <section className="min-w-0 space-y-3">
           <p className={`kelvin-type-caption tabular-nums ${T.muted}`}>{summary ? 'Practice complete' : `Question ${step + 1} of ${STEPS.length}`}</p>
           <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">
@@ -137,7 +142,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
             </div>}
           </>}
         </section>
-      </PhasePane> :
+      </> :
       <section aria-label={full ? "Full P/T table" : undefined} aria-labelledby={full ? undefined : "unit-two-step-title"} className="min-w-0 space-y-2">
         <div className="px-1">
           <p className={`kelvin-type-caption ${T.muted}`}>{guided ? `${step + 1} of ${STEPS.length} · ${current.short}` : `Printed pages 3–4 · Step ${step + 1} of ${STEPS.length}`}</p>
@@ -151,6 +156,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
           : <InteractiveStage kind="cycle" chapter={current.id === 'cycle' ? 5 : 7} lens={lens} T={T} sfx={sfx}
             guide sample={current.id === 'gauges' ? CASE : undefined} />}
       </section>}
+      </PhasePane>
     </ChoiceSheet>
   );
 }

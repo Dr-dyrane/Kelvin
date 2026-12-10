@@ -207,10 +207,12 @@ export default function StudyReminders({ T, reminders }) {
   const deviceNote = needsInstall ? 'Add Kelvin to your Home Screen, then open it there to receive notifications.'
     : permission === 'denied' ? 'Allow Kelvin notifications in your device’s Settings.'
     : !availableOnDevice() ? 'Notifications aren’t available in this browser.' : '';
+  const title = !ready ? 'Checking reminders…' : needsInstall ? 'Open from your Home Screen'
+    : deviceNote ? 'Notifications are off' : 'Scheduled reminders are off';
   const message = <div role="status" className={`kelvin-type-caption px-2 ${T.sub}`}>{status}</div>;
   return <div className="min-w-0 space-y-3">
     {showTest && <form onSubmit={sendTest} className="kelvin-reminder-pilot kelvin-sheet-directory min-w-0 space-y-2">
-      <ReminderHeading T={T} title="Test a notification">Send one alert to this device.</ReminderHeading>
+      <ReminderHeading T={T} title="Test a notification" />
       {!testUnlocked && <label className="block min-w-0 kelvin-type-label">Test code
         <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={22}
           placeholder="Paste your test code" className={`kelvin-reminder-code kelvin-study-field rounded-full px-3 ${glass}`}
@@ -220,14 +222,9 @@ export default function StudyReminders({ T, reminders }) {
         className={`${capsule} kelvin-reminder-action w-full ${T.primary}`}>{busy ? 'Requesting test…' : pilotWait ? 'Test requested' : 'Send test notification'}</button>
       {message}
     </form>}
-    {deviceNote && <section className="kelvin-identity-group kelvin-sheet-directory">
-      <ReminderHeading T={T} title={needsInstall ? 'Open from your Home Screen' : 'Notifications are off'}>{deviceNote}</ReminderHeading>
-    </section>}
     {showSchedule ? <ScheduleSettings {...{ T, draft, setDraft, plan, saved, busy, registration, enable }} />
-      : ready?.available !== true && <section className="kelvin-identity-group kelvin-sheet-directory">
-        <ReminderHeading T={T} title={ready ? 'Scheduled reminders are off' : 'Checking reminders…'}>
-          {ready ? 'Due reviews still show in My Study.' : undefined}
-        </ReminderHeading>
+      : !showTest && <section className="kelvin-identity-group kelvin-sheet-directory">
+        <ReminderHeading T={T} title={title}>{deviceNote || (ready ? 'Due reviews still show in My Study.' : undefined)}</ReminderHeading>
       </section>}
     {saved.enabled && <button type="button" disabled={busy} className={`${capsule} w-full ${glass}`} onClick={disable}>Turn reminders off</button>}
     {pilotDevice && !saved.enabled && <button type="button" disabled={busy || !registration} className={`${capsule} w-full ${glass}`} onClick={disconnectTest}>Disconnect test device</button>}
