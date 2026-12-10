@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
-import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio } from './appHooks.js';
+import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio, db } from './appHooks.js';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
@@ -40,6 +40,8 @@ import { actionableReview, addStudyScore, PROFILE_KEY, SCORES_KEY } from './stud
 import { parseReviewTarget } from './reminderPlan.js';
 import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
+import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
+import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import { BASICS_ENTRY, isBasicsEntry, stripBasicsEntry } from './refrigerationBasics.js';
@@ -114,6 +116,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [savedBeats, setSavedBeats] = useStore('kelvin_saved_v41', []);
   const [missedIds, setMissedIds] = useStore('kelvin_missed_v41', []);
   const [bestProctor, setBestProctor] = useStore('kelvin_best_proc_v41', 0);
+  const [practiceDays, setPracticeDays] = useStore(PRACTICE_DAYS_KEY, []);
+  const week = practiceWeek(Array.isArray(practiceDays) ? practiceDays : [], nowMs);
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
 
   const reelScrollRef = useRef(null);
@@ -330,6 +334,25 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     quickRoundLaunch.current = opener;
     sfx.tap();
     setQuickRoundOpen(afterFirstLesson ? 'first-lesson' : true);
+  }
+
+  function openDailyPractice(event) {
+    quickRoundLaunch.current = event.currentTarget;
+    sfx.tap();
+    setQuickRoundOpen('daily');
+  }
+  function completeQuickRound(id, score) {
+    logScore('quick', id, score);
+    const at = Date.now();
+    setPracticeDays(days => recordPracticeDay(days, at));
+    setNowMs(at);
+  }
+  function correctQuickMiss(id) {
+    const badges = db.get(BADGES_KEY, {});
+    const earned = earnBadge(badges, 'correction');
+    db.set(BADGES_KEY, earned);
+    setMissedIds(ids => ids.filter(old => old !== id));
+    return earned !== badges;
   }
 
   function openProctor(opener = studyOptionsLaunch.current) {
@@ -608,7 +631,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
           onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
-          muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
+          muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
           primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, online,
@@ -630,6 +653,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
+              onDaily={!week.today && !resumed ? openDailyPractice : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
@@ -802,7 +826,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'} returnFocusRef={quickRoundLaunch} onComplete={(id, score) => logScore('quick', id, score)} onClose={() => setQuickRoundOpen(false)}
+      {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'}
+        daily={quickRoundOpen === 'daily' ? { dueChapter: nextReview?.num, nextChapter: missionTarget.num, basics: week.count === 0 } : undefined}
+        muted={muted} week={week} onCorrectMiss={correctQuickMiss} returnFocusRef={quickRoundLaunch}
+        onComplete={completeQuickRound} onClose={() => {
+          const restorePath = quickRoundOpen === 'daily' && week.today;
+          setQuickRoundOpen(false);
+          if (restorePath) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
+        }}
         onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
         completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}

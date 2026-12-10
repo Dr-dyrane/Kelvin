@@ -1,4 +1,5 @@
 import { CORE_DRILLS } from './coreDrills.js';
+import { PRACTICE_DAYS_KEY } from './dailyPractice.js';
 import { restoreRoundState } from './quickRound.js';
 
 export const PROFILE_KEY = 'kelvin_study_profile_v1';
@@ -35,6 +36,8 @@ const types = {
   kelvin_missed_v41: ids,
   kelvin_best_proc_v41: value => Number.isInteger(value) && value >= 0 && value <= 25,
   kelvin_quick_round_v41: plain,
+  [PRACTICE_DAYS_KEY]: value => Array.isArray(value) && value.length <= 30
+    && value.every(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)),
   [SCORES_KEY]: value => Array.isArray(value) && value.length <= 30 && value.every(validScore),
   kelvin_mute_v41: value => typeof value === 'boolean',
   kelvin_theme_base_v1: value => ['auto','light','dark'].includes(value),

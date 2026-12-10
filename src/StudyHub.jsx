@@ -1,3 +1,6 @@
+import { canVibrate } from './practiceFeedback.js';
+import PracticeProgress from './PracticeProgress.jsx';
+import { PRACTICE_TARGET } from './dailyPractice.js';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronRight, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
@@ -138,9 +141,13 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
   </>;
 }
 
-function StudyProgress({ T, tracks, best, scores }) {
+function StudyProgress({ T, tracks, best, scores, week }) {
   return <>
     <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
+      {week && <div className="kelvin-study-track">
+        <p className="kelvin-type-caption">Practice goal <span className={T.sub}>· {week.count} of the last 7 days</span></p>
+        <PracticeProgress label="Three-day practice goal" value={Math.min(week.count, PRACTICE_TARGET)} total={PRACTICE_TARGET} />
+      </div>}
       {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
       {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
     </section>
@@ -170,7 +177,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
       <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
       <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
     </section>
-    <AppearanceSwitch label="Sound" checked={!muted} change={() => setMuted(!muted)} />
+    <AppearanceSwitch label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
   </>;
 }
 

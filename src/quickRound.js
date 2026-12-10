@@ -22,11 +22,13 @@ export function restoreRoundState(value) {
     ? value.history.filter(e => QUICK_LOOKUP.has(e?.id) && typeof e.correct === 'boolean').slice(-HISTORY_LIMIT) : [];
   const previous = Array.isArray(value?.previous)
     ? value.previous.filter(id => QUICK_LOOKUP.has(id)).slice(-ROUND_SIZE) : [];
+  const retries = Object.fromEntries(Object.entries(value?.retries ?? {}).filter(([id, right]) =>
+    QUICK_LOOKUP.has(id) && typeof right === 'boolean'));
   const attempt = value?.attempt;
   const ids = Array.isArray(attempt?.ids) ? attempt.ids : [];
   if (ids.length !== ROUND_SIZE || new Set(ids).size !== ROUND_SIZE ||
       !ids.every(id => QUICK_LOOKUP.has(id)) || typeof attempt.seed !== 'string') {
-    return { history, previous, attempt: null };
+    return { history, previous, retries, attempt: null };
   }
   const selected = Array.isArray(attempt.selected) ? attempt.selected : [];
   const picks = [];
@@ -35,10 +37,10 @@ export function restoreRoundState(value) {
     picks.push(selected[i]);
   }
   const step = Math.min(picks.length, Math.max(0, Number.isInteger(attempt.step) ? attempt.step : 0));
-  return { history, previous, attempt: { ids, seed: attempt.seed, selected: picks, step } };
+  return { history, previous, retries, attempt: { ids, seed: attempt.seed, selected: picks, step } };
 }
 
-export function startQuickRound(state, missedIds, seed, { afterFirstLesson = false } = {}) {
+export function startQuickRound(state, missedIds, seed, { afterFirstLesson = false, daily } = {}) {
   const { history, previous } = state;
   const lastSeen = new Map();
   const recentConcern = new Map();
@@ -62,6 +64,28 @@ export function startQuickRound(state, missedIds, seed, { afterFirstLesson = fal
     .filter(q => !excluded.has(q.id))
     .sort((a, b) => (lastSeen.get(a.id) ?? -1) - (lastSeen.get(b.id) ?? -1));
   const select = q => { chosen.push(q.id); usedTopics.add(q.dom); };
+
+  if (daily) {
+    // Prefer a new example from the exact missed chapter, then a due
+    // chapter, then refrigeration fundamentals or the next lesson.
+    const selectChapter = (chapter) => {
+      if (!chapter || chosen.length >= ROUND_SIZE) return;
+      const pool = candidates.filter(q => q.chNum === chapter && !chosen.includes(q.id));
+      const question = pool.find(q => !knownMisses.has(q.id)) ?? pool[0];
+      if (question) select(question);
+    };
+    const missedChapters = [...new Set(Array.from(knownMisses, id => allCore.get(id)?.chNum).filter(Boolean))];
+    for (const chapter of missedChapters.slice(0, 2)) selectChapter(chapter);
+    selectChapter(daily.dueChapter);
+    for (const chapter of (daily.basics ? [5, 6, 7] : [daily.nextChapter, 5, 6, 7])) {
+      selectChapter(chapter);
+    }
+    for (const q of candidates) {
+      if (chosen.length >= ROUND_SIZE) break;
+      if (!chosen.includes(q.id)) select(q);
+    }
+    return { ...state, attempt: { ids: chosen, seed, selected: [], step: 0 } };
+  }
 
   // An untouched round reached from the first lesson opens on its actual
   // skill, then previews two accessible Core topics. Keep all other entries
@@ -112,4 +136,10 @@ export function advanceRound(state) {
     previous: step === ROUND_SIZE ? attempt.ids : state.previous,
     attempt: { ...attempt, step },
   };
+}
+
+// A repeated attempt at a follow-up isn't a fresh example, even after a reload.
+export function recordQuickRetry(state, id, correct) {
+  if (!QUICK_LOOKUP.has(id) || typeof correct !== 'boolean' || Object.hasOwn(state.retries ?? {}, id)) return state;
+  return { ...state, retries: { ...state.retries, [id]: correct } };
 }

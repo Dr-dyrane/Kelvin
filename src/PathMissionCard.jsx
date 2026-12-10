@@ -50,7 +50,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -89,10 +89,14 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
       </div>
-      <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen}>
+      {onDaily && <MissionAction T={T} onClick={onDaily}>Practice for 3 minutes</MissionAction>}
+      {onDaily ? <button ref={actionRef} type="button" aria-haspopup="dialog" onClick={recall ? onRecall : onOpen}
+        className={`kelvin-choice-press kelvin-type-caption min-h-11 w-full rounded-full px-3 ${T.chip}`}>
+        {recall ? 'Try one question' : complete ? handoff.label : focus === 'start' || course ? 'Start mission' : `Start Chapter ${chapter.num}`}
+      </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen}>
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
-      </MissionAction>
-      {completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
+      </MissionAction>}
+      {!onDaily && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
         className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 ${T.chip}`}>
         <Zap size={15} className="shrink-0" aria-hidden="true" /> Try 3 practice questions
       </button>}
