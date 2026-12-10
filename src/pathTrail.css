@@ -234,3 +234,15 @@
 :root { --kelvin-trail-lift-shadow: rgb(42 26 54 / 36%); }
 :root[data-kelvin-appearance="dark"] { --kelvin-trail-lift-shadow: rgb(0 0 0 / 72%); }
 :root[data-kelvin-appearance="contrast"] { --kelvin-trail-lift-shadow: transparent; }
+
+@layer components {
+  .kelvin-trail-camera { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-kelvin-appearance="contrast"]) .kelvin-trail-track[data-camera-active] .kelvin-trail-camera {
+      display: block;
+    }
+    :root:not([data-kelvin-appearance="contrast"]) .kelvin-trail-track[data-camera-active] .kelvin-trail-static { display: none; }
+    .kelvin-trail-camera [data-camera-ribbon] { filter: drop-shadow(0 3px 3px var(--kelvin-trail-lift-shadow)); }
+    .kelvin-trail-camera [data-camera-gleam] { opacity: .65; }
+  }
+}

@@ -5,6 +5,7 @@ import { IdentityOrb } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
 import { attachTrailSpotlight } from './trailSpotlight.js';
 import { attachTrailSettle } from './trailSettle.js';
+import { attachTrailCamera } from './trailCameraMotion.js';
 
 const POINTS = [22, 74, 31, 79];
 const STEP = 104;
@@ -27,19 +28,26 @@ function trackFor(positions) {
 function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, projector, typeName }) {
   const heading = useId();
   const gradient = useId();
+  const light = useId();
+  const trackRef = useRef(null);
   const chapters = unit.chs;
   const total = chapters.length;
   const done = chapters.filter(chapter => mastery[chapter.id]?.ts).length;
   const unitLabel = human && !typeName ? unitLabels[unit.uId] ?? unit.title : unit.title;
   const tone = T.C[unit.tone] ?? T.C.blue;
   const positions = useMemo(() => Array.from({ length: total }, (_, i) => POINTS[i % POINTS.length]), [total]);
-  const track = useMemo(() => projector ? projector(positions, STEP, FIRST_Y) : trackFor(positions), [positions, projector]);
+  const track = useMemo(() => projector ? projector.projectTrail(positions, STEP, FIRST_Y) : trackFor(positions), [positions, projector]);
+  const pilot = !typeName && unit.uId === 'u2';
+  useEffect(() => {
+    if (!pilot || !projector || T.appearance === 'contrast') return undefined;
+    return attachTrailCamera(trackRef.current, projector.createTrailCamera(positions, STEP, FIRST_Y));
+  }, [pilot, positions, projector, T.appearance]);
 
   return (
     <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': unit.tone === 'blue' ? 'var(--kelvin-icon-blue-trail)' : tone.hex }}>
       <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
         headingId={heading} progress={[done, total]} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
-      <div className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
+      <div ref={trackRef} className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>
             <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
@@ -48,10 +56,21 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
               <stop offset=".81" stopColor="currentColor" stopOpacity=".28" />
               <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
             </linearGradient>
+            {pilot && <radialGradient id={light} data-camera-light cx="50%" cy="0%" rx="53%" r="42%">
+              <stop stopColor="var(--kelvin-ink)" stopOpacity=".78" />
+              <stop offset=".58" stopColor="currentColor" stopOpacity=".61" />
+              <stop offset="1" stopColor="currentColor" stopOpacity=".17" />
+            </radialGradient>}
           </defs>
+          {pilot && <g className="kelvin-trail-camera">
+            <path data-camera-ribbon fill={`url(#${light})`} />
+            <path data-camera-gleam stroke={`url(#${light})`} strokeWidth="1.2" />
+          </g>}
+          <g className="kelvin-trail-static">
           <path d={track} className="kelvin-trail-contact" strokeWidth="18" />
           <path d={track} stroke={`url(#${gradient})`} strokeWidth="14" />
           <path d={track} stroke="currentColor" strokeOpacity=".31" strokeWidth="1.5" strokeDasharray="2 6" />
+          </g>
         </svg>
         <ol>
           {chapters.map((chapter, index) => {
@@ -105,8 +124,8 @@ export default function PathTrail(props) {
       }
       const project = () => {
         load?.disconnect();
-        import('./trailProjection.js').then(({ projectTrail }) => {
-          if (live && !motion.matches) setProjector(() => projectTrail);
+        import('./trailProjection.js').then(projection => {
+          if (live && !motion.matches) setProjector(projection);
         }).catch(() => {}); // The offline trail uses the same waypoints.
       };
       if (typeof IntersectionObserver === 'undefined') return;
