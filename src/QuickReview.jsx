@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Minus, Wind } from 'lucide-react';
+import { ArrowRight, Check, Eye, Minus, Wind } from 'lucide-react';
 import PtPlot from './PtPlot.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { ESCO_PT_TABLES } from './escoPt2026.js';
@@ -55,7 +55,7 @@ function AirCue({ T }) {
   </div>;
 }
 
-export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer }) {
+export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer, onDone, onClue, earned = false }) {
   const read = step === 'clue';
   const checked = picked !== null;
   const correct = picked === item.answer;
@@ -75,7 +75,12 @@ export default function QuickReview({ T, id, item, step, picked, onNext, onAnswe
       {checked && <div role="status" className={`rounded-[20px] p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>
         <p className="kelvin-type-label">{correct ? 'That’s right' : 'Here’s the clue'}</p>
         <p className="kelvin-type-caption">{item.why}</p>
+        {earned && <p className="kelvin-mission-earned kelvin-type-caption flex items-center gap-2 pt-2">
+          <Check size={16} className="shrink-0" aria-hidden="true" /> Badge earned: Corrected a miss
+        </p>}
       </div>}
+      {!checked && onClue && <button type="button" onClick={onClue} className={`${quickRoundButton} w-full ${T.chip}`}>See a clue</button>}
+      {checked && onDone && <button type="button" onClick={onDone} className={`${quickRoundButton} w-full ${T.primary}`}>Back to results</button>}
     </>}
   </>;
 }

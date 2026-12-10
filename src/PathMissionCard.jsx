@@ -1,5 +1,6 @@
+import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { ChevronRight, Compass, RotateCcw, Zap } from 'lucide-react';
+import { ChevronRight, Compass, Check, RotateCcw, Zap } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
@@ -50,7 +51,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -96,6 +97,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen}>
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
       </MissionAction>}
+      {practiceWeek?.today && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}>
+        <Check size={15} className="shrink-0" aria-hidden="true" /> {practiceGoalLabel(practiceWeek)}
+      </p>}
       {!onDaily && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
         className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 ${T.chip}`}>
         <Zap size={15} className="shrink-0" aria-hidden="true" /> Try 3 practice questions

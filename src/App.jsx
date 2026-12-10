@@ -653,7 +653,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
-              onDaily={!week.today && !resumed ? openDailyPractice : undefined}
+              onDaily={!week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Zap } from 'lucide-react';
+import { ArrowRight, Zap } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { IdentityRow } from './StudyIdentity.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import PracticeProgress from './PracticeProgress.jsx';
 import { practiceFeedback } from './practiceFeedback.js';
-import { PRACTICE_TARGET } from './dailyPractice.js';
+import QuickRoundResult from './QuickRoundResult.jsx';
 import { ROUND_ILLUSTRATION } from './illustrationCatalog.js';
 import { db } from './appHooks.js';
 import { shuffleDet } from './examBank.js';
@@ -25,10 +24,9 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
   });
   const heading = useRef(null);
   const panel = useRef(null);
-  const focusReview = useRef(null);
   const [review, setReview] = useState(null);
   const [practiced, setPracticed] = useState({});
-  const [newBadge, setNewBadge] = useState(false);
+  const [badgeFor, setBadgeFor] = useState(null);
   const { attempt } = state;
   const summary = attempt.step >= ROUND_SIZE;
   const q = QUICK_LOOKUP.get(attempt.ids[attempt.step]);
@@ -37,6 +35,8 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
   const right = pick === q?.opts[0];
   const score = attempt.selected.reduce((sum, value, i) => sum + Number(value === QUICK_LOOKUP.get(attempt.ids[i]).opts[0]), 0);
   const reviewIds = summary ? attempt.ids.filter((id, i) => attempt.selected[i] !== QUICK_LOOKUP.get(id).opts[0]) : [];
+  const pending = reviewIds.filter(id => !Object.hasOwn(practiced, id));
+  const nextReview = pending[0];
   const activeReview = review && quickReviewFor(review.id);
   const phase = activeReview ? 'review-' + review.id + '-' + review.step
     : summary ? 'result' : q.id + (answered ? '-feedback' : '-question');
@@ -49,10 +49,6 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
   const initialPhase = useRef(phase);
   useEffect(() => {
     if (initialPhase.current === phase) return;
-    const restore = focusReview.current;
-    focusReview.current = null;
-    const row = restore && panel.current?.querySelector(`[data-review-id="${restore}"]`);
-    if (row) { row.focus(); return; }
     panel.current?.closest('.kelvin-choice-sheet-body')?.scrollTo({ top: 0, behavior: 'instant' });
     const target = activeReview ? panel.current?.closest('dialog')?.querySelector('header h2') : heading.current;
     target?.focus({ preventScroll: true });
@@ -73,13 +69,13 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
 
   function backFromReview() {
     sfx.tap();
-    if (review.step === 'retry') setReview({ ...review, step: 'clue' });
-    else { focusReview.current = review.id; setReview(null); }
+    if (review.step === 'clue') setReview({ ...review, step: 'retry' });
+    else setReview(null);
   }
 
-  return <ChoiceSheet T={T} label={activeReview ? review.step === 'retry' ? 'Try a new example' : activeReview.title : daily ? 'Daily practice' : 'Quick round'}
+  return <ChoiceSheet T={T} label={activeReview ? review.step === 'retry' ? 'Try a fresh example' : activeReview.title : daily ? 'Daily practice' : 'Quick round'}
     icon={Zap} side="bottom" onClose={onClose} returnFocusRef={returnFocusRef}
-    onBack={activeReview ? backFromReview : undefined} backLabel={review?.step === 'retry' ? 'Back to clue' : 'Back to results'}>
+    onBack={activeReview ? backFromReview : undefined} backLabel={review?.step === 'clue' ? 'Back to example' : 'Back to results'}>
     {!activeReview && <div>
       <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>
         {summary ? 'Round complete' : `Question ${attempt.step + 1} of ${ROUND_SIZE}`}
@@ -88,7 +84,9 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
     </div>}
     <section ref={panel} key={phase} className="kelvin-study-choice-panel min-w-0 space-y-2.5">
       {activeReview ? <QuickReview T={T} id={review.id} item={activeReview} step={review.step} picked={review.picked}
+        earned={badgeFor === review.id} onDone={() => { sfx.tap(); setReview(null); }}
         onNext={() => { sfx.tap(); setReview({ ...review, step: 'retry' }); }}
+        onClue={() => { sfx.tap(); setReview({ ...review, step: 'clue' }); }}
         onAnswer={index => {
           if (review.picked !== null) return;
           const correct = index === activeReview.answer;
@@ -97,34 +95,17 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
           setReview(previous => previous.picked === null ? { ...previous, picked: index } : previous);
           if (next !== state) {
             update(next);
-            if (correct && onCorrectMiss?.(review.id)) setNewBadge(true);
+            if (correct && onCorrectMiss?.(review.id)) setBadgeFor(review.id);
           }
-          setPracticed(previous => ({ ...previous, [review.id]: correct || previous[review.id] === true }));
+          setPracticed(previous => ({ ...previous, [review.id]: correct }));
         }}
-      /> : summary ? <>
-        <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{score} of {ROUND_SIZE} right</h3>
-        {daily && week && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}>
-          <Check size={15} aria-hidden="true" /> {week.count >= PRACTICE_TARGET
-            ? 'Three-day goal reached' : `${week.count} of ${PRACTICE_TARGET} practice days`}
-        </p>}
-        {newBadge && <p className={`kelvin-type-caption ${T.sub}`}>Badge earned: Corrected a miss</p>}
-        <p className={`kelvin-type-callout ${T.sub}`}>{score === ROUND_SIZE
-          ? 'Nice work. The next round mixes in different cases.'
-          : 'Pick one to see the clue and try a different example.'}</p>
-        {reviewIds.length > 0 && <div className={`space-y-1 rounded-[20px] p-3 ${T.sheetCard}`}>
-          <p className="kelvin-type-label">What to review</p>
-          <ul role="list" className="kelvin-identity-group kelvin-sheet-directory">
-            {reviewIds.map(id => <li key={id}>
-              <IdentityRow T={T} reviewId={id} identity={practiced[id] ? 'lessonRemembered' : 'lessonReview'}
-                title={quickReviewFor(id).title} detail={practiced[id] ? 'Practiced' : undefined} compact
-                onClick={() => { sfx.tap(); setReview({ id, step: 'clue', picked: null }); }} />
-            </li>)}
-          </ul>
-        </div>}
-        <button type="button" onClick={onClose} className={`${shortButton} w-full ${T.primary}`}>Done</button>
-        <button type="button" onClick={() => { sfx.tap(); setPracticed({}); setNewBadge(false); update(startQuickRound(state, missedIds, freshSeed())); }}
-          className={`${shortButton} w-full ${T.chip}`}>Try another round</button>
-      </> : answered ? <>
+      /> : summary ? <QuickRoundResult T={T} score={score} total={ROUND_SIZE} next={nextReview ? quickReviewFor(nextReview) : null}
+        remaining={pending.length} headingRef={heading} daily={daily} week={week} badge={Boolean(badgeFor)}
+        didReview={Object.keys(practiced).length > 0}
+        onReview={() => { sfx.tap(); setReview({ id: nextReview, step: 'retry', picked: null }); }}
+        onClose={onClose}
+        onAnother={() => { sfx.tap(); setPracticed({}); setBadgeFor(null); update(startQuickRound(state, missedIds, freshSeed())); }}
+      /> : answered ? <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
         {ROUND_ILLUSTRATION[q.id] && <StudyIllustration id={ROUND_ILLUSTRATION[q.id]} />}
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>

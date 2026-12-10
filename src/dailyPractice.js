@@ -16,3 +16,7 @@ export function practiceWeek(days, at) {
     localDay(new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - i, 12)));
   return { today: days.includes(week[0]), count: week.filter(day => days.includes(day)).length };
 }
+
+export function practiceGoalLabel(week) {
+  return week.count >= PRACTICE_TARGET ? 'Three-day goal reached' : `${week.count} of ${PRACTICE_TARGET} practice days`;
+}
