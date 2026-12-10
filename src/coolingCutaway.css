@@ -57,3 +57,35 @@
 @keyframes kelvin-cutaway-flow { from { stroke-dashoffset: 15; opacity: .7; } 80% { opacity: .7; } to { stroke-dashoffset: 0; opacity: 0; } }
 
 @keyframes kelvin-cutaway-heat-out { from { stroke-dashoffset: 7; opacity: .4; } to { stroke-dashoffset: 0; opacity: 1; } }
+
+@layer components {
+  .kelvin-cutaway-trace-map { position: relative; width: min(100%, 22.0833rem); margin-inline: auto; }
+  .kelvin-cutaway-leader { stroke: var(--kelvin-ink); stroke-width: 1.25px; opacity: .7; }
+  .kelvin-cutaway-pin {
+    position: absolute;
+    translate: -50% -50%;
+    inline-size: 44px;
+    block-size: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+  }
+  .kelvin-cutaway-pin > span {
+    display: grid;
+    place-items: center;
+    inline-size: 27px;
+    block-size: 27px;
+    border-radius: 9999px;
+    color: var(--kelvin-ink);
+    background: var(--kelvin-card);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+    pointer-events: none;
+  }
+  .kelvin-cutaway-pin-dot { inline-size: 8px; block-size: 8px; background: currentColor; border-radius: 9999px; }
+  .kelvin-cutaway-pin[data-found] > span { color: var(--kelvin-solid-ink); background: var(--kelvin-emerald-solid); }
+  .kelvin-cutaway-pin[data-miss] > span { color: var(--kelvin-amber-soft-ink); background: var(--kelvin-amber-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-cutaway-trace-flow { animation-duration: var(--kelvin-motion-earned); animation-iteration-count: 1; }
+  }
+  .kelvin-cutaway-pin:focus-visible { outline: 2px solid var(--kelvin-ink); outline-offset: -3px; }
+}

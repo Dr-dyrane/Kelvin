@@ -70,7 +70,7 @@ export function UniversalBadgesSheet({ badges, T, onBack, onClose }) {
           </div>
         </li>;
       })}
-    </ul> : <p className={`kelvin-type-callout ${T.sub}`}>Pass a practice section or answer a fresh question on a missed topic to earn a badge.</p>}
+    </ul> : <p className={`kelvin-type-callout ${T.sub}`}>Trace the cooling loop, pass a practice section, or revisit a missed question to earn a badge.</p>}
     <p className={`kelvin-type-caption ${T.sub}`}>Practice milestones, not certification.</p>
   </ChoiceSheet>;
 }

@@ -158,3 +158,5 @@ the heat goes. The outward heat arrow and moving pipe trace wait until an
 answer. Both choices get the explanation that heat leaves and refrigerant
 stays in the loop. This prediction is ungraded and separate from the
 walkthrough questions and exam.
+
+The guided Refrigeration Basics cooling model also offers an optional trace after the four parts have been shown. The markers follow the model as it rotates. A clean four-part run earns one local Cooling loop badge; a run with a miss still lets the learner finish and retry from a new angle. The guided quiz and exam results do not count this exercise.

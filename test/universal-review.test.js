@@ -49,7 +49,7 @@ test('badges require a section pass or a first-try correction and never change s
   const badges = awardResults({}, results);
   assert.deepEqual(Object.keys(badges), ['section-0', 'section-1', 'section-2']);
   assert.equal(awardResults(badges, results), badges);
-  assert.equal(BADGES.length, 6);
+  assert.equal(BADGES.filter(badge => badge.id !== 'cooling-loop').length, 6);
   assert.equal(awardResults({}, scoreUniversal(pools, allRight()))['all-four'], true);
   const log = recordFirstReview({}, 'run', 'wrong');
   assert.equal(recordFirstReview(log, 'run', 'right'), log);

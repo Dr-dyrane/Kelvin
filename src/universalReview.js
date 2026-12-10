@@ -1,3 +1,4 @@
+import { TRACE_BADGE } from './coolingTrace.js';
 import { QUICK_ROUND_BANK } from './quickRound.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { PASS_MARK, PER_SECTION, SECTIONS, questionKey, scoreUniversal } from './universalExam.js';
@@ -84,6 +85,7 @@ export const BADGES_KEY = 'kelvin_universal_badges_v41';
 export const BADGES = [
   ...SECTIONS.map((name, i) => ({ id: 'section-' + i, label: name + ' passed', note: PASS_MARK + '/' + PER_SECTION + ' or better in Universal practice.' })),
   { id: 'all-four', label: 'All four in one run', note: 'Passed all four Universal practice sections in one attempt.' },
+  { id: TRACE_BADGE, label: 'Cooling loop', note: 'Traced all four parts of the cooling loop in order without a miss.' },
   { id: 'correction', label: 'Corrected a miss', note: 'Answered a fresh question on a missed topic correctly on the first try.' },
 ];
 
