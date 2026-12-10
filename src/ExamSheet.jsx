@@ -326,7 +326,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
         </section>
       ) : <>
         {showDue && <section aria-label="Ready to review" className="kelvin-identity-group kelvin-sheet-directory kelvin-practice-review">
-          {dueLessonCount > 0 && <IdentityRow T={T} compact identity="storyFocus" title="Quick Memory Refresh"
+          {dueLessonCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Quick Memory Refresh"
             value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
             onClick={onRecallDue} />}
           {missedIds.length > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Retry missed questions"

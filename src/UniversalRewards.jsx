@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Award, Check, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, Award, Target } from 'lucide-react';
+import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
@@ -48,7 +49,7 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
           <p className="kelvin-type-label">{review.opts[0]}</p>
           <p className="kelvin-type-caption">{review.why}</p>
         </div>
-        {right && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}><Award size={16} aria-hidden="true" /> In your badges: Corrected a miss</p>}
+        {right && <IdentityNote T={T} identity="badgeEarned">In your badges: Corrected a miss</IdentityNote>}
         <a href={review.source} target="_blank" rel="noreferrer" className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}>Read more ↗</a>
       </>}
     </section>
@@ -61,11 +62,8 @@ export function UniversalBadgesSheet({ badges, T, onBack, onClose }) {
   return <ChoiceSheet T={T} side="bottom" label="Practice badges" icon={Award} onClose={onClose} onBack={onBack} backLabel="Back to results">
     {earned.length ? <ul className="space-y-1.5">
       {earned.map(({ id, label, note }) => {
-        const Icon = id === 'all-four' ? Sparkles : id === 'correction' ? Target : Check;
         return <li key={id} className={`flex min-w-0 items-center gap-2.5 rounded-[18px] px-3 py-2 ${T.sheetCard}`}>
-          <span className={`grid size-8 shrink-0 place-items-center rounded-full ${id === 'all-four' ? T.C.violet.soft : T.C.emerald.soft}`}>
-            <Icon size={17} aria-hidden="true" />
-          </span>
+          <IdentityOrb T={T} identity="badgeEarned" compact />
           <div className="min-w-0">
             <p className="kelvin-type-label">{label}</p>
             <p className={`kelvin-type-caption ${T.sub}`}>{note}</p>

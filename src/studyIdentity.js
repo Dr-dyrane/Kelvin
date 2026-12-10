@@ -1,5 +1,5 @@
-// Stable meaning, not labels or rank. Identity tones are categorization;
-// only the safety codes below use severity tones. Product chrome stays separate.
+// Subject orbs keep their subject colors. Only the explicit practice states
+// below carry a practice, revisit, or earned role; chrome stays separate.
 export const STUDY_IDENTITY = Object.freeze({
   legacyGas: ['History', 'violet'],
   hfc: ['Snowflake', 'blue'],
@@ -28,7 +28,7 @@ export const STUDY_IDENTITY = Object.freeze({
   vacuum: ['Gauge', 'violet'],
   tank: ['Cylinder', 'amber'],
   diagrams: ['BookOpen', 'violet'],
-  round: ['Zap', 'blue'],
+  round: ['Zap', 'violet', 'practice'],
   exam: ['ClipboardList', 'violet'],
   specialties: ['LayoutGrid', 'violet'],
   saved: ['Bookmark', 'violet'],
@@ -42,13 +42,14 @@ export const STUDY_IDENTITY = Object.freeze({
   download: ['Download', 'blue'],
   restore: ['Upload', 'violet'],
   audio: ['Volume2', 'blue'],
-  badge: ['Award', 'amber'],
+  badge: ['Award', 'neutral'],
+  badgeEarned: ['Award', 'emerald', 'earned'],
   storyTrap: ['CircleAlert', 'amber'],
   storyNumbers: ['Hash', 'blue'],
   storyOil: ['Droplets', 'emerald'],
   storyFocus: ['RotateCcw', 'violet'],
-  lessonRemembered: ['Check', 'emerald'],
-  lessonReview: ['RotateCcw', 'amber'],
+  lessonRemembered: ['Check', 'emerald', 'earned'],
+  lessonReview: ['RotateCcw', 'amber', 'revisit'],
   storyHeat: ['Thermometer', 'amber'],
   storyRecovery: ['Recycle', 'emerald'],
 });

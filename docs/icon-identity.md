@@ -8,3 +8,12 @@ Kelvin keeps its own palette, terminology, safe-area treatment, and study conten
 - Chart's default view is a directory. More specific values belong in the refrigerant's detail: overview, safety/pressure, environment, composition, and a fixed baseline comparison. Keep phases in one mobile sheet, put Back inside the sheet, restore focus, and respect Reduced Motion. The chart's existing full comparison remains available from its toolbar.
 - Same family identity in Chart and Search, same fact identity through phases. Path study options, Reel actions, and Lab's tool picker use these rows. Do not put category orbs into tab chrome or recolor answer feedback.
 - Use a dedicated instructional illustration when shape or motion explains a mechanism. UI glyphs identify destinations and facts; they don't replace Lab illustrations.
+
+## Practice and progress
+
+Violet with a bolt means practice or practice attendance, amber with a return arrow
+means revisit, and emerald with a check means demonstrated recall. Earned badges
+use the emerald medal; the badge collection entry is neutral whether empty or full.
+Keep the meaning visible in the label and glyph, not in the color alone.
+These roles share a subtle token-derived halo in dark appearance; contrast and
+system preferences flatten it. They don't change technical chart and safety colors.

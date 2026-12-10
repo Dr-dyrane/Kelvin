@@ -1,5 +1,5 @@
-import { ArrowRight, Check } from 'lucide-react';
-import { IdentityOrb } from './StudyIdentity.jsx';
+import { ArrowRight } from 'lucide-react';
+import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { quickRoundButton } from './QuickReview.jsx';
 
@@ -16,11 +16,9 @@ export default function QuickRoundResult({ T, score, total, next, remaining, bad
         {daily && week && <p className={`kelvin-type-caption ${T.sub}`}>{practiceGoalLabel(week)}</p>}
       </div>
     </div>
-    {badge && <p className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 kelvin-type-caption ${T.C.emerald.soft}`}>
-      <Check size={16} className="shrink-0" aria-hidden="true" /> Badge earned: Corrected a miss
-    </p>}
+    {badge && <IdentityNote T={T} identity="badgeEarned">Badge earned: Corrected a miss</IdentityNote>}
     {next ? <>
-      <p className={`kelvin-type-caption ${T.sub}`}>{remaining === 1 ? 'One topic to revisit' : `${remaining} topics to revisit`} · {next.title}</p>
+      <IdentityNote T={T} identity="lessonReview">{remaining === 1 ? 'One topic to revisit' : `${remaining} topics to revisit`} · {next.title}</IdentityNote>
       <button type="button" onClick={onReview} className={`${quickRoundButton} w-full ${T.primary}`}>
         Try a fresh example <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
       </button>

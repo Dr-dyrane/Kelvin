@@ -17,11 +17,19 @@ export function IdentityGlyph({ identity, ...props }) {
 
 export function IdentityOrb({ identity, icon, T, compact = false, className = '' }) {
   const registered = STUDY_IDENTITY[identity];
-  const [Glyph, tone] = registered ? [GLYPHS[registered[0]], registered[1]] : (icon ?? [Droplets, 'blue']);
-  return <span aria-hidden="true" data-identity={identity}
-    className={`kelvin-identity-orb ${compact ? 'kelvin-identity-orb--small ' : ''}${T.C[tone].soft} ${className}`}>
+  const [Glyph, tone, role] = registered ? [GLYPHS[registered[0]], ...registered.slice(1)] : (icon ?? [Droplets, 'blue']);
+  const material = tone === 'neutral' ? `${T.well} kelvin-identity-orb--neutral` : T.C[tone].soft;
+  return <span aria-hidden="true" data-identity={identity} data-orb-role={role}
+    className={`kelvin-identity-orb ${compact ? 'kelvin-identity-orb--small ' : ''}${material} ${className}`}>
     <Glyph strokeWidth={1.8} />
   </span>;
+}
+
+export function IdentityNote({ T, identity, children, className = '', role }) {
+  return <p role={role} className={`kelvin-type-caption flex min-w-0 items-center gap-2 ${T.sub} ${className}`}>
+    <IdentityOrb T={T} identity={identity} compact />
+    <span className="min-w-0">{children}</span>
+  </p>;
 }
 
 // One interactive target per row, with no competing nested controls.

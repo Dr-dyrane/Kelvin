@@ -129,7 +129,7 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
     </section>
     {review.total > 0 && <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Ready to review">
-      {review.lessons.length > 0 && <IdentityRow T={T} identity="storyFocus" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
+      {review.lessons.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}
     <div className="kelvin-identity-group kelvin-sheet-directory">

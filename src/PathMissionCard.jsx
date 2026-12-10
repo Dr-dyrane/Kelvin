@@ -1,12 +1,12 @@
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { ChevronRight, Compass, Check, RotateCcw, Zap } from 'lucide-react';
+import { ChevronRight, Compass, RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BASICS_TITLE } from './refrigerationBasics.js';
-import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
 function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
   return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>
@@ -21,10 +21,10 @@ function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
   </section>;
 }
 
-function MissionAction({ T, actionRef, onClick, children }) {
+function MissionAction({ T, actionRef, onClick, identity, children }) {
   return <button ref={actionRef} type="button" onClick={onClick} aria-haspopup="dialog"
     className={`kelvin-type-label kelvin-choice-press min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
-    {children}<ChevronRight size={16} className="shrink-0" aria-hidden="true" />
+    {identity && <IdentityOrb T={T} identity={identity} compact />}{children}<ChevronRight size={16} className="shrink-0" aria-hidden="true" />
   </button>;
 }
 
@@ -90,19 +90,18 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
       </div>
-      {onDaily && <MissionAction T={T} onClick={onDaily}>Practice for 3 minutes</MissionAction>}
+      {onDaily && <MissionAction T={T} onClick={onDaily} identity="round">Practice for 3 minutes</MissionAction>}
       {onDaily ? <button ref={actionRef} type="button" aria-haspopup="dialog" onClick={recall ? onRecall : onOpen}
-        className={`kelvin-choice-press kelvin-type-caption min-h-11 w-full rounded-full px-3 ${T.chip}`}>
+        className={`kelvin-choice-press kelvin-type-caption flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 ${T.chip}`}>
+        {recall && <IdentityOrb T={T} identity="lessonReview" compact />}
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'start' || course ? 'Start mission' : `Start Chapter ${chapter.num}`}
-      </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen}>
+      </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen} identity={recall ? "lessonReview" : undefined}>
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
       </MissionAction>}
-      {practiceWeek?.today && <p className={`kelvin-type-caption flex items-center gap-2 ${T.sub}`}>
-        <Check size={15} className="shrink-0" aria-hidden="true" /> {practiceGoalLabel(practiceWeek)}
-      </p>}
+      {practiceWeek?.today && <IdentityNote T={T} identity="round">{practiceGoalLabel(practiceWeek)}</IdentityNote>}
       {!onDaily && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
         className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 ${T.chip}`}>
-        <Zap size={15} className="shrink-0" aria-hidden="true" /> Try 3 practice questions
+        <IdentityOrb T={T} identity="round" compact /> Try 3 practice questions
       </button>}
       {recall && <button type="button" onClick={onSkipRecall}
         className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>Keep going instead</button>}
