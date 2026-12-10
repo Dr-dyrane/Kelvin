@@ -15,6 +15,8 @@ Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass,
 
 Apple recommends [Regular and Clear for different jobs](https://developer.apple.com/design/human-interface-guidelines/materials), and [avoids stacking glass or applying it to a full table of content](https://developer.apple.com/videos/play/wwdc2025/219/). A successful glass surface preserves both background atmosphere and control legibility. It should never depend on color or movement alone.
 
+Before adding a view or control, look for an existing one that does the same job. Update or reuse it rather than starting a parallel pattern. The offline launch uses one centered, filled Kelvin orb; loading feedback appears only if opening takes longer, and there is no required splash delay.
+
 ## Where the experience stands
 
 - **Established:** shared theme and type tokens; semantic color and icon identity; four recognizable destinations; edge-to-edge mobile bottom sheets with one step at a time; predictable touch, focus, and motion. Stories offer paced, illustrated review; Path is still the primary learning route.

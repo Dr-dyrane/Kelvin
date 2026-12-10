@@ -13,7 +13,9 @@ test('the branded launch is HTML, includes inline art, and respects reduced moti
   assert(end > start);
   const shell = source.slice(start, end);
   assert.match(shell, /<svg[^>]*viewBox=/);
-  assert.match(shell, />Kelvin<\/p>/);
+  assert.match(shell, /role="status">Opening Kelvin…<\/p>/);
+  assert.match(shell, /class="kelvin-boot-dots"><i><\/i><i><\/i><i><\/i>/);
+  assert.doesNotMatch(shell, /stroke=|kelvin-boot-wordmark|kelvin-boot-spinner/);
   assert.doesNotMatch(shell, /<(?:link|img|script)[^>]*(?:src|href)=/);
   assert.match(source, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(shell, /role="status"/);
