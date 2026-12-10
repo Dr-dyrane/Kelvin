@@ -58,7 +58,7 @@
     fill: none;
     pointer-events: none;
   }
-  .kelvin-trail-contact { stroke: var(--kelvin-trail-lift-shadow); opacity: .33; translate: 0 2px; }
+  .kelvin-trail-contact { stroke: var(--kelvin-trail-lift-shadow); opacity: .5; translate: 0 3px; }
   .kelvin-trail-track > svg path {
     vector-effect: non-scaling-stroke;
     stroke-linecap: round;
@@ -140,11 +140,16 @@
     --trail-title-reveal: 0%;
     opacity: 1;
   }
-  .kelvin-path-trail:has(.kelvin-trail-stop > button:focus-visible) .kelvin-trail-stop > button:not(:focus-visible) .kelvin-trail-caption {
-    --trail-title-reveal: 100%;
-    opacity: 0;
+  @media (prefers-reduced-motion: reduce) {
+    .kelvin-trail-caption { opacity: 1; }
   }
-  @media (hover: hover) and (pointer: fine) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-path-trail:has(.kelvin-trail-stop > button:focus-visible) .kelvin-trail-stop > button:not(:focus-visible) .kelvin-trail-caption {
+      --trail-title-reveal: 100%;
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .kelvin-path-trail:not(:has(.kelvin-trail-stop > button:focus-visible)):has(.kelvin-trail-stop > button:hover)
       .kelvin-trail-stop > button:not(:hover) .kelvin-trail-caption {
       --trail-title-reveal: 100%;
@@ -189,14 +194,24 @@
     .kelvin-trail-stop[data-side="right"] .kelvin-trail-title {
       clip-path: inset(0 0 0 var(--trail-title-reveal, 100%));
     }
+    .kelvin-trail-waypoint::before {
+      content: "";
+      position: absolute;
+      inset: auto 7px 1px;
+      height: 12px;
+      background: radial-gradient(ellipse, var(--kelvin-trail-lift-shadow), transparent 72%);
+      opacity: var(--trail-contact-opacity, 0);
+    }
     .kelvin-trail-face {
       scale: var(--trail-press, 1);
-      transform: perspective(360px) translate3d(0, 0, -9px);
-      transition: transform var(--kelvin-motion-trail-lift) var(--kelvin-ease-settle), scale var(--kelvin-motion-trail-press) var(--kelvin-ease-settle);
+      transform: perspective(390px) var(--trail-depth-transform, translate3d(0, 0, 0));
+      transition: scale var(--kelvin-motion-trail-press) var(--kelvin-ease-settle);
     }
     .kelvin-trail-stop > button:active { --trail-press: .92; }
-    .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-face {
-      transform: perspective(360px) translate3d(0, -4px, 37px) rotateX(7deg);
+    .kelvin-trail-stop > button:focus-visible .kelvin-trail-face { transform: perspective(390px) translate3d(0, -2px, 16px); }
+    :root[data-kelvin-appearance="contrast"] .kelvin-trail-waypoint .kelvin-trail-face { transform: none; }
+    @media (prefers-contrast: more), (forced-colors: active) {
+      .kelvin-trail-waypoint .kelvin-trail-face { transform: none; }
     }
   }
 

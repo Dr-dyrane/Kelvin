@@ -160,3 +160,5 @@ stays in the loop. This prediction is ungraded and separate from the
 walkthrough questions and exam.
 
 The guided Refrigeration Basics cooling model also offers an optional trace after the four parts have been shown. The markers follow the model as it rotates. A clean four-part run earns one local Cooling loop badge; a run with a miss still lets the learner finish and retry from a new angle. The guided quiz and exam results do not count this exercise.
+
+On Path, the Oath trail uses scroll position to ease the lesson orbs through depth without moving their touch targets. One label takes focus at a time; the nearby orbs remain visible, connected by the ribbon. The browser still owns scrolling. A small optional settling motion only runs after a nearby vertical gesture stops. With Reduce Motion the trail is flat and lesson labels stay visible.
