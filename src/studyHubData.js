@@ -1,4 +1,5 @@
 import { CORE_DRILLS } from './coreDrills.js';
+import { NEXT_DAY_RECALL_KEY, restoreRecall } from './nextDayRecall.js';
 import { PRACTICE_DAYS_KEY } from './dailyPractice.js';
 import { restoreRoundState } from './quickRound.js';
 
@@ -36,6 +37,7 @@ const types = {
   kelvin_missed_v41: ids,
   kelvin_best_proc_v41: value => Number.isInteger(value) && value >= 0 && value <= 25,
   kelvin_quick_round_v41: plain,
+  [NEXT_DAY_RECALL_KEY]: plain,
   [PRACTICE_DAYS_KEY]: value => Array.isArray(value) && value.length <= 30
     && value.every(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)),
   [SCORES_KEY]: value => Array.isArray(value) && value.length <= 30 && value.every(validScore),
@@ -69,6 +71,7 @@ export function inspectStudyBackup(text) {
   if (envelope?.format !== 'kelvin-study' || envelope.version !== 1 || !plain(envelope.records)) throw new Error('This file isn’t a supported Kelvin backup.');
   const records = Object.fromEntries(Object.entries(envelope.records).filter(([key, value]) =>
     Object.hasOwn(types, key) && types[key](value) && safeTree(value)));
+  if (Object.hasOwn(records, NEXT_DAY_RECALL_KEY)) records[NEXT_DAY_RECALL_KEY] = restoreRecall(records[NEXT_DAY_RECALL_KEY]);
   if (Object.hasOwn(records, 'kelvin_quick_round_v41')) records.kelvin_quick_round_v41 = restoreRoundState(records.kelvin_quick_round_v41);
   if (!Object.keys(records).length) throw new Error('This backup doesn’t contain any study data Kelvin can restore.');
   return records;

@@ -51,7 +51,8 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered }) {
+  const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -90,16 +91,19 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
       </div>
-      {onDaily && <MissionAction T={T} onClick={onDaily} identity="round">Practice for 3 minutes</MissionAction>}
-      {onDaily ? <button ref={actionRef} type="button" aria-haspopup="dialog" onClick={recall ? onRecall : onOpen}
+      {practiceAction && <MissionAction T={T} onClick={practiceAction} identity={onMemoryCheck ? "lessonReview" : "round"}>
+        {onMemoryCheck ? 'Check your memory' : 'Practice for 3 minutes'}
+      </MissionAction>}
+      {practiceAction ? <button ref={actionRef} type="button" aria-haspopup="dialog" onClick={recall ? onRecall : onOpen}
         className={`kelvin-choice-press kelvin-type-caption flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 ${T.chip}`}>
         {recall && <IdentityOrb T={T} identity="lessonReview" compact />}
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'start' || course ? 'Start mission' : `Start Chapter ${chapter.num}`}
       </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen} identity={recall ? "lessonReview" : undefined}>
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
       </MissionAction>}
+      {remembered && <IdentityNote T={T} identity="lessonRemembered">Remembered · {remembered}</IdentityNote>}
       {practiceWeek?.today && <IdentityNote T={T} identity="round">{practiceGoalLabel(practiceWeek)}</IdentityNote>}
-      {!onDaily && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
+      {!practiceAction && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
         className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 ${T.chip}`}>
         <IdentityOrb T={T} identity="round" compact /> Try 3 practice questions
       </button>}

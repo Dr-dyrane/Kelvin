@@ -1,7 +1,7 @@
 export const PRACTICE_DAYS_KEY = 'kelvin_practice_days_v1';
 export const PRACTICE_TARGET = 3;
 
-function localDay(date) {
+export function localDay(date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0')).join('-');
 }

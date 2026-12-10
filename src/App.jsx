@@ -40,6 +40,9 @@ import { actionableReview, addStudyScore, PROFILE_KEY, SCORES_KEY } from './stud
 import { parseReviewTarget } from './reminderPlan.js';
 import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
+import NextDayRecallSheet from './NextDayRecallSheet.jsx';
+import { NEXT_DAY_RECALL_KEY, dueRecall, latestRemembered, recordRecallAnswer, recordRecallMiss, restoreRecall } from './nextDayRecall.js';
+import { quickReviewFor } from './quickReview.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
@@ -118,6 +121,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [bestProctor, setBestProctor] = useStore('kelvin_best_proc_v41', 0);
   const [practiceDays, setPracticeDays] = useStore(PRACTICE_DAYS_KEY, []);
   const week = practiceWeek(Array.isArray(practiceDays) ? practiceDays : [], nowMs);
+  const [recallSaved, setRecallSaved] = useStore(NEXT_DAY_RECALL_KEY, {});
+  const recallLog = useMemo(() => restoreRecall(recallSaved), [recallSaved]);
+  const dueMemory = dueRecall(recallLog, nowMs);
+  const recalledId = latestRemembered(recallLog);
+  const [memoryCheck, setMemoryCheck] = useState(null);
+  const memoryOpener = useRef(null);
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
 
   const reelScrollRef = useRef(null);
@@ -175,7 +184,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || studyMenuOpen || (hubPage && !wide));
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || memoryCheck || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || studyMenuOpen || (hubPage && !wide));
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -340,6 +349,33 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     quickRoundLaunch.current = event.currentTarget;
     sfx.tap();
     setQuickRoundOpen('daily');
+  }
+  function openMemoryCheck(event) {
+    if (!dueMemory) return;
+    memoryOpener.current = event.currentTarget;
+    sfx.tap();
+    setMemoryCheck(dueMemory);
+  }
+  function closeMemoryCheck() {
+    setMemoryCheck(null);
+    if (!memoryOpener.current?.isConnected) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
+  }
+  function answerMemoryCheck(item, correct) {
+    const at = Date.now();
+    const next = recordRecallAnswer(recallLog, item, correct, at);
+    if (next === recallLog) return false;
+    setRecallSaved(next);
+    setNowMs(at);
+    if (correct) setMissedIds(ids => ids.filter(id => id !== item.id));
+    else setMissedIds(ids => ids.includes(item.id) ? ids : [...ids, item.id]);
+    return true;
+  }
+  function logQuickAnswer(id, correct) {
+    setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id]);
+    if (correct) return;
+    const at = Date.now();
+    setRecallSaved(value => recordRecallMiss(restoreRecall(value), id, at));
+    setNowMs(at);
   }
   function completeQuickRound(id, score) {
     logScore('quick', id, score);
@@ -654,6 +690,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
               onDaily={!week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
+              onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
+              remembered={recalledId ? quickReviewFor(recalledId).title : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
@@ -826,6 +864,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
+      {memoryCheck && <NextDayRecallSheet T={T} item={memoryCheck} sfx={sfx} muted={muted} opener={memoryOpener}
+        onClose={closeMemoryCheck} onAnswer={answerMemoryCheck} />}
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'}
         daily={quickRoundOpen === 'daily' ? { dueChapter: nextReview?.num, nextChapter: missionTarget.num, basics: week.count === 0 } : undefined}
         muted={muted} week={week} onCorrectMiss={correctQuickMiss} returnFocusRef={quickRoundLaunch}
@@ -834,7 +874,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           setQuickRoundOpen(false);
           if (restorePath) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
         }}
-        onResult={(id, correct) => setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id])} />}
+        onResult={logQuickAnswer} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
         completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
         onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice}

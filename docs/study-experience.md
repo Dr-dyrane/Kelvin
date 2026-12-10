@@ -130,3 +130,14 @@ cached. Each picture is followed by one new example and immediate feedback.
 The reference walkthrough keeps its direct step controls. The three checks
 are original practice, not claims about an instructor’s quiz or the ESCO
 question bank. A session result is not proctor credit or durable mastery.
+
+### A later-day memory check
+
+A Quick Round miss puts its exact Core concept in the next-day queue. Same-day
+correction and its badge do not mark the Path concept Remembered. On a later
+local date, Path offers an unused example with no hint before the answer.
+Only a correct answer to that example earns the concept-specific marker.
+An unsuccessful example stays missed in ordinary review; another delayed
+check is offered only when an unused example exists. Memory checks are stored
+with local progress and included in backups; they do not change exam scores,
+weekly Quick Round counts, or whole-chapter mastery.
