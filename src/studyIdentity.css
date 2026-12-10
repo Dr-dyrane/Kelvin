@@ -42,6 +42,18 @@
       0 3px 5px -2px var(--kelvin-identity-shadow),
       0 3px 12px -4px var(--kelvin-identity-glow);
   }
+  /* Paint only the blue glyph orbs like the K icon. Content cards and
+     illustrations still use the semantic blue tone and its matching ink. */
+  .kelvin-identity-orb.kelvin-tone--blue {
+    --tone-solid: var(--kelvin-icon-blue-trail);
+    --kelvin-identity-lip: rgb(255 255 255 / 24%);
+    --kelvin-identity-floor: rgb(0 19 58 / 24%);
+    color: var(--kelvin-solid-ink);
+    background-color: var(--kelvin-icon-blue-end);
+    background-image:
+      radial-gradient(ellipse at 30% 17%, rgb(255 255 255 / 10%), transparent 53%),
+      linear-gradient(135deg, var(--kelvin-icon-blue-start), var(--kelvin-icon-blue-end));
+  }
   .kelvin-identity-orb--neutral {
     --tone-soft: var(--kelvin-inset);
     --tone-solid: var(--kelvin-inset);
@@ -49,12 +61,12 @@
   :root[data-kelvin-appearance="dark"] .kelvin-identity-orb[data-orb-role] {
     --kelvin-identity-glow: color-mix(in srgb, var(--tone-ink) 42%, transparent);
   }
-  :root[data-kelvin-appearance="contrast"] .kelvin-identity-orb[data-orb-role] {
+  :root[data-kelvin-appearance="contrast"] .kelvin-identity-orb:is([data-orb-role], .kelvin-tone--blue) {
     background-image: none;
     box-shadow: none;
   }
   @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-    .kelvin-identity-orb[data-orb-role] { background-image: none; box-shadow: none; }
+    .kelvin-identity-orb:is([data-orb-role], .kelvin-tone--blue) { background-image: none; box-shadow: none; }
   }
   .kelvin-identity-orb svg { inline-size: 1.125rem; block-size: 1.125rem; }
   .kelvin-identity-orb--small { inline-size: 1.875rem; block-size: 1.875rem; }
@@ -140,7 +152,7 @@
     .kelvin-identity-row:hover:not(:active) { background: color-mix(in srgb, currentColor 6%, transparent); }
   }
   @media (forced-colors: active) {
-    .kelvin-identity-orb {
+    .kelvin-identity-orb, .kelvin-identity-orb.kelvin-tone--blue {
       background: Canvas;
       color: CanvasText;
       box-shadow: none;

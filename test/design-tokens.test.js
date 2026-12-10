@@ -64,3 +64,17 @@ test('display, scan-first rows and exam stems use distinct type roles', () => {
   assert.match(type, /\.kelvin-type-question \{[^}]*font-weight: var\(--kelvin-weight-semibold\)/);
   for (const assessment of ['ExamSheet.jsx', 'UniversalExam.jsx']) assert.match(read(assessment), /kelvin-type-question/);
 });
+
+
+test('blue orb colors stay aligned with the icon registered in the manifest', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+  const iconPath = manifest.icons.find(icon => icon.type === 'image/svg+xml').src;
+  const svg = readFileSync(new URL('../public' + iconPath, import.meta.url), 'utf8');
+  const stops = [...svg.matchAll(/stop-color="(#[0-9a-f]{6})"/gi)].map(match => match[1].toLowerCase());
+  assert.deepEqual(['icon-blue-start', 'icon-blue-end'].map(role => resolve(light, role)), stops);
+  const ink = resolve(light, 'solid-ink');
+  // Allow the full amount of the white catchlight at the brightest blue.
+  const highlight = stops[0].slice(1).match(/../g).map(part => Math.round(0.9 * parseInt(part,16) + 0.1 * 255).toString(16).padStart(2,'0')).join('');
+  assert.ok(ratio(ink, '#' + highlight) >= 3, 'white glyph stays clear on the highlight');
+  assert.ok(ratio(ink, stops[1]) >= 4.5, 'flattened contrast orb');
+});

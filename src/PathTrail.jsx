@@ -36,7 +36,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
   const track = useMemo(() => projector ? projector(positions, STEP, FIRST_Y) : trackFor(positions), [positions, projector]);
 
   return (
-    <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': tone.hex }}>
+    <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': unit.tone === 'blue' ? 'var(--kelvin-icon-blue-trail)' : tone.hex }}>
       <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
         headingId={heading} progress={[done, total]} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
       <div className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>

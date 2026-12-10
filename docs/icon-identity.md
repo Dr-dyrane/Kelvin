@@ -17,3 +17,11 @@ use the emerald medal; the badge collection entry is neutral whether empty or fu
 Keep the meaning visible in the label and glyph, not in the color alone.
 These roles share a subtle token-derived halo in dark appearance; contrast and
 system preferences flatten it. They don't change technical chart and safety colors.
+
+
+### Kelvin blue
+
+Blue identity orbs use the two gradient stops from the K icon registered in the
+PWA manifest. The white glyph stays clear at the brightest part; high contrast
+flattens the material. The blue Path trail follows the same palette. Blue text,
+question feedback, refrigerant charts, and safety colors keep their own tokens.
