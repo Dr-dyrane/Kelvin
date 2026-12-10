@@ -1,0 +1,12 @@
+import CoolingCutaway from './CoolingCutaway.jsx';
+import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
+import { BASICS_CASE as CASE } from './refrigerationBasics.js';
+
+export default function RefrigerationVisual({ topic, lens, sfx, T, row, onRow, full = false, cutaway = false }) {
+  if (topic === 'chart') return <ChapterFigure chapter={6} lens={lens} T={T} sfx={sfx} surface="sheet"
+    guide={{ row, onRow, full }} />;
+  if (topic === 'cycle' && cutaway) return <CoolingCutaway T={T} sfx={sfx} lens={lens} />;
+  const manifold = topic === 'gauges' || topic === 'tools';
+  return <InteractiveStage kind="cycle" chapter={manifold ? 7 : 5} lens={lens} T={T} sfx={sfx}
+    guide sample={manifold ? CASE : undefined} />;
+}

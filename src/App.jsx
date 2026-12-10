@@ -47,7 +47,7 @@ import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPract
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
-import { BASICS_ENTRY, isBasicsEntry, stripBasicsEntry } from './refrigerationBasics.js';
+import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -148,6 +148,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const guideReturn = useRef(null);
   const basicsEntry = useRef(typeof window !== 'undefined' && isBasicsEntry(window.location.search));
   const [guideId, setGuideId] = useState(basicsEntry.current ? BASICS_ENTRY : null);
+  const [basicsSaved, setBasicsProgress] = useStore(BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS);
+  const basicsProgress = useMemo(() => restoreBasicsProgress(basicsSaved), [basicsSaved]);
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
@@ -258,6 +260,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall';
+  const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
+  const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start refrigeration basics' : 'Continue refrigeration basics';
   useEffect(() => {
     if (tab !== 'path') { setPathActionVisible(true); return undefined; }
     const button = pathAction.current;
@@ -266,7 +270,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       { rootMargin: '0px 0px -72px 0px', threshold: 0 });
     observer.observe(button);
     return () => observer.disconnect();
-  }, [tab, trailView]);
+  }, [tab, trailView, basicsPrimary]);
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
     : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
       ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
@@ -276,6 +280,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     guideFromDirectory.current = false;
     guideReturn.current = null;
     setGuideId(id);
+  }
+  function closeGuide() {
+    const opener = guideOpener.current;
+    if (guideId === BASICS_ENTRY && tab === 'path' && !opener?.isConnected) {
+      requestAnimationFrame(() => pathAction.current?.focus({ preventScroll: true }));
+    }
+    setGuideId(null);
   }
   function openManual(chapter, opener = document.activeElement) {
     manualOpener.current = opener;
@@ -400,6 +411,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setActiveChId(id);
   }
   function openMission(event) {
+    if (basicsPrimary) { openGuide(BASICS_ENTRY, event?.currentTarget ?? pathAction.current); return; }
+    openCoreMission(event);
+  }
+  function openCoreMission(event) {
     if (!resumed && doneCount === CORE_PATH.length) { advanceTrack(event); return; }
     sfx.tap(); openPathLesson(missionTarget.id, event?.currentTarget ?? pathAction.current);
   }
@@ -442,6 +457,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     reelFilter, labTab, lastLabTool: lastLabTool.current, recall: focus === 'recall' && !reviewChapter, complete: focus === 'complete' });
   const dockShortcut = tab === 'path' && typeTrail
     ? { label: trailProgress.next ? `Continue ${typeTrail.section}` : handoff.label, Icon: ChevronRight, onPress: openTypeMission }
+    : tab === 'path' && basicsPrimary ? { label: basicsActionLabel, Icon: ChevronRight, onPress: openMission }
     : action ? {
     ...action,
     ...(tab === 'path' && action.command === 'proctor' ? { label: handoff.label } : {}),
@@ -589,7 +605,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
       total: track.lessons.length, done: typeTrailStatus(track, typeCompleted, null).finished }))];
 
-  const hubPrimaryLabel = (typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson'
+  const hubPrimaryLabel = basicsPrimary ? basicsActionLabel : (typeTrail ? trailProgress.resuming : Boolean(resumed)) ? 'Continue lesson'
     : (typeTrail ? trailProgress.next : doneCount < CORE_PATH.length) ? 'Start next lesson' : handoff.label;
 
   if (showWarmup) return (
@@ -693,6 +709,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
               remembered={recalledId ? quickReviewFor(recalledId).title : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
+              basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel} onCoreMission={openCoreMission}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
@@ -834,7 +851,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx}
         onChoose={id => { sfx.tap(); guideFromDirectory.current = true; setGuideId(id); }}
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
-        restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={() => setGuideId(null)} />}
+        restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={closeGuide}
+        basicsProgress={basicsProgress} onBasicsProgress={setBasicsProgress} />}
       {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
         onClose={() => setTrailChapter(null)}

@@ -166,3 +166,23 @@ On Path, the Oath trail uses scroll position to ease the lesson orbs through dep
 The Core trail pilots camera travel in Unit 2 only. The camera looks ahead along the ribbon and the illuminated ribbon bends with scroll progress, while its endpoints remain registered to stationary lesson controls. The original trail remains available without the projection asset or with Reduce Motion.
 
 Use one teaching idea and its illustration before practice. A checkpoint preview introduces the idea and opens the lesson from its footer. The longer lesson keeps the opening explanation visible, with optional live diagrams, glossary, and shop notes in sheets. Guided Core missions show the idea before the ungraded case; scored questions and saved-progress formats are unchanged. Continue sits below the lesson scrollport rather than covering the final diagram or answer.
+
+### Refrigeration Basics: teaching and coverage contract (printed pp. 3–4)
+
+The first-time Core Path leads to Basics. Existing learners resume their course,
+and new learners can go straight to Core lessons if they prefer. The class deep
+link opens Basics directly. This primer does not award course or exam credit.
+
+| Required idea | Where it is taught | Fresh check |
+| --- | --- | --- |
+| Where the evaporator absorbs heat and the condenser rejects it | Follow the heat: cutaway and heat path | Locate heat pickup in another example |
+| Compressor and metering device divide the pressure sides; flash gas and exit states | Find high and low: divided loop and state callouts | Identify the device that changes pressure |
+| Saturation and reading the correct P/T column | Read the chart: Figure 2 worked lookup | Predict the effect of a changed saturation pressure |
+| Blue, red, yellow and the line clamp; suitable instruments and low-loss fittings | Know the gauges: clickable manifold and field note | Choose the instrument for a direct reading |
+| Measured versus reference temperature; superheat and distinction from subcooling | Work out superheat: labeled readings and worked subtraction | Apply the subtraction to a new pair of readings |
+| Recovery versus dehydration and their units | Use the right units: side-by-side meaning in two simple rows | Choose units from the job described |
+
+The route and current step are visible without revealing answers. Every result
+links to that topic and another original example; an incorrect answer is never
+marked as learned. Full figures remain in the reference path. Progress is stored
+locally on the device and is separate from scored assessments.

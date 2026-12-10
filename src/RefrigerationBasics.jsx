@@ -1,0 +1,151 @@
+import { useRef, useState } from 'react';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import { PhasePane } from './learningUI.jsx';
+import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { useIso } from './appHooks.js';
+import RefrigerationVisual from './RefrigerationVisual.jsx';
+import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE } from './refrigerationBasics.js';
+
+const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
+const secondary = 'kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
+
+function RouteOutline({ T, answers, index, started }) {
+  return <ol className="kelvin-identity-group">
+    {ROUTE.map(({ id, short, identity }, i) => <li key={id} aria-current={started && i === index ? 'step' : undefined}
+      className="flex min-h-11 min-w-0 items-center gap-2 px-2 py-1">
+      <IdentityOrb T={T} identity={identity} compact />
+      <span className="kelvin-type-row-title min-w-0 flex-1">{short}</span>
+      <span className={`kelvin-type-caption shrink-0 tabular-nums ${T.sub}`}>{!started ? i + 1 :
+        i === index ? 'Current' : answers[id] === true ? 'Got it' : answers[id] === false ? 'Revisit' : 'Up next'}</span>
+    </li>)}
+  </ol>;
+}
+
+function WorkedMath({ T }) {
+  return <figure className={`rounded-[22px] px-3 py-3 space-y-2 ${T.well}`}>
+    <figcaption className="kelvin-type-label">An example on the vapor line</figcaption>
+    <div className={`kelvin-type-caption space-y-1 tabular-nums ${T.sub}`}>
+      <p>{CASE.pipe}°F measured at the pipe</p>
+      <p>{CASE.saturation}°F looked up on the chart</p>
+    </div>
+    <p className="kelvin-type-headline tabular-nums">{CASE.pipe}°F − {CASE.saturation}°F = {CASE.pipe - CASE.saturation}°F superheat</p>
+  </figure>;
+}
+
+function LearnTopic({ T, lens, sfx, topic, row, setRow }) {
+  if (topic.id === 'gauges') return <>
+    <WorkedMath T={T} />
+    <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
+  </>;
+  if (topic.id === 'units') return <div className={`rounded-[22px] px-3 py-3 space-y-3 ${T.well}`}>
+    <IdentityNote T={T} identity="storyRecovery">Recover refrigerant: psig, in. Hg or mm Hg</IdentityNote>
+    <IdentityNote T={T} identity="vacuum">Dry the system: microns on a deep-vacuum gauge</IdentityNote>
+  </div>;
+  return <>
+    <RefrigerationVisual topic={topic.id} cutaway {...{ row, onRow: setRow, lens, T, sfx }} />
+    {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
+    {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
+  </>;
+}
+
+export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress }) {
+  const { phase, index, answers, attempt, review } = progress;
+  const topic = ROUTE[index];
+  const question = review ? topic.retry : topic;
+  const [view, setView] = useState(null);
+  const [row, setRow] = useState(CASE.saturation);
+  const heading = useRef(null);
+  const fullButton = useRef(null);
+  const routeButton = useRef(null);
+  const intendedFocus = useRef(null);
+  const immediate = useRef(progress);
+  immediate.current = progress;
+  const page = view ?? phase;
+  const key = `${page}:${index}:${review}`;
+  const compact = ['overview', 'outline', 'result'].includes(page);
+  useIso(() => {
+    const target = intendedFocus.current === 'table' ? fullButton.current : intendedFocus.current === 'outline' ? routeButton.current : heading.current;
+    if (intendedFocus.current && target) {
+      target.closest('dialog')?.querySelector('.kelvin-choice-sheet-body')?.scrollTo(0, 0);
+      target.focus({ preventScroll: true });
+    }
+    intendedFocus.current = null;
+  }, [key]);
+  function dispatch(action) {
+    const previous = immediate.current;
+    const next = advanceBasics(previous, action);
+    if (next === previous) return;
+    immediate.current = next;
+    if (action.type === 'pick') (action.index === question.answer ? sfx.ok : sfx.err)();
+    else { sfx.tap(); intendedFocus.current = 'heading'; }
+    if (index !== next.index) setRow(CASE.saturation);
+    onProgress(next);
+  }
+  function openView(name) {
+    sfx.tap();
+    intendedFocus.current = name ? 'heading' : view;
+    if (name === 'table' || view === 'table') setRow(CASE.saturation);
+    setView(name);
+  }
+  const back = view ? () => openView(null)
+    : phase === 'check' || (phase === 'learn' && review) ? () => dispatch({ type: 'back' }) : undefined;
+  const label = view === 'table' ? 'Full P/T table' : view === 'outline' ? 'Your learning route' : BASICS_TITLE;
+  const correctCount = ROUTE.filter(({ id }) => answers[id] === true).length;
+  const primary = (text, onClick, disabled = false) => <button type="button" onClick={onClick} disabled={disabled}
+    className={`${button} ${T.primary} disabled:opacity-60`}>{text}</button>;
+  const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
+    : page === 'outline' ? primary('Back to the lesson', () => openView(null))
+    : page === 'result' ? primary('Back to Path', onClose)
+    : page === 'learn' ? primary('Try one question', () => dispatch({ type: 'try' }))
+    : page === 'check' ? primary(review ? 'Back to results' : index === ROUTE.length - 1 ? 'See what you learned' : `Next: ${ROUTE[index + 1].short}`,
+        () => dispatch({ type: 'next' }), attempt === null) : undefined;
+
+  return <ChoiceSheet T={T} label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
+    onClose={onClose} returnFocusRef={returnFocusRef} onBack={back}
+    backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation' : 'Back to results'}
+    onEscape={view ? back : undefined}>
+    <PhasePane phase={key} fadeOnly>
+      <section className="min-w-0 space-y-3">
+        {page === 'overview' ? <>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">See how an AC moves heat</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
+          <RouteOutline T={T} answers={answers} index={index} started={false} />
+        </> : page === 'outline' ? <>
+          <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
+          <RouteOutline T={T} answers={answers} index={index} started />
+        </> : page === 'result' ? <>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">What you learned</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
+          <div className="kelvin-identity-group kelvin-sheet-directory">
+            {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
+              title={short} value={answers[id] ? 'Got it' : 'Revisit'} onClick={() => dispatch({ type: 'review', id })} />)}
+          </div>
+        </> : page === 'table' ? <>
+          <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
+          <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
+        </> : <>
+          <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
+            {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
+          </button>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
+          {page === 'learn' ? <>
+            <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>
+            <LearnTopic {...{ T, lens, sfx, topic, row, setRow }} />
+            {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
+          </> : <>
+            <div role="group" aria-label="Answer choices" className="grid gap-2">
+              {question.choices.map((choice, i) => <button type="button" key={choice} aria-disabled={attempt !== null}
+                aria-pressed={attempt === i} onClick={() => dispatch({ type: 'pick', index: i })}
+                className={`kelvin-choice-press kelvin-type-body min-h-11 w-full min-w-0 rounded-2xl px-3 py-2.5 text-left ${attempt === null
+                  ? T.sheetCard : i === question.answer ? T.C.emerald.soft : i === attempt ? T.C.amber.soft : T.sheetCard}`}>{choice}</button>)}
+            </div>
+            {attempt !== null && <div role="status" className={`space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? T.C.emerald.soft : T.C.amber.soft}`}>
+              <p className="kelvin-type-label">{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
+              <p className="kelvin-type-caption">{question.clue}</p>
+            </div>}
+          </>}
+        </>}
+      </section>
+    </PhasePane>
+  </ChoiceSheet>;
+}

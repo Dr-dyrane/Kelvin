@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { advanceBasics as act, basicsIsPrimary, BASICS_ROUTE as route, EMPTY_BASICS_PROGRESS as fresh, restoreBasicsProgress as restore } from '../src/refrigerationBasics.js';
+
+const send = (progress, type, extra = {}) => act(progress, { type, ...extra });
+function finishRoute() {
+  let p = send(fresh, 'start');
+  for (const [index, topic] of route.entries()) {
+    assert.equal(p.index, index);
+    assert.equal(p.phase, 'learn');
+    assert.equal(send(p, 'next'), p);
+    p = send(p, 'try');
+    const answer = index % 2 === 0 ? (topic.answer + 1) % topic.choices.length : topic.answer;
+    p = send(p, 'pick', { index: answer });
+    assert.equal(send(p, 'pick', { index: topic.answer }), p);
+    p = send(p, 'next');
+  }
+  return p;
+}
+
+test('all six required topics appear on the teaching route before their checks', () => {
+  assert.deepEqual(route.map(({ id }) => id), ['cycle', 'sides', 'chart', 'tools', 'gauges', 'units']);
+  assert.ok(route.every(t => t.note && t.page && t.identity && t.stem !== t.retry.stem && t.retry.choices[t.retry.answer]));
+  const p = finishRoute();
+  assert.equal(p.phase, 'result');
+  assert.equal(p.completed, true);
+  assert.deepEqual(Object.values(p.answers), [false, true, false, true, false, true]);
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(p))), p);
+});
+
+test('focused review uses a new example and preserves all other results', () => {
+  const p = finishRoute();
+  let q = send(p, 'review', { id: 'gauges' });
+  assert.equal(q.phase, 'learn');
+  assert.equal(q.review, true);
+  q = send(q, 'try');
+  q = send(q, 'pick', { index: route[q.index].retry.answer });
+  const restored = restore(JSON.parse(JSON.stringify(q)));
+  assert.deepEqual(restored, q);
+  q = send(restored, 'next');
+  assert.equal(q.phase, 'result');
+  assert.deepEqual(q.answers, { ...p.answers, gauges: true });
+});
+
+test('returning learners keep their lesson as the primary route', () => {
+  assert.equal(basicsIsPrimary(fresh, 0, false), true);
+  assert.equal(basicsIsPrimary(fresh, 0, true), false);
+  assert.equal(basicsIsPrimary(fresh, 2, false), false);
+  assert.equal(basicsIsPrimary(finishRoute(), 0, false), false);
+  assert.equal(restore({ phase: 'result', index: 999, completed: true, answers: { bogus: true } }).phase, 'overview');
+});

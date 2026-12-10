@@ -49,7 +49,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, onCoreMission }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -58,6 +58,19 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
+  if (basicsPrimary) return <MissionFrame T={T}>
+    <h1 className="kelvin-type-title">Refrigeration basics</h1>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+      <IdentityOrb T={T} identity="cycle" compact />
+      <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>See how cooling works, read the tools, and try it as you go.</p>
+    </div>
+    <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
+    <StudyTools label="Other ways to start">
+      <StudyTool identity="equipment" aria-haspopup="dialog" onClick={onCoreMission}>Start Core lessons</StudyTool>
+      <StudyTool identity="guide" aria-haspopup="dialog" onClick={onGuide} aria-label="Open Kelvin Guide">Guide</StudyTool>
+    </StudyTools>
+  </MissionFrame>;
+
   return (
     <MissionFrame T={T} onGuide={onGuide} onBasics={onBasics}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">

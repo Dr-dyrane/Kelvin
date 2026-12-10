@@ -34,3 +34,99 @@ export function stripBasicsEntry(url) {
   cleaned.searchParams.delete(BASICS_ENTRY);
   return cleaned.pathname + cleaned.search + cleaned.hash;
 }
+
+export const BASICS_PROGRESS_KEY = 'kelvin_basics_route_v1';
+const check = (stem, choices, answer, clue) => ({ stem, choices, answer, clue });
+const [heat, chart, gauges] = BASICS_STEPS;
+
+export const BASICS_ROUTE = Object.freeze([
+  {
+    ...heat, short: 'Follow the heat', identity: 'cycle', page: '3',
+    note: 'The indoor coil (evaporator) picks up heat as refrigerant boils. The outdoor coil (condenser) lets heat out as it condenses.',
+    retry: check('The coil behind a running fridge feels warm. Where is heat leaving the refrigerant?',
+      ['At the coil behind the fridge', 'At the coil inside the fridge'], 0,
+      'The back coil is the condenser. It releases heat picked up by the evaporator inside.'),
+  },
+  {
+    id: 'sides', short: 'Find high and low', identity: 'pressure', page: '3', title: 'Where does pressure change?',
+    note: 'The compressor raises vapor pressure. The metering device drops liquid pressure; some liquid flashes into vapor. These two parts divide the high and low sides.',
+    ...check('You follow the liquid line from the condenser. Which part is next to drop the pressure?',
+      ['Evaporator', 'Compressor', 'Metering device'], 2,
+      'The metering device is the high-to-low dividing point. The compressor is the low-to-high dividing point.'),
+    retry: check('The refrigerant leaves the indoor coil as low-pressure vapor. Which part raises its pressure?',
+      ['Compressor', 'Metering device'], 0, 'The compressor squeezes the vapor and sends it to the high side.'),
+  },
+  {
+    ...chart, short: 'Read the chart', identity: 'ptTable', page: '3–4',
+    note: 'At saturation, liquid and vapor coexist. For R‑32, find 133.1 psig in its column, then read across to 45°F.',
+    retry: check('You have a boiling R‑32 sample. Its pressure falls. What happens to its saturation temperature?',
+      ['It rises', 'It falls'], 1, 'For the same refrigerant at saturation, lower pressure means a lower saturation temperature.'),
+  },
+  {
+    id: 'tools', short: 'Know the gauges', identity: 'pressure', page: '4', title: 'What does each tool read?',
+    note: 'Blue reads the low side in psig or vacuum in in. Hg. Red reads high-side pressure. Yellow connects service equipment. The clamp measures pipe temperature.',
+    ...check('You need the actual suction pipe temperature. Which tool gives it directly?',
+      ['Blue pressure gauge', 'Red pressure gauge', 'Pipe clamp thermometer'], 2,
+      'A clamp reads the pipe directly. Pressure helps you look up a saturation temperature instead.'),
+    retry: check('Which gauge reads both low-side pressure and vacuum?',
+      ['Red high-side gauge', 'Blue compound gauge'], 1, 'The blue compound gauge reads low-side pressure in psig and vacuum in inches of mercury.'),
+  },
+  {
+    ...gauges, id: 'gauges', short: 'Work out superheat', identity: 'pt', page: '4', title: 'How much warmer is the vapor?',
+    note: 'Superheat is how much warmer the suction vapor is than its saturation temperature. Subtract the chart temperature from the actual pipe temperature.',
+    retry: check('The vapor pipe is 54°F and the chart gives 46°F. What’s the superheat?',
+      ['8°F', '46°F', '54°F'], 0, 'Subtract the saturation reference from the measured vapor temperature: 54°F − 46°F = 8°F.'),
+  },
+  {
+    id: 'units', short: 'Use the right units', identity: 'vacuum', page: '4', title: 'Are you recovering or drying?',
+    note: 'Recovery removes refrigerant. Deep evacuation with a vacuum pump removes air and moisture. The word “evacuation” can mean either in a question, so look for the job and its units.',
+    ...check('A question asks for the vacuum-pump reading during deep dehydration. Which unit belongs there?',
+      ['psig', 'Microns', 'Degrees Fahrenheit'], 1,
+      'Use microns for deep vacuum. Recovery targets may be listed in psig, inches of Hg, or millimeters of Hg.'),
+    retry: check('A recovery requirement lists a target in inches of mercury. Is that automatically a deep-vacuum drying target?',
+      ['Yes, all evacuation targets are the same', 'No, identify which job the question describes'], 1,
+      'Recovery and deep-vacuum drying are different jobs. A micron gauge measures the deep vacuum during drying.'),
+  },
+]);
+
+export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, answers: {}, review: false, attempt: null, completed: false });
+
+export function restoreBasicsProgress(raw) {
+  if (!raw || typeof raw !== 'object') return EMPTY_BASICS_PROGRESS;
+  const answers = Object.fromEntries(BASICS_ROUTE.flatMap(({ id }) =>
+    typeof raw.answers?.[id] === 'boolean' ? [[id, raw.answers[id]]] : []));
+  const completed = Object.keys(answers).length === BASICS_ROUTE.length && raw.completed === true;
+  const phase = raw.phase === 'result' && completed ? 'result' : ['learn', 'check'].includes(raw.phase) ? raw.phase : 'overview';
+  const index = Number.isInteger(raw.index) && BASICS_ROUTE[raw.index] ? raw.index : 0;
+  const review = completed && raw.review === true && (phase === 'learn' || phase === 'check');
+  const item = review ? BASICS_ROUTE[index].retry : BASICS_ROUTE[index];
+  const attempt = (phase === 'check' || phase === 'learn') && Number.isInteger(raw.attempt) && item.choices[raw.attempt] != null ? raw.attempt : null;
+  return { phase, index, answers, review, attempt, completed };
+}
+
+export function basicsIsPrimary(progress, doneCount, resumed) {
+  return !progress.completed && doneCount === 0 && !resumed;
+}
+
+export function advanceBasics(progress, action) {
+  const { phase, index, answers, review, attempt } = progress;
+  const topic = BASICS_ROUTE[index];
+  const item = review ? topic.retry : topic;
+  if (action.type === 'start' && phase === 'overview') return { ...progress, phase: 'learn' };
+  if (action.type === 'review' && phase === 'result' && Object.hasOwn(answers, action.id)) {
+    return { ...progress, phase: 'learn', index: BASICS_ROUTE.findIndex(step => step.id === action.id), review: true, attempt: null };
+  }
+  if (action.type === 'try' && phase === 'learn') return { ...progress, phase: 'check' };
+  if (action.type === 'pick' && phase === 'check' && attempt === null && Number.isInteger(action.index) && item.choices[action.index] != null) {
+    return { ...progress, attempt: action.index, answers: { ...answers, [topic.id]: action.index === item.answer } };
+  }
+  if (action.type === 'next' && phase === 'check' && attempt !== null) {
+    if (review || index === BASICS_ROUTE.length - 1) return { ...progress, phase: 'result', completed: true, review: false, attempt: null };
+    return { ...progress, phase: 'learn', index: index + 1, attempt: null };
+  }
+  if (action.type === 'back') {
+    if (phase === 'check') return { ...progress, phase: 'learn' };
+    if (phase === 'learn' && review) return { ...progress, phase: 'result', review: false, attempt: null };
+  }
+  return progress;
+}
