@@ -178,7 +178,7 @@
     min-width: 0;
     max-width: var(--kelvin-page-width);
     margin-inline: auto;
-    padding-inline: var(--kelvin-gutter);
+    padding-inline: var(--kelvin-shell-gutter, var(--kelvin-gutter));
     padding-bottom: var(--kelvin-page-bottom, 9rem);
   }
   .kelvin-page > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--kelvin-section-gap); }

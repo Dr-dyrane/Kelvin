@@ -23,11 +23,11 @@
   @media (width < 48rem) {
     .kelvin-page {
       --kelvin-rail-extra: max(0px, calc((100vw - var(--safe-left) - var(--safe-right) - var(--kelvin-page-width)) / 2));
-      --kelvin-rail-left: calc(var(--kelvin-gutter) + var(--safe-left) + var(--kelvin-rail-extra));
-      --kelvin-rail-right: calc(var(--kelvin-gutter) + var(--safe-right) + var(--kelvin-rail-extra));
+      --kelvin-rail-left: calc(var(--kelvin-shell-gutter, var(--kelvin-gutter)) + var(--safe-left) + var(--kelvin-rail-extra));
+      --kelvin-rail-right: calc(var(--kelvin-shell-gutter, var(--kelvin-gutter)) + var(--safe-right) + var(--kelvin-rail-extra));
     }
     .kelvin-mobile-header {
-      --kelvin-header-edge: max(var(--kelvin-gutter), calc((100% - 36rem) / 2 + var(--kelvin-gutter)));
+      --kelvin-header-edge: max(var(--kelvin-shell-gutter, var(--kelvin-gutter)), calc((100% - var(--kelvin-page-width)) / 2 + var(--kelvin-shell-gutter, var(--kelvin-gutter))));
       grid-template-columns: var(--kelvin-chrome-target) minmax(0, 1fr) var(--kelvin-chrome-target);
       column-gap: 4px;
       align-items: center;

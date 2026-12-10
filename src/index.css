@@ -74,6 +74,8 @@ body,
 .kelvin-home-edge-wash { display: none; }
 
 @media (width < 48rem) {
+  .kelvin-mobile-shell { --kelvin-shell-gutter: .75rem; }
+
   :root[data-kelvin-appearance="dark"] .kelvin-home-edge-wash {
     display: block;
     position: fixed;
@@ -87,8 +89,8 @@ body,
 
   .kelvin-mobile-dock {
     bottom: calc(.75rem + var(--safe-bottom));
-    left: calc(1rem + var(--safe-left));
-    right: calc(1rem + var(--safe-right));
+    left: calc(var(--kelvin-shell-gutter) + var(--safe-left));
+    right: calc(var(--kelvin-shell-gutter) + var(--safe-right));
   }
 
   /* Keep the last item reachable above the floating dock at the end of the scroll. */
