@@ -203,7 +203,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
               onClick={() => { sfx?.tap(); update({ ...attempt, flags: { ...attempt.flags, [qKey]: !flagged } }); }}>
               <Flag className="size-3" aria-hidden="true" />{flagged ? 'Flagged' : 'Flag'}</button>
           </div>
-          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-headline break-words">{q.stem}</h2>
+          <h2 ref={titleRef} tabIndex={-1} className="kelvin-type-question break-words">{q.stem}</h2>
           <div role="group" aria-label="Answer choices" className="space-y-2">
             {options.map(({ item }) => {
               const selected = attempt.answers[qKey] === item;

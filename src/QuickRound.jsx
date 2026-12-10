@@ -133,7 +133,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
         {q.source && <a className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}
           aria-label={q.source.label} href={q.source.url} target="_blank" rel="noreferrer">Read more ↗</a>}
       </> : <>
-        <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline">{renderStem(q.shortStem, true)}</h3>
+        <h3 ref={heading} tabIndex={-1} className="kelvin-type-question">{renderStem(q.shortStem, true)}</h3>
         <div role="group" aria-label="Answer choices" className="space-y-1.5">
           {shuffleDet(q.opts, attempt.seed + ':' + q.id).map(({ item }) => <button key={item} type="button"
             onClick={() => choose(item)} className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left ${T.sheetCard}`}>{q.shortOpts[q.opts.indexOf(item)]}</button>)}

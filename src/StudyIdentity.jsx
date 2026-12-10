@@ -36,7 +36,7 @@ export function IdentityRow({ T, identity, icon, title, detail, value, valueNote
     <IdentityOrb identity={identity} icon={icon} T={T} compact={compact} />
     <span className="kelvin-identity-row-label">
       <span className="block kelvin-type-row-title">{title}</span>
-      {detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-caption block ${T.muted}`}>{detail}</span>}
+      {detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-row-detail block ${T.muted}`}>{detail}</span>}
     </span>
     {(value != null || valueNote) && <span id={valueId} className="kelvin-identity-value">
       {value != null && <span className="kelvin-type-label block tabular-nums">{value}</span>}

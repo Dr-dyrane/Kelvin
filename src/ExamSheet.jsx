@@ -410,7 +410,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                 </button>
               </div>
             )}
-            <h3 ref={mode === 'practice' ? questionHeading : undefined} tabIndex={mode === 'practice' ? -1 : undefined} className="kelvin-type-headline">{renderStem(q.stem, mode === 'practice')}</h3>
+            <h3 ref={mode === 'practice' ? questionHeading : undefined} tabIndex={mode === 'practice' ? -1 : undefined} className="kelvin-type-question">{renderStem(q.stem, mode === 'practice')}</h3>
             {mode === 'practice' && !typeBank && <div role="group" aria-label="Answer confidence"
               className="kelvin-practice-confidence">
               <span className={`kelvin-type-caption ${T.sub}`}>Confidence</span>

@@ -54,3 +54,13 @@ test('app canvas tokens are independent of the launch screen', () => {
   assert.ok(luminance(dark['kelvin-home-edge']) < luminance('#201225'));
   assert.match(css, /\[data-kelvin-appearance="contrast"\] \.kelvin-atmosphere \{[^}]*background-image: none/);
 });
+
+test('display, scan-first rows and exam stems use distinct type roles', () => {
+  const type = read('typography.css');
+  assert.match(type, /\.kelvin-type-display \{ font-weight: var\(--kelvin-weight-regular\)/);
+  assert.match(type, /\.kelvin-type-headline \{[^}]*font-weight: var\(--kelvin-weight-medium\)/);
+  assert.match(type, /\.kelvin-type-row-title \{[^}]*font-weight: var\(--kelvin-weight-medium\)/);
+  assert.match(type, /\.kelvin-type-row-detail \{[^}]*font-weight: var\(--kelvin-weight-regular\)/);
+  assert.match(type, /\.kelvin-type-question \{[^}]*font-weight: var\(--kelvin-weight-semibold\)/);
+  for (const assessment of ['ExamSheet.jsx', 'UniversalExam.jsx']) assert.match(read(assessment), /kelvin-type-question/);
+});

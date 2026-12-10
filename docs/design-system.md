@@ -164,5 +164,8 @@ questions, scoring, and unrelated actions unchanged.
 The dark study canvas stays near black. Plum and wine are low-opacity light
 behind cards, not the base color of every surface. Keep the dark home edge
 in the same color family so sheets and lessons do not expose a bright strip.
-Use medium weight for display and ordinary titles, regular for supporting
-copy, and reserve semibold for emphasis such as assessment stems and scores.
+Use a 24 px regular display title, a 19 px medium title, and 16 px medium
+section and sheet headings. Scan-first rows use 15 px medium with 13 px
+regular supporting text. Long reading stays 17 px regular; question stems
+keep their separate 17 px semibold role. Keep the scale in rem and touch
+sizes independent of text.

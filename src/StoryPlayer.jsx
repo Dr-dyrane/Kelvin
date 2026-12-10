@@ -263,7 +263,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
             <h3 className="kelvin-type-display">{title}</h3>
             <p className="kelvin-story-note kelvin-type-body">{note}</p>
           </> : <section className="kelvin-story-question" aria-labelledby={answerId + '-title'}>
-            <h3 id={answerId + '-title'} className="kelvin-type-headline">{renderStem(retrieval?.prompt ?? chapter.qStem, true)}</h3>
+            <h3 id={answerId + '-title'} className="kelvin-type-question">{renderStem(retrieval?.prompt ?? chapter.qStem, true)}</h3>
             <button type="button" className="kelvin-story-control kelvin-motion-touch kelvin-type-label"
               aria-expanded={revealed} aria-controls={answerId} onClick={() => { tap(); setRevealed(!revealed); }}>
               <Eye size={16} aria-hidden="true" />{revealed ? 'Hide answer' : 'Reveal answer'}

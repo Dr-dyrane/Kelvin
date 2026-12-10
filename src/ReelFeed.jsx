@@ -100,7 +100,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       </div>
     </ChoiceSheet>
     {quiz ? <section className="kelvin-view-enter space-y-2">
-      <h2 className="kelvin-type-headline">{renderStem(beat.qStem, true)}</h2>
+      <h2 className="kelvin-type-question">{renderStem(beat.qStem, true)}</h2>
       {options.map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
