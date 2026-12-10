@@ -152,3 +152,9 @@ The controls remain usable with Reduce Motion, and the short directional
 pulse is disabled in that mode. This is a teaching schematic, not service
 instructions; the existing Cycle and Gauges tools are unchanged.
 Cooling roles follow the [DOE cooling reference](https://www.energy.gov/sites/prod/files/2016/11/f34/HomeCooling101.pdf).
+
+The first time the model reaches the condenser, the learner predicts where
+the heat goes. The outward heat arrow and moving pipe trace wait until an
+answer. Both choices get the explanation that heat leaves and refrigerant
+stays in the loop. This prediction is ungraded and separate from the
+walkthrough questions and exam.
