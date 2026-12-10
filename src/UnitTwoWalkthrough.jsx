@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import CoolingCutaway from './CoolingCutaway.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
@@ -149,9 +150,10 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
           {!full && <h3 ref={heading} tabIndex={-1} id="unit-two-step-title" className="kelvin-type-headline focus:outline-none">
             {current.title}
           </h3>}
-          {!full && <p className={`kelvin-type-callout mt-1 ${T.sub}`}>{current.note}</p>}
+          {!full && <p className={`kelvin-type-callout mt-1 ${T.sub}`}>{guided && current.id === 'cycle' ? 'Drag to turn the model, then follow the refrigerant.' : current.note}</p>}
         </div>
-        {current.id === 'chart'
+        {guided && current.id === 'cycle' ? <CoolingCutaway T={T} sfx={sfx} lens={lens} />
+          : current.id === 'chart'
           ? <ChapterFigure chapter={6} lens={lens} T={T} sfx={sfx} surface="sheet" guide={{ row, onRow: setRow, full }} />
           : <InteractiveStage kind="cycle" chapter={current.id === 'cycle' ? 5 : 7} lens={lens} T={T} sfx={sfx}
             guide sample={current.id === 'gauges' ? CASE : undefined} />}

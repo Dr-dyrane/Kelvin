@@ -141,3 +141,14 @@ An unsuccessful example stays missed in ordinary review; another delayed
 check is offered only when an unused example exists. Memory checks are stored
 with local progress and included in backups; they do not change exam scores,
 weekly Quick Round counts, or whole-chapter mastery.
+
+### Rotatable cooling cutaway
+
+Refrigeration basics starts with a small native SVG projection of an original
+split-system model. Drag horizontally or use the turn buttons; follow
+evaporator → compressor → condenser → metering device through one closed
+path. The model uses actual depth coordinates but no WebGL or asset fetch.
+The controls remain usable with Reduce Motion, and the short directional
+pulse is disabled in that mode. This is a teaching schematic, not service
+instructions; the existing Cycle and Gauges tools are unchanged.
+Cooling roles follow the [DOE cooling reference](https://www.energy.gov/sites/prod/files/2016/11/f34/HomeCooling101.pdf).

@@ -1,0 +1,54 @@
+@layer components {
+  .kelvin-cutaway {
+    --cutaway-metal: color-mix(in srgb, var(--kelvin-card) 70%, var(--kelvin-blue-data));
+    --cutaway-edge: color-mix(in srgb, var(--kelvin-ink) 38%, var(--kelvin-inset));
+    --cutaway-cool: var(--kelvin-blue-data);
+    --cutaway-hot: var(--kelvin-red-cue);
+    --cutaway-liquid: var(--kelvin-amber-soft-ink);
+  }
+  :root:is([data-kelvin-appearance="dark"], [data-kelvin-appearance="contrast"]) .kelvin-cutaway {
+    --cutaway-hot: #ff8e78;
+  }
+  .kelvin-cutaway-stage { position: relative; border-radius: 1.5rem; overflow: hidden; }
+  .kelvin-cutaway-svg { display: block; width: 100%; height: auto; max-height: 13.25rem; touch-action: pan-y pinch-zoom; cursor: grab; }
+  .kelvin-cutaway-svg:active { cursor: grabbing; }
+  .kelvin-cutaway-shadow { fill: var(--kelvin-ink); opacity: .11; }
+  .kelvin-cutaway [data-face] { fill: var(--cutaway-metal); }
+  .kelvin-cutaway [data-face="top"] { fill: color-mix(in srgb, var(--cutaway-metal) 75%, var(--kelvin-ink)); }
+  .kelvin-cutaway :is([data-face="back"],[data-face="right"]) { fill: color-mix(in srgb, var(--cutaway-metal) 66%, var(--kelvin-inset)); }
+  .kelvin-cutaway [data-material="foundation"] { fill: var(--cutaway-edge); }
+  .kelvin-cutaway [data-material="pad-cool"] { fill: color-mix(in srgb, var(--cutaway-cool) 29%, var(--kelvin-inset)); }
+  .kelvin-cutaway [data-material="pad-hot"] { fill: color-mix(in srgb, var(--cutaway-hot) 24%, var(--kelvin-inset)); }
+  .kelvin-cutaway [data-material="radiator"] { fill: color-mix(in srgb, var(--cutaway-edge) 79%, var(--kelvin-card)); }
+  .kelvin-cutaway [data-material="fan"] { fill: var(--kelvin-inset); }
+  .kelvin-cutaway [data-material="blade"] { fill: var(--cutaway-edge); }
+  .kelvin-cutaway [data-material="pump"] { fill: color-mix(in srgb, var(--kelvin-ink) 58%, var(--kelvin-inset)); }
+  .kelvin-cutaway [data-material="valve"] { fill: color-mix(in srgb, var(--cutaway-liquid) 76%, var(--kelvin-inset)); }
+  .kelvin-cutaway [data-line] { fill: none; stroke: var(--cutaway-edge); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+  .kelvin-cutaway [data-line="frame"] { stroke-width: 2px; }
+  .kelvin-cutaway [data-line="fin"] { stroke-width: 1px; stroke: var(--kelvin-card); opacity: .7; }
+  .kelvin-cutaway [data-line="division"] { stroke-dasharray: 3 4; }
+  .kelvin-cutaway [data-line="frame"][data-part-active] { stroke: var(--kelvin-ink); }
+  .kelvin-cutaway [data-tone="cool"] { --pipe: var(--cutaway-cool); }
+  .kelvin-cutaway [data-tone="hot"] { --pipe: var(--cutaway-hot); }
+  .kelvin-cutaway [data-tone="liquid"] { --pipe: var(--cutaway-liquid); }
+  .kelvin-cutaway-pipe, .kelvin-cutaway-flow { fill: none; stroke: var(--pipe); stroke-linecap: round; stroke-linejoin: round; }
+  .kelvin-cutaway-pipe { stroke-width: 2.6px; opacity: .52; }
+  .kelvin-cutaway-pipe[data-active] { stroke-width: 3.6px; opacity: 1; }
+  .kelvin-cutaway-arrow { fill: var(--pipe); stroke: var(--kelvin-inset); stroke-width: 1px; }
+  .kelvin-cutaway-heat { stroke: var(--cutaway-liquid); fill: none; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+  .kelvin-cutaway-heat polyline { stroke-dasharray: 2 5; }
+  .kelvin-cutaway-flow { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-cutaway-flow {
+      display: block;
+      stroke: var(--kelvin-ink);
+      stroke-width: 1.2px;
+      stroke-dasharray: 2 13;
+      animation: kelvin-cutaway-flow 850ms linear 3 both;
+    }
+  }
+  .kelvin-cutaway-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding-block: .125rem .5rem; }
+  .kelvin-cutaway-controls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .4rem; }
+}
+@keyframes kelvin-cutaway-flow { from { stroke-dashoffset: 15; opacity: .7; } 80% { opacity: .7; } to { stroke-dashoffset: 0; opacity: 0; } }
