@@ -7,8 +7,9 @@
   --kelvin-weight-regular: 400;
   --kelvin-weight-medium: 500;
   --kelvin-weight-semibold: 600;
-  --kelvin-size-display: 1.625rem;
-  --kelvin-size-title: 1.3125rem;
+  --kelvin-size-display: 1.5rem;
+  --kelvin-size-score: 1.625rem;
+  --kelvin-size-title: 1.25rem;
   --kelvin-size-headline: 1.0625rem;
   --kelvin-size-body: 1.0625rem;
   --kelvin-size-callout: .9375rem;
@@ -27,10 +28,14 @@
     letter-spacing: -.023em;
     text-wrap: balance;
   }
-  .kelvin-type-score { font-variant-numeric: tabular-nums; }
+  .kelvin-type-display { font-weight: var(--kelvin-weight-medium); }
+  .kelvin-type-score {
+    font-size: var(--kelvin-size-score);
+    font-variant-numeric: tabular-nums;
+  }
   .kelvin-type-title {
     font-size: var(--kelvin-size-title);
-    font-weight: var(--kelvin-weight-semibold);
+    font-weight: var(--kelvin-weight-medium);
     line-height: 1.23;
     letter-spacing: -.016em;
     text-wrap: balance;

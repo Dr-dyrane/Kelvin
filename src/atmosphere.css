@@ -12,16 +12,16 @@
 }
 
 :root[data-kelvin-appearance="dark"] {
-  --kelvin-ambient-base: #0c0910;
-  --kelvin-ambient-edge: #110a10;
-  --kelvin-ambient-plum: rgb(136 66 189 / 27%);
-  --kelvin-ambient-wine: rgb(158 44 91 / 24%);
-  --kelvin-home-edge: #201225;
-  --kelvin-home-plum: rgba(104, 52, 144, .34);
-  --kelvin-home-wine: rgba(124, 43, 76, .27);
-  --kelvin-home-veil: rgba(35, 20, 43, .78);
-  --kelvin-ambient-mask: rgb(19 13 24 / 73%);
-  --kelvin-ambient-mask-mid: rgb(19 13 24 / 35%);
+  --kelvin-ambient-base: #08070c;
+  --kelvin-ambient-edge: #0b080e;
+  --kelvin-ambient-plum: rgb(136 66 189 / 11%);
+  --kelvin-ambient-wine: rgb(158 44 91 / 8%);
+  --kelvin-home-edge: #100b16;
+  --kelvin-home-plum: rgba(104, 52, 144, .14);
+  --kelvin-home-wine: rgba(124, 43, 76, .11);
+  --kelvin-home-veil: rgba(16, 11, 22, .78);
+  --kelvin-ambient-mask: rgb(12 9 17 / 73%);
+  --kelvin-ambient-mask-mid: rgb(12 9 17 / 35%);
   --kelvin-brand-fill: #864796;
   --kelvin-brand-edge: #964662;
 }

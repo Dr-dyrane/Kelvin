@@ -50,6 +50,7 @@ test('app canvas tokens are independent of the launch screen', () => {
     assert.ok(dark[key], 'missing dark ' + key);
     assert.notEqual(light[key], dark[key]);
   }
-  assert.equal(dark['kelvin-home-edge'], '#201225');
+  assert.equal(dark['kelvin-home-edge'], '#100b16');
+  assert.ok(luminance(dark['kelvin-home-edge']) < luminance('#201225'));
   assert.match(css, /\[data-kelvin-appearance="contrast"\] \.kelvin-atmosphere \{[^}]*background-image: none/);
 });

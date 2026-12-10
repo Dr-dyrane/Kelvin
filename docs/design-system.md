@@ -160,3 +160,9 @@ older one-off versions throughout Path, Reel, Chart, Lab, Study and
 assessment. Migrate matching interactions in the same pass. Check a parent →
 child → Back round trip and Close from the child on a narrow viewport; leave
 questions, scoring, and unrelated actions unchanged.
+
+The dark study canvas stays near black. Plum and wine are low-opacity light
+behind cards, not the base color of every surface. Keep the dark home edge
+in the same color family so sheets and lessons do not expose a bright strip.
+Use medium weight for display and ordinary titles, regular for supporting
+copy, and reserve semibold for emphasis such as assessment stems and scores.
