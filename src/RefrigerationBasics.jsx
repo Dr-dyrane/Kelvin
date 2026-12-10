@@ -48,7 +48,7 @@ function LearnTopic({ T, lens, sfx, topic, row, setRow }) {
   </>;
 }
 
-export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress }) {
+export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress, onFinish }) {
   const { phase, index, answers, attempt, review } = progress;
   const topic = ROUTE[index];
   const question = review ? topic.retry : topic;
@@ -95,7 +95,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     className={`${button} ${T.primary} disabled:opacity-60`}>{text}</button>;
   const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
     : page === 'outline' ? primary('Back to the lesson', () => openView(null))
-    : page === 'result' ? primary('Back to Path', onClose)
+    : page === 'result' ? primary('Back to Path', onFinish)
     : page === 'learn' ? primary('Try one question', () => dispatch({ type: 'try' }))
     : page === 'check' ? primary(review ? 'Back to results' : index === ROUTE.length - 1 ? 'See what you learned' : `Next: ${ROUTE[index + 1].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;

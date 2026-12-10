@@ -1,7 +1,11 @@
 import { CORE_DRILLS } from './coreDrills.js';
 import { NEXT_DAY_RECALL_KEY, restoreRecall } from './nextDayRecall.js';
 import { PRACTICE_DAYS_KEY } from './dailyPractice.js';
-import { restoreRoundState } from './quickRound.js';
+import { QUICK_ROUND_KEY, restoreRoundState } from './quickRound.js';
+import { BASICS_PROGRESS_KEY, restoreBasicsProgress } from './refrigerationBasics.js';
+import { BADGES_KEY, REVIEW_LOG_KEY } from './universalReview.js';
+import { UNIVERSAL_KEY } from './universalExam.js';
+import { TYPE_LESSON_DRAFT_KEY, TYPE_LESSON_DRAFTS_KEY } from './typeLessonDraft.js';
 
 export const PROFILE_KEY = 'kelvin_study_profile_v1';
 export const SCORES_KEY = 'kelvin_study_scores_v1';
@@ -29,14 +33,16 @@ const types = {
   kelvin_lesson_drafts_v41: value => simpleRecords(value) && Object.values(value).every(record =>
     (record.step === undefined || (Number.isInteger(record.step) && record.step >= 0 && record.step <= 3))),
   kelvin_type_lessons_v41: plain,
-  kelvin_type_lesson_draft_v41: plain,
-  kelvin_type_lesson_drafts_v41: plain,
+  [TYPE_LESSON_DRAFT_KEY]: plain,
+  [TYPE_LESSON_DRAFTS_KEY]: plain,
   kelvin_type_practice_v41: plain,
-  kelvin_universal_badges_v41: plain,
+  [BADGES_KEY]: plain,
+  [REVIEW_LOG_KEY]: plain,
+  [BASICS_PROGRESS_KEY]: plain,
   kelvin_saved_v41: ids,
   kelvin_missed_v41: ids,
   kelvin_best_proc_v41: value => Number.isInteger(value) && value >= 0 && value <= 25,
-  kelvin_quick_round_v41: plain,
+  [QUICK_ROUND_KEY]: plain,
   [NEXT_DAY_RECALL_KEY]: plain,
   [PRACTICE_DAYS_KEY]: value => Array.isArray(value) && value.length <= 30
     && value.every(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)),
@@ -72,7 +78,8 @@ export function inspectStudyBackup(text) {
   const records = Object.fromEntries(Object.entries(envelope.records).filter(([key, value]) =>
     Object.hasOwn(types, key) && types[key](value) && safeTree(value)));
   if (Object.hasOwn(records, NEXT_DAY_RECALL_KEY)) records[NEXT_DAY_RECALL_KEY] = restoreRecall(records[NEXT_DAY_RECALL_KEY]);
-  if (Object.hasOwn(records, 'kelvin_quick_round_v41')) records.kelvin_quick_round_v41 = restoreRoundState(records.kelvin_quick_round_v41);
+  if (Object.hasOwn(records, QUICK_ROUND_KEY)) records[QUICK_ROUND_KEY] = restoreRoundState(records[QUICK_ROUND_KEY]);
+  if (Object.hasOwn(records, BASICS_PROGRESS_KEY)) records[BASICS_PROGRESS_KEY] = restoreBasicsProgress(records[BASICS_PROGRESS_KEY]);
   if (!Object.keys(records).length) throw new Error('This backup doesn’t contain any study data Kelvin can restore.');
   return records;
 }
@@ -101,5 +108,33 @@ export function restoreStudyBackup(storage, records) {
       try { if (value === null) storage.removeItem(key); else storage.setItem(key, value); } catch { /* storage unavailable */ }
     }
     throw err;
+  }
+}
+
+// Clear local course and practice state, not bookmarks, user profile, theme,
+// audio, subscriptions, unrelated site data, or the offline application cache.
+const resetKeys = Object.freeze([
+  BASICS_PROGRESS_KEY, 'kelvin_mastery_v41', 'kelvin_lesson_drafts_v41',
+  'kelvin_type_lessons_v41', TYPE_LESSON_DRAFT_KEY, TYPE_LESSON_DRAFTS_KEY,
+  'kelvin_type_practice_v41', BADGES_KEY, REVIEW_LOG_KEY, UNIVERSAL_KEY,
+  'kelvin_missed_v41', 'kelvin_best_proc_v41', QUICK_ROUND_KEY, NEXT_DAY_RECALL_KEY, PRACTICE_DAYS_KEY, SCORES_KEY,
+  'kelvin_tab_v41', 'kelvin_trail_v41', 'kelvin_lens_v41',
+]);
+
+export function resetStudyProgress(storage) {
+  // Read all values before the first change, then roll back any removed
+  // records if the browser refuses to complete the reset.
+  const previous = resetKeys.map(key => [key, storage.getItem(key)]).filter(([, value]) => value !== null);
+  const removed = [];
+  try {
+    for (const [key, value] of previous) {
+      storage.removeItem(key);
+      removed.push([key, value]);
+    }
+  } catch (error) {
+    for (const [key, value] of removed.reverse()) {
+      try { storage.setItem(key, value); } catch { /* storage became unavailable */ }
+    }
+    throw error;
   }
 }

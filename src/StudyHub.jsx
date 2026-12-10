@@ -9,7 +9,7 @@ import ChoiceSheet from './ChoiceSheet.jsx';
 import { SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { PhasePane } from './learningUI.jsx';
-import { inspectStudyBackup, makeStudyBackup, restoreStudyBackup } from './studyHubData.js';
+import { inspectStudyBackup, makeStudyBackup, resetStudyProgress, restoreStudyBackup } from './studyHubData.js';
 
 export const HUB_NAV = [
   ['study', 'My Study', 'profile'],
@@ -164,7 +164,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
   </>;
 }
 
-function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup }) {
+function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings }) {
   return <>
     <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
       <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
@@ -175,10 +175,39 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
     <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
       <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
       <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
+      <IdentityRow T={T} identity="lessonReview" title="Study progress" compact onClick={openProgressSettings} />
       <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
     </section>
     <AppearanceSwitch label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
   </>;
+}
+
+function ProgressSettings({ T, onReplay, onReset }) {
+  return <div className="kelvin-identity-group kelvin-sheet-directory">
+    <IdentityRow T={T} identity="cycle" title="Replay first visit" detail="Restart the Basics walkthrough without changing progress." compact onClick={onReplay} />
+    <IdentityRow T={T} identity="lessonReview" title="Reset study progress" detail="Start fresh on this device." compact onClick={onReset} />
+  </div>;
+}
+
+function ResetProgress({ T, onCancel, onBackup }) {
+  const [error, setError] = useState('');
+  const busy = useRef(false);
+  function confirm() {
+    if (busy.current) return;
+    busy.current = true;
+    try { resetStudyProgress(localStorage); location.reload(); }
+    catch { setError('Kelvin couldn’t finish the reset. Check that browser storage is available before trying again.'); busy.current = false; }
+  }
+  return <section className="min-w-0 space-y-3">
+    <p className={`kelvin-type-body ${T.sub}`}>This clears lesson progress, practice scores, badges, and unfinished attempts on this device.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>Your profile, saved Reels, appearance, sound, and reminder settings stay.</p>
+    <div className="kelvin-identity-group kelvin-sheet-directory">
+      <IdentityRow T={T} identity="download" title="Back up progress first" compact onClick={onBackup} />
+    </div>
+    <button type="button" className={`${layout} ${T.C.red.solid} w-full justify-center rounded-full`} onClick={confirm}>Erase study progress</button>
+    <button type="button" className={`${layout} ${T.chip} w-full justify-center rounded-full`} onClick={onCancel}>Keep my progress</button>
+    {error && <p role="alert" className="kelvin-type-caption">{error}</p>}
+  </section>;
 }
 
 function StudyBackup({ T, backup, setBackup }) {
@@ -244,7 +273,9 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   const confirmingBackup = page === 'backup' && Boolean(backup);
   const back = confirmingBackup ? () => setBackup(null) : onBack;
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
-  const title = page === 'menu' ? 'Study menu' : page === 'study' ? 'My Study' : page === 'guide' ? 'Kelvin Guide' : page === 'reminders' ? 'Reminders' : page === 'appearance' ? 'Appearance' : page === 'progress' ? 'Progress' : page === 'backup' ? 'Study backup' : 'Settings';
+  const titles = { menu: 'Study menu', study: 'My Study', guide: 'Kelvin Guide', reminders: 'Reminders',
+    appearance: 'Appearance', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
+  const title = titles[page] ?? 'Settings';
   useEffect(() => {
     const el = body.current;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
@@ -261,13 +292,16 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
       page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
-      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} /> :
+      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :
       page === 'progress' ? <StudyProgress T={T} {...props} /> :
+      page === 'progressSettings' ? <ProgressSettings T={T} onReplay={props.onReplayBasics} onReset={() => onChange('resetProgress')} /> :
+      page === 'resetProgress' ? <ResetProgress T={T} onCancel={back} onBackup={() => onChange('backup')} /> :
       page === 'backup' ? <StudyBackup T={T} backup={backup} setBackup={setBackup} /> :
         <StudyReminders T={T} reminders={props.reminders} />}
     </PhasePane>
   </div>;
+  const compact = ['menu', 'progressSettings', 'resetProgress'].includes(page);
   if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={page !== 'menu'} className={page === 'menu' ? 'kelvin-study-menu' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={confirmingBackup ? back : undefined}>{content}</ChoiceSheet>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} className={page === 'menu' ? 'kelvin-study-menu' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={confirmingBackup || page === 'resetProgress' ? back : undefined}>{content}</ChoiceSheet>;
 }

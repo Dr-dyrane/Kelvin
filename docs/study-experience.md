@@ -186,3 +186,11 @@ The route and current step are visible without revealing answers. Every result
 links to that topic and another original example; an incorrect answer is never
 marked as learned. Full figures remain in the reference path. Progress is stored
 locally on the device and is separate from scored assessments.
+
+Settings → Study progress offers a temporary replay of the first Basics visit.
+It starts at the route overview and never updates the learner’s saved run.
+Reset study progress is separate and requires explicit confirmation. It clears
+local lessons, drafts, practice scores, and badges and returns to the starting
+Path, while preserving profile, theme, reminders, sound, and saved Reels.
+Study backup now includes Basics results and drafts; unfinished proctored
+attempts are still excluded from backups.

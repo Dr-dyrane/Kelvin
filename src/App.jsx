@@ -149,6 +149,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const basicsEntry = useRef(typeof window !== 'undefined' && isBasicsEntry(window.location.search));
   const [guideId, setGuideId] = useState(basicsEntry.current ? BASICS_ENTRY : null);
   const [basicsSaved, setBasicsProgress] = useStore(BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS);
+  const [basicsReplay, setBasicsReplay] = useState(null);
   const basicsProgress = useMemo(() => restoreBasicsProgress(basicsSaved), [basicsSaved]);
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
@@ -287,6 +288,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       requestAnimationFrame(() => pathAction.current?.focus({ preventScroll: true }));
     }
     setGuideId(null);
+    setBasicsReplay(null);
+  }
+  function finishBasics() {
+    if (tab !== 'path') navigateTab('path', { top: true });
+    closeGuide();
   }
   function openManual(chapter, opener = document.activeElement) {
     manualOpener.current = opener;
@@ -522,6 +528,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setHubPage(null);
     if (wide && restoreFocus) requestAnimationFrame(() => hubOpener.current?.focus({ preventScroll: true }));
   }
+  function replayFirstVisit() {
+    closeHub();
+    navigateTab('path', { top: true });
+    setBasicsReplay(EMPTY_BASICS_PROGRESS);
+    openGuide(BASICS_ENTRY, pathAction.current ?? hubOpener.current);
+  }
   const hubParent = hubParents.at(-1);
   function goDeeperInHub(page) {
     setHubParents(stack => [...stack, hubPage]);
@@ -681,14 +693,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
         {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener}
           onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
-          onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
+          onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', progressSettings: 'Study progress', resetProgress: 'Reset study progress', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
           primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, online,
             nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
-          onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
+          onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
         {/* TAB 1: PATH */}
@@ -852,7 +864,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onChoose={id => { sfx.tap(); guideFromDirectory.current = true; setGuideId(id); }}
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
         restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={closeGuide}
-        basicsProgress={basicsProgress} onBasicsProgress={setBasicsProgress} />}
+        basicsProgress={basicsReplay ?? basicsProgress} onBasicsProgress={basicsReplay ? setBasicsReplay : setBasicsProgress} onFinishBasics={finishBasics} />}
       {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
         onClose={() => setTrailChapter(null)}
