@@ -3,6 +3,7 @@ import { ChevronRight, Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PtReferenceContent } from './PtReferenceBrowser.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
+import { BASICS_ENTRY } from './refrigerationBasics.js';
 import { useIso } from './appHooks.js';
 import { ChapterFigure, InteractiveStage } from './LearningVisual.jsx';
 import { IdentityGlyph, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -166,7 +167,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack 
 }
 
 export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef, onChoose, onBack, restoreGuide }) {
-  if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef, onBack }} />;
+  if (guideId === 'pages34' || guideId === BASICS_ENTRY) return <UnitTwoWalkthrough guided={guideId === BASICS_ENTRY} {...{ T, sfx, lens, onClose, returnFocusRef, onBack }} />;
   if (guideId === 'index') return (
     <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <div className="kelvin-identity-group kelvin-sheet-directory" ref={el => {

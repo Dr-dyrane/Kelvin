@@ -4,11 +4,15 @@ import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import { IdentityOrb } from './StudyIdentity.jsx';
+import { BASICS_TITLE } from './refrigerationBasics.js';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 
-function MissionFrame({ T, children, onGuide, label = 'Next up' }) {
+function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
   return <section className={`rounded-[32px] p-5 space-y-3 ${T.canvasCard}`} aria-label={label}>
     {children}
+    {onBasics && <div className="kelvin-identity-group kelvin-sheet-directory">
+      <IdentityRow T={T} identity="cycle" title={BASICS_TITLE} detail="See the loop, then try it" compact onClick={onBasics} />
+    </div>}
     {onGuide && <button type="button" onClick={onGuide} aria-label="Open Kelvin Guide"
       className={`kelvin-choice-press kelvin-type-caption min-h-[44px] rounded-full px-3 mx-auto flex items-center gap-2 ${T.sub}`}>
       <Compass size={16} aria-hidden="true" /> Need a hand?
@@ -46,7 +50,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics }) {
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
@@ -55,7 +59,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   return (
-    <MissionFrame T={T} onGuide={onGuide}>
+    <MissionFrame T={T} onGuide={onGuide} onBasics={onBasics}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}

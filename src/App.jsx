@@ -42,6 +42,7 @@ import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
+import { BASICS_ENTRY, isBasicsEntry, stripBasicsEntry } from './refrigerationBasics.js';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -132,7 +133,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const guideOpener = useRef(null);
   const guideFromDirectory = useRef(false);
   const guideReturn = useRef(null);
-  const [guideId, setGuideId] = useState(null);
+  const basicsEntry = useRef(typeof window !== 'undefined' && isBasicsEntry(window.location.search));
+  const [guideId, setGuideId] = useState(basicsEntry.current ? BASICS_ENTRY : null);
   const dismissLesson = useCallback(() => setActiveChId(null), []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
@@ -149,7 +151,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const trailProgress = typeTrailStatus(typeTrail, typeCompleted, typeDraft);
   const [studyOptions, setStudyOptions] = useState(false);
   const quickEntry = useRef(typeof window !== 'undefined' && isQuickEntry(window.location.search));
-  const [quickRoundOpen, setQuickRoundOpen] = useState(quickEntry.current);
+  const [quickRoundOpen, setQuickRoundOpen] = useState(quickEntry.current && !basicsEntry.current);
   const [initialQuestionId, setInitialQuestionId] = useState(null);
   const [examOpen, setExamOpen] = useState(false);
   const [examMode, setExamMode] = useState('practice');
@@ -178,10 +180,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
   useIso(() => {
-    if (!quickEntry.current) return;
+    if (!quickEntry.current && !basicsEntry.current) return;
+    let url = window.location.href;
+    if (quickEntry.current) url = new URL(stripQuickEntry(url), url).href;
+    if (basicsEntry.current) url = new URL(stripBasicsEntry(url), url).href;
+    basicsEntry.current = false;
     quickEntry.current = false;
     navigateTab('path', { top: true });
-    window.history.replaceState(window.history.state, '', stripQuickEntry(window.location.href));
+    window.history.replaceState(window.history.state, '', url);
   });
 
 
@@ -490,7 +496,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         if (!CORE_PATH.some(ch => ch.id === value)) return;
         sfx.tap(); closeHub(); openPathLesson(value, currentTarget); return;
       case 'diagram':
-        closeHub(); openGuide(ASSISTANT_DIAGRAMS.has(value) ? value : 'index', currentTarget); return;
+        closeHub(); openGuide((value === BASICS_ENTRY || ASSISTANT_DIAGRAMS.has(value)) ? value : 'index', currentTarget); return;
       case 'search':
         closeHub(); setSearchScope('All'); setSearchQ(typeof value === 'string' ? value.slice(0, 100) : ''); openSearch({ currentTarget }); return;
       case 'drills':
@@ -624,6 +630,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
+              onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />

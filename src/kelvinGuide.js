@@ -3,6 +3,7 @@ import { HUMAN_CHAPTERS } from './humanPractice.js';
 import { LESSON_WORDS } from './humanLessons.js';
 import { REFRIGERANTS } from './refrigerants.js';
 import { formatStudyReference } from './studyCopy.js';
+import { BASICS_ENTRY, BASICS_TITLE } from './refrigerationBasics.js';
 import { PASS_MARK, PER_SECTION, TOTAL } from './universalExam.js';
 
 const a = (id, label, identity, value) => ({ id, label, identity, ...(value ? { value } : {}) });
@@ -14,6 +15,7 @@ const nav = {
   pt: a('diagram','Open the P/T walkthrough','pt','pt'),
   lab: a('lab','Open Lab','diagrams'),
   diagrams: a('diagram','Browse the diagrams','diagrams','index'),
+  basics: a('diagram','Open refrigeration basics','cycle',BASICS_ENTRY),
   walk: a('diagram','Walk through pages 3–4','cycle','pages34'),
   drill: a('drills','Open Drills','question'),
   quick: a('quick','Start a Quick Round','round'),
@@ -26,9 +28,11 @@ const nav = {
 const trail = (value, name) => a('trail',`Open the ${name} trail`,'specialties',value);
 const label = {core:'Core', type1:'Type I', type2:'Type II', type3:'Type III'};
 const rows = [
-  ['start', ['where do i start','where to start','how do i start','first time','i am new','new here','getting started','first lesson','how to use kelvin','what should i do','what next','next lesson','continue studying','make a plan','study plan','beginner'],
+  ['basics', ['refrigeration basics','basic refrigeration','basics of refrigeration','refrigeration quiz','first quiz','study before class'],
+    BASICS_TITLE, 'Follow the cooling loop, read a pressure–temperature example, then try three questions with feedback.', [nav.basics]],
+  ['start', ['where do i start','where to start','how do i start','first time','i am new','new here','never touched an ac','new to hvac','getting started','first lesson','how to use kelvin','what should i do','what next','next lesson','continue studying','make a plan','study plan','beginner'],
     'Find your next lesson', null, [nav.next, nav.path]],
-  ['short', ['5 minutes','five minutes','short on time','quick round','three questions','quick practice','something quick','study in five','short review','quick quiz'],
+  ['short', ['5 minutes','five minutes','5 min','10 minutes','10 min','ten minutes','short on time','quick round','three questions','quick practice','something quick','study in five','short review','quick quiz'],
     'Practice in a few minutes', 'A Quick Round gives you three practice questions. If you miss one, Kelvin gives you a clue and a fresh example to try. Reels work well for a short visual refresher.', [nav.quick, nav.reel]],
   ['review', ['what should i review','review my misses','missed questions','questions i missed','my progress','my study','lessons due','what is due','check my progress','how am i doing','quick memory refresh'],
     'Pick up what needs review', null,[nav.study,nav.drill]],
@@ -77,6 +81,7 @@ const topicAliases = {
 };
 const display = (s) => String(s ?? '').trim().slice(0, 160);
 const normalize = (s) => display(s).normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase()
+  .replace(/\bi['’]m\b/g,'i am').replace(/\bsuper[ -]heat\b/g,'superheat')
   .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const aliasHits = (query, aliases) => Math.max(0,...aliases.map(normalize).filter(n => n && ` ${query} `.includes(` ${n} `))
   .map(n => (query===n ? 10 : 0) + n.split(' ').length * 3 + Math.min(n.length,36)/36));

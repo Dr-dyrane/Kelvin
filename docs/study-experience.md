@@ -120,3 +120,13 @@ system fonts. It shows when loading takes time, respects Reduce Motion, and
 is removed when the app mounts. After the first successful online install,
 the service worker can open the saved shell offline. A device that has never
 loaded Kelvin still needs internet once.
+
+## Refrigeration basics
+
+The Core card and Guide open a focused lesson built on the existing printed
+pages 3–4 walkthrough (cooling cycle, P/T chart, gauges). The optional
+`/?basics=1` class link starts there directly and works after the app is
+cached. Each picture is followed by one new example and immediate feedback.
+The reference walkthrough keeps its direct step controls. The three checks
+are original practice, not claims about an instructor’s quiz or the ESCO
+question bank. A session result is not proctor credit or durable mastery.
