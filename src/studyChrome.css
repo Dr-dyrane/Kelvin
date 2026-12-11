@@ -521,3 +521,28 @@
   }
   @keyframes kelvin-heat-arrive { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 1; } }
 }
+
+
+@layer components {
+  .kelvin-basics-tools {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 var(--kelvin-gap-related);
+  }
+  .kelvin-basics-tools > div {
+    display: grid;
+    justify-items: end;
+    flex: 1 1 auto;
+  }
+  .kelvin-basics-tools > div > p { max-inline-size: 32ch; text-align: end; }
+  .kelvin-study-tool-emphasized { color: var(--kelvin-ink); }
+  .kelvin-reel-next {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: .75rem .25rem;
+    gap: .25rem;
+  }
+  .kelvin-reel-next-icon { display: grid; position: relative; place-items: center; inline-size: 2rem; block-size: 2rem; }
+}

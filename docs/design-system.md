@@ -303,3 +303,10 @@ outline per part, inset fills from the outline, end stems at their joins,
 and keep dials, grid lines, and open arrows from crossing adjacent symbols.
 On Path, the drawing sits on a softly feathered surface so the ribbon can
 pass behind it without showing through the linework.
+
+The first Basics screen gives the learner one action on the model (“Follow
+the loop”). Step progress and optional narration share a slim utility row;
+the check stays separate. Label the expanded practice table as practice,
+not the full exam reference. Reel gives its next-card control a visible
+label, Chart makes the P/T entry easy to spot, and Lab previews what each
+tool does inside the picker, not on the active stage.

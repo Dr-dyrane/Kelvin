@@ -19,8 +19,8 @@ export function StudyTools({ label, children }) {
   return <nav className="kelvin-study-tools" aria-label={label}>{children}</nav>;
 }
 
-export function StudyTool({ identity, children, ...button }) {
-  return <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" {...button}>
+export function StudyTool({ identity, children, emphasized = false, ...button }) {
+  return <button type="button" className={`kelvin-study-tool kelvin-choice-press kelvin-type-caption${emphasized ? ' kelvin-glass-clear kelvin-canvas-control kelvin-study-tool-emphasized' : ''}`} {...button}>
     <IdentityGlyph identity={identity} size={17} strokeWidth={1.7} aria-hidden="true" />
     <span>{children}</span>
   </button>;

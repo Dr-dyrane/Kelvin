@@ -165,11 +165,14 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
-          className={`kelvin-choice-press relative grid size-[44px] shrink-0 place-items-center rounded-full disabled:opacity-50 ${T.orb}`}>
-          <svg className="kelvin-reel-travel" viewBox="0 0 44 44" aria-hidden="true">
-            <circle cx="22" cy="22" r="19" pathLength="1" />
-          </svg>
-          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction="down" size={19} /></span>
+          className={`kelvin-choice-press kelvin-reel-next min-h-11 rounded-full disabled:opacity-50 ${T.orb}`}>
+          <span className="kelvin-type-caption">Next</span>
+          <span className="kelvin-reel-next-icon" aria-hidden="true">
+            <svg className="kelvin-reel-travel" viewBox="0 0 44 44">
+              <circle cx="22" cy="22" r="19" pathLength="1" />
+            </svg>
+            <span ref={nextTurn.ref} className="kelvin-turn-glyph"><NavigationGlyph direction="down" size={17} /></span>
+          </span>
         </button>}
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"

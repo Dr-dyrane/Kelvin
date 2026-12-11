@@ -57,7 +57,7 @@ export const firstBasicsMiss = answers => BASICS_ROUTE.find(({ id }) => answers[
 export const BASICS_ROUTE = Object.freeze([
   {
     ...heat, short: 'Follow the heat', identity: 'cycle', page: '3',
-    learnNote: 'An AC moves heat out of your room. Follow it from the indoor coil to the outdoor coil.',
+    learnNote: 'An AC moves heat out of your room. Tap “Follow the loop” to see how.',
     note: 'The indoor coil (evaporator) picks up heat as refrigerant boils. The outdoor coil (condenser) lets heat out as it condenses.',
     retry: check('The coil behind a running fridge feels warm. Where is heat leaving the refrigerant?',
       ['At the coil behind the fridge', 'At the coil inside the fridge'], 0,

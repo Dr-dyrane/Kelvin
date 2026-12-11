@@ -21,7 +21,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3 focus-within:outline-2 focus-within:outline-offset-2 kelvin-glass-clear kelvin-canvas-control">
           <Search size={16} aria-hidden="true" className="shrink-0" />
           <input type="text" inputMode="search" value={query} onChange={(e) => setQuery(e.target.value)}
-            aria-label="Find a cooling gas" placeholder={exam ? 'Search by refrigerant, family or class' : 'Search by gas or use'}
+            aria-label="Find a cooling gas" placeholder={exam ? 'Gas, family, or class' : 'Gas name or use'}
             className="kelvin-type-field min-h-11 min-w-0 flex-1 bg-transparent focus:outline-none" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2"><X size={16} aria-hidden="true" /></button>}
@@ -30,8 +30,8 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
           options={FILTERS.map(([value, label]) => [value, value === 'A2L' ? '2L: A2L and B2L' : label])} />
       </div>
       <StudyTools label="Chart tools">
+        <StudyTool identity="ptTable" emphasized aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
         <StudyTool identity="compare" aria-label="Compare Gases" aria-haspopup="dialog" onClick={onCompare}>Compare</StudyTool>
-        <StudyTool identity="ptTable" aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
         <ChartGuide T={T} exam={exam} boilingReference={boilingReference} />
       </StudyTools>
       <p className={`kelvin-type-caption px-1 ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>

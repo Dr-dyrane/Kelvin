@@ -5,22 +5,22 @@ import { LAB_IDENTITIES } from './studyIdentity.js';
 import SmartCompareCard from './SmartCompareCard.jsx';
 
 const TOOLS = [
-  ['pt', 'Boiling & pipe temperatures', 'P/T and pipe temperatures'],
-  ['cycle', 'How cooling works'],
-  ['vac', 'Moisture or leak?'],
-  ['ozone', 'Earth’s shield', 'Ozone & ASHRAE'],
-  ['tank', 'Fill a tank', 'Cylinder fill'],
-  ['rules', 'Which machine?', 'Certification types'],
-  ['compare', 'Compare gases'],
-  ['figures', 'Study diagrams'],
+  ['pt', 'Boiling & pipe temperatures', 'P/T and pipe temperatures', 'Use pressure to find a boiling temperature.'],
+  ['cycle', 'How cooling works', null, 'Trace where the heat goes.'],
+  ['vac', 'Moisture or leak?', null, 'Watch the pressure after the pump is isolated.'],
+  ['ozone', 'Earth’s shield', 'Ozone & ASHRAE', 'See what chlorine does to ozone.'],
+  ['tank', 'Fill a tank', 'Cylinder fill', 'See why a recovery tank needs room at the top.'],
+  ['rules', 'Which machine?', 'Certification types', 'Match the equipment to the certification.'],
+  ['compare', 'Compare gases', null, 'Compare safety classes and properties.'],
+  ['figures', 'Study diagrams', null, 'Look up a diagram from a lesson.'],
 ];
 
 export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, pair, onPair }) {
   return (
     <PageFrame tab="lab">
       <StudyPageHeader title="Lab" T={T} identity="pressure">
-        <StudyPicker T={T} concise previewDetails label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
-        options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
+        <StudyPicker T={T} concise fit label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
+          options={TOOLS.map(([key, learn, exam, hint]) => [key, lens === 'exam' ? exam ?? learn : learn, hint])} />
       </StudyPageHeader>
       <PhasePane phase={tool}>
         {tool === 'figures' && <div className="kelvin-study-flow">

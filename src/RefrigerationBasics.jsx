@@ -116,7 +116,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   }
   const back = view ? () => openView(null)
     : phase === 'check' || (phase === 'learn' && review) ? () => dispatch({ type: 'back' }) : undefined;
-  const label = view === 'table' ? 'Full P/T table' : view === 'outline' ? 'Your learning route' : BASICS_TITLE;
+  const label = view === 'table' ? 'P/T practice table' : view === 'outline' ? 'Your learning route' : BASICS_TITLE;
   const correctCount = ROUTE.filter(({ id }) => answers[id] === true).length;
   const primary = (text, onClick, disabled = false) => <button type="button" onClick={onClick} disabled={disabled}
     className={`${button} ${T.primary} disabled:opacity-60`}>{text}</button>;
@@ -162,20 +162,20 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
         </> : <>
-          <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <div className="kelvin-basics-tools">
             <button type="button" ref={routeButton} className={`${secondary} inline-flex items-center gap-1.5`} onClick={() => openView('outline')} aria-label="See the full learning route">
               {review ? `Review · ${topic.short}` : `Step ${index + 1} of ${ROUTE.length}`}
               <NavigationGlyph direction="picker" size={14} />
             </button>
+            {voice}
           </div>
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
             title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
             {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            {voice}
             <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />
-            {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
+            {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>More practice rows</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}
               assessment={question.lookup} row={attempt === null ? null : question.lookup.options[attempt]}
