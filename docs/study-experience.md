@@ -225,3 +225,15 @@ the linked Basics explanation and visual, the Core clue and worked example, or
 the matching Type lesson excerpt. The preview never starts a lesson or records
 an answer. Back restores the original result and focus; closing it does not
 mark the topic remembered or change any draft, assessment score, or badge.
+
+### Switching topics without dropping a draft
+
+The Cycle, P/T, and Gauges controls in the first cooling walkthrough change the
+visual and explanation together. A guided view gets its visual from the
+current chapter instead of a previously opened lab diagram.
+
+On the Core trail, multi-reference headers without their own walkthrough
+open the unit’s lesson directory. Each Core lesson can reach the same
+directory through **Topics**, without leaving the current unit first.
+The list keeps course order and shows the current chapter or a saved draft.
+Changing chapters preserves earlier drafts and does not award completion.

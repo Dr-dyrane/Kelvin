@@ -191,7 +191,11 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
 
 export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, sample }) {
   const id = useId();
-  const [view, setView] = useState(chapter === 7 ? 'gauge' : 'loop');
+  const chapterView = chapter === 7 ? 'gauge' : 'loop';
+  const [interactiveView, setView] = useState(chapterView);
+  // A guided topic selects the visual. A previous interactive toggle must
+  // never spill over into the text of a different topic.
+  const view = guide ? chapterView : interactiveView;
   const [divided, setDivided] = useState(false);
   const [part, setPart] = useState(0);
   const [gauge, setGauge] = useState(0);

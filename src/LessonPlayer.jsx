@@ -1,3 +1,4 @@
+import { LessonTopicsAction } from './UnitTopicsSheet.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
@@ -122,7 +123,7 @@ function WordsUnlocked({ words, T, compact = false }) {
   </StudyDisclosure>;
 }
 
-export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, depth, onShowVerbatim }) {
+export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, depth, onShowVerbatim, onTopics }) {
   const guided = ch.num === 2;
   const total = guided ? 3 : 4;
   const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
@@ -183,17 +184,20 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(ch, event.currentTarget)} className={`kelvin-header-target rounded-full grid place-items-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
+      <div className="kelvin-lesson-context">
       {guided ? (
-        <ol aria-label="Mission steps" className="max-w-xl w-full mx-auto px-4 pb-2 flex gap-1 min-w-0">
+        <ol aria-label="Mission steps" className="flex gap-1 min-w-0">
           {FIRST_MISSION.beats.map((beatName, i) => <li key={beatName} aria-current={i === step ? 'step' : undefined}
             className={`kelvin-mission-step kelvin-type-small flex-1 min-w-0 rounded-full px-1 py-2 text-center ${i < step ? T.sub : T.muted}`}>
             {i < step ? '✓ ' : ''}{beatName}
           </li>)}
         </ol>
       ) : <div role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}
-        className={`max-w-xl w-full mx-auto px-4 grid gap-1.5 pb-2 ${guided ? 'grid-cols-3' : 'grid-cols-4'}`}>
+        className="grid grid-cols-4 gap-1.5">
         {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
       </div>}
+        <LessonTopicsAction onOpen={onTopics} />
+      </div>
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip">
         <div ref={lessonBody} className="max-w-xl mx-auto space-y-2">
           {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}

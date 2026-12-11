@@ -50,32 +50,33 @@ export function GuideDepthCue({ T, identity = 'diagrams' }) {
   </span>;
 }
 
-export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, progress, fallbackIdentity = 'chapter' }) {
+export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, progress, onTopics, fallbackIdentity = 'chapter' }) {
   const entries = UNITS[unitId] ?? [];
   const walkthrough = unitId === 'u2';
   const primary = walkthrough ? { id: 'pages34', hint: WALKTHROUGH_TITLE, label: WALKTHROUGH_TITLE }
     : entries.length === 1 ? { id: entries[0].id, hint: entries[0].short, label: entries[0].title } : null;
+  const showTopics = !primary && Boolean(onTopics);
   const identity = entries[0]?.identity ?? fallbackIdentity;
   const shortcuts = entries.length > 1 ? entries : [];
   const titleContent = <>
     {walkthrough ? <GuideDepthCue T={T} identity={identity} /> : <IdentityOrb identity={identity} T={T} compact quiet />}
     <span className="kelvin-trail-heading-copy">
       <span className="block kelvin-type-row-title">{title}</span>
-      {primary && <span className={`block kelvin-type-small ${T.muted}`}>{primary.hint}</span>}
+      {(primary?.hint || showTopics) && <span className={`block kelvin-type-small ${T.muted}`}>{primary?.hint ?? "Browse lessons"}</span>}
     </span>
     <span aria-label={`${progress[0]} of ${progress[1]} finished`} className={`kelvin-type-small tabular-nums ${T.muted}`}>
       {progress.join('/')}
     </span>
-    {primary && <NavigationGlyph direction="disclosure" size={15} />}
+    {(primary || showTopics) && <NavigationGlyph direction="disclosure" size={15} />}
   </>;
   return (
     <header className={`kelvin-trail-unit-card ${clear}`}>
       <h2 className="min-w-0" id={headingId}>
-        {primary
+        {primary || showTopics
           ? <button type="button" aria-haspopup="dialog"
-              aria-label={`${title}: ${primary.label}`}
+              aria-label={`${title}: ${primary?.label ?? 'Browse lessons'}`}
               className="kelvin-trail-heading kelvin-choice-press focus-visible:outline-2"
-              onClick={event => onOpen(primary.id, event.currentTarget)}>{titleContent}</button>
+              onClick={event => primary ? onOpen(primary.id, event.currentTarget) : onTopics(unitId, event.currentTarget)}>{titleContent}</button>
           : <span className="kelvin-trail-heading">{titleContent}</span>}
       </h2>
       {shortcuts.length > 0 && <div role="group" aria-label={`Unit ${unitId.slice(1)} field guide`}

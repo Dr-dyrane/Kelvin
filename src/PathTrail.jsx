@@ -26,7 +26,7 @@ function trackFor(positions) {
   return path + ` V ${positions.length * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, projector, typeName }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName }) {
   const heading = useId();
   const gradient = useId();
   const light = useId();
@@ -47,7 +47,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
   return (
     <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': unit.tone === 'blue' ? 'var(--kelvin-icon-blue-trail)' : tone.hex }}>
       <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
-        headingId={heading} progress={[done, total]} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
+        headingId={heading} progress={[done, total]} onTopics={onTopics} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
       <div ref={trackRef} className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
         <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>

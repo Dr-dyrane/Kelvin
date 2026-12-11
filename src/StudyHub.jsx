@@ -56,7 +56,7 @@ function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggl
   const effective = baseMode === 'auto' ? sysDark ? 'dark' : 'light' : baseMode;
   const contrast = themeMode === 'tinted';
   return <div className="kelvin-study-flow">
-    <section className={`kelvin-study-section kelvin-study-flow rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Light or Dark">
+    <section className={`kelvin-appearance-card kelvin-study-section kelvin-study-flow p-4 ${T.canvasCard}`} aria-label="Light or Dark">
       <StudyBlockHeading T={T} identity="appearance" compact quiet heading="h3" title="Theme" />
       <div className="kelvin-appearance-previews kelvin-glass-switch" role="group" aria-label="Choose Light or Dark"
         style={{ '--kelvin-switch-index': effective === 'dark' ? 1 : 0, '--kelvin-switch-count': 2, '--kelvin-switch-inset': '.25rem' }}>
@@ -70,7 +70,7 @@ function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggl
       <AppearanceSwitch label="Match device appearance" checked={baseMode === 'auto'}
         change={() => { onFeedback?.(); changeBase(baseMode === 'auto' ? effective : 'auto'); }} />
     </section>
-    <section className={`kelvin-study-section kelvin-study-flow rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Display accessibility">
+    <section className={`kelvin-appearance-card kelvin-study-section kelvin-study-flow p-4 ${T.canvasCard}`} aria-label="Display accessibility">
       <StudyBlockHeading T={T} identity="safety" compact quiet heading="h3" title="Accessibility">
         <p className={`kelvin-type-caption ${T.sub}`}>High contrast uses Kelvin’s dark high-contrast palette.</p>
       </StudyBlockHeading>

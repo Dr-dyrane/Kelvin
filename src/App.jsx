@@ -48,6 +48,7 @@ import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPract
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
+import UnitTopicsSheet from './UnitTopicsSheet.jsx';
 import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
@@ -144,6 +145,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const trailOpener = useRef(null);
   const guideOpener = useRef(null);
   const guideFromDirectory = useRef(false);
+  const [topicsUnit, setTopicsUnit] = useState(null);
+  const topicsOpener = useRef(null);
   const guideReturn = useRef(null);
   const basicsEntry = useRef(typeof window !== 'undefined' && isBasicsEntry(window.location.search));
   const [guideId, setGuideId] = useState(basicsEntry.current ? BASICS_ENTRY : null);
@@ -186,7 +189,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
-  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || memoryCheck || trailChapter || guideId || reviewId || searchOpen || detailRef || compareOpen || studyMenuOpen || (hubPage && !wide));
+  const anyModal = Boolean(activeChId || storyState || storyCatalog || verbatimCh || examOpen || universal || studyOptions || quickRoundOpen || memoryCheck || trailChapter || guideId || topicsUnit || reviewId || searchOpen || detailRef || compareOpen || studyMenuOpen || (hubPage && !wide));
   // Browser top-layer sheets already make the page inert. Keep the fixed-body
   // workaround for legacy overlays only; it destabilizes iOS standalone insets
   // when a top-layer sheet closes.
@@ -285,6 +288,23 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     guideReturn.current = null;
     setGuideId(id);
   }
+  function openUnitTopics(unitId, opener) {
+    topicsOpener.current = opener;
+    sfx.tap();
+    setTopicsUnit(unitId);
+  }
+  function selectUnitLesson(id) {
+    setTopicsUnit(null);
+    if (id === activeChId) return;
+    sfx.tap();
+    // A lesson already on screen has a persisted draft and an original
+    // return target. Switch the chapter, not the trail or the return target.
+    if (activeChId) setActiveChId(id);
+    else openPathLesson(id, topicsOpener.current);
+  }
+  const lessonChapter = CHAPTERS.find(chapter => chapter.id === activeChId);
+  const showLessonTopics = lessonChapter && lessonChapter.num !== 1
+    ? event => openUnitTopics(lessonChapter.uId, event.currentTarget) : undefined;
   function closeGuide() {
     const opener = guideOpener.current;
     if (guideId === BASICS_ENTRY && tab === 'path' && !opener?.isConnected) {
@@ -780,7 +800,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
             <PathTrail key="core" T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
-              onGuide={openGuide}
+              onGuide={openGuide} onTopics={openUnitTopics}
               onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
             </>}
           </PageFrame>
@@ -872,15 +892,17 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onChapter={id => { openPathLesson(id, storyState.opener); setStoryState(null); }} />}
 
       {/* 7. Active 4-Step Lesson */}
-      {activeChId && (usesCourseMission(activeChId, drafts[activeChId]) ? (
-        <CourseMission key={activeChId} chapter={CHAPTERS.find((c) => c.id === activeChId)}
+      {lessonChapter && (usesCourseMission(activeChId, drafts[activeChId]) ? (
+        <CourseMission key={activeChId} chapter={lessonChapter}
           T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} attempt={mastery[activeChId]?.transferRuns ?? 0}
           onSave={saveDraft} onFinish={completeLesson} onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual}
+          onTopics={showLessonTopics}
           onClassic={() => saveDraft(activeChId, { kind: 'classic', step: 0 })} />
       ) : (
-        <LessonModal key={activeChId} ch={CHAPTERS.find((c) => c.id === activeChId)} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
+        <LessonModal key={activeChId} ch={lessonChapter} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
           onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
-          onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual} />
+          onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual}
+          onTopics={showLessonTopics} />
       ))}
 
       {reviewChapter && reviewWords && <ChoiceSheet T={T} side="right" containPageScroll
@@ -892,6 +914,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
         {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
       </ChoiceSheet>}
+      {topicsUnit && <UnitTopicsSheet unitId={topicsUnit} currentId={activeChId} T={T} lens={lens}
+        drafts={drafts} mastery={mastery} opener={topicsOpener} onSelect={selectUnitLesson} onClose={() => setTopicsUnit(null)} />}
       {guideId && <UnitFieldGuide key={guideId} guideId={guideId} T={T} lens={lens} sfx={sfx}
         onChoose={id => { sfx.tap(); guideFromDirectory.current = true; setGuideId(id); }}
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}

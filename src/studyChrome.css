@@ -404,6 +404,20 @@
     padding: .375rem 1rem;
   }
   .kelvin-lesson-footer-practice > button { inline-size: min(100%, 19rem); }
+  .kelvin-lesson-context {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--kelvin-gap-related);
+    width: 100%;
+    max-width: 36rem;
+    min-width: 0;
+    flex: none;
+    margin-inline: auto;
+    padding-inline: max(var(--kelvin-study-gutter), var(--safe-left)) max(var(--kelvin-study-gutter), var(--safe-right));
+  }
+  .kelvin-lesson-context > ol { flex-wrap: wrap; }
+  .kelvin-lesson-context > :only-child { grid-column: 1 / -1; }
   .kelvin-reading-beat { padding: .125rem .25rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;

@@ -46,7 +46,7 @@ const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: Ozon
 export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false, sample }) {
   const stageId = chapter === 7 ? 'cycle' : kind;
   const Stage = LIVE_STAGES[stageId] || RulesStage;
-  return <Stage key={stageId} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused} guide={guide}
+  return <Stage key={stageId + ':' + (chapter ?? 'lab')} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused} guide={guide}
     {...(stageId === 'cycle' && sample ? { sample } : {})}
     {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
 }

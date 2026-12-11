@@ -1,3 +1,4 @@
+import { LessonTopicsAction } from './UnitTopicsSheet.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
@@ -23,7 +24,7 @@ const missionTools = {
   ch10: 'Safety grid', ch11: 'Blend chart', ch12: 'Oil and safety',
   ch14: 'Recovery tank', ch15: 'Vacuum graph', ch16: 'Cylinder types',
 };
-export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim }) {
+export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim, onTopics }) {
   const mission = getCourseMission(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
@@ -90,10 +91,13 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
-      {visualMission ? <p className={`kelvin-type-caption mx-auto w-full max-w-xl px-4 pb-1 ${T.muted}`}>Step {step + 1} of {steps.length}</p>
-        : <ol aria-label="Mission steps" className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2">
+      <div className="kelvin-lesson-context">
+      {visualMission ? <p className={`kelvin-type-caption ${T.muted}`}>Step {step + 1} of {steps.length}</p>
+        : <ol aria-label="Mission steps" className="flex min-w-0 gap-1">
         {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{i === 0 && teaching ? 'Learn' : label}</li>)}
       </ol>}
+        <LessonTopicsAction onOpen={onTopics} />
+      </div>
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           <LessonCardStack step={step}>
