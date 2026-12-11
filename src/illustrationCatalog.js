@@ -14,7 +14,7 @@ export const ILLUSTRATIONS = {
   c5_1: ['An AC carries heat from indoors to outdoors.', 'The cool indoor coil takes in heat. A closed loop carries it to the warm outdoor coil, where it leaves.', 'cycle', warm],
   c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
   c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],
-  c6_2: ['Choose the gas. Then follow the row.', 'The amber row ties the R-32 pressure reading to the chart temperature.', 'table', cool],
+  c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A dial and a clamp-on thermometer provide different readings.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],

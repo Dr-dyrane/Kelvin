@@ -461,3 +461,7 @@ Compared the 22 Kelvin commits after `1993d7a` through `2c5b4f8` (U.S. Eastern d
 Use canvas glass on the outside of guided practice and short answer cards, and a light wash for grouped rows on top of an already blurred sheet. Keep table rows, plots, answer choices, and accessibility fallbacks legible. Short refrigerant detail sheets size to their content under the phone cap, while the search and assessment sheets keep independent scrolling layouts.
 
 A Core mission now remembers that the learner opened practice even before their first answer. Earlier drafts still resume based on a stored answer or later step; the storage key and backup format did not change.
+
+### Illustration readability
+
+The compact Chapter 9 illustration shows the two reactions using atoms as well as formulas. Its live Lab version waits for Play or a step tap; reduced motion retains all four frames without autoplay. The study P/T vignette reuses the Figure 2 row from the existing data module. It displays 45°F and 133.1 psig and stays visible in the full Chapter 6 lesson, before the transfer prompt. This is not the official exam chart. The vacuum vignette labels the axes and separates moisture from a leak by line shape and dashing as well as color. No quiz questions, scores, or threshold values changed.

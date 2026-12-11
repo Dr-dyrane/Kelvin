@@ -1,3 +1,4 @@
+import { StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -160,7 +161,7 @@ function ChemistryCues({ T, exam }) {
 export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   const [mode, setMode] = useState(() => [10, 12].includes(Number(chapter)) ? 'safety' : 'ozone');
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pageActive, setPageActive] = useState(() => typeof document === 'undefined' || !document.hidden);
   const [replay, setReplay] = useState(0);
@@ -208,15 +209,15 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   function tap() { sfx?.tap?.(); }
 
   return (
-    <section aria-label="Ozone and refrigerant safety" className={'w-full min-w-0 space-y-2.5 rounded-[28px] p-3 ' + T.card}>
-      {!exam && <div className="min-w-0 space-y-1 px-1">
-        <h3 className="kelvin-type-headline ">{mode === 'ozone' ? 'A leak can reach the sky' : 'Read the label before you open a line'}</h3>
+    <StudySection T={T} compact aria-label="Ozone and refrigerant safety">
+      {!exam && <StudyBlockHeading T={T} identity={mode === 'ozone' ? 'ozone' : 'safety'} compact heading="h3"
+        title={mode === 'ozone' ? 'A leak can reach the sky' : 'Read a safety label'}>
         <p className={"kelvin-type-caption " + T.sub}>
           {mode === 'ozone'
             ? 'Imagine an old cooler leaks a CFC. Far above us, sunlight frees chlorine that can damage Earth’s UV shield again and again.'
             : 'Two cylinders can look alike and carry different hazards. Read the letter for toxicity, then the number for how readily flame spreads.'}
         </p>
-      </div>}
+      </StudyBlockHeading>}
       <div role="group" aria-label="Illustration mode" className="grid grid-cols-2 gap-1.5 min-w-0">
         <button type="button" aria-pressed={mode === 'ozone'} onClick={() => { tap(); setMode('ozone'); }}
           className={control + ' ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
@@ -272,6 +273,6 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         </div>
         <ChemistryCues T={T} exam={exam} />
       </>}
-    </section>
+    </StudySection>
   );
 }

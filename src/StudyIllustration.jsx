@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION } from './illustrationCatalog.js';
+import { TP_ROWS } from './studyPtRows.js';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
@@ -44,7 +45,39 @@ function Card({ x, y, color = neutral, checked = false }) {
   </g>;
 }
 
-function Panel({ kind, tone }) {
+function VignetteLabel({ x, y, color = neutral, children, align = 'middle', small = false }) {
+  return <text className="kelvin-vignette-label" x={x} y={y} fill={color} stroke="none"
+    textAnchor={align} fontSize={small ? 11.5 : 15} fontWeight={small ? 450 : 600}>{children}</text>;
+}
+
+function ChemistryCluster({ x, y, atoms }) {
+  return <g transform={`translate(${x} ${y})`}>
+    {atoms.length > 1 && <path d={`M0 0h${(atoms.length - 1) * 14}`} stroke="currentColor" opacity=".46" />}
+    {atoms.map((atom, index) => <circle key={index} cx={index * 14} cy={0} r={7}
+      fill={atom === 'Cl' ? gold : warm} stroke="none" />)}
+  </g>;
+}
+
+function PressureLookup({ compact }) {
+  const sample = TP_ROWS.find(([fahrenheit]) => fahrenheit === 45);
+  return <>
+    <rect x="21" y="14" width="214" height="70" rx="13" stroke={neutral} opacity=".35" />
+    <path d="M21 38h214m-214 23h214m-150-47v70m62-70v70" opacity=".22" />
+    <rect x="163" y="15" width="70" height="68" rx="8" fill={purple} fillOpacity=".15" stroke="none" />
+    <rect x="22" y="39" width="212" height="21" rx="6" fill="var(--kelvin-amber-solid)" stroke="none" />
+    <path d="M156 49.5h-49" stroke="var(--kelvin-amber-solid-ink)" strokeWidth="2" />
+    <Arrow x={107} y={49.5} turn={180} color="var(--kelvin-amber-solid-ink)" />
+    {!compact && <>
+      <VignetteLabel x={55} y={31} small>Temp.</VignetteLabel>
+      <VignetteLabel x={193} y={31} small>R-32</VignetteLabel>
+      <VignetteLabel x={55} y={55} color="var(--kelvin-amber-solid-ink)">{sample[0]}°F</VignetteLabel>
+      <VignetteLabel x={194} y={55} color="var(--kelvin-amber-solid-ink)">{sample[3]}</VignetteLabel>
+      <VignetteLabel x={193} y={76} small>psig</VignetteLabel>
+    </>}
+  </>;
+}
+
+function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <>
       <rect x="27" y="17" width="84" height="65" rx="13" fill={cool} fillOpacity=".095" stroke="none"/>
@@ -58,32 +91,25 @@ function Panel({ kind, tone }) {
     </>;
     case 'flash': return <><path d="M35 39h68l30 9 24-9h61v20h-61l-24-9-30 9H35Z" stroke={cool} fill={cool} fillOpacity=".11"/><Arrow x={90} y={49} color={cool}/><circle cx="167" cy="48" r="4" stroke={tone}/><circle cx="185" cy="49" r="6" stroke={tone}/><circle cx="204" cy="47" r="3" stroke={tone}/><path d="M129 15v18m0 30v17" stroke={warm}/><Arrow x={129} y={32} turn={90} color={warm}/></>;
     case 'pressure': return <><Dial x={83} color={tone}/><path d="M169 27a8 8 0 0 1 16 0v32a15 15 0 1 1-16 0Z" stroke={tone}/><path d="M177 36v34m14-11h9m-9-12h9m-9-12h9" stroke={warm}/><Arrow x={129} y={46} color={tone}/></>;
-    case 'table': return <>
-      <rect x="50" y="12" width="156" height="72" rx="12" stroke={neutral} opacity=".45"/>
-      <path d="M50 36h156m-156 24h156m-106-48v72m54-72v72" opacity=".27"/>
-      <rect x="155" y="13" width="50" height="70" rx="7" fill={purple} fillOpacity=".2" stroke="none"/>
-      <rect x="52" y="37" width="152" height="22" rx="7" fill="var(--kelvin-amber-solid)" stroke="none"/>
-      <path d="M182 48H68m0 0 8-4m-8 4 8 4" stroke="var(--kelvin-amber-solid-ink)" strokeWidth="2"/>
-      <circle cx="180" cy="48" r="4" fill="var(--kelvin-amber-solid-ink)" stroke="none"/>
-    </>;
+    case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 52v22m98-22v22M98 62h60" stroke={neutral}/><rect x="67" y="56" width="122" height="11" rx="5" stroke={neutral}/><path d="M79 70v13" stroke={cool}/><path d="M177 70v13" stroke={warm}/><path d="M128 70v18" stroke={gold}/></>;
     case 'clamp': return <><Dial x={69} y={47} color={cool}/><path d="M149 28h75m-75 36h75" opacity=".56"/><path d="M175 18a25 25 0 1 0 26 30" stroke={warm}/><path d="M176 17h12v16h-12Z" stroke={warm}/><Arrow x={129} y={47} color={cool}/></>;
     case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
     case 'fine': return <><Dial x={77} angle={-32} color={neutral}/><Dial x={180} angle={-32} color={tone}/><path d="M167 46l3 1m-5-7 3 2m20-12-2 3m7 4-3 2m5 6-3 1" stroke={tone}/><Arrow x={138} y={45} color={tone}/></>;
-    case 'chlorineLoop': {
-      const rows = [
-        ['Cl + O₃', 'ClO + O₂'],
-        ['ClO + O', 'Cl + O₂'],
-      ];
-      return rows.map(([before, after], i) => <g key={before} transform={`translate(0 ${i * 38})`}>
-        <rect x="16" y="13" width="91" height="31" rx="14" fill={i ? neutral : green} fillOpacity=".10" stroke="none" />
-        <rect x="148" y="13" width="91" height="31" rx="14" fill={i ? green : neutral} fillOpacity=".10" stroke="none" />
-        <text x="61.5" y="29" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontSize="16">{before}</text>
-        <path d="M116 29h22" stroke={green} /><Arrow x={138} y={29} color={green} />
-        <text x="193.5" y="29" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontSize="16">{after}</text>
-      </g>);
-    }
-    case 'ozone':
+    case 'chlorineLoop': return [
+      { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
+      { before: [['Cl','O'], ['O']], after: [['Cl'], ['O','O']], label: ['ClO + O', 'Cl + O₂'] },
+    ].map(({ before, after, label }, i) => <g key={label[0]} transform={`translate(0 ${i * 44})`}>
+      <rect x="15" y="7" width="98" height="39" rx="12" fill={neutral} fillOpacity=".065" stroke="none"/>
+      <rect x="143" y="7" width="98" height="39" rx="12" fill={neutral} fillOpacity=".065" stroke="none"/>
+      <ChemistryCluster x={29} y={20} atoms={before[0]} />
+      <ChemistryCluster x={i ? 82 : 67} y={20} atoms={before[1]} />
+      <path d="M119 24h19" stroke={green} /><Arrow x={138} y={24} color={green} />
+      <ChemistryCluster x={162} y={20} atoms={after[0]} />
+      <ChemistryCluster x={209} y={20} atoms={after[1]} />
+      <VignetteLabel x={64} y={42}>{label[0]}</VignetteLabel>
+      <VignetteLabel x={192} y={42}>{label[1]}</VignetteLabel>
+    </g>);
     case 'climate': return <><path d="M48 86a82 82 0 0 1 160 0" stroke={green}/><path d="M30 73a103 103 0 0 1 196 0" stroke={cool} opacity=".7"/><path d="M103 0v22m24-22v17m25-17v22" stroke={gold}/><Arrow x={103} y={22} turn={90} color={gold}/><Arrow x={152} y={22} turn={90} color={gold}/>{kind === 'climate' && <><path d="M103 73q0-34 26-34 29 0 29 29" stroke={warm}/><Arrow x={158} y={68} turn={90} color={warm}/></>}</>;
     case 'hazards': return <><path d="M65 23 91 12l26 11v22c0 19-26 34-26 34S65 64 65 45Z" fill={cool} fillOpacity=".1" stroke={cool}/><path d="M91 27v31m-12-13h24" stroke={cool}/><Flame x={171} y={45}/></>;
     case 'grill': return <><Bottle x={70} y={58} color={warm}/><path d="m46 75 49-57" stroke={warm}/><Bottle x={176} y={58} color={green}/><path d="m161 51 7 8 19-21" stroke={green}/></>;
@@ -106,13 +132,19 @@ function Panel({ kind, tone }) {
     </>;
     case 'three': return <><Bottle x={45} y={56} color={green} size={.78} tank/><Arrow x={85} y={48} color={green}/><path d="M103 23h50l-19 31v22h-12V54Z" stroke={cool}/><Arrow x={176} y={48} color={green}/><circle cx="207" cy="49" r="25" stroke={green}/><path d="m195 50 8 8 15-18" stroke={green}/></>;
     case 'vacuum': return <>
-      <path d="M38 16v64h179" opacity=".56"/>
-      <path d="M38 41h176m-176 19h176" opacity=".12"/>
-      <path d="M49 72C75 46 97 41 127 41h77" stroke={cool} strokeWidth="3.5"/>
-      <path d="M49 72 203 14" stroke={warm} strokeDasharray="6 5" strokeWidth="3.5"/>
-      <circle cx="204" cy="41" r="4" fill={cool} stroke="none"/>
-      <Arrow x={203} y={14} turn={-21} color={warm}/>
-      <Arrow x={216} y={80} color={neutral}/>
+      <path d="M23 17v65h209" opacity=".45"/>
+      <path d="M23 37h209m-209 23h209" opacity=".12"/>
+      <path d="M33 75C59 53 82 53 113 53h109" stroke={cool} strokeWidth="3"/>
+      <path d="M33 75 208 17" stroke={warm} strokeDasharray="6 5" strokeWidth="3"/>
+      <circle cx="222" cy="53" r="3.5" fill={cool} stroke="none"/>
+      <Arrow x={208} y={17} turn={-18} color={warm}/>
+      <Arrow x={231} y={82} color={neutral}/>
+      {!compact && <>
+        <VignetteLabel x={31} y={14} align="start" small>Microns</VignetteLabel>
+        <VignetteLabel x={227} y={15} small>Leak</VignetteLabel>
+        <VignetteLabel x={225} y={70} align="end" small>Moisture</VignetteLabel>
+        <VignetteLabel x={218} y={96} small>Time</VignetteLabel>
+      </>}
     </>;
     case 'stripe': return <><path d="M34 35h146v26H34a13 13 0 1 1 0-26Z" opacity=".65"/><path d="M93 35h19v26H93Z" fill={warm} stroke={warm}/><Flame x={207} y={44} size={.75}/></>;
     case 'tank': return <>
@@ -148,7 +180,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
         <stop offset="1" stopColor={tone} stopOpacity="0" />
       </radialGradient></defs>
       <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/>
-      <Panel kind={kind} tone={tone}/>
+      <Panel kind={kind} tone={tone} compact={compact} />
     </svg>
   );
 }
