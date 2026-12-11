@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { ChevronRight, Table2 } from 'lucide-react';
+import { Table2 } from 'lucide-react';
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, SegmentedSwitch } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -119,7 +120,7 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
         </section> : <section className="space-y-3">
           <button ref={chooser} type="button" onClick={() => show(true)}
             className={`kelvin-choice-press kelvin-type-label flex min-h-11 items-center justify-between gap-2 w-full rounded-full px-3 kelvin-canvas-control kelvin-glass-clear`}>
-            <Table2 size={16} aria-hidden="true" className="shrink-0" /><span className="flex-1 text-start">Refrigerant · {gas}</span><ChevronRight size={16} aria-hidden="true" />
+            <Table2 size={16} aria-hidden="true" className="shrink-0" /><span className="flex-1 text-start">Refrigerant · {gas}</span><NavigationGlyph direction="picker" size={16} />
           </button>
           {rows.length ? <>
             <SegmentedSwitch T={T} label="View pressure and temperature" options={[[ 'curve', 'Curve' ], [ 'table', 'Table' ]]} active={mode} onChange={setMode} surface="compact" />

@@ -212,3 +212,21 @@ selected and pressed states with Reduce Motion. Sound actions use the same
 event to request a brief hardware pulse where supported; the feedback setting
 mutes both. Safari does not expose the web vibration API, so the PWA has no
 custom iPhone hardware haptics. Never emulate them with hidden controls.
+
+### Control-level review
+
+A shape or glyph describes what the user will do. Tile selectors (Appearance)
+use a medium corner radius; a compact segmented switch (Learn / Exam, course
+switch, dock) keeps its capsule track. Both may use the same sliding indicator.
+Closing a sheet uses X, going back a level uses a leading chevron, and opening
+a detail row uses a trailing chevron. A value picker uses a down chevron. A
+sequence uses a matched previous/next pair and a check where the action
+actually completes the sequence. Selecting an answer does not imply
+navigation: show its selected or answered state instead of a trailing arrow.
+Keep swap, rotate, external-link and other operation icons where they are
+literally the action.
+
+The equipment sorter uses the same navigation controls in Lab and the study
+sheet, including stopped endpoints, a separate counter, and an uncramped
+reading line. A guide already inside a sheet does not add another framing
+card. Preserve 44px targets, focus, Reduced Motion and directional labels.

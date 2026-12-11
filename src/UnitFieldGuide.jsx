@@ -1,5 +1,6 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Crosshair, Table2 } from 'lucide-react';
+import { Crosshair, Table2 } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PtReferenceContent } from './PtReferenceBrowser.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
@@ -65,7 +66,7 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
     <span aria-label={`${progress[0]} of ${progress[1]} finished`} className={`kelvin-type-small tabular-nums ${T.muted}`}>
       {progress.join('/')}
     </span>
-    {primary && <ChevronRight size={15} className="shrink-0" aria-hidden="true" />}
+    {primary && <NavigationGlyph direction="disclosure" size={15} />}
   </>;
   return (
     <header className={`kelvin-trail-unit-card ${clear}`}>
@@ -186,7 +187,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   if (guideId === 'pt') return <PressureGuide {...{ T, sfx, lens, chapter, onClose, returnFocusRef, onBack }} />;
   return (
     <ChoiceSheet T={T} label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
-      onBack={onBack} backLabel="Back to study diagrams">
+      className={guideId === 'machines' ? 'kelvin-content-sheet' : ''} onBack={onBack} backLabel="Back to study diagrams">
       {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
         : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />}
     </ChoiceSheet>

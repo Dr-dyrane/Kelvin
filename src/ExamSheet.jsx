@@ -1,5 +1,6 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useMemo, useRef, useState } from 'react';
-import { Award, BookOpen, Calculator, Check, ChevronLeft, Flag, Thermometer, X } from 'lucide-react';
+import { Award, BookOpen, Calculator, Check, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from './coreDrills.js';
 import { renderStem } from './questionText.jsx';
@@ -301,7 +302,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
       footer={
         confirmRestart || showingReference ? null : mode === 'proctor' && !submitted ? (
           <div className="flex gap-2">
-            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><ChevronLeft className="w-5 h-5" /></button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
             <button type="button" onClick={() => {
               if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); onComplete?.(`${startedAt.current}-${seed}`, rightCount); if (rightCount > bestProctor) setBestProctor(rightCount); }
             }} className={`flex-1 h-11 rounded-full kelvin-type-label ${idx < 24 ? T.C.blue.solid : T.C.emerald.solid}`}>
@@ -310,7 +311,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           </div>
         ) : mode === 'practice' && !missingQuestion ? (
           <div className="flex gap-2">
-            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><ChevronLeft size={20} aria-hidden="true" /></button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
             <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`kelvin-choice-press flex-1 min-w-0 min-h-[44px] rounded-full px-3 kelvin-type-label ${T.primary}`}>Next</button>
           </div>
         ) : null

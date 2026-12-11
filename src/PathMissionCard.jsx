@@ -1,6 +1,7 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { ChevronRight, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
@@ -22,7 +23,7 @@ function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
 function MissionAction({ T, actionRef, onClick, identity, children }) {
   return <button ref={actionRef} type="button" onClick={onClick} aria-haspopup="dialog"
     className={`kelvin-mission-primary kelvin-type-label kelvin-choice-press min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
-    {identity && <IdentityOrb T={T} identity={identity} compact />}{children}<ChevronRight size={16} className="shrink-0" aria-hidden="true" />
+    {identity && <IdentityOrb T={T} identity={identity} compact />}{children}<NavigationGlyph direction="next" size={16} />
   </button>;
 }
 

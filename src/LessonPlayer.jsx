@@ -1,8 +1,9 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { BookOpen, Check, ChevronRight, Delete, X } from 'lucide-react';
+import { BookOpen, Check, Delete, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { LensSwitch, SegmentedSwitch, StudyTools } from './learningUI.jsx';
@@ -49,7 +50,7 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
                 if (c.item === cur[1]) { sfx.pair(); setWrongIdx(null); if (step + 1 >= pairs.length) sfx.ok(); onStep(step + 1); }
                 else { sfx.err(); setWrongIdx(i); }
               }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98 ${wrongIdx === i ? T.C.red.solid : T.well}`}>
-                <span>{c.item}</span><ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
+                <span>{c.item}</span>
               </button>
             ))}
           </div>
@@ -246,7 +247,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
       </div>
       <LessonFooter T={T} disabled={!canNext} onClick={advance}>
         <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
-        <ChevronRight size={16} aria-hidden="true" />
+        <NavigationGlyph direction={step < total - 1 ? "next" : "done"} size={16} />
       </LessonFooter>
     </LessonSurface>
   );

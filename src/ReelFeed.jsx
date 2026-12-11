@@ -1,6 +1,6 @@
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
-import { Bookmark, ChevronDown, Ellipsis, Layers3, Zap } from 'lucide-react';
+import { Bookmark, Ellipsis, Layers3, Zap } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy, StudyPageHeader } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
@@ -11,7 +11,7 @@ import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisu
 import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { NavigationButton } from './SheetNavigation.jsx';
+import { NavigationButton, NavigationGlyph } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
 import StudyIllustration from './StudyIllustration.jsx';
@@ -163,7 +163,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
           <svg className="kelvin-reel-travel" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="19" pathLength="1" />
           </svg>
-          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ChevronDown size={19} /></span>
+          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction="down" size={19} /></span>
         </button>}
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"

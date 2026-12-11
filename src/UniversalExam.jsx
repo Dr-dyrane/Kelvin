@@ -1,5 +1,6 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Award, Calculator, ChevronLeft, Flag, List, Thermometer, X } from 'lucide-react';
+import { ArrowRight, Award, Calculator, Flag, List, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { OfficialPtChart } from './StudyReference.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
@@ -116,7 +117,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
     footer = (
       <div className="flex min-w-0 items-center gap-2">
         <button type="button" aria-label="Previous question" disabled={position === 0} onClick={() => jump(position - 1)}
-          className={`${iconButton} disabled:opacity-40 ${T.orb}`}><ChevronLeft size={19} aria-hidden="true" /></button>
+          className={`${iconButton} disabled:opacity-40 ${T.orb}`}><NavigationGlyph direction="previous" size={19} /></button>
         <button type="button" className={`${fullButton} min-w-0 flex-1 ${T.C.blue.solid}`} onClick={() => position === TOTAL - 1 ? changePanel('submit') : jump(position + 1)}>{nextLabel}</button>
       </div>
     );

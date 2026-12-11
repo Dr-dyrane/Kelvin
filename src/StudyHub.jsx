@@ -2,11 +2,11 @@ import { canVibrate } from './practiceFeedback.js';
 import PracticeProgress from './PracticeProgress.jsx';
 import { PRACTICE_TARGET } from './dailyPractice.js';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Check, ChevronRight, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { SheetHeader } from './SheetNavigation.jsx';
+import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { GlassSelection, PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { inspectStudyBackup, makeStudyBackup, resetStudyProgress, restoreStudyBackup } from './studyHubData.js';
@@ -104,7 +104,7 @@ function ExamDateField({ value, onChange, T }) {
       <label className="kelvin-exam-date kelvin-native-field min-w-0">
         <span aria-hidden="true" className={`flex min-w-0 items-center gap-2 kelvin-type-callout ${date ? '' : T.sub}`}>
           <CalendarDays size={17} className="shrink-0" /><span className="min-w-0 flex-1">{date || 'Set a date'}</span>
-          <ChevronRight size={15} className="shrink-0" />
+          <NavigationGlyph direction="picker" size={15} />
         </span>
         <input type="date" aria-label="Exam date (optional)" value={date ? value : ''} onChange={event => onChange(event.target.value)} />
       </label>

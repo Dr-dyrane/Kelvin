@@ -1,5 +1,5 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { useStore } from './appHooks.js';
 import { DEFAULT_REMINDERS, REMINDERS_KEY, validateReminderPlan } from './reminderPlan.js';
@@ -52,7 +52,7 @@ function ReminderTimeRow({ T, id, label, value, onChange }) {
     <IdentityOrb T={T} identity={id === 'time' ? 'reminderTime' : 'quietHours'} compact />
     <span aria-hidden="true" className="kelvin-identity-row-label kelvin-type-row-title">{label}</span>
     <span aria-hidden="true" className={`kelvin-type-caption kelvin-reminder-value ${T.sub}`}>{timeLabel(value)}</span>
-    <ChevronRight size={14} className={`shrink-0 ${T.muted}`} aria-hidden="true" />
+    <NavigationGlyph direction="disclosure" size={14} className={T.muted} />
     <input type="time" step="900" aria-label={label} value={value} onChange={e=>onChange(e.target.value)} />
   </label>;
 }

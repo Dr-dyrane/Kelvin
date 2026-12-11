@@ -1,10 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useIconTurn } from './useIconTurn.js';
 import {
-  Beaker, BookOpen, Box, ChartNoAxesCombined, ChevronRight, CircleHelp, ClipboardList,
+  Beaker, BookOpen, Box, ChartNoAxesCombined, CircleHelp, ClipboardList,
   Component, Droplets, Fan, Flame, Gauge, Layers3, Leaf, ListFilter, Recycle, ShieldCheck,
   SlidersHorizontal, Snowflake, Sparkles, Thermometer, TimerReset, Wind, Zap,
 } from 'lucide-react';
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { StudyTool } from './learningUI.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -80,7 +81,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
           <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>
           {shortLabel && <span aria-hidden="true" className="kelvin-picker-short-label kelvin-type-label">{shortLabel}</span>}
         </span>
-        {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
+        {!iconOnly && <NavigationGlyph direction="picker" size={16} />}
       </button>
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
@@ -121,7 +122,7 @@ export function StudyDisclosure({ T, label, children, side = 'right', roomy = fa
         className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center kelvin-glass-clear kelvin-canvas-control` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
         <Icon size={16} aria-hidden="true" className="kelvin-scroll-ink shrink-0" />
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
-        {!iconOnly && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
+        {!iconOnly && <NavigationGlyph direction="disclosure" size={16} />}
       </button>}
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} containPageScroll className="kelvin-content-sheet">
         {open && <div className="min-w-0 space-y-3">{children}</div>}

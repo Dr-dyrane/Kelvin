@@ -44,7 +44,7 @@
     inset-block: var(--kelvin-switch-inset);
     left: var(--kelvin-switch-inset);
     width: calc((100% - 2 * var(--kelvin-switch-inset)) / var(--kelvin-switch-count));
-    border-radius: 9999px;
+    border-radius: var(--kelvin-selection-radius, 9999px);
     pointer-events: none;
     transform: translateX(calc(var(--kelvin-switch-index) * 100%));
   }

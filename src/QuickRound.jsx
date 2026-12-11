@@ -1,5 +1,6 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import PracticeProgress from './PracticeProgress.jsx';
@@ -122,7 +123,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
             update(next);
           }}
           className={`${shortButton} w-full ${T.primary}`}>
-          {attempt.step + 1 === ROUND_SIZE ? 'Finish round' : 'Next question'} <ArrowRight size={16} aria-hidden="true" />
+          {attempt.step + 1 === ROUND_SIZE ? 'Finish round' : 'Next question'} <NavigationGlyph direction={attempt.step + 1 === ROUND_SIZE ? "done" : "next"} size={16} />
         </button>
         {q.source && <a className={`min-h-11 inline-flex items-center underline kelvin-type-caption ${T.sub}`}
           aria-label={q.source.label} href={q.source.url} target="_blank" rel="noreferrer">Read more ↗</a>}

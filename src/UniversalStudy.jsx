@@ -1,8 +1,7 @@
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
-import { SheetHeader } from './SheetNavigation.jsx';
+import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import { useIso } from './appHooks.js';
 import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, writeTypeTrailDraft } from './typeLessonDraft.js';
@@ -161,7 +160,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
               <span className={`block kelvin-type-caption tabular-nums ${T.sub}`}>{name} · {data.lessons.filter(l => completed[l.id]).length}/{data.lessons.length} finished</span>
               <span className="block kelvin-type-headline">{data.label}</span>
               <span className={`block kelvin-type-caption ${T.sub}`}>{data.example}</span>
-            </span><ArrowRight size={18} className="shrink-0" aria-hidden="true" />
+            </span><NavigationGlyph direction="disclosure" size={18} />
           </button>))}
         <button type="button" onClick={onExam} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.chip}`}>Open Universal practice exam</button>
       </section>}

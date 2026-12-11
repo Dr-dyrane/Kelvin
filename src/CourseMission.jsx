@@ -1,7 +1,8 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, X } from 'lucide-react';
+import { BookOpen, X } from 'lucide-react';
 import { CoreMissionScenario } from './CoreTransfer.jsx';
 import { LensSwitch, PhasePane } from './learningUI.jsx';
 import LessonCardStack from './LessonCardStack.jsx';
@@ -135,7 +136,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LessonPracticeAction T={T} onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
       </footer> : <LessonFooter T={T} disabled={!canAdvance} onClick={advance}>
         {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}
-        <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ArrowRight size={16} /></span>
+        <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction={step === 2 ? "done" : "next"} size={16} /></span>
       </LessonFooter>}
     </LessonSurface>
   );

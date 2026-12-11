@@ -1,11 +1,22 @@
-import { ChevronLeft, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-export function NavigationButton({ direction = 'back', label, onClick, buttonRef, className = '' }) {
-  const close = direction === 'close';
-  const Icon = close ? X : ChevronLeft;
-  return <button type="button" ref={buttonRef} onClick={onClick} aria-label={label}
-    className={`kelvin-sheet-nav-button kelvin-choice-press grid shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control ${className}`}>
-    <Icon size={close ? 18 : 20} className={close ? undefined : 'rtl:rotate-180'} aria-hidden="true" />
+const GLYPHS = {
+  back: ChevronLeft, previous: ChevronLeft, next: ChevronRight, disclosure: ChevronRight,
+  picker: ChevronDown, down: ChevronDown, done: Check, close: X,
+};
+const HORIZONTAL = new Set(['back', 'previous', 'next', 'disclosure']);
+
+export function NavigationGlyph({ direction, size = 20, className = '' }) {
+  const Icon = GLYPHS[direction];
+  if (!Icon) return null;
+  return <Icon size={size} strokeWidth={2} className={`shrink-0 ${HORIZONTAL.has(direction) ? 'rtl:rotate-180' : ''} ${className}`}
+    aria-hidden="true" data-nav-glyph={direction} />;
+}
+
+export function NavigationButton({ direction = 'back', label, onClick, buttonRef, className = '', disabled }) {
+  return <button type="button" ref={buttonRef} onClick={onClick} aria-label={label} disabled={disabled}
+    className={`kelvin-sheet-nav-button kelvin-choice-press grid shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control disabled:opacity-40 ${className}`}>
+    <NavigationGlyph direction={direction} size={direction === 'close' ? 18 : 20} />
   </button>;
 }
 

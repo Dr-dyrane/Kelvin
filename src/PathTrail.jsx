@@ -1,5 +1,6 @@
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Flag } from 'lucide-react';
+import { Flag } from 'lucide-react';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
@@ -92,7 +93,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                     <IdentityOrb T={T} identity={identity} featured={current && !done && state !== 'practice'} quiet={!current && !done && state !== 'practice'} className="kelvin-trail-face" />
                   </span>
                   <span className="kelvin-trail-caption">
-                    <span className="kelvin-trail-title kelvin-type-label">{label}<ChevronRight aria-hidden="true" size={13} /></span>
+                    <span className="kelvin-trail-title kelvin-type-label">{label}<NavigationGlyph direction="disclosure" size={13} /></span>
                     {status && <span id={gradient + chapter.id} className={`block kelvin-type-small ${T.sub}`}>{status}</span>}
                   </span>
                 </button>

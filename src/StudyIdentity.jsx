@@ -1,9 +1,10 @@
 import { useId } from 'react';
 import {
-  ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
+  ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
   Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, Recycle, RotateCcw,
   LayoutGrid, Languages, Leaf, Moon, Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Wrench, Zap,
 } from 'lucide-react';
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { STUDY_IDENTITY } from './studyIdentity.js';
 
 const GLYPHS = { ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
@@ -51,6 +52,6 @@ export function IdentityRow({ T, identity, icon, title, detail, value, valueNote
       {valueNote && <span className={`kelvin-type-caption block ${T.muted}`}>{valueNote}</span>}
     </span>}
     {showCheck && current ? <Check size={18} className="kelvin-identity-check shrink-0" aria-hidden="true" />
-      : affordance && <ChevronRight size={15} className={`kelvin-identity-chevron shrink-0 ${T.muted}`} aria-hidden="true" />}
+      : affordance && <NavigationGlyph direction="disclosure" size={15} className={`kelvin-identity-chevron ${T.muted}`} />}
   </button>;
 }

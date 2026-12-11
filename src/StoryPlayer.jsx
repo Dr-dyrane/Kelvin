@@ -1,9 +1,9 @@
-import { NavigationButton } from './SheetNavigation.jsx';
+import { NavigationButton, NavigationGlyph } from './SheetNavigation.jsx';
 import { motionExitDelay } from './motionTiming.js';
 import { useIconTurn } from './useIconTurn.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Eye, Pause, Play, X } from 'lucide-react';
+import { Eye, Pause, Play, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { renderStem } from './questionText.jsx';
@@ -281,13 +281,13 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
       <footer className="kelvin-story-footer">
         <button type="button" onClick={() => move(-1)} disabled={index === 0}
           aria-label="Previous card" className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
-          <span ref={previousTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><ChevronLeft size={21} /></span>
+          <span ref={previousTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction="previous" size={21} /></span>
         </button>
         <button type="button" onClick={() => leave(() => onChapter(chapter.id))}
           className="kelvin-story-control kelvin-story-open kelvin-motion-touch kelvin-type-label">Open Chapter {number}</button>
         <button type="button" onClick={() => move(1, true)} aria-label={index === max ? 'Finish story' : 'Next card'}
           className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch">
-          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph">{index === max ? <Check size={19} /> : <ChevronRight size={21} />}</span>
+          <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction={index === max ? "done" : "next"} size={20} /></span>
         </button>
       </footer>
     </dialog>, document.body

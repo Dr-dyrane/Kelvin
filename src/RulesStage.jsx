@@ -1,3 +1,4 @@
+import { NavigationButton } from './SheetNavigation.jsx';
 import EquipmentCutaway from './EquipmentCutaway.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -98,11 +99,11 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
   const exam = lens === 'exam';
   function step(offset) {
     sfx?.tap?.();
-    setSelected((i) => (i + offset + EQUIPMENT.length) % EQUIPMENT.length);
+    setSelected((i) => Math.max(0, Math.min(EQUIPMENT.length - 1, i + offset)));
     setAnswer(null);
   }
   return (
-    <section aria-label="Appliance certification sorter" className={`kelvin-rules-sorter min-w-0 space-y-3 rounded-[28px] p-3.5 sm:p-4 ${T.card}`}>
+    <section aria-label="Appliance certification sorter" className={`kelvin-rules-sorter kelvin-study-flow ${guide ? "" : `rounded-[28px] p-3.5 sm:p-4 ${T.card}`}`}>
       {!guide && <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p className={`kelvin-type-small ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
         <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
@@ -111,17 +112,21 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
       {!universal && <>
         <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
           <Artwork item={item} highlighted={guide || answer !== null} />
-          <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5 px-1 pb-2 text-center">
-            <button type="button" aria-label={exam ? 'Previous appliance' : 'Previous machine'} onClick={() => step(-1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>‹</button>
-            <div aria-live="polite" className="min-w-0">
-              <h3 className="kelvin-type-headline ">{item.label}</h3>
-              <p className={`kelvin-type-small break-words tabular-nums ${T.sub}`}>{exam ? item.cue : item.humanCue} · {selected + 1}/{EQUIPMENT.length}</p>
-            </div>
-            <button type="button" aria-label={exam ? 'Next appliance' : 'Next machine'} onClick={() => step(1)} className={`kelvin-weight-semibold h-11 w-11 rounded-full text-xl ${T.C.blue.solid} ${LINE} motion-safe:active:scale-95`}>›</button>
+          <div aria-live="polite" aria-atomic="true" className="kelvin-copy-heading mx-auto max-w-sm px-2 text-center">
+            <h3 className="kelvin-type-headline">{item.label}</h3>
+            <p className={`kelvin-type-caption break-words ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+            <span className="sr-only">Machine {selected + 1} of {EQUIPMENT.length}</span>
+          </div>
+          <div role="group" aria-label="Browse machines" className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 p-2 text-center">
+            <NavigationButton direction="previous" label={exam ? 'Previous appliance' : 'Previous machine'}
+              disabled={selected === 0} onClick={() => step(-1)} />
+            <span className={`kelvin-type-small tabular-nums ${T.muted}`} aria-hidden="true">{selected + 1} of {EQUIPMENT.length}</span>
+            <NavigationButton direction="next" label={exam ? 'Next appliance' : 'Next machine'}
+              disabled={selected === EQUIPMENT.length - 1} onClick={() => step(1)} />
           </div>
         </div>
         {guide ? (
-          <div aria-live="polite" className={`rounded-[20px] p-3 space-y-1 ${T.well}`}>
+          <div className={`kelvin-copy-group rounded-[20px] p-3 ${T.well}`}>
             <h3 className="kelvin-type-headline">{item.type} · {item.title}</h3>
             <p className={`kelvin-type-callout ${T.sub}`}>{exam ? item.exam : item.simple}</p>
           </div>
