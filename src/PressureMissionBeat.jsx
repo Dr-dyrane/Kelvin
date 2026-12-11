@@ -1,3 +1,4 @@
+import { SuccessMark } from './StudySuccess.jsx';
 import { useEffect, useId, useRef } from 'react';
 import { Check, Table2, Thermometer } from 'lucide-react';
 import { TP_ROWS } from './LearningVisual.jsx';
@@ -94,10 +95,10 @@ export default function PressureMissionBeat({ step, T, lens, prediction, onPredi
           {label}{selected === i && <Check size={16} aria-hidden="true" />}
         </button>)}
     </div>
-    {!predictionStep && pick !== null && <p role="status" className={`kelvin-type-caption kelvin-motion-answer ${T.sub}`}>
-      {correct ? 'That’s right. ' : 'Not quite. '}
+    {!predictionStep && pick !== null && <div role="status" className={`kelvin-type-caption kelvin-motion-answer ${correct ? 'kelvin-success-glass flex items-start gap-2 rounded-2xl p-3' : T.sub}`}>
+      {correct && <SuccessMark />}<p className="min-w-0">{correct ? 'That’s right. ' : 'Not quite. '}
       {exam ? 'The clamp probe supplies measured line temperature. The chart gives saturation temperature at that pressure.'
-        : 'The clamp measures the pipe. The chart tells you the boiling temperature for that pressure.'}
-    </p>}
+        : 'The clamp measures the pipe. The chart tells you the boiling temperature for that pressure.'}</p>
+    </div>}
   </section>;
 }

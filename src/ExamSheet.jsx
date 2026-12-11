@@ -1,3 +1,4 @@
+import { SuccessMark } from './StudySuccess.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { Award, BookOpen, Calculator, Check, Flag, Thermometer, X } from 'lucide-react';
@@ -451,7 +452,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
               })}
             </div>
             {mode === 'practice' && picked !== undefined && (
-              <div className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${T.C.amber.soft}`}>
+              <div role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.C.amber.soft}`}>
+                {opts[picked]?.ok && <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>}
                 <div>{q.trap}</div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"

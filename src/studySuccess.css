@@ -1,0 +1,71 @@
+:root {
+  --kelvin-success-wash: rgb(24 137 87 / 16%);
+  --kelvin-success-sheen: rgb(236 255 244 / 56%);
+  --kelvin-success-highlight: rgb(255 255 255 / 38%);
+}
+:root[data-kelvin-appearance="dark"] {
+  --kelvin-success-wash: rgb(48 177 112 / 20%);
+  --kelvin-success-sheen: rgb(143 246 180 / 8%);
+  --kelvin-success-highlight: rgb(194 255 217 / 13%);
+}
+
+@layer components {
+  .kelvin-success-glass {
+    color: var(--kelvin-ink);
+    background-color: var(--kelvin-success-wash);
+    background-image: linear-gradient(145deg, var(--kelvin-success-sheen), transparent 67%);
+    box-shadow: inset 0 1px 0 var(--kelvin-success-highlight);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .kelvin-success-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    padding: .75rem;
+    border-radius: 1.25rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-success-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    background: var(--kelvin-emerald-soft);
+    color: var(--kelvin-emerald-soft-ink);
+  }
+  :root[data-kelvin-appearance="contrast"] .kelvin-success-glass {
+    color: var(--kelvin-emerald-soft-ink);
+    background: var(--kelvin-emerald-soft);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .kelvin-success-glass {
+      color: var(--kelvin-emerald-soft-ink);
+      background: var(--kelvin-emerald-soft);
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kelvin-success-mark { animation: kelvin-success-settle var(--kelvin-motion-page) var(--kelvin-ease-settle) both; }
+    .kelvin-success-mark path {
+      stroke-dasharray: 1;
+      animation: kelvin-success-check var(--kelvin-motion-line-trace) var(--kelvin-ease-settle) both;
+    }
+  }
+}
+@keyframes kelvin-success-settle {
+  from { transform: scale(.8); }
+  to { transform: scale(1); }
+}
+@keyframes kelvin-success-check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

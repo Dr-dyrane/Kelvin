@@ -1,3 +1,4 @@
+import { SuccessMark } from './StudySuccess.jsx';
 import { useRef, useState } from 'react';
 import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
@@ -179,9 +180,9 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
                   ? T.sheetCard : i === question.answer ? T.C.emerald.soft : i === attempt ? T.C.amber.soft : T.sheetCard}`}>{choice}</button>)}
             </div>}
             <div ref={answerFeedback} role="status" aria-atomic="true"
-              className={attempt === null ? 'sr-only' : `space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? T.C.emerald.soft : T.C.amber.soft}`}>
+              className={attempt === null ? 'sr-only' : `space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? 'kelvin-success-glass' : T.C.amber.soft}`}>
               {attempt !== null && <>
-                <p className="kelvin-type-label">{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
+                <p className="kelvin-type-label flex items-center gap-2">{attempt === question.answer && <SuccessMark />}{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
                 <p className="kelvin-type-caption">{question.clue}</p>
               </>}
             </div>

@@ -165,25 +165,30 @@
       /* Trade the global header's room for a taller feed, but keep each
          card's height and snap offsets identical when the toolbar changes. */
       --kelvin-reel-chrome-gain: var(--kelvin-top-controls-size);
-      --kelvin-reel-top-bleed: calc(var(--kelvin-chrome-target) + .375rem);
       margin-block-start: calc(0px - var(--kelvin-reel-chrome-gain));
     }
-    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
+    .kelvin-reel-layout > .kelvin-study-page-header {
       position: relative;
       z-index: var(--kelvin-z-local-actions);
       pointer-events: none;
     }
-    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-study-page-actions > :is(button, .kelvin-reel-filter) { pointer-events: auto; }
-    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-scroll {
-      /* Extend the paint area behind the controls without moving the snap
-         line. Fade only the overlap so readable text stays fully opaque. */
-      margin-block-start: calc(0px - var(--kelvin-reel-top-bleed));
-      padding-block-start: var(--kelvin-reel-top-bleed);
-      scroll-padding-block-start: var(--kelvin-reel-top-bleed);
-      --kelvin-reel-overlap-mask: linear-gradient(to bottom, var(--kelvin-reel-edge-opacity, rgb(0 0 0 / 44%)),
-        rgb(0 0 0 / 83%) calc(var(--kelvin-reel-top-bleed) * .57), #000 var(--kelvin-reel-top-bleed));
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    [data-kelvin-tab="reel"] .kelvin-study-page-actions > :is(button, .kelvin-reel-filter) { pointer-events: auto; }
+    .kelvin-reel-scroll {
+      /* Paint up to the screen edge while leaving the reading and snap line
+         exactly where it was. Only the artwork passing above that line fades. */
+      --kelvin-reel-overlap: var(--kelvin-reel-top-bleed, 0px);
+      margin-block-start: calc(0px - var(--kelvin-reel-overlap));
+      padding-block-start: var(--kelvin-reel-overlap);
+      scroll-padding-block-start: var(--kelvin-reel-overlap);
+      --kelvin-reel-overlap-mask: linear-gradient(to bottom, transparent 0px,
+        rgb(0 0 0 / 17%) calc(var(--kelvin-reel-overlap) * .16),
+        rgb(0 0 0 / 63%) calc(var(--kelvin-reel-overlap) * .55),
+        rgb(0 0 0 / 96%) calc(var(--kelvin-reel-overlap) * .8),
+        #000 var(--kelvin-reel-overlap));
       -webkit-mask-image: var(--kelvin-reel-overlap-mask);
       mask-image: var(--kelvin-reel-overlap-mask);
     }

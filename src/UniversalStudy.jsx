@@ -1,3 +1,4 @@
+import StudySuccess from './StudySuccess.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import NativeSheet from './NativeSheet.jsx';
@@ -231,10 +232,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
             {option.text}
           </button>)}
-          {selected !== null && <div role="status" className={`rounded-[20px] p-3 ${T.well}`}>
-            <p className="kelvin-type-callout">{correct ? item.reason : 'Not quite. Try another answer, or go back to the lesson.'}</p>
-            {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>}
-          </div>}
+          {selected !== null && (correct ? <StudySuccess><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>
+            : <div role="status" className={`rounded-[20px] p-3 ${T.well}`}>
+            <p className="kelvin-type-callout">Not quite. Try another answer, or go back to the lesson.</p>
+            <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>
+          </div>)}
         </>}
         {(!guided || active || stage === 'check') && <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>}
       </section>}

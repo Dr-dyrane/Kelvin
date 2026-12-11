@@ -1,3 +1,4 @@
+import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
@@ -134,7 +135,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
                 aria-pressed={pick === i} onClick={() => choose(i)}
                 className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${pick === i ? T.C[correct ? 'emerald' : 'amber'].soft : T.well}`}>{text}</button>)}
             </div>
-            {pick !== null && <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C[correct ? 'emerald' : 'amber'].soft}`}>{mission.transfer.why}</p>}
+            {pick !== null && (correct ? <StudySuccess><p className="kelvin-type-callout">{mission.transfer.why}</p></StudySuccess>
+              : <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C.amber.soft}`}>{mission.transfer.why}</p>)}
           </section>}
           </>}
           </PhasePane>

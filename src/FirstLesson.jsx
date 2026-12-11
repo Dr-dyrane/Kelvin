@@ -1,3 +1,4 @@
+import { SuccessMark } from './StudySuccess.jsx';
 import { StudyBlockHeading } from './learningUI.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useId } from 'react';
@@ -102,9 +103,10 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
           </button>
         ))}
       </div>
-      {picked !== null && <div role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>
-        <strong>{correct ? firstPass ? 'You spotted it on a new machine. ' : 'That’s the right rule. ' : 'Take another look at the rule. '}</strong>
-        {transfer.why[exam ? 1 : 0]}
+      {picked !== null && <div role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${correct ? 'kelvin-success-glass flex items-start gap-2' : T.C.amber.soft}`}>
+        {correct && <SuccessMark />}
+        <div className="min-w-0"><strong>{correct ? firstPass ? 'You spotted it on a new machine. ' : 'That’s the right rule. ' : 'Take another look at the rule. '}</strong>
+        {transfer.why[exam ? 1 : 0]}</div>
       </div>}
       {picked !== null && <StudyDisclosure T={T} label="Can I work while I’m training?" side="center">
         <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>

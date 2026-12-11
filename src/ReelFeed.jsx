@@ -133,7 +133,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   </article>;
 }
 
-export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
+export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
@@ -161,10 +161,22 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     const el = scrollRef.current;
     if (!el) return;
     updateScroll();
+    const layout = el.parentElement;
+    const toolbar = layout?.querySelector(':scope > .kelvin-study-page-header');
+    const mobile = window.matchMedia('(width < 48rem)');
+    function updateOverlap() {
+      if (!layout || !toolbar || !mobile.matches) return;
+      const box = toolbar.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(layout).rowGap) || 0;
+      layout.style.setProperty('--kelvin-reel-top-bleed', Math.max(0, box.bottom + gap) + 'px');
+      layout.style.setProperty('--kelvin-reel-toolbar-top', Math.max(0, box.top) + 'px');
+    }
+    updateOverlap();
     if (typeof ResizeObserver === 'undefined') return undefined;
     let expandedHeight = 0;
     let measuredWidth = el.clientWidth;
     function measure() {
+      updateOverlap();
       updateScroll();
       // Keep the snap points from the expanded feed when the compact bar
       // gives the reader more space. Resizing doesn't change the active reel.
@@ -173,7 +185,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
         return;
       }
       measuredWidth = el.clientWidth;
-      const height = el.clientHeight;
+      const height = el.clientHeight - (parseFloat(getComputedStyle(el).paddingTop) || 0);
       if (height > 0 && height !== expandedHeight) {
         expandedHeight = height;
         el.style.setProperty('--kelvin-reel-reading-height', height + 'px');
@@ -182,10 +194,11 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(el);
+    if (toolbar) resize.observe(toolbar);
     // Card growth (e.g. feedback) can change what fits, without resizing the scroller.
     for (const card of el.children) resize.observe(card);
     return () => resize.disconnect();
-  }, [feed, scrollRef]);
+  }, [feed, scrollRef, compact]);
   function nextReel() {
     const el = scrollRef.current;
     if (!el) return;

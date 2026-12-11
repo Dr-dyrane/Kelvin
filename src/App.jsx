@@ -8,6 +8,7 @@ import {
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio, db } from './appHooks.js';
+import { SuccessMark } from './StudySuccess.jsx';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
@@ -790,8 +791,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                   recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
                   onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
-                {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
-                  <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
+                {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : 'kelvin-success-glass'}`}>
+                  <div role="status" className="kelvin-type-callout flex items-center gap-2">
+                    {!result.needsPractice && <SuccessMark />}{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}
+                  </div>
                   <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
                   {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
                 </section>}
@@ -822,7 +825,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <ReelFeed feed={reelFeed} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
+            <ReelFeed feed={reelFeed} compact={dockMinimized} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}

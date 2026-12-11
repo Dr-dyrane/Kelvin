@@ -1,3 +1,4 @@
+import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
@@ -20,9 +21,18 @@ import { EQUIPMENT_TRANSFERS } from './lessonProgress.js';
 import FirstLesson from './FirstLesson.jsx';
 import CoreTransfer, { hasCoreTransfer } from './CoreTransfer.jsx';
 
-function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
+function RapidLinkBeat({ pairs, T, sfx, step, matched, onMatch }) {
   const [wrongIdx, setWrongIdx] = useState(null);
-  useEffect(() => { setWrongIdx(null); }, [pairs]);
+  const feedback = useRef(null);
+  const revealInput = useRef(null);
+  useIso(() => {
+    if (!matched || revealInput.current === null) return;
+    const keyboard = revealInput.current === 'keyboard';
+    revealInput.current = null;
+    feedback.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (keyboard) feedback.current?.focus({ preventScroll: true });
+  }, [matched]);
+  useEffect(() => { setWrongIdx(null); }, [pairs, step]);
   const cur = pairs[Math.min(step, pairs.length - 1)];
   const choices = useMemo(() => shuffleDet(pairs.map((p) => p[1]), `lk_${cur[0]}_${step}`), [pairs, cur, step]);
   return (
@@ -34,10 +44,7 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
         </div>
       </div>
       {step >= pairs.length ? (
-        <div className={`rounded-2xl p-6 text-center space-y-2 ${T.C.emerald.soft}`}>
-          <Check className="w-8 h-8 mx-auto" />
-          <div className="kelvin-weight-medium text-base ">You matched all four.</div>
-        </div>
+        <StudySuccess title="You matched all four." />
       ) : (
         <>
           <div className={`rounded-2xl p-5 text-center space-y-1 ${T.C.blue.soft}`}>
@@ -45,13 +52,16 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
             <div className="kelvin-type-headline ">{cur[0]}</div>
           </div>
           <div className="space-y-2">
-            {wrongIdx !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.amber.soft}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
+            {matched && <StudySuccess feedbackRef={feedback} title={step + 1 === pairs.length ? "You matched all four." : "That’s a match"}>
+              <p className="kelvin-type-callout">{cur[1]}</p>
+            </StudySuccess>}
+            {wrongIdx !== null && !matched && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.amber.soft}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
             {choices.map((c, i) => (
-              <button key={c.item} type="button" onClick={() => {
-                if (c.item === cur[1]) { sfx.pair(); setWrongIdx(null); if (step + 1 >= pairs.length) sfx.ok(); onStep(step + 1); }
+              <button key={c.item} type="button" disabled={matched} aria-pressed={matched && c.item === cur[1]} onClick={event => {
+                if (c.item === cur[1]) { revealInput.current = event.detail === 0 ? 'keyboard' : 'touch'; setWrongIdx(null); onMatch(); }
                 else { sfx.err(); setWrongIdx(i); }
-              }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98 ${wrongIdx === i ? T.C.red.solid : T.well}`}>
-                <span>{c.item}</span>
+              }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98 ${matched && c.item === cur[1] ? T.C.emerald.soft : wrongIdx === i ? T.C.red.solid : T.well}`}>
+                <span>{c.item}</span>{matched && c.item === cur[1] && <Check size={15} className="shrink-0" aria-hidden="true" />}
               </button>
             ))}
           </div>
@@ -61,16 +71,17 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
   );
 }
 
-function NumericRecallGate({ gate, T, sfx, onSolved }) {
+function NumericRecallGate({ gate, T, sfx, solved, onSolved }) {
   const [prompt, target, unit, maxVal, hint] = gate;
   const [val, setVal] = useState('');
   const [status, setStatus] = useState('idle');
+  const displayedValue = solved ? target : val;
   const [showHint, setShowHint] = useState(false);
   useEffect(() => { setVal(''); setStatus('idle'); setShowHint(false); }, [gate]);
   const circ = 2 * Math.PI * 34;
-  const dash = circ - (Math.min(100, Math.round(((Number(val) || 0) / (maxVal || 100)) * 100)) / 100) * circ;
+  const dash = circ - (Math.min(100, Math.round(((Number(displayedValue) || 0) / (maxVal || 100)) * 100)) / 100) * circ;
   const press = (k) => {
-    if (status === 'ok') return;
+    if (solved || status === 'ok') return;
     if (k === 'del') { sfx.tap(); setVal((v) => v.slice(0, -1)); setStatus('idle'); return; }
     if (k === 'ok') { if (val === target) { sfx.ok(); setStatus('ok'); onSolved(); } else { sfx.err(); setStatus('err'); setShowHint(true); } return; }
     if (val.length < 4) {
@@ -81,30 +92,30 @@ function NumericRecallGate({ gate, T, sfx, onSolved }) {
   return (
     <div className="space-y-3">
       <p className="kelvin-type-callout ">{prompt}</p>
-      <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${status === 'ok' ? T.C.emerald.soft : status === 'err' ? T.C.red.soft : T.well}`}>
+      <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${solved ? 'kelvin-success-glass' : status === 'err' ? T.C.red.soft : T.well}`}>
         <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
           <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
             <circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="7" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={status === 'ok' ? '#16A34A' : '#0A84FF'} strokeWidth="7"
+            <circle cx="40" cy="40" r="34" fill="none" stroke={solved ? '#16A34A' : '#0A84FF'} strokeWidth="7"
               strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash} className="kelvin-motion-dash" />
           </svg>
-          <span className="kelvin-type-value absolute tabular-nums">{val || '—'}</span>
+          <span className="kelvin-type-value absolute tabular-nums">{displayedValue || '—'}</span>
         </div>
         <div className="flex-1 min-w-0 space-y-1">
           <div className="kelvin-weight-medium text-xs opacity-75">Unit</div>
           <div className="kelvin-weight-medium text-base truncate">{unit}</div>
-          {showHint && status !== 'ok' && <div className="kelvin-weight-medium text-xs ">{hint}</div>}
-          <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>
+          {!solved && showHint && status !== 'ok' && <div className="kelvin-weight-medium text-xs ">{hint}</div>}
+          {!solved && <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
+      {solved ? <StudySuccess /> : <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
         {['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
             className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : T.chip}`}>
             {k === 'del' ? <Delete className="w-4 h-4" /> : k === 'ok' ? <Check className="w-4 h-4 text-white" /> : k}
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -129,6 +140,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
   const [step, setStep] = useState(() => Math.max(0, Math.min(total - 1, draft?.step ?? 0)));
   const [links, setLinks] = useState(draft?.links ?? 0);
+  const [pendingMatch, setPendingMatch] = useState(draft?.pendingMatch === true && (draft?.links ?? 0) > 0);
   const [finalSub, setFinalSub] = useState(draft?.finalSub ?? 'num');
   const [numDone, setNumDone] = useState(draft?.numDone ?? false);
   const [conf, setConf] = useState(draft?.conf ?? 'sure');
@@ -157,11 +169,13 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
   useIso(() => {
-    onSave(ch.id, { kind: 'classic', step, links, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices,
+    onSave(ch.id, { kind: 'classic', step, links, pendingMatch, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices,
       ...(guided ? { missionVersion: 1, missionFirstPass: firstPass } : {}) });
-  }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices, guided, firstPass, onSave]);
+  }, [ch.id, step, links, pendingMatch, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices, guided, firstPass, onSave]);
+  const showingKeypad = !guided && beat.kind === 'final' && finalSub === 'num';
+  const nextMatch = beat.kind === 'link' && pendingMatch && links < pairs.length;
   const canNext = beat.kind === 'teach' ? !guided || visualChoice !== null
-    : beat.kind === 'link' ? links >= pairs.length : (guided ? picked !== null : numDone || picked !== null);
+    : beat.kind === 'link' ? pendingMatch || links >= pairs.length : (showingKeypad ? numDone || picked !== null : guided ? picked !== null : numDone || picked !== null);
   const correct = picked !== null && (guided ? picked === transfer.answer : Boolean(quizOpts[picked]?.ok));
   const setAnswer = (index, ok) => {
     if (guided) setFirstPass(firstTransferResult(picked, firstPass, ok && missionAttempt < EQUIPMENT_TRANSFERS.length));
@@ -172,6 +186,20 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   useIso(() => { scroller.current?.focus({ preventScroll: true }); }, [step]);
   const advance = () => {
     sfx.tap();
+    if (beat.kind === 'link' && pendingMatch) {
+      setPendingMatch(false);
+      if (nextMatch) {
+        scroller.current?.scrollTo(0, 0);
+        scroller.current?.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (showingKeypad) {
+      setFinalSub('quiz');
+      scroller.current?.scrollTo(0, 0);
+      scroller.current?.focus({ preventScroll: true });
+      return;
+    }
     if (step === total - 1) {
       onFinish(ch.id, missed || !correct || conf === 'guess', guided && correct && firstPass);
       return;
@@ -187,8 +215,8 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
 
   const comparing = guided && step === 0;
   const next = <LessonFooter T={T} inline={comparing} onBack={back} disabled={!canNext} onClick={advance}>
-    <span>{comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
-    <NavigationGlyph direction={step < total - 1 ? "next" : "done"} size={16} />
+    <span>{nextMatch ? 'Next match' : showingKeypad ? 'Continue to exam check' : comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
+    <NavigationGlyph direction={step < total - 1 || showingKeypad ? "next" : "done"} size={16} />
   </LessonFooter>;
   return (
     <LessonSurface ref={overlay} depth={depth} label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`}>
@@ -221,13 +249,19 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
             </>
           )}
           {(!guided && beat.kind !== 'teach' || guided && step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
-          {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx} step={links} onStep={setLinks} />}
+          {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx}
+            step={pendingMatch ? links - 1 : links} matched={pendingMatch} onMatch={() => {
+              if (pendingMatch) return;
+              (links + 1 >= pairs.length ? sfx.ok : sfx.pair)();
+              setLinks(links + 1);
+              setPendingMatch(true);
+            }} />}
           {beat.kind === 'final' && !guided && (
             <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
               <SegmentedSwitch T={T} surface="wide" label="Lesson check" options={[[ 'num', 'Keypad' ], [ 'quiz', 'Exam check' ]]}
                 active={finalSub} onChange={value => { sfx.tap(); setFinalSub(value); }} />
               {finalSub === 'num' ? (
-                <NumericRecallGate gate={numberGate} T={T} sfx={sfx} onSolved={() => { setNumDone(true); setFinalSub('quiz'); }} />
+                <NumericRecallGate gate={numberGate} T={T} sfx={sfx} solved={numDone} onSolved={() => setNumDone(true)} />
               ) : (
                 <div className="space-y-3">
                   {human && <p className={`kelvin-type-caption ${T.sub}`}>Try it the way it’s asked on test day.</p>}
@@ -243,7 +277,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
                       </button>
                     ))}
                   </div>
-                  {picked !== null && <div className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.C.blue.soft}`}>{ch.trap}</div>}
+                  {picked !== null && (correct
+                    ? <StudySuccess><p className="kelvin-type-callout">{ch.trap}</p></StudySuccess>
+                    : <div role="status" className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.C.blue.soft}`}>{ch.trap}</div>)}
                 </div>
               )}
             </div>

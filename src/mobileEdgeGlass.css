@@ -16,7 +16,6 @@
   --kelvin-dock-edge-blur: none;
   --kelvin-top-edge-mask-stops: #000, #000;
   --kelvin-edge-mask-stops: #000, #000;
-  --kelvin-reel-edge-opacity: transparent;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
@@ -25,8 +24,7 @@
     --kelvin-dock-edge-blur: none;
     --kelvin-top-edge-mask-stops: #000, #000;
     --kelvin-edge-mask-stops: #000, #000;
-    --kelvin-reel-edge-opacity: transparent;
-  }
+    }
 }
 
 .kelvin-home-edge-wash { display: none; }
@@ -47,6 +45,7 @@
   }
   .kelvin-mobile-header::before,
   [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before,
+  [data-kelvin-tab="reel"] .kelvin-reel-layout > .kelvin-study-page-header::before,
   [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
     content: "";
     position: absolute;
@@ -59,9 +58,17 @@
     inset: calc(0px - var(--safe-top) - .625rem) calc(0px - var(--kelvin-rail-right))
       -2rem calc(0px - var(--kelvin-rail-left));
   }
+  [data-kelvin-tab="reel"] .kelvin-reel-layout > .kelvin-study-page-header { isolation: isolate; }
+  [data-kelvin-tab="reel"] .kelvin-reel-layout > .kelvin-study-page-header::before {
+    inset: -.5rem calc(0px - var(--kelvin-rail-right)) -1.5rem calc(0px - var(--kelvin-rail-left));
+  }
+  [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header::before {
+    inset-block-start: calc(0px - var(--kelvin-reel-toolbar-top, 0px));
+  }
   .kelvin-home-edge-wash,
   .kelvin-mobile-header::before,
   [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before,
+  [data-kelvin-tab="reel"] .kelvin-reel-layout > .kelvin-study-page-header::before,
   [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
     pointer-events: none;
     background-image: linear-gradient(to var(--kelvin-edge-direction, bottom), var(--kelvin-edge-stops));
