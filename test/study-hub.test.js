@@ -6,7 +6,7 @@ import reminders from '../api/reminders.js';
 
 test('badge counts only real, unique, reachable Core review items', () => {
   assert.deepEqual(actionableReview([{id:'ch2'}],['core-case-6','retired-id','core-case-6']), {
-    lessons:[{id:'ch2'}],questions:['core-case-6'],total:2,
+    lessons:[{id:'ch2'}],questions:['core-case-6'],memory:[],total:2,
   });
 });
 test('portable progress excludes subscriptions and active proctor state', () => {
@@ -58,4 +58,11 @@ test('server launch gate exposes neither enrollment nor push keys before infrast
   await reminders({method:'GET'},res);
   await reminders({method:'POST'},res);
   assert.deepEqual(output,[[200,{available:false,key:null}],[503,{error:'Push service not enabled'}]]);
+});
+
+test('badge counts a due memory check once even when a drill retry also exists', () => {
+  const memory = [{ id:'core-case-6', variant:0 }, { id:'type-lesson:type2-recover', variant:0 }];
+  assert.deepEqual(actionableReview([{id:'ch2'}], ['core-case-6','retired-id','core-case-7'], memory), {
+    lessons:[{id:'ch2'}], questions:['core-case-6','core-case-7'], memory, total:4,
+  });
 });

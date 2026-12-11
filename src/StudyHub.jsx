@@ -119,7 +119,7 @@ function TrackProgress({ id, title, done, total, T }) {
   </div>;
 }
 
-function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onContinue, onReview, onMissed, onBadges, onSaved, onSettings, onProgress }) {
+function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress }) {
   const date = readableDate(profile.examDate);
   const finished = tracks.reduce((sum, track) => sum + track.done, 0);
   return <>
@@ -129,6 +129,7 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
     </section>
     {review.total > 0 && <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Ready to review">
+      {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" value={review.memory.length} onClick={onMemory} />}
       {review.lessons.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}

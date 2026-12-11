@@ -41,8 +41,8 @@ import { parseReviewTarget } from './reminderPlan.js';
 import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
 import NextDayRecallSheet from './NextDayRecallSheet.jsx';
-import { NEXT_DAY_RECALL_KEY, dueRecall, latestRemembered, recordRecallAnswer, recordRecallMiss, restoreRecall } from './nextDayRecall.js';
-import { recallTitle } from './recallCases.js';
+import { NEXT_DAY_RECALL_KEY, dueRecallItems, latestRemembered, recordRecallAnswer, recordRecallMiss, restoreRecall } from './nextDayRecall.js';
+import { recallSection, recallTitle } from './recallCases.js';
 import { typeRecallId } from './learningRecall.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
@@ -224,14 +224,15 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const { doneCount, dueList, reviewChapter, resumed, missionTarget } =
     useMemo(() => selectStudyProgress({ mastery, drafts, nowMs, reviewId }), [mastery, drafts, nowMs, reviewId]);
-  const reviewQueue = useMemo(() => actionableReview(dueList, missedIds), [dueList, missedIds]);
+  const memoryItems = useMemo(() => dueRecallItems(recallLog, nowMs), [recallLog, nowMs]);
+  const reviewQueue = useMemo(() => actionableReview(dueList, missedIds, memoryItems), [dueList, missedIds, memoryItems]);
   const futureReview = CORE_PATH.flatMap(chapter => {
     const record = mastery[chapter.id];
     return record?.ts ? [{ id:chapter.id, due:Math.max(record.ts, record.reviewAt ?? 0, record.rememberedAt ?? 0) + 86400000 }] : [];
   }).sort((a,b)=>a.due-b.due)[0];
   const notificationReview = reviewQueue.lessons[0] ? `lesson:${reviewQueue.lessons[0].id}`
     : reviewQueue.questions[0] ? `question:${reviewQueue.questions[0]}` : futureReview ? `lesson:${futureReview.id}` : null;
-  const reminders = useStudyReminders(notificationReview, reviewQueue.total ? 0 : futureReview?.due ?? null);
+  const reminders = useStudyReminders(notificationReview, reviewQueue.lessons.length || reviewQueue.questions.length ? 0 : futureReview?.due ?? null);
   useEffect(() => {
     if (!incomingReview || anyModal || hubPage || showWarmup) return;
     const target = parseReviewTarget(incomingReview);
@@ -261,7 +262,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall';
   const memorySection = typeTrail?.section ?? 'Core';
-  const dueMemory = dueRecall(recallLog, nowMs, memorySection);
+  const dueMemory = memoryItems.find(item => recallSection(item.id) === memorySection);
   const recalledId = latestRemembered(recallLog, memorySection);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
   const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start refrigeration basics' : 'Continue refrigeration basics';
@@ -383,7 +384,17 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (!dueMemory) return;
     memoryOpener.current = event.currentTarget;
     sfx.tap();
-    setMemoryCheck(dueMemory);
+    setMemoryCheck({ item: dueMemory });
+  }
+  function openMemoryDirectory(source) {
+    if (!memoryItems.length) return;
+    memoryOpener.current = source === 'drills' ? assessmentLaunch.current : hubOpener.current;
+    if (source === 'drills') {
+      setExamOpen(false);
+      setInitialQuestionId(null);
+    } else closeHub();
+    sfx.tap();
+    setMemoryCheck({ item: null });
   }
   function closeMemoryCheck() {
     setMemoryCheck(null);
@@ -676,10 +687,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <HubNavigation T={T} current={hubPage === 'reminders' || hubPage === 'appearance' ? 'settings' : hubPage} onChoose={chooseHub} />
             <LensSwitch T={T} lens={lens} setLens={setLens} surface="desktop" />
             {!online && <span role="status" className={`kelvin-type-caption block ${T.sub}`}>Offline</span>}
-            <button type="button" onClick={openDrills} aria-haspopup="dialog"
+            <button type="button" onClick={openDrills} aria-haspopup="dialog" aria-label="Drills & Proctor"
+              aria-describedby={dueBadge > 0 ? 'kelvin-desktop-review-count' : undefined}
               className={`kelvin-weight-semibold w-full h-11 rounded-full px-3 flex items-center justify-center gap-2 text-xs ${T.chip}`}>
               <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /><span>Drills &amp; Proctor</span>
-              {dueBadge > 0 && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${T.C.amber.solid}`} aria-label={`${dueBadge} to review`}>{dueBadge}</span>}
+              {dueBadge > 0 && <>
+                <span aria-hidden="true" className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${T.C.amber.solid}`}>{dueBadge}</span>
+                <span className="sr-only" id="kelvin-desktop-review-count">{dueBadge} to review</span>
+              </>}
             </button>
           </div>
         </div>
@@ -717,7 +732,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, online,
             nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
-          onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
+          onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={() => openMemoryDirectory("study")} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
         {/* TAB 1: PATH */}
@@ -913,7 +928,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {memoryCheck && <NextDayRecallSheet T={T} item={memoryCheck} sfx={sfx} muted={muted} opener={memoryOpener}
+      {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} sfx={sfx} muted={muted} opener={memoryOpener}
         onClose={closeMemoryCheck} onAnswer={answerMemoryCheck} />}
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'}
         daily={quickRoundOpen === 'daily' ? { dueChapter: nextReview?.num, nextChapter: missionTarget.num, basics: week.count === 0 } : undefined}
@@ -935,6 +950,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
         dueLessonCount={reviewQueue.lessons.length} onRecallDue={openRecallFromDrills}
+        dueMemoryCount={memoryItems.length} onMemoryDue={() => openMemoryDirectory("drills")}
         onClose={() => {
           setExamOpen(false);
           if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');

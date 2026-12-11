@@ -210,3 +210,12 @@ topic or Core and keep the full topic list available. Basics and Type lesson
 misses can schedule one separate, later-day case in the existing on-device
 review queue. Type cases only appear on their own Path; immediate corrections
 never award later-day credit. First-visit replay never queues a real review.
+
+### Returning to review
+
+The Drills badge and My Study both include due memory checks from Core and
+Types I–III. A shared list names each topic and track; a single sheet handles
+the list, retrieval, and feedback. Same-day mistakes only appear in the memory
+list on a later local date. A Core case available both as a drill retry and a
+memory check contributes only once to the badge. The practice banks, closed-book
+assessments, reminders, and saved lesson drafts are unchanged.

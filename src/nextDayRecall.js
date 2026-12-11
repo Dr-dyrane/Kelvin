@@ -31,10 +31,14 @@ function eligible(id, record, at) {
     && record.used < recallCasesFor(id).length;
 }
 
+export function dueRecallItems(value, at, section) {
+  return Object.entries(value).filter(([id, record]) => (!section || recallSection(id) === section) && eligible(id, record, at))
+    .sort(([a,x],[b,y]) => x.at - y.at || a.localeCompare(b))
+    .map(([id, record]) => ({ id, variant: record.used }));
+}
+
 export function dueRecall(value, at, section) {
-  const row = Object.entries(value).filter(([id, record]) => (!section || recallSection(id) === section) && eligible(id, record, at))
-    .sort(([a,x],[b,y]) => x.at - y.at || a.localeCompare(b))[0];
-  return row ? { id:row[0], variant:row[1].used } : null;
+  return dueRecallItems(value, at, section)[0] ?? null;
 }
 
 export function latestRemembered(value, section) {

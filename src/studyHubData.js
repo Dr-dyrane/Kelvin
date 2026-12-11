@@ -21,9 +21,11 @@ export function addStudyScore(history, entry) {
 }
 const drillIds = new Set(CORE_DRILLS.map(q => q.id));
 
-export function actionableReview(dueLessons, missed) {
+export function actionableReview(dueLessons, missed, memory = []) {
   const questions = [...new Set(Array.isArray(missed) ? missed.filter(id => drillIds.has(id)) : [])];
-  return { lessons: dueLessons, questions, total: dueLessons.length + questions.length };
+  // A Quick Round miss can be both a drill retry and a later memory check.
+  const unique = new Set([...questions, ...memory.map(item => item.id)]);
+  return { lessons: dueLessons, questions, memory, total: dueLessons.length + unique.size };
 }
 
 // Only portable, stable study records go in a file, never push credentials,

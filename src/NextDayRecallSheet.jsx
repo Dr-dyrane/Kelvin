@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { IdentityNote } from './StudyIdentity.jsx';
+import { IdentityNote, IdentityRow } from './StudyIdentity.jsx';
 import { practiceFeedback } from './practiceFeedback.js';
 import { shuffleDet } from './examBank.js';
-import { recallCasesFor, recallTitle } from './recallCases.js';
+import { recallCasesFor, recallSection, recallTitle } from './recallCases.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
+import { PhasePane } from './learningUI.jsx';
+import { useIso } from './appHooks.js';
 
-export default function NextDayRecallSheet({ T, item, opener, onClose, onAnswer, sfx, muted }) {
+function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, sfx, muted }) {
   const question = recallCasesFor(item.id)[item.variant];
   const concept = recallTitle(item.id);
   const [picked, setPicked] = useState(null);
@@ -16,7 +18,12 @@ export default function NextDayRecallSheet({ T, item, opener, onClose, onAnswer,
   const correct = picked === question.right;
   const choices = useMemo(() => question.lookup ? [] : shuffleDet([question.right, question.wrong], item.id + ':' + item.variant), [question, item.id, item.variant]);
 
-  useEffect(() => { if (answered) heading.current?.focus({ preventScroll:true }); }, [answered]);
+  useEffect(() => {
+    if (!answered) return;
+    const title = heading.current;
+    title?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
+    title?.focus({ preventScroll:true });
+  }, [answered]);
 
   function choose(choice) {
     if (answered) return;
@@ -26,13 +33,13 @@ export default function NextDayRecallSheet({ T, item, opener, onClose, onAnswer,
     setPicked(choice);
   }
 
-  return <ChoiceSheet T={T} side="bottom" label="Memory check" icon={RotateCcw} onClose={onClose} returnFocusRef={opener}>
-    <section key={answered ? 'result' : 'question'} className="kelvin-study-choice-panel min-w-0 space-y-3">
+  return <PhasePane phase={answered ? 'result' : 'question'} fadeOnly>
+    <section className="kelvin-study-choice-panel min-w-0 space-y-3">
       {answered ? <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{correct ? 'Remembered' : 'Worth another look'}</h3>
         <IdentityNote T={T} identity={correct ? 'lessonRemembered' : 'lessonReview'}>{concept}</IdentityNote>
         <p className={`kelvin-type-caption ${T.sub}`}>{question.why}</p>
-        <button type="button" className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`} onClick={onClose}>Done</button>
+        <button type="button" className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`} onClick={onDone}>{doneLabel}</button>
       </> : <>
         <IdentityNote T={T} identity="lessonReview">One new example</IdentityNote>
         <h3 className="kelvin-type-question">{question.prompt}</h3>
@@ -43,5 +50,42 @@ export default function NextDayRecallSheet({ T, item, opener, onClose, onAnswer,
         </div>}
       </>}
     </section>
+  </PhasePane>;
+}
+
+export default function NextDayRecallSheet({ T, initialItem, items, opener, onClose, onAnswer, sfx, muted }) {
+  const [active, setActive] = useState(initialItem);
+  const title = useRef(null);
+  const canGoBack = !initialItem && active;
+  const remaining = active && items.some(item => item.id !== active.id);
+  const phase = active ? active.id + ':' + active.variant : 'list';
+  useIso(() => {
+    const heading = title.current;
+    heading?.closest('dialog')?.querySelector('[data-kelvin-sheet-scroll].kelvin-choice-sheet-body')?.scrollTo(0, 0);
+    heading?.focus({ preventScroll:true });
+  }, [phase]);
+
+  function back() {
+    if (items.length === 0) onClose();
+    else setActive(null);
+  }
+
+  return <ChoiceSheet T={T} side="bottom" label={active ? 'Memory check' : 'Memory checks'}
+    subtitle={active ? recallSection(active.id) : undefined} titleRef={title} icon={RotateCcw}
+    onClose={onClose} onBack={canGoBack ? back : undefined} onEscape={canGoBack ? back : undefined}
+    backLabel="Back to memory checks" returnFocusRef={opener} className="kelvin-content-sheet">
+    <PhasePane phase={phase} fadeOnly>
+      {active ? <MemoryQuestion key={phase} T={T} item={active} onAnswer={onAnswer} sfx={sfx} muted={muted}
+        onDone={!initialItem && remaining ? back : onClose} doneLabel={!initialItem && remaining ? 'More checks' : 'Done'} /> :
+      <section className="min-w-0 space-y-2" aria-label="Ready today">
+        <p className={`kelvin-type-caption ${T.sub}`}>Try a fresh example from something you studied earlier.</p>
+        <ul className="kelvin-identity-group kelvin-sheet-directory">
+          {items.map(item => <li key={item.id}>
+            <IdentityRow T={T} compact identity="lessonReview" title={recallTitle(item.id)} value={recallSection(item.id)}
+              label={`${recallTitle(item.id)} · ${recallSection(item.id)}`} onClick={() => { sfx.tap(); setActive(item); }} />
+          </li>)}
+        </ul>
+      </section>}
+    </PhasePane>
   </ChoiceSheet>;
 }

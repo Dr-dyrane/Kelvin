@@ -14,7 +14,7 @@ import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onComplete, returnFocusRef }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onComplete, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -242,7 +242,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     }
   }, [open, showingReference, tool]);
   const showDue = mode === 'practice' && dom === 'All' && !showingReference
-    && !missingQuestion && initialQuestionId == null && (dueLessonCount > 0 || missedIds.length > 0);
+    && !missingQuestion && initialQuestionId == null && (dueMemoryCount > 0 || dueLessonCount > 0 || missedIds.length > 0);
   useIso(() => {
     if (!open || !focusRetriedQuestion.current) return;
     focusRetriedQuestion.current = false;
@@ -326,6 +326,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
         </section>
       ) : <>
         {showDue && <section aria-label="Ready to review" className="kelvin-identity-group kelvin-sheet-directory kelvin-practice-review">
+          {dueMemoryCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Memory checks"
+            value={dueMemoryCount} label={`Memory checks · ${dueMemoryCount} ready`} onClick={onMemoryDue} />}
           {dueLessonCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Quick Memory Refresh"
             value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
             onClick={onRecallDue} />}
