@@ -137,6 +137,13 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
   onSave, onManual, solvedGates, onSolve }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
+  const browseReels = useRef(null);
+  const restoreReelFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!restoreReelFocus.current) return;
+    restoreReelFocus.current = false;
+    (browseReels.current ?? scrollRef.current)?.focus({ preventScroll: true });
+  }, [feed, scrollRef]);
   useEffect(() => {
     const phone = window.matchMedia('(width < 48rem) and (any-pointer: coarse)');
     let detach;
@@ -234,12 +241,15 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
       {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3 ${T.canvasCard}`}>
         <Bookmark size={24} aria-hidden="true" className="mx-auto" />
         <h2 className={titleClass}>No saved reels yet</h2>
-        <button type="button" onClick={() => onFilter('All')} className={`${pill} kelvin-story-action ${T.primary}`}>Browse all reels</button>
+        <button ref={browseReels} type="button" onClick={() => { restoreReelFocus.current = true; onFilter('All'); }} className={`${pill} kelvin-story-action ${T.primary}`}>Browse all reels</button>
       </div>}
       {feed.map(entry => entry.type === 'gate'
         ? <ReelGate key={entry.gateId} entry={entry} lens={lens} T={T} sfx={sfx} selected={solvedGates[entry.gateId]} onChoose={index => onSolve(entry.gateId, index)} />
         : <ReelCard key={entry.beat.id} beat={entry.beat} T={T} lens={lens} sfx={sfx} saved={savedBeats.includes(entry.beat.id)}
-          onSave={() => onSave(entry.beat.id)} onManual={opener => onManual(entry.beat.chId, opener)} />)}
+          onSave={() => {
+            if (filter === 'Saved') restoreReelFocus.current = true;
+            onSave(entry.beat.id);
+          }} onManual={opener => onManual(entry.beat.chId, opener)} />)}
     </div>
   </section>;
 }

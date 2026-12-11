@@ -183,7 +183,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [chartFilter, setChartFilter] = useState('All');
   const [chartQ, setChartQ] = useState('');
   const [detailRef, setDetailRef] = useState(null);
-  const detailFromSearch = useRef(false);
+  const detailFromSearch = useRef(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
@@ -198,6 +198,18 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   // when a top-layer sheet closes.
   useGlobalScrollLock(Boolean(activeChId || universal === 'study'));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
+  useIso(() => {
+    // A native dialog keeps the directory inert until React removes it.
+    if (detailRef || !detailFromSearch.current) return;
+    const ref = detailFromSearch.current;
+    detailFromSearch.current = null;
+    const frame = requestAnimationFrame(() => {
+      const row = document.getElementById(`chart-gas-${ref}`);
+      if (row) row.focus();
+      else document.getElementById('chart-directory-title')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [detailRef]);
   // An incoming class link opens one sheet over Path, not a new navigation
   // state that reappears every time the learner hits Back or reloads.
   useIso(() => {
@@ -866,8 +878,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onChoose={(hit) => {
           sfx.tap();
           setSearchOpen(false);
-          if (hit.kind === 'ch') setActiveChId(hit.id);
-          else if (hit.kind === 'ref') { detailFromSearch.current = true; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
+          if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
+          else if (hit.kind === 'ref') { detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
           else { assessmentLaunch.current = searchLaunch.current; setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
@@ -875,17 +887,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onClose={() => setCompareOpen(false)} />}
 
       {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx}
-        onClose={() => {
-          setDetailRef(null);
-          if (!detailFromSearch.current) return;
-          detailFromSearch.current = false;
-          const ref = detailRef.ref;
-          requestAnimationFrame(() => {
-            const row = document.getElementById(`chart-gas-${ref}`);
-            if (row) row.focus();
-            else document.getElementById('chart-directory-title')?.focus({ preventScroll: true });
-          });
-        }} />}
+        onClose={() => setDetailRef(null)} />}
 
       {verbatimCh && <ChoiceSheet T={T} side="right" roomy containPageScroll
         label="Manual notes" onClose={() => setVerbatimCh(null)} returnFocusRef={manualOpener}>

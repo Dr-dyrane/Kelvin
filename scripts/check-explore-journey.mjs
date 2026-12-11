@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import { HUMAN_CHAPTERS } from '../src/humanPractice.js';
+import { PT_REFERENCE_GASES, PT_REFERENCE } from '../src/ptReferenceSeries.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(executablePath ? { executablePath, args: ['--no-sandbox'] } : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const only = process.env.KELVIN_EXPLORE_ONLY;
+const problems = [];
+
+try {
+for (const width of only ? [320] : [320, 390]) {
+  const narrow = width === 320;
+  const context = await browser.newContext({ viewport: { width, height: narrow ? 640 : 830 },
+    isMobile: true, hasTouch: true, reducedMotion: narrow ? 'reduce' : 'no-preference', colorScheme: narrow ? 'light' : 'dark' });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.setDefaultTimeout(6000);
+    await page.goto(origin);
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    if (narrow) {
+      await context.setOffline(true);
+      await page.reload();
+    }
+    await page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
+    const all = () => page.locator('dialog[open]');
+    const dialog = name => page.getByRole('dialog', { name, exact: typeof name === 'string' });
+    const button = (name, scope=page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
+    const click = (name, scope=page) => button(name, scope).tap();
+    const check = async view => {
+      await view.waitFor();
+      const overflow = await view.evaluate(el => {
+        const scroll = el.matches('dialog') ? el.querySelector(':scope > [data-kelvin-sheet-scroll], .kelvin-story-scroll') : el;
+        return { page: document.documentElement.scrollWidth - innerWidth, pane: scroll ? scroll.scrollWidth - scroll.clientWidth : 0 };
+      });
+      assert(overflow.page <= 1 && overflow.pane <= 1, 'Horizontal overflow: ' + JSON.stringify(overflow));
+    };
+    const close = async (view=all().last(), name=/^Close/) => {
+      await button(name, view).first().tap();
+      await view.waitFor({ state: 'hidden' });
+    };
+    const tab = async name => {
+      const collapsed = button(/^Show tabs, current page/);
+      if (await collapsed.isVisible()) await collapsed.tap();
+      await click(name, page.getByRole('navigation', {name:'Kelvin tabs'}));
+      await page.locator(`main[data-kelvin-tab="${name.toLowerCase()}"]`).waitFor();
+    };
+    const pick = async (trigger, item) => {
+      await click(trigger);
+      const sheet = dialog(trigger);
+      await check(sheet);
+      await click(item, sheet);
+      await sheet.waitFor({state:'hidden'});
+    };
+    const flows = {
+      Search: async () => {
+        const opener = button('Search Kelvin');
+        await opener.focus();
+        await opener.press('Enter');
+        const search = dialog('Search Kelvin');
+        const field = search.getByRole('searchbox', {name:'Search Kelvin'});
+        await check(search);
+        assert(await field.evaluate(el => el === document.activeElement), 'Search should focus its input');
+        assert(await field.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
+        await field.fill('no-such-kelvin-topic');
+        await search.getByText('No matches', {exact:true}).waitFor();
+        await click('Clear search', search);
+        assert.equal(await field.inputValue(), '');
+        await click('Chapters',search);
+        await field.fill('ozone');
+        await click(new RegExp('^'+HUMAN_CHAPTERS[8]),search);
+        const chapter = dialog(/^Chapter 9:/);
+        await close(chapter,'Save and close');
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Search Kelvin').catch(() => assert.fail('Closing a search-opened chapter should return focus to Search'));
+        await click('Search Kelvin');
+        await click('Gases', search);
+        await field.fill('R-32');
+        await click(/^R-32(?:\s|$)/, search);
+        const gas = dialog('R-32');
+        await check(gas);
+        await close(gas);
+        await page.waitForFunction(() => document.activeElement?.id === 'chart-gas-R-32').catch(() => assert.fail('Closing a search-opened gas should focus its directory row'));
+      },
+      Chart: async () => {
+        await tab('Chart');
+        const chart = page.locator('main[data-kelvin-tab="chart"]');
+        const find = page.getByRole('textbox', {name:'Find a cooling gas'});
+        await check(chart);
+        await pick('Filter gases', /^2L:/);
+        assert.equal(await button(/^Details for R-22,/).count(),0);
+        await pick('Filter gases', 'All');
+        await find.fill('not-a-refrigerant');
+        assert.equal(await chart.getByRole('list',{name:'Refrigerant results'}).count(),0);
+        await find.fill('R-454B');
+        await click(/^Details for R-454B,/);
+        await check(dialog('R-454B'));
+        for (const name of ['Safety & pressure','Environmental impact','What it’s made of','Compare gases']) {
+          await click(new RegExp('^'+name),dialog('R-454B'));
+          await check(all().last());
+          if (name === 'Safety & pressure') {
+            await page.keyboard.press('Escape');
+            await dialog('R-454B').waitFor();
+            assert(await button(/^Safety & pressure/,dialog('R-454B')).evaluate(el => el === document.activeElement));
+          } else await click('Back to R-454B overview',all().last());
+        }
+        await close(dialog('R-454B'));
+        await click('Compare Gases');
+        const compare = dialog('Compare Gases');
+        await click(/^Gas A:/,compare);
+        const picker = dialog('Choose gas A');
+        await check(picker);
+        assert.equal(await all().count(), 1, 'Compare picker must use the same sheet');
+        const compareInput = picker.getByRole('searchbox');
+        await compareInput.fill('does-not-exist');
+        await picker.getByText(/^No matches/).waitFor();
+        await compareInput.fill('R-32');
+        await click('R-32',picker);
+        const changed = button('Gas A: R-32',compare);
+        await changed.waitFor();
+        assert(await changed.evaluate(el=>el === document.activeElement),'Compare should return focus to Gas A');
+        await close(compare);
+        await click('Read the P/T chart');
+        await click('Chart tools',all().last());
+        await click(/^All P\/T refrigerants/,all().last());
+        await check(all().last());
+        await click(/^Refrigerant · /,all().last());
+        const pt = all().last();
+        await pt.getByRole('searchbox').fill('r454b');
+        await click(/^R-454B/,pt);
+        await check(all().last());
+        await click('Curve',all().last());
+        await check(all().last());
+        assert.equal(await all().last().getByRole('slider').count(),1);
+        await click('Table',all().last());
+        await button('45 degrees Fahrenheit',all().last()).tap();
+        assert.equal(await button('45 degrees Fahrenheit',all().last()).getAttribute('aria-pressed'),'true');
+        const missing = PT_REFERENCE_GASES.find(ref=>!PT_REFERENCE[ref]);
+        await click(/^Refrigerant · /,all().last());
+        await all().last().getByRole('searchbox').fill(missing);
+        await click(new RegExp('^'+missing.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')),all().last());
+        await all().last().getByText(/has no pressure–temperature values/).waitFor();
+        await close();
+      },
+      Lab: async () => {
+        await tab('Lab');
+        const lab = page.locator('main[data-kelvin-tab=lab]');
+        const tool = name => pick('Choose a lab',name);
+        await check(lab);
+        await click('Try pipe temperature math',lab);
+        await check(all().last());
+        await click('Raise line temperature by one degree',all().last());
+        await close();
+        await tool(/^How cooling works/);
+        await click('Read the gauges',lab);
+        await lab.getByRole('group',{name:/manifold/i}).first().waitFor();
+        await tool(/^Moisture or leak/);
+        await click('Close isolation valve',lab);
+        await button('Open isolation valve and reset',lab).waitFor();
+        await check(lab);
+        await tool(/^Earth’s shield/);
+        await click('Read a safety label',lab);
+        await click(/^A2L,/i,lab);
+        await click('Why seals and oil matter',lab);
+        await check(all().last());await close();
+        await tool(/^Fill a tank/);
+        await click('Single-use tank',lab);
+        await click('Red stripe (A2L)',lab);
+        await click('Watch it tighten left',lab);
+        await check(lab);
+        await tool(/^Which machine/);
+        await click('Next machine',lab);
+        await click('What score do I need?',lab);
+        await check(all().last());await close();
+        await tool(/^Compare gases/);
+        await click(/^Gas B:/,lab);
+        await check(dialog('Choose gas B'));await close();
+        await tool(/^Study diagrams/);
+        await pick('Choose a diagram',/manifold/i);
+        await check(lab);
+      },
+      Reel: async () => {
+        await tab('Reel');
+        await pick('Reel filters',/^Saved/);
+        await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
+        await click('Browse all reels');
+        const feed = page.getByRole('region',{name:'Reel feed'});
+        const first = feed.locator('article').first();
+        await click('Reel actions',first);
+        await click('Save reel',dialog('Reel actions'));
+        await button('Unsave reel',dialog('Reel actions')).waitFor();
+        await click('Try a chapter question',dialog('Reel actions'));
+        await button('Back to reel',first).waitFor();
+        await click('Back to reel',first);
+        await pick('Reel filters',/^Saved/);
+        assert.equal(await feed.locator('article').count(),1);
+        await click('Reel actions',first);
+        await click('Unsave reel',dialog('Reel actions'));
+        await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
+        assert(await button('Browse all reels').evaluate(el => el === document.activeElement), 'Removing the last saved reel should focus the empty-state action');
+        await pick('Reel filters',/^All reels/);
+        await click('Next reel');
+        const next = feed.locator('article').nth(1);
+        await click(/^(Diagram|Details)$/,next);
+        await check(all().last());await close();
+        await tab('Path');
+        await click('Study options');
+        await click(/^Diagrams and stories/,all().last());
+        await click('All stories',all().last());
+        await all().last().getByRole('group',{name:'Choose a deck'}).getByRole('button').first().tap();
+        const story = page.locator('.kelvin-story[open]');
+        await check(story);
+        await click('Next card',story);
+        await story.getByLabel(/^Card 2 of /).waitFor();
+        await close(story,'Close story');
+      },
+    };
+    for (const [name, body] of Object.entries(flows)) {
+      if (only && name !== only) continue;
+      try { await body(); console.log(`PASS ${width}px ${name}`); }
+      catch (error) { problems.push(`${width}px ${name}: ${error.message}`); console.error(problems.at(-1)); }
+      if (!only) {
+        await page.reload();
+        await page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
+      }
+    }
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+}
+assert.deepEqual(problems,[]);
+} finally { await browser.close(); }
