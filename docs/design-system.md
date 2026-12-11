@@ -260,3 +260,12 @@ Use a quiet grouped directory for destinations and pickers rather than a glass p
   moving content. Keep it beneath the dock, outside the content flow, and
   unable to receive gestures. Don't change chart colors or exam behavior in
   a shell pass.
+
+### Full-height mobile Path
+Path uses a full-height opening card and one illustrated checkpoint per scroll
+stop. Reuse the Reel peek spacing: the next card should be visible above the
+dock when it fits. Keep the native document scroll and proximity snap, with
+no competing scripted Path settle on phone. Let cards grow for larger text;
+Reduce Motion keeps the same order and content with no snapping or depth
+animation. Keep desktop's compact connected trail and leave dense reference
+and assessment views alone.

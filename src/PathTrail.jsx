@@ -1,6 +1,7 @@
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Flag } from 'lucide-react';
+import { PathChapterArt } from './PathStart.jsx';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { lessonStatus } from './lessonProgress.js';
@@ -26,7 +27,7 @@ function trackFor(positions) {
   return path + ` V ${positions.length * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName, paged }) {
   const heading = useId();
   const gradient = useId();
   const light = useId();
@@ -44,12 +45,13 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
     return attachTrailCamera(trackRef.current, projector.createTrailCamera(positions, STEP, FIRST_Y));
   }, [pilot, positions, projector, T.appearance]);
 
+  const unitHeader = <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
+    headingId={heading} progress={[done, total]} onTopics={onTopics} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />;
   return (
     <section className="kelvin-path-unit" aria-labelledby={heading} style={{ '--trail-accent': unit.tone === 'blue' ? 'var(--kelvin-icon-blue-trail)' : tone.hex }}>
-      <UnitFieldGuideHeader T={T} onOpen={onGuide} unitId={unit.uId} title={unitLabel}
-        headingId={heading} progress={[done, total]} onTopics={onTopics} fallbackIdentity={typeName ? chapters[0]?.identity : undefined} />
+      {!paged && unitHeader}
       <div ref={trackRef} className="kelvin-trail-track" data-spatial={projector ? 'perspective' : 'flat'}>
-        <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
+        {!paged && <svg aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox={`0 0 100 ${total * STEP}`}>
           <defs>
             <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
               <stop stopColor="currentColor" stopOpacity=".04" />
@@ -72,7 +74,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
           <path d={track} stroke={`url(#${gradient})`} strokeWidth="14" />
           <path d={track} stroke="currentColor" strokeOpacity=".32" strokeWidth="1.5" />
           </g>
-        </svg>
+        </svg>}
         <ol>
           {chapters.map((chapter, index) => {
             const state = lessonStatus(mastery[chapter.id], nowMs);
@@ -84,6 +86,25 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
+            if (paged) return <li key={chapter.id} className={`kelvin-path-story kelvin-feature-card ${T.canvasCard}`}
+              data-path-stop={chapter.id} data-pattern={index % 2 ? 'right' : 'left'}>
+              <div className="kelvin-path-story-top">
+                <IdentityOrb T={T} identity={identity} compact featured={current && !done} />
+                <span className="kelvin-type-caption">{typeName ? `${typeName} · Lesson ${chapter.num}` : `Chapter ${chapter.num}`}</span>
+              </div>
+              {index === 0 && unitHeader}
+              <button type="button" className="kelvin-path-story-content kelvin-choice-press"
+                aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
+                aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
+                aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
+                <PathChapterArt T={T} chapter={chapter} type={Boolean(typeName)} />
+                <span className="kelvin-type-display kelvin-path-story-title">{label}</span>
+                {status && <span id={gradient + chapter.id} className={`kelvin-type-caption ${T.sub}`}>{status}</span>}
+                <span className={`kelvin-path-story-action kelvin-type-label ${T.chip}`}>
+                  Open lesson <NavigationGlyph direction="next" size={15} />
+                </span>
+              </button>
+            </li>;
             return (
               <li key={chapter.id} className="kelvin-trail-stop" style={{ '--trail-x': positions[index] + '%' }} data-side={index % 2 === 0 ? 'left' : 'right'}>
                 <button type="button" aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
@@ -109,11 +130,11 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
 export default function PathTrail(props) {
   const nav = useRef(null);
   const [projector, setProjector] = useState(null);
-  useEffect(() => attachTrailSettle(nav.current), []);
-  useEffect(() => attachTrailSpotlight(nav.current), []);
+  useEffect(() => props.paged ? undefined : attachTrailSettle(nav.current), [props.paged]);
+  useEffect(() => props.paged ? undefined : attachTrailSpotlight(nav.current), [props.paged]);
   useEffect(() => {
     const root = nav.current;
-    if (!root) return undefined;
+    if (!root || props.paged) return undefined;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let live = true;
     let load;
@@ -137,10 +158,10 @@ export default function PathTrail(props) {
     start();
     motion.addEventListener?.('change', start);
     return () => { live = false; motion.removeEventListener?.('change', start); load?.disconnect(); };
-  }, []);
+  }, [props.paged]);
   return (
-    <nav ref={nav} aria-label={`${props.typeName ?? 'Core'} lesson trail`} className="kelvin-path-trail">
-      {props.units.map(unit => <PathUnit key={unit.uId} {...props} unit={unit} projector={projector} />)}
+    <nav ref={nav} aria-label={`${props.typeName ?? 'Core'} lesson trail`} className="kelvin-path-trail" data-paged={props.paged || undefined}>
+      {props.units.map(unit => <PathUnit key={unit.uId} {...props} unit={unit} projector={props.paged ? null : projector} />)}
       <p className="kelvin-path-finish kelvin-type-caption"><Flag size={15} aria-hidden="true" /> {`End of ${props.typeName ?? 'Core'} trail`}</p>
     </nav>
   );

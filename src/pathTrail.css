@@ -217,3 +217,148 @@
     .kelvin-trail-camera [data-camera-gleam] { opacity: .65; }
   }
 }
+
+@layer components {
+  .kelvin-path-hero-page { display: contents; }
+  @media (width >= 48rem) {
+    .kelvin-path-hero-page > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--kelvin-section-gap); }
+    .kelvin-path-hero-page > .kelvin-path-trail-bar { margin-block-start: var(--kelvin-gap-section); }
+  }
+
+  @media (width < 48rem) {
+    :root:has(main[data-kelvin-tab="path"]) {
+      /* Sticky header, including the status bar and its top/bottom spacing. */
+      scroll-padding-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem);
+    }
+    .kelvin-page[data-kelvin-tab="path"] {
+      /* Leave a deliberate preview of the next checkpoint above the dock.
+         Use the stable short viewport so Safari chrome doesn't resize a card
+         mid-swipe. Height is a minimum; readable text is never clipped. */
+      --kelvin-path-page-height: max(19rem, calc(100svh - var(--safe-top) - var(--safe-bottom) - 9rem - var(--kelvin-page-peek)));
+      --kelvin-page-bottom: calc(6rem + var(--safe-bottom));
+    }
+    [data-kelvin-destination="path"] .kelvin-mobile-header {
+      background-image: linear-gradient(to bottom,
+        var(--kelvin-ambient-base, var(--kelvin-surface)) 45%,
+        var(--kelvin-mask-top) 78%, transparent);
+    }
+    .kelvin-path-hero-page {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      min-block-size: var(--kelvin-path-page-height);
+      gap: var(--kelvin-gap-related);
+    }
+    .kelvin-path-hero-page .kelvin-next-up {
+      flex: 1 0 auto;
+      align-content: center;
+      gap: var(--kelvin-gap-block);
+      min-block-size: 15rem;
+      padding: clamp(.875rem, 5vw, 1.5rem);
+    }
+    .kelvin-path-hero-page .kelvin-path-story-art { margin-inline: auto; }
+    .kelvin-path-hero-page .kelvin-heat-preview {
+      margin-block: clamp(.25rem, 2.5svh, 1.5rem);
+    }
+    .kelvin-path-hero-page .kelvin-heat-preview[data-expanded] svg {
+      block-size: clamp(6rem, 20svh, 10.5rem);
+      opacity: 1;
+      transform: none;
+    }
+    @container (inline-size < 16rem) {
+      .kelvin-path-hero-page .kelvin-next-up { min-block-size: 0; gap: var(--kelvin-gap-related); }
+      .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading { grid-template-columns: minmax(0, 1fr); }
+      .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading > .kelvin-identity-orb { display: none; }
+      .kelvin-path-hero-page .kelvin-heat-preview { margin-block: 0; }
+      .kelvin-path-hero-page .kelvin-heat-preview[data-expanded] svg { block-size: clamp(4.75rem, 14svh, 6.5rem); }
+    }
+    .kelvin-path-trail[data-paged] { padding-block-start: 0; }
+    .kelvin-path-trail[data-paged] .kelvin-trail-track > ol,
+    .kelvin-path-trail[data-paged] { display: grid; gap: var(--kelvin-gap-related); }
+    .kelvin-path-story {
+      min-inline-size: 0;
+      min-block-size: var(--kelvin-path-page-height);
+      display: flex;
+      flex-direction: column;
+      gap: var(--kelvin-gap-related);
+      padding: clamp(.75rem, 4vw, 1.25rem);
+      color: var(--kelvin-ink);
+    }
+    .kelvin-path-story-top {
+      display: flex;
+      min-inline-size: 0;
+      align-items: center;
+      gap: .5rem;
+      color: var(--kelvin-secondary);
+    }
+    .kelvin-path-story-content {
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      min-block-size: 13rem;
+      gap: var(--kelvin-gap-related);
+      padding-block: .75rem;
+      text-align: center;
+      border-radius: 1.25rem;
+    }
+    .kelvin-path-story-content:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .kelvin-path-story-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: min(100%, 22rem);
+      min-block-size: clamp(5.75rem, 20svh, 10.75rem);
+      pointer-events: none;
+    }
+    .kelvin-path-story-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 46% 58%, color-mix(in srgb, var(--trail-accent, var(--kelvin-icon-blue-trail)) 14%, transparent), transparent 68%);
+      pointer-events: none;
+    }
+    .kelvin-path-story[data-pattern="right"] .kelvin-path-story-art::before { transform: scaleX(-1); }
+    .kelvin-path-story-art svg.kelvin-study-vignette {
+      position: relative;
+      inline-size: 100%;
+      max-block-size: clamp(6rem, 24svh, 11rem);
+      opacity: 1;
+      transform: none;
+    }
+    .kelvin-path-story-art .kelvin-path-story-orb { inline-size: 5rem; block-size: 5rem; }
+    .kelvin-path-story-orb svg { inline-size: 2.25rem; block-size: 2.25rem; }
+    .kelvin-path-story-title { max-inline-size: 20ch; text-wrap: balance; overflow-wrap: anywhere; }
+    .kelvin-path-story-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-block-size: 44px;
+      margin-block-start: .25rem;
+      border-radius: 999px;
+      padding: .35rem .875rem;
+    }
+  }
+
+  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    /* One native scrolling surface, not a gesture interceptor. Tall or
+       zoomed content can still move normally between snap points. */
+    :root:has(main[data-kelvin-tab="path"]) { scroll-snap-type: y proximity; }
+    .kelvin-path-hero-page, .kelvin-path-story { scroll-snap-align: start; scroll-snap-stop: always; }
+
+    @supports (animation-timeline: view()) {
+      .kelvin-path-story-art {
+        animation: kelvin-path-art-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 12% cover 48%;
+      }
+    }
+  }
+}
+@keyframes kelvin-path-art-arrive {
+  from { transform: perspective(500px) translate3d(0, 14px, -25px); }
+  to { transform: perspective(500px) translate3d(0, 0, 0); }
+}

@@ -1,6 +1,24 @@
 import { useId } from 'react';
 import { StudyPicker } from './StudyControls.jsx';
 import { StudyTool } from './learningUI.jsx';
+import StudyIllustration from './StudyIllustration.jsx';
+import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
+import { IdentityOrb } from './StudyIdentity.jsx';
+
+const TYPE_PREVIEW_ART = {
+  small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_1', 'small-access': 'c7_1',
+  'type2-class': 'c2_2', 'type2-recover': 'c14_recover',
+  'type2-paper': 'c14_1', 'type2-components': 'c5_1', 'type2-pt': 'c7_2',
+  'type2-tanks': 'c16_1', 'type3-recover': 'c14_recover', 'type3-oil': 'c12_2',
+};
+
+export function PathChapterArt({ T, chapter, type = false }) {
+  const image = type ? TYPE_PREVIEW_ART[chapter.id] : MISSION_ILLUSTRATION[chapter.id] ?? 'c2_2';
+  return <span className="kelvin-path-story-art" aria-hidden="true">
+    {image ? <StudyIllustration id={image} decorative />
+      : <IdentityOrb T={T} identity={chapter.identity ?? 'chapter'} featured className="kelvin-path-story-orb" />}
+  </span>;
+}
 
 const TRACK_IDENTITIES = { core: 'storyHeat', type1: 'hfc', type2: 'cycle', type3: 'vacuum' };
 const TRACK_TOPICS = { core: 'Refrigeration foundations', type1: 'Small appliances',
@@ -30,11 +48,11 @@ function TrackProgress({ done, total }) {
   </span>;
 }
 
-export function HeatFlowPreview() {
+export function HeatFlowPreview({ expanded = false }) {
   const heat = useId();
   const track = 'M39 17 H281';
-  return <figure className="kelvin-heat-preview" aria-label="An air conditioner carries heat from indoors to outdoors">
-    <svg viewBox="0 0 320 35" preserveAspectRatio="none" aria-hidden="true">
+  return <figure className="kelvin-heat-preview" data-expanded={expanded || undefined} aria-label="An air conditioner carries heat from indoors to outdoors">
+    {expanded ? <StudyIllustration id="c5_1" decorative /> : <svg viewBox="0 0 320 35" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id={heat} x1="39" x2="281" y1="17" y2="17" gradientUnits="userSpaceOnUse">
         <stop stopColor="var(--kelvin-heat-inside)" />
         <stop offset="1" stopColor="var(--kelvin-heat-outside)" />
@@ -49,7 +67,7 @@ export function HeatFlowPreview() {
         <circle cx="301" cy="17" r="4" />
         <path d="M301 7v2m0 16v2m-10-10h2m16 0h2m-17-7 2 2m10 10 2 2m0-14-2 2m-10 10-2 2" />
       </g>
-    </svg>
+    </svg>}
     <div aria-hidden="true" className="kelvin-type-small"><span>Indoors</span><span>Heat moves out</span><span>Outdoors</span></div>
   </figure>;
 }

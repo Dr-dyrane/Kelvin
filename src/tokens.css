@@ -1,6 +1,7 @@
 /* Roles, not page colors. New screens consume these; chart art and physical
    equipment colors are domain-specific and should not affect the UI system. */
 :root {
+  --kelvin-page-peek: 1.5rem;
   --kelvin-surface: #f2f3f7;
   --kelvin-reading-surface: #f5f5f6;
   --kelvin-card: #fff;

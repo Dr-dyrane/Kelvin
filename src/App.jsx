@@ -769,46 +769,50 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
-              onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
-            {typeTrail ? <>
-              <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
-                actionRef={pathAction} onOpen={openTypeMission}
-                onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
-              <TrailTools title={typeTrail.section + " trail"} onOpen={openStudyOptions} />
-              <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
+            <div className="kelvin-path-hero-page">
+              <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
+                onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
+              {typeTrail ? (
+                <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
+                  actionRef={pathAction} onOpen={openTypeMission}
+                  onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
+              ) : <>
+                <PathMissionCard T={T} paged={!wide} focus={focus} label={missionLabel}
+                  chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
+                  done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
+                  onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
+                  onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
+                  remembered={recalledId ? recallTitle(recalledId) : undefined}
+                  onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
+                  basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
+                  result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
+                  recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
+                  onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
+
+                {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
+                  <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
+                  <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
+                  {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
+                </section>}
+
+                {nextReview && !primaryRecall && <button type="button" onClick={startRecall} aria-haspopup="dialog"
+                  className={`kelvin-choice-press flex min-h-11 w-full items-center justify-between rounded-2xl px-3 py-2 text-left kelvin-type-callout ${T.canvasCard}`}>
+                  Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
+                </button>}
+
+              </>}
+              <TrailTools title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
+                onStart={!typeTrail && basicsPrimary ? openCoreMission : undefined} />
+            </div>
+            {typeTrail ? (
+              <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
                 nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
-            </> : <>
-            <PathMissionCard T={T} focus={focus} label={missionLabel}
-              chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
-              done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
-              onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
-              onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
-              remembered={recalledId ? recallTitle(recalledId) : undefined}
-              onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
-              basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
-              result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
-              recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
-              onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
-
-            {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : T.C.emerald.soft}`}>
-              <p role="status" className="kelvin-type-callout ">{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}</p>
-              <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
-              {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
-            </section>}
-
-            {nextReview && !primaryRecall && <button type="button" onClick={startRecall} aria-haspopup="dialog"
-              className={`kelvin-choice-press flex min-h-11 w-full items-center justify-between rounded-2xl px-3 py-2 text-left kelvin-type-callout ${T.canvasCard}`}>
-              Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
-            </button>}
-
-            <TrailTools title="Core trail" onOpen={openStudyOptions} onStart={basicsPrimary ? openCoreMission : undefined} />
-
-            <PathTrail key="core" T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
+            ) : (
+            <PathTrail key="core" paged={!wide} T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
               onGuide={openGuide} onTopics={openUnitTopics}
               onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
-            </>}
+            )}
           </PageFrame>
         )}
 

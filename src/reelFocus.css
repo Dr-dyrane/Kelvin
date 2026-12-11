@@ -60,7 +60,7 @@
 
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
-    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - 1.5rem); }
+    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek)); }
   }
   @media (width >= 48rem) {
     .kelvin-reel-layout { block-size: calc(100dvh - 5rem); }

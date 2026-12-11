@@ -1,4 +1,4 @@
-import { HeatFlowPreview } from './PathStart.jsx';
+import { HeatFlowPreview, PathChapterArt } from './PathStart.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
@@ -27,7 +27,7 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onMemoryCheck, remembered }) {
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onMemoryCheck, remembered, paged = false }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
   return <MissionFrame T={T} label={`${track.section} study`}>
@@ -43,6 +43,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
         {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
       </p>
     </StudyBlockHeading>
+    {paged && checkpoint && <PathChapterArt T={T} chapter={checkpoint} type />}
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
     </MissionAction>
@@ -51,7 +52,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -64,7 +65,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
     </StudyBlockHeading>
-    <HeatFlowPreview />
+    <HeatFlowPreview expanded={paged} />
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>{basicsActionLabel}</MissionAction>
   </MissionFrame>;
 
