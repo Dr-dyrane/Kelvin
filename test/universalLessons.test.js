@@ -10,7 +10,7 @@ import { hydrateUniversal, startUniversal } from '../src/universalExam.js';
 test('Every Type lesson has a distinct ID, a fresh recall prompt and a primary reference', () => {
   const all = Object.values(UNIVERSAL_LESSONS).flatMap(section => section.lessons);
   assert.equal(new Set(all.map(item => item.id)).size, all.length);
-  assert.equal(all.length, 18);
+  assert.equal(all.length, 19);
   for (const item of all) {
     assert.ok(item.learn && item.exam && item.prompt && item.reason);
     assert.equal(new Set(item.options).size, 3);

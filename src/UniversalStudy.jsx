@@ -10,6 +10,8 @@ import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, writ
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
+import TypeTwoSnap from './TypeTwoSnap.jsx';
+import { TYPE_II_SNAP } from './typeTwoSnap.js';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
 import TypeTwoPt, { TypeTwoPtRows } from './TypeTwoPt.jsx';
 import { TYPE_II_PT } from './typeTwoPt.js';
@@ -37,6 +39,7 @@ const TYPE_VIEWS = {
   [TYPE_II_WORK_ORDER]: TypeTwoWorkOrder,
   [TYPE_II_RECOVERY]: TypeTwoRecovery,
   [TYPE_II_PT]: TypeTwoPt,
+  [TYPE_II_SNAP]: TypeTwoSnap,
   [TYPE_II_LEAK]: TypeTwoLeak,
   [TYPE_II_CHARGE]: TypeTwoCharge,
   [TYPE_II_REPAIR]: TypeTwoRepair,

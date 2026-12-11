@@ -1,3 +1,4 @@
+import { TYPE_II_SNAP, SNAP_AC_SOURCE } from './typeTwoSnap.js';
 import { ESCO_PT_URL } from './escoPt2026.js';
 import { TYPE_II_PT, TYPE_II_PT_CHECK as ptCheck } from './typeTwoPt.js';
 
@@ -46,6 +47,11 @@ export const UNIVERSAL_LESSONS = {
         `A different R‑410A unit reads ${ptCheck.pressure} psig on suction and ${ptCheck.pipe}°F at the same point on the suction line. Use the chart below. What is the superheat?`,
         [`${ptCheck.difference}°F`, `${ptCheck.temp}°F`, `${ptCheck.pipe}°F`],
         `At ${ptCheck.pressure} psig, the ESCO chart gives ${ptCheck.temp}°F. Subtract that from the ${ptCheck.pipe}°F pipe reading to get ${ptCheck.difference}°F superheat. A single reading does not diagnose the charge.`, ESCO_PT_URL),
+      lesson(TYPE_II_SNAP, 'New unit or retrofit?', 'A listing for new equipment doesn’t cover converting an existing unit. Compare the two work orders.',
+        'EPA’s Significant New Alternatives Policy (SNAP) lists substitutes by end use. N means new equipment; R means retrofit. Check the listing and its use conditions for the specific job.',
+        'A refrigerant is listed only for new equipment in an end use. Is that enough to use it in an existing unit in that same end use?',
+        ['No. The listing must cover the retrofit and its conditions.', 'Yes. The end use matches.', 'Yes, if its pressure is close enough.'],
+        'New equipment and retrofit listings are separate. A matching end use or similar pressure does not extend a new-only listing to a retrofit.', SNAP_AC_SOURCE),
     ],
   },
   'Type III': {

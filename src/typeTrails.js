@@ -11,6 +11,7 @@ const TYPE_TRACK = {
     'type2-paper': 'question',
     'type2-components': 'cycle',
     'type2-pt': 'ptTable',
+    'type2-snap': 'safety',
     'type2-exceptions': 'safety',
   } },
   type3: { tone: 'violet', identities: {
