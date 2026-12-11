@@ -1,10 +1,15 @@
-const CACHE_NAME = 'kelvin-v41-cache-v148';
+const CACHE_NAME = 'kelvin-v41-cache-v149';
+const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
 const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units',
   'guide-welcome', 'guide-resume', 'guide-trail', 'guide-review', 'guide-quick', 'guide-chart']
   .map(topic => '/lesson-audio/' + topic + '.mp3'));
+
+function isNarration(path) {
+  return NARRATION.has(path) || /^\/lesson-audio\/core-c(?:[1-9]|1[0-6])_[12]-(?:learn|exam)\.mp3$/.test(path);
+}
 
 async function narrationResponse(request, cache) {
   const path = new URL(request.url).pathname;
@@ -47,9 +52,11 @@ self.addEventListener('install', (event) => {
     ));
     await cache.addAll([...PUBLIC_FILES, ...assets]);
     // An unavailable clip must never prevent the written lesson from installing.
-    await Promise.allSettled([...NARRATION].map(async path => {
+    const audio = await caches.open(AUDIO_CACHE).catch(() => null);
+    if (audio) await Promise.allSettled([...NARRATION].map(async path => {
+      if (await audio.match(path)) return;
       const clip = await fetch(path, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(4000) } : undefined);
-      if (clip.status === 200 && /^audio\//i.test(clip.headers.get('Content-Type') || '')) await cache.put(path, clip);
+      if (clip.status === 200 && /^audio\//i.test(clip.headers.get('Content-Type') || '')) await audio.put(path, clip);
     }));
     // Keep the installed shell paired with the files this worker precached.
     // Don't overwrite it with newer HTML before its own cache is ready.
@@ -61,7 +68,22 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('kelvin-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    // Keep existing downloads when only the app shell changes. Migrate the
+    // immediately previous release, which stored narration in its shell cache.
+    if (keys.includes('kelvin-v41-cache-v148')) {
+      try {
+        const previous = await caches.open('kelvin-v41-cache-v148');
+        const audio = await caches.open(AUDIO_CACHE);
+        const oldTracks = (await previous.keys()).filter(request => isNarration(new URL(request.url).pathname));
+        await Promise.allSettled(oldTracks.map(async request => {
+          const path = new URL(request.url).pathname;
+          if (await audio.match(path)) return;
+          const clip = await previous.match(request);
+          if (clip?.status === 200 && /^audio\//i.test(clip.headers.get('Content-Type') || '')) await audio.put(path, clip);
+        }));
+      } catch {}
+    }
+    await Promise.all(keys.filter((key) => key.startsWith('kelvin-') && key !== CACHE_NAME && key !== AUDIO_CACHE).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -87,16 +109,19 @@ function unavailable() {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  const { origin, pathname } = new URL(request.url);
+  const { origin, pathname, searchParams } = new URL(request.url);
   const navigation = request.mode === 'navigate';
-  const narration = !navigation && (NARRATION.has(pathname) || /^\/lesson-audio\/core-c(?:[1-9]|1[0-6])_[12]-(?:learn|exam)\.mp3$/.test(pathname));
+  const narration = !navigation && !searchParams.has('pack') && isNarration(pathname);
   const asset = pathname.startsWith('/assets/');
   if (request.method !== 'GET' || origin !== self.location.origin
     || !(navigation || narration || asset || PUBLIC_FILES.has(pathname))) return;
 
   event.respondWith((async () => {
+    if (narration) {
+      const audio = await caches.open(AUDIO_CACHE).catch(() => null);
+      return audio ? narrationResponse(request, audio) : fetch(request);
+    }
     const cache = await caches.open(CACHE_NAME);
-    if (narration) return narrationResponse(request, cache);
     // Build assets have content hashes; prefer the installed file instead of
     // depending on an older release's files still being on the server.
     if (asset && !navigation) {

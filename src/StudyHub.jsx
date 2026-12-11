@@ -4,6 +4,7 @@ import { PRACTICE_TARGET } from './dailyPractice.js';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Check, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
+import OfflineAudioSettings from './OfflineAudioSettings.jsx';
 import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
@@ -176,7 +177,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
   </div>;
 }
 
-function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings }) {
+function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings, openOfflineAudio }) {
   return <div className="kelvin-study-flow">
     <StudySection T={T} aria-label="Study profile">
       <StudyBlockHeading T={T} identity="profile" compact quiet heading="h3" title="Study profile" />
@@ -190,6 +191,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
       <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
       <IdentityRow T={T} identity="lessonReview" title="Study progress" compact onClick={openProgressSettings} />
       <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
+      <IdentityRow T={T} identity="audio" title="Offline audio" compact onClick={openOfflineAudio} />
       <StudySwitch T={T} identity="audio" label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
     </section>
   </div>;
@@ -287,7 +289,7 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   const back = confirmingBackup ? () => setBackup(null) : onBack;
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
   const titles = { menu: 'Study menu', study: 'My Study', guide: 'Kelvin Guide', reminders: 'Reminders',
-    appearance: 'Appearance', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
+    appearance: 'Appearance', offlineAudio: 'Offline audio', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
   const title = titles[page] ?? 'Settings';
   useEffect(() => {
     const el = body.current;
@@ -305,7 +307,8 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
       page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
-      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} /> :
+      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} openOfflineAudio={() => onChange('offlineAudio')} /> :
+      page === 'offlineAudio' ? <OfflineAudioSettings T={T} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :
       page === 'progress' ? <StudyProgress T={T} {...props} /> :
       page === 'progressSettings' ? <ProgressSettings T={T} onReplay={props.onReplayBasics} onReset={() => onChange('resetProgress')} /> :
