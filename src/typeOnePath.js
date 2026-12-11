@@ -3,7 +3,7 @@ export const TYPE_I = 'Type I';
 // Stable IDs select the exact transfer item in the existing Type I pool.
 export const TYPE_ONE_PATH = Object.freeze({
   small: { identity: 'equipment', reveal: 'Compare the two units', practice: 'tp-1-2' },
-  'small-recover': { identity: 'storyRecovery', reveal: 'Trace the recovery route', practice: 'tp-1-3' },
+  'small-recover': { identity: 'storyRecovery', reveal: 'Compare a working and stopped compressor', practice: 'tp-1-3' },
   'small-disposal': { identity: 'question', reveal: 'Check the record', practice: 'uni-1-7' },
   'small-access': { identity: 'pressure', reveal: 'See what closes', practice: 'uni-1-5' },
   'small-safety': { identity: 'flame', reveal: 'Spot the label', practice: 'uni-1-12' },
@@ -15,3 +15,14 @@ export const TYPE_ONE_RECOVERY = Object.freeze([
   ['On or after Nov 15, 1993', 'Appliance compressor does not work', '80%'],
   ['Vacuum alternative', 'Not a percentage target', '4 in Hg vacuum'],
 ]);
+
+// This is a study comparison, not a hookup diagram. The percentages apply
+// only to the percentage method with recovery equipment made on/after the cutoff.
+export const TYPE_ONE_RECOVERY_CASES = Object.freeze([
+  { id: 'working', label: 'Compressor works', ports: ['High side'], target: TYPE_ONE_RECOVERY[1][2],
+    why: 'The compressor can push refrigerant to the high side.' },
+  { id: 'stopped', label: 'Compressor stopped', ports: ['High side', 'Low side'], target: TYPE_ONE_RECOVERY[2][2],
+    why: 'Refrigerant can remain on either side. With passive recovery, both sides may need access.' },
+]);
+
+export const TYPE_ONE_TECHNIQUE_SOURCE = 'https://www.epa.gov/section608/test-topics#type1';

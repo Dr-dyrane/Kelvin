@@ -3,7 +3,7 @@ import { ClipboardCheck, ClipboardList, FileCheck2, Refrigerator, Unplug } from 
 import { useIso } from './appHooks.js';
 import TypeVisual from './TypeVisual.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { TYPE_ONE_RECOVERY } from './typeOnePath.js';
+import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE } from './typeOnePath.js';
 
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
@@ -48,6 +48,30 @@ function TypeOneDiagram({ id, active }) {
   </figure>;
 }
 
+function RecoveryAccess({ T }) {
+  return <section aria-label="Compressor comparison" className="space-y-2">
+    <p className={`kelvin-type-caption ${T.sub}`}>Percentage targets with certified recovery equipment made on or after Nov 15, 1993.</p>
+    <ul className="kelvin-identity-group kelvin-sheet-directory">
+      {TYPE_ONE_RECOVERY_CASES.map(({ id, label, ports, target, why }) => (
+        <li key={id} className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 px-2 py-2">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 42 42" width="34" height="34" className="shrink-0">
+            <rect x="1" y="1" width="40" height="40" rx="20" fill="var(--kelvin-inset)" />
+            <path d="M12 15h18M12 27h18" stroke="currentColor" strokeOpacity=".34" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="27" cy="15" r="4" fill={amber} />
+            {ports.length === 2 && <circle cx="15" cy="27" r="4" fill={blue} className="kelvin-mission-reveal" />}
+          </svg>
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <p className="kelvin-type-row-title">{label}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{why}</p>
+          </div>
+          <span className="kelvin-type-label shrink-0 tabular-nums">{target}</span>
+        </li>
+      ))}
+    </ul>
+    <a href={TYPE_ONE_TECHNIQUE_SOURCE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">EPA study outline ↗</a>
+  </section>;
+}
+
 function RecoveryTargets({ T }) {
   return <StudyDisclosure T={T} label="Recovery targets">
     <p className={`kelvin-type-callout ${T.sub}`}>Use the manufacture date of the recovery machine, not the fridge.</p>
@@ -75,20 +99,22 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
     restore.current = event.detail === 0;
     onReveal();
   }
+  const recovery = item.id === 'small-recover';
   return <>
-    {item.variant ? <TypeVisual domain="type1" variant={item.variant} active={active} /> : <TypeOneDiagram id={item.id} active={active} />}
+    {recovery && active ? null : item.variant ? <TypeVisual domain="type1" variant={item.variant} active={active} /> : <TypeOneDiagram id={item.id} active={active} />}
     {!active ? <button type="button" ref={revealTrigger} onClick={toggle}
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
         <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
-        {item.id === 'small-recover' && <>
+        {recovery && <>
+          <RecoveryAccess T={T} />
           <RecoveryTargets T={T} />
           <StudyDisclosure T={T} label="When pressure doesn’t match" shortcut="ptTable">
             <p className={`kelvin-type-callout ${T.sub}`}>Start with the nameplate. If the known refrigerant has liquid and vapor together at a stable temperature, compare the gauge reading with its P/T chart. Higher pressure can point to air or other gases that don’t condense. It does not prove which refrigerant is inside.</p>
           </StudyDisclosure>
         </>}
         {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
-        {item.detail && item.id !== 'small-recover' && <StudyDisclosure T={T} label="Good to know"><p className="kelvin-type-callout">{item.detail}</p></StudyDisclosure>}
+        {item.detail && !recovery && <StudyDisclosure T={T} label="Good to know"><p className="kelvin-type-callout">{item.detail}</p></StudyDisclosure>}
         <button type="button" onClick={toggle} className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}>Reset diagram</button>
       </>}
   </>;

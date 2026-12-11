@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex } from '../src/allTypePractice.js';
-import { TYPE_I, TYPE_ONE_PATH, TYPE_ONE_RECOVERY } from '../src/typeOnePath.js';
+import { TYPE_I, TYPE_ONE_PATH, TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES } from '../src/typeOnePath.js';
 import { normalizeTypeLessonDraft } from '../src/typeLessonDraft.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 
@@ -27,4 +27,13 @@ test('Type I saves a newly revealed clue, including for lessons without legacy d
 
 test('Type I recovery examples distinguish the older-machine and vacuum routes', () => {
   assert.deepEqual(TYPE_ONE_RECOVERY.map(row => row[2]), ['80%', '90%', '80%', '4 in Hg vacuum']);
+});
+
+test('the passive examples connect compressor condition to access and the modern percentage target', () => {
+  assert.deepEqual(TYPE_ONE_RECOVERY_CASES.map(({ id, ports, target }) => [id, ports, target]), [
+    ['working', ['High side'], '90%'],
+    ['stopped', ['High side', 'Low side'], '80%'],
+  ]);
+  const recovery = UNIVERSAL_LESSONS[TYPE_I].lessons.find(lesson => lesson.id === 'small-recover');
+  assert.equal(recovery.options[0], TYPE_ONE_RECOVERY_CASES[1].target);
 });
