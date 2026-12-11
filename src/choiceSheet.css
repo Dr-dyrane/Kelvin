@@ -116,7 +116,6 @@
       padding-inline: calc(var(--kelvin-study-gutter) + var(--safe-left)) calc(var(--kelvin-study-gutter) + var(--safe-right));
     }
     .kelvin-choice-sheet-header { padding-block-start: 0; }
-    .kelvin-choice-sheet-body { padding-block-end: calc(1rem + var(--safe-bottom)); }
     .kelvin-choice-sheet { translate: 0 var(--choice-drag, 0px); }
     @media (prefers-reduced-motion: no-preference) {
       .kelvin-choice-sheet { transition: translate var(--kelvin-motion-control) var(--kelvin-ease-settle); }
@@ -153,7 +152,6 @@
   .kelvin-choice-sheet[data-study-height] > .kelvin-choice-sheet-custom { padding-block-start: .25rem; }
   .kelvin-choice-sheet-footer {
     padding-inline: calc(var(--kelvin-study-gutter) + var(--safe-left)) calc(var(--kelvin-study-gutter) + var(--safe-right));
-    padding-block-end: calc(.75rem + var(--safe-bottom));
   }
 }
 

@@ -1,0 +1,37 @@
+/* The glass shell paints all the way to the home indicator. Footers own
+   the safe area when present; otherwise the last item can scroll above it. */
+@media (width < 48rem) {
+  :is(.kelvin-choice-sheet, .kelvin-sheet-panel) {
+    --kelvin-sheet-feather: calc(.875rem + var(--safe-bottom));
+    --kelvin-sheet-tail: calc(1.125rem + var(--safe-bottom));
+  }
+  :is(.kelvin-choice-sheet, .kelvin-sheet-panel)[data-has-footer] {
+    --kelvin-sheet-feather: .75rem;
+    --kelvin-sheet-tail: 1rem;
+  }
+  :is(.kelvin-choice-sheet, .kelvin-sheet-panel) > :is(.kelvin-choice-sheet-body, .kelvin-native-sheet-body) {
+    padding-block-end: var(--kelvin-sheet-tail);
+    scroll-padding-block-end: var(--kelvin-sheet-tail);
+    --kelvin-sheet-scroll-mask: linear-gradient(to bottom,
+      #000 0, #000 calc(100% - var(--kelvin-sheet-feather)),
+      rgb(0 0 0 / 72%) calc(100% - var(--kelvin-sheet-feather) * .55),
+      rgb(0 0 0 / 20%) calc(100% - var(--kelvin-sheet-feather) * .2), transparent 100%);
+    -webkit-mask-image: var(--kelvin-sheet-scroll-mask);
+    mask-image: var(--kelvin-sheet-scroll-mask);
+  }
+  :is(.kelvin-choice-sheet-footer, .kelvin-native-sheet-footer) {
+    padding-block-end: calc(.75rem + var(--safe-bottom));
+  }
+  .kelvin-native-sheet-footer {
+    max-block-size: 35%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  :root[data-kelvin-appearance="contrast"] :is(.kelvin-choice-sheet-body, .kelvin-native-sheet-body),
+  :is(.kelvin-choice-sheet-body, .kelvin-native-sheet-body):has(:focus-visible:not([tabindex="-1"])) {
+    --kelvin-sheet-scroll-mask: none;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :is(.kelvin-choice-sheet-body, .kelvin-native-sheet-body) { --kelvin-sheet-scroll-mask: none; }
+  }
+}

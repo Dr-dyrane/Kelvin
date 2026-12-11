@@ -23,6 +23,7 @@
 @import "./materials.css";
 @import "./mobileEdgeGlass.css";
 @import "./studySuccess.css";
+@import "./sheetEdges.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
@@ -106,7 +107,6 @@ body,
     max-height: var(--kelvin-phone-sheet-max);
     margin: 0;
     padding-inline: var(--safe-left) var(--safe-right);
-    padding-bottom: var(--safe-bottom);
     border-radius: 1.75rem 1.75rem 0 0;
   }
 }

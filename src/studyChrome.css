@@ -391,7 +391,7 @@
   .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-trail { margin-block-start: 0; }
   .kelvin-next-up .kelvin-mission-preview svg { max-block-size: 4rem; }
   .kelvin-next-up .kelvin-study-tools,
-  .kelvin-lesson-scroll-contained .kelvin-study-tools { display: flex; flex-wrap: wrap; padding-inline: 0; gap: 0 .375rem; }
+  .kelvin-lesson-scroll-contained .kelvin-study-tools { display: flex; flex-wrap: wrap; padding-inline: 0; gap: .25rem .5rem; }
   .kelvin-next-up .kelvin-study-tool { flex: 1 1 auto; }
   .kelvin-lesson-scroll-contained {
     padding: .25rem .75rem .5rem;
@@ -484,14 +484,26 @@
     padding-inline: 0;
   }
   .kelvin-lesson-context[data-centered] .kelvin-lesson-position { justify-content: center; }
-  .kelvin-reading-beat { padding: .125rem .25rem; }
+  .kelvin-reading-beat {
+    gap: clamp(.75rem, 1.8vh, 1.25rem);
+    padding: .25rem .25rem .375rem;
+  }
+  .kelvin-reading-beat .kelvin-copy-group { gap: clamp(.5rem, 1vh, .875rem); }
   .kelvin-reading-figure {
     border-radius: 1.25rem;
     background-color: var(--kelvin-canvas-inset-tint);
     background-image: var(--kelvin-study-surface-shine);
     overflow: hidden;
   }
-  .kelvin-reading-figure svg { max-block-size: 7.5rem; }
+  .kelvin-reading-figure > svg {
+    --kelvin-reading-art-size: clamp(5.75rem, 18dvh, 10.5rem);
+    inline-size: min(100%, calc(var(--kelvin-reading-art-size) * 2.46));
+    block-size: auto;
+    max-block-size: var(--kelvin-reading-art-size);
+  }
+  @media (height < 660px) {
+    .kelvin-reading-figure > svg { --kelvin-reading-art-size: clamp(5rem, 15dvh, 6.75rem); }
+  }
   .kelvin-checkpoint-summary { display: grid; gap: .375rem; }
   .kelvin-checkpoint-summary svg { max-block-size: 5.5rem; }
 }
