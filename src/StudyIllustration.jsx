@@ -70,6 +70,19 @@ function Panel({ kind, tone }) {
     case 'clamp': return <><Dial x={69} y={47} color={cool}/><path d="M149 28h75m-75 36h75" opacity=".56"/><path d="M175 18a25 25 0 1 0 26 30" stroke={warm}/><path d="M176 17h12v16h-12Z" stroke={warm}/><Arrow x={129} y={47} color={cool}/></>;
     case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
     case 'fine': return <><Dial x={77} angle={-32} color={neutral}/><Dial x={180} angle={-32} color={tone}/><path d="M167 46l3 1m-5-7 3 2m20-12-2 3m7 4-3 2m5 6-3 1" stroke={tone}/><Arrow x={138} y={45} color={tone}/></>;
+    case 'chlorineLoop': {
+      const rows = [
+        ['Cl + O₃', 'ClO + O₂'],
+        ['ClO + O', 'Cl + O₂'],
+      ];
+      return rows.map(([before, after], i) => <g key={before} transform={`translate(0 ${i * 38})`}>
+        <rect x="16" y="13" width="91" height="31" rx="14" fill={i ? neutral : green} fillOpacity=".10" stroke="none" />
+        <rect x="148" y="13" width="91" height="31" rx="14" fill={i ? green : neutral} fillOpacity=".10" stroke="none" />
+        <text x="61.5" y="29" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontSize="16">{before}</text>
+        <path d="M116 29h22" stroke={green} /><Arrow x={138} y={29} color={green} />
+        <text x="193.5" y="29" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontSize="16">{after}</text>
+      </g>);
+    }
     case 'ozone':
     case 'climate': return <><path d="M48 86a82 82 0 0 1 160 0" stroke={green}/><path d="M30 73a103 103 0 0 1 196 0" stroke={cool} opacity=".7"/><path d="M103 0v22m24-22v17m25-17v22" stroke={gold}/><Arrow x={103} y={22} turn={90} color={gold}/><Arrow x={152} y={22} turn={90} color={gold}/>{kind === 'climate' && <><path d="M103 73q0-34 26-34 29 0 29 29" stroke={warm}/><Arrow x={158} y={68} turn={90} color={warm}/></>}</>;
     case 'hazards': return <><path d="M65 23 91 12l26 11v22c0 19-26 34-26 34S65 64 65 45Z" fill={cool} fillOpacity=".1" stroke={cool}/><path d="M91 27v31m-12-13h24" stroke={cool}/><Flame x={171} y={45}/></>;

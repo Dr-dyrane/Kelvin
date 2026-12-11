@@ -63,7 +63,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
   const promptId = useId();
   const exam = lens === 'exam';
   const correct = picked === transfer.answer;
-  const panel = `min-w-0 rounded-[28px] p-4 sm:p-5 kelvin-study-flow ${T.card}`;
+  const panel = `kelvin-feature-card p-4 sm:p-5 kelvin-study-flow ${T.canvasCard}`;
   function choose(index) {
     if (selected !== null) return;
     onSelect(index);
@@ -119,7 +119,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
           ? 'A Type I small appliance comes factory assembled, charged, and hermetically sealed, with 5 lb or less of refrigerant.'
           : 'A small appliance comes filled and sealed from the factory. It can hold up to five pounds of refrigerant.'}</p>
       </StudyBlockHeading>
-      <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Both contain 4 lb of refrigerant. Which meets the Type I small-appliance definition?' : 'Both have the same amount of cooling fluid. Which counts as a small appliance?'}</p>
+      <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Tap the machine that meets the Type I definition.' : 'Tap the machine that came filled and sealed from the factory.'}</p>
       <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
         {machines.map(([kind, plain, technical], index) => (
           <button key={kind} type="button" onClick={() => choose(index)} aria-pressed={selected === index} aria-disabled={selected !== null}

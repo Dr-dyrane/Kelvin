@@ -19,7 +19,7 @@ export const ILLUSTRATIONS = {
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A dial and a clamp-on thermometer provide different readings.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],
   c8_2: ['Use a finer gauge to check dryness.', 'A coarse scale beside the tighter marks on a fine pressure scale.', 'fine', cool],
-  c9_1: ['Ozone shields Earth from harsh sunlight.', 'Incoming ultraviolet rays meet a shield above Earth.', 'ozone', cool],
+  c9_1: ['Chlorine breaks down ozone and can do it again.', 'First, Cl reacts with O₃, forming ClO and O₂. Next, ClO reacts with an oxygen atom, regenerating Cl and forming another O₂ molecule.', 'chlorineLoop', cool],
   c9_2: ['Blocking UV isn’t the same as trapping heat.', 'Ultraviolet rays stop at a shield, while heat loops back below it.', 'climate', gold],
   c10_1: ['Read toxicity and flammability separately.', 'A shield and a flame show two different safety ratings.', 'hazards', warm],
   c10_2: ['Use the refrigerant on the label, not grill fuel.', 'A grill fuel cylinder is crossed out; a labeled refrigerant cylinder is checked.', 'grill', warm],

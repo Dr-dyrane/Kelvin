@@ -236,3 +236,9 @@ card. Preserve 44px targets, focus, Reduced Motion and directional labels.
 Appearance is the reference for a focused screen: a clear title, one leading orb per meaningful block, a soft translucent surface, and space between unrelated controls. Use `StudySection` for focused blocks on pages and inside sheets. It shares `kelvin-feature-card` and the canvas-card material (rounded, translucent, with solid fallbacks for High Contrast and reduced transparency). Reuse the feature-card class on an existing outer layout when its padding or scroll behavior is already tuned.
 
 Use a quiet grouped directory for destinations and pickers rather than a glass panel for every row. Give each row one target; keep details on the destination rather than repeating them on the trigger. Keep graph wells, chart colors, reading text, and assessments distinct and readable. This is a hierarchy rule, not a request to replace every surface with glass.
+
+### Place actions by task, not by template
+
+- Short Core lesson introductions pair the teaching visual with the next action in the reading flow. Longer, gated exercises keep their action in a safe-area footer so feedback can scroll without disappearing behind it.
+- In a lesson, progress reads “Step n of m.” It is status, not a tab strip. Topics remains the separate destination to change chapters.
+- Side-by-side equipment illustrations earn their width by making comparison easier; keep their prompt explicit and place the next action immediately after the two choices. Center this short exercise only when the available height allows it. Reels can center a short example or quick check because their scroll container already handles overflow. Do not center long reference material or turn chart tables into cards.

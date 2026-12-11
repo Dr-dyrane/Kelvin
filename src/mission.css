@@ -26,10 +26,6 @@
   @container kelvin-rules-sorter (max-width: 8rem) {
     .kelvin-rules-answers { grid-template-columns: minmax(0, 1fr); }
   }
-  .kelvin-mission-step[aria-current="step"] {
-    color: var(--kelvin-violet-soft-ink);
-    background: var(--kelvin-violet-soft);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-mission-trace {
       stroke-dasharray: 100;

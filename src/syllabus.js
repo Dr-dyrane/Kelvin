@@ -82,7 +82,7 @@ const CHAPTER_TUPLES = [
     'ESCO Exam Note Trap: Recovery evacuation = psig or Hg; Vacuum pump evacuation = Microns.',
     'Hoses must have low-loss fittings (minor connect/disconnect release = lawful de-minimis). Exam Note: Recovery evacuation levels are listed in psig or inches/mm of mercury (Hg); system evacuation levels with a vacuum pump are listed in microns.'],
   ['u3','Unit 3: Ozone & Blends','amber',9,'pp. 5–6','Ozone Cl','ozone',
-    ['1 Cl = 100k O₃','Chlorine rips O₃ → ClO + O₂, never rains out, lasting 120 yrs / 100,000 O₃!','Stratospheric Cl Chain','CFC/HCFC chlorine is water-insoluble; raises skin cancer, cataracts & crop/marine damage.'],
+    ['1 Cl = 100k O₃','Chlorine rips O₃ → ClO + O₂, never rains out, lasting 120 yrs / 100,000 O₃!','Stratospheric Cl Chain','Chlorine released from CFCs and HCFCs breaks down stratospheric ozone. Less ozone means more UV-B at Earth’s surface.'],
     ['CO₂ Baseline = 1','CO₂ (R-744) GWP = 1; HFCs have 0 ODP but high GWP; HFOs/HCs are lowest.','GWP Baseline & HFO/HC','HFCs (410A=2088, 404A=3920) trap heat; HCs (290/600a=3) & HFOs (1234yf <1) slash GWP.'],
     [['1 Chlorine Atom','Destroys 100,000 O₃'],['ClO + O','Regenerates Chlorine'],['CO₂ (R-744)','GWP = 1 Baseline'],['HFOs & HCs','0 ODP & Lowest GWP']],
     ['What is the 100-year global warming potential baseline for CO₂?','1','GWP baseline',10,'Carbon dioxide is the reference gas: GWP = 1.'],

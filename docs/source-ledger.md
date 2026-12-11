@@ -31,3 +31,5 @@ independently reviewed or that a topic never appears in a drill.
 The presence of a four-section simulator does not close these gaps. Use
 the latest primary rules, rather than the topic outline alone, when writing
 or correcting a number, procedure or safety rule.
+
+The Chapter 9 introductory vignette depicts the standard chlorine/atomic-oxygen cycle, not every ozone-loss pathway. For its two reactions and regenerated chlorine, see [NOAA/WMO, Twenty Questions About the Ozone Layer, Q8](https://csl.noaa.gov/assessments/ozone/2022/twentyquestions/). For the UV-B consequence at Earth's surface, see [EPA, Basic Ozone Layer Science](https://www.epa.gov/ozone-layer-protection/basic-ozone-layer-science). These references inform the lesson illustration and explanation, not the assessment bank.

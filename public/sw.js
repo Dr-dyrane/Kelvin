@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v141';
+const CACHE_NAME = 'kelvin-v41-cache-v142';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 

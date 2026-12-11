@@ -1,4 +1,4 @@
-import { LessonTopicsAction } from './UnitTopicsSheet.jsx';
+import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
@@ -18,7 +18,6 @@ import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission } from './courseMissions.js';
 
-const steps = ['Make a call', 'Spot the clue', 'Try a new example'];
 const missionTools = {
   ch5: 'Cooling loop', ch7: 'Manifold', ch8: 'Vacuum gauge', ch9: 'Ozone demo',
   ch10: 'Safety grid', ch11: 'Blend chart', ch12: 'Oil and safety',
@@ -91,19 +90,16 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
-      <div className="kelvin-lesson-context">
-      {visualMission ? <p className={`kelvin-type-caption ${T.muted}`}>Step {step + 1} of {steps.length}</p>
-        : <ol aria-label="Mission steps" className="flex min-w-0 gap-1">
-        {steps.map((label, i) => <li key={label} aria-current={i === step ? 'step' : undefined} className={`kelvin-mission-step kelvin-type-small flex-1 rounded-full px-1 py-2 text-center ${T.muted}`}>{i < step ? '✓ ' : ''}{i === 0 && teaching ? 'Learn' : label}</li>)}
-      </ol>}
-        <LessonTopicsAction onOpen={onTopics} />
-      </div>
+      <LessonContext T={T} step={step} total={3} onTopics={onTopics} />
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
-          <LessonCardStack step={step}>
+          {teaching ? <div className="kelvin-study-flow kelvin-course-intro">
+            <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} sfx={sfx} />
+            <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
+              onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
+          </div> : <LessonCardStack step={step}>
           <PhasePane phase={teaching ? 'teach' : 'try'}>
-          {teaching ? <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} sfx={sfx} />
-          : pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
+          {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
             visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
@@ -132,13 +128,11 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           </section>}
           </>}
           </PhasePane>
-          </LessonCardStack>
+          </LessonCardStack>}
           {step === 0 && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
-      {teaching ? <footer className="kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions kelvin-lesson-footer-practice">
-        <LessonPracticeAction T={T} onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
-      </footer> : <LessonFooter T={T} disabled={!canAdvance} onClick={advance}>
+      {!teaching && <LessonFooter T={T} disabled={!canAdvance} onClick={advance}>
         {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}
         <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction={step === 2 ? "done" : "next"} size={16} /></span>
       </LessonFooter>}

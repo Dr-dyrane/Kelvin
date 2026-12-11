@@ -1,13 +1,6 @@
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
-import { StudyTool } from './learningUI.jsx';
 import { unitTopics } from './unitTopics.js';
-
-export function LessonTopicsAction({ onOpen }) {
-  if (!onOpen) return null;
-  return <StudyTool identity="specialties" aria-haspopup="dialog" aria-label="Topics in this unit"
-    onClick={onOpen}>Topics</StudyTool>;
-}
 
 export default function UnitTopicsSheet({ unitId, currentId, T, lens, drafts, mastery, opener, onSelect, onClose }) {
   const unit = unitTopics(unitId, lens);

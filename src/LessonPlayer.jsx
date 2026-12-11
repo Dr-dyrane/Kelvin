@@ -1,4 +1,4 @@
-import { LessonTopicsAction } from './UnitTopicsSheet.jsx';
+import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
@@ -15,7 +15,7 @@ import { LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS, HUMAN_MATCHES, HUMAN_NUMBERS } from './humanPractice.js';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
-import { FIRST_MISSION, firstTransferResult } from './firstMission.js';
+import { firstTransferResult } from './firstMission.js';
 import { EQUIPMENT_TRANSFERS } from './lessonProgress.js';
 import FirstLesson from './FirstLesson.jsx';
 import CoreTransfer, { hasCoreTransfer } from './CoreTransfer.jsx';
@@ -177,6 +177,11 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
     scroller.current?.scrollTo(0, 0);
   };
 
+  const comparing = guided && step === 0;
+  const next = <LessonFooter T={T} inline={comparing} disabled={!canNext} onClick={advance}>
+    <span>{comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
+    <NavigationGlyph direction={step < total - 1 ? "next" : "done"} size={16} />
+  </LessonFooter>;
   return (
     <LessonSurface ref={overlay} depth={depth} label={`Chapter ${ch.num}: ${human ? HUMAN_CHAPTERS[ch.num - 1] : ch.label}`}>
       <div className="shrink-0 max-w-xl w-full mx-auto px-4 pt-3 pb-2 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center">
@@ -184,22 +189,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(ch, event.currentTarget)} className={`kelvin-header-target rounded-full grid place-items-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
-      <div className="kelvin-lesson-context">
-      {guided ? (
-        <ol aria-label="Mission steps" className="flex gap-1 min-w-0">
-          {FIRST_MISSION.beats.map((beatName, i) => <li key={beatName} aria-current={i === step ? 'step' : undefined}
-            className={`kelvin-mission-step kelvin-type-small flex-1 min-w-0 rounded-full px-1 py-2 text-center ${i < step ? T.sub : T.muted}`}>
-            {i < step ? '✓ ' : ''}{beatName}
-          </li>)}
-        </ol>
-      ) : <div role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}
-        className="grid grid-cols-4 gap-1.5">
-        {Array.from({ length: total }, (_, i) => <div key={i} className={`kelvin-motion-step-marker h-2 rounded-full ${i <= step ? T.C.blue.solid : T.well}`} />)}
-      </div>}
-        <LessonTopicsAction onOpen={onTopics} />
-      </div>
-      <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip">
-        <div ref={lessonBody} className="max-w-xl mx-auto space-y-2">
+      <LessonContext T={T} step={step} total={total} onTopics={onTopics} />
+      <div ref={scroller} tabIndex={-1} className={`kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip ${comparing ? 'kelvin-lesson-compare' : ''}`}>
+        <div ref={lessonBody} className="w-full max-w-xl mx-auto space-y-2">
           {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}
             picked={picked} onAnswer={setAnswer} firstPass={firstPass} transfer={transfer} />}
           {beat.kind === 'teach' && !guided && (
@@ -247,12 +239,10 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
               )}
             </div>
           )}
+          {comparing && next}
         </div>
       </div>
-      <LessonFooter T={T} disabled={!canNext} onClick={advance}>
-        <span>{guided && step === 0 ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
-        <NavigationGlyph direction={step < total - 1 ? "next" : "done"} size={16} />
-      </LessonFooter>
+      {!comparing && next}
     </LessonSurface>
   );
 }

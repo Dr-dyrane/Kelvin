@@ -101,7 +101,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
       </div>
     </ChoiceSheet>
-    {quiz ? <section className="kelvin-view-enter space-y-2">
+    {quiz ? <section className="kelvin-view-enter my-auto kelvin-study-flow">
       <h2 className="kelvin-type-question">{renderStem(beat.qStem, true)}</h2>
       {options.map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
@@ -115,7 +115,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
     </section>}
-    {isEquipment && <div hidden={quiz}><ReelEquipmentCase T={T} lens={lens} sfx={sfx} /></div>}
+    {isEquipment && <div hidden={quiz} className="my-auto"><ReelEquipmentCase T={T} lens={lens} sfx={sfx} /></div>}
   </article>;
 }
 

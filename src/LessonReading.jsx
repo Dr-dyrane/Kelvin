@@ -32,17 +32,17 @@ export function LessonDiagram({ chapter, T, sfx, lens }) {
   </StudyDisclosure>;
 }
 
-export function LessonFooter({ T, children, ...button }) {
-  return <footer className="kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions">
+export function LessonFooter({ T, children, inline = false, ...button }) {
+  return <footer className={inline ? 'kelvin-lesson-inline-action' : 'kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions'}>
     <button type="button" {...button} className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label rounded-full ${T.primary}`}>
       {children}
     </button>
   </footer>;
 }
 
-export function LessonPracticeAction({ T, onClick }) {
+export function LessonPracticeAction({ T, onClick, label = "Try it" }) {
   return <button type="button" onClick={onClick}
     className={`kelvin-choice-press min-h-11 rounded-full px-4 w-full flex items-center justify-center gap-2 kelvin-type-label ${T.primary}`}>
-    Try it <ArrowRight size={16} aria-hidden="true" />
+    {label} <ArrowRight size={16} aria-hidden="true" />
   </button>;
 }
