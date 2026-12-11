@@ -310,3 +310,10 @@ the check stays separate. Label the expanded practice table as practice,
 not the full exam reference. Reel gives its next-card control a visible
 label, Chart makes the P/T entry easy to spot, and Lab previews what each
 tool does inside the picker, not on the active stage.
+
+The first cooling walkthrough uses the actual model, not a separate tour.
+One local cue highlights the current action; optional voice starts only on a
+learner’s tap and stops before the outdoor-coil prediction. Offline audio
+uses four short segments of the existing narrator. Captions remain available;
+skip and replay do not change scores or completion. Core and Type lesson
+actions share their visual treatment; Type sheets show the current phase.

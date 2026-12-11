@@ -36,7 +36,7 @@ function WorkedMath({ T }) {
   </figure>;
 }
 
-export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus }) {
+export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false }) {
   if (topic.id === 'gauges') return <>
     <WorkedMath T={T} />
     <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
@@ -46,7 +46,7 @@ export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway
     <IdentityNote T={T} identity="vacuum">Dry the system: microns on a deep-vacuum gauge</IdentityNote>
   </div>;
   return <>
-    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} {...{ row, onRow: setRow, lens, T, sfx }} />
+    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
     {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
   </>;
@@ -69,7 +69,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const page = view ?? phase;
   const key = `${page}:${index}:${review}`;
   const [narrationFocus, setNarrationFocus] = useState(null);
-  const voice = (page === 'overview' || page === 'learn') && (
+  const voice = (page === 'overview' || (page === 'learn' && (topic.id !== 'cycle' || review))) && (
     <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} onFocus={setNarrationFocus} />
   );
   const compact = ['overview', 'outline', 'result'].includes(page);
@@ -174,7 +174,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />
+            <BasicsTeachingVisual guided={!review && topic.id === 'cycle'} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>More practice rows</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}

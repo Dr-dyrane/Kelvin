@@ -1,10 +1,10 @@
 import { StudyTool } from './learningUI.jsx';
 
 // This is progress, not navigation. Topics is the only control in the row.
-export default function LessonContext({ T, step, total, onTopics }) {
+export default function LessonContext({ T, step, total, onTopics, centered = false }) {
   const position = step + 1;
   const label = `Step ${position} of ${total}`;
-  return <div className="kelvin-lesson-context">
+  return <div className="kelvin-lesson-context" data-centered={centered || undefined}>
     <div className={`kelvin-lesson-position kelvin-type-caption ${T.muted}`} role="progressbar"
       aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={position} aria-valuetext={label}>
       <span>{label}</span>

@@ -418,7 +418,7 @@
     padding-block: .375rem calc(.375rem + var(--safe-bottom));
   }
   .kelvin-lesson-footer.kelvin-lesson-actions::after { content: none; }
-  :is(.kelvin-lesson-footer,.kelvin-lesson-inline-action) .kelvin-lesson-next {
+  .kelvin-lesson-next {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -467,6 +467,11 @@
   .kelvin-lesson-ticks > [data-step-state="current"] { background-color: var(--kelvin-blue-data); }
   .kelvin-lesson-ticks > [data-step-state="past"] { background-color: var(--kelvin-muted); }
   .kelvin-lesson-context > :only-child { grid-column: 1 / -1; }
+  .kelvin-lesson-context[data-centered] {
+    padding-block-start: var(--kelvin-gap-context);
+    padding-inline: 0;
+  }
+  .kelvin-lesson-context[data-centered] .kelvin-lesson-position { justify-content: center; }
   .kelvin-reading-beat { padding: .125rem .25rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;

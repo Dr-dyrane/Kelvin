@@ -5,6 +5,7 @@ import { beatCopy, StudyBlockHeading } from './learningUI.jsx';
 import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { formatStudyReference } from './studyCopy.js';
+import { LessonNextAction } from './LessonNextAction.jsx';
 
 export function LessonReading({ chapter, beat, lens, T, visual = true }) {
   const [title, hook] = beatCopy(beat, lens);
@@ -35,9 +36,7 @@ export function LessonDiagram({ chapter, T, sfx, lens }) {
 
 export function LessonFooter({ T, children, inline = false, ...button }) {
   return <footer className={inline ? 'kelvin-lesson-inline-action' : 'kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions'}>
-    <button type="button" {...button} className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label rounded-full ${T.primary}`}>
-      {children}
-    </button>
+    <LessonNextAction T={T} {...button}>{children}</LessonNextAction>
   </footer>;
 }
 

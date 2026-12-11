@@ -1,6 +1,8 @@
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import NativeSheet from './NativeSheet.jsx';
+import LessonContext from './LessonContext.jsx';
+import { LessonNextAction } from './LessonNextAction.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import { useIso } from './appHooks.js';
@@ -138,19 +140,21 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   return (
     <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
       label="Types I–III lessons" contentKey={item ? item.id + stage : section ?? 'types'}
-      header={<SheetHeader title={item ? (stage === 'check' ? 'Make the call' : item.title) : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
+      header={<><SheetHeader title={item ? (stage === 'check' ? 'Make the call' : item.title) : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
         subtitle={item ? section : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
-        onBack={section ? back : undefined} backLabel={item || finishedLesson ? 'Back to section' : 'Back to all types'} />}
-      footer={item && <button type="button" disabled={stage === 'check' ? !correct : guided && !active}
-        className={`min-h-11 w-full rounded-full px-4 kelvin-type-label disabled:opacity-50 ${T.primary}`}
+        onBack={section ? back : undefined} backLabel={item || finishedLesson ? 'Back to section' : 'Back to all types'} />
+        {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} centered />}
+      </>}
+      footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={stage === 'check' ? 'done' : 'next'}
+        disabled={stage === 'check' ? !correct : guided && !active}
         onClick={() => {
           sfx.tap();
           if (stage === 'learn') { updateDraft({ stage: 'check' }); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
           saveDraft(null);
           setLessonId(null); setFinishedLesson(item.id);
-        }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</button>}>
+        }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">Pick your equipment</h3>
         <p className={`kelvin-type-body ${T.sub}`}>Start with what you’ll work on. For Universal, study all three and Core.</p>

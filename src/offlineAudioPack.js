@@ -1,6 +1,7 @@
 export const AUDIO_CACHE = 'kelvin-narration-edition-1';
 export const AUDIO_PACK = Object.freeze([
   'overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units',
+  'walk-indoor', 'walk-compressor', 'walk-outdoor', 'walk-meter',
   'guide-welcome', 'guide-resume', 'guide-trail', 'guide-review', 'guide-quick', 'guide-chart',
   ...Array.from({ length: 16 }, (_, index) =>
     [1, 2].flatMap(beat => ['learn', 'exam'].map(lens => `core-c${index + 1}_${beat}-${lens}`))).flat(),

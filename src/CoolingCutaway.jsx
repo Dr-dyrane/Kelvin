@@ -1,17 +1,18 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, RotateCcw, RotateCw } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { clampTurn, CUTAWAY_FRAME, CUTAWAY_STOPS, flowArrow, heatCueAt, renderCutaway, TURN_LIMIT } from './coolingCutawayGeometry.js';
 import { IdentityNote } from './StudyIdentity.jsx';
 import { chooseHeatDestination, HEAT_ANSWER, HEAT_CHOICES, nextCoolingStop, START_COOLING_LOOP, waitingForPrediction } from './coolingPrediction.js';
 
 import { db } from './appHooks.js';
+import { useCoolingWalkthrough } from './useCoolingWalkthrough.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import { START_TRACE, TRACE_BADGE, TRACE_LENGTH, traceEarnsBadge, traceMarkers, tracePart } from './coolingTrace.js';
 
 const turnButton = 'kelvin-choice-press size-11 rounded-full grid place-items-center disabled:opacity-40';
 const START_VIEW = -18;
 
-export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
+export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = false }) {
   const [angle, setAngle] = useState(START_VIEW);
   const [loop, setLoop] = useState(START_COOLING_LOOP);
   const { stop, turn:flowRun, choice } = loop;
@@ -30,6 +31,13 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
   const questionId = useId();
   const explanationId = useId();
   const current = CUTAWAY_STOPS[stop];
+  const coach = useCoolingWalkthrough(guided);
+  const coachNote = useId();
+  const followButton = useRef(null);
+  const walkthroughTools = useRef(null);
+  function refocusWalkthrough() {
+    requestAnimationFrame(() => (followButton.current ?? walkthroughTools.current?.querySelector('button'))?.focus({ preventScroll: true }));
+  }
   const predicting = waitingForPrediction(loop);
   const revealing = current.id === 'condenser' && choice !== null;
   const drawing = useMemo(() => renderCutaway(angle), [angle]);
@@ -59,6 +67,7 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
 
   function startTrace(retry = false) {
     sfx.tap();
+    coach.leave();
     setEarned(false);
     setTrace(START_TRACE);
     if (retry) setAngle(angle <= 0 ? 24 : -24);
@@ -102,15 +111,34 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
   }
   function follow() {
     sfx.tap();
-    setLoop(nextCoolingStop);
+    if (coach.active && !coach.started) { coach.enter(); return; }
+    const next = nextCoolingStop(loop);
+    if (next === loop) return;
+    if (coach.active) {
+      if (current.id === 'meter') { coach.leave(); return; }
+      else coach.narrate(waitingForPrediction(next) ? null : CUTAWAY_STOPS[next.stop].id);
+    }
+    setLoop(next);
   }
   function predict(destination) {
     if (!predicting) return;
     (destination === HEAT_ANSWER ? sfx.ok : sfx.err)();
     setLoop(previous => chooseHeatDestination(previous, destination));
+    if (coach.active) coach.narrate('condenser');
   }
 
+  const guidedLabel = !coach.started ? 'Follow the loop' : current.id === 'meter' ? 'Finish walkthrough' : 'Next part';
   return <div className="kelvin-cutaway min-w-0 space-y-2">
+    {guided && <audio ref={coach.player} preload="none" />}
+    {coach.active && !tracing && <div className="kelvin-walkthrough-tools">
+      <p id={coachNote} className={`kelvin-type-caption ${T.sub}`}>
+        {!coach.started ? 'Start at the indoor coil.' : predicting ? 'Your turn: make a prediction.' : `Part ${stop + 1} of ${CUTAWAY_STOPS.length}`}
+      </p>
+      <button type="button" aria-pressed={coach.voice} className="kelvin-study-tool kelvin-choice-press kelvin-type-caption"
+        onClick={() => coach.toggleVoice(coach.started && !predicting ? current.id : null)}>
+        {coach.voice ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />} Listen as I go
+      </button>
+    </div>}
     {tracing && <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
       <h4 ref={traceTitle} id={tracePrompt} tabIndex={-1} className="kelvin-type-label">{traced ? 'Loop complete' : 'Trace the cooling loop'}</h4>
       <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{trace.count} of {TRACE_LENGTH}</span>
@@ -165,8 +193,9 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
       {tracing ? <button type="button" className={`kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1.5 ${T.chip}`}
         onClick={() => { sfx.tap(); returnToModel.current = true; setTrace(null); }}>Back to the model</button>
         : predicting ? <p className={`kelvin-type-caption text-center ${T.sub}`}>{lens === 'exam' ? current.exam : current.label}</p>
-        : <button type="button" onClick={follow} className={`kelvin-choice-press kelvin-type-label flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-2 py-1.5 ${T.chip}`}>
-        Follow the loop <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+        : <button type="button" ref={followButton} onClick={follow} aria-describedby={coach.active ? coachNote : undefined}
+          className={`kelvin-choice-press kelvin-type-label flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-2 py-1.5 ${coach.active ? T.primary : T.chip}`}>
+        {coach.active ? guidedLabel : 'Follow the loop'} <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
       </button>}
       <button type="button" className={`${turnButton} ${T.chip}`} aria-label="Turn right" disabled={angle >= TURN_LIMIT}
         onClick={() => turn(22)}><RotateCw size={17} aria-hidden="true" /></button>
@@ -200,7 +229,15 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
         <span className="block">{current.note}</span>
       </IdentityNote>
     </div>}
-    {!tracing && current.id === 'meter' && <button ref={traceEntry} type="button"
+    {guided && !tracing && <div ref={walkthroughTools} className="kelvin-walkthrough-tools">
+      {coach.active ? <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" onClick={() => {
+        coach.leave(); refocusWalkthrough();
+      }}>Skip walkthrough</button> : <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" onClick={() => {
+        sfx.tap(); setAngle(START_VIEW); setLoop(START_COOLING_LOOP); coach.replay(); refocusWalkthrough();
+      }}>Replay walkthrough</button>}
+    </div>}
+    {coach.unavailable && <p role="status" className={`kelvin-type-caption ${T.sub}`}>Audio is unavailable. You can keep following the captions.</p>}
+    {!coach.active && !tracing && current.id === 'meter' && <button ref={traceEntry} type="button"
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}
       onClick={() => startTrace()}>Trace it yourself</button>}
   </div>;

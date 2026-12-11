@@ -90,3 +90,14 @@
   }
   .kelvin-cutaway-pin:focus-visible { outline: 2px solid var(--kelvin-ink); outline-offset: -3px; }
 }
+
+@layer components {
+  .kelvin-walkthrough-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: auto;
+    gap: 0 var(--kelvin-gap-related);
+  }
+}

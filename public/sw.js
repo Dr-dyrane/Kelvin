@@ -1,9 +1,10 @@
-const CACHE_NAME = 'kelvin-v41-cache-v163';
+const CACHE_NAME = 'kelvin-v41-cache-v164';
 const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
 const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units',
+  'walk-indoor', 'walk-compressor', 'walk-outdoor', 'walk-meter',
   'guide-welcome', 'guide-resume', 'guide-trail', 'guide-review', 'guide-quick', 'guide-chart']
   .map(topic => '/lesson-audio/' + topic + '.mp3'));
 
