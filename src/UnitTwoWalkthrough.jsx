@@ -61,14 +61,14 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     roomy containPageScroll studyHeight returnFocusRef={returnFocusRef} onClose={onClose}
     onEscape={full ? toggleReference : undefined} footer={footer}>
     <PhasePane phase={full ? 'full-chart' : current.id} fadeOnly>
-      <section aria-label={full ? 'Full P/T table' : undefined} aria-labelledby={full ? undefined : 'unit-two-step-title'} className="min-w-0 space-y-2">
-        <div className="px-1">
+      <section aria-label={full ? 'Full P/T table' : undefined} aria-labelledby={full ? undefined : 'unit-two-step-title'} className="kelvin-study-flow">
+        <header className="kelvin-copy-group px-1">
           <p className={`kelvin-type-caption ${T.muted}`}>Printed pages 3–4 · Step {step + 1} of {STEPS.length}</p>
           {!full && <>
             <h3 ref={heading} tabIndex={-1} id="unit-two-step-title" className="kelvin-type-headline focus:outline-none">{current.title}</h3>
-            <p className={`kelvin-type-callout mt-1 ${T.sub}`}>{current.note}</p>
+            <p className={`kelvin-type-callout ${T.sub}`}>{current.note}</p>
           </>}
-        </div>
+        </header>
         <RefrigerationVisual topic={current.id} {...{ row, onRow: setRow, full, lens, T, sfx }} />
       </section>
     </PhasePane>

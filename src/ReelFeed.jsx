@@ -36,8 +36,10 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const [prompt, ...options] = lens === 'exam'
     ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
   return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
-    <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
-    <h2 className={titleClass}>{prompt}</h2>
+    <header className="kelvin-copy-heading">
+      <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
+      <h2 className={titleClass}>{prompt}</h2>
+    </header>
     {options.map((label, index) => <button type="button" key={label} aria-pressed={selected === index}
       onClick={() => { onChoose(index); index === 0 ? sfx.ok() : sfx.err(); }}
       className={`${choice} ${selected === undefined ? T.well : index === 0 ? T.C.emerald.solid : selected === index ? T.C.amber.soft : T.well}`}>{label}</button>)}
@@ -106,10 +108,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
-    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor space-y-3 my-auto pb-3">
+    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow my-auto pb-3">
       <StudyIllustration id={beat.id} />
       <h2 className="kelvin-type-display">{title}</h2>
-      <button ref={quizControl} type="button" className={`${pill} inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
+      <button ref={quizControl} type="button" className={`${pill} justify-self-start inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
     </section>}

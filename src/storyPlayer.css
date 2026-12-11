@@ -74,12 +74,10 @@
   flex-direction: column;
 }
 .kelvin-story-face { margin-block: auto; padding: .5rem .375rem; text-align: center; min-width: 0; overflow-wrap: anywhere; }
-.kelvin-story-face > * + * { margin-block-start: .625rem; }
 .kelvin-story-emblem, .kelvin-story-art {
   display: grid;
   place-items: center;
   margin-inline: auto;
-  margin-bottom: .875rem;
   color: var(--story-accent);
 }
 .kelvin-story-emblem {

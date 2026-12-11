@@ -56,9 +56,12 @@ function AirCue({ T }) {
   </div>;
 }
 
-export function QuickReviewClue({ T, id, item }) {
+export function QuickReviewClue({ T, id, item, heading }) {
   return <>
-    <p className={`kelvin-type-callout ${T.sub}`}>{item.clue}</p>
+    <header className="kelvin-copy-group">
+      {heading && <h3 className="kelvin-type-title">{heading}</h3>}
+      <p className={`kelvin-type-callout ${T.sub}`}>{item.clue}</p>
+    </header>
     {item.art === 'pt' ? <ReviewPlot id={id} T={T} /> : item.art ? <StudyIllustration id={item.art} compact /> : <AirCue T={T} />}
   </>;
 }

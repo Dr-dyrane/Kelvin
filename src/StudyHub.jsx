@@ -143,8 +143,8 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
 }
 
 function StudyProgress({ T, tracks, best, scores, week }) {
-  return <>
-    <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
+  return <div className="kelvin-study-flow">
+    <section className={`kelvin-study-section rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
       {week && <div className="kelvin-study-track">
         <p className="kelvin-type-caption">Practice goal <span className={T.sub}>· {week.count} of the last 7 days</span></p>
         <PracticeProgress label="Three-day practice goal" value={Math.min(week.count, PRACTICE_TARGET)} total={PRACTICE_TARGET} />
@@ -152,7 +152,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
       {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
       {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
     </section>
-    {scores.length > 0 && <section className={`rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
+    {scores.length > 0 && <section className={`kelvin-study-section rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
       <h3 className="kelvin-type-label">Recent scores</h3>
       {scores.slice(0,3).map(({kind,id,score,at}) => {
         const [label,total] = kind === 'quick' ? ['Quick Round',3] : kind === 'core' ? ['Core practice test',25] : ['Universal practice',100];
@@ -162,7 +162,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
         </div>;
       })}
     </section>}
-  </>;
+  </div>;
 }
 
 function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings }) {

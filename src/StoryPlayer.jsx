@@ -255,13 +255,17 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
       <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
         onPointerUp={onPointerUp} onPointerCancel={clearGesture} onLostPointerCapture={clearGesture}
         onTouchStartCapture={onTouchStart} onTouchEndCapture={onTouchFinish} onTouchCancelCapture={onTouchFinish}>
-        <div ref={face} className="kelvin-story-face">
+        <div ref={face} className="kelvin-story-face kelvin-study-flow">
           {!check ? <>
             {art ? <div className="kelvin-story-art"><StudyIllustration id={art} /></div>
               : <div className="kelvin-story-emblem" aria-hidden="true"><IdentityGlyph identity={storyIdentity(deck.id)} size={42} strokeWidth={1.55} /></div>}
-            <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
-            <h3 className="kelvin-type-display">{title}</h3>
-            <p className="kelvin-story-note kelvin-type-body">{note}</p>
+            <header className="kelvin-copy-group">
+              <div className="kelvin-copy-heading">
+                <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
+                <h3 className="kelvin-type-display">{title}</h3>
+              </div>
+              <p className="kelvin-story-note kelvin-type-body">{note}</p>
+            </header>
           </> : <section className="kelvin-story-question" aria-labelledby={answerId + '-title'}>
             <h3 id={answerId + '-title'} className="kelvin-type-question">{renderStem(retrieval?.prompt ?? chapter.qStem, true)}</h3>
             <button type="button" className="kelvin-story-control kelvin-motion-touch kelvin-type-label"

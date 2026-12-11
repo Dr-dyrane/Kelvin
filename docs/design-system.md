@@ -188,3 +188,10 @@ sizes independent of text.
   Reels, Chart, Lab, Search, Study and Settings, and both assessment shells.
   Proctor content, supplied reference data, score behavior and progress storage
   must not change in a presentation pass.
+
+In reading views, keep contextual labels 4 px from their heading, headings
+and explanations 6 px apart, and teaching blocks (a diagram, example, or
+exercise) 14 px apart at default text size. Give separate sections 24 px
+when a view contains multiple topics. Use the shared rhythm classes instead
+of adding individual margins. These gaps scale with text; paragraph line
+height, input sizes, footer space and safe-area padding are unchanged.

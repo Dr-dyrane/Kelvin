@@ -102,7 +102,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
             visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
-          {step === 1 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] space-y-3 ${T.card}`}>
+          {step === 1 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] kelvin-study-flow ${T.card}`}>
             <h2 id={titleId} className="kelvin-type-title">{benchCue?.title ?? 'Spot the clue'}</h2>
             {benchCue ? <CoreBenchArt chapterId={chapter.id} revealed={revealed} /> : <CourseMissionArt chapterId={chapter.id} />}
             {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>{benchCue?.action ?? 'Reveal the clue'}</button>
@@ -113,9 +113,11 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
               </StudyDisclosure>
             </div>}
           </section>}
-          {step === 2 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] space-y-3 ${T.card}`}>
-            <h2 id={titleId} className="kelvin-type-title">A new situation</h2>
-            <p className={`kelvin-type-body ${T.sub}`}>{mission.transfer.prompt}</p>
+          {step === 2 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] kelvin-study-flow ${T.card}`}>
+            <header className="kelvin-copy-group">
+              <h2 id={titleId} className="kelvin-type-title">A new situation</h2>
+              <p className={`kelvin-type-body ${T.sub}`}>{mission.transfer.prompt}</p>
+            </header>
             <div className="grid gap-2" role="group" aria-labelledby={titleId}>
               {mission.transfer.options.map((text, i) => <button type="button" key={text} disabled={pick !== null}
                 aria-pressed={pick === i} onClick={() => choose(i)}

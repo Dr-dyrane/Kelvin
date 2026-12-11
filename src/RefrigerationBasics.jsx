@@ -7,7 +7,7 @@ import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
-const secondary = 'kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
+const secondary = 'kelvin-choice-press kelvin-type-caption justify-self-start min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
 
 function RouteOutline({ T, answers, index, started }) {
   return <ol className="kelvin-identity-group">
@@ -110,17 +110,21 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation' : 'Back to results'}
     onEscape={view ? back : undefined}>
     <PhasePane phase={key} fadeOnly>
-      <section className="min-w-0 space-y-3">
+      <section className="kelvin-study-flow">
         {page === 'overview' ? <>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">See how an AC moves heat</h3>
-          <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
+          <header className="kelvin-copy-group">
+            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">See how an AC moves heat</h3>
+            <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
+          </header>
           <RouteOutline T={T} answers={answers} index={index} started={false} />
         </> : page === 'outline' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
           <RouteOutline T={T} answers={answers} index={index} started />
         </> : page === 'result' ? <>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">What you learned</h3>
-          <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
+          <header className="kelvin-copy-group">
+            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">What you learned</h3>
+            <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
+          </header>
           <div className="kelvin-identity-group kelvin-sheet-directory">
             {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
               title={short} value={answers[id] ? 'Got it' : 'Revisit'} onClick={() => dispatch({ type: 'review', id })} />)}
@@ -136,9 +140,11 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
             {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
           </button>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
+          <header className="kelvin-copy-group">
+            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
+            {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>}
+          </header>
           {page === 'learn' ? <>
-            <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>
             <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
           </> : <>

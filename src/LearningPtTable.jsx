@@ -28,10 +28,10 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
   return (
     <figure aria-labelledby={id + '-title'} data-study-surface={surface}
       className={'min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
-      <figcaption>
-        <p className={"kelvin-type-small mb-1 " + T.muted}>ESCO manual · Study table</p>
+      <figcaption className="kelvin-copy-group">
+        <p className={"kelvin-type-small " + T.muted}>ESCO manual · Study table</p>
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
-        <p id={id + '-hint'} className={"kelvin-type-caption mt-1 " + T.sub}>
+        <p id={id + '-hint'} className={"kelvin-type-caption " + T.sub}>
           {guide
             ? assessment ? `Find ${assessment.pressure} psig under R‑32, then tap the temperature on the left.` : practice
               ? `You measure ${practiceTarget[3]} psig on an R‑32 system. Find that pressure in the R‑32 column, then tap the temperature on the left.`

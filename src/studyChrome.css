@@ -153,6 +153,22 @@
   .kelvin-disclosure[open] > summary .kelvin-disclosure-chevron { transform: rotate(180deg); }
 }
 
+/* Reading order: context sits closest to its heading; keep the explanation
+   with the heading, then give a diagram, exercise or new section more space. */
+@layer components {
+  .kelvin-study-flow, .kelvin-copy-group, .kelvin-copy-heading {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .kelvin-study-flow { gap: var(--kelvin-gap-block); }
+  .kelvin-copy-group { gap: var(--kelvin-gap-copy); }
+  .kelvin-copy-heading { gap: var(--kelvin-gap-context); }
+  .kelvin-study-flow > *, .kelvin-copy-group > * { min-inline-size: 0; }
+  .kelvin-study-flow > .kelvin-study-section + .kelvin-study-section {
+    margin-block-start: calc(var(--kelvin-gap-section) - var(--kelvin-gap-block));
+  }
+}
+
 /* Shared page and sheet rhythm. Content surfaces keep their own contrast. */
 @layer components {
   :root {
@@ -379,7 +395,7 @@
     padding: .375rem 1rem;
   }
   .kelvin-lesson-footer-practice > button { inline-size: min(100%, 19rem); }
-  .kelvin-reading-beat { display: grid; gap: var(--kelvin-gap-related); padding: .125rem .25rem; }
+  .kelvin-reading-beat { padding: .125rem .25rem; }
   .kelvin-reading-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;

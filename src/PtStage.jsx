@@ -243,14 +243,14 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   </>;
 
   return (
-    <section aria-label="Live PT and math" className={'min-w-0 w-full max-w-full rounded-[28px] p-3 sm:p-4 space-y-3 ' + T.card}>
-      <div>
+    <section aria-label="Live PT and math" className={'min-w-0 w-full max-w-full rounded-[28px] p-3 sm:p-4 kelvin-study-flow ' + T.card}>
+      <header className="kelvin-copy-group">
         {lensExam && <p className={"kelvin-type-small " + T.muted}>Pressure × temperature</p>}
         <h3 className="kelvin-type-headline ">{lensExam ? 'Read the curve' : 'Think pressure cooker'}</h3>
         <p className={"kelvin-type-caption " + T.sub}>
           {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
-      </div>
+      </header>
       {focused ? <StudyPicker T={T} label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
         {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
       </div>}

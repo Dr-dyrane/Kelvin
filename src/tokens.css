@@ -60,6 +60,8 @@
 
   --kelvin-page-width: 36rem;
   --kelvin-gutter: 1rem;
+  --kelvin-gap-context: .25rem;
+  --kelvin-gap-copy: .375rem;
   --kelvin-gap-related: .5rem;
   --kelvin-gap-block: .875rem;
   --kelvin-gap-section: 1.5rem;

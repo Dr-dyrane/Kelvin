@@ -91,3 +91,15 @@ test('the shared primary and quiet icon roles retain contrast in all themes', ()
   assert.match(read('SheetNavigation.jsx'), /kelvin-type-sheet-title/);
   assert.match(read('learningUI.jsx'), /kelvin-type-screen/);
 });
+
+test('reading rhythm ties headings to copy and separates independent teaching blocks', () => {
+  const rem = key => Number.parseFloat(light['kelvin-gap-' + key]);
+  assert.ok(rem('context') < rem('copy') && rem('copy') < rem('block') && rem('block') < rem('section'));
+  const css = read('studyChrome.css');
+  assert.match(css, /\.kelvin-copy-group \{ gap: var\(--kelvin-gap-copy\)/);
+  assert.match(css, /\.kelvin-study-flow \{ gap: var\(--kelvin-gap-block\)/);
+  for (const file of ['LessonReading.jsx', 'RefrigerationBasics.jsx', 'RecallTeaching.jsx', 'StoryPlayer.jsx', 'FirstLesson.jsx', 'UnitTwoWalkthrough.jsx']) {
+    assert.match(read(file), /kelvin-copy-group/);
+    assert.match(read(file), /kelvin-study-flow/);
+  }
+});

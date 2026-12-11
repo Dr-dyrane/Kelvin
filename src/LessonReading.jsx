@@ -9,20 +9,22 @@ export function LessonReading({ chapter, beat, lens, T, sfx, visual = true }) {
   const [title, hook] = beatCopy(beat, lens);
   const exam = lens === 'exam';
   const playing = sfx.speaking === beat.id;
-  return <section className="kelvin-reading-beat min-w-0">
-    <div className="kelvin-reading-heading">
-      <div className="min-w-0">
-        <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
-        <h2 className="kelvin-type-title">{title}</h2>
+  return <section className="kelvin-reading-beat kelvin-study-flow">
+    <header className="kelvin-copy-group">
+      <div className="kelvin-reading-heading">
+        <div className="kelvin-copy-heading">
+          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
+          <h2 className="kelvin-type-title">{title}</h2>
+        </div>
+        <button type="button" aria-label={playing ? 'Stop reading' : 'Read aloud'} aria-pressed={playing}
+          onClick={() => sfx.speak(beat.id, [title, hook, ...(exam ? [beat.bayCue] : [])].filter(Boolean).join('. '))}
+          className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${playing ? T.chipOn : T.orb}`}>
+          {playing ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+        </button>
       </div>
-      <button type="button" aria-label={playing ? 'Stop reading' : 'Read aloud'} aria-pressed={playing}
-        onClick={() => sfx.speak(beat.id, [title, hook, ...(exam ? [beat.bayCue] : [])].filter(Boolean).join('. '))}
-        className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${playing ? T.chipOn : T.orb}`}>
-        {playing ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-      </button>
-    </div>
-    <p className="kelvin-type-body">{hook}</p>
-    {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
+      <p className="kelvin-type-body">{hook}</p>
+      {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
+    </header>
     {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
   </section>;
 }
