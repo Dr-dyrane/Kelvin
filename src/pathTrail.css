@@ -348,6 +348,11 @@
        zoomed content can still move normally between snap points. */
     :root:has(main[data-kelvin-tab="path"]) { scroll-snap-type: y proximity; }
     .kelvin-path-hero-page, .kelvin-path-story { scroll-snap-align: start; }
+    @media (any-pointer: coarse) {
+      /* Touch has one settle owner. Otherwise WebKit can snap the outgoing
+         card back into place before the directional assist advances. */
+      :root:has(main[data-kelvin-tab="path"]) { scroll-snap-type: none; }
+    }
 
     @supports (animation-timeline: view()) {
       .kelvin-path-story-art {

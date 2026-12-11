@@ -1,10 +1,10 @@
-const SETTLE_MS = 84;
+const SETTLE_MS = 64;
 const CARD = '.kelvin-path-hero-page, [data-path-stop]';
 
-export function shortSwipeDirection(dx, dy, elapsed, visibleHeight) {
+export function shortSwipeDirection(dx, dy, visibleHeight) {
   const distance = Math.abs(dy);
-  if (distance < 28 || distance > Math.min(170, visibleHeight * .36)
-    || distance < Math.abs(dx) * 1.55 || elapsed > 650) return 0;
+  if (distance < 22 || distance > Math.min(170, visibleHeight * .36)
+    || distance < Math.abs(dx) * 1.55) return 0;
   return dy < 0 ? 1 : -1;
 }
 
@@ -14,7 +14,7 @@ export function adjacentPathStop({ from, to, now, direction }) {
   // the browser. Never reverse it or advance another page from there.
   const stride = Math.abs(to - from);
   const progress = (now - from) * direction;
-  return progress >= -12 && progress < stride * .7 ? to : null;
+  return progress >= -8 && progress < stride - 2 ? to : null;
 }
 
 // Observe native touch scrolling. Only assist a short swipe that starts
@@ -54,10 +54,10 @@ export function attachPathSwipe(nav) {
     const available = (dock?.getBoundingClientRect().top ?? window.innerHeight) - top;
     // Keep unrestricted scrolling for larger text, landscape, or a card
     // with more content than fits above the dock.
-    if (Math.abs(rect.top - top) > 32 || rect.height > available + 5 || available < 260) return;
+    if (Math.abs(rect.top - top) > 60 || rect.height > available + 5 || available < 260) return;
     const point = event.touches[0];
     gesture = { card, from: window.scrollY, x: point.clientX, y: point.clientY,
-      id: point.identifier, started: performance.now(), available };
+      id: point.identifier, available };
   }
   function settle() {
     window.clearTimeout(timer);
@@ -84,7 +84,7 @@ export function attachPathSwipe(nav) {
     const point = Array.from(event.changedTouches).find(touch => touch.identifier === start.id);
     if (!point) return;
     const direction = shortSwipeDirection(point.clientX - start.x, point.clientY - start.y,
-      performance.now() - start.started, start.available);
+      start.available);
     if (!direction) return;
     const cards = Array.from(page.querySelectorAll(CARD));
     const index = cards.indexOf(start.card);
