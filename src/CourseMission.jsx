@@ -15,7 +15,7 @@ import { LessonFooter, LessonPracticeAction, LessonReading } from './LessonReadi
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import CoreWorkedExample from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { hasWorkedVisual } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -103,7 +103,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           {teaching ? <div className="kelvin-study-flow kelvin-course-intro">
-            <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} />
+            <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!hasWorkedVisual(chapter.id)} />
             <CoreWorkedExample chapterId={chapter.id} lens={lens} T={T} />
             <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
               onClick={() => { sfx.tap(); setPracticeOpen(true); }} />

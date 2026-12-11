@@ -8,7 +8,7 @@ const violet = 'var(--kelvin-violet-data)';
 const neutral = 'currentColor';
 
 function Glyph({ icon: Icon, x, y = 19, color = neutral, size = 40 }) {
-  return <Icon x={x} y={y} width={size} height={size} stroke={color} strokeWidth={1.6} />;
+  return <Icon aria-hidden="true" focusable="false" x={x} y={y} width={size} height={size} stroke={color} strokeWidth={1.6} />;
 }
 function Divider() {
   return <path d="M120 9v63" opacity=".22" strokeDasharray="3 5" />;

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import CoreBenchArt from './CoreBenchArt.jsx';
 import BlendWorkedExample from './BlendWorkedExample.jsx';
 
 const EXAMPLES = {
@@ -61,7 +62,35 @@ const EXAMPLES = {
     source: 'https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants',
     sourceName: 'EPA · The Three Rs',
   },
+  ch15: {
+    title: 'Watch what the line does next',
+    illustration: true,
+    labels: ['What it suggests'],
+    examLabels: ['Diagnostic clue'],
+    rows: [
+      ['Rises, then levels off', 'Moisture may still be present.'],
+      ['Keeps rising', 'Check for a possible leak.'],
+    ],
+    takeaway: 'Both readings rose at first. Look at what happens over time, not one number. A trend is a clue, not proof.',
+    source: 'https://resources.fieldpiece.com/wp-content/uploads/2020/11/Opman-SM380VINT-2ALHR008-v26.pdf#page=19',
+    sourceName: 'Fieldpiece · Deep vacuum',
+  },
+  ch16: {
+    title: 'Read the label and the scale',
+    illustration: true,
+    labels: ['Training example'],
+    examLabels: ['Training example'],
+    rows: [
+      ['Nonrefillable cylinder', 'A label that says “do not refill” rules it out for collecting used refrigerant.'],
+      ['Approved recovery cylinder', 'Suppose its applicable total weight limit is 42 lb and the full cylinder reads 43 lb. It is 1 lb over the limit, even if the machine sounds normal.'],
+    ],
+    takeaway: 'Identify the cylinder first. Compare the measured total weight (cylinder plus contents) with the applicable limit for that cylinder. The example weight is not a general limit.',
+    source: 'https://www.epa.gov/system/files/documents/2024-09/ria-addendum_management-of-hfcs-and-substitutes.pdf#page=165',
+    sourceName: 'EPA · Disposable and refillable cylinders',
+  },
 };
+
+export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
 export default function CoreWorkedExample({ chapterId, lens, T }) {
   const id = useId();
@@ -71,6 +100,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <section className={`kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
     <h3 id={id} className="kelvin-type-headline">{example.title}</h3>
+    {example.illustration && <CoreBenchArt chapterId={chapterId} revealed />}
     <ul className="space-y-2" aria-label="Worked comparison">
       {example.rows.map(([gas, ...facts]) => <li key={gas} className={`rounded-xl p-3 ${T.well}`}>
         <p className="kelvin-type-label">{gas}</p>

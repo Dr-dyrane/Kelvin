@@ -99,6 +99,13 @@ for (const width of only ? [320] : [320,390]) {
         assert.equal(await comparison.getByRole('listitem').count(),count);
         await fit(lesson,id+' worked example');
       }
+      if(n===15||n===16){
+        const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});
+        assert.equal(await worked.getByRole('img').count(),1);
+        assert.equal(await worked.getByRole('listitem').count(),2);
+        await worked.getByText(n===15?'Check for a possible leak.':'It is 1 lb over the limit',{exact:false}).waitFor();
+        await fit(lesson,id+' worked visual');
+      }
       await click(n===9?'Try an ozone question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');
