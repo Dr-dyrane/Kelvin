@@ -219,3 +219,9 @@ the list, retrieval, and feedback. Same-day mistakes only appear in the memory
 list on a later local date. A Core case available both as a drill retry and a
 memory check contributes only once to the badge. The practice banks, closed-book
 assessments, reminders, and saved lesson drafts are unchanged.
+
+A missed memory check offers **Review this topic** in the same sheet. It uses
+the linked Basics explanation and visual, the Core clue and worked example, or
+the matching Type lesson excerpt. The preview never starts a lesson or records
+an answer. Back restores the original result and focus; closing it does not
+mark the topic remembered or change any draft, assessment score, or badge.

@@ -32,7 +32,7 @@ function WorkedMath({ T }) {
   </figure>;
 }
 
-function LearnTopic({ T, lens, sfx, topic, row, setRow }) {
+export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true }) {
   if (topic.id === 'gauges') return <>
     <WorkedMath T={T} />
     <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
@@ -42,7 +42,7 @@ function LearnTopic({ T, lens, sfx, topic, row, setRow }) {
     <IdentityNote T={T} identity="vacuum">Dry the system: microns on a deep-vacuum gauge</IdentityNote>
   </div>;
   return <>
-    <RefrigerationVisual topic={topic.id} cutaway {...{ row, onRow: setRow, lens, T, sfx }} />
+    <RefrigerationVisual topic={topic.id} cutaway={cutaway} {...{ row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
     {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
   </>;
@@ -139,7 +139,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
           {page === 'learn' ? <>
             <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>
-            <LearnTopic {...{ T, lens, sfx, topic, row, setRow }} />
+            <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}

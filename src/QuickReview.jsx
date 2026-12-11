@@ -56,14 +56,20 @@ function AirCue({ T }) {
   </div>;
 }
 
+export function QuickReviewClue({ T, id, item }) {
+  return <>
+    <p className={`kelvin-type-callout ${T.sub}`}>{item.clue}</p>
+    {item.art === 'pt' ? <ReviewPlot id={id} T={T} /> : item.art ? <StudyIllustration id={item.art} compact /> : <AirCue T={T} />}
+  </>;
+}
+
 export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer, onDone, onClue, earned = false }) {
   const read = step === 'clue';
   const checked = picked !== null;
   const correct = picked === item.answer;
   return <>
     {read ? <>
-      <p className={`kelvin-type-callout ${T.sub}`}>{item.clue}</p>
-      {item.art === 'pt' ? <ReviewPlot id={id} T={T} /> : item.art ? <StudyIllustration id={item.art} compact /> : <AirCue T={T} />}
+      <QuickReviewClue T={T} id={id} item={item} />
       <button type="button" className={`${quickRoundButton} w-full ${T.primary}`} onClick={onNext}>
         Try a new example <ArrowRight size={16} aria-hidden="true" />
       </button>

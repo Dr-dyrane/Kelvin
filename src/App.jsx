@@ -928,7 +928,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
           }
         }} />}
-      {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} sfx={sfx} muted={muted} opener={memoryOpener}
+      {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} lens={lens} sfx={sfx} muted={muted} opener={memoryOpener}
         onClose={closeMemoryCheck} onAnswer={answerMemoryCheck} />}
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'}
         daily={quickRoundOpen === 'daily' ? { dueChapter: nextReview?.num, nextChapter: missionTarget.num, basics: week.count === 0 } : undefined}
