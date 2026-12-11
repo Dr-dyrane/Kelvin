@@ -3,9 +3,10 @@ import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
-import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
+import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
@@ -25,28 +26,17 @@ function RouteOutline({ T, answers, index, started }) {
   </ol>;
 }
 
-function WorkedMath({ T }) {
-  return <figure className={`rounded-[22px] px-3 py-3 space-y-2 ${T.well}`}>
-    <figcaption className="kelvin-type-label">An example on the vapor line</figcaption>
-    <div className={`kelvin-type-caption space-y-1 tabular-nums ${T.sub}`}>
-      <p>{CASE.pipe}°F measured at the pipe</p>
-      <p>{CASE.saturation}°F looked up on the chart</p>
-    </div>
-    <p className="kelvin-type-headline tabular-nums">{CASE.pipe}°F − {CASE.saturation}°F = {CASE.pipe - CASE.saturation}°F superheat</p>
-  </figure>;
-}
-
 export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false }) {
   if (topic.id === 'gauges') return <>
-    <WorkedMath T={T} />
+    <WorkedSuperheat T={T} />
     <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
   </>;
-  if (topic.id === 'units') return <div className={`rounded-[22px] px-3 py-3 space-y-3 ${T.well}`}>
-    <IdentityNote T={T} identity="storyRecovery">Recover refrigerant: psig, in. Hg or mm Hg</IdentityNote>
-    <IdentityNote T={T} identity="vacuum">Dry the system: microns on a deep-vacuum gauge</IdentityNote>
-  </div>;
+  if (topic.id === 'units') return <RecoveryOrDrying T={T} />;
   return <>
+    {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
+    {topic.id === 'tools' && <GaugeOrClamp T={T} lens={lens} />}
     <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
+    {topic.id === 'chart' && <ChartSourceCue T={T} />}
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
     {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
   </>;
@@ -161,6 +151,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
         </> : page === 'table' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
+          <ChartSourceCue T={T} />
         </> : <>
           <div className="kelvin-basics-tools">
             <button type="button" ref={routeButton} className={`${secondary} inline-flex items-center gap-1.5`} onClick={() => openView('outline')} aria-label="See the full learning route">

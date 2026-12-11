@@ -4,7 +4,12 @@ import { TP_ROWS } from './studyPtRows.js';
 // These practice examples are original and separate from scored assessments.
 export const BASICS_TITLE = 'Refrigeration basics';
 export const BASICS_ENTRY = 'basics';
-export const BASICS_CASE = Object.freeze({ pressure: '133.1', saturation: 45, pipe: 55 });
+const BASICS_SATURATION = 45;
+export const BASICS_CASE = Object.freeze({
+  pressure: TP_ROWS.find(([temp]) => temp === BASICS_SATURATION)[3],
+  saturation: BASICS_SATURATION,
+  pipe: 55,
+});
 
 export const BASICS_STEPS = [
   {
@@ -65,6 +70,7 @@ export const BASICS_ROUTE = Object.freeze([
   },
   {
     id: 'sides', short: 'Find high and low', identity: 'pressure', page: '3', title: 'Where does pressure change?',
+    learnNote: 'Find the two parts where the pressure changes. The other two move heat.',
     note: 'The compressor raises vapor pressure. The metering device drops liquid pressure; some liquid flashes into vapor. These two parts divide the high and low sides.',
     ...check('You follow the liquid line from the condenser. Which part is next to drop the pressure?',
       ['Evaporator', 'Compressor', 'Metering device'], 2,
@@ -74,12 +80,14 @@ export const BASICS_ROUTE = Object.freeze([
   },
   {
     ...chart, short: 'Read the chart', identity: 'ptTable', page: '3–4',
+    learnNote: 'Find R‑32 first. Match the gauge pressure, then read left to find the boiling temperature.',
     note: 'At saturation, liquid and vapor coexist. For R‑32, find 133.1 psig in its column, then read across to 45°F.',
     ...basicsLookup(50, [45, 50, 40]),
     retry: basicsLookup(40, [40, 45, 50]),
   },
   {
     id: 'tools', short: 'Know the gauges', identity: 'pressure', page: '4', title: 'What does each tool read?',
+    learnNote: 'A pressure reading and a pipe temperature answer different questions.',
     note: 'Blue reads the low side in psig or vacuum in in. Hg. Red reads high-side pressure. Yellow connects service equipment. The clamp measures pipe temperature.',
     ...check('You need the actual suction pipe temperature. Which tool gives it directly?',
       ['Blue pressure gauge', 'Red pressure gauge', 'Pipe clamp thermometer'], 2,
@@ -89,12 +97,14 @@ export const BASICS_ROUTE = Object.freeze([
   },
   {
     ...gauges, id: 'gauges', short: 'Work out superheat', identity: 'pt', page: '4', title: 'How much warmer is the vapor?',
+    learnNote: 'How much warmer is the vapor pipe than the chart temperature? That difference is superheat.',
     note: 'Superheat is how much warmer the suction vapor is than its saturation temperature. Subtract the chart temperature from the actual pipe temperature.',
     retry: check('The vapor pipe is 54°F and the chart gives 46°F. What’s the superheat?',
       ['8°F', '46°F', '54°F'], 0, 'Subtract the saturation reference from the measured vapor temperature: 54°F − 46°F = 8°F.'),
   },
   {
     id: 'units', short: 'Use the right units', identity: 'vacuum', page: '4', title: 'Are you recovering or drying?',
+    learnNote: 'Ask what you’re taking out: refrigerant, or the air and moisture left behind.',
     note: 'Recovery removes refrigerant. Deep evacuation with a vacuum pump removes air and moisture. The word “evacuation” can mean either in a question, so look for the job and its units.',
     ...check('A question asks for the vacuum-pump reading during deep dehydration. Which unit belongs there?',
       ['psig', 'Microns', 'Degrees Fahrenheit'], 1,
