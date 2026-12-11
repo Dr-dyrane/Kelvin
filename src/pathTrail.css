@@ -432,8 +432,8 @@
       pointer-events: none;
     }
     .kelvin-path-story-ribbon path { vector-effect: non-scaling-stroke; }
-    .kelvin-path-ribbon-volume { stroke: currentColor; stroke-width: 12px; opacity: .10; }
-    .kelvin-path-ribbon-thread { stroke: currentColor; stroke-width: 2px; opacity: .32; }
+    .kelvin-path-ribbon-shadow { fill: var(--kelvin-trail-lift-shadow); opacity: .2; }
+    .kelvin-path-ribbon-rim { stroke-width: 1.25px; }
     .kelvin-path-trail-bar .kelvin-study-tool > svg { inline-size: 14px; block-size: 14px; }
     .kelvin-path-story-top { align-items: start; }
     .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: pretty; }
@@ -460,8 +460,8 @@
 
   @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="left"] .kelvin-path-story-art { --kelvin-path-art-entry: -.875rem; }
-      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="right"] .kelvin-path-story-art { --kelvin-path-art-entry: .875rem; }
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="left"] .kelvin-path-story-art { --kelvin-path-art-entry: -1.25rem; --kelvin-path-art-yaw: -5deg; }
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="right"] .kelvin-path-story-art { --kelvin-path-art-entry: 1.25rem; --kelvin-path-art-yaw: 5deg; }
       :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story-art {
         animation-name: kelvin-path-art-glide;
         animation-range: entry 0% cover 52%;
@@ -471,8 +471,8 @@
   }
 }
 @keyframes kelvin-path-art-glide {
-  from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 15px, -40px); }
-  to { transform: perspective(560px) translate3d(0, 0, 0); }
+  from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 17px, -60px) rotateY(var(--kelvin-path-art-yaw, 0deg)); }
+  to { transform: perspective(560px) translate3d(0, 0, 0) rotateY(0deg); }
 }
 
 @layer utilities {

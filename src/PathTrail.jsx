@@ -58,13 +58,36 @@ export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
   </>;
 }
 
+// The ends have identical thickness and vertical tangents. Mirroring
+// alternating cards joins both edges across the gaps, not just a centerline.
+const RIBBON_FACE = 'M49 0 C49 72 271 64 271 171 C271 252 128 253 128 337 C128 409 301 411 301 500 H311 C311 398 145 397 145 337 C145 285 315 257 315 171 C315 58 59 74 59 0 Z';
+const RIBBON_EDGE = 'M59 0 C59 74 315 58 315 171 C315 257 145 285 145 337 C145 397 311 398 311 500';
+
 function StoryRibbon({ reverse }) {
-  const curve = 'M36 0 C36 72 272 93 272 226 S133 375 324 500';
+  const material = useId();
+  const gleam = useId();
   return <svg className="kelvin-path-story-ribbon" aria-hidden="true" focusable="false"
     viewBox="0 0 360 500" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id={material} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="500">
+        <stop stopColor="currentColor" stopOpacity=".18" />
+        <stop offset=".16" stopColor="currentColor" stopOpacity=".10" />
+        <stop offset=".35" stopColor="currentColor" stopOpacity=".44" />
+        <stop offset=".63" stopColor="currentColor" stopOpacity=".07" />
+        <stop offset=".79" stopColor="currentColor" stopOpacity=".14" />
+        <stop offset="1" stopColor="currentColor" stopOpacity=".18" />
+      </linearGradient>
+      <linearGradient id={gleam} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="500">
+        <stop stopColor="currentColor" stopOpacity=".27" />
+        <stop offset=".34" stopColor="currentColor" stopOpacity=".88" />
+        <stop offset=".65" stopColor="currentColor" stopOpacity=".12" />
+        <stop offset="1" stopColor="currentColor" stopOpacity=".27" />
+      </linearGradient>
+    </defs>
     <g transform={reverse ? 'translate(360 0) scale(-1 1)' : undefined}>
-      <path d={curve} className="kelvin-path-ribbon-volume" />
-      <path d={curve} className="kelvin-path-ribbon-thread" />
+      <path d={RIBBON_FACE} transform="translate(0 5)" className="kelvin-path-ribbon-shadow" />
+      <path d={RIBBON_FACE} fill={`url(#${material})`} />
+      <path d={RIBBON_EDGE} stroke={`url(#${gleam})`} className="kelvin-path-ribbon-rim" />
     </g>
   </svg>;
 }

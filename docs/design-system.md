@@ -290,3 +290,10 @@ slot; scrolling up reveals Profile, Learn/Exam, and Drills at the same depth.
 Only visibility changes, not the trail’s layout or swipe destinations.
 Switching tracks starts at the new introduction; closing Guide keeps the
 current scroll position. Other tabs and desktop keep their own chrome.
+
+Mobile Path uses a tapered, shaded SVG ribbon with paired edges that meet
+across the gaps. Wider, brighter bends pass in front; the slim stretches
+recede behind the artwork. The illustration alone glides into its focal
+position on scroll-timeline browsers. Reduce Motion keeps a static ribbon;
+high contrast hides decoration. No canvas, extra scroll listener, or changed
+touch target is needed for the phone effect.
