@@ -2,6 +2,7 @@ import './index.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import { isNativeKelvin } from './nativeFeedback.js';
 
 function waitForAppStyle(link) {
   if (link.media === 'all') return Promise.resolve();
@@ -30,7 +31,7 @@ if (stylesheets.length) Promise.all(stylesheets.map(waitForAppStyle)).then(mount
   .catch(() => window.dispatchEvent(new Event('vite:preloadError')));
 else mount();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (!isNativeKelvin() && 'serviceWorker' in navigator && import.meta.env.PROD) {
   const register = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register, { once: true });

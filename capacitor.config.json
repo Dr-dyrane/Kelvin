@@ -1,0 +1,11 @@
+{
+  "appId": "tech.dyrane.kelvin",
+  "appName": "Kelvin",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#100B16",
+    "preferredContentMode": "mobile",
+    "webContentsDebuggingEnabled": false
+  }
+}

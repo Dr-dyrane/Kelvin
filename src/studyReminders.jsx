@@ -2,6 +2,7 @@ import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useState } from 'react';
 import { StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
+import { isNativeKelvin } from './nativeFeedback.js';
 import { useStore } from './appHooks.js';
 import { DEFAULT_REMINDERS, REMINDERS_KEY, validateReminderPlan } from './reminderPlan.js';
 
@@ -22,7 +23,7 @@ const api = async (body, manual = false) => {
   if (!response.ok) throw new Error('Kelvin couldn’t reach the reminder service. Try again when you’re online.');
   return response.json();
 };
-const availableOnDevice = () => typeof Notification !== 'undefined' && 'serviceWorker' in navigator && typeof PushManager !== 'undefined';
+const availableOnDevice = () => !isNativeKelvin() && typeof Notification !== 'undefined' && 'serviceWorker' in navigator && typeof PushManager !== 'undefined';
 function installationToken() {
   return [...crypto.getRandomValues(new Uint8Array(32))].map(n => n.toString(16).padStart(2,'0')).join('');
 }
@@ -90,6 +91,16 @@ export function useStudyReminders(target, dueAt) {
 }
 
 export default function StudyReminders({ T, reminders }) {
+  // The iOS wrapper uses a local bundle, not the web push service worker.
+  if (isNativeKelvin()) return <StudySection T={T}>
+    <ReminderHeading T={T} title="Push reminders aren’t available in this build">
+      You can still find due reviews in My Study.
+    </ReminderHeading>
+  </StudySection>;
+  return <WebStudyReminders T={T} reminders={reminders} />;
+}
+
+function WebStudyReminders({ T, reminders }) {
   const { saved, setSaved, target, dueAt, zone } = reminders;
   const [draft,setDraft] = useState(() => ({ days:saved.days, time:saved.time, quietStart:saved.quietStart, quietEnd:saved.quietEnd }));
   const [ready,setReady] = useState(null);

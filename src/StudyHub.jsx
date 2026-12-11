@@ -1,3 +1,4 @@
+import { isNativeKelvin } from './nativeFeedback.js';
 import { canVibrate } from './practiceFeedback.js';
 import PracticeProgress from './PracticeProgress.jsx';
 import { PRACTICE_TARGET } from './dailyPractice.js';
@@ -176,7 +177,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
   </div>;
 }
 
-function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings }) {
+function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, onFeedback, openAppearance, openReminders, openBackup, openProgressSettings }) {
   return <div className="kelvin-study-flow">
     <StudySection T={T} aria-label="Study profile">
       <StudyBlockHeading T={T} identity="profile" compact quiet heading="h3" title="Study profile" />
@@ -191,6 +192,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
       <IdentityRow T={T} identity="lessonReview" title="Study progress" compact onClick={openProgressSettings} />
       <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
       <StudySwitch T={T} identity="audio" label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
+      {isNativeKelvin() && canVibrate() && !muted && <IdentityRow T={T} compact identity="audio" title="Test tap feedback" affordance={false} onClick={onFeedback} />}
     </section>
   </div>;
 }
