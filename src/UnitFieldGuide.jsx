@@ -19,17 +19,17 @@ const UNITS = {
   ],
   u3: [
     { id: 'ozone', identity: 'ozone', title: 'Ozone', chapter: 9 },
-    { id: 'safety', identity: 'safety', title: 'Safety classes', chapter: 10 },
-    { id: 'blend', identity: 'blend', title: 'Bubble & dew', chapter: 11 },
+    { id: 'safety', identity: 'safety', short: 'Safety', title: 'Safety classes', chapter: 10 },
+    { id: 'blend', identity: 'blend', short: 'Blends', title: 'Bubble & dew', chapter: 11 },
   ],
   u4: [{ id: 'recovery', identity: 'storyRecovery', short: 'Recovery machine label', title: 'Read a recovery machine label', chapter: 14 }],
   u5: [
-    { id: 'vacuum', identity: 'vacuum', title: 'Vacuum gauge', chapter: 15 },
+    { id: 'vacuum', identity: 'vacuum', short: 'Vacuum', title: 'Vacuum gauge', chapter: 15 },
     { id: 'cylinders', identity: 'tank', short: 'Cylinders', title: 'Cylinder markings', chapter: 16 },
   ],
 };
 const GUIDES = Object.values(UNITS).flat();
-const clear = 'kelvin-glass-clear kelvin-canvas-control kelvin-choice-press';
+const clear = 'kelvin-glass-clear kelvin-canvas-control';
 const WALKTHROUGH_TITLE = 'Walk through pages 3–4';
 
 export function GuideDepthCue({ T, identity = 'diagrams' }) {

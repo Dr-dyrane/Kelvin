@@ -343,3 +343,8 @@ Motion keep native scrolling; don't layer on a second release animation.
 Desktop Reel keeps browser snapping, and Next uses the same reading line.
 The Path top controls keep a shallow frosted fade in both scroll states so
 the ribbon is visible without exposing passing lesson-button text.
+
+Path and Reel story cards share centered teaching copy, balanced headings,
+and a centered next action. Left-align reading-heavy answer choices and
+keep chapter controls distinct. Shortcuts get short visible names with full
+accessible names; only the pressed control moves, never its glass wrapper.

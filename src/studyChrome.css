@@ -597,3 +597,32 @@
     }
   }
 }
+
+
+/* A reusable reading rhythm for story cards. Keep headings and copy balanced
+   without changing chapter metadata, answer alignment, or the snap box. */
+@layer components {
+  .kelvin-story-reading, .kelvin-story-copy { text-align: center; }
+  .kelvin-story-reading > svg { margin-inline: auto; }
+  .kelvin-story-copy :is(h2,h3), h2.kelvin-story-copy {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .kelvin-story-copy > p {
+    max-inline-size: 36ch;
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+  .kelvin-story-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    inline-size: min(100%, 15rem);
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .kelvin-reel-equipment > .kelvin-story-action {
+    display: flex;
+  }
+}

@@ -188,7 +188,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
       <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto">
         <Artwork item={item} highlighted={answer !== null} featured />
       </div>
-      <div className="space-y-1">
+      <div className="kelvin-story-copy space-y-1">
         <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title">
           {item.label}: Which Type covers it?
         </h2>
@@ -215,7 +215,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
         </p>}
       </div>
       {answer !== null && <button type="button" onClick={next}
-        className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
+        className={`kelvin-choice-press kelvin-type-label kelvin-story-action min-h-11 rounded-full px-4 ${T.primary}`}>
         {index === EQUIPMENT.length - 1 ? 'Start again' : 'Next machine'}
       </button>}
     </section>

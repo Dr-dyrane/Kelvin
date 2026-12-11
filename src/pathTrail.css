@@ -10,6 +10,7 @@
     min-inline-size: 0;
   }
   .kelvin-trail-unit-card {
+    container-type: inline-size;
     border-radius: 1.25rem;
     padding: .25rem;
   }
@@ -46,8 +47,11 @@
     gap: .3125rem;
   }
   .kelvin-trail-shortcut svg { flex: none; }
-  .kelvin-trail-shortcut span { overflow-wrap: anywhere; }
+  .kelvin-trail-shortcut span { overflow-wrap: break-word; text-wrap: balance; }
   .kelvin-trail-shortcuts button:active { background: color-mix(in srgb, currentColor 8%, transparent); }
+  @container (inline-size < 14rem) {
+    .kelvin-trail-shortcut { flex-direction: column; gap: .2rem; }
+  }
   .kelvin-trail-track { position: relative; isolation: isolate; }
   .kelvin-trail-track > svg {
     position: absolute;
@@ -472,8 +476,11 @@
     .kelvin-path-ribbon-shadow { fill: var(--kelvin-trail-lift-shadow); opacity: .2; }
     .kelvin-path-ribbon-rim { stroke-width: 1.25px; }
     .kelvin-path-trail-bar .kelvin-study-tool > svg { inline-size: 14px; block-size: 14px; }
-    .kelvin-path-story-top { align-items: start; }
-    .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: pretty; }
+    .kelvin-path-story-top {
+      display: grid;
+      grid-template-columns: 1.875rem minmax(0, 1fr) 1.875rem;
+    }
+    .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: balance; }
     .kelvin-path-story-top .kelvin-type-small { margin-block-start: .2em; }
     .kelvin-path-story-content { padding-block: clamp(.75rem, 3svh, 1.5rem); }
     .kelvin-path-story-content .kelvin-path-story-art {

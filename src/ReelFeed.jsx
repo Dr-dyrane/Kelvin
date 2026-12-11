@@ -45,7 +45,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const [prompt, ...options] = lens === 'exam'
     ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
   return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
-    <header className="kelvin-copy-heading">
+    <header className="kelvin-copy-heading kelvin-story-copy">
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
       <h2 className={titleClass}>{prompt}</h2>
     </header>
@@ -113,19 +113,19 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       </div>
     </ChoiceSheet>
     {quiz ? <section className="kelvin-view-enter my-auto kelvin-study-flow">
-      <h2 className="kelvin-type-question">{renderStem(beat.qStem, true)}</h2>
+      <h2 className="kelvin-type-question kelvin-story-copy">{renderStem(beat.qStem, true)}</h2>
       {options.map((option, index) =>
         <button key={option.item} type="button" aria-pressed={pick === index}
           className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
-    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow my-auto pb-3">
-      <div className="kelvin-copy-heading">
+    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow kelvin-story-reading my-auto pb-3">
+      <div className="kelvin-copy-heading kelvin-story-copy">
         <h2 className="kelvin-type-title">{title}</h2>
         {takeaway !== title && <p className={`kelvin-type-callout ${T.sub}`}>{takeaway}</p>}
       </div>
       <StudyIllustration id={beat.id} />
-      <button ref={quizControl} type="button" className={`${pill} justify-self-start inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
+      <button ref={quizControl} type="button" className={`${pill} kelvin-story-action inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
     </section>}
@@ -218,10 +218,10 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
-      {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card p-5 space-y-3 ${T.canvasCard}`}>
-        <Bookmark size={24} aria-hidden="true" />
+      {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3 ${T.canvasCard}`}>
+        <Bookmark size={24} aria-hidden="true" className="mx-auto" />
         <h2 className={titleClass}>No saved reels yet</h2>
-        <button type="button" onClick={() => onFilter('All')} className={`${pill} ${T.primary}`}>Browse all reels</button>
+        <button type="button" onClick={() => onFilter('All')} className={`${pill} kelvin-story-action ${T.primary}`}>Browse all reels</button>
       </div>}
       {feed.map(entry => entry.type === 'gate'
         ? <ReelGate key={entry.gateId} entry={entry} lens={lens} T={T} sfx={sfx} selected={solvedGates[entry.gateId]} onChoose={index => onSolve(entry.gateId, index)} />
