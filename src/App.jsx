@@ -15,7 +15,7 @@ import UniversalExam from './UniversalExam.jsx';
 import { UniversalBadgesSheet } from './UniversalRewards.jsx';
 import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
 import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, nextStudyTrack } from './typeTrails.js';
-import { readTypeTrailDraft } from './typeLessonDraft.js';
+import { listTypeLessonDrafts } from './typeLessonDraft.js';
 import LessonModal from './LessonPlayer.jsx';
 import { useLessonDepth } from './lessonDepth.jsx';
 import { CompareGasSheet } from './SmartCompareCard.jsx';
@@ -167,7 +167,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [typeStudyLesson, setTypeStudyLesson] = useState(null);
   const [typeEntryFromHandoff, setTypeEntryFromHandoff] = useState(false);
   const typeTrailLaunch = useRef(null);
-  const typeDraft = typeTrail ? readTypeTrailDraft(typeTrail.section) : null;
+  const resumableTypeDraft = section => listTypeLessonDrafts(section).find(draft => !typeCompleted[draft.lessonId]);
+  const typeDraft = typeTrail ? resumableTypeDraft(typeTrail.section) : null;
   const trailProgress = typeTrailStatus(typeTrail, typeCompleted, typeDraft);
   const [studyOptions, setStudyOptions] = useState(false);
   const quickEntry = useRef(typeof window !== 'undefined' && isQuickEntry(window.location.search));
@@ -257,7 +258,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setHubPage('study');
   }, [incomingReview, anyModal, hubPage, showWarmup, reviewQueue]);
   const handoffTrack = nextStudyTrack(activeTrail, { total: CORE_PATH.length, finished: doneCount,
-    next: missionTarget.id, resuming: Boolean(resumed) }, typeCompleted, readTypeTrailDraft);
+    next: missionTarget.id, resuming: Boolean(resumed) }, typeCompleted, resumableTypeDraft);
   const handoff = handoffTrack
     ? { label: `${handoffTrack.resuming ? 'Continue' : 'Start'} ${handoffTrack.name}`,
         detail: `Next up: ${handoffTrack.name}.` }

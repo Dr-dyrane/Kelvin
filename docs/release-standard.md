@@ -16,7 +16,7 @@
 | Batch | View families and entry paths | Status |
 | --- | --- | --- |
 | 1 · First use → recall | Fresh launch, Path → Start basics, all six visual lesson/check pairs, saved feedback on Back and reopen, recap and targeted retry | Browser smoke suite; see results below. First install, VoiceOver and Safari still need a device pass. |
-| 2 · Study and resume | Core and Types I–III Path, every checkpoint, chapter player and mission, Topics, manual notes, every lesson diagram/disclosure, Source links, transition to practice | Core and Types must be audited beyond the existing spot checks. Verify chapter-by-chapter as well as shared layouts. |
+| 2 · Study and resume | Core and Types I–III Path, every checkpoint, chapter player and mission, Topics, manual notes, every lesson diagram/disclosure, Source links, transition to practice | Browser audit covers the 15 Core trail chapters and 19 Type lessons; see scope and remaining checks below. |
 | 3 · Explore | Reel states, filters, saved/empty, Stories, Chart directory, gas details and Compare, P/T figures, Lab activities and pickers, Search and result links | Read the deepest linked view. Check focus and every local control. |
 | 4 · Practice and review | Practice hub, Core and Type drills, Quick Round/daily practice, memory-check list and correction, test tools, Core/Universal exam resume and results/badges | Verify existing behavior; audit-only inside Proctor unless explicitly approved. No bank or scoring changes. |
 | 5 · Ownership & recovery | Profile and settings, appearance/contrast, replay and reset confirmation, offline audio, reminders, progress report, keyboard, loading/404/error paths | Confirm previews do not alter genuine progress and offline features say what is available. |
@@ -34,3 +34,11 @@ The runner starts fresh in isolated browser contexts, verifies the actual first-
 
 - Passed the first journey in Chromium at 390×830 (dark) and 320×640 (light, 150% text, Reduce Motion, offline after caching). Both used 47px/34px simulated safe areas. The runner deliberately misses once, verifies feedback on reopen and Back, completes all six steps, then corrects that missed concept with a different example.
 - This proves the first learning loop against the browser checks, not a timed comparison with a PDF and not physical iPhone behavior. Batch 2 begins with Core/Types checkpoint and lesson continuity; shared sheet variants are checked as each journey opens them.
+
+### Study and resume (Dec 11, 2026)
+
+- Followed the real mobile Path into Core Chapters 2–16 and all 19 lessons in Types I–III. Checked the Core checkpoint, manual notes, topic picker, and diagram where available on entry; checked the Type teaching interaction, its available disclosures and check layout. The optional exam introduction remains separate from the trail.
+- Fixed two Types I–III continuity defects. Opening and finishing a second lesson in the same track no longer erases the first lesson’s step or answer. Correct and incorrect feedback now scrolls into view inside the lesson, including when resuming a saved answer. The track surfaces unfinished drafts, and study reset/export still use the existing storage keys.
+- Fixed clipped manual prose on a narrow screen with large text: long slash-delimited terms wrap without changing the words, type size or numeric tables.
+- Run `node scripts/check-lesson-continuity.mjs` with the browser and URL options above. The focused Type I regression can run with `KELVIN_TEST_TYPE_RESUME=1`. The audit covers both 320×640 with 150% text/offline/Reduce Motion and 390×830 with normal motion, using simulated insets. The regression checks both wrong and right feedback, exact reselected answers, and answer order after opening, finishing, and leaving a sibling lesson.
+- This is entry/disclosure coverage, not an exhaustive learning-content or exam audit: later Core mission branches and interactive sub-controls still need exercise in the Explore/practice passes. Native Safari scrolling, VoiceOver, and actual Home Screen safe areas are reserved for the hardware pass.

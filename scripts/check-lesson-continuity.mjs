@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { TYPE_ONE_PATH } from '../src/typeOnePath.js';
+import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
+import { TYPE_II_PT, TYPE_II_PT_EXAMPLE } from '../src/typeTwoPt.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(executablePath ? { executablePath, args: ['--no-sandbox'] } : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const onlyRegression = process.env.KELVIN_TEST_TYPE_RESUME === '1';
+
+try {
+  for (const viewport of [{ width: 320, height: 640 }, ...(onlyRegression ? [] : [{ width: 390, height: 830 }])]) {
+    const narrow = viewport.width === 320;
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true,
+      reducedMotion: narrow ? 'reduce' : 'no-preference', colorScheme: narrow ? 'light' : 'dark' });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5500);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(origin);
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      if (narrow && !onlyRegression) {
+        await context.setOffline(true);
+        await page.reload();
+      }
+      await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}` });
+      const button = (scope, name) => scope.getByRole('button', { name, exact: typeof name === 'string' });
+      const named = name => page.getByRole('dialog', { name, exact: typeof name === 'string' });
+      const type = named('Types I–III lessons');
+      async function tap(el) { await el.tap(); }
+      async function close(view, caption = /^Close/) {
+        await tap(button(view, caption).first());
+        await view.waitFor({ state: 'detached' });
+      }
+      async function track(name) {
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await tap(button(page, 'Study track'));
+        await tap(button(named('Study track'), name));
+        await named('Study track').waitFor({ state: 'detached' });
+      }
+      async function checkpoint(prefix, number) {
+        await tap(button(page, new RegExp(`^${prefix} ${number}:`)));
+      }
+      async function layout(view, label) {
+        assert.deepEqual(await view.evaluate(e => {
+          const body = e.querySelector(':scope > [data-kelvin-sheet-scroll], .kelvin-choice-sheet-body, .kelvin-lesson-scroll');
+          const rect = e.getBoundingClientRect();
+          return [document.documentElement.scrollWidth <= innerWidth + 1, !body || body.scrollWidth <= body.clientWidth + 1,
+            rect.left >= -1 && rect.right <= innerWidth + 1];
+        }), [true, true, true], label);
+      }
+      async function feedback(text) {
+        const notice = type.getByText(text, { exact: false });
+        await notice.waitFor();
+        assert(await notice.evaluate(el => {
+          const body = el.closest('[data-kelvin-sheet-scroll]');
+          const visible = body.getBoundingClientRect();
+          const line = el.getBoundingClientRect();
+          return line.top >= visible.top - 1 && line.bottom <= visible.bottom + 1;
+        }), 'Feedback must be readable without another scroll');
+      }
+      async function reveal(lesson) {
+        if (TYPE_ONE_PATH[lesson.id]) return tap(button(type, TYPE_ONE_PATH[lesson.id].reveal));
+        if (lesson.id === TYPE_II_PT) return tap(button(type, `${TYPE_II_PT_EXAMPLE.pressure} psig`));
+        if (lesson.id === 'type2-recover') return tap(button(type, /High pressure, Under 200 lb, 0 inches Hg vacuum/i));
+        return tap(type.getByRole('group').first().getByRole('button').first());
+      }
+      const [small, recovery] = UNIVERSAL_LESSONS['Type I'].lessons;
+      await track('Type I');
+      await checkpoint('Type I lesson', 1);
+      await reveal(small);
+      await tap(button(type, 'Try a quick check'));
+      await tap(button(type, small.options[1]));
+      await feedback('Not quite.');
+      const order = await type.locator('section[aria-labelledby] > button[aria-pressed]').allTextContents();
+      await tap(button(type, 'Back to the explanation'));
+      await tap(button(type, 'Back to section'));
+      await tap(button(type, recovery.title));
+      await reveal(recovery);
+      await tap(button(type, 'Try a quick check'));
+      await tap(button(type, recovery.options[0]));
+      await feedback('That’s right');
+      await tap(button(type, 'Finish lesson'));
+      const resume = button(type, 'Continue lesson');
+      assert.equal(await resume.count(), 1, 'Finishing the second lesson must keep the earlier lesson available to resume');
+      await tap(resume);
+      await tap(button(type, 'Try a quick check'));
+      await feedback('Not quite.');
+      assert.deepEqual(await type.locator('section[aria-labelledby] > button[aria-pressed]').allTextContents(), order);
+      assert.equal(await button(type, small.options[1]).getAttribute('aria-pressed'), 'true');
+      await close(type, 'Close Universal lessons');
+      await checkpoint('Type I lesson', 1);
+      await feedback('Not quite.');
+      await close(type, 'Close Universal lessons');
+      console.log(`${viewport.width}px: Type I sibling completion and Path reopen preserved the exact answer`);
+      if (onlyRegression) continue;
+
+      for (const [section, { lessons }] of Object.entries(UNIVERSAL_LESSONS)) {
+        if (section !== 'Type I') await track(section);
+        for (const [i, lesson] of lessons.entries()) {
+          await checkpoint(`${section} lesson`, i + 1);
+          await layout(type, lesson.id);
+          let check = button(type, 'Try a quick check');
+          if ((await check.count()) === 0) {
+            await tap(button(type, 'Back to the explanation'));
+            check = button(type, 'Try a quick check');
+          }
+          if (await check.isDisabled()) await reveal(lesson);
+          for (const opener of await type.locator('[data-kelvin-sheet-scroll] button[aria-haspopup="dialog"]').all()) {
+            await tap(opener);
+            const child = page.locator('dialog[open]');
+            await layout(child, lesson.id + ' detail');
+            await close(child);
+          }
+          await tap(check);
+          await button(type, lesson.options[0]).waitFor();
+          await layout(type, lesson.id + ' check');
+          await close(type, 'Close Universal lessons');
+        }
+        console.log(`${viewport.width}px: ${section} all ${lessons.length} lesson entries, disclosures and check layouts`);
+      }
+
+      await track('Core');
+      for (let chapter = 2; chapter <= 16; chapter++) {
+        await checkpoint('Chapter', chapter);
+        const preview = page.locator('dialog[open]');
+        await layout(preview, `Chapter ${chapter} checkpoint`);
+        await tap(button(preview, /^(Open|Continue|Review) lesson$/));
+        const lesson = named(new RegExp(`^Chapter ${chapter}:`));
+        await button(lesson, 'Manual notes').waitFor();
+        await layout(lesson, `Chapter ${chapter}`);
+        await tap(button(lesson, 'Manual notes'));
+        await layout(named('Manual notes'), `Chapter ${chapter} manual notes`);
+        await close(named('Manual notes'));
+        await tap(button(lesson, 'Topics in this unit'));
+        const unit = page.locator('dialog[open]');
+        await unit.getByRole('list', { name: 'Unit lessons' }).waitFor();
+        await layout(unit, `Chapter ${chapter} topic list`);
+        await close(unit);
+        const diagram = button(lesson, 'Explore the diagram');
+        if (await diagram.count()) {
+          await tap(diagram);
+          await layout(named('Explore the diagram'), `Chapter ${chapter} diagram`);
+          await close(named('Explore the diagram'));
+        }
+        await close(lesson, 'Save and close');
+        console.log(`${viewport.width}px: Core Chapter ${chapter}, checkpoint, manual notes, topics and available diagram`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

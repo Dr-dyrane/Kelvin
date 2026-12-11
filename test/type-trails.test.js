@@ -3,7 +3,7 @@ import test from 'node:test';
 import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, nextStudyTrack } from '../src/typeTrails.js';
 import { STUDY_IDENTITY } from '../src/studyIdentity.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
-import { TYPE_LESSON_DRAFT_KEY, readTypeTrailDraft, writeTypeTrailDraft } from '../src/typeLessonDraft.js';
+import { TYPE_LESSON_DRAFT_KEY, finishTypeLessonDraft, readTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from '../src/typeLessonDraft.js';
 
 test('each Type trail links to the existing lessons in course order with valid icons', () => {
   assert.deepEqual(STUDY_TRAILS, [['core', 'Core'], ['type1', 'Type I'], ['type2', 'Type II'], ['type3', 'Type III']]);
@@ -58,4 +58,22 @@ test('legacy draft migration preserves work in other Types after opening and fin
   assert.equal(readTypeTrailDraft('Type II', storage), null);
   assert.equal(readTypeTrailDraft('Type I', storage).selected, 1);
   assert.equal(readTypeTrailDraft('Type III', storage).active, true);
+});
+
+test('opening and finishing a sibling lesson preserves an earlier answer and its option order', () => {
+  for (const [section, { lessons }] of Object.entries(UNIVERSAL_LESSONS)) {
+    const [first, second] = lessons;
+    const draft = { section, lessonId: first.id, stage: 'check', selected: 1,
+      optionOrder: first.options.map((_, i) => i).reverse() };
+    const saved = new Map([[TYPE_LESSON_DRAFT_KEY, draft]]);
+    const storage = { get: (key, fallback) => saved.get(key) ?? fallback, set: (key, value) => saved.set(key, value) };
+    const original = readTypeLessonDraft(section, first.id, storage);
+    writeTypeTrailDraft(section, typeLessonStep(original, 'learn'), storage);
+    writeTypeTrailDraft(section, { section, lessonId: second.id, stage: 'check', selected: 0 }, storage);
+    assert.equal(readTypeTrailDraft(section, storage).lessonId, second.id);
+    assert.deepEqual(typeLessonStep(readTypeLessonDraft(section, first.id, storage), 'check'), original);
+    finishTypeLessonDraft(section, second.id, storage);
+    assert.equal(readTypeLessonDraft(section, second.id, storage), null);
+    assert.deepEqual(typeLessonStep(readTypeTrailDraft(section, storage), 'check'), original);
+  }
 });

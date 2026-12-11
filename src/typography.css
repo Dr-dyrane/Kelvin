@@ -97,6 +97,13 @@
     font-weight: var(--kelvin-weight-regular);
     line-height: 1.4;
   }
+  /* Study prose contains equipment IDs and slash-delimited manual terms.
+     Allow a break only when a whole term would run off a narrow display. */
+  :where(p, li).kelvin-type-body,
+  :where(p, li).kelvin-type-callout,
+  .kelvin-type-callout > li {
+    overflow-wrap: anywhere;
+  }
   .kelvin-type-label {
     font-size: var(--kelvin-size-label);
     font-weight: var(--kelvin-weight-regular);

@@ -45,29 +45,67 @@ export function openTypeLessonDraft(previous, section, lessonId) {
 function readTrailDrafts(storage) {
   const archive = storage.get(TYPE_LESSON_DRAFTS_KEY, {});
   const legacy = normalizeTypeLessonDraft(storage.get(TYPE_LESSON_DRAFT_KEY, null));
-  const drafts = Object.fromEntries(Object.keys(UNIVERSAL_LESSONS).flatMap(section => {
-    const current = normalizeTypeLessonDraft(archive?.[section]);
-    return current?.section === section ? [[section, current]] : [];
+  const groups = Object.fromEntries(Object.keys(UNIVERSAL_LESSONS).map(section => {
+    const extras = archive?.otherLessons?.[section];
+    const candidates = [legacy, archive?.[section], ...(Array.isArray(extras) ? extras : [])];
+    const drafts = new Map();
+    for (const candidate of candidates) {
+      const draft = normalizeTypeLessonDraft(candidate);
+      if (draft?.section === section && !drafts.has(draft.lessonId)) drafts.set(draft.lessonId, draft);
+    }
+    return [section, drafts];
   }));
-  if (legacy) drafts[legacy.section] = legacy;
-  return { drafts, legacy };
+  return { groups, legacy };
 }
 
 export function readTypeTrailDraft(section = null, storage = db) {
-  const { drafts, legacy } = readTrailDrafts(storage);
-  if (section) return Object.hasOwn(drafts, section) ? drafts[section] : null;
-  return legacy ?? Object.values(drafts)[0] ?? null;
+  const { groups, legacy } = readTrailDrafts(storage);
+  if (section) return Object.hasOwn(groups, section) ? groups[section].values().next().value ?? null : null;
+  return legacy ?? Object.values(groups).find(group => group.size)?.values().next().value ?? null;
+}
+
+export function readTypeLessonDraft(section, lessonId, storage = db) {
+  const { groups } = readTrailDrafts(storage);
+  return Object.hasOwn(groups, section) ? groups[section].get(lessonId) ?? null : null;
+}
+
+export function listTypeLessonDrafts(section, storage = db) {
+  const { groups } = readTrailDrafts(storage);
+  return Object.hasOwn(groups, section) ? [...groups[section].values()] : [];
+}
+
+function saveTrailDrafts(groups, latest, storage) {
+  const archive = {};
+  const extras = {};
+  for (const [section, group] of Object.entries(groups)) {
+    const [head, ...rest] = group.values();
+    if (head) archive[section] = head;
+    if (rest.length) extras[section] = rest;
+  }
+  // Keep the old one-draft-per-track shape readable, including on rollback.
+  if (Object.keys(extras).length) archive.otherLessons = extras;
+  storage.set(TYPE_LESSON_DRAFTS_KEY, archive);
+  storage.set(TYPE_LESSON_DRAFT_KEY, latest ?? Object.values(groups).find(group => group.size)?.values().next().value ?? null);
 }
 
 export function writeTypeTrailDraft(section, value, storage = db) {
-  const { drafts, legacy } = readTrailDrafts(storage);
+  const { groups, legacy } = readTrailDrafts(storage);
+  if (!Object.hasOwn(groups, section)) return;
   const draft = normalizeTypeLessonDraft(value);
   if (draft?.section === section) {
-    drafts[section] = draft;
-    storage.set(TYPE_LESSON_DRAFT_KEY, draft);
+    groups[section].delete(draft.lessonId);
+    groups[section] = new Map([[draft.lessonId, draft], ...groups[section]]);
+    saveTrailDrafts(groups, draft, storage);
   } else if (value === null) {
-    delete drafts[section];
-    if (legacy?.section === section) storage.set(TYPE_LESSON_DRAFT_KEY, Object.values(drafts)[0] ?? null);
-  } else return;
-  storage.set(TYPE_LESSON_DRAFTS_KEY, drafts);
+    groups[section].clear();
+    saveTrailDrafts(groups, legacy?.section === section ? null : legacy, storage);
+  }
+}
+
+export function finishTypeLessonDraft(section, lessonId, storage = db) {
+  const { groups, legacy } = readTrailDrafts(storage);
+  if (!Object.hasOwn(groups, section)) return;
+  groups[section].delete(lessonId);
+  const removedLatest = legacy?.section === section && legacy.lessonId === lessonId;
+  saveTrailDrafts(groups, removedLatest ? groups[section].values().next().value : legacy, storage);
 }

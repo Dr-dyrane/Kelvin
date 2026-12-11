@@ -7,7 +7,7 @@ import { LessonNextAction } from './LessonNextAction.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import { useIso } from './appHooks.js';
-import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from './typeLessonDraft.js';
+import { finishTypeLessonDraft, listTypeLessonDrafts, normalizeTypeLessonDraft, openTypeLessonDraft, readTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
@@ -50,7 +50,7 @@ const TYPE_VIEWS = {
 
 export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted, onMiss }) {
   const [draft, setDraft] = useState(() => {
-    const saved = readTypeTrailDraft(initialSection);
+    const saved = initialLesson ? readTypeLessonDraft(initialSection, initialLesson) : readTypeTrailDraft(initialSection);
     return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : saved;
   });
   const initialDraft = useRef(initialLesson ? draft : null);
@@ -74,6 +74,19 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const titleId = useId();
   const heading = useRef(null);
   const navHeading = useRef(null);
+  const answerFeedback = useRef(null);
+
+  useIso(() => {
+    const feedback = answerFeedback.current;
+    const body = feedback?.closest('[data-kelvin-sheet-scroll]');
+    if (stage !== 'check' || selected === null || !body) return;
+    const notice = feedback.getBoundingClientRect();
+    const viewport = body.getBoundingClientRect();
+    const clearBottom = viewport.bottom - (parseFloat(getComputedStyle(body).scrollPaddingBottom) || 0);
+    // Move only the lesson body, and only far enough to reveal the feedback.
+    const delta = Math.min(notice.top - viewport.top - 8, notice.bottom - clearBottom);
+    if (delta > 0) body.scrollBy({ top: delta, behavior: 'instant' });
+  }, [lessonId, stage, selected]);
 
   useEffect(() => {
     const previous = returnFocusRef?.current ?? document.activeElement;
@@ -108,11 +121,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
 
   function saveDraft(value) {
     // Persist in the interaction so closing the sheet immediately cannot drop the last step.
-    writeTypeTrailDraft(value?.section ?? section, value);
+    writeTypeTrailDraft(value.section, value);
     setDraft(value);
   }
   function openLesson(which, id) {
-    const restored = openTypeLessonDraft(readTypeTrailDraft(which), which, id);
+    const restored = openTypeLessonDraft(readTypeLessonDraft(which, id), which, id);
     if (!restored) return;
     sfx.tap();
     setFinishedLesson(null);
@@ -142,8 +155,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     setSection(null);
     setDraft(readTypeTrailDraft());
   }
-  const resume = UNIVERSAL_LESSONS[draft?.section]?.lessons.find(l => l.id === draft?.lessonId);
-  const next = group && (resume && draft.section === section && completed[resume.id] !== true
+  const sectionDrafts = group && !item ? listTypeLessonDrafts(section) : [];
+  const savedLessons = new Set(sectionDrafts.map(entry => entry.lessonId));
+  const pending = section ? sectionDrafts.find(entry => !completed[entry.lessonId]) : draft;
+  const resume = UNIVERSAL_LESSONS[pending?.section]?.lessons.find(l => l.id === pending?.lessonId);
+  const next = group && (resume && pending.section === section && completed[resume.id] !== true
     ? resume.id : nextUniversalLesson(group.lessons, completed));
 
   return (
@@ -161,7 +177,8 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           sfx.tap();
           if (stage === 'learn') { saveDraft(typeLessonStep(draft, 'check')); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
-          saveDraft(null);
+          finishTypeLessonDraft(section, item.id);
+          setDraft(readTypeTrailDraft(section));
           setLessonId(null); setFinishedLesson(item.id);
         }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
@@ -194,7 +211,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           {group.lessons.map(l => <li key={l.id}>
             <IdentityRow T={T} identity={completed[l.id] ? 'lessonRemembered' : TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter'} compact title={l.title}
               label={completed[l.id] ? l.title + ', finished' : l.title}
-              value={completed[l.id] ? 'Done' : undefined} onClick={() => openLesson(section, l.id)} />
+              value={completed[l.id] ? 'Done' : savedLessons.has(l.id) ? 'Resume' : undefined} onClick={() => openLesson(section, l.id)} />
           </li>)}
         </ul>
         <button type="button" onClick={() => onPractice(section, finishedPractice)}
@@ -232,8 +249,8 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
             {option.text}
           </button>)}
-          {selected !== null && (correct ? <StudySuccess><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>
-            : <div role="status" className={`rounded-[20px] p-3 ${T.well}`}>
+          {selected !== null && (correct ? <StudySuccess feedbackRef={answerFeedback}><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>
+            : <div ref={answerFeedback} role="status" className={`rounded-[20px] p-3 ${T.well}`}>
             <p className="kelvin-type-callout">Not quite. Try another answer, or go back to the lesson.</p>
             <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>
           </div>)}
