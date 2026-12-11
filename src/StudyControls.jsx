@@ -81,7 +81,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
           <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>
           {shortLabel && <span aria-hidden="true" className="kelvin-picker-short-label kelvin-type-label">{shortLabel}</span>}
         </span>
-        {indicator && <span id={currentId + '-progress'}>{indicator}</span>}
+        {indicator && <span id={currentId + '-progress'} className="flex shrink-0 items-center">{indicator}</span>}
         {!iconOnly && <NavigationGlyph direction="picker" size={16} />}
       </button>
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
