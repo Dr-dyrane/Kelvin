@@ -240,6 +240,10 @@
     [data-kelvin-destination="path"] .kelvin-mobile-header {
       z-index: calc(var(--kelvin-z-chrome) + 1);
     }
+    [data-path-chrome="controls"] .kelvin-mobile-header {
+      isolation: isolate;
+      background-image: none;
+    }
     /* One sticky slot, with stable layout in either state. At the beginning
        both rows are in view; on the trail only the direction-specific row is. */
     [data-path-chrome="track"] .kelvin-mobile-header,
@@ -276,6 +280,39 @@
       background: linear-gradient(to bottom, var(--kelvin-ambient-base, var(--kelvin-surface)),
         var(--kelvin-mask-top) 72%, transparent);
       pointer-events: none;
+    }
+    /* Match the two scrolling states. Let the ribbon color through, but
+       never let a passing lesson button read as part of the toolbar. */
+    [data-path-chrome="controls"] .kelvin-mobile-header::before,
+    [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      background: linear-gradient(to bottom,
+        var(--kelvin-ambient-base, var(--kelvin-surface)),
+        color-mix(in srgb, var(--kelvin-ambient-base, var(--kelvin-surface)) 88%, transparent) 82%,
+        transparent);
+      -webkit-backdrop-filter: blur(var(--kelvin-clear-blur, 9px));
+      backdrop-filter: blur(var(--kelvin-clear-blur, 9px));
+      -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent);
+      mask-image: linear-gradient(to bottom, #000 84%, transparent);
+      pointer-events: none;
+    }
+    [data-path-chrome="controls"] .kelvin-mobile-header::before { inset: 0 0 -.5rem; }
+    [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before {
+      inset-block-end: -.875rem;
+    }
+    :root[data-kelvin-appearance="contrast"] :is([data-path-chrome="controls"] .kelvin-mobile-header, [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start)::before {
+      background: linear-gradient(to bottom, var(--kelvin-surface) 82%, transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      :is([data-path-chrome="controls"] .kelvin-mobile-header, [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start)::before {
+        background: linear-gradient(to bottom, var(--kelvin-surface) 82%, transparent);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-page {
       margin-block-start: var(--kelvin-gap-related);

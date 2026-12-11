@@ -336,14 +336,10 @@ The reading line below that fade stays the CSS snap and Next destination.
 Horizontal gestures on Path and Reel do not open a card or change tabs;
 keep taps, vertical browsing, and in-illustration gestures distinct.
 
-Phone Reel and Path share a directional settle after native momentum.
+Phone Reel and Path use the same directional settle after native momentum.
 A light vertical swipe on an aligned card can move to its neighbor without
-the outgoing card dragging it back. Reel only settles a long swipe near an
-upcoming card; tall cards and Reduce Motion retain unrestricted scrolling.
+the outgoing card dragging it back. Long swipes, tall cards, and Reduce
+Motion keep native scrolling; don't layer on a second release animation.
 Desktop Reel keeps browser snapping, and Next uses the same reading line.
-
-Reel's short-swipe release starts on the next animation frame instead of
-waiting for an idle timeout, carries a bounded release velocity into a
-no-overshoot settle, and stops on a new touch. Long swipes remain native.
-Path keeps its existing settle. CSS remains the source for interaction and
-diagram timing; reduced motion skips the optional glide.
+The Path top controls keep a shallow frosted fade in both scroll states so
+the ribbon is visible without exposing passing lesson-button text.
