@@ -1,8 +1,9 @@
-const CACHE_NAME = 'kelvin-v41-cache-v146';
+const CACHE_NAME = 'kelvin-v41-cache-v147';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
-const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units']
+const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units',
+  'guide-welcome', 'guide-resume', 'guide-trail', 'guide-review', 'guide-quick', 'guide-chart']
   .map(topic => '/lesson-audio/' + topic + '.mp3'));
 
 async function narrationResponse(request, cache) {

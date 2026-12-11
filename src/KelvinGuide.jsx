@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
-import { answerKelvinGuide, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
+import StudyNarration from './StudyNarration.jsx';
+import { answerKelvinGuide, getKelvinGreeting, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
 
 const glass = 'kelvin-glass-clear kelvin-canvas-control';
 
-export default function KelvinGuide({ T, onAction, guideContext }) {
+export default function KelvinGuide({ T, onAction, guideContext, sfx, visible }) {
   const [query, setQuery] = useState('');
   const [reply, setReply] = useState(null);
   const [showExamples, setShowExamples] = useState(false);
@@ -14,6 +15,7 @@ export default function KelvinGuide({ T, onAction, guideContext }) {
   const heading = useRef(null);
   const promptLabel = useId();
   const replyId = useId();
+  const greetingId = useId();
   useEffect(() => {
     if (!reply) return;
     heading.current?.focus({ preventScroll:true });
@@ -31,16 +33,29 @@ export default function KelvinGuide({ T, onAction, guideContext }) {
     setReply({ prompt:prompt.trim(), answer });
   }
 
-  const { title, body, source, actions } = reply?.answer ?? {};
+  const { title, body, source, actions, narration } = reply?.answer ?? {};
+  const greeting = getKelvinGreeting(guideContext);
+  const initial = !reply && !showExamples;
+
   const suggestions = showExamples
     ? [...GUIDE_STARTERS, ...GUIDE_EXAMPLES.map(prompt => ({ title:prompt, prompt, identity:'guide' }))]
-    : GUIDE_STARTERS;
+    : GUIDE_STARTERS.filter(({ identity }) => !((identity === 'chapter' && (guideContext?.basicsPrimary || greeting.action.id === 'continue')) || (identity === 'round' && greeting.action.id === 'quick')));
   function revealSuggestions() {
     setQuery('');
     setReply(null);
     setShowExamples(true);
   }
   return <section className="min-w-0 space-y-3" aria-label="Guide to studying with Kelvin">
+    {initial && <StudySection T={T} compact aria-labelledby={greetingId}>
+      <StudyBlockHeading T={T} identity="guide" id={greetingId} title={greeting.title} compact quiet>
+        <p className={`kelvin-type-body ${T.sub}`}>{greeting.body}</p>
+      </StudyBlockHeading>
+      <div className="flex min-w-0 flex-wrap items-start gap-x-2">
+        <button type="button" onClick={() => onAction(greeting.action)}
+          className={`kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 ${T.primary}`}>{greeting.action.label}</button>
+        {visible && <StudyNarration key={greeting.narration} id={greeting.narration} T={T} sfx={sfx} label="Hear Kelvin" />}
+      </div>
+    </StudySection>}
     <PhasePane phase={reply?.prompt ?? (showExamples ? 'suggestions' : 'start')} fadeOnly>
       {!reply ? <div ref={suggestionList} className="kelvin-identity-group kelvin-sheet-directory" aria-label="Suggested questions">
         {suggestions.map(({ title, prompt, identity }) =>
@@ -52,6 +67,7 @@ export default function KelvinGuide({ T, onAction, guideContext }) {
             <p className={`kelvin-type-body ${T.sub}`}>{body}</p>
             {source && <p className={`kelvin-type-caption ${T.muted}`}>{source}</p>}
           </StudyBlockHeading>
+          {visible && narration && <StudyNarration key={reply.prompt} id={narration} T={T} sfx={sfx} />}
         </StudySection>
         <div className="kelvin-identity-group kelvin-sheet-directory mt-2">
           {actions.map(action =>

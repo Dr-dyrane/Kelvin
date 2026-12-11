@@ -29,7 +29,7 @@ const trail = (value, name) => a('trail',`Open the ${name} trail`,'specialties',
 const label = {core:'Core', type1:'Type I', type2:'Type II', type3:'Type III'};
 const rows = [
   ['basics', ['refrigeration basics','basic refrigeration','basics of refrigeration','refrigeration quiz','first quiz','study before class'],
-    BASICS_TITLE, 'Follow the cooling loop, read a pressure–temperature example, then try three questions with feedback.', [nav.basics]],
+    BASICS_TITLE, 'Follow the cooling loop, read a pressure–temperature example, then try a quick check at each step.', [nav.basics]],
   ['start', ['where do i start','where to start','how do i start','first time','i am new','new here','never touched an ac','new to hvac','getting started','first lesson','how to use kelvin','what should i do','what next','next lesson','continue studying','make a plan','study plan','beginner'],
     'Find your next lesson', null, [nav.next, nav.path]],
   ['short', ['5 minutes','five minutes','5 min','10 minutes','10 min','ten minutes','short on time','quick round','three questions','quick practice','something quick','study in five','short review','quick quiz'],
@@ -97,6 +97,22 @@ export const GUIDE_STARTERS = Object.freeze([
 ]);
 export const GUIDE_EXAMPLES = Object.freeze(['What is superheat?', 'What is Lab?', 'Can I study offline?']);
 
+// Choose one next action using the same progress and destinations as Path.
+export function getKelvinGreeting(context = {}) {
+  if (context.basicsPrimary) {
+    return context.basicsStarted
+      ? { title: 'Welcome back', body: 'Pick up at the step you left.', action: { ...nav.basics, label: 'Continue Basics' }, narration: 'guide-resume' }
+      : { title: 'Hi, I’m Kelvin', body: 'New to refrigeration? Let’s see how an AC moves heat.', action: { ...nav.basics, label: 'Start Refrigeration Basics' }, narration: 'guide-welcome' };
+  }
+  if (context.dueCount > 0) {
+    return { title: 'Ready for a review?', body: 'Revisit a lesson or question that’s ready for another look.', action: nav.study, narration: 'guide-review' };
+  }
+  if (context.nextTitle) {
+    return { title: 'Your next lesson', body: display(context.nextTitle), action: nav.next, narration: 'guide-trail' };
+  }
+  return { title: 'Got a few minutes?', body: 'Try three questions with feedback as you go.', action: nav.quick, narration: 'guide-quick' };
+}
+
 export function answerKelvinGuide(question, context = {}) {
   const raw = display(question);
   const q = normalize(raw);
@@ -156,7 +172,8 @@ export function answerKelvinGuide(question, context = {}) {
     const reviewCopy = due > 0
       ? `My Study shows ${due} ${due === 1 ? 'item' : 'items'} ready to review. Start there to revisit an older lesson or retry a missed question.`
       : 'My Study shows your progress, recent practice scores, and anything ready to review. If nothing is due, try a few questions in Drills.';
-    return {kind:'navigation',title,body:id==='review'?reviewCopy:body,actions,related};
+    const narration = { short: 'guide-quick', pt: 'guide-chart' }[id];
+    return {kind:'navigation',title,body:id==='review'?reviewCopy:body,actions,related,...(narration ? { narration } : {})};
   }
   return {kind:'fallback',title:'I don’t have a reliable answer for that',
     body:'I can help you find your way around Kelvin and explain terms from its lessons. Try a topic name, a chapter number, or a question like “What is superheat?”',

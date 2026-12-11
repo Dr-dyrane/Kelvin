@@ -1,0 +1,26 @@
+{
+  "guide-welcome": [
+    {"text":"Hey, I’m Kelvin. Never worked on an air conditioner? You’re in the right place."},
+    {"text":"Start with Refrigeration Basics. I’ll show you where the heat goes before you try a question. One step is plenty for today."}
+  ],
+  "guide-resume": [
+    {"text":"Hey, welcome back. You don’t have to start over."},
+    {"text":"Tap Continue Basics and we’ll pick up right where you left off. You can listen again at any step."}
+  ],
+  "guide-trail": [
+    {"text":"Welcome back. Let’s pick up with your next lesson."},
+    {"text":"Look at the example first, then try the check when you’re ready. You don’t have to finish the whole trail today."}
+  ],
+  "guide-review": [
+    {"text":"Welcome back. You’ve got something ready to review."},
+    {"text":"Open My Study and try remembering it before you look at the explanation. One quick recall is a good start."}
+  ],
+  "guide-quick": [
+    {"text":"Only got a few minutes? Let’s do a quick round. It’s three questions."},
+    {"text":"If you miss one, use the explanation and try the next example. This is practice, not a test."}
+  ],
+  "guide-chart": [
+    {"text":"Reading a pressure chart? Start with the refrigerant name, not the number."},
+    {"text":"Find the pressure in that column and follow the row to the temperature. Open the walkthrough and try it with a real example."}
+  ]
+}

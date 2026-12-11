@@ -1,5 +1,9 @@
 # Refrigeration Basics narration
 
 Optional narration covers the overview and six teaching steps. It never plays on mount, narrates assessment answers, or changes lesson progress. The spoken script is separate from the displayed instructional text. Caption cues start at the corresponding position in the audio; the cooling model points out indoor then outdoor coils and the chart marks pressure then temperature. Leaving the step stops playback. Replay and pause use the same control.
- 
+
 The seven mono MP3s are generated from original Kelvin scripts with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), using the American English `af_heart` voice and Kokoro ONNX. Scripts and clip-relative cue timestamps live in `src/basicsNarration*.json`. Encode at 24 kHz mono and 32 kbps; put the media in `public/lesson-audio`. Keep script, clips and timestamps in sync. Since the clips are generated ahead of time, the PWA does not call a voice provider or record learner speech. The service worker installs whole clips for offline listening and handles media range requests. The text is always available.
+
+## Kelvin Guide
+
+The existing Guide supports a short, opt-in welcome or return message. It chooses a next action from local progress: start Basics, resume Basics, review, open the next lesson, or practice briefly. Selected Quick Round and pressure-chart answers use the same narrator. The Guide plays verified, prepared clips; it does not listen, record, or generate technical answers remotely. Every narrated route works without listening.

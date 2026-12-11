@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import BasicsNarration from './BasicsNarration.jsx';
+import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -67,7 +67,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const key = `${page}:${index}:${review}`;
   const [narrationFocus, setNarrationFocus] = useState(null);
   const voice = (page === 'overview' || page === 'learn') && (
-    <BasicsNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} sfx={sfx} onFocus={setNarrationFocus} />
+    <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} sfx={sfx} onFocus={setNarrationFocus} />
   );
   const compact = ['overview', 'outline', 'result'].includes(page);
   useIso(() => {

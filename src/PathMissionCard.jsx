@@ -67,7 +67,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
     <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
     <StudyTools label="Other ways to start">
       <StudyTool identity="equipment" aria-haspopup="dialog" onClick={onCoreMission}>Start Core lessons</StudyTool>
-      <StudyTool identity="guide" aria-haspopup="dialog" onClick={onGuide} aria-label="Open Kelvin Guide">Guide</StudyTool>
+      <StudyTool identity="guide" aria-haspopup="dialog" onClick={onGuide} aria-label="Open Kelvin Guide">{basicsActionLabel === 'Start lesson' ? 'Meet Kelvin' : 'Guide'}</StudyTool>
     </StudyTools>
   </MissionFrame>;
 
