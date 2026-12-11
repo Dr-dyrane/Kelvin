@@ -18,6 +18,13 @@ import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
 import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
 
+// The feed paints under compact controls, but card navigation still aims
+// for the visible reading line below them.
+function reelSnapStart(scroller) {
+  const inset = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+  return scroller.getBoundingClientRect().top + inset;
+}
+
 const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
 const titleClass = 'kelvin-type-title';
 const LIVE_REEL_CHAPTERS = new Set([5, 6, 7, 8]);
@@ -133,8 +140,10 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     const el = scrollRef.current;
     if (!el) return;
     const last = el.lastElementChild;
-    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 3 ||
-      (last?.tagName === 'ARTICLE' && last.getBoundingClientRect().top <= el.getBoundingClientRect().top + 8));
+    const remainder = el.scrollHeight - el.scrollTop;
+    setAtEnd(remainder <= el.clientHeight + 3 ||
+      (remainder <= el.clientHeight * 3 && last?.tagName === 'ARTICLE' &&
+        last.getBoundingClientRect().top <= reelSnapStart(el) + 8));
   };
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -168,7 +177,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
   function nextReel() {
     const el = scrollRef.current;
     if (!el) return;
-    const top = el.getBoundingClientRect().top;
+    const top = reelSnapStart(el);
     const next = [...el.querySelectorAll(':scope > article')].find(card => card.getBoundingClientRect().top > top + 8);
     if (!next) return;
     nextTurn.play();

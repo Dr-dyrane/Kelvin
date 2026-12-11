@@ -330,3 +330,8 @@ The compact Reel toolbar uses one row: filter left, Next right. The feed
 extends beneath the existing dock wash to the home edge. Keep card snap
 heights stable when the toolbar compacts, and leave a matching tail so the
 last card’s controls clear the dock.
+
+Compact Reel also paints underneath its top controls with a short fade.
+The reading line below that fade stays the CSS snap and Next destination.
+Horizontal gestures on Path and Reel do not open a card or change tabs;
+keep taps, vertical browsing, and in-illustration gestures distinct.
