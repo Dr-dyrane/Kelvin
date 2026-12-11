@@ -9,6 +9,7 @@ import { StudyTool } from './learningUI.jsx';
 import { lessonStatus } from './lessonProgress.js';
 import { attachTrailSpotlight } from './trailSpotlight.js';
 import { attachTrailSettle } from './trailSettle.js';
+import { attachPathSwipe } from './pathSwipe.js';
 import { attachTrailCamera } from './trailCameraMotion.js';
 
 const POINTS = [22, 74, 31, 79];
@@ -186,7 +187,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
 export default function PathTrail(props) {
   const nav = useRef(null);
   const [projector, setProjector] = useState(null);
-  useEffect(() => props.paged ? undefined : attachTrailSettle(nav.current), [props.paged]);
+  useEffect(() => props.paged ? attachPathSwipe(nav.current) : attachTrailSettle(nav.current), [props.paged]);
   useEffect(() => props.paged ? undefined : attachTrailSpotlight(nav.current), [props.paged]);
   useEffect(() => {
     const root = nav.current;

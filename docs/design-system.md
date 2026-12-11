@@ -277,3 +277,8 @@ ribbon is decorative, keeps its direction across cards, and doesn't receive
 gestures. Animate artwork position rather than the card, text, hit targets,
 or blur. On phones the story cards use translucent tonal fills without
 live backdrop blur; navigation retains the glass material.
+
+A short vertical touch swipe on an aligned Path card can advance to the
+adjacent card after native movement settles. The assist never intercepts
+the gesture or moves back over a completed fling. Oversized cards, zoomed
+views, modal sheets, desktop, and Reduce Motion keep their native behavior.
