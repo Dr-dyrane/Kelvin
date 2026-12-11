@@ -169,3 +169,22 @@ section and sheet headings. Scan-first rows use 15 px medium with 13 px
 regular supporting text. Long reading stays 17 px regular; question stems
 keep their separate 17 px semibold role. Keep the scale in rem and touch
 sizes independent of text.
+
+## Reading order and visual hierarchy
+
+- A page starts with one screen headline; it need not repeat the dock label.
+  Lesson titles, sheet titles, assessed questions and small labels are distinct
+  type roles. Ordinary copy and directory labels stay regular weight; value
+  roles carry modest emphasis. Input sizes and 44px targets remain independent.
+- Use the related, block, and section spacing tokens. Place the next action with
+  its explanation, then separate the next section with space. Path pairs the
+  trail heading with Study tools. Diagrams and Stories remain in that sheet.
+- The plum canvas and glass navigation stay in their own roles. Quiet icons
+  support scanning; the icon-blue action identifies the primary step. Upcoming
+  trail stops stay neutral, with color reserved for the current step, completed
+  work and review. Keep data and safety colors intact, with a solid contrast
+  fallback. App-wide sheets share the same heading and gutter rhythm.
+- Verify the whole journey: Path → lesson → deep view → quiz or next step,
+  Reels, Chart, Lab, Search, Study and Settings, and both assessment shells.
+  Proctor content, supplied reference data, score behavior and progress storage
+  must not change in a presentation pass.

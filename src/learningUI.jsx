@@ -21,7 +21,7 @@ export function StudyTool({ identity, children, ...button }) {
 export function StudyPageHeader({ id, title, note, children }) {
   return <header className="kelvin-study-page-header">
     <div className="min-w-0">
-      <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-title">{title}</h1>
+      <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-screen">{title}</h1>
       {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
     </div>
     {children && <div className="kelvin-study-page-actions">{children}</div>}
@@ -55,7 +55,7 @@ export function SegmentedSwitch({ T, label, options, active, onChange, surface =
     <GlassSelection />
     {options.map(([value, name]) => (
       <button key={value} type="button" onClick={() => { if (active !== value) onChange(value); }}
-        aria-pressed={active === value} className={`kelvin-glass-button rounded-full min-w-0 ${compact ? 'kelvin-compact-switch-button kelvin-choice-press kelvin-type-caption kelvin-weight-medium'
+        aria-pressed={active === value} className={`kelvin-glass-button rounded-full min-w-0 ${compact ? 'kelvin-compact-switch-button kelvin-choice-press kelvin-type-caption'
           : `kelvin-weight-semibold text-xs ${inset ? 'min-h-11' : desk ? 'py-1.5' : 'kelvin-lens-mobile-label'}`}`}>{trail ? <span className="kelvin-trail-switch-label">{name}</span> : name}</button>
     ))}
   </div>;

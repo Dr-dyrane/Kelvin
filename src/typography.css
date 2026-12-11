@@ -7,9 +7,11 @@
   --kelvin-weight-regular: 400;
   --kelvin-weight-medium: 500;
   --kelvin-weight-semibold: 600;
+  --kelvin-size-screen: clamp(1.625rem, 1.5rem + .5vw, 1.875rem);
   --kelvin-size-display: 1.5rem;
+  --kelvin-size-sheet-title: 1.125rem;
   --kelvin-size-score: 1.625rem;
-  --kelvin-size-title: 1.1875rem;
+  --kelvin-size-title: 1.3125rem;
   --kelvin-size-headline: 1rem;
   --kelvin-size-question: 1.0625rem;
   --kelvin-size-row-title: .9375rem;
@@ -23,6 +25,21 @@
 }
 
 @layer components {
+  .kelvin-type-screen {
+    font-size: var(--kelvin-size-screen);
+    font-weight: var(--kelvin-weight-semibold);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-type-sheet-title {
+    font-size: var(--kelvin-size-sheet-title);
+    font-weight: var(--kelvin-weight-medium);
+    line-height: 1.22;
+    letter-spacing: -.012em;
+    text-wrap: balance;
+  }
   .kelvin-type-display,
   .kelvin-type-score {
     font-size: var(--kelvin-size-display);
@@ -57,7 +74,7 @@
   }
   .kelvin-type-row-title {
     font-size: var(--kelvin-size-row-title);
-    font-weight: var(--kelvin-weight-medium);
+    font-weight: var(--kelvin-weight-regular);
     line-height: 1.3;
   }
   .kelvin-type-row-detail {

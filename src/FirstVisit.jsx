@@ -61,7 +61,7 @@ export default function FirstVisit({ T, sfx, onStart, onSkip }) {
     <div className="mx-auto w-full max-w-[440px] min-w-0 space-y-3" aria-labelledby={`${id}-question`}>
       <div>
         <p className={`kelvin-type-caption mb-1 ${T.muted}`}>Quick warm-up</p>
-        <h1 id={`${id}-question`} className="kelvin-type-display text-balance ">The inside is cold. Where does the heat go?</h1>
+        <h1 id={`${id}-question`} className="kelvin-type-screen">The inside is cold. Where does the heat go?</h1>
       </div>
       <Fridge dark={T.dark} choice={choice} id={id} />
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Where does the heat go?">

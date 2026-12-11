@@ -17,7 +17,7 @@ export function SheetHeader({ title, titleId, headingRef, heading: Heading = 'h2
     {onBack ? <NavigationButton label={backLabel} onClick={onBack} />
       : grid ? <span aria-hidden="true" /> : Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
     <div className="min-w-0 flex-1">
-      <Heading id={titleId} ref={headingRef} tabIndex={-1} className="kelvin-type-headline wrap-anywhere">{title}</Heading>
+      <Heading id={titleId} ref={headingRef} tabIndex={-1} className="kelvin-type-sheet-title wrap-anywhere">{title}</Heading>
       {subtitle && <p className="kelvin-type-caption kelvin-sheet-nav-subtitle wrap-anywhere">{subtitle}</p>}
     </div>
     {onClose && <NavigationButton direction="close" label={closeLabel} onClick={onClose} />}

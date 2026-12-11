@@ -21,7 +21,7 @@ function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
 
 function MissionAction({ T, actionRef, onClick, identity, children }) {
   return <button ref={actionRef} type="button" onClick={onClick} aria-haspopup="dialog"
-    className={`kelvin-type-label kelvin-choice-press min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
+    className={`kelvin-mission-primary kelvin-type-label kelvin-choice-press min-h-11 w-full rounded-full px-4 py-2 flex items-center justify-center gap-2 ${T.primary}`}>
     {identity && <IdentityOrb T={T} identity={identity} compact />}{children}<ChevronRight size={16} className="shrink-0" aria-hidden="true" />
   </button>;
 }
@@ -31,12 +31,12 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
   return <MissionFrame T={T} label={`${track.section} study`} onGuide={onGuide}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className={`kelvin-type-small rounded-full px-3 py-1 ${T.C[track.units[0].tone].soft}`}>
+      <span className={`kelvin-type-caption ${T.muted}`}>
         {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
       </span>
       <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{progress.finished}/{track.lessons.length} finished</span>
     </div>
-    <h1 className="kelvin-type-title">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
+    <h1 className="kelvin-type-screen">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
       <IdentityOrb T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} compact />
       <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
@@ -61,11 +61,8 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   if (basicsPrimary) return <MissionFrame T={T}>
-    <h1 className="kelvin-type-title">Refrigeration basics</h1>
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-      <IdentityOrb T={T} identity="cycle" compact />
-      <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>See how cooling works, read the tools, and try it as you go.</p>
-    </div>
+    <h1 className="kelvin-type-screen">Refrigeration basics</h1>
+    <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See how cooling works and learn to read the tools.</p>
     <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
     <StudyTools label="Other ways to start">
       <StudyTool identity="equipment" aria-haspopup="dialog" onClick={onCoreMission}>Start Core lessons</StudyTool>
@@ -76,7 +73,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   return (
     <MissionFrame T={T} onGuide={onGuide} onBasics={onBasics}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`kelvin-type-small rounded-full px-3 py-1 ${recall ? T.C.violet.soft : T.C.blue.soft}`}>
+        <span className={`kelvin-type-caption ${T.muted}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}
         </span>
         {done > 0 && <span className="kelvin-type-caption tabular-nums">{done}/{total} finished</span>}
@@ -87,7 +84,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       {completedCourse && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
       </p>}
-      <h1 className="kelvin-type-title">
+      <h1 className="kelvin-type-screen">
         {recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
       </h1>
       {focus === 'start' && <MissionPreview T={T} />}

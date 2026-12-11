@@ -13,7 +13,7 @@ function RouteOutline({ T, answers, index, started }) {
   return <ol className="kelvin-identity-group">
     {ROUTE.map(({ id, short, identity }, i) => <li key={id} aria-current={started && i === index ? 'step' : undefined}
       className="flex min-h-11 min-w-0 items-center gap-2 px-2 py-1">
-      <IdentityOrb T={T} identity={identity} compact />
+      <IdentityOrb T={T} identity={identity} compact quiet={!started || i !== index} featured={started && i === index} />
       <span className="kelvin-type-row-title min-w-0 flex-1">{short}</span>
       <span className={`kelvin-type-caption shrink-0 tabular-nums ${T.sub}`}>{!started ? i + 1 :
         i === index ? 'Current' : answers[id] === true ? 'Got it' : answers[id] === false ? 'Revisit' : 'Up next'}</span>
@@ -112,14 +112,14 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     <PhasePane phase={key} fadeOnly>
       <section className="min-w-0 space-y-3">
         {page === 'overview' ? <>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">See how an AC moves heat</h3>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">See how an AC moves heat</h3>
           <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
           <RouteOutline T={T} answers={answers} index={index} started={false} />
         </> : page === 'outline' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
           <RouteOutline T={T} answers={answers} index={index} started />
         </> : page === 'result' ? <>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">What you learned</h3>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">What you learned</h3>
           <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
           <div className="kelvin-identity-group kelvin-sheet-directory">
             {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
@@ -136,7 +136,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
             {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
           </button>
-          <h3 ref={heading} tabIndex={-1} className="kelvin-type-headline focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
+          <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
           {page === 'learn' ? <>
             <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>
             <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow }} />

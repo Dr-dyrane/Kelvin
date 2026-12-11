@@ -18,7 +18,7 @@
   --kelvin-sheet: rgb(244 245 248 / 98%);
   --kelvin-glass: rgb(255 255 255 / 58%);
   --kelvin-orb: rgb(255 255 255 / 64%);
-  --kelvin-glass-selected: rgb(129 55 94 / 14%);
+  --kelvin-glass-selected: rgb(64 42 81 / 11%);
   --kelvin-glass-selected-ink: #521d42;
   --kelvin-glass-selected-highlight: inset 0 1px 0 rgb(255 255 255 / 33%);
   --kelvin-shadow-card: 0 8px 26px -6px rgb(17 24 39 / 8%);
@@ -60,7 +60,15 @@
 
   --kelvin-page-width: 36rem;
   --kelvin-gutter: 1rem;
-  --kelvin-section-gap: 1rem;
+  --kelvin-gap-related: .5rem;
+  --kelvin-gap-block: .875rem;
+  --kelvin-gap-section: 1.5rem;
+  --kelvin-section-gap: var(--kelvin-gap-block);
+  --kelvin-action-fill: #0062c8;
+  --kelvin-action-end: var(--kelvin-icon-blue-end);
+  --kelvin-action-ink: #fff;
+  --kelvin-quiet-orb-fill: #e7e3ec;
+  --kelvin-quiet-orb-ink: #463a51;
   --kelvin-mask-top: rgb(242 243 247 / 95%);
   --kelvin-mask-mid: rgb(242 243 247 / 55%);
 }
@@ -83,7 +91,9 @@
   --kelvin-sheet: rgb(18 18 23 / 98%);
   --kelvin-glass: rgb(28 24 34 / 57%);
   --kelvin-orb: rgb(34 29 43 / 62%);
-  --kelvin-glass-selected: rgb(232 181 223 / 16%);
+  --kelvin-glass-selected: rgb(235 222 246 / 10%);
+  --kelvin-quiet-orb-fill: #25202c;
+  --kelvin-quiet-orb-ink: #ded4e6;
   --kelvin-glass-selected-ink: #f6dcf0;
   --kelvin-glass-selected-highlight: inset 0 1px 0 rgb(255 255 255 / 18%);
   --kelvin-shadow-card: 0 12px 32px rgb(0 0 0 / 72%);
@@ -118,6 +128,8 @@
   --kelvin-glass-selected: #f5f5f7;
   --kelvin-glass-selected-ink: #111114;
   --kelvin-glass-selected-highlight: none;
+  --kelvin-quiet-orb-fill: var(--kelvin-inset);
+  --kelvin-quiet-orb-ink: var(--kelvin-ink);
 }
 
 @media (prefers-color-scheme: dark) {

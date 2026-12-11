@@ -52,8 +52,8 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
           <defs>
             <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
               <stop stopColor="currentColor" stopOpacity=".04" />
-              <stop offset=".19" stopColor="currentColor" stopOpacity=".28" />
-              <stop offset=".81" stopColor="currentColor" stopOpacity=".28" />
+              <stop offset=".19" stopColor="currentColor" stopOpacity=".19" />
+              <stop offset=".81" stopColor="currentColor" stopOpacity=".19" />
               <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
             </linearGradient>
             {pilot && <radialGradient id={light} data-camera-light cx="50%" cy="0%" rx="53%" r="42%">
@@ -69,16 +69,16 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
           <g className="kelvin-trail-static">
           <path d={track} className="kelvin-trail-contact" strokeWidth="18" />
           <path d={track} stroke={`url(#${gradient})`} strokeWidth="14" />
-          <path d={track} stroke="currentColor" strokeOpacity=".31" strokeWidth="1.5" strokeDasharray="2 6" />
+          <path d={track} stroke="currentColor" strokeOpacity=".20" strokeWidth="1.5" strokeDasharray="2 6" />
           </g>
         </svg>
         <ol>
           {chapters.map((chapter, index) => {
             const state = lessonStatus(mastery[chapter.id], nowMs);
             const applied = Boolean(mastery[chapter.id]?.appliedAt);
-            const done = state === 'remembered' || applied;
+            const done = state === 'remembered' || applied || Boolean(typeName && state === 'finished');
             const current = missionId === chapter.id;
-            const identity = done || (typeName && state === 'finished') ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
+            const identity = done ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
               : chapter.identity ?? WAYPOINTS[chapter.num - 1] ?? 'chapter';
             const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
@@ -89,7 +89,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                   aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                   aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className="kelvin-trail-waypoint" aria-hidden="true">
-                    <IdentityOrb T={T} identity={identity} className="kelvin-trail-face" />
+                    <IdentityOrb T={T} identity={identity} featured={current && !done && state !== 'practice'} quiet={!current && !done && state !== 'practice'} className="kelvin-trail-face" />
                   </span>
                   <span className="kelvin-trail-caption">
                     <span className="kelvin-trail-title kelvin-type-label">{label}<ChevronRight aria-hidden="true" size={13} /></span>

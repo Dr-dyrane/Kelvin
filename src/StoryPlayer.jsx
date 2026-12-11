@@ -239,7 +239,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         </div>
         <div className="kelvin-story-toolbar">
           {check && <NavigationButton buttonRef={quizButton} label="Back to card" onClick={toggleCheck} />}
-          <h2 id={nameId} ref={header} tabIndex={-1} className="kelvin-type-label">{label}</h2>
+          <h2 id={nameId} ref={header} tabIndex={-1} className="kelvin-type-sheet-title">{label}</h2>
           <output className="kelvin-story-position kelvin-type-caption tabular-nums"
             aria-label={`Card ${index + 1} of ${max + 1}`}>{index + 1}/{max + 1}</output>
           {!check && <button ref={quizButton} type="button" onClick={toggleCheck}

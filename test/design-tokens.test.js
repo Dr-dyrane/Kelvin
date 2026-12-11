@@ -59,7 +59,7 @@ test('display, scan-first rows and exam stems use distinct type roles', () => {
   const type = read('typography.css');
   assert.match(type, /\.kelvin-type-display \{ font-weight: var\(--kelvin-weight-regular\)/);
   assert.match(type, /\.kelvin-type-headline \{[^}]*font-weight: var\(--kelvin-weight-medium\)/);
-  assert.match(type, /\.kelvin-type-row-title \{[^}]*font-weight: var\(--kelvin-weight-medium\)/);
+  assert.match(type, /\.kelvin-type-row-title \{[^}]*font-weight: var\(--kelvin-weight-regular\)/);
   assert.match(type, /\.kelvin-type-row-detail \{[^}]*font-weight: var\(--kelvin-weight-regular\)/);
   assert.match(type, /\.kelvin-type-question \{[^}]*font-weight: var\(--kelvin-weight-semibold\)/);
   for (const assessment of ['ExamSheet.jsx', 'UniversalExam.jsx']) assert.match(read(assessment), /kelvin-type-question/);
@@ -77,4 +77,17 @@ test('blue orb colors stay aligned with the icon registered in the manifest', ()
   const highlight = stops[0].slice(1).match(/../g).map(part => Math.round(0.9 * parseInt(part,16) + 0.1 * 255).toString(16).padStart(2,'0')).join('');
   assert.ok(ratio(ink, '#' + highlight) >= 3, 'white glyph stays clear on the highlight');
   assert.ok(ratio(ink, stops[1]) >= 4.5, 'flattened contrast orb');
+});
+
+
+test('the shared primary and quiet icon roles retain contrast in all themes', () => {
+  for (const palette of [light, dark, contrast]) {
+    for (const bg of ['action-fill','action-end']) {
+      assert.ok(ratio(resolve(palette,'action-ink'),resolve(palette,bg)) >= 4.5, bg);
+    }
+    assert.ok(ratio(resolve(palette,'quiet-orb-ink'),resolve(palette,'quiet-orb-fill')) >= 4.5);
+  }
+  assert.match(read('typography.css'), /\.kelvin-type-screen \{[^}]*font-weight: var\(--kelvin-weight-semibold\)/);
+  assert.match(read('SheetNavigation.jsx'), /kelvin-type-sheet-title/);
+  assert.match(read('learningUI.jsx'), /kelvin-type-screen/);
 });

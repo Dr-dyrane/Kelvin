@@ -12,7 +12,7 @@ export function LessonReading({ chapter, beat, lens, T, sfx, visual = true }) {
   return <section className="kelvin-reading-beat min-w-0">
     <div className="kelvin-reading-heading">
       <div className="min-w-0">
-        <p className={`kelvin-type-caption ${T.sub}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
+        <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
         <h2 className="kelvin-type-title">{title}</h2>
       </div>
       <button type="button" aria-label={playing ? 'Stop reading' : 'Read aloud'} aria-pressed={playing}
@@ -36,7 +36,7 @@ export function LessonDiagram({ chapter, T, sfx, lens }) {
 
 export function LessonFooter({ T, children, ...button }) {
   return <footer className="kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions">
-    <button type="button" {...button} className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label rounded-full ${T.glass}`}>
+    <button type="button" {...button} className={`kelvin-lesson-next kelvin-motion-touch kelvin-type-label rounded-full ${T.primary}`}>
       {children}
     </button>
   </footer>;

@@ -57,7 +57,7 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
   const identity = entries[0]?.identity ?? fallbackIdentity;
   const shortcuts = entries.length > 1 ? entries : [];
   const titleContent = <>
-    {walkthrough ? <GuideDepthCue T={T} identity={identity} /> : <IdentityOrb identity={identity} T={T} compact />}
+    {walkthrough ? <GuideDepthCue T={T} identity={identity} /> : <IdentityOrb identity={identity} T={T} compact quiet />}
     <span className="kelvin-trail-heading-copy">
       <span className="block kelvin-type-row-title">{title}</span>
       {primary && <span className={`block kelvin-type-small ${T.muted}`}>{primary.hint}</span>}

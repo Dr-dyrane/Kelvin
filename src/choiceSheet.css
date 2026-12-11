@@ -48,7 +48,7 @@
     backdrop-filter: blur(26px) saturate(160%);
   }
   :root[data-kelvin-appearance="contrast"] .kelvin-choice-sheet::backdrop { background: rgb(0 0 0 / 83%); backdrop-filter: none; }
-  .kelvin-choice-sheet-header { display: flex; align-items: center; gap: var(--kelvin-sheet-head-gap); padding: .625rem 1rem; flex: none; }
+  .kelvin-choice-sheet-header { display: flex; align-items: center; gap: var(--kelvin-sheet-head-gap); padding: .625rem var(--kelvin-study-gutter); flex: none; }
   .kelvin-sheet-nav-header { display: flex; align-items: center; gap: .625rem; }
   .kelvin-sheet-nav-header.kelvin-sheet-nav-centered {
     display: grid;
@@ -113,7 +113,7 @@
       opacity: .28;
     }
     .kelvin-choice-sheet-header, .kelvin-choice-sheet-body {
-      padding-inline: calc(1rem + var(--safe-left)) calc(1rem + var(--safe-right));
+      padding-inline: calc(var(--kelvin-study-gutter) + var(--safe-left)) calc(var(--kelvin-study-gutter) + var(--safe-right));
     }
     .kelvin-choice-sheet-header { padding-block-start: 0; }
     .kelvin-choice-sheet-body { padding-block-end: calc(1rem + var(--safe-bottom)); }
@@ -152,7 +152,7 @@
   /* Leave room for the input's focus ring within the scrollable header. */
   .kelvin-choice-sheet[data-study-height] > .kelvin-choice-sheet-custom { padding-block-start: .25rem; }
   .kelvin-choice-sheet-footer {
-    padding-inline: calc(1rem + var(--safe-left)) calc(1rem + var(--safe-right));
+    padding-inline: calc(var(--kelvin-study-gutter) + var(--safe-left)) calc(var(--kelvin-study-gutter) + var(--safe-right));
     padding-block-end: calc(.75rem + var(--safe-bottom));
   }
 }

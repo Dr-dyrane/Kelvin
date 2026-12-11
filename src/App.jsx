@@ -25,7 +25,7 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { GlassSelection, PageFrame, LensSwitch, SegmentedSwitch, beatCopy, StudyTool, StudyTools } from './learningUI.jsx';
+import { GlassSelection, PageFrame, LensSwitch, SegmentedSwitch, beatCopy, StudyTool } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -265,7 +265,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const dueMemory = memoryItems.find(item => recallSection(item.id) === memorySection);
   const recalledId = latestRemembered(recallLog, memorySection);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
-  const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start refrigeration basics' : 'Continue refrigeration basics';
+  const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start lesson' : 'Continue basics';
   useEffect(() => {
     if (tab !== 'path') { setPathActionVisible(true); return undefined; }
     const button = pathAction.current;
@@ -320,6 +320,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function startRecall(event) {
     openRecall(nextReview, event?.currentTarget ?? pathAction.current);
+  }
+  function openStudyOptions(event) {
+    studyOptionsLaunch.current = event.currentTarget;
+    sfx.tap();
+    setStudyOptions(true);
   }
   function openRecallFromDrills() {
     if (!dueList.length) return;
@@ -744,6 +749,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
                 actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
                 onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
+              <TrailTools title={typeTrail.section + " trail"} onOpen={openStudyOptions} />
               <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
                 nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
             </> : <>
@@ -770,17 +776,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
             </button>}
 
-            <StudyTools label="Study shortcuts">
-              <StudyTool identity="diagrams" aria-haspopup="dialog" aria-label="Browse study diagrams"
-                onClick={event => openGuide('index', event.currentTarget)}>Diagrams</StudyTool>
-              <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options"
-                onClick={event => { studyOptionsLaunch.current = event.currentTarget; sfx.tap(); setStudyOptions(true); }}>Study</StudyTool>
-              <StudyTool identity="chapter" aria-haspopup="dialog" aria-label="All stories"
-                onClick={event => { storiesOpener.current = event.currentTarget; sfx.tap(); setStoryCatalog(event.currentTarget); }}>Stories</StudyTool>
-            </StudyTools>
+            <TrailTools title="Core trail" onOpen={openStudyOptions} />
 
             <PathTrail key="core" T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
-              mastery={mastery} nowMs={nowMs} missionId={missionTarget.id}
+              mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
               onGuide={openGuide}
               onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
             </>}
@@ -926,6 +925,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'badges': openUniversal('badges'); break;
             case 'about': sfx.tap(); setActiveChId('ch1'); break;
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
+            case 'diagrams': openGuide('index', studyOptionsLaunch.current); break;
+            case 'stories': storiesOpener.current = studyOptionsLaunch.current; sfx.tap(); setStoryCatalog(studyOptionsLaunch.current); break;
           }
         }} />}
       {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} lens={lens} sfx={sfx} muted={muted} opener={memoryOpener}
@@ -960,6 +961,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
     </div>
   );
+}
+
+function TrailTools({ title, onOpen }) {
+  return <header className="kelvin-path-trail-bar">
+    <h2 className="kelvin-type-headline">{title}</h2>
+    <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
+  </header>;
 }
 
 export default function App() {

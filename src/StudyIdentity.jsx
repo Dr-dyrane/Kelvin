@@ -15,11 +15,11 @@ export function IdentityGlyph({ identity, ...props }) {
   return <Glyph {...props} />;
 }
 
-export function IdentityOrb({ identity, icon, T, compact = false, className = '' }) {
+export function IdentityOrb({ identity, icon, T, compact = false, quiet = false, featured = false, className = '' }) {
   const registered = STUDY_IDENTITY[identity];
   const [Glyph, tone, role] = registered ? [GLYPHS[registered[0]], ...registered.slice(1)] : (icon ?? [Droplets, 'blue']);
   const material = tone === 'neutral' ? `${T.well} kelvin-identity-orb--neutral` : T.C[tone].soft;
-  return <span aria-hidden="true" data-identity={identity} data-orb-role={role}
+  return <span aria-hidden="true" data-identity={identity} data-orb-role={role} data-orb-quiet={quiet || undefined} data-orb-featured={featured || undefined}
     className={`kelvin-identity-orb ${compact ? 'kelvin-identity-orb--small ' : ''}${material} ${className}`}>
     <Glyph strokeWidth={1.8} />
   </span>;
@@ -34,20 +34,20 @@ export function IdentityNote({ T, identity, children, className = '', role }) {
 
 // One interactive target per row, with no competing nested controls.
 export function IdentityRow({ T, identity, icon, title, detail, value, valueNote, onClick,
-  label, current, className = '', affordance = true, compact = false, showCheck = false, previewDetail = false, actionId, rowId, currentPage, reviewId, describeValue = false }) {
+  label, current, className = '', affordance = true, compact = false, showCheck = false, previewDetail = false, actionId, rowId, currentPage, reviewId, describeValue = false, colorful = false }) {
   const detailId = useId();
   const valueId = useId();
   const description = label ? [detail && detailId, describeValue && (value != null || valueNote) && valueId].filter(Boolean).join(' ') : undefined;
   return <button type="button" id={rowId} onClick={onClick} aria-label={label} aria-pressed={current} aria-current={currentPage ? 'page' : undefined}
     aria-describedby={description || undefined} data-compact={compact || undefined} data-preview-detail={previewDetail || undefined}
     data-identity-action={actionId} data-review-id={reviewId} className={`kelvin-identity-row kelvin-choice-press ${className}`}>
-    <IdentityOrb identity={identity} icon={icon} T={T} compact={compact} />
+    <IdentityOrb identity={identity} icon={icon} T={T} compact={compact} quiet={!colorful && !current && !currentPage && !reviewId} />
     <span className="kelvin-identity-row-label">
       <span className="block kelvin-type-row-title">{title}</span>
       {detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-row-detail block ${T.muted}`}>{detail}</span>}
     </span>
     {(value != null || valueNote) && <span id={valueId} className="kelvin-identity-value">
-      {value != null && <span className="kelvin-type-label block tabular-nums">{value}</span>}
+      {value != null && <span className="kelvin-type-label kelvin-weight-medium block tabular-nums">{value}</span>}
       {valueNote && <span className={`kelvin-type-caption block ${T.muted}`}>{valueNote}</span>}
     </span>}
     {showCheck && current ? <Check size={18} className="kelvin-identity-check shrink-0" aria-hidden="true" />

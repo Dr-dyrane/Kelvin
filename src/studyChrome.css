@@ -88,20 +88,16 @@
   .kelvin-lesson-next {
     min-inline-size: min(100%, 11rem);
     max-inline-size: 100%;
-    color: var(--kelvin-glass-selected-ink);
   }
-  .kelvin-lesson-next:not(:disabled) {
-    background-image: linear-gradient(var(--kelvin-glass-selected), var(--kelvin-glass-selected));
+  .kelvin-lesson-next:disabled {
+    background: var(--kelvin-inset);
+    color: var(--kelvin-muted);
   }
-  .kelvin-lesson-next:disabled { color: var(--kelvin-muted); }
   .kelvin-search-field:has(input:focus-visible) {
     outline: 2px solid var(--kelvin-glass-selected-ink);
     outline-offset: 2px;
   }
   :root[data-kelvin-appearance="contrast"] .kelvin-search-field:has(input:focus-visible) { outline-color: var(--kelvin-ink); }
-  :root[data-kelvin-appearance="contrast"] .kelvin-lesson-next:not(:disabled) {
-    background: var(--kelvin-glass-selected);
-  }
 }
 
 /* One blurred layer carries the canvas through the dark study sheet.
@@ -161,7 +157,7 @@
 @layer components {
   :root {
     --kelvin-study-gutter: clamp(.75rem, 3vw, 1rem);
-    --kelvin-study-stack-gap: .625rem;
+    --kelvin-study-stack-gap: var(--kelvin-gap-related);
     --kelvin-sheet-head-gap: .5rem;
   }
   .kelvin-balanced-sheet-body {
@@ -184,7 +180,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     min-inline-size: 0;
-    gap: .5rem .75rem;
+    gap: var(--kelvin-gap-related) var(--kelvin-gap-block);
   }
   .kelvin-study-page-actions {
     display: flex;
@@ -328,6 +324,8 @@
     padding-inline: 4px;
     overflow-wrap: anywhere;
   }
+  .kelvin-compact-switch-button[aria-pressed="false"] { color: var(--kelvin-secondary); }
+  .kelvin-compact-switch-button[aria-pressed="true"] { font-weight: var(--kelvin-weight-medium); }
   .kelvin-compact-switch-button:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -3px;
@@ -340,9 +338,23 @@
     border-radius: 1.375rem;
     padding: .75rem .875rem;
     display: grid;
-    gap: .375rem;
+    gap: var(--kelvin-gap-related);
     min-inline-size: 0;
   }
+  .kelvin-next-up__sub { max-inline-size: 43ch; text-wrap: pretty; }
+  .kelvin-next-up .kelvin-mission-primary { margin-block-start: .25rem; }
+  .kelvin-path-trail-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kelvin-gap-related);
+    min-inline-size: 0;
+    padding-inline: .25rem;
+  }
+  .kelvin-path-trail-bar h2 { flex: 1 1 auto; }
+  .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-trail-bar { margin-block-start: var(--kelvin-gap-section); }
+  .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-trail { margin-block-start: 0; }
   .kelvin-next-up .kelvin-mission-preview svg { max-block-size: 4rem; }
   .kelvin-next-up .kelvin-study-tools,
   .kelvin-lesson-scroll-contained .kelvin-study-tools { display: flex; flex-wrap: wrap; padding-inline: 0; gap: 0 .375rem; }
@@ -367,7 +379,7 @@
     padding: .375rem 1rem;
   }
   .kelvin-lesson-footer-practice > button { inline-size: min(100%, 19rem); }
-  .kelvin-reading-beat { display: grid; gap: .375rem; padding: .125rem .25rem; }
+  .kelvin-reading-beat { display: grid; gap: var(--kelvin-gap-related); padding: .125rem .25rem; }
   .kelvin-reading-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;

@@ -11,6 +11,8 @@ const groupList = [
     items: [['typeLessons', 'Types I–III lessons'], ['typeDrills', 'Type I–III practice'], ['universal', 'Universal practice exam'], ['badges', 'Practice badges']] },
   { id: 'start', label: 'Getting started', hint: 'A warm-up and what to expect on test day', identity: 'chapter',
     items: [['about', 'About the ESCO Exam & Certification'], ['warmup', 'Fridge warm-up']] },
+  { id: 'reference', label: 'Diagrams and stories', hint: 'Browse visual references and short stories', identity: 'diagrams',
+    items: [['diagrams', 'Study diagrams'], ['stories', 'All stories']] },
 ];
 
 export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFocusRef }) {
@@ -31,9 +33,9 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
     setActive(id);
   };
   return <ChoiceSheet T={T} open side="left" label={section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
-    onBack={section ? () => choose(null) : undefined} backLabel="Back to study options">
+    onBack={section ? () => choose(null) : undefined} onEscape={section ? () => choose(null) : undefined} backLabel="Back to study options">
     <PhasePane phase={active ?? 'overview'} depth={section ? 1 : 0}>
-      <div hidden={Boolean(section)} className="space-y-3">
+      <div hidden={Boolean(section)} className="min-w-0 space-y-2">
         <div className={`kelvin-identity-group ${T.well}`}>
           <IdentityRow T={T} identity="round" title="Start a Quick Round" onClick={() => onSelect('round')} />
         </div>
@@ -54,5 +56,5 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
 
 const ITEM_IDENTITIES = {
   round: 'round', drills: 'question', proctor: 'exam', typeLessons: 'equipment',
-  typeDrills: 'question', universal: 'exam', badges: 'badge', about: 'chapter', warmup: 'cycle',
+  typeDrills: 'question', universal: 'exam', badges: 'badge', about: 'chapter', warmup: 'cycle', diagrams: 'diagrams', stories: 'chapter',
 };

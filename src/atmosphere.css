@@ -6,9 +6,6 @@
   --kelvin-ambient-wine: rgb(165 61 103 / 14%);
   --kelvin-ambient-mask: rgb(244 238 247 / 67%);
   --kelvin-ambient-mask-mid: rgb(244 238 247 / 29%);
-  --kelvin-brand-fill: #713b82;
-  --kelvin-brand-edge: #813755;
-  --kelvin-brand-ink: #fff;
 }
 
 :root[data-kelvin-appearance="dark"] {
@@ -22,8 +19,6 @@
   --kelvin-home-veil: rgba(16, 11, 22, .78);
   --kelvin-ambient-mask: rgb(12 9 17 / 73%);
   --kelvin-ambient-mask-mid: rgb(12 9 17 / 35%);
-  --kelvin-brand-fill: #864796;
-  --kelvin-brand-edge: #964662;
 }
 
 @layer components {
@@ -60,9 +55,14 @@
   [data-kelvin-destination="lab"] { --kelvin-ambient-origin: 82%; --kelvin-ambient-echo: 26%; }
 
   .kelvin-brand-action {
-    background-color: var(--kelvin-brand-fill);
-    background-image: linear-gradient(125deg, var(--kelvin-brand-fill), var(--kelvin-brand-edge));
-    color: var(--kelvin-brand-ink);
+    background-color: var(--kelvin-action-fill);
+    background-image: linear-gradient(140deg, var(--kelvin-action-fill), var(--kelvin-action-end));
+    color: var(--kelvin-action-ink);
+    font-weight: var(--kelvin-weight-medium);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .kelvin-brand-action { background-image: none; }
   }
 
   :root[data-kelvin-appearance="contrast"] .kelvin-atmosphere {
