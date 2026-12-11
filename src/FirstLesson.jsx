@@ -1,3 +1,4 @@
+import { StudyBlockHeading } from './learningUI.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useId } from 'react';
 
@@ -71,10 +72,9 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
 
   if (beat === 1) return (
     <section aria-labelledby={headingId} className={panel}>
-      <header className="kelvin-copy-group">
-        <h2 id={headingId} className="kelvin-type-title">Follow the copper lines</h2>
+      <StudyBlockHeading T={T} identity="cycle" id={headingId} title="Follow the copper lines" compact>
         <p className={`kelvin-type-body ${T.sub}`}>Two boxes. One cooling loop. Where did they get connected?</p>
-      </header>
+      </StudyBlockHeading>
       <button type="button" aria-label="Reveal where the pipes were connected" aria-pressed={selected !== null} onClick={() => choose(0)}
         className={`kelvin-mission-preview w-full min-w-0 rounded-[24px] p-3 focus-visible:outline-2 ${T.well}`}>
         <MissionEquipment kind="split" revealed={selected !== null} dark={T.dark} />
@@ -90,10 +90,9 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
 
   if (beat === 2) return (
     <section aria-labelledby={headingId} className={panel}>
-      <header className="kelvin-copy-group">
-        <h2 id={headingId} className="kelvin-type-title">A different machine</h2>
+      <StudyBlockHeading T={T} identity="equipment" id={headingId} title="A different machine" compact>
         <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{transfer.stem[exam ? 1 : 0]}</p>
-      </header>
+      </StudyBlockHeading>
       <div className="grid gap-2" role="group" aria-labelledby={promptId}>
         {transfer.options.map(([learn, examText], index) => (
           <button key={learn} type="button" disabled={picked !== null} aria-pressed={picked === index}
@@ -115,12 +114,11 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
 
   return (
     <section aria-labelledby={headingId} className={panel}>
-      <header className="kelvin-copy-group">
-        <h2 id={headingId} className="kelvin-type-title">{FIRST_MISSION.title}</h2>
+      <StudyBlockHeading T={T} identity="equipment" id={headingId} title={FIRST_MISSION.title} compact>
         <p className={`kelvin-type-callout ${T.sub}`}>{exam
           ? 'A Type I small appliance comes factory assembled, charged, and hermetically sealed, with 5 lb or less of refrigerant.'
           : 'A small appliance comes filled and sealed from the factory. It can hold up to five pounds of refrigerant.'}</p>
-      </header>
+      </StudyBlockHeading>
       <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Both contain 4 lb of refrigerant. Which meets the Type I small-appliance definition?' : 'Both have the same amount of cooling fluid. Which counts as a small appliance?'}</p>
       <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
         {machines.map(([kind, plain, technical], index) => (

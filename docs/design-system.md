@@ -195,3 +195,20 @@ exercise) 14 px apart at default text size. Give separate sections 24 px
 when a view contains multiple topics. Use the shared rhythm classes instead
 of adding individual margins. These gaps scale with text; paragraph line
 height, input sizes, footer space and safe-area padding are unchanged.
+
+## Section identity and action feedback
+
+Use a leading subject orb on the heading of a meaningful information block.
+The text beside it keeps one left edge; separate the call to action beneath
+instead of putting another icon in each line. Appearance has distinct Theme
+and Accessibility groups with the shared section gap. Keep icon blue in the
+study identity and reserve deep plum (Light) or pale lilac (Dark) for the
+primary action. These action colors do not change classification or data colors.
+
+Selection indicators slide where choices are in a predictable row, settled
+picker icons turn on a changed selection, and pressed buttons change tone.
+Use the existing easing, never change the hit target, and leave static
+selected and pressed states with Reduce Motion. Sound actions use the same
+event to request a brief hardware pulse where supported; the feedback setting
+mutes both. Safari does not expose the web vibration API, so the PWA has no
+custom iPhone hardware haptics. Never emulate them with hidden controls.

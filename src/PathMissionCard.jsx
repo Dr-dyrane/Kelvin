@@ -6,7 +6,7 @@ import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BASICS_TITLE } from './refrigerationBasics.js';
-import { StudyTool, StudyTools } from './learningUI.jsx';
+import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
 function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
@@ -36,13 +36,12 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
       </span>
       <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{progress.finished}/{track.lessons.length} finished</span>
     </div>
-    <h1 className="kelvin-type-screen">{lesson ? lesson.title : `${track.section} lessons finished`}</h1>
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-      <IdentityOrb T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} compact />
+    <StudyBlockHeading T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} heading="h1"
+      title={lesson ? lesson.title : `${track.section} lessons finished`} titleClass="kelvin-type-screen">
       <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
         {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
       </p>
-    </div>
+    </StudyBlockHeading>
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
     </MissionAction>
@@ -61,8 +60,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   if (basicsPrimary) return <MissionFrame T={T}>
-    <h1 className="kelvin-type-screen">Refrigeration basics</h1>
-    <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See how cooling works and learn to read the tools.</p>
+    <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
+      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See how cooling works and learn to read the tools.</p>
+    </StudyBlockHeading>
     <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
     <StudyTools label="Other ways to start">
       <StudyTool identity="equipment" aria-haspopup="dialog" onClick={onCoreMission}>Start Core lessons</StudyTool>
@@ -84,12 +84,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       {completedCourse && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
       </p>}
-      <h1 className="kelvin-type-screen">
-        {recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
-      </h1>
-      {focus === 'start' && <MissionPreview T={T} />}
-      {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
-      <div className="kelvin-path-mission-detail">
+      <StudyBlockHeading T={T} heading="h1" identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
+        title={recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
+        titleClass="kelvin-type-screen">
         <p className={`kelvin-type-caption ${T.sub}`}>
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
             : complete ? handoff.detail
@@ -100,7 +97,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
             : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
         </p>
         {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
-      </div>
+      </StudyBlockHeading>
+      {focus === 'start' && <MissionPreview T={T} />}
+      {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
       {practiceAction && <MissionAction T={T} onClick={practiceAction} identity={onMemoryCheck ? "lessonReview" : "round"}>
         {onMemoryCheck ? 'Check your memory' : 'Practice for 3 minutes'}
       </MissionAction>}

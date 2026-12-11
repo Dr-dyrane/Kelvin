@@ -66,9 +66,12 @@
   --kelvin-gap-block: .875rem;
   --kelvin-gap-section: 1.5rem;
   --kelvin-section-gap: var(--kelvin-gap-block);
-  --kelvin-action-fill: #0062c8;
-  --kelvin-action-end: var(--kelvin-icon-blue-end);
+  --kelvin-action-fill: #291c2d;
+  --kelvin-action-end: #39213a;
   --kelvin-action-ink: #fff;
+  --kelvin-action-dark-fill: #ecdeef;
+  --kelvin-action-dark-end: #e4d2e9;
+  --kelvin-action-dark-ink: #211527;
   --kelvin-quiet-orb-fill: #e7e3ec;
   --kelvin-quiet-orb-ink: #463a51;
   --kelvin-mask-top: rgb(242 243 247 / 95%);
@@ -94,6 +97,9 @@
   --kelvin-glass: rgb(28 24 34 / 57%);
   --kelvin-orb: rgb(34 29 43 / 62%);
   --kelvin-glass-selected: rgb(235 222 246 / 10%);
+  --kelvin-action-fill: var(--kelvin-action-dark-fill);
+  --kelvin-action-end: var(--kelvin-action-dark-end);
+  --kelvin-action-ink: var(--kelvin-action-dark-ink);
   --kelvin-quiet-orb-fill: #25202c;
   --kelvin-quiet-orb-ink: #ded4e6;
   --kelvin-glass-selected-ink: #f6dcf0;

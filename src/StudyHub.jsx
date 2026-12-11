@@ -8,7 +8,7 @@ import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { SheetHeader } from './SheetNavigation.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
-import { PhasePane } from './learningUI.jsx';
+import { GlassSelection, PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { inspectStudyBackup, makeStudyBackup, resetStudyProgress, restoreStudyBackup } from './studyHubData.js';
 
 export const HUB_NAV = [
@@ -52,26 +52,31 @@ function ModeThumbnail({ mode }) {
   </span>;
 }
 
-function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggleContrast }) {
+function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggleContrast, onFeedback }) {
   const effective = baseMode === 'auto' ? sysDark ? 'dark' : 'light' : baseMode;
   const contrast = themeMode === 'tinted';
-  return <>
-    <section className={`rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Light or Dark">
-      <div className="kelvin-appearance-previews" role="group" aria-label="Choose Light or Dark">
+  return <div className="kelvin-study-flow">
+    <section className={`kelvin-study-section kelvin-study-flow rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Light or Dark">
+      <StudyBlockHeading T={T} identity="appearance" compact quiet heading="h3" title="Theme" />
+      <div className="kelvin-appearance-previews kelvin-glass-switch" role="group" aria-label="Choose Light or Dark"
+        style={{ '--kelvin-switch-index': effective === 'dark' ? 1 : 0, '--kelvin-switch-count': 2, '--kelvin-switch-inset': '.25rem' }}>
+        <GlassSelection />
         {displayModes.map(([mode,label]) => <button type="button" key={mode} aria-pressed={effective === mode}
-          className="kelvin-mode-option kelvin-type-label kelvin-choice-press" onClick={() => changeBase(mode)}>
+          className="kelvin-mode-option kelvin-glass-button kelvin-type-label kelvin-choice-press" onClick={() => { if (baseMode !== mode) { onFeedback?.(); changeBase(mode); } }}>
           <ModeThumbnail mode={mode} /><span>{label}</span>
           <span className="kelvin-mode-check" aria-hidden="true">{effective === mode && <Check size={13} strokeWidth={2.5} />}</span>
         </button>)}
       </div>
       <AppearanceSwitch label="Match device appearance" checked={baseMode === 'auto'}
-        change={() => changeBase(baseMode === 'auto' ? effective : 'auto')} />
+        change={() => { onFeedback?.(); changeBase(baseMode === 'auto' ? effective : 'auto'); }} />
     </section>
-    <section className={`rounded-[24px] px-4 py-2 ${T.canvasCard}`} aria-label="Display accessibility">
-      <AppearanceSwitch label="High contrast" checked={contrast} change={toggleContrast} />
-      <p className={`kelvin-type-caption pb-2 ${T.sub}`}>Uses Kelvin’s dark high-contrast palette until you turn it off.</p>
+    <section className={`kelvin-study-section kelvin-study-flow rounded-[24px] p-4 ${T.canvasCard}`} aria-label="Display accessibility">
+      <StudyBlockHeading T={T} identity="safety" compact quiet heading="h3" title="Accessibility">
+        <p className={`kelvin-type-caption ${T.sub}`}>High contrast uses Kelvin’s dark high-contrast palette.</p>
+      </StudyBlockHeading>
+      <AppearanceSwitch label="High contrast" checked={contrast} change={() => { onFeedback?.(); toggleContrast(); }} />
     </section>
-  </>;
+  </div>;
 }
 
 export function ProfileOrb({ name, ...props }) {

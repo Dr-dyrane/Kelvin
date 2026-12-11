@@ -11,7 +11,7 @@ import { useIso } from './appHooks.js';
 import RecallTeaching from './RecallTeaching.jsx';
 import { recallTeachingFor } from './recallTeaching.js';
 
-function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRef, sfx, muted }) {
+function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRef, sfx }) {
   const question = recallCasesFor(item.id)[item.variant];
   const concept = recallTitle(item.id);
   const [picked, setPicked] = useState(null);
@@ -31,7 +31,7 @@ function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRe
     if (answered) return;
     const right = choice === question.right;
     if (!onAnswer(item, right)) return;
-    practiceFeedback(sfx, right ? 'correct' : 'retry', muted);
+    practiceFeedback(sfx, right ? 'correct' : 'retry');
     setPicked(choice);
   }
 
@@ -58,7 +58,7 @@ function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRe
   </PhasePane>;
 }
 
-export default function NextDayRecallSheet({ T, initialItem, items, opener, onClose, onAnswer, sfx, muted, lens }) {
+export default function NextDayRecallSheet({ T, initialItem, items, opener, onClose, onAnswer, sfx, lens }) {
   const [active, setActive] = useState(initialItem);
   const [reviewing, setReviewing] = useState(false);
   const title = useRef(null);
@@ -94,7 +94,7 @@ export default function NextDayRecallSheet({ T, initialItem, items, opener, onCl
     <PhasePane phase={reviewing ? 'review:' + phase : phase} fadeOnly>
       {active ? <>
         <div hidden={reviewing}>
-          <MemoryQuestion key={phase} T={T} item={active} onAnswer={onAnswer} sfx={sfx} muted={muted} studyRef={studyButton}
+          <MemoryQuestion key={phase} T={T} item={active} onAnswer={onAnswer} sfx={sfx} studyRef={studyButton}
             onStudy={lesson ? () => { sfx.tap(); setReviewing(true); } : undefined}
             onDone={!initialItem && remaining ? back : onClose} doneLabel={!initialItem && remaining ? 'More checks' : 'Done'} />
         </div>

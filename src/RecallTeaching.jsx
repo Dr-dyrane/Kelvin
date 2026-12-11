@@ -6,6 +6,7 @@ import TypeVisual from './TypeVisual.jsx';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import { TYPE_TRAILS } from './typeTrails.js';
 import { IdentityNote } from './StudyIdentity.jsx';
+import { StudyBlockHeading } from './learningUI.jsx';
 
 // A short read-only lesson: its diagram has local controls, never a course draft.
 export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack }) {
@@ -16,10 +17,9 @@ export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack }) {
   const title = kind === 'basics' ? item.short : item.title;
 
   return <section className="kelvin-study-flow" aria-label={title}>
-    {kind !== 'core' && <header className="kelvin-copy-group">
-      <h3 className="kelvin-type-title">{title}</h3>
+    {kind !== 'core' && <StudyBlockHeading T={T} identity={kind === 'basics' ? item.identity : cue ?? 'chapter'} title={title} heading="h3" compact>
       <p className={`kelvin-type-callout ${T.sub}`}>{kind === 'basics' ? item.note : lens === 'exam' ? item.exam : item.learn}</p>
-    </header>}
+    </StudyBlockHeading>}
     {kind === 'basics' ? <>
       <BasicsTeachingVisual {...{ T, lens, sfx, topic: item, row, setRow }} cutaway={false} />
     </> : kind === 'core' ? <QuickReviewClue T={T} id={id} item={item} heading={title} /> : <>

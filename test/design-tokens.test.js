@@ -99,7 +99,7 @@ test('reading rhythm ties headings to copy and separates independent teaching bl
   assert.match(css, /\.kelvin-copy-group \{ gap: var\(--kelvin-gap-copy\)/);
   assert.match(css, /\.kelvin-study-flow \{ gap: var\(--kelvin-gap-block\)/);
   for (const file of ['LessonReading.jsx', 'RefrigerationBasics.jsx', 'RecallTeaching.jsx', 'StoryPlayer.jsx', 'FirstLesson.jsx', 'UnitTwoWalkthrough.jsx']) {
-    assert.match(read(file), /kelvin-copy-group/);
+    assert.match(read(file), /kelvin-copy-group|StudyBlockHeading/);
     assert.match(read(file), /kelvin-study-flow/);
   }
 });

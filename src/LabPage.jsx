@@ -18,7 +18,7 @@ const TOOLS = [
 export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, pair, onPair }) {
   return (
     <PageFrame tab="lab">
-      <StudyPageHeader title="Lab">
+      <StudyPageHeader title="Lab" T={T} identity="pressure">
         <StudyPicker T={T} concise previewDetails label="Lab tool" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
         options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
       </StudyPageHeader>

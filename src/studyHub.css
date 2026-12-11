@@ -29,8 +29,9 @@
   .kelvin-appearance-previews {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .5rem;
-    padding-block: .35rem .9rem;
+    gap: 0;
+    padding: .35rem .25rem;
+    border-radius: 1rem;
   }
   .kelvin-mode-option {
     display: grid;
@@ -48,7 +49,7 @@
     --mini-wash: #d6bcf0;
     --mini-surface: #fff9ff;
     --mini-ink: #604574;
-    --mini-button: #925399;
+    --mini-button: #291c2d;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -64,7 +65,7 @@
     --mini-wash: #59336a;
     --mini-surface: #35273e;
     --mini-ink: #e5cee8;
-    --mini-button: #a45389;
+    --mini-button: var(--kelvin-action-dark-fill);
   }
   .kelvin-preview-top, .kelvin-preview-dock { display: flex; justify-content: space-between; align-items: center; }
   .kelvin-preview-top span { display: block; width: 8px; height: 8px; background: var(--mini-ink); border-radius: 999px; }
@@ -91,7 +92,6 @@
     width: 100%;
     border-radius: .75rem;
   }
-  .kelvin-appearance-previews + .kelvin-appearance-switch { box-shadow: inset 0 1px 0 var(--kelvin-identity-rule); }
   .kelvin-switch-track {
     flex: 0 0 48px; padding: 3px; height: 28px; border-radius: 999px;
     display: flex; align-items: center;
@@ -101,6 +101,7 @@
   .kelvin-appearance-switch[aria-checked="true"] .kelvin-switch-track { background: var(--kelvin-emerald-data); }
   .kelvin-appearance-switch[aria-checked="true"] .kelvin-switch-track span { transform: translateX(20px); }
   @media (prefers-reduced-motion: no-preference) {
+    .kelvin-switch-track { transition: background-color var(--kelvin-motion-control) var(--kelvin-ease-settle); }
     .kelvin-switch-track span { transition: transform var(--kelvin-motion-control) var(--kelvin-ease-settle); }
   }
 

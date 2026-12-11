@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useIconTurn } from './useIconTurn.js';
 import {
   Beaker, BookOpen, Box, ChartNoAxesCombined, ChevronRight, CircleHelp, ClipboardList,
   Component, Droplets, Fan, Flame, Gauge, Layers3, Leaf, ListFilter, Recycle, ShieldCheck,
@@ -57,12 +58,23 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
   const selected = options.find(([key]) => String(key) === String(value));
   const Icon = triggerIcon(label);
   const currentIdentity = selected && identities?.[selected[0]];
+  const turn = useIconTurn();
+  const previous = useRef(value);
+  useLayoutEffect(() => {
+    if (String(previous.current) === String(value)) return;
+    const prevIndex = options.findIndex(([key]) => String(key) === String(previous.current));
+    const nextIndex = options.findIndex(([key]) => String(key) === String(value));
+    previous.current = value;
+    turn.play(nextIndex < prevIndex ? -1 : 1, currentIdentity === 'cycle');
+  }, [value, options, currentIdentity, turn.play]);
   return (
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
         className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
-        {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} aria-hidden="true" className="shrink-0" />}
+        <span ref={turn.ref} className="kelvin-turn-glyph" aria-hidden="true">
+          {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} />}
+        </span>
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
           <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>

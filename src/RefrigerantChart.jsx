@@ -14,7 +14,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   const id = 'chart-directory-title';
   return (
     <section aria-labelledby={id} className="kelvin-chart-directory min-w-0 space-y-2">
-      <StudyPageHeader id={id} title="Refrigerants">
+      <StudyPageHeader id={id} title="Refrigerants" T={T} identity="refrigerantCollection">
         <StudyDisclosure T={T} label="How to read the chart" shortcut="guide" shortcutLabel="Read the chart" roomy>
           <div className={`space-y-2 pb-3 text-xs leading-relaxed ${T.sub}`}>
             <p><strong>Safety:</strong> A means lower toxicity; B means higher toxicity. The number describes flammability under the classification tests.</p>

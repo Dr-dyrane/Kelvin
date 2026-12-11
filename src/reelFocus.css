@@ -70,11 +70,17 @@
 }
 
 @layer components {
+  :is(.kelvin-brand-action,.kelvin-choice-press.kelvin-canvas-control):not(:disabled):active {
+    filter: brightness(.94);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-choice-press {
-      transition: scale var(--kelvin-motion-soft-press) var(--kelvin-ease-settle), color var(--kelvin-motion-soft-press) var(--kelvin-ease-settle);
+      transition: scale var(--kelvin-motion-soft-press) var(--kelvin-ease-settle),
+        color var(--kelvin-motion-soft-press) var(--kelvin-ease-settle),
+        background-color var(--kelvin-motion-soft-press) var(--kelvin-ease-settle),
+        filter var(--kelvin-motion-soft-press) var(--kelvin-ease-settle);
     }
-    .kelvin-choice-press:active { scale: .985; }
+    .kelvin-choice-press:active:not(:disabled) { scale: .985; }
     .kelvin-study-choice-panel, .kelvin-reel-answer { animation: kelvin-study-choices var(--kelvin-motion-sheet) var(--kelvin-ease-settle) both; }
   }
 }

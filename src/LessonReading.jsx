@@ -1,6 +1,6 @@
 import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { beatCopy } from './learningUI.jsx';
+import { beatCopy, StudyBlockHeading } from './learningUI.jsx';
 import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { formatStudyReference } from './studyCopy.js';
@@ -10,21 +10,17 @@ export function LessonReading({ chapter, beat, lens, T, sfx, visual = true }) {
   const exam = lens === 'exam';
   const playing = sfx.speaking === beat.id;
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <header className="kelvin-copy-group">
-      <div className="kelvin-reading-heading">
-        <div className="kelvin-copy-heading">
-          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
-          <h2 className="kelvin-type-title">{title}</h2>
-        </div>
-        <button type="button" aria-label={playing ? 'Stop reading' : 'Read aloud'} aria-pressed={playing}
-          onClick={() => sfx.speak(beat.id, [title, hook, ...(exam ? [beat.bayCue] : [])].filter(Boolean).join('. '))}
-          className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${playing ? T.chipOn : T.orb}`}>
-          {playing ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-        </button>
-      </div>
+    <StudyBlockHeading T={T} identity="chapter" quiet compact title={title}
+      context={`Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`} trailing={
+      <button type="button" aria-label={playing ? 'Stop reading' : 'Read aloud'} aria-pressed={playing}
+        onClick={() => sfx.speak(beat.id, [title, hook, ...(exam ? [beat.bayCue] : [])].filter(Boolean).join('. '))}
+        className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${playing ? T.chipOn : T.orb}`}>
+        {playing ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+      </button>
+    }>
       <p className="kelvin-type-body">{hook}</p>
       {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
-    </header>
+    </StudyBlockHeading>
     {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
   </section>;
 }

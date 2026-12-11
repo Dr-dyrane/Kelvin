@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
+import { pulseFeedback } from './practiceFeedback.js';
 
 export const useIso = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -61,9 +62,15 @@ export function useGlobalScrollLock(locked) {
 }
 export function useAudio(muted) {
   const ctx = useRef(null);
+  const lastPulse = useRef(-Infinity);
   const [speaking, setSpeaking] = useState(null);
-  const chime = useCallback((freqs, dur = 0.08, type = 'sine') => {
-    if (muted) return;
+  const chime = useCallback((kind, freqs, dur = 0.08, type = 'sine') => {
+    if (muted || document.visibilityState === 'hidden') return;
+    const now = performance.now();
+    // Repeated slider ticks and rapid taps should not restart the motor.
+    if ((kind !== 'tap' && kind !== 'key') || now - lastPulse.current >= 65) {
+      if (pulseFeedback(kind)) lastPulse.current = now;
+    }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -89,11 +96,11 @@ export function useAudio(muted) {
     } catch { setSpeaking(null); }
   }, [speaking]);
   return useMemo(() => ({
-    tap: () => chime([690], 0.022),
-    key: (n) => chime([440 + (Number(n) || 0) * 34], 0.03, 'triangle'),
-    pair: () => chime([587.33, 880], 0.07, 'triangle'),
-    ok: () => chime([523.25, 659.25, 783.99, 1046.5], 0.11, 'triangle'),
-    err: () => chime([220, 172], 0.11),
+    tap: () => chime('tap', [690], 0.022),
+    key: (n) => chime('key', [440 + (Number(n) || 0) * 34], 0.03, 'triangle'),
+    pair: () => chime('complete', [587.33, 880], 0.07, 'triangle'),
+    ok: () => chime('correct', [523.25, 659.25, 783.99, 1046.5], 0.11, 'triangle'),
+    err: () => chime('retry', [220, 172], 0.11),
     speaking, speak
   }), [chime, speak, speaking]);
 }

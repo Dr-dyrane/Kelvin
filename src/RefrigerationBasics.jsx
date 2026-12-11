@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
@@ -112,19 +112,19 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     <PhasePane phase={key} fadeOnly>
       <section className="kelvin-study-flow">
         {page === 'overview' ? <>
-          <header className="kelvin-copy-group">
-            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">See how an AC moves heat</h3>
+          <StudyBlockHeading T={T} identity="cycle" heading="h3" leadingRef={heading}
+            title="See how an AC moves heat" titleClass="kelvin-type-title focus:outline-none">
             <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
-          </header>
+          </StudyBlockHeading>
           <RouteOutline T={T} answers={answers} index={index} started={false} />
         </> : page === 'outline' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
           <RouteOutline T={T} answers={answers} index={index} started />
         </> : page === 'result' ? <>
-          <header className="kelvin-copy-group">
-            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">What you learned</h3>
+          <StudyBlockHeading T={T} identity={missed ? 'lessonReview' : 'lessonRemembered'} heading="h3" leadingRef={heading}
+            title="What you learned" titleClass="kelvin-type-title focus:outline-none">
             <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
-          </header>
+          </StudyBlockHeading>
           <div className="kelvin-identity-group kelvin-sheet-directory">
             {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
               title={short} value={answers[id] ? 'Got it' : 'Revisit'} onClick={() => dispatch({ type: 'review', id })} />)}
@@ -140,10 +140,10 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
             {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
           </button>
-          <header className="kelvin-copy-group">
-            <h3 ref={heading} tabIndex={-1} className="kelvin-type-title focus:outline-none">{page === 'learn' ? topic.title : question.stem}</h3>
+          <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
+            title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
             {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>}
-          </header>
+          </StudyBlockHeading>
           {page === 'learn' ? <>
             <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}

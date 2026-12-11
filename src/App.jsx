@@ -737,7 +737,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, online,
             nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
-          onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={() => openMemoryDirectory("study")} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
+          onFeedback={sfx.tap} onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={() => openMemoryDirectory("study")} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
         {/* TAB 1: PATH */}
@@ -929,11 +929,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'stories': storiesOpener.current = studyOptionsLaunch.current; sfx.tap(); setStoryCatalog(studyOptionsLaunch.current); break;
           }
         }} />}
-      {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} lens={lens} sfx={sfx} muted={muted} opener={memoryOpener}
+      {memoryCheck && <NextDayRecallSheet T={T} initialItem={memoryCheck.item} items={memoryItems} lens={lens} sfx={sfx} opener={memoryOpener}
         onClose={closeMemoryCheck} onAnswer={answerMemoryCheck} />}
       {quickRoundOpen && <QuickRound T={T} sfx={sfx} missedIds={missedIds} afterFirstLesson={quickRoundOpen === 'first-lesson'}
         daily={quickRoundOpen === 'daily' ? { dueChapter: nextReview?.num, nextChapter: missionTarget.num, basics: week.count === 0 } : undefined}
-        muted={muted} week={week} onCorrectMiss={correctQuickMiss} returnFocusRef={quickRoundLaunch}
+        week={week} onCorrectMiss={correctQuickMiss} returnFocusRef={quickRoundLaunch}
         onComplete={completeQuickRound} onClose={() => {
           const restorePath = quickRoundOpen === 'daily' && week.today;
           setQuickRoundOpen(false);

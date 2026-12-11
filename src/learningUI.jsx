@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { IdentityGlyph } from './StudyIdentity.jsx';
+import { IdentityGlyph, IdentityOrb } from './StudyIdentity.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
 
 export function PageFrame({ children, tab }) {
@@ -18,12 +18,31 @@ export function StudyTool({ identity, children, ...button }) {
   </button>;
 }
 
-export function StudyPageHeader({ id, title, note, children }) {
-  return <header className="kelvin-study-page-header">
-    <div className="min-w-0">
-      <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-screen">{title}</h1>
-      {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
+// A leading orb identifies the whole section. Keep title and explanation on
+// one text axis and let the action own its own row when space is tight.
+export function StudyBlockHeading({ T, identity, title, id, leadingRef, heading: Heading = 'h2',
+  titleClass = 'kelvin-type-title', context, children, trailing, quiet = false, compact = false }) {
+  return <header className="kelvin-block-heading" data-section-identity={identity}>
+    <IdentityOrb T={T} identity={identity} compact={compact} quiet={quiet} />
+    <div className="kelvin-copy-group">
+      <div className="kelvin-copy-heading">
+        {context && <p className={`kelvin-type-caption ${T.muted}`}>{context}</p>}
+        <Heading ref={leadingRef} tabIndex={leadingRef || id ? -1 : undefined} id={id} className={titleClass}>{title}</Heading>
+      </div>
+      {children}
     </div>
+    {trailing}
+  </header>;
+}
+
+export function StudyPageHeader({ id, title, note, children, T, identity }) {
+  return <header className="kelvin-study-page-header">
+    {identity ? <StudyBlockHeading T={T} identity={identity} compact quiet heading="h1" id={id}
+      title={title} titleClass="kelvin-type-screen">{note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}</StudyBlockHeading> :
+      <div className="min-w-0">
+        <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-screen">{title}</h1>
+        {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
+      </div>}
     {children && <div className="kelvin-study-page-actions">{children}</div>}
   </header>;
 }

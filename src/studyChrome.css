@@ -161,6 +161,15 @@
     min-inline-size: 0;
   }
   .kelvin-study-flow { gap: var(--kelvin-gap-block); }
+  .kelvin-block-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--kelvin-gap-related);
+    min-inline-size: 0;
+  }
+  .kelvin-block-heading > .kelvin-identity-orb { align-self: start; }
+  .kelvin-block-heading :is(h1,h2,h3) { overflow-wrap: anywhere; }
   .kelvin-copy-group { gap: var(--kelvin-gap-copy); }
   .kelvin-copy-heading { gap: var(--kelvin-gap-context); }
   .kelvin-study-flow > *, .kelvin-copy-group > * { min-inline-size: 0; }
@@ -210,7 +219,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     min-inline-size: 0;
     padding-inline: .25rem;
-    gap: .125rem;
+    gap: var(--kelvin-gap-context);
   }
   .kelvin-study-tool {
     display: flex;
@@ -396,7 +405,6 @@
   }
   .kelvin-lesson-footer-practice > button { inline-size: min(100%, 19rem); }
   .kelvin-reading-beat { padding: .125rem .25rem; }
-  .kelvin-reading-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;
     background-color: var(--kelvin-canvas-card, var(--kelvin-glass));

@@ -17,7 +17,7 @@ function freshSeed() {
   return String(Date.now()) + '-' + Math.random().toString(36).slice(2);
 }
 
-export default function QuickRound({ T, missedIds, onResult, onClose, returnFocusRef, afterFirstLesson, onComplete, sfx, daily, week, muted, onCorrectMiss }) {
+export default function QuickRound({ T, missedIds, onResult, onClose, returnFocusRef, afterFirstLesson, onComplete, sfx, daily, week, onCorrectMiss }) {
   const [state, setState] = useState(() => {
     const saved = restoreRoundState(db.get(QUICK_ROUND_KEY, null));
     return saved.attempt && saved.attempt.step < ROUND_SIZE ? saved : startQuickRound(saved, missedIds, freshSeed(), { afterFirstLesson, daily });
@@ -62,7 +62,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
     const next = answerRound(state, answer);
     if (next === state) return;
     const correct = answer === q.opts[0];
-    practiceFeedback(sfx, correct ? 'correct' : 'retry', muted);
+    practiceFeedback(sfx, correct ? 'correct' : 'retry');
     update(next);
     onResult(q.id, correct);
   }
@@ -91,7 +91,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
           if (review.picked !== null) return;
           const correct = index === activeReview.answer;
           const next = recordQuickRetry(state, review.id, correct);
-          practiceFeedback(sfx, correct ? 'correct' : 'retry', muted);
+          practiceFeedback(sfx, correct ? 'correct' : 'retry');
           setReview(previous => previous.picked === null ? { ...previous, picked: index } : previous);
           if (next !== state) {
             update(next);
@@ -116,7 +116,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
             const next = advanceRound(state);
             if (next === state) return;
             if (next.attempt.step === ROUND_SIZE) {
-              practiceFeedback(sfx, 'complete', muted);
+              practiceFeedback(sfx, 'complete');
               onComplete?.(attempt.seed, score);
             } else sfx.tap();
             update(next);
