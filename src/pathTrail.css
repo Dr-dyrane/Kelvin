@@ -448,7 +448,11 @@
     }
     .kelvin-path-story-content .kelvin-path-story-art::before {
       z-index: -1;
-      background: radial-gradient(ellipse at 47% 56%, color-mix(in srgb, var(--kelvin-surface) 80%, var(--trail-accent)), transparent 72%);
+      /* Place the drawing in front of the ribbon. Its center occludes the
+         receding turn while its feathered edges still blend into the card. */
+      background: radial-gradient(ellipse 50% 50% at 50% 50%,
+        color-mix(in srgb, var(--kelvin-surface) 90%, var(--trail-accent)) 70%,
+        transparent 100%);
     }
     .kelvin-path-story-action {
       inline-size: min(100%, 15rem);

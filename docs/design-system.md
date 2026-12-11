@@ -297,3 +297,9 @@ recede behind the artwork. The illustration alone glides into its focal
 position on scroll-timeline browsers. Reduce Motion keeps a static ribbon;
 high contrast hides decoration. No canvas, extra scroll listener, or changed
 touch target is needed for the phone effect.
+
+Illustrations reserve negative space between independent strokes. Use one
+outline per part, inset fills from the outline, end stems at their joins,
+and keep dials, grid lines, and open arrows from crossing adjacent symbols.
+On Path, the drawing sits on a softly feathered surface so the ribbon can
+pass behind it without showing through the linework.
