@@ -97,8 +97,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
-      <LessonContext T={T} step={step} total={3} onTopics={onTopics} onBack={back}
-      backLabel={step === 0 ? "Back to the explanation" : "Back to previous step"} />
+      <LessonContext T={T} step={step} total={3} onTopics={onTopics} />
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           {teaching ? <div className="kelvin-study-flow kelvin-course-intro">
@@ -143,7 +142,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
           {step === 0 && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
-      {!teaching && <LessonFooter T={T} disabled={!canAdvance} onClick={advance}>
+      {!teaching && <LessonFooter T={T} onBack={back} backLabel={step === 0 ? 'Back to the explanation' : 'Previous step'} disabled={!canAdvance} onClick={advance}>
         {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}
         <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction={step === 2 ? "done" : "next"} size={16} /></span>
       </LessonFooter>}

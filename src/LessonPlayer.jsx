@@ -186,7 +186,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   } : undefined;
 
   const comparing = guided && step === 0;
-  const next = <LessonFooter T={T} inline={comparing} disabled={!canNext} onClick={advance}>
+  const next = <LessonFooter T={T} inline={comparing} onBack={back} disabled={!canNext} onClick={advance}>
     <span>{comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
     <NavigationGlyph direction={step < total - 1 ? "next" : "done"} size={16} />
   </LessonFooter>;
@@ -197,7 +197,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(ch, event.currentTarget)} className={`kelvin-header-target rounded-full grid place-items-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
-      <LessonContext T={T} step={step} total={total} onTopics={onTopics} onBack={back} />
+      <LessonContext T={T} step={step} total={total} onTopics={onTopics} />
       <div ref={scroller} tabIndex={-1} className={`kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip ${comparing ? 'kelvin-lesson-compare' : ''}`}>
         <div ref={lessonBody} className="w-full max-w-xl mx-auto space-y-2">
           {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}

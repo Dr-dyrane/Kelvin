@@ -5,6 +5,7 @@ import { beatCopy, StudyBlockHeading } from './learningUI.jsx';
 import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { formatStudyReference } from './studyCopy.js';
+import { NavigationButton } from './SheetNavigation.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 
 export function LessonReading({ chapter, beat, lens, T, visual = true }) {
@@ -34,9 +35,12 @@ export function LessonDiagram({ chapter, T, sfx, lens }) {
   </StudyDisclosure>;
 }
 
-export function LessonFooter({ T, children, inline = false, ...button }) {
+export function LessonFooter({ T, children, inline = false, onBack, backLabel = 'Previous step', ...button }) {
   return <footer className={inline ? 'kelvin-lesson-inline-action' : 'kelvin-lesson-actions kelvin-lesson-footer kelvin-layer-actions'}>
-    <LessonNextAction T={T} {...button}>{children}</LessonNextAction>
+    {onBack ? <div className="kelvin-lesson-footer-pair">
+      <NavigationButton direction="previous" label={backLabel} onClick={onBack} />
+      <LessonNextAction T={T} {...button}>{children}</LessonNextAction>
+    </div> : <LessonNextAction T={T} {...button}>{children}</LessonNextAction>}
   </footer>;
 }
 

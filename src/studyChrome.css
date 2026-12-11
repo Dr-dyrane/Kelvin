@@ -417,6 +417,18 @@
     justify-content: center;
     padding-block: .375rem calc(.375rem + var(--safe-bottom));
   }
+  .kelvin-lesson-footer-pair {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-inline-size: min(100%, calc(11rem + 44px + .5rem));
+    max-inline-size: 100%;
+  }
+  .kelvin-lesson-footer-pair > .kelvin-lesson-next {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
   .kelvin-lesson-footer.kelvin-lesson-actions::after { content: none; }
   .kelvin-lesson-next {
     display: flex;
@@ -446,18 +458,6 @@
     margin-inline: auto;
     padding-inline: max(var(--kelvin-study-gutter), var(--safe-left)) max(var(--kelvin-study-gutter), var(--safe-right));
   }
-  .kelvin-lesson-back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    flex: none;
-    gap: .125rem;
-    padding-inline: .45rem;
-    border-radius: 999px;
-  }
-  .kelvin-lesson-context[data-centered] > :first-child { justify-content: center; }
   .kelvin-lesson-position {
     display: flex;
     flex-wrap: wrap;
