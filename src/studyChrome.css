@@ -247,7 +247,10 @@
   [data-kelvin-tab="reel"] .kelvin-study-page-actions > div { flex: 0 1 auto; }
   [data-kelvin-tab="lab"] .kelvin-study-page-actions { flex: 1 1 14rem; }
   .kelvin-search-sheet .kelvin-study-tool { padding-inline: .625rem; }
-  .kelvin-sheet-directory { background-color: var(--kelvin-directory-wash); }
+  .kelvin-sheet-directory {
+    background-color: var(--kelvin-directory-wash);
+    background-image: var(--kelvin-study-surface-shine);
+  }
   @media (hover: hover) {
     .kelvin-study-tool:hover {
       color: var(--kelvin-ink);
@@ -467,7 +470,8 @@
   .kelvin-reading-beat { padding: .125rem .25rem; }
   .kelvin-reading-figure {
     border-radius: 1.25rem;
-    background-color: var(--kelvin-canvas-card, var(--kelvin-glass));
+    background-color: var(--kelvin-canvas-inset-tint);
+    background-image: var(--kelvin-study-surface-shine);
     overflow: hidden;
   }
   .kelvin-reading-figure svg { max-block-size: 7.5rem; }

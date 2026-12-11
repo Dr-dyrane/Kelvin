@@ -79,6 +79,9 @@
 
 /* Broad cards pick up actual light from the study canvas behind them.
    Translucency does not depend on browser support for backdrop blur. */
+:root, :root[data-kelvin-appearance="dark"] {
+  --kelvin-study-surface-shine: linear-gradient(155deg, var(--kelvin-canvas-card-light), var(--kelvin-canvas-card-depth));
+}
 :root {
   --kelvin-canvas-card-tint: rgba(255, 255, 255, .58);
   --kelvin-canvas-card-light: rgba(255, 255, 255, .13);
@@ -92,6 +95,7 @@
   --kelvin-surface: #0c0610;
   --kelvin-reading-surface: #0c0610;
   --kelvin-card: #211828;
+  --kelvin-study-surface-shine: none;
   --kelvin-canvas-card-tint: var(--kelvin-card);
   --kelvin-canvas-card-light: transparent;
   --kelvin-canvas-card-depth: transparent;
@@ -109,8 +113,9 @@
   --kelvin-canvas-card-filter: blur(20px) saturate(120%);
 }
 
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root, :root[data-kelvin-appearance] {
+    --kelvin-study-surface-shine: none;
     --kelvin-canvas-card-tint: var(--kelvin-card);
     --kelvin-canvas-card-light: transparent;
     --kelvin-canvas-card-depth: transparent;
@@ -125,7 +130,7 @@
   .kelvin-feature-card.kelvin-canvas-card,
   .kelvin-page .kelvin-card:not(:where(.kelvin-card *, .rounded-full)) {
     background-color: var(--kelvin-canvas-card-tint);
-    background-image: linear-gradient(155deg, var(--kelvin-canvas-card-light), var(--kelvin-canvas-card-depth));
+    background-image: var(--kelvin-study-surface-shine);
     box-shadow: var(--kelvin-canvas-card-shadow);
     -webkit-backdrop-filter: var(--kelvin-canvas-card-filter);
     backdrop-filter: var(--kelvin-canvas-card-filter);

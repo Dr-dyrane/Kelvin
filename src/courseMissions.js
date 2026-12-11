@@ -113,6 +113,11 @@ export const COURSE_MISSIONS = Object.freeze({
 });
 
 export const getCourseMission = (id) => COURSE_MISSIONS[id];
+// Older drafts predate the explicit practice flag. A saved answer or later
+// step still implies that practice was open.
+export const resumesCoursePractice = draft =>
+  draft?.practiceOpen === true || draft?.prediction != null || (draft?.step ?? 0) > 0;
+
 export const usesCourseMission = (id, draft) => Boolean(getCourseMission(id) && (!draft || draft.kind === 'course-mission'));
 export function recommendPath({ resumed, dueList, missionTarget, deferred = [], completed = false }) {
   if (resumed) return { type: 'resume', chapter: resumed };

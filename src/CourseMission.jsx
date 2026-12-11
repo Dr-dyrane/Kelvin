@@ -16,7 +16,7 @@ import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
-import { getCourseMission } from './courseMissions.js';
+import { getCourseMission, resumesCoursePractice } from './courseMissions.js';
 
 const missionTools = {
   ch5: 'Cooling loop', ch7: 'Manifold', ch8: 'Vacuum gauge', ch9: 'Ozone demo',
@@ -30,7 +30,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const visualMission = pressurePilot || Boolean(benchCue);
   const toolLabel = missionTools[chapter.id];
   const [step, setStep] = useState(draft?.step ?? 0);
-  const [practiceOpen, setPracticeOpen] = useState(draft?.prediction != null || (draft?.step ?? 0) > 0);
+  const [practiceOpen, setPracticeOpen] = useState(() => resumesCoursePractice(draft));
   const teaching = step === 0 && !practiceOpen;
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
@@ -43,8 +43,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const focusClue = useRef(false);
   useLegacyOverlay(true, overlay, onClose);
   const titleId = useId();
-  useIso(() => onSave(chapter.id, { kind: 'course-mission', step, prediction, revealed, pick }),
-    [chapter.id, step, prediction, revealed, pick, onSave]);
+  useIso(() => onSave(chapter.id, { kind: 'course-mission', step, practiceOpen, prediction, revealed, pick }),
+    [chapter.id, step, practiceOpen, prediction, revealed, pick, onSave]);
   useEffect(() => { scroller.current?.scrollTo(0, 0); scroller.current?.focus({ preventScroll: true }); }, [step, teaching]);
 
   const canAdvance = step === 0 ? prediction !== null : step === 1 ? revealed : pick !== null;
@@ -97,13 +97,16 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
             <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} sfx={sfx} />
             <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
               onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
+            {chapter.id === 'ch9' && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
+              <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
+            </StudyDisclosure>}
           </div> : <LessonCardStack step={step}>
           <PhasePane phase={teaching ? 'teach' : 'try'}>
           {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
             pick={pick} transfer={mission.transfer} onPredict={predict} onReveal={reveal} onPick={choose} /> : <>
           {step === 0 && <CoreMissionScenario T={T} lens={lens} chapter={chapter.num} title={mission.title} hook={benchCue ? null : mission.hook} selected={prediction} onSelect={predict}
             visual={benchCue ? <CoreBenchArt chapterId={chapter.id} /> : null} />}
-          {step === 1 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] kelvin-study-flow ${T.card}`}>
+          {step === 1 && <section aria-labelledby={titleId} className={`kelvin-course-card kelvin-feature-card kelvin-study-flow ${T.canvasCard}`}>
             <h2 id={titleId} className="kelvin-type-title">{benchCue?.title ?? 'Spot the clue'}</h2>
             {benchCue ? <CoreBenchArt chapterId={chapter.id} revealed={revealed} /> : <CourseMissionArt chapterId={chapter.id} />}
             {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>{benchCue?.action ?? 'Reveal the clue'}</button>
@@ -114,7 +117,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
               </StudyDisclosure>
             </div>}
           </section>}
-          {step === 2 && <section aria-labelledby={titleId} className={`kelvin-course-card rounded-[28px] kelvin-study-flow ${T.card}`}>
+          {step === 2 && <section aria-labelledby={titleId} className={`kelvin-course-card kelvin-feature-card kelvin-study-flow ${T.canvasCard}`}>
             <header className="kelvin-copy-group">
               <h2 id={titleId} className="kelvin-type-title">A new situation</h2>
               <p className={`kelvin-type-body ${T.sub}`}>{mission.transfer.prompt}</p>

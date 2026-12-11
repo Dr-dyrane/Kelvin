@@ -453,3 +453,11 @@ title; exact drill stems and visible badges are not shortened.
 - Keep smaller shared type roles for supporting copy; keep text inputs large
   enough for mobile focus. Do not shrink exam stems or chart data globally
   to make screens look quieter.
+
+### December 10 regression and materials pass
+
+Compared the 22 Kelvin commits after `1993d7a` through `2c5b4f8` (U.S. Eastern date) with the app before that sequence. The published Core drill and exam banks, official P/T tables, refrigerant catalog, certification tracks, and Core manual passages were preserved. The Chapter 9 introduction deliberately changed how it explains the chlorine cycle; its UV-B health and environmental context is still available directly from the lesson. The original closed-book rules and scoring remain separate from teaching UI.
+
+Use canvas glass on the outside of guided practice and short answer cards, and a light wash for grouped rows on top of an already blurred sheet. Keep table rows, plots, answer choices, and accessibility fallbacks legible. Short refrigerant detail sheets size to their content under the phone cap, while the search and assessment sheets keep independent scrolling layouts.
+
+A Core mission now remembers that the learner opened practice even before their first answer. Earlier drafts still resume based on a stored answer or later step; the storage key and backup format did not change.

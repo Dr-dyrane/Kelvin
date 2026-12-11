@@ -30,7 +30,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
   const human = lens !== 'exam';
   const maxGwp = Math.max(gA.gwpNum, gB.gwpNum, 1);
   const approximateScale = !gases.every(g => exactGwp.test(g.gwp));
-  const surface = inSheet ? T.sheetCard : T.card;
+  const surface = `kelvin-feature-card ${T.canvasCard}`;
   const pickerInline = inSheet && !fixedPair;
   const showingPicker = pickerInline && slot !== null;
   const returnTo = useRef(null);
@@ -69,7 +69,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
     <PhasePane phase={showingPicker ? `gas-${slot}` : 'compare'} depth={showingPicker ? 1 : 0}>
       <div hidden={showingPicker} className="min-w-0 space-y-3">
         {!fixedPair && <>
-          <div className={`kelvin-identity-group ${surface}`}>
+          <div className="kelvin-identity-group kelvin-sheet-directory">
             {gases.map((gas, index) => <IdentityRow key={index} T={T} identity={refrigerantIdentity(gas.family)}
               title={SLOT_LABELS[index]} value={gas.ref} valueNote={gas.family}
               label={`${SLOT_LABELS[index]}: ${gas.ref}`} onClick={e => startPicking(index, e)} />)}
@@ -84,7 +84,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
             ))}
           </div>
         </>}
-        <section aria-label={human ? 'Warming comparison' : 'GWP comparison'} className={`rounded-2xl p-3.5 space-y-3 min-w-0 ${surface}`}>
+        <section aria-label={human ? 'Warming comparison' : 'GWP comparison'} className={`p-3.5 space-y-3 min-w-0 ${surface}`}>
           <div>
             <h3 className="kelvin-type-row-title">{human ? 'Warming compared with CO₂' : '100-year global warming potential (GWP)'}</h3>
             <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{approximateScale ? 'Bars are approximate for ranges and limits.' : 'CO₂ is the baseline (1).'}</p>
@@ -99,7 +99,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
             </div>
           </div>)}
         </section>
-        <section aria-label={human ? 'Where it’s used' : 'Safety and service'} className={`rounded-2xl p-3.5 space-y-2 min-w-0 ${surface}`}>
+        <section aria-label={human ? 'Where it’s used' : 'Safety and service'} className={`p-3.5 space-y-2 min-w-0 ${surface}`}>
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="kelvin-type-row-title">{active.ref} · {human ? 'Where it’s used' : 'Safety and service'}</h3>
             {!fixedPair && <button type="button" onClick={() => { sfx.pair(); setFocusIdx(index => 1 - index); }}

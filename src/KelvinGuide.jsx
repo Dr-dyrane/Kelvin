@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { IdentityRow } from './StudyIdentity.jsx';
-import { PhasePane } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { answerKelvinGuide, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
 
 const glass = 'kelvin-glass-clear kelvin-canvas-control';
@@ -47,11 +47,12 @@ export default function KelvinGuide({ T, onAction, guideContext }) {
           <IdentityRow key={prompt} T={T} identity={identity} title={title} compact onClick={()=>ask(prompt)} />
         )}
       </div> : <>
-        <section aria-labelledby={replyId} className={`min-w-0 space-y-1.5 rounded-[22px] px-3.5 py-3 ${T.sheetCard}`}>
-          <h2 id={replyId} ref={heading} tabIndex={-1} className="kelvin-type-title wrap-anywhere outline-none">{title}</h2>
-          <p className={`kelvin-type-body ${T.sub}`}>{body}</p>
-          {source && <p className={`kelvin-type-caption ${T.muted}`}>{source}</p>}
-        </section>
+        <StudySection T={T} compact aria-labelledby={replyId}>
+          <StudyBlockHeading T={T} identity="guide" id={replyId} leadingRef={heading} title={title} titleClass="kelvin-type-title outline-none" compact quiet>
+            <p className={`kelvin-type-body ${T.sub}`}>{body}</p>
+            {source && <p className={`kelvin-type-caption ${T.muted}`}>{source}</p>}
+          </StudyBlockHeading>
+        </StudySection>
         <div className="kelvin-identity-group kelvin-sheet-directory mt-2">
           {actions.map(action =>
             <IdentityRow key={action.id + (action.value ?? '')} T={T} identity={action.identity}

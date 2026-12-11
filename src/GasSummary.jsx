@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { PRESSURE_BANDS, refrigerantIdentity, safetyClass } from './studyIdentity.js';
@@ -49,7 +49,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
   }, [phase, visited, overview]);
 
   const title = overview ? gas.ref : phase === 'makeup' && exam ? 'Composition' : PHASES[phase];
-  return <ChoiceSheet T={T} label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
+  return <ChoiceSheet T={T} className="kelvin-content-sheet" label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
     containPageScroll onBack={overview ? undefined : () => move('overview')} backLabel={`Back to ${gas.ref} overview`}>
     <PhasePane phase={phase} depth={overview ? 0 : 1}>
       {overview ? <div ref={body} className="space-y-3">
@@ -60,7 +60,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
             <p className={`kelvin-type-caption ${T.sub}`}>{gas.family}</p>
           </div>
         </div>
-        <div className={`kelvin-identity-group ${T.sheetCard}`}>
+        <div className="kelvin-identity-group kelvin-sheet-directory">
           <IdentityRow T={T} identity={safe?.identity ?? 'safety'} actionId="safety" title={PHASES.safety} value={gas.ashrae} onClick={e => move('safety', e)} />
           <IdentityRow T={T} identity="warming" actionId="impact" title={PHASES.impact} onClick={e => move('impact', e)} />
           <IdentityRow T={T} identity="composition" actionId="makeup" title={exam ? 'Composition' : PHASES.makeup} onClick={e => move('makeup', e)} />
@@ -68,24 +68,25 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
         </div>
       </div> : <div ref={body} className="space-y-3">
         {phase === 'safety' && <>
-          <dl className={`kelvin-identity-group ${T.sheetCard}`}>
+          <dl className="kelvin-identity-group kelvin-sheet-directory">
             <Fact T={T} identity={safe?.identity ?? 'safety'} label={exam ? 'ASHRAE 34 safety class' : 'Safety class'}
               value={gas.ashrae} note={`${gas.ashrae.startsWith('A') ? 'Lower' : 'Higher'} toxicity · ${exam ? safe?.exam : safe?.learn}`} />
             <Fact T={T} identity="pressure" label={exam ? 'Pressure group at 104°F' : 'Pressure group'}
               value={gas.pressure} meter={PRESSURE_BANDS[gas.pressure]} />
           </dl>
-          <section className={`rounded-2xl p-3.5 ${T.sheetCard}`}>
-            <h4 className="kelvin-type-label">Service note</h4>
-            <p className={`kelvin-type-row-detail mt-1 ${T.sub}`}>{gas.rule}</p>
-          </section>
+          <StudySection T={T} compact>
+            <StudyBlockHeading T={T} identity="shopNotes" title="Service note" heading="h3" compact quiet>
+              <p className={`kelvin-type-caption ${T.sub}`}>{gas.rule}</p>
+            </StudyBlockHeading>
+          </StudySection>
         </>}
-        {phase === 'impact' && <dl className={`kelvin-identity-group ${T.sheetCard}`}>
+        {phase === 'impact' && <dl className="kelvin-identity-group kelvin-sheet-directory">
           <Fact T={T} identity="warming" label={exam ? '100-year GWP' : 'Warming compared with CO₂'}
             value={gas.gwp} note={exam ? 'CO₂ is the baseline (1).' : 'Compares the warming from the same amount of gas over 100 years.'} />
           <Fact T={T} identity="ozone" label={exam ? 'Ozone depletion potential (ODP)' : 'Impact on the ozone layer'}
             value={gas.odp} note="R-11 is the baseline (1)." />
         </dl>}
-        {phase === 'makeup' && <dl className={`kelvin-identity-group ${T.sheetCard}`}>
+        {phase === 'makeup' && <dl className="kelvin-identity-group kelvin-sheet-directory">
           <Fact T={T} identity={refrigerantIdentity(gas.family)} label="Family" value={gas.family} />
           <Fact T={T} identity="composition" label={exam ? 'Composition' : 'Ingredients'} value={gas.name} />
         </dl>}
