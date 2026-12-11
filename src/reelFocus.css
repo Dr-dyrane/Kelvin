@@ -2,8 +2,9 @@
   .kelvin-reel-layout {
     container-type: inline-size;
     --kelvin-reel-chrome-gain: 0px;
-    block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem + var(--kelvin-reel-chrome-gain));
-    min-block-size: calc(min(16rem, 54dvh) + var(--kelvin-reel-chrome-gain));
+    --kelvin-reel-underlap: 0px;
+    block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem + var(--kelvin-reel-chrome-gain) + var(--kelvin-reel-underlap));
+    min-block-size: calc(min(16rem, 54dvh) + var(--kelvin-reel-chrome-gain) + var(--kelvin-reel-underlap));
     display: flex;
     flex-direction: column;
     gap: min(.75rem, 16px);
@@ -23,7 +24,7 @@
     flex: 0 0 auto;
     /* Grow past one view for explanations or large text; don't clip a reel to
        the snapport. Oversized cards can still be scrolled within. */
-    min-block-size: calc(100% - var(--kelvin-reel-chrome-gain));
+    min-block-size: calc(100% - var(--kelvin-reel-chrome-gain) - var(--kelvin-reel-underlap));
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -61,7 +62,7 @@
 
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
-    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek) - var(--kelvin-reel-chrome-gain)); }
+    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek) - var(--kelvin-reel-chrome-gain) - var(--kelvin-reel-underlap)); }
   }
   @media (width >= 48rem) {
     .kelvin-reel-layout { block-size: calc(100dvh - 5rem); }
@@ -80,7 +81,16 @@
 }
 
 @media (width < 48rem) {
-  .kelvin-mobile-shell main[data-kelvin-tab="reel"] { padding-bottom: calc(5.375rem + var(--safe-bottom)); }
+  .kelvin-mobile-shell main[data-kelvin-tab="reel"] { padding-block-end: 0; }
+  .kelvin-reel-layout { --kelvin-reel-underlap: calc(9.5rem - var(--kelvin-top-controls-size) + var(--safe-bottom)); }
+  /* The next card continues under the dock's existing edge wash. A tail
+     the size of the underlap brings the last card's controls above it. */
+  .kelvin-reel-scroll::after {
+    content: "";
+    flex: 0 0 var(--kelvin-reel-underlap);
+    scroll-snap-align: end;
+    pointer-events: none;
+  }
 }
 
 @layer components {
@@ -152,9 +162,27 @@
       --kelvin-reel-chrome-gain: var(--kelvin-top-controls-size);
       margin-block-start: calc(0px - var(--kelvin-reel-chrome-gain));
     }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
     [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header > .kelvin-block-heading {
+      position: absolute;
       opacity: 0;
       pointer-events: none;
+    }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-study-page-actions {
+      justify-content: space-between;
+      flex-wrap: nowrap;
+    }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-next { flex: none; }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-card {
+      min-block-size: calc(var(--kelvin-reel-reading-height, calc(100% - var(--kelvin-reel-chrome-gain))) - var(--kelvin-reel-underlap));
+    }
+    @media (min-height: 700px) {
+      [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) {
+        min-block-size: calc(var(--kelvin-reel-reading-height, calc(100% - var(--kelvin-reel-chrome-gain))) - var(--kelvin-page-peek) - var(--kelvin-reel-underlap));
+      }
     }
   }
 }

@@ -132,14 +132,34 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
   const updateScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 3);
+    const last = el.lastElementChild;
+    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 3 ||
+      (last?.tagName === 'ARTICLE' && last.getBoundingClientRect().top <= el.getBoundingClientRect().top + 8));
   };
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     updateScroll();
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const resize = new ResizeObserver(updateScroll);
+    let expandedHeight = 0;
+    let measuredWidth = el.clientWidth;
+    function measure() {
+      updateScroll();
+      // Keep the snap points from the expanded feed when the compact bar
+      // gives the reader more space. Resizing doesn't change the active reel.
+      if (el.closest('[data-study-chrome="compact"]')) {
+        if (el.clientWidth !== measuredWidth) el.style.removeProperty('--kelvin-reel-reading-height');
+        return;
+      }
+      measuredWidth = el.clientWidth;
+      const height = el.clientHeight;
+      if (height > 0 && height !== expandedHeight) {
+        expandedHeight = height;
+        el.style.setProperty('--kelvin-reel-reading-height', height + 'px');
+      }
+    }
+    measure();
+    const resize = new ResizeObserver(measure);
     resize.observe(el);
     // Card growth (e.g. feedback) can change what fits, without resizing the scroller.
     for (const card of el.children) resize.observe(card);

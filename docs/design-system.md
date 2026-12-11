@@ -325,3 +325,8 @@ in Lab. Scrolling back restores the global controls. Reel gains viewport
 height without changing card heights or snap offsets. Focused Chart input
 and open sheets are protected from direction-triggered changes. Desktop
 and lesson sheet controls keep their own behavior.
+
+The compact Reel toolbar uses one row: filter left, Next right. The feed
+extends beneath the existing dock wash to the home edge. Keep card snap
+heights stable when the toolbar compacts, and leave a matching tail so the
+last card’s controls clear the dock.
