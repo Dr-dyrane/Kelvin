@@ -32,6 +32,10 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       frame = 0;
       const next = top(), delta = next - previous;
       previous = next;
+      if (document.querySelector('dialog[open]') || document.activeElement?.matches('.kelvin-chart-lookup input')) {
+        travel = 0;
+        return;
+      }
       if (tab === 'path' && nearTop !== (next < START)) {
         nearTop = next < START;
         setNearStart(nearTop);
@@ -43,7 +47,9 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       if (travel <= -UP) { travel = 0; setMinimized(false); }
       else if (next >= START && travel >= DOWN) {
         travel = 0;
-        if (performance.now() >= keepOpenUntil.current && !document.activeElement?.matches('.kelvin-dock-expanded button:focus-visible, [data-kelvin-destination="path"] .kelvin-mobile-header button:focus-visible')) setMinimized(true);
+        const focused = document.activeElement;
+        if (performance.now() >= keepOpenUntil.current &&
+          !focused?.matches('.kelvin-dock-expanded button:focus-visible, .kelvin-mobile-header button:focus-visible')) setMinimized(true);
       }
     };
     const requestCheck = () => {

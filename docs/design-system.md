@@ -317,3 +317,11 @@ learner’s tap and stops before the outdoor-coil prediction. Offline audio
 uses four short segments of the existing narrator. Captions remain available;
 skip and replay do not change scores or completion. Core and Type lesson
 actions share their visual treatment; Type sheets show the current phase.
+
+Mobile Reel, Chart, and Lab reuse the dock’s direction signal. Downward
+scrolling hides global chrome and keeps the relevant controls at hand:
+Next and filters on Reel, search and filter on Chart, the activity picker
+in Lab. Scrolling back restores the global controls. Reel gains viewport
+height without changing card heights or snap offsets. Focused Chart input
+and open sheets are protected from direction-triggered changes. Desktop
+and lesson sheet controls keep their own behavior.

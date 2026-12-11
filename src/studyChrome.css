@@ -551,3 +551,49 @@
   }
   .kelvin-reel-next-icon { display: grid; position: relative; place-items: center; inline-size: 2rem; block-size: 2rem; }
 }
+
+
+/* The dock and top tools share a direction signal. Document-scrolling pages
+   keep their layout; only the local control takes over the sticky position. */
+@layer components {
+  @media (width < 48rem) {
+    [data-study-chrome] {
+      --kelvin-top-controls-size: calc(var(--kelvin-chrome-target) + 1.375rem);
+      --kelvin-local-chrome-top: calc(var(--safe-top) + .625rem);
+    }
+    [data-study-chrome="compact"] .kelvin-mobile-header {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header),
+    [data-study-chrome="full"] .kelvin-chart-lookup:focus-within {
+      position: sticky;
+      inset-block-start: var(--kelvin-local-chrome-top);
+      isolation: isolate;
+      z-index: calc(var(--kelvin-z-chrome) - 1);
+    }
+    [data-study-chrome="full"] .kelvin-chart-lookup:focus-within {
+      inset-block-start: calc(var(--kelvin-local-chrome-top) + var(--kelvin-top-controls-size));
+    }
+    [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: calc(0px - var(--kelvin-local-chrome-top)) calc(0px - var(--kelvin-rail-right))
+        -.625rem calc(0px - var(--kelvin-rail-left));
+      background: linear-gradient(to bottom, var(--kelvin-ambient-base, var(--kelvin-surface)),
+        var(--kelvin-mask-top) 75%, transparent);
+      pointer-events: none;
+    }
+    [data-study-chrome="compact"] [data-kelvin-tab="lab"] > .kelvin-study-page-header > .kelvin-block-heading {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-study-chrome="full"] .kelvin-mobile-header,
+      [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header) {
+        animation: kelvin-path-chrome-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle);
+      }
+    }
+  }
+}

@@ -688,7 +688,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 
   return (
-    <div data-kelvin-destination={tab} data-path-chrome={tab === 'path' ? (dockMinimized ? 'track' : pathNearStart ? 'start' : 'controls') : undefined}
+    <div data-kelvin-destination={tab} data-study-chrome={tab !== 'path' ? (dockMinimized ? 'compact' : 'full') : undefined} data-path-chrome={tab === 'path' ? (dockMinimized ? 'track' : pathNearStart ? 'start' : 'controls') : undefined}
       className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside data-kelvin-background className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">

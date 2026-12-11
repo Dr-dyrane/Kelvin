@@ -1,8 +1,9 @@
 @layer components {
   .kelvin-reel-layout {
     container-type: inline-size;
-    block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem);
-    min-block-size: min(16rem, 54dvh);
+    --kelvin-reel-chrome-gain: 0px;
+    block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem + var(--kelvin-reel-chrome-gain));
+    min-block-size: calc(min(16rem, 54dvh) + var(--kelvin-reel-chrome-gain));
     display: flex;
     flex-direction: column;
     gap: min(.75rem, 16px);
@@ -22,7 +23,7 @@
     flex: 0 0 auto;
     /* Grow past one view for explanations or large text; don't clip a reel to
        the snapport. Oversized cards can still be scrolled within. */
-    min-block-size: 100%;
+    min-block-size: calc(100% - var(--kelvin-reel-chrome-gain));
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -60,7 +61,7 @@
 
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
-    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek)); }
+    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek) - var(--kelvin-reel-chrome-gain)); }
   }
   @media (width >= 48rem) {
     .kelvin-reel-layout { block-size: calc(100dvh - 5rem); }
@@ -141,4 +142,19 @@
     padding: 6px 14px;
   }
   .kelvin-reel-filter > button > :is(svg, [aria-hidden="true"]) { display: none; }
+}
+
+@layer components {
+  @media (width < 48rem) {
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout {
+      /* Trade the global header's room for a taller feed, but keep each
+         card's height and snap offsets identical when the toolbar changes. */
+      --kelvin-reel-chrome-gain: var(--kelvin-top-controls-size);
+      margin-block-start: calc(0px - var(--kelvin-reel-chrome-gain));
+    }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header > .kelvin-block-heading {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
 }
