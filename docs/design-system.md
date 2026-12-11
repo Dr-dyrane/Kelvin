@@ -283,3 +283,10 @@ adjacent card after native movement settles. Disable CSS snapping for touch
 so the browser cannot pull the outgoing card backward before the assist. The assist never intercepts
 the gesture or moves back over a completed fling. Oversized cards, zoomed
 views, modal sheets, desktop, and Reduce Motion keep their native behavior.
+
+On mobile Path, profile, Learn/Exam and Drills scroll away with the page.
+The existing track picker and Guide pin together below the top safe area.
+Both keep the same focus order and sheet triggers. Switching tracks starts
+at the new introduction; closing Guide keeps the current scroll position.
+The return swipe to the hero restores the original controls at the true
+top of the page. Other tabs and the desktop sidebar keep their own chrome.

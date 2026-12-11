@@ -238,15 +238,44 @@
       --kelvin-page-bottom: calc(6rem + var(--safe-bottom));
     }
     [data-kelvin-destination="path"] .kelvin-mobile-header {
-      background-image: linear-gradient(to bottom,
-        var(--kelvin-ambient-base, var(--kelvin-surface)) 45%,
-        var(--kelvin-mask-top) 78%, transparent);
+      /* Let the avatar and study controls leave in normal document flow. */
+      position: relative;
+      z-index: auto;
+      background-image: none;
+    }
+    .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start {
+      position: sticky;
+      inset-block-start: calc(var(--safe-top) + .625rem);
+      isolation: isolate;
+      flex-wrap: nowrap;
+    }
+    @media (width < 360px) {
+      /* Keep the selected track legible when text is enlarged on small phones. */
+      .kelvin-path-start .kelvin-turn-glyph .kelvin-identity-orb {
+        inline-size: 27px;
+        block-size: 27px;
+      }
+      .kelvin-path-start .kelvin-track-progress > svg { display: none; }
+    }
+    .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: calc(0px - var(--safe-top) - .625rem) calc(0px - var(--kelvin-rail-right))
+        -.625rem calc(0px - var(--kelvin-rail-left));
+      background: linear-gradient(to bottom, var(--kelvin-ambient-base, var(--kelvin-surface)),
+        var(--kelvin-mask-top) 72%, transparent);
+      pointer-events: none;
+    }
+    .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-page {
+      margin-block-start: var(--kelvin-gap-related);
     }
     .kelvin-path-hero-page {
       container-type: inline-size;
       display: flex;
       flex-direction: column;
-      min-block-size: var(--kelvin-path-page-height);
+      /* The track row used to be inside this card. Keep the same peek. */
+      min-block-size: calc(var(--kelvin-path-page-height) - var(--kelvin-chrome-target) - var(--kelvin-gap-related));
       gap: var(--kelvin-gap-related);
     }
     .kelvin-path-hero-page .kelvin-next-up {
@@ -347,7 +376,8 @@
     /* One native scrolling surface, not a gesture interceptor. Tall or
        zoomed content can still move normally between snap points. */
     :root:has(main[data-kelvin-tab="path"]) { scroll-snap-type: y proximity; }
-    .kelvin-path-hero-page, .kelvin-path-story { scroll-snap-align: start; }
+    [data-kelvin-destination="path"] .kelvin-mobile-header,
+    .kelvin-path-story { scroll-snap-align: start; }
     @media (any-pointer: coarse) {
       /* Touch has one settle owner. Otherwise WebKit can snap the outgoing
          card back into place before the directional assist advances. */
@@ -433,4 +463,13 @@
 @keyframes kelvin-path-art-glide {
   from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 15px, -40px); }
   to { transform: perspective(560px) translate3d(0, 0, 0); }
+}
+
+@layer utilities {
+  @media (width < 360px) {
+    .kelvin-path-start > button[aria-expanded] {
+      gap: .25rem;
+      padding-inline: .5rem;
+    }
+  }
 }

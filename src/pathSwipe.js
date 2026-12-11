@@ -1,5 +1,6 @@
 const SETTLE_MS = 64;
-const CARD = '.kelvin-path-hero-page, [data-path-stop]';
+const HERO = '.kelvin-path-hero-page';
+const CARD = HERO + ', [data-path-stop]';
 
 export function shortSwipeDirection(dx, dy, visibleHeight) {
   const distance = Math.abs(dy);
@@ -54,7 +55,9 @@ export function attachPathSwipe(nav) {
     const available = (dock?.getBoundingClientRect().top ?? window.innerHeight) - top;
     // Keep unrestricted scrolling for larger text, landscape, or a card
     // with more content than fits above the dock.
-    if (Math.abs(rect.top - top) > 60 || rect.height > available + 5 || available < 260) return;
+    const aligned = card.matches(HERO) ? window.scrollY < 60 : Math.abs(rect.top - top) <= 60;
+    const fits = card.matches(HERO) ? rect.bottom <= top + available + 5 : rect.height <= available + 5;
+    if (!aligned || !fits || available < 260) return;
     const point = event.touches[0];
     gesture = { card, from: window.scrollY, x: point.clientX, y: point.clientY,
       id: point.identifier, available };
@@ -67,8 +70,9 @@ export function attachPathSwipe(nav) {
     const { neighbor, from, direction } = intent;
     if (!neighbor.isConnected) return;
     const now = window.scrollY;
-    const to = Math.max(0, Math.min(document.scrollingElement.scrollHeight - window.innerHeight,
-      now + neighbor.getBoundingClientRect().top - offset()));
+    const to = neighbor.matches(HERO) ? 0
+      : Math.max(0, Math.min(document.scrollingElement.scrollHeight - window.innerHeight,
+        now + neighbor.getBoundingClientRect().top - offset()));
     const destination = adjacentPathStop({ from, to, now, direction });
     if (destination !== null) window.scrollTo({ top: destination, behavior: 'smooth' });
   }

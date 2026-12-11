@@ -26,13 +26,22 @@ const TRACK_TOPICS = { core: 'Refrigeration foundations', type1: 'Small applianc
 
 export function PathStart({ T, tracks, active, onSelect, onGuide, meet }) {
   const current = tracks.find(track => track.id === active);
-  return <div className="kelvin-path-start">
-    <StudyPicker T={T} label="Study track" value={active} onChange={onSelect} concise
+  function switchTrack(value) {
+    onSelect(value);
+    // A different track starts at its own introduction, not at the old
+    // track’s pixel offset. Let the picker close and restore focus first.
+    if (window.matchMedia('(width < 48rem)').matches) {
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    }
+  }
+  return <div className="kelvin-path-start kelvin-layer-chrome">
+    <StudyPicker T={T} label="Study track" value={active} onChange={switchTrack} concise
       fit identities={TRACK_IDENTITIES} previewDetails
       options={tracks.map(({ id, title, done, total }) => [id, title, TRACK_TOPICS[id], `${done}/${total}`])}
       indicator={current && <TrackProgress done={current.done} total={current.total} />} />
     {onGuide && <StudyTool identity="guide" aria-haspopup="dialog" aria-label="Open Kelvin Guide" onClick={onGuide}>
-      {meet ? 'Meet Kelvin' : 'Guide'}
+      <span className="md:hidden">Guide</span>
+      <span className="hidden md:inline">{meet ? 'Meet Kelvin' : 'Guide'}</span>
     </StudyTool>}
   </div>;
 }

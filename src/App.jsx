@@ -734,7 +734,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* Main Content Column */}
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
+        <header className={`kelvin-mobile-header grid md:hidden kelvin-layer-chrome ${tab === "path" ? "" : `sticky top-0 ${T.topMask}`}`}>
             <div className="relative kelvin-header-target">
               <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
               {!online && <span role="status" title="Offline; your study material is still available"
@@ -769,9 +769,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
+            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
+              onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
             <div className="kelvin-path-hero-page">
-              <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
-                onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
                   actionRef={pathAction} onOpen={openTypeMission}
