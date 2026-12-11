@@ -15,6 +15,7 @@ import { LessonFooter, LessonPracticeAction, LessonReading } from './LessonReadi
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
+import CoreWorkedExample from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -103,6 +104,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <div className="mx-auto max-w-xl space-y-3">
           {teaching ? <div className="kelvin-study-flow kelvin-course-intro">
             <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} />
+            <CoreWorkedExample chapterId={chapter.id} lens={lens} T={T} />
             <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
               onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
             {chapter.id === 'ch9' && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">

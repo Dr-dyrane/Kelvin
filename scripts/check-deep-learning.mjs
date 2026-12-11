@@ -73,6 +73,12 @@ for (const width of only ? [320] : [320,390]) {
     async function mission(id, data) {
       const n=Number(id.slice(2));
       let lesson=await chapter(n);
+      if(n===9||n===10){
+        const comparison=lesson.getByRole('list',{name:'Worked comparison'});
+        assert.equal(await comparison.getByRole('listitem').count(),2);
+        await comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true}).waitFor();
+        await fit(lesson,id+' worked comparison');
+      }
       await click(n===9?'Try an ozone question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');

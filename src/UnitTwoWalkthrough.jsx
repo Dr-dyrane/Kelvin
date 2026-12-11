@@ -16,7 +16,8 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
   const [full, setFull] = useState(false);
   const [row, setRow] = useState(CASE.saturation);
   const [check, setCheck] = useState(null);
-  const [picked, setPicked] = useState(null);
+  const [picks, setPicks] = useState({});
+  const picked = picks[check] ?? null;
   const heading = useRef(null);
   const sheetTitle = useRef(null);
   const detailButton = useRef(null);
@@ -41,7 +42,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     pendingFocus.current = 'heading';
     setFull(false);
     setCheck(null);
-    setPicked(null);
+    setPicks({});
     setRow(CASE.saturation);
     setStep(index);
   }
@@ -55,17 +56,16 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
   function moveCheck(next) {
     sfx.tap();
     pendingFocus.current = 'heading';
-    setPicked(null);
     setCheck(next);
   }
   function answer(value) {
     if (picked !== null) return;
-    setPicked(value);
-    if (value === WALKTHROUGH_CHECKS[check]?.answer) sfx.ok();
+    setPicks(previous => ({ ...previous, [check]: value }));
+    if (value >= 0 && value === WALKTHROUGH_CHECKS[check]?.answer) sfx.ok();
     else sfx.tap();
   }
-  const back = full ? toggleReference : checking ? () => jump(2) : step > 0 ? () => jump(step - 1) : onBack;
-  const backLabel = full ? 'Back to worked example' : checking ? 'Back to gauges' : step > 0 ? 'Previous step' : 'Back to study diagrams';
+  const back = full ? toggleReference : checking ? () => check > 0 ? moveCheck(check - 1) : jump(2) : step > 0 ? () => jump(step - 1) : onBack;
+  const backLabel = full ? 'Back to worked example' : checking ? check > 0 ? 'Previous check' : 'Back to gauges' : step > 0 ? 'Previous step' : 'Back to study diagrams';
   const footer = <div className="space-y-1">
     {checking && <button type="button" onClick={() => compare ? jump(2) : picked === null ? answer(-1) : moveCheck(check + 1)}
       className={`${action} w-full ${T.primary}`}>

@@ -11,4 +11,10 @@ export const WALKTHROUGH_CHECKS = [
     answer: 2,
     clue: 'The clamp measures the pipe. The chart gives saturation temperature. The difference, 52°F − 40°F, is 12°F of superheat.',
   },
+  {
+    stem: 'Can you trace the whole cooling loop?',
+    prompt: 'Start at the indoor coil. Name the next three parts and where pressure rises and falls. Think it through, say it, or jot it down.',
+    model: 'Indoor coil → compressor (pressure rises) → outdoor coil → metering device (pressure drops) → back to the indoor coil.',
+    clue: 'In cooling mode, the indoor coil picks up heat and the outdoor coil releases it. The compressor and metering device are the points where the pressure changes between sides.',
+  },
 ];

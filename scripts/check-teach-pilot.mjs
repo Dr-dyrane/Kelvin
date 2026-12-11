@@ -79,6 +79,15 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await click('Next example',recall);
     await click('Show explanation',recall);
     await recall.getByRole('status').filter({hasText:/52°F/}).waitFor();
+    await click('Next example',recall);
+    await recall.getByRole('heading',{name:'Can you trace the whole cooling loop?'}).waitFor();
+    assert.equal(await recall.getByRole('group',{name:'Answer choices'}).count(),0);
+    assert.equal(await recall.getByText(/compressor \(pressure rises/).count(),0);
+    await click('Show explanation',recall);
+    await recall.getByRole('status').filter({hasText:/compressor \(pressure rises/}).waitFor();
+    await click('Previous check',recall);
+    await recall.getByRole('status').filter({hasText:/52°F/}).waitFor();
+    await click('Next example',recall);
     await click('Compare answers',recall);
     const key=view('Your answer guide');
     await layout('Your answer guide');
