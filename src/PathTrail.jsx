@@ -3,7 +3,9 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Flag } from 'lucide-react';
 import { PathChapterArt } from './PathStart.jsx';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
-import { IdentityOrb } from './StudyIdentity.jsx';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import { StudyTool } from './learningUI.jsx';
 import { lessonStatus } from './lessonProgress.js';
 import { attachTrailSpotlight } from './trailSpotlight.js';
 import { attachTrailSettle } from './trailSettle.js';
@@ -16,6 +18,55 @@ const WAYPOINTS = [
   'chapter', 'equipment', 'question', 'exam', 'cycle', 'ptTable', 'pressure', 'vacuum',
   'ozone', 'safety', 'blend', 'storyOil', 'chapter', 'storyRecovery', 'vacuum', 'tank',
 ];
+
+const chapterIdentity = chapter => chapter.identity ?? WAYPOINTS[chapter.num - 1] ?? 'chapter';
+const chapterLabel = (chapter, labels) => labels?.[chapter.num - 1] ?? chapter.label;
+const checkpointId = id => `kelvin-path-checkpoint-${id}`;
+
+export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef(null);
+  function jump(chapter) {
+    setOpen(false);
+    requestAnimationFrame(() => {
+      const checkpoint = document.getElementById(checkpointId(chapter.id));
+      if (!checkpoint) return;
+      // A direct choice shouldn't animate across 15 unrelated cards.
+      checkpoint.scrollIntoView({ block: 'start', behavior: 'instant' });
+      checkpoint.querySelector('[data-path-lesson]')?.focus({ preventScroll: true });
+    });
+  }
+  return <>
+    <h2 className="kelvin-path-index-title">
+      <StudyTool identity="specialties" aria-haspopup="dialog" aria-expanded={open}
+        aria-label={`Open ${title} index`} onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        {title} <NavigationGlyph direction="picker" size={13} />
+      </StudyTool>
+    </h2>
+    <ChoiceSheet T={T} open={open} side="right" studyHeight label={`${title} index`} returnFocusRef={opener} onClose={() => setOpen(false)}>
+      <p className={`kelvin-type-caption ${T.sub}`}>Choose a lesson to jump to its card.</p>
+      {units.map(unit => <section key={unit.uId} className="kelvin-copy-group">
+        <h3 className="kelvin-type-headline">{unitLabels?.[unit.uId] ?? unit.title}</h3>
+        <div className="kelvin-identity-group kelvin-sheet-directory">
+          {unit.chs.map(chapter => <IdentityRow key={chapter.id} T={T} identity={chapterIdentity(chapter)}
+            title={chapterLabel(chapter, labels)} detail={mastery[chapter.id]?.ts ? 'Finished' : undefined}
+            value={chapter.num} describeValue compact onClick={() => jump(chapter)} />)}
+        </div>
+      </section>)}
+    </ChoiceSheet>
+  </>;
+}
+
+function StoryRibbon({ reverse }) {
+  const curve = 'M36 0 C36 72 272 93 272 226 S133 375 324 500';
+  return <svg className="kelvin-path-story-ribbon" aria-hidden="true" focusable="false"
+    viewBox="0 0 360 500" preserveAspectRatio="none">
+    <g transform={reverse ? 'translate(360 0) scale(-1 1)' : undefined}>
+      <path d={curve} className="kelvin-path-ribbon-volume" />
+      <path d={curve} className="kelvin-path-ribbon-thread" />
+    </g>
+  </svg>;
+}
 
 function trackFor(positions) {
   let path = `M ${positions[0]} 0 V ${FIRST_Y}`;
@@ -81,33 +132,38 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const applied = Boolean(mastery[chapter.id]?.appliedAt);
             const done = state === 'remembered' || applied || Boolean(typeName && state === 'finished');
             const current = missionId === chapter.id;
-            const identity = done ? 'lessonRemembered' : state === 'practice' ? 'lessonReview'
-              : chapter.identity ?? WAYPOINTS[chapter.num - 1] ?? 'chapter';
-            const label = human ? labels[chapter.num - 1] ?? chapter.label : chapter.label;
+            const identity = done ? 'lessonRemembered' : state === 'practice' ? 'lessonReview' : chapterIdentity(chapter);
+            const label = chapterLabel(chapter, human ? labels : undefined);
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
-            if (paged) return <li key={chapter.id} className={`kelvin-path-story kelvin-feature-card ${T.canvasCard}`}
-              data-path-stop={chapter.id} data-pattern={index % 2 ? 'right' : 'left'}>
-              <div className="kelvin-path-story-top">
-                <IdentityOrb T={T} identity={identity} compact featured={current && !done} />
-                <span className="kelvin-type-caption">{typeName ? `${typeName} · Lesson ${chapter.num}` : `Chapter ${chapter.num}`}</span>
-              </div>
-              {index === 0 && unitHeader}
-              <button type="button" className="kelvin-path-story-content kelvin-choice-press"
-                aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
-                aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
-                aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
-                <PathChapterArt T={T} chapter={chapter} type={Boolean(typeName)} />
-                <span className="kelvin-type-display kelvin-path-story-title">{label}</span>
-                {status && <span id={gradient + chapter.id} className={`kelvin-type-caption ${T.sub}`}>{status}</span>}
-                <span className={`kelvin-path-story-action kelvin-type-label ${T.chip}`}>
-                  Open lesson <NavigationGlyph direction="next" size={15} />
-                </span>
-              </button>
-            </li>;
+            if (paged) {
+              const reverse = (chapter.num - (typeName ? 1 : 2)) % 2 !== 0;
+              return <li key={chapter.id} id={checkpointId(chapter.id)} className={`kelvin-path-story kelvin-feature-card ${T.canvasCard}`}
+                data-path-stop={chapter.id} data-pattern={reverse ? 'right' : 'left'}>
+                <StoryRibbon reverse={reverse} />
+                <header className="kelvin-path-story-top">
+                  <IdentityOrb T={T} identity={identity} compact featured={current && !done} />
+                  <div className="min-w-0">
+                    <h3 className="kelvin-type-title kelvin-path-story-title">{label}</h3>
+                    <p className={`kelvin-type-small ${T.sub}`}>{typeName ? `${typeName} · Lesson ${chapter.num}` : `Chapter ${chapter.num}`}</p>
+                  </div>
+                </header>
+                {index === 0 && unitHeader}
+                <div className="kelvin-path-story-content">
+                  <PathChapterArt T={T} chapter={chapter} type={Boolean(typeName)} />
+                  {status && <span id={gradient + chapter.id} className={`kelvin-type-caption ${T.sub}`}>{status}</span>}
+                  <button type="button" data-path-lesson aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
+                    aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
+                    aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}
+                    className={`kelvin-path-story-action kelvin-choice-press kelvin-type-label ${current ? T.primary : T.chip}`}>
+                    Open lesson <NavigationGlyph direction="next" size={15} />
+                  </button>
+                </div>
+              </li>;
+            }
             return (
-              <li key={chapter.id} className="kelvin-trail-stop" style={{ '--trail-x': positions[index] + '%' }} data-side={index % 2 === 0 ? 'left' : 'right'}>
-                <button type="button" aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
+              <li key={chapter.id} id={checkpointId(chapter.id)} className="kelvin-trail-stop" style={{ '--trail-x': positions[index] + '%' }} data-side={index % 2 === 0 ? 'left' : 'right'}>
+                <button type="button" data-path-lesson aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
                   aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                   aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}>
                   <span className="kelvin-trail-waypoint" aria-hidden="true">

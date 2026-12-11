@@ -269,3 +269,11 @@ no competing scripted Path settle on phone. Let cards grow for larger text;
 Reduce Motion keeps the same order and content with no snapping or depth
 animation. Keep desktop's compact connected trail and leave dense reference
 and assessment views alone.
+
+The mobile chapter index is the compact counterpart to the illustrated trail:
+use the same titles and completion data, jump directly to the chosen chapter,
+and focus its action without an animated tour through intervening pages. The
+ribbon is decorative, keeps its direction across cards, and doesn't receive
+gestures. Animate artwork position rather than the card, text, hit targets,
+or blur. On phones the story cards use translucent tonal fills without
+live backdrop blur; navigation retains the glass material.

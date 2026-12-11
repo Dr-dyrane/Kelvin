@@ -46,7 +46,7 @@ import { recallSection, recallTitle } from './recallCases.js';
 import { typeRecallId } from './learningRecall.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
-import PathTrail from './PathTrail.jsx';
+import PathTrail, { TrailIndex } from './PathTrail.jsx';
 import { PathStart } from './PathStart.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import UnitTopicsSheet from './UnitTopicsSheet.jsx';
@@ -801,7 +801,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                 </button>}
 
               </>}
-              <TrailTools title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
+              <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
+                units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
+                unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
                 onStart={!typeTrail && basicsPrimary ? openCoreMission : undefined} />
             </div>
             {typeTrail ? (
@@ -997,10 +999,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 }
 
-function TrailTools({ title, onOpen, onStart }) {
+function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onStart }) {
   return <header className="kelvin-path-trail-bar">
-    <h2 className="kelvin-type-headline">{title}</h2>
-    {onStart && <StudyTool identity="chapter" aria-haspopup="dialog" onClick={onStart}>Start Core lessons</StudyTool>}
+    <TrailIndex {...{ T, title, units, labels, unitLabels, mastery }} />
+    {onStart && <StudyTool identity="chapter" aria-label="Start Core lessons" aria-haspopup="dialog" onClick={onStart}>Start Core</StudyTool>}
     <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
   </header>;
 }

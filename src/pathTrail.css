@@ -234,7 +234,7 @@
       /* Leave a deliberate preview of the next checkpoint above the dock.
          Use the stable short viewport so Safari chrome doesn't resize a card
          mid-swipe. Height is a minimum; readable text is never clipped. */
-      --kelvin-path-page-height: max(19rem, calc(100svh - var(--safe-top) - var(--safe-bottom) - 9rem - var(--kelvin-page-peek)));
+      --kelvin-path-page-height: max(19rem, calc(100svh - var(--safe-top) - var(--safe-bottom) - 9.75rem - var(--kelvin-page-peek)));
       --kelvin-page-bottom: calc(6rem + var(--safe-bottom));
     }
     [data-kelvin-destination="path"] .kelvin-mobile-header {
@@ -347,7 +347,7 @@
     /* One native scrolling surface, not a gesture interceptor. Tall or
        zoomed content can still move normally between snap points. */
     :root:has(main[data-kelvin-tab="path"]) { scroll-snap-type: y proximity; }
-    .kelvin-path-hero-page, .kelvin-path-story { scroll-snap-align: start; scroll-snap-stop: always; }
+    .kelvin-path-hero-page, .kelvin-path-story { scroll-snap-align: start; }
 
     @supports (animation-timeline: view()) {
       .kelvin-path-story-art {
@@ -361,4 +361,71 @@
 @keyframes kelvin-path-art-arrive {
   from { transform: perspective(500px) translate3d(0, 14px, -25px); }
   to { transform: perspective(500px) translate3d(0, 0, 0); }
+}
+
+@layer components {
+  .kelvin-path-index-title { flex: 1 1 auto; }
+  .kelvin-path-index-title .kelvin-study-tool { justify-content: flex-start; color: var(--kelvin-ink); }
+  .kelvin-path-index-title .kelvin-study-tool > span { display: inline-flex; align-items: center; gap: .3125rem; }
+  @media (width < 48rem) {
+    .kelvin-page .kelvin-path-story.kelvin-canvas-card {
+      position: relative;
+      isolation: isolate;
+      /* Only the dock and controls need live glass while swiping past art.
+         Preserve the translucent fill, without a viewport of live blur. */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .kelvin-path-story-ribbon {
+      position: absolute;
+      inset: 0 0 auto;
+      inline-size: 100%;
+      block-size: calc(100% + var(--kelvin-gap-related));
+      z-index: -1;
+      fill: none;
+      color: var(--trail-accent);
+      pointer-events: none;
+    }
+    .kelvin-path-story-ribbon path { vector-effect: non-scaling-stroke; }
+    .kelvin-path-ribbon-volume { stroke: currentColor; stroke-width: 12px; opacity: .10; }
+    .kelvin-path-ribbon-thread { stroke: currentColor; stroke-width: 2px; opacity: .32; }
+    .kelvin-path-trail-bar .kelvin-study-tool > svg { inline-size: 14px; block-size: 14px; }
+    .kelvin-path-story-top { align-items: start; }
+    .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: pretty; }
+    .kelvin-path-story-top .kelvin-type-small { margin-block-start: .2em; }
+    .kelvin-path-story-content { padding-block: clamp(.75rem, 3svh, 1.5rem); }
+    .kelvin-path-story-content .kelvin-path-story-art {
+      isolation: isolate;
+      min-block-size: clamp(7rem, 26svh, 13rem);
+    }
+    .kelvin-path-story-content .kelvin-path-story-art svg.kelvin-study-vignette {
+      block-size: clamp(7rem, 24svh, 12rem);
+    }
+    .kelvin-path-story-content .kelvin-path-story-art::before {
+      z-index: -1;
+      background: radial-gradient(ellipse at 47% 56%, color-mix(in srgb, var(--kelvin-surface) 80%, var(--trail-accent)), transparent 72%);
+    }
+    .kelvin-path-story-action {
+      inline-size: min(100%, 15rem);
+      padding-inline: .875rem;
+    }
+    :root[data-kelvin-appearance="contrast"] .kelvin-path-story-ribbon,
+    :root[data-kelvin-appearance="contrast"] .kelvin-path-story-art::before { display: none; }
+  }
+
+  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="left"] .kelvin-path-story-art { --kelvin-path-art-entry: -.875rem; }
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="right"] .kelvin-path-story-art { --kelvin-path-art-entry: .875rem; }
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story-art {
+        animation-name: kelvin-path-art-glide;
+        animation-range: entry 0% cover 52%;
+      }
+      :root[data-kelvin-appearance="contrast"] .kelvin-path-story-art { animation: none; }
+    }
+  }
+}
+@keyframes kelvin-path-art-glide {
+  from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 15px, -40px); }
+  to { transform: perspective(560px) translate3d(0, 0, 0); }
 }
