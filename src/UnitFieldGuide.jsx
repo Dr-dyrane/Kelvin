@@ -56,7 +56,7 @@ export function UnitFieldGuideHeader({ T, onOpen, unitId, title, headingId, prog
   const primary = walkthrough ? { id: 'pages34', hint: WALKTHROUGH_TITLE, label: WALKTHROUGH_TITLE }
     : entries.length === 1 ? { id: entries[0].id, hint: entries[0].short, label: entries[0].title } : null;
   const showTopics = !primary && Boolean(onTopics);
-  const identity = entries[0]?.identity ?? fallbackIdentity;
+  const identity = unitId === 'u1' ? 'guide' : entries[0]?.identity ?? fallbackIdentity;
   const shortcuts = entries.length > 1 ? entries : [];
   const titleContent = <>
     {walkthrough ? <GuideDepthCue T={T} identity={identity} /> : <IdentityOrb identity={identity} T={T} compact quiet />}

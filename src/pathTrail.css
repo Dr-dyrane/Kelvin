@@ -4,7 +4,7 @@
     padding-block-start: .25rem;
   }
   .kelvin-path-unit {
-    --trail-stop-height: 104px;
+    --trail-stop-height: 88px;
     --trail-waypoint-size: 56px;
     position: relative;
     min-inline-size: 0;
@@ -132,33 +132,11 @@
     translate: 0 -50%;
     overflow-wrap: anywhere;
     pointer-events: none;
-    opacity: 0;
+    color: var(--kelvin-secondary);
   }
-  .kelvin-path-trail:not([data-trail-spotlight]) .kelvin-trail-stop > button[aria-current="step"] .kelvin-trail-caption,
   .kelvin-trail-stop[data-trail-spotlight] .kelvin-trail-caption,
-  .kelvin-trail-stop > button:focus-visible .kelvin-trail-caption {
-    --trail-title-reveal: 0%;
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .kelvin-trail-caption { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .kelvin-path-trail:has(.kelvin-trail-stop > button:focus-visible) .kelvin-trail-stop > button:not(:focus-visible) .kelvin-trail-caption {
-      --trail-title-reveal: 100%;
-      opacity: 0;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .kelvin-path-trail:not(:has(.kelvin-trail-stop > button:focus-visible)):has(.kelvin-trail-stop > button:hover)
-      .kelvin-trail-stop > button:not(:hover) .kelvin-trail-caption {
-      --trail-title-reveal: 100%;
-      opacity: 0;
-    }
-    .kelvin-path-trail:not(:has(.kelvin-trail-stop > button:focus-visible)) .kelvin-trail-stop > button:hover .kelvin-trail-caption {
-      --trail-title-reveal: 0%;
-      opacity: 1;
-    }
+  .kelvin-trail-stop > button:is(:focus-visible, :hover, [aria-current="step"]) .kelvin-trail-caption {
+    color: var(--kelvin-ink);
   }
   .kelvin-trail-stop[data-side="right"] .kelvin-trail-caption {
     inset-inline-start: .25rem;
@@ -186,14 +164,7 @@
     .kelvin-page[data-kelvin-tab="path"] {
       --kelvin-page-bottom: max(calc(9rem + var(--safe-bottom)), calc(50dvh - 4.5rem));
     }
-    .kelvin-trail-caption { transition: opacity var(--kelvin-motion-trail-caption) var(--kelvin-ease-settle); }
-    .kelvin-trail-title {
-      clip-path: inset(0 var(--trail-title-reveal, 100%) 0 0);
-      transition: clip-path var(--kelvin-motion-trail-wipe) var(--kelvin-ease-settle);
-    }
-    .kelvin-trail-stop[data-side="right"] .kelvin-trail-title {
-      clip-path: inset(0 0 0 var(--trail-title-reveal, 100%));
-    }
+    .kelvin-trail-caption { transition: color var(--kelvin-motion-trail-caption) var(--kelvin-ease-settle); }
     .kelvin-trail-waypoint::before {
       content: "";
       position: absolute;

@@ -1,3 +1,4 @@
+import { HeatFlowPreview } from './PathStart.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
@@ -10,12 +11,11 @@ import { BASICS_TITLE } from './refrigerationBasics.js';
 import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
-function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
+function MissionFrame({ T, children, onBasics, label = 'Next up' }) {
   return <section className={`kelvin-next-up kelvin-feature-card ${T.canvasCard}`} aria-label={label}>
     {children}
-    {(onBasics || onGuide) && <StudyTools label="Help getting started">
+    {onBasics && <StudyTools label="Help getting started">
       {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}
-      {onGuide && <StudyTool identity="guide" aria-haspopup="dialog" aria-label="Open Kelvin Guide" onClick={onGuide}>Guide</StudyTool>}
     </StudyTools>}
   </section>;
 }
@@ -27,10 +27,10 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered }) {
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onMemoryCheck, remembered }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
-  return <MissionFrame T={T} label={`${track.section} study`} onGuide={onGuide}>
+  return <MissionFrame T={T} label={`${track.section} study`}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span className={`kelvin-type-caption ${T.muted}`}>
         {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
@@ -51,7 +51,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, onCoreMission }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -64,15 +64,12 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes. Then try one question.</p>
     </StudyBlockHeading>
+    <HeatFlowPreview />
     <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
-    <StudyTools label="Other ways to start">
-      <StudyTool identity="equipment" aria-haspopup="dialog" onClick={onCoreMission}>Start Core lessons</StudyTool>
-      <StudyTool identity="guide" aria-haspopup="dialog" onClick={onGuide} aria-label="Open Kelvin Guide">{basicsActionLabel === 'Start lesson' ? 'Meet Kelvin' : 'Guide'}</StudyTool>
-    </StudyTools>
   </MissionFrame>;
 
   return (
-    <MissionFrame T={T} onGuide={onGuide} onBasics={onBasics}>
+    <MissionFrame T={T} onBasics={onBasics}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-caption ${T.muted}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}

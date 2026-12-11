@@ -9,7 +9,7 @@ import { attachTrailSettle } from './trailSettle.js';
 import { attachTrailCamera } from './trailCameraMotion.js';
 
 const POINTS = [22, 74, 31, 79];
-const STEP = 104;
+const STEP = 88;
 const FIRST_Y = 44;
 const WAYPOINTS = [
   'chapter', 'equipment', 'question', 'exam', 'cycle', 'ptTable', 'pressure', 'vacuum',
@@ -70,7 +70,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
           <g className="kelvin-trail-static">
           <path d={track} className="kelvin-trail-contact" strokeWidth="18" />
           <path d={track} stroke={`url(#${gradient})`} strokeWidth="14" />
-          <path d={track} stroke="currentColor" strokeOpacity=".20" strokeWidth="1.5" strokeDasharray="2 6" />
+          <path d={track} stroke="currentColor" strokeOpacity=".32" strokeWidth="1.5" />
           </g>
         </svg>
         <ol>
@@ -93,7 +93,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                     <IdentityOrb T={T} identity={identity} featured={current && !done && state !== 'practice'} quiet={!current && !done && state !== 'practice'} className="kelvin-trail-face" />
                   </span>
                   <span className="kelvin-trail-caption">
-                    <span className="kelvin-trail-title kelvin-type-label">{label}<NavigationGlyph direction="disclosure" size={13} /></span>
+                    <span className="kelvin-trail-title kelvin-type-label"><span>{label}</span>{current && <NavigationGlyph direction="disclosure" size={13} />}</span>
                     {status && <span id={gradient + chapter.id} className={`block kelvin-type-small ${T.sub}`}>{status}</span>}
                   </span>
                 </button>

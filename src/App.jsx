@@ -25,7 +25,7 @@ import { dockAction, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { useDockMinimized } from './MobileDock.jsx';
-import { GlassSelection, PageFrame, LensSwitch, SegmentedSwitch, beatCopy, StudyTool } from './learningUI.jsx';
+import { GlassSelection, PageFrame, LensSwitch, beatCopy, StudyTool } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -47,6 +47,7 @@ import { typeRecallId } from './learningRecall.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
+import { PathStart } from './PathStart.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import UnitTopicsSheet from './UnitTopicsSheet.jsx';
 import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
@@ -60,7 +61,7 @@ import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMis
 import LabPage from './LabPage.jsx';
 import { finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
-import { StudyNotes, BoilingPointReference } from './StudyReference.jsx';
+import { StudyNotes, BoilingPointTable } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
 const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
@@ -268,7 +269,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const dueMemory = memoryItems.find(item => recallSection(item.id) === memorySection);
   const recalledId = latestRemembered(recallLog, memorySection);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
-  const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start lesson' : 'Continue basics';
+  const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start basics' : 'Continue basics';
   useEffect(() => {
     if (tab !== 'path') { setPathActionVisible(true); return undefined; }
     const button = pathAction.current;
@@ -763,11 +764,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <SegmentedSwitch T={T} label="Study trail" surface="trail" options={STUDY_TRAILS}
-              active={activeTrail} onChange={selectTrail} />
+            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
+              onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
             {typeTrail ? <>
               <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
-                actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
+                actionRef={pathAction} onOpen={openTypeMission}
                 onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
               <TrailTools title={typeTrail.section + " trail"} onOpen={openStudyOptions} />
               <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
@@ -775,12 +776,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             </> : <>
             <PathMissionCard T={T} focus={focus} label={missionLabel}
               chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
-              done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
+              done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
               onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
               onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
               remembered={recalledId ? recallTitle(recalledId) : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
-              basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel} onCoreMission={openCoreMission}
+              basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
               recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
               onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
@@ -796,7 +797,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
             </button>}
 
-            <TrailTools title="Core trail" onOpen={openStudyOptions} />
+            <TrailTools title="Core trail" onOpen={openStudyOptions} onStart={basicsPrimary ? openCoreMission : undefined} />
 
             <PathTrail key="core" T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
               mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
@@ -824,7 +825,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
               onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
               onOpenPressureChart={event => openGuide('pt', event.currentTarget)}
-              boilingReference={<BoilingPointReference rows={BOILING_POINT_REFERENCE} T={T} shortcut />} />
+              boilingReference={<BoilingPointTable rows={BOILING_POINT_REFERENCE} T={T} />} />
           </PageFrame>
         )}
 
@@ -987,9 +988,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 }
 
-function TrailTools({ title, onOpen }) {
+function TrailTools({ title, onOpen, onStart }) {
   return <header className="kelvin-path-trail-bar">
     <h2 className="kelvin-type-headline">{title}</h2>
+    {onStart && <StudyTool identity="chapter" aria-haspopup="dialog" onClick={onStart}>Start Core lessons</StudyTool>}
     <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
   </header>;
 }

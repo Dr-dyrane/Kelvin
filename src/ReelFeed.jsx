@@ -112,8 +112,11 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow my-auto pb-3">
+      <div className="kelvin-copy-heading">
+        <h2 className="kelvin-type-title">{title}</h2>
+        {takeaway !== title && <p className={`kelvin-type-callout ${T.sub}`}>{takeaway}</p>}
+      </div>
       <StudyIllustration id={beat.id} />
-      <h2 className="kelvin-type-display">{title}</h2>
       <button ref={quizControl} type="button" className={`${pill} justify-self-start inline-flex items-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>

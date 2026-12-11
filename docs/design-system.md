@@ -242,3 +242,21 @@ Use a quiet grouped directory for destinations and pickers rather than a glass p
 - Short Core lesson introductions pair the teaching visual with the next action in the reading flow. Longer, gated exercises keep their action in a safe-area footer so feedback can scroll without disappearing behind it.
 - In a lesson, progress reads “Step n of m.” It is status, not a tab strip. Topics remains the separate destination to change chapters.
 - Side-by-side equipment illustrations earn their width by making comparison easier; keep their prompt explicit and place the next action immediately after the two choices. Center this short exercise only when the available height allows it. Reels can center a short example or quick check because their scroll container already handles overflow. Do not center long reference material or turn chart tables into cards.
+
+### Entry hierarchy across destinations
+
+- **Path:** Show one primary action inside the Basics card. Keep the Guide in
+  the quiet header row and the direct Core entry beside the trail. Tracks share
+  the existing picker sheet; counts reflect finished lessons. Keep checkpoint
+  labels visible at rest. Depth can emphasize a checkpoint, but it never
+  determines whether the label can be read.
+- **Reel:** Present the teaching point with its illustration before the
+  optional check. Keep the next-reel control separate from lesson actions.
+- **Chart:** Put lookup first. Compare and P/T remain direct shortcuts; the
+  reading key and normal boiling-point table are steps in the same guide sheet.
+- **Lab:** One selected activity fills the work area. A diagram selector is
+  local to Study diagrams so it doesn't compete with the lab selector.
+- **Dock:** Use a passive canvas-colored edge wash to separate navigation from
+  moving content. Keep it beneath the dock, outside the content flow, and
+  unable to receive gestures. Don't change chart colors or exam behavior in
+  a shell pass.

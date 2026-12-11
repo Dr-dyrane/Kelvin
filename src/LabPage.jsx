@@ -19,14 +19,20 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
   return (
     <PageFrame tab="lab">
       <StudyPageHeader title="Lab" T={T} identity="pressure">
-        <StudyPicker T={T} concise previewDetails label="Lab tool" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
+        <StudyPicker T={T} concise previewDetails label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
         options={TOOLS.map(([key, learn, exam]) => [key, lens === 'exam' ? exam ?? learn : learn])} />
       </StudyPageHeader>
-      {tool === 'figures' && <StudyPicker T={T} concise label="Choose a diagram" value={figure}
-        onChange={(chapter) => { sfx.tap(); onFigure(Number(chapter)); }} options={FIGURE_CHAPTERS} />}
-      <PhasePane phase={tool === 'figures' ? `figure:${figure}` : tool}>
+      <PhasePane phase={tool}>
+        {tool === 'figures' && <div className="kelvin-study-flow">
+          <StudyPicker T={T} concise label="Choose a diagram" value={figure}
+            onChange={(chapter) => { sfx.tap(); onFigure(Number(chapter)); }} options={FIGURE_CHAPTERS} />
+          <PhasePane phase={figure} fadeOnly>
+            <ChapterFigure key={figure} chapter={figure} T={T} lens={lens} sfx={sfx} />
+          </PhasePane>
+        </div>}
+
         {tool === 'compare' ? <SmartCompareCard pair={pair} setPair={onPair} T={T} sfx={sfx} lens={lens} />
-          : tool === 'figures' ? <ChapterFigure key={figure} chapter={figure} T={T} lens={lens} sfx={sfx} />
+          : tool === 'figures' ? null
           : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused />}
       </PhasePane>
     </PageFrame>

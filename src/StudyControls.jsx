@@ -51,7 +51,7 @@ function triggerIcon(label) {
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel, indicator, fit = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
@@ -71,8 +71,8 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
   return (
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
-        aria-describedby={selected ? currentId : undefined} onClick={() => { setQuery(''); setOpen(true); }}
-        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex w-full min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
+        aria-describedby={selected ? `${currentId}${indicator ? ` ${currentId}-progress` : ''}` : undefined} onClick={() => { setQuery(''); setOpen(true); }}
+        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex ${fit ? 'w-fit max-w-full' : 'w-full'} min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
         <span ref={turn.ref} className="kelvin-turn-glyph" aria-hidden="true">
           {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} />}
         </span>
@@ -81,6 +81,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
           <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>
           {shortLabel && <span aria-hidden="true" className="kelvin-picker-short-label kelvin-type-label">{shortLabel}</span>}
         </span>
+        {indicator && <span id={currentId + '-progress'}>{indicator}</span>}
         {!iconOnly && <NavigationGlyph direction="picker" size={16} />}
       </button>
       <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
@@ -89,11 +90,11 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
         {filtered.length > 0 ? (
           <div role="group" aria-label={label} className="kelvin-identity-group kelvin-sheet-directory">
-            {filtered.map(([key, title, hint]) => {
+            {filtered.map(([key, title, hint, progress]) => {
               const active = String(key) === String(value);
               const [Glyph, tone, fallback] = describeOption(key);
               return <IdentityRow key={key} T={T} identity={identities?.[key]} icon={[Glyph, tone]} title={title}
-                detail={hint ?? fallback} label={title} current={active} className={active ? T.well : undefined}
+                detail={hint ?? fallback} label={title} value={progress} describeValue={Boolean(progress)} current={active} className={active ? T.well : undefined}
                 affordance={false} previewDetail={previewDetails} showCheck onClick={() => { setOpen(false); if (!active) onChange(String(key)); }} />;
             })}
           </div>

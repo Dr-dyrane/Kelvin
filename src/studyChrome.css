@@ -478,3 +478,46 @@
   .kelvin-checkpoint-summary { display: grid; gap: .375rem; }
   .kelvin-checkpoint-summary svg { max-block-size: 5.5rem; }
 }
+
+@layer components {
+  .kelvin-path-start {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 var(--kelvin-gap-related);
+    min-inline-size: 0;
+  }
+  .kelvin-track-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    padding-inline-start: .25rem;
+    color: var(--kelvin-secondary);
+  }
+  .kelvin-track-progress svg { inline-size: 18px; block-size: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  .kelvin-track-progress-base { opacity: .33; }
+  .kelvin-heat-preview {
+    --kelvin-heat-inside: var(--kelvin-icon-blue-trail);
+    --kelvin-heat-outside: #9b4e04;
+    color: var(--kelvin-secondary);
+    min-inline-size: 0;
+    margin: 0;
+  }
+  :root:is([data-kelvin-appearance="dark"], [data-kelvin-appearance="contrast"]) .kelvin-heat-preview { --kelvin-heat-outside: #ffbc79; }
+  .kelvin-heat-preview svg { display: block; inline-size: 100%; block-size: 34px; }
+  .kelvin-heat-preview > div {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);
+    gap: .25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .kelvin-heat-preview-transfer { opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-kelvin-appearance="contrast"]) .kelvin-heat-preview-transfer {
+      animation: kelvin-heat-arrive var(--kelvin-motion-trail-wipe) var(--kelvin-ease-settle) both;
+    }
+  }
+  @keyframes kelvin-heat-arrive { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 1; } }
+}
