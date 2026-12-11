@@ -29,6 +29,7 @@
   .kelvin-cutaway [data-line="fin"] { stroke-width: 1px; stroke: var(--kelvin-card); opacity: .7; }
   .kelvin-cutaway [data-line="division"] { stroke-dasharray: 3 4; }
   .kelvin-cutaway [data-line="frame"][data-part-active] { stroke: var(--kelvin-ink); }
+  .kelvin-cutaway [data-line="frame"][data-narrated] { stroke: var(--kelvin-ink); stroke-width: 3.5px; }
   .kelvin-cutaway [data-tone="cool"] { --pipe: var(--cutaway-cool); }
   .kelvin-cutaway [data-tone="hot"] { --pipe: var(--cutaway-hot); }
   .kelvin-cutaway [data-tone="liquid"] { --pipe: var(--cutaway-liquid); }

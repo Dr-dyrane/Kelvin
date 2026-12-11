@@ -1,6 +1,29 @@
-const CACHE_NAME = 'kelvin-v41-cache-v145';
+const CACHE_NAME = 'kelvin-v41-cache-v146';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
+
+const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gauges', 'units']
+  .map(topic => '/lesson-audio/' + topic + '.mp3'));
+
+async function narrationResponse(request, cache) {
+  const cached = await cache.match(new URL(request.url).pathname);
+  if (!cached) return fetch(request);
+  const range = request.headers.get('Range');
+  if (!range) return cached;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
+  const body = await cached.arrayBuffer();
+  const size = body.byteLength;
+  const last = size - 1;
+  const start = match?.[1] ? Number(match[1]) : Math.max(size - Number(match?.[2] ?? 0), 0);
+  const end = match?.[1] && match[2] ? Math.min(Number(match[2]), last) : last;
+  const headers = { 'Accept-Ranges': 'bytes', 'Content-Type': 'audio/mpeg' };
+  if (!match || start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(body.slice(start, end + 1), { status: 206, headers: {
+    ...headers, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`,
+  } });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -12,6 +35,11 @@ self.addEventListener('install', (event) => {
       Array.from(html.matchAll(/(?:src|href)=(["'])(\/assets\/[^"']+)\1/g), (m) => m[2])
     ));
     await cache.addAll([...PUBLIC_FILES, ...assets]);
+    // An unavailable clip must never prevent the written lesson from installing.
+    await Promise.allSettled([...NARRATION].map(async path => {
+      const clip = await fetch(path, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(4000) } : undefined);
+      if (clip.status === 200 && /^audio\//i.test(clip.headers.get('Content-Type') || '')) await cache.put(path, clip);
+    }));
     // Keep the installed shell paired with the files this worker precached.
     // Don't overwrite it with newer HTML before its own cache is ready.
     await cache.put('/index.html', shell);
@@ -50,12 +78,14 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const { origin, pathname } = new URL(request.url);
   const navigation = request.mode === 'navigate';
+  const narration = NARRATION.has(pathname) && !navigation;
   const asset = pathname.startsWith('/assets/');
   if (request.method !== 'GET' || origin !== self.location.origin
-    || !(navigation || asset || PUBLIC_FILES.has(pathname))) return;
+    || !(navigation || narration || asset || PUBLIC_FILES.has(pathname))) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    if (narration) return narrationResponse(request, cache);
     // Build assets have content hashes; prefer the installed file instead of
     // depending on an older release's files still being on the server.
     if (asset && !navigation) {

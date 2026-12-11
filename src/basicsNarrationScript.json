@@ -1,0 +1,30 @@
+{
+  "overview": [
+    {"text":"Ever felt warm air blowing out the back of a window A C? That heat came from inside the room."},
+    {"text":"We'll follow it through the machine, then use a chart and a couple of gauges. No tools or experience needed."}
+  ],
+  "cycle": [
+    {"focus":"evaporator","text":"Start at the indoor coil. That's the evaporator. Refrigerant picks up heat from the room as it boils."},
+    {"focus":"condenser","text":"Now look at the outdoor coil, the condenser. The refrigerant gives up that heat as it turns back into liquid. The heat leaves. The refrigerant goes around again."}
+  ],
+  "sides": [
+    {"text":"Find the compressor. It squeezes the vapor, sending it from the low side to the high side."},
+    {"text":"The metering device is the other crossing. Pressure drops as liquid goes through it, and some of that liquid turns to vapor right away."}
+  ],
+  "chart": [
+    {"text":"Start in the R thirty-two column. Find one hundred thirty-three point one pounds per square inch gauge."},
+    {"text":"Go straight across that row to forty-five degrees Fahrenheit. That's the saturation temperature. It's not a reading from a thermometer on the pipe."}
+  ],
+  "tools": [
+    {"text":"Look at the two gauges. Blue reads low-side pressure or vacuum. Red reads high-side pressure."},
+    {"text":"The yellow hose connects your service equipment. The clamp is different. It touches the pipe to measure its actual temperature."}
+  ],
+  "gauges": [
+    {"text":"The clamp says fifty-five degrees Fahrenheit. The chart says forty-five. Those readings tell you different things."},
+    {"text":"Subtract the chart number from the pipe number. Fifty-five minus forty-five is ten degrees of superheat."}
+  ],
+  "units": [
+    {"text":"First, ask what you're taking out. Recovery takes refrigerant out. Its targets can be in gauge pressure or inches or millimeters of mercury."},
+    {"text":"Drying the system is a different job. A vacuum pump removes air and moisture, and a deep-vacuum gauge reads in microns."}
+  ]
+}

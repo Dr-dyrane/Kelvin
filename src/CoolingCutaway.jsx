@@ -11,7 +11,7 @@ import { START_TRACE, TRACE_BADGE, TRACE_LENGTH, traceEarnsBadge, traceMarkers, 
 const turnButton = 'kelvin-choice-press size-11 rounded-full grid place-items-center disabled:opacity-40';
 const START_VIEW = -18;
 
-export default function CoolingCutaway({ T, sfx, lens }) {
+export default function CoolingCutaway({ T, sfx, lens, narrationFocus }) {
   const [angle, setAngle] = useState(START_VIEW);
   const [loop, setLoop] = useState(START_COOLING_LOOP);
   const { stop, turn:flowRun, choice } = loop;
@@ -128,8 +128,8 @@ export default function CoolingCutaway({ T, sfx, lens }) {
         onPointerLeave={event => { if (gesture.current?.axis !== 'x') end(event); }}>
         <ellipse className="kelvin-cutaway-shadow" cx="180" cy="164" rx="142" ry="13" />
         {drawing.geometry.map(({ key, points, kind, side, part }) => side
-          ? <polygon key={key} points={points} data-material={kind} data-face={side} data-part-active={!tracing && part === current.id || undefined} />
-          : <polyline key={key} points={points} data-line={kind} data-part-active={!tracing && part === current.id || undefined} />)}
+          ? <polygon key={key} points={points} data-material={kind} data-face={side} data-narrated={!tracing && !predicting && part === narrationFocus || undefined} data-part-active={!tracing && part === current.id || undefined} />
+          : <polyline key={key} points={points} data-line={kind} data-narrated={!tracing && !predicting && part === narrationFocus || undefined} data-part-active={!tracing && part === current.id || undefined} />)}
         {drawing.pipes.map(({ points, stop:part, tone }, i) => <polyline key={i} points={points} className="kelvin-cutaway-pipe"
           data-tone={tone} data-active={(tracing ? part < trace.count : part === stop) || undefined} />)}
         {lastTraced !== null && !trace.tried && <polyline key={`trace-${trace.count}`}

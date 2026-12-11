@@ -19,6 +19,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
   const selected = rows.find(([value]) => value === picked) ?? rows[0];
   const assessment = guide?.assessment;
   const practice = guide?.practice;
+  const narration = !assessment && !practice ? guide?.narrationFocus : null;
   const locked = Boolean(assessment && picked !== null);
   const practiceTarget = practice ? rows.find(([temp]) => temp === 50) : null;
   const correct = practice && picked === practiceTarget?.[0];
@@ -87,12 +88,12 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
                   <th scope="row" className={marked ? 'rounded-l-xl text-center' : 'text-center'}>
                     <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active} aria-disabled={locked || undefined}
                       className="kelvin-weight-medium min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
-                      {traced && <span aria-hidden="true" className="mr-0.5">→</span>}{temp}°
+                      {(traced || (narration === 'temperature' && temp === 45)) && <span aria-hidden="true" className="mr-0.5">→</span>}<span className={narration === 'temperature' && temp === 45 ? `rounded-full px-1 py-1 ${T.C.blue.solid}` : undefined}>{temp}°</span>
                     </button>
                   </th>
                   {columns.map(({ name }, index) => (
                     <td key={name} className={'px-1 py-2 text-center whitespace-nowrap ' + (index === columns.length - 1 && marked ? 'rounded-r-xl' : '')}>
-                      {guide && traced && name === 'R-32' ? <strong className={`rounded-full px-1.5 py-1 ${T.C.blue.solid}`}>{readings[index]}</strong> : readings[index]}
+                      {guide && (traced || (narration === 'pressure' && temp === 45)) && name === 'R-32' ? <strong className={`rounded-full px-1.5 py-1 ${T.C.blue.solid}`}>{readings[index]}</strong> : readings[index]}
                     </td>
                   ))}
                 </tr>

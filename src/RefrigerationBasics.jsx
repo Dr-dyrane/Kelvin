@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import BasicsNarration from './BasicsNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane, StudyBlockHeading, StudyTool } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
@@ -34,7 +35,7 @@ function WorkedMath({ T }) {
   </figure>;
 }
 
-export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true }) {
+export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus }) {
   if (topic.id === 'gauges') return <>
     <WorkedMath T={T} />
     <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
@@ -44,7 +45,7 @@ export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway
     <IdentityNote T={T} identity="vacuum">Dry the system: microns on a deep-vacuum gauge</IdentityNote>
   </div>;
   return <>
-    <RefrigerationVisual topic={topic.id} cutaway={cutaway} {...{ row, onRow: setRow, lens, T, sfx }} />
+    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} {...{ row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
     {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
   </>;
@@ -64,16 +65,10 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   immediate.current = progress;
   const page = view ?? phase;
   const key = `${page}:${index}:${review}`;
-  const voiceId = `basics-voice:${key}`;
-  const stopSpeaking = sfx.stopSpeaking;
-  useEffect(() => () => stopSpeaking(voiceId), [stopSpeaking, voiceId]);
-  const voice = (page === 'overview' || page === 'learn') && sfx.canSpeak ? (
-    <StudyTool identity="audio" aria-pressed={sfx.speaking === voiceId}
-      onClick={() => {
-        const text = page === 'overview' ? `${introTitle}. ${introNote}` : `${topic.title} ${topic.note}`;
-        sfx.speak(voiceId, text.replaceAll('P/T', 'pressure and temperature').replaceAll(' psig', ' pounds per square inch gauge').replaceAll('in. Hg', 'inches of mercury').replaceAll('°F', ' degrees Fahrenheit'));
-      }}>{sfx.speaking === voiceId ? 'Stop reading' : 'Read aloud'}</StudyTool>
-  ) : null;
+  const [narrationFocus, setNarrationFocus] = useState(null);
+  const voice = (page === 'overview' || page === 'learn') && (
+    <BasicsNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} sfx={sfx} onFocus={setNarrationFocus} />
+  );
   const compact = ['overview', 'outline', 'result'].includes(page);
   useIso(() => {
     const target = intendedFocus.current === 'table' ? fullButton.current : intendedFocus.current === 'outline' ? routeButton.current : heading.current;
@@ -154,14 +149,14 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
               {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
             </button>
-            {voice}
           </div>
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
             title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
             {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow }} />
+            {voice}
+            <BasicsTeachingVisual {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}
