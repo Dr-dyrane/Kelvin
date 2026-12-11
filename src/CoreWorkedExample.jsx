@@ -26,6 +26,41 @@ const EXAMPLES = {
     source: 'https://handbook.ashrae.org/handbooks/R26/IP/r26_ch01/R26_ch01_ip.aspx',
     sourceName: 'ASHRAE refrigerant safety groups',
   },
+  ch12: {
+    title: 'Humidity counts, too',
+    labels: ['What happens'],
+    examLabels: ['Moisture exposure'],
+    rows: [
+      ['Two bottles of the same POE oil', 'The sealed bottle is protected from room air. The open bottle can absorb water from humid air, even without a spill.'],
+    ],
+    takeaway: 'That’s what hygroscopic means: it takes up moisture from the air.',
+    source: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1396#page=15',
+    sourceName: 'Copeland · Oil and moisture',
+  },
+  ch13: {
+    title: 'Follow what is still in the system',
+    labels: ['What changes', 'What stays'],
+    examLabels: ['Gas added', 'Existing refrigerant'],
+    rows: [
+      ['A system still contains covered refrigerant', 'Adding nitrogen changes the mixture.', 'The covered refrigerant is still there.'],
+    ],
+    takeaway: 'Calling it test gas does not create a venting exemption. Intentional release of covered refrigerant during service is generally prohibited.',
+    source: 'https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants',
+    sourceName: 'EPA · Venting rule and exceptions',
+  },
+  ch14: {
+    title: 'What happens to the refrigerant?',
+    labels: ['Example'],
+    examLabels: ['Example'],
+    rows: [
+      ['Recover · Collect it', 'Move the refrigerant out of the appliance and into a container. Collection alone does not clean or verify it.'],
+      ['Recycle · Clean it', 'Clean the used refrigerant for reuse in equipment belonging to the same owner. Cleaning alone is not reclamation.'],
+      ['Reclaim · Restore and verify', 'Used covered refrigerant for resale to a new owner goes to an EPA-certified reclaimer. The reclaimer processes it to the required purity and verifies it.'],
+    ],
+    takeaway: 'Reusing cleaned refrigerant for the same owner and reselling it to someone else are different cases.',
+    source: 'https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants',
+    sourceName: 'EPA · The Three Rs',
+  },
 };
 
 export default function CoreWorkedExample({ chapterId, lens, T }) {

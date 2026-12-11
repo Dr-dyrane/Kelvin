@@ -88,6 +88,17 @@ for (const width of only ? [320] : [320,390]) {
         assert.equal(await button('Vapor line',worked).getAttribute('aria-pressed'),'true');
         await fit(lesson,'Blend worked example');
       }
+      if(n>=12&&n<=14){
+        const [clue, count] = {
+          12: ['The open bottle can absorb water from humid air', 1],
+          13: ['The covered refrigerant is still there', 1],
+          14: ['The reclaimer processes it to the required purity', 3],
+        }[n];
+        const comparison=lesson.getByRole('list',{name:'Worked comparison'});
+        await comparison.getByText(clue,{exact:false}).waitFor();
+        assert.equal(await comparison.getByRole('listitem').count(),count);
+        await fit(lesson,id+' worked example');
+      }
       await click(n===9?'Try an ozone question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');
