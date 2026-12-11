@@ -49,3 +49,13 @@ test('returning learners keep their lesson as the primary route', () => {
   assert.equal(basicsIsPrimary(finishRoute(), 0, false), false);
   assert.equal(restore({ phase: 'result', index: 999, completed: true, answers: { bogus: true } }).phase, 'overview');
 });
+
+test('starting from Path enters the first explanation and does not restart a saved answer', () => {
+  const lesson = send(fresh, 'start');
+  assert.equal(lesson.phase, 'learn');
+  assert.equal(route[lesson.index].id, 'cycle');
+  const answered = restore(send(send(lesson, 'try'), 'pick', { index: route[0].answer }));
+  assert.equal(answered.phase, 'check');
+  assert.equal(answered.answers.cycle, true);
+  assert.equal(send(answered, 'start'), answered);
+});

@@ -237,3 +237,11 @@ open the unit’s lesson directory. Each Core lesson can reach the same
 directory through **Topics**, without leaving the current unit first.
 The list keeps course order and shows the current chapter or a saved draft.
 Changing chapters preserves earlier drafts and does not award completion.
+
+### First tap to first check
+`Start basics` opens the first teaching step immediately. A learner can hear
+the explanation, follow the heat in the AC model, or open the complete six-step
+route. The class link and first-visit replay keep their optional overview.
+Returning learners resume their saved step or answer. After answering, reveal
+the explanation within the sheet if needed without shifting keyboard focus
+or scrolling the Path behind it. Progress and scoring rules do not change.

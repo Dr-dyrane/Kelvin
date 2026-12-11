@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
@@ -60,6 +61,8 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const heading = useRef(null);
   const fullButton = useRef(null);
   const routeButton = useRef(null);
+  const answerFeedback = useRef(null);
+  const revealFeedback = useRef(false);
   const intendedFocus = useRef(null);
   const immediate = useRef(progress);
   immediate.current = progress;
@@ -78,12 +81,26 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     }
     intendedFocus.current = null;
   }, [key]);
+  useIso(() => {
+    if (!revealFeedback.current || attempt === null || page !== 'check') return;
+    revealFeedback.current = false;
+    const feedback = answerFeedback.current;
+    const scroller = feedback?.closest('[data-kelvin-sheet-scroll]');
+    if (!scroller) return;
+    // On a short phone the explanation can fall below the sticky Next button.
+    // Reveal it in the sheet only; leave keyboard focus on the chosen answer.
+    const bounds = scroller.getBoundingClientRect();
+    const rect = feedback.getBoundingClientRect();
+    const offset = Math.min(rect.bottom - bounds.bottom + 8, rect.top - bounds.top - 8);
+    if (offset > 0) scroller.scrollBy({ top: offset, behavior: 'instant' });
+  }, [attempt, page]);
   function dispatch(action) {
     const previous = immediate.current;
     const next = advanceBasics(previous, action);
     if (next === previous) return;
     immediate.current = next;
     if (action.type === 'pick') {
+      revealFeedback.current = true;
       (action.index === question.answer ? sfx.ok : sfx.err)();
       if (action.index !== question.answer) onMiss?.(topic.id);
     }
@@ -113,7 +130,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
   return <ChoiceSheet T={T} label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
-    onClose={onClose} returnFocusRef={returnFocusRef} onBack={back}
+    onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={back}
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation' : 'Back to results'}
     onEscape={view ? back : undefined}>
     <PhasePane phase={key} fadeOnly>
@@ -126,7 +143,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           {voice}
           <RouteOutline T={T} answers={answers} index={index} started={false} />
         </> : page === 'outline' ? <>
-          <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
+          <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Follow the heat, read the tools, and check what you remember.</p>
           <RouteOutline T={T} answers={answers} index={index} started />
         </> : page === 'result' ? <>
           <StudyBlockHeading T={T} identity={missed ? 'lessonReview' : 'lessonRemembered'} heading="h3" leadingRef={heading}
@@ -146,13 +163,14 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
-              {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
+            <button type="button" ref={routeButton} className={`${secondary} inline-flex items-center gap-1.5`} onClick={() => openView('outline')} aria-label="See the full learning route">
+              {review ? `Review · ${topic.short}` : `Step ${index + 1} of ${ROUTE.length}`}
+              <NavigationGlyph direction="picker" size={14} />
             </button>
           </div>
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
             title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
-            {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>}
+            {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
             {voice}
@@ -168,10 +186,13 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
                 className={`kelvin-choice-press kelvin-type-body min-h-11 w-full min-w-0 rounded-2xl px-3 py-2.5 text-left ${attempt === null
                   ? T.sheetCard : i === question.answer ? T.C.emerald.soft : i === attempt ? T.C.amber.soft : T.sheetCard}`}>{choice}</button>)}
             </div>}
-            {attempt !== null && <div role="status" className={`space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? T.C.emerald.soft : T.C.amber.soft}`}>
-              <p className="kelvin-type-label">{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
-              <p className="kelvin-type-caption">{question.clue}</p>
-            </div>}
+            <div ref={answerFeedback} role="status" aria-atomic="true"
+              className={attempt === null ? 'sr-only' : `space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? T.C.emerald.soft : T.C.amber.soft}`}>
+              {attempt !== null && <>
+                <p className="kelvin-type-label">{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
+                <p className="kelvin-type-caption">{question.clue}</p>
+              </>}
+            </div>
           </>}
         </>}
       </section>

@@ -50,7 +50,7 @@ import PathTrail from './PathTrail.jsx';
 import { PathStart } from './PathStart.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import UnitTopicsSheet from './UnitTopicsSheet.jsx';
-import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
+import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, advanceBasics, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -471,7 +471,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setActiveChId(id);
   }
   function openMission(event) {
-    if (basicsPrimary) { openGuide(BASICS_ENTRY, event?.currentTarget ?? pathAction.current); return; }
+    if (basicsPrimary) {
+      // An explicit Start should open the lesson, not ask the learner to start again.
+      setBasicsProgress(saved => advanceBasics(restoreBasicsProgress(saved), { type: 'start' }));
+      openGuide(BASICS_ENTRY, event?.currentTarget ?? pathAction.current);
+      return;
+    }
     openCoreMission(event);
   }
   function openCoreMission(event) {

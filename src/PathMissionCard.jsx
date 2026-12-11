@@ -62,10 +62,10 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   if (basicsPrimary) return <MissionFrame T={T}>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
-      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes. Then try one question.</p>
+      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
     </StudyBlockHeading>
     <HeatFlowPreview />
-    <MissionAction T={T} actionRef={actionRef} onClick={onBasics}>{basicsActionLabel}</MissionAction>
+    <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>{basicsActionLabel}</MissionAction>
   </MissionFrame>;
 
   return (
