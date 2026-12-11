@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { Search, X } from 'lucide-react';
-import { PhasePane } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { searchIdentity } from './studyIdentity.js';
 
@@ -99,10 +99,11 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             ))}
           </ul>
         ) : (
-          <div className={'rounded-2xl p-3.5 ' + T.well}>
-            <p className="kelvin-type-row-title">No matches</p>
-            <p className={'kelvin-type-row-detail mt-1 ' + T.sub}>Try a shorter search or choose another category.</p>
-          </div>
+          <StudySection T={T}>
+            <StudyBlockHeading T={T} identity="search" compact quiet heading="h3" title="No matches">
+              <p className={`kelvin-type-caption ${T.sub}`}>Try a shorter search or another category.</p>
+            </StudyBlockHeading>
+          </StudySection>
         )}
       </PhasePane>
     </ChoiceSheet>

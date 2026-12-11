@@ -161,6 +161,13 @@
     min-inline-size: 0;
   }
   .kelvin-study-flow { gap: var(--kelvin-gap-block); }
+  .kelvin-feature-card {
+    min-inline-size: 0;
+    border-radius: var(--kelvin-radius-feature-card);
+  }
+  .kelvin-identity-group:is(.kelvin-feature-card,.kelvin-sheet-directory) {
+    border-radius: var(--kelvin-radius-feature-card);
+  }
   .kelvin-block-heading {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -360,7 +367,6 @@
 @layer components {
   .kelvin-study-switch-wide.kelvin-compact-switch { inline-size: 100%; }
   .kelvin-next-up {
-    border-radius: 1.375rem;
     padding: .75rem .875rem;
     display: grid;
     gap: var(--kelvin-gap-related);

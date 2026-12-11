@@ -37,6 +37,7 @@ export const STUDY_IDENTITY = Object.freeze({
   profile: ['UserRound', 'violet'],
   guide: ['Compass', 'violet'],
   settings: ['Settings', 'blue'],
+  search: ['Search', 'neutral'],
   appearance: ['Sun', 'amber'],
   reminders: ['Bell', 'violet'],
   reminderTime: ['Clock', 'blue'],

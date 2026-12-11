@@ -1,14 +1,14 @@
 import { useId } from 'react';
 import {
   ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
-  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, Recycle, RotateCcw,
+  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, Recycle, RotateCcw, Search,
   LayoutGrid, Languages, Leaf, Moon, Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Wrench, Zap,
 } from 'lucide-react';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { STUDY_IDENTITY } from './studyIdentity.js';
 
 const GLYPHS = { ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
-  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Languages, Leaf, Moon, Recycle, RotateCcw,
+  Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Languages, Leaf, Moon, Recycle, RotateCcw, Search,
   Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Wrench, Zap };
 
 export function IdentityGlyph({ identity, ...props }) {

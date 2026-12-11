@@ -1,5 +1,6 @@
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useState } from 'react';
+import { StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { useStore } from './appHooks.js';
 import { DEFAULT_REMINDERS, REMINDERS_KEY, validateReminderPlan } from './reminderPlan.js';
@@ -38,13 +39,9 @@ function timeLabel(value) {
 }
 
 function ReminderHeading({ T, title, children }) {
-  return <div className="kelvin-identity-fact kelvin-reminder-heading">
-    <IdentityOrb T={T} identity="reminders" compact />
-    <div className="min-w-0">
-      <h3 className="kelvin-type-row-title">{title}</h3>
-      {children && <p className={`kelvin-type-caption mt-0.5 ${T.sub}`}>{children}</p>}
-    </div>
-  </div>;
+  return <StudyBlockHeading T={T} identity="reminders" compact quiet heading="h3" title={title}>
+    {children && <p className={`kelvin-type-caption ${T.sub}`}>{children}</p>}
+  </StudyBlockHeading>;
 }
 
 function ReminderTimeRow({ T, id, label, value, onChange }) {
@@ -60,7 +57,7 @@ function ReminderTimeRow({ T, id, label, value, onChange }) {
 function ScheduleSettings({ T, draft, setDraft, plan, saved, busy, registration, enable }) {
   const pattern = [...new Set(draft.days)].sort((a,b)=>a-b).join(',');
   const when = pattern === '1,2,3,4,5' ? 'Weekdays' : pattern === '0,1,2,3,4,5,6' ? 'Every day' : draft.days.map(day=>days[day]).join(', ');
-  return <section className="min-w-0 space-y-3" aria-label="Review schedule">
+  return <StudySection T={T} aria-label="Review schedule">
     <ReminderHeading T={T} title="Study reminders">{when}, only when a review is ready.</ReminderHeading>
     <div className="kelvin-identity-group kelvin-sheet-directory">
       <ReminderTimeRow T={T} id="time" label="Reminder time" value={draft.time} onChange={value=>setDraft({ ...draft,time:value })} />
@@ -68,7 +65,7 @@ function ScheduleSettings({ T, draft, setDraft, plan, saved, busy, registration,
     {!plan && <p className={`kelvin-type-caption px-1 ${T.sub}`}>Pick a quarter-hour between {timeLabel(draft.quietEnd)} and {timeLabel(draft.quietStart)}.</p>}
     <button type="button" disabled={!plan || !registration || busy} className={`${capsule} kelvin-reminder-action w-full ${T.primary}`}
       onClick={enable}>{saved.enabled ? 'Save reminder time' : 'Turn on reminders'}</button>
-  </section>;
+  </StudySection>;
 }
 
 export function useStudyReminders(target, dueAt) {
@@ -209,9 +206,9 @@ export default function StudyReminders({ T, reminders }) {
     : !availableOnDevice() ? 'Notifications aren’t available in this browser.' : '';
   const title = !ready ? 'Checking reminders…' : needsInstall ? 'Open from your Home Screen'
     : deviceNote ? 'Notifications are off' : 'Scheduled reminders are off';
-  const message = <div role="status" className={`kelvin-type-caption px-2 ${T.sub}`}>{status}</div>;
-  return <div className="min-w-0 space-y-3">
-    {showTest && <form onSubmit={sendTest} className="kelvin-reminder-pilot kelvin-sheet-directory min-w-0 space-y-2">
+  const message = <div role="status" className={`kelvin-reminder-status kelvin-type-caption ${T.sub}`}>{status}</div>;
+  return <div className="kelvin-study-flow">
+    {showTest && <StudySection T={T} as="form" aria-label="Test a notification" onSubmit={sendTest}>
       <ReminderHeading T={T} title="Test a notification" />
       {!testUnlocked && <label className="block min-w-0 kelvin-type-label">Test code
         <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={22}
@@ -221,11 +218,11 @@ export default function StudyReminders({ T, reminders }) {
       <button type="submit" disabled={!registration || busy || pilotWait || (!testUnlocked && !pilotPattern.test(pilotCode.trim()))}
         className={`${capsule} kelvin-reminder-action w-full ${T.primary}`}>{busy ? 'Requesting test…' : pilotWait ? 'Test requested' : 'Send test notification'}</button>
       {message}
-    </form>}
+    </StudySection>}
     {showSchedule ? <ScheduleSettings {...{ T, draft, setDraft, plan, saved, busy, registration, enable }} />
-      : !showTest && <section className="kelvin-identity-group kelvin-sheet-directory">
+      : !showTest && <StudySection T={T}>
         <ReminderHeading T={T} title={title}>{deviceNote || (ready ? 'Due reviews still show in My Study.' : undefined)}</ReminderHeading>
-      </section>}
+      </StudySection>}
     {saved.enabled && <button type="button" disabled={busy} className={`${capsule} w-full ${glass}`} onClick={disable}>Turn reminders off</button>}
     {pilotDevice && !saved.enabled && <button type="button" disabled={busy || !registration} className={`${capsule} w-full ${glass}`} onClick={disconnectTest}>Disconnect test device</button>}
     {!showTest && message}

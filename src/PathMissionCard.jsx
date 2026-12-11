@@ -11,7 +11,7 @@ import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
 function MissionFrame({ T, children, onGuide, onBasics, label = 'Next up' }) {
-  return <section className={`kelvin-next-up ${T.canvasCard}`} aria-label={label}>
+  return <section className={`kelvin-next-up kelvin-feature-card ${T.canvasCard}`} aria-label={label}>
     {children}
     {(onBasics || onGuide) && <StudyTools label="Help getting started">
       {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}

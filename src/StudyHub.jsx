@@ -7,8 +7,8 @@ import StudyReminders from './studyReminders.jsx';
 import KelvinGuide from './KelvinGuide.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
-import { IdentityRow } from './StudyIdentity.jsx';
-import { GlassSelection, PhasePane, StudyBlockHeading } from './learningUI.jsx';
+import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import { GlassSelection, PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { inspectStudyBackup, makeStudyBackup, resetStudyProgress, restoreStudyBackup } from './studyHubData.js';
 
 export const HUB_NAV = [
@@ -37,10 +37,11 @@ function AppearanceRow({ T, themeMode, open }) {
     label="Appearance" describeValue compact onClick={open} />;
 }
 
-function AppearanceSwitch({ label, checked, change }) {
+function StudySwitch({ T, identity, label, checked, change }) {
   return <button type="button" role="switch" aria-checked={checked} onClick={change}
-    className="kelvin-appearance-switch kelvin-type-label kelvin-choice-press">
-    <span>{label}</span><span aria-hidden="true" className="kelvin-switch-track"><span /></span>
+    className={`kelvin-appearance-switch kelvin-type-label kelvin-choice-press ${identity ? 'kelvin-identity-fact' : ''}`}>
+    {identity && <IdentityOrb T={T} identity={identity} compact quiet />}
+    <span className={identity ? 'kelvin-identity-row-label' : undefined}>{label}</span><span aria-hidden="true" className="kelvin-switch-track"><span /></span>
   </button>;
 }
 
@@ -56,7 +57,7 @@ function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggl
   const effective = baseMode === 'auto' ? sysDark ? 'dark' : 'light' : baseMode;
   const contrast = themeMode === 'tinted';
   return <div className="kelvin-study-flow">
-    <section className={`kelvin-appearance-card kelvin-study-section kelvin-study-flow p-4 ${T.canvasCard}`} aria-label="Light or Dark">
+    <StudySection T={T} className="kelvin-appearance-card" aria-label="Light or Dark">
       <StudyBlockHeading T={T} identity="appearance" compact quiet heading="h3" title="Theme" />
       <div className="kelvin-appearance-previews kelvin-glass-switch" role="group" aria-label="Choose Light or Dark"
         style={{ '--kelvin-switch-index': effective === 'dark' ? 1 : 0, '--kelvin-switch-count': 2, '--kelvin-switch-inset': '.25rem' }}>
@@ -67,15 +68,15 @@ function AppearanceSettings({ T, themeMode, baseMode, sysDark, changeBase, toggl
           <span className="kelvin-mode-check" aria-hidden="true">{effective === mode && <Check size={13} strokeWidth={2.5} />}</span>
         </button>)}
       </div>
-      <AppearanceSwitch label="Match device appearance" checked={baseMode === 'auto'}
+      <StudySwitch label="Match device appearance" checked={baseMode === 'auto'}
         change={() => { onFeedback?.(); changeBase(baseMode === 'auto' ? effective : 'auto'); }} />
-    </section>
-    <section className={`kelvin-appearance-card kelvin-study-section kelvin-study-flow p-4 ${T.canvasCard}`} aria-label="Display accessibility">
+    </StudySection>
+    <StudySection T={T} className="kelvin-appearance-card" aria-label="Display accessibility">
       <StudyBlockHeading T={T} identity="safety" compact quiet heading="h3" title="Accessibility">
         <p className={`kelvin-type-caption ${T.sub}`}>High contrast uses Kelvin’s dark high-contrast palette.</p>
       </StudyBlockHeading>
-      <AppearanceSwitch label="High contrast" checked={contrast} change={() => { onFeedback?.(); toggleContrast(); }} />
-    </section>
+      <StudySwitch label="High contrast" checked={contrast} change={() => { onFeedback?.(); toggleContrast(); }} />
+    </StudySection>
   </div>;
 }
 
@@ -128,11 +129,13 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
   const date = readableDate(profile.examDate);
   const finished = tracks.reduce((sum, track) => sum + track.done, 0);
   return <>
-    <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
-      {profile.name && <p className="kelvin-type-caption break-words">{`Your study plan, ${profile.name}`}</p>}
-      {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
+    <StudySection T={T} aria-label="Next study session">
+      <StudyBlockHeading T={T} identity="chapter" compact quiet heading="h3"
+        title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
+        {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
+      </StudyBlockHeading>
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
-    </section>
+    </StudySection>
     {review.total > 0 && <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Ready to review">
       {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" value={review.memory.length} onClick={onMemory} />}
       {review.lessons.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
@@ -149,43 +152,47 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
 
 function StudyProgress({ T, tracks, best, scores, week }) {
   return <div className="kelvin-study-flow">
-    <section className={`kelvin-study-section rounded-[24px] p-4 space-y-2 ${T.canvasCard}`} aria-label="Progress by section">
+    <StudySection T={T} aria-label="Progress by section">
+      <StudyBlockHeading T={T} identity="chapter" compact quiet heading="h3" title="Lessons finished" />
       {week && <div className="kelvin-study-track">
         <p className="kelvin-type-caption">Practice goal <span className={T.sub}>· {week.count} of the last 7 days</span></p>
         <PracticeProgress label="Three-day practice goal" value={Math.min(week.count, PRACTICE_TARGET)} total={PRACTICE_TARGET} />
       </div>}
-      {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
+      <div className="space-y-2">
+        {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
+      </div>
       {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
-    </section>
-    {scores.length > 0 && <section className={`kelvin-study-section rounded-[24px] p-4 space-y-2 ${T.canvasCard}`}>
-      <h3 className="kelvin-type-label">Recent scores</h3>
-      {scores.slice(0,3).map(({kind,id,score,at}) => {
+    </StudySection>
+    {scores.length > 0 && <StudySection T={T} aria-label="Recent scores">
+      <StudyBlockHeading T={T} identity="exam" compact quiet heading="h3" title="Recent scores" />
+      <div className="space-y-2">{scores.slice(0,3).map(({kind,id,score,at}) => {
         const [label,total] = kind === 'quick' ? ['Quick Round',3] : kind === 'core' ? ['Core practice test',25] : ['Universal practice',100];
         return <div key={kind+id} className="flex justify-between gap-2 kelvin-type-caption">
           <span>{label} <span className={T.sub}>· {new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(at)}</span></span>
           <span className="tabular-nums">{score}/{total}</span>
         </div>;
-      })}
-    </section>}
+      })}</div>
+    </StudySection>}
   </div>;
 }
 
 function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings }) {
-  return <>
-    <section className={`rounded-[24px] p-4 space-y-3 ${T.canvasCard}`}>
+  return <div className="kelvin-study-flow">
+    <StudySection T={T} aria-label="Study profile">
+      <StudyBlockHeading T={T} identity="profile" compact quiet heading="h3" title="Study profile" />
       <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
         <input className={input} value={profile.name} maxLength={40} onChange={event => setProfile({ ...profile, name: event.target.value })} autoComplete="off" />
       </label>
       <ExamDateField T={T} value={profile.examDate} onChange={examDate => setProfile({ ...profile, examDate })} />
-    </section>
-    <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
+    </StudySection>
+    <section className="kelvin-study-section kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
       <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
       <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
       <IdentityRow T={T} identity="lessonReview" title="Study progress" compact onClick={openProgressSettings} />
       <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
+      <StudySwitch T={T} identity="audio" label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
     </section>
-    <AppearanceSwitch label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
-  </>;
+  </div>;
 }
 
 function ProgressSettings({ T, onReplay, onReset }) {

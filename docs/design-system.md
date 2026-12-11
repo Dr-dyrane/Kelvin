@@ -230,3 +230,9 @@ The equipment sorter uses the same navigation controls in Lab and the study
 sheet, including stopped endpoints, a separate counter, and an uncramped
 reading line. A guide already inside a sheet does not add another framing
 card. Preserve 44px targets, focus, Reduced Motion and directional labels.
+
+### Feature cards and grouped rows
+
+Appearance is the reference for a focused screen: a clear title, one leading orb per meaningful block, a soft translucent surface, and space between unrelated controls. Use `StudySection` for focused blocks on pages and inside sheets. It shares `kelvin-feature-card` and the canvas-card material (rounded, translucent, with solid fallbacks for High Contrast and reduced transparency). Reuse the feature-card class on an existing outer layout when its padding or scroll behavior is already tuned.
+
+Use a quiet grouped directory for destinations and pickers rather than a glass panel for every row. Give each row one target; keep details on the destination rather than repeating them on the trigger. Keep graph wells, chart colors, reading text, and assessments distinct and readable. This is a hierarchy rule, not a request to replace every surface with glass.

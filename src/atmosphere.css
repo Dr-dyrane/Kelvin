@@ -122,7 +122,7 @@
 
 @layer components {
   .kelvin-page .kelvin-canvas-card,
-  .kelvin-appearance-card.kelvin-canvas-card,
+  .kelvin-feature-card.kelvin-canvas-card,
   .kelvin-page .kelvin-card:not(:where(.kelvin-card *, .rounded-full)) {
     background-color: var(--kelvin-canvas-card-tint);
     background-image: linear-gradient(155deg, var(--kelvin-canvas-card-light), var(--kelvin-canvas-card-depth));

@@ -35,7 +35,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const gateIndex = Math.floor(Number(entry.gateId.slice(2)) / 4);
   const [prompt, ...options] = lens === 'exam'
     ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
-  return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
     <header className="kelvin-copy-heading">
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
       <h2 className={titleClass}>{prompt}</h2>
@@ -68,7 +68,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
-  return <article tabIndex={-1} className={`kelvin-reel-card rounded-[28px] p-3 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
     <div className="kelvin-reel-card-header">
       {quiz && <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />}
       <span className={`kelvin-reel-context kelvin-type-caption ${T.sub} ${quiz ? 'flex-1 text-center' : ''}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
@@ -168,7 +168,7 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
-      {feed.length === 0 && <div className={`kelvin-reel-card rounded-[28px] p-5 space-y-3 ${T.canvasCard}`}>
+      {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card p-5 space-y-3 ${T.canvasCard}`}>
         <Bookmark size={24} aria-hidden="true" />
         <h2 className={titleClass}>No saved reels yet</h2>
         <button type="button" onClick={() => onFilter('All')} className={`${pill} ${T.primary}`}>Browse all reels</button>

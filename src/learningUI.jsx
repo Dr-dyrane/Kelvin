@@ -6,6 +6,14 @@ export function PageFrame({ children, tab }) {
   return <main className="kelvin-page kelvin-view-enter" data-kelvin-tab={tab}>{children}</main>;
 }
 
+// One outer glass surface. Keep text, diagrams and controls inside it, not
+// on individual backdrops. Use solid wells where the content needs contrast.
+export function StudySection({ T, as: Element = 'section', compact = false, className = '', children, ...props }) {
+  return <Element className={`kelvin-feature-card kelvin-study-section kelvin-study-flow ${compact ? 'p-3 sm:p-4' : 'p-4'} ${T.canvasCard} ${className}`} {...props}>
+    {children}
+  </Element>;
+}
+
 // Navigation stays quiet; the selected activity gets the strongest surface.
 export function StudyTools({ label, children }) {
   return <nav className="kelvin-study-tools" aria-label={label}>{children}</nav>;

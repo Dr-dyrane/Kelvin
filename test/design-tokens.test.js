@@ -105,7 +105,8 @@ test('reading rhythm ties headings to copy and separates independent teaching bl
 });
 
 test('Appearance panels use the app’s actual glass material and safe fallback', () => {
-  assert.match(read('StudyHub.jsx'), /kelvin-appearance-card/);
-  assert.match(read('studyHub.css'), /kelvin-appearance-card \{ border-radius: var\(--kelvin-radius-feature-card\)/);
-  assert.match(read('atmosphere.css'), /\.kelvin-appearance-card\.kelvin-canvas-card,[\s\S]*?background-color: var\(--kelvin-canvas-card-tint\)/);
+  assert.match(read('StudyHub.jsx'), /<StudySection T=\{T\} className="kelvin-appearance-card"/);
+  assert.match(read('learningUI.jsx'), /kelvin-feature-card .*?T\.canvasCard/);
+  assert.match(read('studyChrome.css'), /kelvin-feature-card \{[\s\S]*?border-radius: var\(--kelvin-radius-feature-card\)/);
+  assert.match(read('atmosphere.css'), /\.kelvin-feature-card\.kelvin-canvas-card,[\s\S]*?background-color: var\(--kelvin-canvas-card-tint\)/);
 });
