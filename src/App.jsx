@@ -210,7 +210,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   });
 
 
-  const [dockMinimized, expandDock] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
+  const [dockMinimized, expandDock, pathNearStart] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -688,7 +688,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 
   return (
-    <div data-kelvin-destination={tab} className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
+    <div data-kelvin-destination={tab} data-path-chrome={tab === 'path' ? (dockMinimized ? 'track' : pathNearStart ? 'start' : 'controls') : undefined}
+      className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside data-kelvin-background className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
         <div className={`flex-1 rounded-[32px] p-3.5 flex flex-col justify-between gap-4 kelvin-personal-sidebar ${T.glass}`}>
@@ -734,7 +735,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* Main Content Column */}
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`kelvin-mobile-header grid md:hidden kelvin-layer-chrome ${tab === "path" ? "" : `sticky top-0 ${T.topMask}`}`}>
+        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
             <div className="relative kelvin-header-target">
               <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
               {!online && <span role="status" title="Offline; your study material is still available"

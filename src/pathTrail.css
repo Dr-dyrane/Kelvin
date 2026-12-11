@@ -238,10 +238,20 @@
       --kelvin-page-bottom: calc(6rem + var(--safe-bottom));
     }
     [data-kelvin-destination="path"] .kelvin-mobile-header {
-      /* Let the avatar and study controls leave in normal document flow. */
-      position: relative;
-      z-index: auto;
-      background-image: none;
+      z-index: calc(var(--kelvin-z-chrome) + 1);
+    }
+    /* One sticky slot, with stable layout in either state. At the beginning
+       both rows are in view; on the trail only the direction-specific row is. */
+    [data-path-chrome="track"] .kelvin-mobile-header,
+    [data-path-chrome="controls"] .kelvin-path-start {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-path-chrome="controls"] .kelvin-mobile-header,
+      [data-path-chrome="track"] .kelvin-path-start {
+        animation: kelvin-path-chrome-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle);
+      }
     }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start {
       position: sticky;
@@ -472,4 +482,9 @@
       padding-inline: .5rem;
     }
   }
+}
+
+@keyframes kelvin-path-chrome-reveal {
+  from { opacity: .25; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

@@ -284,9 +284,9 @@ so the browser cannot pull the outgoing card backward before the assist. The ass
 the gesture or moves back over a completed fling. Oversized cards, zoomed
 views, modal sheets, desktop, and Reduce Motion keep their native behavior.
 
-On mobile Path, profile, Learn/Exam and Drills scroll away with the page.
-The existing track picker and Guide pin together below the top safe area.
-Both keep the same focus order and sheet triggers. Switching tracks starts
-at the new introduction; closing Guide keeps the current scroll position.
-The return swipe to the hero restores the original controls at the true
-top of the page. Other tabs and the desktop sidebar keep their own chrome.
+Mobile Path shares the dock’s scroll-direction state. At the top both rows
+are visible. On downward travel, the track picker and Guide take the sticky
+slot; scrolling up reveals Profile, Learn/Exam, and Drills at the same depth.
+Only visibility changes, not the trail’s layout or swipe destinations.
+Switching tracks starts at the new introduction; closing Guide keeps the
+current scroll position. Other tabs and desktop keep their own chrome.

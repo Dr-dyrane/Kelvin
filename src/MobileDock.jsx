@@ -9,6 +9,7 @@ const UP = 16;
 
 export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
   const [minimized, setMinimized] = useState(false);
+  const [nearStart, setNearStart] = useState(true);
   const keepOpenUntil = useRef(0);
 
   useEffect(() => {
@@ -16,18 +17,25 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
     // reachable when entering a tab or explicitly expanding the dock.
     keepOpenUntil.current = performance.now() + 280;
     setMinimized(false);
+    setNearStart(true);
   }, [tab, reelFilter]);
   useEffect(() => {
     if (paused) return undefined;
     const target = (tab === 'reel' && reelScrollRef.current) || window;
     const top = () => Math.max(0, target === window ? window.scrollY : target.scrollTop);
     let previous = top();
+    let nearTop = previous < START;
+    if (tab === 'path') setNearStart(nearTop);
     let travel = 0;
     let frame = 0;
     const check = () => {
       frame = 0;
       const next = top(), delta = next - previous;
       previous = next;
+      if (tab === 'path' && nearTop !== (next < START)) {
+        nearTop = next < START;
+        setNearStart(nearTop);
+      }
       if (next <= TOP) { travel = 0; setMinimized(false); return; }
       if (delta === 0) return;
       if (Math.sign(travel) !== Math.sign(delta)) travel = delta;
@@ -35,7 +43,7 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       if (travel <= -UP) { travel = 0; setMinimized(false); }
       else if (next >= START && travel >= DOWN) {
         travel = 0;
-        if (performance.now() >= keepOpenUntil.current && !document.activeElement?.matches('.kelvin-dock-expanded button:focus-visible')) setMinimized(true);
+        if (performance.now() >= keepOpenUntil.current && !document.activeElement?.matches('.kelvin-dock-expanded button:focus-visible, [data-kelvin-destination="path"] .kelvin-mobile-header button:focus-visible')) setMinimized(true);
       }
     };
     const requestCheck = () => {
@@ -47,7 +55,7 @@ export function useDockMinimized(tab, paused, reelScrollRef, reelFilter) {
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [tab, paused, reelScrollRef, reelFilter]);
-  return [minimized, () => { keepOpenUntil.current = performance.now() + 600; setMinimized(false); }];
+  return [minimized, () => { keepOpenUntil.current = performance.now() + 600; setMinimized(false); }, nearStart];
 }
 
 export default function MobileDock({ T, items, tab, setTab, minimized, expand, onSearch, action, expandedAccessory }) {
