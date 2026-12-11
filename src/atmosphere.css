@@ -4,8 +4,6 @@
   --kelvin-ambient-edge: #f4edf1;
   --kelvin-ambient-plum: rgb(139 73 185 / 16%);
   --kelvin-ambient-wine: rgb(165 61 103 / 14%);
-  --kelvin-ambient-mask: rgb(244 238 247 / 67%);
-  --kelvin-ambient-mask-mid: rgb(244 238 247 / 29%);
 }
 
 :root[data-kelvin-appearance="dark"] {
@@ -17,16 +15,12 @@
   --kelvin-home-plum: rgba(104, 52, 144, .14);
   --kelvin-home-wine: rgba(124, 43, 76, .11);
   --kelvin-home-veil: rgba(16, 11, 22, .78);
-  --kelvin-ambient-mask: rgb(12 9 17 / 73%);
-  --kelvin-ambient-mask-mid: rgb(12 9 17 / 35%);
 }
 
 @layer components {
   .kelvin-atmosphere {
     --kelvin-ambient-origin: 18%;
     --kelvin-ambient-echo: 88%;
-    --kelvin-mask-top: var(--kelvin-ambient-mask);
-    --kelvin-mask-mid: var(--kelvin-ambient-mask-mid);
     background-image:
       linear-gradient(to top, var(--kelvin-atmosphere-trim, transparent) 1px, transparent calc(var(--safe-bottom) + 7.5rem)),
       radial-gradient(ellipse 68% 9rem at 24% 100%, var(--kelvin-atmosphere-floor-plum, transparent), transparent),
@@ -66,8 +60,6 @@
   }
 
   :root[data-kelvin-appearance="contrast"] .kelvin-atmosphere {
-    --kelvin-mask-top: rgb(0 0 0 / 92%);
-    --kelvin-mask-mid: rgb(0 0 0 / 50%);
     background-image: none;
   }
 

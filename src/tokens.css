@@ -77,8 +77,6 @@
   --kelvin-action-dark-ink: #211527;
   --kelvin-quiet-orb-fill: #e7e3ec;
   --kelvin-quiet-orb-ink: #463a51;
-  --kelvin-mask-top: rgb(242 243 247 / 95%);
-  --kelvin-mask-mid: rgb(242 243 247 / 55%);
 }
 
 :root[data-kelvin-appearance="dark"], :root[data-kelvin-appearance="contrast"] {
@@ -128,8 +126,6 @@
   --kelvin-amber-soft-ink: #fef3c7;
   --kelvin-red-soft-ink: #fee2e2;
   --kelvin-violet-soft-ink: #ede9fe;
-  --kelvin-mask-top: rgb(0 0 0 / 92%);
-  --kelvin-mask-mid: rgb(0 0 0 / 50%);
 }
 
 :root[data-kelvin-appearance="contrast"] {
@@ -186,7 +182,6 @@
   .kelvin-chip-active { background-color: var(--kelvin-active-fill); color: var(--kelvin-active-ink); }
   .kelvin-copy-secondary { color: var(--kelvin-secondary); }
   .kelvin-copy-muted { color: var(--kelvin-muted); }
-  .kelvin-top-mask { background-image: linear-gradient(var(--kelvin-mask-top), var(--kelvin-mask-mid), transparent); }
   .kelvin-tone--blue { --tone-solid: var(--kelvin-blue-solid); --tone-soft: var(--kelvin-blue-soft); --tone-ink: var(--kelvin-blue-soft-ink); }
   .kelvin-tone--emerald { --tone-solid: var(--kelvin-emerald-solid); --tone-soft: var(--kelvin-emerald-soft); --tone-ink: var(--kelvin-emerald-soft-ink); }
   .kelvin-tone--amber { --tone-solid: var(--kelvin-amber-solid); --tone-soft: var(--kelvin-amber-soft); --tone-ink: var(--kelvin-amber-soft-ink); }

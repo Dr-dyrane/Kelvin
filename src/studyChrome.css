@@ -587,16 +587,6 @@
     [data-study-chrome="full"] .kelvin-chart-lookup:focus-within {
       inset-block-start: calc(var(--kelvin-local-chrome-top) + var(--kelvin-top-controls-size));
     }
-    [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: calc(0px - var(--kelvin-local-chrome-top)) calc(0px - var(--kelvin-rail-right))
-        -.625rem calc(0px - var(--kelvin-rail-left));
-      background: linear-gradient(to bottom, var(--kelvin-ambient-base, var(--kelvin-surface)),
-        var(--kelvin-mask-top) 75%, transparent);
-      pointer-events: none;
-    }
     [data-study-chrome="compact"] [data-kelvin-tab="lab"] > .kelvin-study-page-header > .kelvin-block-heading {
       opacity: 0;
       pointer-events: none;

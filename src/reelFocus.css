@@ -182,8 +182,10 @@
       margin-block-start: calc(0px - var(--kelvin-reel-top-bleed));
       padding-block-start: var(--kelvin-reel-top-bleed);
       scroll-padding-block-start: var(--kelvin-reel-top-bleed);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--kelvin-reel-top-bleed));
-      mask-image: linear-gradient(to bottom, transparent, #000 var(--kelvin-reel-top-bleed));
+      --kelvin-reel-overlap-mask: linear-gradient(to bottom, var(--kelvin-reel-edge-opacity, rgb(0 0 0 / 44%)),
+        rgb(0 0 0 / 83%) calc(var(--kelvin-reel-top-bleed) * .57), #000 var(--kelvin-reel-top-bleed));
+      -webkit-mask-image: var(--kelvin-reel-overlap-mask);
+      mask-image: var(--kelvin-reel-overlap-mask);
     }
     [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header > .kelvin-block-heading {
       position: absolute;

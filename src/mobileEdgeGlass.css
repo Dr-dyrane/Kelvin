@@ -1,0 +1,74 @@
+/* A wash at the screen edge, not a second navigation surface. The visible
+   buttons retain their own material. Fade both tint and blur to zero. */
+:root {
+  --kelvin-edge-color: 246 245 246;
+  --kelvin-edge-stops: rgb(var(--kelvin-edge-color) / 29%) 0%, rgb(var(--kelvin-edge-color) / 18%) 30%,
+    rgb(var(--kelvin-edge-color) / 7%) 64%, rgb(var(--kelvin-edge-color) / 1%) 88%, transparent 100%;
+  --kelvin-edge-blur: blur(11px);
+  --kelvin-dock-edge-blur: blur(7px);
+  --kelvin-top-edge-mask-stops: #000 0%, rgb(0 0 0 / 96%) 49%, rgb(0 0 0 / 69%) 72%, rgb(0 0 0 / 22%) 90%, transparent 100%;
+  --kelvin-edge-mask-stops: #000 0%, rgb(0 0 0 / 85%) 23%, rgb(0 0 0 / 46%) 56%, rgb(0 0 0 / 9%) 83%, transparent 100%;
+}
+:root[data-kelvin-appearance="dark"] { --kelvin-edge-color: 17 15 18; }
+:root[data-kelvin-appearance="contrast"] {
+  --kelvin-edge-stops: var(--kelvin-surface) 64%, transparent;
+  --kelvin-edge-blur: none;
+  --kelvin-dock-edge-blur: none;
+  --kelvin-top-edge-mask-stops: #000, #000;
+  --kelvin-edge-mask-stops: #000, #000;
+  --kelvin-reel-edge-opacity: transparent;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --kelvin-edge-stops: var(--kelvin-surface) 64%, transparent;
+    --kelvin-edge-blur: none;
+    --kelvin-dock-edge-blur: none;
+    --kelvin-top-edge-mask-stops: #000, #000;
+    --kelvin-edge-mask-stops: #000, #000;
+    --kelvin-reel-edge-opacity: transparent;
+  }
+}
+
+.kelvin-home-edge-wash { display: none; }
+@media (width < 48rem) {
+  .kelvin-mobile-shell .kelvin-mobile-header {
+    isolation: isolate;
+    background-image: none;
+  }
+  .kelvin-home-edge-wash {
+    --kelvin-edge-direction: top;
+    --kelvin-edge-blur: var(--kelvin-dock-edge-blur);
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: calc(var(--safe-bottom) + var(--kelvin-dock-orb-size) + 2.25rem);
+    z-index: var(--kelvin-z-chrome);
+  }
+  .kelvin-mobile-header::before,
+  [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before,
+  [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    --kelvin-edge-mask-stops: var(--kelvin-top-edge-mask-stops);
+  }
+  .kelvin-mobile-header::before { inset: 0 0 -2rem; }
+  [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before,
+  [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
+    inset: calc(0px - var(--safe-top) - .625rem) calc(0px - var(--kelvin-rail-right))
+      -2rem calc(0px - var(--kelvin-rail-left));
+  }
+  .kelvin-home-edge-wash,
+  .kelvin-mobile-header::before,
+  [data-path-chrome="track"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start::before,
+  [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header)::before {
+    pointer-events: none;
+    background-image: linear-gradient(to var(--kelvin-edge-direction, bottom), var(--kelvin-edge-stops));
+    -webkit-backdrop-filter: var(--kelvin-edge-blur);
+    backdrop-filter: var(--kelvin-edge-blur);
+    --kelvin-edge-mask: linear-gradient(to var(--kelvin-edge-direction, bottom), var(--kelvin-edge-mask-stops));
+    -webkit-mask-image: var(--kelvin-edge-mask);
+    mask-image: var(--kelvin-edge-mask);
+  }
+}

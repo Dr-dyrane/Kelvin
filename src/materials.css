@@ -16,7 +16,7 @@
       --kelvin-orb: rgb(255 255 255 / 57%);
       --kelvin-dock-edge-light: rgb(255 255 255 / 30%);
       --kelvin-dock-edge-depth: rgb(146 92 138 / 5%);
-      --kelvin-dock-shade: rgb(38 20 45 / 16%);
+      --kelvin-dock-shade: rgb(24 21 26 / 10%);
       --kelvin-dock-rim: rgb(255 255 255 / 84%);
     }
     :root[data-kelvin-appearance="dark"] .kelvin-mobile-dock {
@@ -24,13 +24,13 @@
       --kelvin-orb: rgb(36 26 43 / 57%);
       --kelvin-dock-edge-light: rgb(232 204 245 / 12%);
       --kelvin-dock-edge-depth: rgb(25 10 25 / 8%);
-      --kelvin-dock-shade: rgb(0 0 0 / 49%);
+      --kelvin-dock-shade: rgb(0 0 0 / 25%);
       --kelvin-dock-rim: rgb(255 255 255 / 29%);
     }
     :root:not([data-kelvin-appearance="contrast"]) .kelvin-mobile-dock :is(.kelvin-glass, .kelvin-orb) {
       background-image: linear-gradient(150deg, var(--kelvin-dock-edge-light), transparent 45%, var(--kelvin-dock-edge-depth));
       box-shadow: inset 0 1px 1px var(--kelvin-dock-rim),
-        0 .5rem 1.4rem -.35rem var(--kelvin-dock-shade);
+        0 .35rem 1.65rem -.45rem var(--kelvin-dock-shade);
     }
     @media not (prefers-contrast: more) {
       .kelvin-story:not([data-contrast]) .kelvin-story-control.kelvin-glass-clear {

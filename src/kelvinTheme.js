@@ -24,7 +24,6 @@ const surfaces = {
   chipOn: 'kelvin-chip-active',
   sub: 'kelvin-copy-secondary',
   muted: 'kelvin-copy-muted',
-  topMask: 'kelvin-top-mask',
   sheetShell: 'kelvin-sheet-shell',
 };
 

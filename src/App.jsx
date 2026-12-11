@@ -735,7 +735,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* Main Content Column */}
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
-        <header className={`kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome ${T.topMask}`}>
+        <header className="kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome">
             <div className="relative kelvin-header-target">
               <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
               {!online && <span role="status" title="Offline; your study material is still available"

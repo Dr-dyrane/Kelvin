@@ -21,6 +21,7 @@
 @import "./pathTrail.css";
 @import "./layers.css";
 @import "./materials.css";
+@import "./mobileEdgeGlass.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
@@ -71,21 +72,8 @@ body,
   padding-inline: var(--safe-left) var(--safe-right);
 }
 
-.kelvin-home-edge-wash { display: none; }
-
 @media (width < 48rem) {
   .kelvin-mobile-shell { --kelvin-shell-gutter: .75rem; }
-
-  .kelvin-home-edge-wash {
-    display: block;
-    position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
-    block-size: calc(var(--safe-bottom) + var(--kelvin-dock-orb-size) + 2.25rem);
-    pointer-events: none;
-    z-index: var(--kelvin-z-chrome);
-    background: linear-gradient(to top, var(--kelvin-home-edge, var(--kelvin-ambient-edge, var(--kelvin-surface))), var(--kelvin-mask-mid, transparent) 55%, transparent);
-  }
 
   .kelvin-mobile-dock {
     bottom: calc(.75rem + var(--safe-bottom));
