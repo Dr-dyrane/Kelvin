@@ -6,8 +6,10 @@ import { normalizeTypeLessonDraft, openTypeLessonDraft } from '../src/typeLesson
 import { ALL_TYPE_PRACTICE } from '../src/allTypePractice.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 
-test('all seven Type II lessons have a visual guide and an existing practice case', () => {
+test('Type II lessons have guides; established lessons retain their practice cases', () => {
   for (const lesson of UNIVERSAL_LESSONS['Type II'].lessons) {
+    assert.ok(TYPE_TWO_GUIDES[lesson.id]?.valid, lesson.id);
+    if (lesson.id === 'type2-pt') continue; // The new chart lesson has its own check; no bank item is reused for it.
     assert.ok(ALL_TYPE_PRACTICE['Type II'].some(q => q.id === TYPE_TWO_GUIDES[lesson.id]?.practice), lesson.id);
   }
   const original = UNIVERSAL_LESSONS['Type II'].lessons.find(l => l.id === TYPE_II_ISOLATION);

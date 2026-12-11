@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ESCO_PT_URL } from '../src/escoPt2026.js';
 import { ALL_TYPE_PRACTICE, nextExpandedTypeQuestion } from '../src/allTypePractice.js';
 import { TYPE_OPTIONS, TYPE_PRACTICE } from '../src/typePracticeBank.js';
 import { EXAM_BANK } from '../src/examBank.js';
@@ -9,11 +10,12 @@ import { hydrateUniversal, startUniversal } from '../src/universalExam.js';
 test('Every Type lesson has a distinct ID, a fresh recall prompt and a primary reference', () => {
   const all = Object.values(UNIVERSAL_LESSONS).flatMap(section => section.lessons);
   assert.equal(new Set(all.map(item => item.id)).size, all.length);
-  assert.equal(all.length, 17);
+  assert.equal(all.length, 18);
   for (const item of all) {
     assert.ok(item.learn && item.exam && item.prompt && item.reason);
     assert.equal(new Set(item.options).size, 3);
-    assert.match(item.source, /^https:\/\/www\.(epa|ecfr)\.gov\//);
+    if (item.id === 'type2-pt') assert.equal(item.source, ESCO_PT_URL);
+    else assert.match(item.source, /^https:\/\/www\.(epa|ecfr)\.gov\//);
     if (item.variant) assert.ok(item.action);
   }
 });

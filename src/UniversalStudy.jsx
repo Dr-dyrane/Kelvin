@@ -9,6 +9,8 @@ import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoWorkOrder from './TypeTwoWorkOrder.jsx';
+import TypeTwoPt, { TypeTwoPtRows } from './TypeTwoPt.jsx';
+import { TYPE_II_PT } from './typeTwoPt.js';
 import TypeTwoRecovery from './TypeTwoRecovery.jsx';
 import TypeTwoIsolation from './TypeTwoIsolation.jsx';
 import { TYPE_II_ISOLATION } from './typeTwoIsolation.js';
@@ -32,6 +34,7 @@ const TYPE_VIEWS = {
   ...Object.fromEntries(Object.keys(TYPE_THREE_GUIDES).map(id => [id, TypeThreeLesson])),
   [TYPE_II_WORK_ORDER]: TypeTwoWorkOrder,
   [TYPE_II_RECOVERY]: TypeTwoRecovery,
+  [TYPE_II_PT]: TypeTwoPt,
   [TYPE_II_LEAK]: TypeTwoLeak,
   [TYPE_II_CHARGE]: TypeTwoCharge,
   [TYPE_II_REPAIR]: TypeTwoRepair,
@@ -210,6 +213,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </StudyDisclosure>}
         </>) : <>
           <p className="kelvin-type-body">{item.prompt}</p>
+          {item.id === TYPE_II_PT && <TypeTwoPtRows T={T} />}
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
             onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else { sfx.tap(); onMiss?.(item.id); } }}
             className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>

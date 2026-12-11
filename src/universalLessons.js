@@ -1,3 +1,6 @@
+import { ESCO_PT_URL } from './escoPt2026.js';
+import { TYPE_II_PT, TYPE_II_PT_CHECK as ptCheck } from './typeTwoPt.js';
+
 const cfr = n => 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.' + n;
 const epa = slug => 'https://www.epa.gov/section608/' + slug;
 const lesson = (id, title, learn, exam, prompt, options, reason, source, variant, action, detail) =>
@@ -39,6 +42,10 @@ export const UNIVERSAL_LESSONS = {
         'You need to protect the compressor from a rush of liquid. Which part has that job?', ['Suction accumulator', 'Liquid receiver', 'Condenser fan'], 'The suction accumulator belongs on the return path to the compressor. The receiver serves a different part of the circuit.', epa('test-topics')),
       lesson('type2-exceptions', 'Separate the leak', 'A hole in one room doesn’t mean you stop protecting the rest of the building.', 'Where the leaking-system recovery exception applies, isolate leaking from nonleaking components where possible; evacuate nonleaking parts to their applicable levels.',
         'One leaking component prevents normal evacuation. The rest can be isolated. What happens to the nonleaking parts?', ['They still reach the normal applicable recovery target', 'They inherit the same exception automatically', 'They are exempt if the compressor is off'], 'The exception is limited. Follow § 82.156 for the leaking part and use the ordinary applicable level on isolated nonleaking portions.', cfr(156), 'leak', 'Spot the leak'),
+      lesson(TYPE_II_PT, 'Gauge, chart, or thermometer?', 'A gauge and a thermometer tell you different things. The chart connects them.', 'Suction superheat is actual suction-line temperature minus the vapor saturation temperature at the corresponding pressure.',
+        `A different R‑410A unit reads ${ptCheck.pressure} psig on suction and ${ptCheck.pipe}°F at the same point on the suction line. Use the chart below. What is the superheat?`,
+        [`${ptCheck.difference}°F`, `${ptCheck.temp}°F`, `${ptCheck.pipe}°F`],
+        `At ${ptCheck.pressure} psig, the ESCO chart gives ${ptCheck.temp}°F. Subtract that from the ${ptCheck.pipe}°F pipe reading to get ${ptCheck.difference}°F superheat. A single reading does not diagnose the charge.`, ESCO_PT_URL),
     ],
   },
   'Type III': {
