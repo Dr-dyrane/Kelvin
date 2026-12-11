@@ -13,7 +13,7 @@ const EQUIPMENT = [
 const ANSWERS = ['Type I', 'Type II', 'Type III', 'Universal'];
 const LINE = 'kelvin-motion-mechanism';
 
-function Artwork({ item, highlighted = false }) {
+function Artwork({ item, highlighted = false, featured = false }) {
   const id = useId();
   const drawingRef = useRef(null);
   usePhaseReveal(drawingRef, item.id, { durationToken: '--kelvin-motion-equipment-reveal', durationFallback: 360 });
@@ -32,8 +32,8 @@ function Artwork({ item, highlighted = false }) {
   };
   if (item.id === 'window' || item.id === 'split') return (
     <div ref={drawingRef} role="img" aria-label={labels[item.id]}
-      className="kelvin-scroll-ink mx-auto grid w-full max-w-[420px] aspect-[20/9] place-items-center">
-      <EquipmentCutaway split={item.id === 'split'} revealed={highlighted} className="block h-full w-auto max-w-full max-h-full" />
+      className={`kelvin-scroll-ink mx-auto grid w-full max-w-[420px] place-items-center ${featured ? "" : "aspect-[20/9]"}`}>
+      <EquipmentCutaway closeup={featured} split={item.id === 'split'} revealed={highlighted} className="block h-full w-auto max-w-full max-h-full" />
     </div>
   );
   return (
@@ -185,8 +185,8 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
 
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
-      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto max-w-[220px]">
-        <Artwork item={item} highlighted={answer !== null} />
+      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto">
+        <Artwork item={item} highlighted={answer !== null} featured />
       </div>
       <div className="space-y-1">
         <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title">

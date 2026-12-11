@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-export default function EquipmentCutaway({ revealed, split, className = "block w-full max-w-[11rem] h-auto mx-auto" }) {
+export default function EquipmentCutaway({ revealed, split, closeup = false, className = "block w-full max-w-[11rem] h-auto mx-auto" }) {
   const uid = useId();
   const ink = 'var(--kelvin-inset-ink)';
   const blue = 'var(--kelvin-blue-data)';
@@ -8,7 +8,7 @@ export default function EquipmentCutaway({ revealed, split, className = "block w
   const shell = 'url(#' + uid + '-shell)';
   const top = 'url(#' + uid + '-top)';
   const side = 'url(#' + uid + '-side)';
-  return <svg aria-hidden="true" focusable="false" className={className} viewBox="0 0 160 116">
+  return <svg aria-hidden="true" focusable="false" className={className} viewBox={closeup ? (split ? "8 10 136 106" : "19 22 116 86") : "0 0 160 116"}>
     <defs>
       <linearGradient id={uid + '-shell'} x2="0%" y2="100%">
         <stop stopColor={blue} stopOpacity=".56" /><stop offset="1" stopColor={blue} stopOpacity=".2" />

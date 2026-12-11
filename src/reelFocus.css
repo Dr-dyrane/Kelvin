@@ -45,6 +45,19 @@
   }
   .kelvin-reel-diagram { max-inline-size: 100%; }
   .kelvin-reel-diagram > span { min-inline-size: 0; }
+  .kelvin-reel-equipment-art {
+    --kelvin-reel-equipment-height: clamp(7rem, 21dvh, 11rem);
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, 22rem);
+    block-size: var(--kelvin-reel-equipment-height);
+  }
+  .kelvin-reel-equipment-art > :is(div, svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
     .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - 1.5rem); }
@@ -58,7 +71,7 @@
   .kelvin-reel-card:has(.kelvin-reel-equipment) { padding: .625rem; gap: .25rem; }
   .kelvin-reel-equipment { --tw-space-y-reverse: 0; }
   .kelvin-reel-equipment > :not(:last-child) { margin-block-end: .25rem; }
-  .kelvin-reel-equipment-art { max-inline-size: 6.5rem; }
+  .kelvin-reel-equipment-art { --kelvin-reel-equipment-height: clamp(5rem, 15dvh, 6.5rem); }
   .kelvin-reel-equipment h2 {
     font-size: var(--kelvin-size-headline);
     line-height: 1.23;
