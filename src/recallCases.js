@@ -1,3 +1,6 @@
+import { learningRecallTopics } from './learningRecall.js';
+import { quickReviewFor } from './quickReview.js';
+
 // Unseen transfer questions. Nothing here is drawn into ordinary rounds or an
 // assessment. Each number refers to the same concept in quickReview.js.
 const caseOf = (prompt, right, wrong, why) => ({ prompt, right, wrong, why });
@@ -30,4 +33,7 @@ export const RECALL_CASES = {
   24: [caseOf('A recovery cylinder doesn’t sound full. What should you use to check its fill?', 'Weight compared with the cylinder’s allowed fill', 'The sound as the cylinder moves', 'Use measured weight and the cylinder limit, not sound.')],
   25: [caseOf('A shop has an empty disposable cylinder and an approved reusable recovery cylinder. Which can receive recovered refrigerant?', 'The approved reusable recovery cylinder', 'The disposable cylinder if it is clean', 'An empty disposable cylinder isn’t approved for recovery.')],
 };
-export const recallCasesFor = id => /^core-case-\d+$/.test(id) ? RECALL_CASES[Number(id.slice(10))] : undefined;
+export const recallCasesFor = id => Object.hasOwn(learningRecallTopics, id) ? [learningRecallTopics[id].item]
+  : /^core-case-\d+$/.test(id) ? RECALL_CASES[Number(id.slice(10))] : undefined;
+export const recallTitle = id => typeof id === 'string' ? learningRecallTopics[id]?.title ?? quickReviewFor(id)?.title : undefined;
+export const recallSection = id => learningRecallTopics[id]?.section ?? 'Core';

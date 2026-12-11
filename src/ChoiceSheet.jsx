@@ -20,7 +20,7 @@ function canScrollVertically(target, region, delta) {
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
   children, roomy = false, icon: Icon, header, footer, contentKey, onBack, backLabel, subtitle, titleRef, closeLabel,
-  studyHeight = false, containPageScroll = false, className = '', viewportStyle, initialFocusRef, returnFocusRef,
+  studyHeight = false, containPageScroll = true, className = '', viewportStyle, initialFocusRef, returnFocusRef,
 }) {
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -91,6 +91,7 @@ export default function ChoiceSheet({
       const target = event.target;
       const front = target.closest?.('dialog[open]');
       if (front && front !== el) return;
+      if (!front && target.closest?.('[role="dialog"][aria-modal="true"]')) return;
       const region = target.closest?.('[data-kelvin-sheet-scroll]');
       if (!region || !el.contains(region)) {
         if (event.cancelable) event.preventDefault();
@@ -198,7 +199,7 @@ export default function ChoiceSheet({
             headingRef={element => { heading.current = element; if (titleRef) titleRef.current = element; }}
             subtitle={subtitle} icon={Icon} onBack={onBack} backLabel={backLabel} closeLabel={closeLabel}
             onClose={dismiss} scrollRegion={studyHeight} />}
-      <div key={contentKey} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body min-w-0 space-y-3">{children}</div>
+      <div key={contentKey} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body kelvin-balanced-sheet-body min-w-0">{children}</div>
       {footer && <footer data-kelvin-sheet-scroll className="kelvin-choice-sheet-footer">{footer}</footer>}
     </dialog>, document.body
   );

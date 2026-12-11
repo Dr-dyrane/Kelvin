@@ -1,6 +1,6 @@
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import NativeSheet from './NativeSheet.jsx';
 import { SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
@@ -27,6 +27,7 @@ import { TYPE_II_LEAK } from './typeTwoLeak.js';
 import { TYPE_II_RECOVERY } from './typeTwoRecovery.js';
 import { TYPE_II_WORK_ORDER } from './typeTwoWorkOrder.js';
 import { TYPE_I, TYPE_ONE_PATH } from './typeOnePath.js';
+import { TYPE_TRAILS } from './typeTrails.js';
 
 const TYPE_VIEWS = {
   ...Object.fromEntries(Object.keys(TYPE_THREE_GUIDES).map(id => [id, TypeThreeLesson])),
@@ -39,7 +40,7 @@ const TYPE_VIEWS = {
   [TYPE_II_ISOLATION]: TypeTwoIsolation,
 };
 
-export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted }) {
+export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted, onMiss }) {
   const [draft, setDraft] = useState(() => {
     const saved = readTypeTrailDraft(initialSection);
     return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : saved;
@@ -146,8 +147,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           if (stage === 'learn') { updateDraft({ stage: 'check' }); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
           saveDraft(null);
-          if (guided) { setLessonId(null); setFinishedLesson(item.id); }
-          else openSection(section);
+          setLessonId(null); setFinishedLesson(item.id);
         }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</button>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">Pick your equipment</h3>
@@ -165,45 +165,27 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </button>))}
         <button type="button" onClick={onExam} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.chip}`}>Open Universal practice exam</button>
       </section>}
-      {(typeOne || finishedPractice) && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-3 kelvin-type-one">
-        <header className="space-y-1">
-          <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>{group.lessons.filter(l => completed[l.id]).length}/{group.lessons.length} lessons finished</p>
-          {!finishedLesson && <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{group.label}</h3>}
-          {finishedLesson ? <p className={`kelvin-type-body ${T.sub}`}>{group.lessons.find(l => l.id === finishedLesson)?.title}</p>
-            : <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>}
-        </header>
+      {group && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-2">
+        {!finishedLesson && <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{group.label}</h3>}
+        <p className={`kelvin-type-caption ${T.sub}`}>
+          {finishedLesson ? `Finished: ${group.lessons.find(l => l.id === finishedLesson)?.title}` : group.example}
+          {' · '}{group.lessons.filter(l => completed[l.id]).length}/{group.lessons.length} finished
+        </p>
         {next && <button type="button" onClick={() => openLesson(section, next)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
           {resume?.id === next ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
         </button>}
-        {finishedLesson && <button type="button" onClick={() => onPractice(section, finishedPractice)}
-          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>{finishedGuide?.practiceLabel ?? 'Try a practice case'}</button>}
-        {!finishedLesson && <>
-          <ul aria-label="Type I lessons" className="kelvin-identity-group kelvin-sheet-directory">
-            {group.lessons.map(l => <li key={l.id}>
-              <IdentityRow T={T} identity={TYPE_ONE_PATH[l.id].identity} compact title={l.title}
-                label={completed[l.id] ? l.title + ', finished' : l.title}
-                value={completed[l.id] ? 'Done' : undefined} onClick={() => openLesson(section, l.id)} />
-            </li>)}
-          </ul>
-          <button type="button" onClick={() => onPractice(section)}
-            className={`min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>Practice Type I</button>
-        </>}
-        
-      </section>}
-      {group && !item && !typeOne && !finishedLesson && <section aria-labelledby={titleId} className="space-y-3 min-w-0">
-        <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">{group.label}</h3>
-        <p className={`kelvin-type-body ${T.sub}`}>{group.example}</p>
-        {next && <button type="button" onClick={() => openLesson(section, next)}
-          className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.primary}`}>{resume?.id === next ? 'Continue lesson' : 'Start next lesson'}</button>}
-        {group.lessons.map((l, index) => (
-          <button key={l.id} type="button" onClick={() => openLesson(section, l.id)}
-            className={`min-h-11 w-full flex min-w-0 items-center gap-3 rounded-[20px] p-3 text-left ${T.sheetCard}`}>
-            <span className={`size-7 shrink-0 grid place-items-center rounded-full tabular-nums kelvin-type-caption ${completed[l.id] ? T.C.emerald.soft : T.well}`}>
-              {completed[l.id] ? <Check size={15} aria-label="Completed" /> : index + 1}
-            </span><span className="kelvin-type-label min-w-0">{l.title}</span>
-          </button>))}
-        <button type="button" onClick={() => onPractice(section)} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${next ? T.chip : T.primary}`}>Practice {section}</button>
+        <ul aria-label={section + ' lessons'} className="kelvin-identity-group kelvin-sheet-directory">
+          {group.lessons.map(l => <li key={l.id}>
+            <IdentityRow T={T} identity={completed[l.id] ? 'lessonRemembered' : TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter'} compact title={l.title}
+              label={completed[l.id] ? l.title + ', finished' : l.title}
+              value={completed[l.id] ? 'Done' : undefined} onClick={() => openLesson(section, l.id)} />
+          </li>)}
+        </ul>
+        <button type="button" onClick={() => onPractice(section, finishedPractice)}
+          className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>
+          {finishedLesson ? finishedGuide?.practiceLabel ?? 'Try a practice case' : `Practice ${section}`}
+        </button>
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
         {stage === 'learn' ? (GuidedTypeLesson
@@ -230,7 +212,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         </>) : <>
           <p className="kelvin-type-body">{item.prompt}</p>
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
-            onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else sfx.tap(); }}
+            onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else { sfx.tap(); onMiss?.(item.id); } }}
             className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
             {option.text}
           </button>)}

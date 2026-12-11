@@ -42,12 +42,13 @@ import { useStudyReminders } from './studyReminders.jsx';
 import QuickRound from './QuickRound.jsx';
 import NextDayRecallSheet from './NextDayRecallSheet.jsx';
 import { NEXT_DAY_RECALL_KEY, dueRecall, latestRemembered, recordRecallAnswer, recordRecallMiss, restoreRecall } from './nextDayRecall.js';
-import { quickReviewFor } from './quickReview.js';
+import { recallTitle } from './recallCases.js';
+import { typeRecallId } from './learningRecall.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail from './PathTrail.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
-import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
+import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
 import StoryPlayer from './StoryPlayer.jsx';
 import { StoryCatalog } from './StoryShelf.jsx';
 import { useTabScroll } from './useTabScroll.js';
@@ -123,8 +124,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const week = practiceWeek(Array.isArray(practiceDays) ? practiceDays : [], nowMs);
   const [recallSaved, setRecallSaved] = useStore(NEXT_DAY_RECALL_KEY, {});
   const recallLog = useMemo(() => restoreRecall(recallSaved), [recallSaved]);
-  const dueMemory = dueRecall(recallLog, nowMs);
-  const recalledId = latestRemembered(recallLog);
   const [memoryCheck, setMemoryCheck] = useState(null);
   const memoryOpener = useRef(null);
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
@@ -261,6 +260,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall';
+  const memorySection = typeTrail?.section ?? 'Core';
+  const dueMemory = dueRecall(recallLog, nowMs, memorySection);
+  const recalledId = latestRemembered(recallLog, memorySection);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
   const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start refrigeration basics' : 'Continue refrigeration basics';
   useEffect(() => {
@@ -293,6 +295,16 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   function finishBasics() {
     if (tab !== 'path') navigateTab('path', { top: true });
     closeGuide();
+  }
+  function continueBasics() {
+    if (tab !== 'path') navigateTab('path', { top: true });
+    if (typeTrail) setTrailView('core');
+    const backTo = pathAction.current;
+    closeGuide();
+    if (doneCount < CORE_PATH.length || resumed) {
+      sfx.tap();
+      openPathLesson(missionTarget.id, backTo);
+    }
   }
   function openManual(chapter, opener = document.activeElement) {
     manualOpener.current = opener;
@@ -383,13 +395,18 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (next === recallLog) return false;
     setRecallSaved(next);
     setNowMs(at);
-    if (correct) setMissedIds(ids => ids.filter(id => id !== item.id));
-    else setMissedIds(ids => ids.includes(item.id) ? ids : [...ids, item.id]);
+    if (item.id.startsWith('core-case-')) {
+      if (correct) setMissedIds(ids => ids.filter(id => id !== item.id));
+      else setMissedIds(ids => ids.includes(item.id) ? ids : [...ids, item.id]);
+    }
     return true;
   }
   function logQuickAnswer(id, correct) {
     setMissedIds(ids => correct ? ids.filter(old => old !== id) : ids.includes(id) ? ids : [...ids, id]);
     if (correct) return;
+    queueLearningMiss(id);
+  }
+  function queueLearningMiss(id) {
     const at = Date.now();
     setRecallSaved(value => recordRecallMiss(restoreRecall(value), id, at));
     setNowMs(at);
@@ -710,7 +727,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               active={activeTrail} onChange={selectTrail} />
             {typeTrail ? <>
               <TypePathMissionCard T={T} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
-                actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide} />
+                actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
+                onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
               <PathTrail key={trailView} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
                 nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
             </> : <>
@@ -719,7 +737,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               done={doneCount} total={CORE_PATH.length} actionRef={pathAction} onGuide={openKelvinGuide}
               onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
               onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
-              remembered={recalledId ? quickReviewFor(recalledId).title : undefined}
+              remembered={recalledId ? recallTitle(recalledId) : undefined}
               onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
               basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel} onCoreMission={openCoreMission}
               result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
@@ -864,7 +882,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onChoose={id => { sfx.tap(); guideFromDirectory.current = true; setGuideId(id); }}
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
         restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={closeGuide}
-        basicsProgress={basicsReplay ?? basicsProgress} onBasicsProgress={basicsReplay ? setBasicsReplay : setBasicsProgress} onFinishBasics={finishBasics} />}
+        basicsProgress={basicsReplay ?? basicsProgress} onBasicsProgress={basicsReplay ? setBasicsReplay : setBasicsProgress} onFinishBasics={finishBasics}
+        onContinueBasics={basicsReplay ? undefined : continueBasics} onBasicsMiss={basicsReplay ? undefined : id => queueLearningMiss(basicsRecallId(id))} />}
       {trailChapter && <ChoiceSheet T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
         onClose={() => setTrailChapter(null)}
@@ -906,7 +925,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         }}
         onResult={logQuickAnswer} />}
       {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
-        completed={typeCompleted} setCompleted={setTypeCompleted} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
+        completed={typeCompleted} setCompleted={setTypeCompleted} onMiss={id => queueLearningMiss(typeRecallId(id))} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
         onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice}
         onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}

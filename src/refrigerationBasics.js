@@ -1,3 +1,5 @@
+import { TP_ROWS } from './studyPtRows.js';
+
 // The walkthrough is based on printed pages 3–4 (Figures 1–4).
 // These practice examples are original and separate from scored assessments.
 export const BASICS_TITLE = 'Refrigeration basics';
@@ -39,6 +41,19 @@ export const BASICS_PROGRESS_KEY = 'kelvin_basics_route_v1';
 const check = (stem, choices, answer, clue) => ({ stem, choices, answer, clue });
 const [heat, chart, gauges] = BASICS_STEPS;
 
+export function basicsLookup(temperature, options) {
+  const pressure = TP_ROWS.find(([temp]) => temp === temperature)[3];
+  return {
+    ...check(`An R‑32 gauge reads ${pressure} psig. What saturation temperature does the table give?`,
+      options.map(temp => temp + '°F'), options.indexOf(temperature),
+      `In the R‑32 column, ${pressure} psig lines up with ${temperature}°F.`),
+    lookup: { options, pressure },
+  };
+}
+
+export const basicsRecallId = topic => 'basics-' + topic;
+export const firstBasicsMiss = answers => BASICS_ROUTE.find(({ id }) => answers[id] === false);
+
 export const BASICS_ROUTE = Object.freeze([
   {
     ...heat, short: 'Follow the heat', identity: 'cycle', page: '3',
@@ -59,8 +74,8 @@ export const BASICS_ROUTE = Object.freeze([
   {
     ...chart, short: 'Read the chart', identity: 'ptTable', page: '3–4',
     note: 'At saturation, liquid and vapor coexist. For R‑32, find 133.1 psig in its column, then read across to 45°F.',
-    retry: check('You have a boiling R‑32 sample. Its pressure falls. What happens to its saturation temperature?',
-      ['It rises', 'It falls'], 1, 'For the same refrigerant at saturation, lower pressure means a lower saturation temperature.'),
+    ...basicsLookup(50, [45, 50, 40]),
+    retry: basicsLookup(40, [40, 45, 50]),
   },
   {
     id: 'tools', short: 'Know the gauges', identity: 'pressure', page: '4', title: 'What does each tool read?',

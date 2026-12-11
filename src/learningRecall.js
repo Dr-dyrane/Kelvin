@@ -1,0 +1,40 @@
+// Original later-day checks; separate from all immediate and scored items.
+import { BASICS_ROUTE, basicsLookup, basicsRecallId } from './refrigerationBasics.js';
+import { UNIVERSAL_LESSONS } from './universalLessons.js';
+
+const item = (prompt, right, wrong, why) => ({ prompt, right, wrong, why });
+const lookup = basicsLookup(55, [50, 55, 60]);
+export const BASICS_DELAYED = {
+  cycle: item('Cool air leaves the indoor coil. Did the room heat disappear?', 'No, refrigerant carried it away.', 'Yes, cooling destroys the heat.', 'The refrigerant absorbs heat indoors and releases it outside.'),
+  sides: item('Liquid from the condenser passes through a restriction. What happens to its pressure?', 'It falls.', 'It rises.', 'The metering device divides the high-pressure liquid side from the low side.'),
+  chart: { prompt: lookup.stem, lookup: lookup.lookup, right: 55, why: lookup.clue },
+  tools: item('You are attaching a recovery machine to a manifold. Which hose usually connects the service equipment?', 'The center hose', 'The low-side hose', 'The center hose connects to service equipment; the low-side hose is for low-side pressure.'),
+  gauges: item('The suction pipe reads 51°F and its saturation temperature is 42°F. What’s the superheat?', '9°F', '42°F', 'Actual vapor-line temperature minus saturation temperature: 51 − 42 = 9°F.'),
+  units: item('A technician has already recovered the refrigerant and is dehydrating the circuit. Which reading can resolve a deep vacuum?', 'A micron reading', 'A regular psig reading', 'Use a micron gauge for a deep vacuum. Recovery and dehydration are different jobs.'),
+};
+export const TYPE_DELAYED = {
+  small: item('A cooler arrives charged, but its refrigerant circuit isn’t factory-sealed. Is 4 lb enough to call it a small appliance?', 'No, factory sealing also matters.', 'Yes, weight alone qualifies it.', 'The small-appliance definition includes factory manufacture, charging and hermetic sealing.'),
+  'small-recover': item('Both small appliances use the same modern recovery machine. One compressor operates. Which has the higher percentage target?', 'The one with a working compressor', 'The one with a failed compressor', 'Under the percentage method for modern equipment, the working compressor calls for 90% rather than 80%.'),
+  'small-disposal': item('A scrapped freezer has a sticker that says “recovered,” but its supplier has no supporting record. Is the sticker enough?', 'No, verify proper prior recovery.', 'Yes, the sticker alone verifies it.', 'A sticker by itself does not satisfy the safe-disposal verification requirement.'),
+  'small-access': item('A fitting closes as you separate the hose. Does that mean the refrigerant inside the fridge has been recovered?', 'No, it just limits loss at the connection.', 'Yes, that proves it is empty.', 'A low-loss fitting limits releases during disconnection; recovery is a different job.'),
+  'small-safety': item('Two compact coolers look alike, but one is labeled R‑290. What should determine equipment suitability?', 'The refrigerant and equipment instructions', 'The outside dimensions of the cooler', 'R‑290 is an A3 refrigerant. The label, not cabinet size, guides equipment suitability.'),
+  'type2-class': item('One work order is for a field-connected high-pressure split system, the other for a low-pressure chiller. Which fits Type II?', 'The high-pressure split system', 'The low-pressure chiller', 'Type II covers the applicable pressurized stationary systems; a low-pressure chiller is Type III.'),
+  'type2-recover': item('A medium-pressure system has a 250 lb full charge. For the standard table with modern equipment, which applies?', '15 in. Hg vacuum', '10 in. Hg vacuum', 'Use the medium-pressure row for charges of at least 200 lb.'),
+  'type2-leak': item('Under the covered Section 608 rule, which has the lower annual leak-rate threshold?', 'Comfort cooling', 'Industrial process refrigeration', 'The respective thresholds under this rule are 10% and 30%.'),
+  'type2-charge': item('A system leaked 8 lb, and its documented full charge is 80 lb. Which amount describes the full charge?', '80 lb', '8 lb', 'Full charge is what the system needs for normal operation, not the amount lost.'),
+  'type2-paper': item('A covered industrial process needs a shutdown to repair the leak. Which usual window applies under the stated Section 608 rule?', '120 days', '30 days', 'A required industrial process shutdown is the reason for the longer window.'),
+  'type2-components': item('Which vessel stores liquid after the condenser rather than protecting the compressor inlet?', 'Liquid receiver', 'Suction accumulator', 'The receiver stores liquid. The suction accumulator keeps liquid return away from the compressor.'),
+  'type2-exceptions': item('A leaking section can be isolated from a sound section. Is the leaking-system exception automatically the target for both?', 'No, meet the applicable target on the sound section.', 'Yes, both sections can use the exception.', 'When the exception applies, isolate where possible and evacuate the nonleaking parts to their applicable levels.'),
+  'type3-purge': item('A low-pressure chiller operates below surrounding air pressure. Which direction can air move through a leak?', 'Inward', 'Only outward', 'A pressure difference can drive outside air into the chiller.'),
+  'type3-recover': item('The work order says standard low-pressure recovery to 25 mm Hg absolute. Can you use 25 in. Hg vacuum as the same value?', 'No, use the stated absolute scale.', 'Yes, both readings mean 25.', 'Millimeters absolute and inches of vacuum are different scales.'),
+  'type3-freeze': item('While refrigerant boils during recovery, what can happen to standing water in nearby tubes?', 'It can freeze.', 'It cannot change temperature.', 'Boiling refrigerant absorbs heat from nearby water.'),
+  'type3-warm': item('A colleague wants to copy another machine’s test pressure for this low-pressure chiller. Is that a sound starting point?', 'No, use this chiller’s instructions and limits.', 'Yes, test pressures carry across machines.', 'Safe test methods and limits depend on the equipment.'),
+  'type3-oil': item('A chiller is at 6 psig before an oil change. Is that within the stated EPA oil-service limit?', 'No, it is above 5 psig.', 'Yes, it is below 25 psig.', 'The oil-service limit is 5 psig; 25 mm Hg absolute is a different recovery value.'),
+};
+
+export const typeRecallId = id => 'type-lesson:' + id;
+export const learningRecallTopics = Object.freeze(Object.fromEntries([
+  ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id] }]),
+  ...Object.entries(UNIVERSAL_LESSONS).flatMap(([section, { lessons }]) => lessons.map(({ id, title }) =>
+    [typeRecallId(id), { title, section, item: TYPE_DELAYED[id] }])),
+]));

@@ -10,13 +10,8 @@ import OzoneStage from './OzoneStage.jsx';
 import TankStage from './TankStage.jsx';
 import RulesStage from './RulesStage.jsx';
 
-export const TP_ROWS = [
-  [0,'24.0','48.6','49.2'],[5,'28.2','55.2','56.1'],[10,'32.8','62.3','63.5'],[15,'37.7','70.0','71.5'],
-  [20,'43.0','78.3','80'],[25,'48.8','87.3','89.2'],[30,'54.9','96.8','99.1'],[35,'61.5','107','109.7'],
-  [40,'68.5','118','121'],[45,'76.0','130','133.1'],[50,'84.0','142','145.9'],[55,'92.6','155','159.6'],
-  [60,'102','170','174.2'],[65,'111','185','189.6'],[70,'121','201','206'],[75,'132','217','223.4']
-];
-export const FIG6_ROWS = [[-25,'20.1','18.5'],[-20,'24.3','22.6'],[-15,'28.9','27.0'],[-10,'33.9','31.8'],[-5,'39.4','37.0'],[0,'45.3','42.7'],[2,'47.8','45.1'],[4,'50.3','47.6'],[6,'53.0','50.1'],[8,'55.7','52.7']];
+import { TP_ROWS, FIG6_ROWS } from './studyPtRows.js';
+export { TP_ROWS, FIG6_ROWS } from './studyPtRows.js';
 
 export const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
   [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];

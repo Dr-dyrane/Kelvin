@@ -127,7 +127,7 @@ The Core card and Guide open a focused lesson built on the existing printed
 pages 3–4 walkthrough (cooling cycle, P/T chart, gauges). The optional
 `/?basics=1` class link starts there directly and works after the app is
 cached. Each picture is followed by one new example and immediate feedback.
-The reference walkthrough keeps its direct step controls. The three checks
+The reference walkthrough keeps its direct step controls. The checks
 are original practice, not claims about an instructor’s quiz or the ESCO
 question bank. A session result is not proctor credit or durable mastery.
 
@@ -194,3 +194,19 @@ local lessons, drafts, practice scores, and badges and returns to the starting
 Path, while preserving profile, theme, reminders, sound, and saved Reels.
 Study backup now includes Basics results and drafts; unfinished proctored
 attempts are still excluded from backups.
+
+### Balance and learning transfer
+
+Shared sheet gutters, stack spacing, motion timing and scroll containment apply
+to learning, chart and comparison tools, Search, Settings, and assessment
+chrome. Type lesson directories and results use the same compact list and
+handoff for Types I, II and III. Course options remain available below one
+primary action. No closed-book question, reference, scoring or timer changes.
+
+In Basics, Figure 2 teaches with one worked R‑32 lookup and distinct rows for
+the first try, retry, and next-day check. Practice selects a row on the table,
+not an unrelated pressure-trend question. Results suggest the first missed
+topic or Core and keep the full topic list available. Basics and Type lesson
+misses can schedule one separate, later-day case in the existing on-device
+review queue. Type cases only appear on their own Path; immediate corrections
+never award later-day credit. First-visit replay never queues a real review.

@@ -167,8 +167,8 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack 
   );
 }
 
-export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef, onChoose, onBack, restoreGuide, basicsProgress, onBasicsProgress, onFinishBasics }) {
-  if (guideId === BASICS_ENTRY) return <RefrigerationBasics progress={basicsProgress} onProgress={onBasicsProgress} onFinish={onFinishBasics} {...{ T, sfx, lens, onClose, returnFocusRef }} />;
+export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnFocusRef, onChoose, onBack, restoreGuide, basicsProgress, onBasicsProgress, onFinishBasics, onContinueBasics, onBasicsMiss }) {
+  if (guideId === BASICS_ENTRY) return <RefrigerationBasics progress={basicsProgress} onProgress={onBasicsProgress} onFinish={onFinishBasics} onContinue={onContinueBasics} onMiss={onBasicsMiss} {...{ T, sfx, lens, onClose, returnFocusRef }} />;
   if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef, onBack }} />;
   if (guideId === 'index') return (
     <ChoiceSheet T={T} label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>

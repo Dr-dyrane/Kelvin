@@ -26,7 +26,7 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide }) {
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
   return <MissionFrame T={T} label={`${track.section} study`} onGuide={onGuide}>
@@ -46,6 +46,8 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
     </MissionAction>
+    {onMemoryCheck && <StudyTool identity="lessonReview" aria-haspopup="dialog" onClick={onMemoryCheck}>Check your memory</StudyTool>}
+    {remembered && <IdentityNote T={T} identity="lessonRemembered">Remembered · {remembered}</IdentityNote>}
   </MissionFrame>;
 }
 

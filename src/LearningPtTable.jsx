@@ -17,10 +17,12 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
   const columns = blend ? blendPoints : standard;
   const title = blend ? 'Figure 6: R-454B bubble and dew points' : 'Figure 2: Saturation pressure (psig)';
   const selected = rows.find(([value]) => value === picked) ?? rows[0];
+  const assessment = guide?.assessment;
   const practice = guide?.practice;
+  const locked = Boolean(assessment && picked !== null);
   const practiceTarget = practice ? rows.find(([temp]) => temp === 50) : null;
   const correct = practice && picked === practiceTarget?.[0];
-  const shownRows = guide && !guide.full ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
+  const shownRows = assessment ? rows.filter(([temp]) => assessment.options.includes(temp)) : guide && !guide.full ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
   const opaque = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
@@ -31,7 +33,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
         <p id={id + '-hint'} className={"kelvin-type-caption mt-1 " + T.sub}>
           {guide
-            ? practice
+            ? assessment ? `Find ${assessment.pressure} psig under R‑32, then tap the temperature on the left.` : practice
               ? `You measure ${practiceTarget[3]} psig on an R‑32 system. Find that pressure in the R‑32 column, then tap the temperature on the left.`
               : (guide.full ? 'Find a pressure in the R‑32 column and follow its row left.' : 'Find 133.1 in the R‑32 column. Follow that row left to 45°F.')
             : exam
@@ -75,19 +77,21 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </thead>
           <tbody>
             {shownRows.map(([temp, ...readings], rowIndex) => {
-              const active = practice ? picked === temp : selected[0] === temp;
-              const traced = active && (!practice || correct);
+              const active = practice || assessment ? picked === temp : selected[0] === temp;
+              const traced = assessment ? locked && readings[2] === assessment.pressure : active && (!practice || correct);
+              const marked = active || traced;
+              const rowTone = traced ? T.C.amber.solid : T.C.amber.soft;
               return (
-                <tr key={temp} onClick={() => setPicked(temp)}
-                  className={active ? 'cursor-pointer kelvin-weight-semibold ' + (practice && !correct ? T.C.amber.soft : T.C.amber.solid) : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
-                  <th scope="row" className={active ? 'rounded-l-xl text-center' : 'text-center'}>
-                    <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active}
+                <tr key={temp} onClick={() => { if (!locked) setPicked(temp); }}
+                  className={marked ? 'cursor-pointer kelvin-weight-semibold ' + rowTone : 'cursor-pointer ' + (rowIndex % 2 ? T.well : opaque)}>
+                  <th scope="row" className={marked ? 'rounded-l-xl text-center' : 'text-center'}>
+                    <button type="button" aria-label={temp + ' degrees Fahrenheit'} aria-pressed={active} aria-disabled={locked || undefined}
                       className="kelvin-weight-medium min-h-11 w-full min-w-0 rounded-l-xl px-0.5 whitespace-nowrap focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4">
                       {traced && <span aria-hidden="true" className="mr-0.5">→</span>}{temp}°
                     </button>
                   </th>
                   {columns.map(({ name }, index) => (
-                    <td key={name} className={'px-1 py-2 text-center whitespace-nowrap ' + (index === columns.length - 1 && active ? 'rounded-r-xl' : '')}>
+                    <td key={name} className={'px-1 py-2 text-center whitespace-nowrap ' + (index === columns.length - 1 && marked ? 'rounded-r-xl' : '')}>
                       {guide && traced && name === 'R-32' ? <strong className={`rounded-full px-1.5 py-1 ${T.C.blue.solid}`}>{readings[index]}</strong> : readings[index]}
                     </td>
                   ))}
@@ -97,7 +101,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </tbody>
         </table>
       </div>
-      {guide && <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">
+      {guide && !assessment && <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">
         {practice
           ? picked === null ? 'Choose a temperature to check your reading.'
             : correct ? `That’s right. R‑32: ${practiceTarget[3]} psig → ${practiceTarget[0]}°F.`

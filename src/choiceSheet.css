@@ -48,7 +48,7 @@
     backdrop-filter: blur(26px) saturate(160%);
   }
   :root[data-kelvin-appearance="contrast"] .kelvin-choice-sheet::backdrop { background: rgb(0 0 0 / 83%); backdrop-filter: none; }
-  .kelvin-choice-sheet-header { display: flex; align-items: center; gap: .625rem; padding: .75rem 1rem; flex: none; }
+  .kelvin-choice-sheet-header { display: flex; align-items: center; gap: var(--kelvin-sheet-head-gap); padding: .625rem 1rem; flex: none; }
   .kelvin-sheet-nav-header { display: flex; align-items: center; gap: .625rem; }
   .kelvin-sheet-nav-header.kelvin-sheet-nav-centered {
     display: grid;

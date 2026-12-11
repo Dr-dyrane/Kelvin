@@ -4,7 +4,7 @@ import { PhasePane } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
-import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE } from './refrigerationBasics.js';
+import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
 const secondary = 'kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
@@ -48,7 +48,7 @@ function LearnTopic({ T, lens, sfx, topic, row, setRow }) {
   </>;
 }
 
-export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress, onFinish }) {
+export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress, onFinish, onMiss, onContinue }) {
   const { phase, index, answers, attempt, review } = progress;
   const topic = ROUTE[index];
   const question = review ? topic.retry : topic;
@@ -76,7 +76,10 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     const next = advanceBasics(previous, action);
     if (next === previous) return;
     immediate.current = next;
-    if (action.type === 'pick') (action.index === question.answer ? sfx.ok : sfx.err)();
+    if (action.type === 'pick') {
+      (action.index === question.answer ? sfx.ok : sfx.err)();
+      if (action.index !== question.answer) onMiss?.(topic.id);
+    }
     else { sfx.tap(); intendedFocus.current = 'heading'; }
     if (index !== next.index) setRow(CASE.saturation);
     onProgress(next);
@@ -93,9 +96,11 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const correctCount = ROUTE.filter(({ id }) => answers[id] === true).length;
   const primary = (text, onClick, disabled = false) => <button type="button" onClick={onClick} disabled={disabled}
     className={`${button} ${T.primary} disabled:opacity-60`}>{text}</button>;
+  const missed = firstBasicsMiss(answers);
   const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
     : page === 'outline' ? primary('Back to the lesson', () => openView(null))
-    : page === 'result' ? primary('Back to Path', onFinish)
+    : page === 'result' ? missed ? primary('Retry: ' + missed.short, () => dispatch({ type: 'review', id: missed.id }))
+      : onContinue ? primary('Continue to Core', onContinue) : primary('Back to Path', onFinish)
     : page === 'learn' ? primary('Try one question', () => dispatch({ type: 'try' }))
     : page === 'check' ? primary(review ? 'Back to results' : index === ROUTE.length - 1 ? 'See what you learned' : `Next: ${ROUTE[index + 1].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
@@ -120,6 +125,10 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
               title={short} value={answers[id] ? 'Got it' : 'Revisit'} onClick={() => dispatch({ type: 'review', id })} />)}
           </div>
+          {(missed || onContinue) && <div className="flex flex-wrap gap-2">
+            {missed && onContinue && <button type="button" className={secondary} onClick={onContinue}>Continue to Core</button>}
+            <button type="button" className={secondary} onClick={onFinish}>Back to Path</button>
+          </div>}
         </> : page === 'table' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
@@ -133,12 +142,15 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             <LearnTopic {...{ T, lens, sfx, topic, row, setRow }} />
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>Open full P/T table</button>}
           </> : <>
-            <div role="group" aria-label="Answer choices" className="grid gap-2">
+            {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}
+              assessment={question.lookup} row={attempt === null ? null : question.lookup.options[attempt]}
+              onRow={temp => dispatch({ type: 'pick', index: question.lookup.options.indexOf(temp) })} />
+            : <div role="group" aria-label="Answer choices" className="grid gap-2">
               {question.choices.map((choice, i) => <button type="button" key={choice} aria-disabled={attempt !== null}
                 aria-pressed={attempt === i} onClick={() => dispatch({ type: 'pick', index: i })}
                 className={`kelvin-choice-press kelvin-type-body min-h-11 w-full min-w-0 rounded-2xl px-3 py-2.5 text-left ${attempt === null
                   ? T.sheetCard : i === question.answer ? T.C.emerald.soft : i === attempt ? T.C.amber.soft : T.sheetCard}`}>{choice}</button>)}
-            </div>
+            </div>}
             {attempt !== null && <div role="status" className={`space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? T.C.emerald.soft : T.C.amber.soft}`}>
               <p className="kelvin-type-label">{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
               <p className="kelvin-type-caption">{question.clue}</p>

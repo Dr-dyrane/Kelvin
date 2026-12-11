@@ -1,5 +1,5 @@
 import { localDay } from './dailyPractice.js';
-import { recallCasesFor } from './recallCases.js';
+import { recallCasesFor, recallSection } from './recallCases.js';
 
 export const NEXT_DAY_RECALL_KEY = 'kelvin_next_day_recall_v1';
 
@@ -31,14 +31,14 @@ function eligible(id, record, at) {
     && record.used < recallCasesFor(id).length;
 }
 
-export function dueRecall(value, at) {
-  const row = Object.entries(value).filter(([id, record]) => eligible(id, record, at))
+export function dueRecall(value, at, section) {
+  const row = Object.entries(value).filter(([id, record]) => (!section || recallSection(id) === section) && eligible(id, record, at))
     .sort(([a,x],[b,y]) => x.at - y.at || a.localeCompare(b))[0];
   return row ? { id:row[0], variant:row[1].used } : null;
 }
 
-export function latestRemembered(value) {
-  return Object.entries(value).filter(([, record]) => record.remembered)
+export function latestRemembered(value, section) {
+  return Object.entries(value).filter(([id, record]) => record.remembered && (!section || recallSection(id) === section))
     .sort(([,a],[,b]) => b.at - a.at)[0]?.[0] ?? null;
 }
 

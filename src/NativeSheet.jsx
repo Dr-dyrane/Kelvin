@@ -17,7 +17,7 @@ export default function NativeSheet({ open, defaultFull = false, motion = false,
           {header}
         </div>
         <div key={contentKey} onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}
-          className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-clip overscroll-contain px-4 sm:px-5 py-2 space-y-3">
+          className={`kelvin-balanced-sheet-body flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-clip overscroll-contain py-2 ${motion && contentKey ? "kelvin-view-enter" : ""}`}>
           {children}
         </div>
         {footer && <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-4">{footer}</div>}
