@@ -26,8 +26,15 @@ export function normalizeTypeLessonDraft(value) {
     ...(guide?.alwaysStorePrediction || prediction !== null ? { prediction } : {}),
     active: prediction !== null || legacyReveal || Boolean(guide?.alwaysStorePrediction && stage === 'check'),
     selected: stage === 'check' && ids.includes(value.selected) ? value.selected : null,
+    ...(stage === 'learn' && ids.includes(value.previousSelection) ? { previousSelection: value.previousSelection } : {}),
     optionOrder,
   };
+}
+
+export function typeLessonStep(value, stage) {
+  return normalizeTypeLessonDraft(stage === 'learn'
+    ? { ...value, stage, previousSelection: value?.selected }
+    : { ...value, stage, selected: value?.previousSelection });
 }
 
 export function openTypeLessonDraft(previous, section, lessonId) {

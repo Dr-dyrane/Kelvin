@@ -105,7 +105,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     setView(name);
   }
   const back = view ? () => openView(null)
-    : phase === 'check' || (phase === 'learn' && review) ? () => dispatch({ type: 'back' }) : undefined;
+    : phase === 'check' || phase === 'learn' ? () => dispatch({ type: 'back' }) : undefined;
   const label = view === 'table' ? 'P/T practice table' : view === 'outline' ? 'Your learning route' : BASICS_TITLE;
   const correctCount = ROUTE.filter(({ id }) => answers[id] === true).length;
   const primary = (text, onClick, disabled = false) => <button type="button" onClick={onClick} disabled={disabled}
@@ -121,7 +121,8 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
 
   return <ChoiceSheet T={T} label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
     onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={back}
-    backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation' : 'Back to results'}
+    backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation'
+      : review ? 'Back to results' : index > 0 ? 'Previous step' : 'Back to the overview'}
     onEscape={view ? back : undefined}>
     <PhasePane phase={key} fadeOnly>
       <section className="kelvin-study-flow">

@@ -115,7 +115,7 @@ export const BASICS_ROUTE = Object.freeze([
   },
 ]);
 
-export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, answers: {}, review: false, attempt: null, completed: false });
+export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, answers: {}, picks: {}, review: false, attempt: null, completed: false });
 
 export function restoreBasicsProgress(raw) {
   if (!raw || typeof raw !== 'object') return EMPTY_BASICS_PROGRESS;
@@ -127,7 +127,11 @@ export function restoreBasicsProgress(raw) {
   const review = completed && raw.review === true && (phase === 'learn' || phase === 'check');
   const item = review ? BASICS_ROUTE[index].retry : BASICS_ROUTE[index];
   const attempt = (phase === 'check' || phase === 'learn') && Number.isInteger(raw.attempt) && item.choices[raw.attempt] != null ? raw.attempt : null;
-  return { phase, index, answers, review, attempt, completed };
+  const picks = Object.fromEntries(BASICS_ROUTE.flatMap(({ id, choices }) =>
+    Number.isInteger(raw.picks?.[id]) && choices[raw.picks[id]] != null ? [[id, raw.picks[id]]] : []));
+  // Old drafts only retained the current choice. Preserve it without guessing earlier choices.
+  if (!review && attempt !== null) picks[BASICS_ROUTE[index].id] = attempt;
+  return { phase, index, answers, picks, review, attempt, completed };
 }
 
 export function basicsIsPrimary(progress, doneCount, resumed) {
@@ -138,21 +142,27 @@ export function advanceBasics(progress, action) {
   const { phase, index, answers, review, attempt } = progress;
   const topic = BASICS_ROUTE[index];
   const item = review ? topic.retry : topic;
-  if (action.type === 'start' && phase === 'overview') return { ...progress, phase: 'learn' };
+  if (action.type === 'start' && phase === 'overview') return { ...progress, phase: 'learn', attempt: progress.picks?.[topic.id] ?? null };
   if (action.type === 'review' && phase === 'result' && Object.hasOwn(answers, action.id)) {
     return { ...progress, phase: 'learn', index: BASICS_ROUTE.findIndex(step => step.id === action.id), review: true, attempt: null };
   }
   if (action.type === 'try' && phase === 'learn') return { ...progress, phase: 'check' };
   if (action.type === 'pick' && phase === 'check' && attempt === null && Number.isInteger(action.index) && item.choices[action.index] != null) {
-    return { ...progress, attempt: action.index, answers: { ...answers, [topic.id]: action.index === item.answer } };
+    return { ...progress, attempt: action.index,
+      picks: review ? progress.picks : { ...progress.picks, [topic.id]: action.index },
+      answers: { ...answers, [topic.id]: action.index === item.answer } };
   }
   if (action.type === 'next' && phase === 'check' && attempt !== null) {
     if (review || index === BASICS_ROUTE.length - 1) return { ...progress, phase: 'result', completed: true, review: false, attempt: null };
-    return { ...progress, phase: 'learn', index: index + 1, attempt: null };
+    return { ...progress, phase: 'learn', index: index + 1, attempt: progress.picks?.[BASICS_ROUTE[index + 1].id] ?? null };
   }
   if (action.type === 'back') {
     if (phase === 'check') return { ...progress, phase: 'learn' };
     if (phase === 'learn' && review) return { ...progress, phase: 'result', review: false, attempt: null };
+    if (phase === 'learn' && index > 0) {
+      return { ...progress, index: index - 1, attempt: progress.picks?.[BASICS_ROUTE[index - 1].id] ?? null };
+    }
+    if (phase === 'learn') return { ...progress, phase: 'overview', attempt: null };
   }
   return progress;
 }

@@ -6,7 +6,7 @@ import { LessonNextAction } from './LessonNextAction.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import { useIso } from './appHooks.js';
-import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, writeTypeTrailDraft } from './typeLessonDraft.js';
+import { normalizeTypeLessonDraft, openTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
@@ -129,7 +129,12 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     setLessonId(null);
     setDraft(readTypeTrailDraft(which));
   }
+  function previousStep() {
+    sfx.tap();
+    saveDraft(typeLessonStep(draft, 'learn'));
+  }
   function back() {
+    if (item && stage === 'check') return previousStep();
     if (item || finishedLesson) return openSection(section);
     sfx.tap();
     setFinishedLesson(null);
@@ -146,14 +151,14 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       header={<><SheetHeader title={item ? (stage === 'check' ? 'Make the call' : item.title) : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
         subtitle={item ? section : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
-        onBack={section ? back : undefined} backLabel={item || finishedLesson ? 'Back to section' : 'Back to all types'} />
+        onBack={section ? back : undefined} backLabel={item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
         {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} centered />}
       </>}
       footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={stage === 'check' ? 'done' : 'next'}
         disabled={stage === 'check' ? !correct : guided && !active}
         onClick={() => {
           sfx.tap();
-          if (stage === 'learn') { updateDraft({ stage: 'check' }); return; }
+          if (stage === 'learn') { saveDraft(typeLessonStep(draft, 'check')); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
           saveDraft(null);
           setLessonId(null); setFinishedLesson(item.id);
@@ -228,7 +233,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </button>)}
           {selected !== null && <div role="status" className={`rounded-[20px] p-3 ${T.well}`}>
             <p className="kelvin-type-callout">{correct ? item.reason : 'Not quite. Try another answer, or go back to the lesson.'}</p>
-            {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={() => updateDraft({ stage: 'learn' })}>Review the lesson</button>}
+            {!correct && <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>}
           </div>}
         </>}
         {(!guided || active || stage === 'check') && <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>}

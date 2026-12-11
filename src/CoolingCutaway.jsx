@@ -1,8 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { clampTurn, CUTAWAY_FRAME, CUTAWAY_STOPS, flowArrow, heatCueAt, renderCutaway, TURN_LIMIT } from './coolingCutawayGeometry.js';
+import { NavigationGlyph } from './SheetNavigation.jsx';
 import { IdentityNote } from './StudyIdentity.jsx';
-import { chooseHeatDestination, HEAT_ANSWER, HEAT_CHOICES, nextCoolingStop, START_COOLING_LOOP, waitingForPrediction } from './coolingPrediction.js';
+import { chooseHeatDestination, HEAT_ANSWER, HEAT_CHOICES, nextCoolingStop, previousCoolingStop, START_COOLING_LOOP, waitingForPrediction } from './coolingPrediction.js';
 
 import { db } from './appHooks.js';
 import { useCoolingWalkthrough } from './useCoolingWalkthrough.js';
@@ -120,6 +121,14 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
     }
     setLoop(next);
   }
+  function previousPart() {
+    const next = previousCoolingStop(loop);
+    if (next === loop) return;
+    sfx.tap();
+    if (coach.active) coach.narrate(waitingForPrediction(next) ? null : CUTAWAY_STOPS[next.stop].id);
+    setLoop(next);
+    if (!next.stop) refocusWalkthrough();
+  }
   function predict(destination) {
     if (!predicting) return;
     (destination === HEAT_ANSWER ? sfx.ok : sfx.err)();
@@ -200,6 +209,10 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
       <button type="button" className={`${turnButton} ${T.chip}`} aria-label="Turn right" disabled={angle >= TURN_LIMIT}
         onClick={() => turn(22)}><RotateCw size={17} aria-hidden="true" /></button>
     </div>
+    {!tracing && stop > 0 && <button type="button" onClick={previousPart}
+      className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" aria-label="Previous part">
+      <NavigationGlyph direction="previous" size={15} />Previous part
+    </button>}
     {tracing ? <div className="min-w-0 space-y-2">
       <div role="status">
         {traced ? <IdentityNote T={T} identity={earned ? 'badgeEarned' : 'lessonRemembered'}>

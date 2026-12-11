@@ -30,3 +30,13 @@ test('either answer reveals at the same coil and the prediction asks only once',
     assert.equal(waitingForPrediction(secondPass),false);
   }
 });
+
+test('backtracking the cooling walkthrough keeps the prediction, including after the last part', async () => {
+  const { previousCoolingStop, nextCoolingStop, chooseHeatDestination, START_COOLING_LOOP } = await import('../src/coolingPrediction.js');
+  assert.equal(previousCoolingStop(START_COOLING_LOOP), START_COOLING_LOOP);
+  const outdoor = nextCoolingStop(nextCoolingStop(START_COOLING_LOOP));
+  const meter = nextCoolingStop(chooseHeatDestination(outdoor, 'outside'));
+  const back = previousCoolingStop(meter);
+  assert.equal(back.stop, outdoor.stop);
+  assert.equal(back.choice, 'outside');
+});

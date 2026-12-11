@@ -446,6 +446,18 @@
     margin-inline: auto;
     padding-inline: max(var(--kelvin-study-gutter), var(--safe-left)) max(var(--kelvin-study-gutter), var(--safe-right));
   }
+  .kelvin-lesson-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    flex: none;
+    gap: .125rem;
+    padding-inline: .45rem;
+    border-radius: 999px;
+  }
+  .kelvin-lesson-context[data-centered] > :first-child { justify-content: center; }
   .kelvin-lesson-position {
     display: flex;
     flex-wrap: wrap;

@@ -16,6 +16,10 @@ export function nextCoolingStop(loop) {
   return { ...loop, stop:(loop.stop + 1) % CUTAWAY_STOPS.length, turn:loop.turn + 1 };
 }
 
+export function previousCoolingStop(loop) {
+  return loop.stop > 0 ? { ...loop, stop: loop.stop - 1, turn: loop.turn + 1 } : loop;
+}
+
 export function chooseHeatDestination(loop, choice) {
   if (!waitingForPrediction(loop) || !HEAT_CHOICES.some(item => item.id === choice)) return loop;
   return { ...loop, choice, turn:loop.turn + 1 };

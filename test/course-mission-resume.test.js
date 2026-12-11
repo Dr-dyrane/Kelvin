@@ -14,3 +14,7 @@ test('a course mission can resume practice before the first answer without inval
   assert.deepEqual(data.kelvin_lesson_drafts_v41.ch9, draft);
   assert.equal(resumesCoursePractice(data.kelvin_lesson_drafts_v41.ch9), true);
 });
+
+test('explicit return to a mission explanation survives a saved prediction', () => {
+  assert.equal(resumesCoursePractice({ step: 0, practiceOpen: false, prediction: 1 }), false);
+});

@@ -36,6 +36,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
   const [pick, setPick] = useState(draft?.pick ?? null);
   const [claim] = useState(createMissionActionGuard);
+  const [visit, setVisit] = useState(0);
   const nextTurn = useIconTurn();
   const scroller = useRef(null);
   const overlay = useRef(null);
@@ -75,7 +76,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
     if (claim(0, 'advance')) onClassic();
   }
   function advance() {
-    if (!canAdvance || !claim(step, 'advance')) return;
+    if (!canAdvance || !claim(visit + ':' + step, 'advance')) return;
     sfx.tap();
     if (step < 2) {
       nextTurn.play();
@@ -83,6 +84,12 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
     }
     else onFinish(chapter.id, !correct, correct && attempt === 0, true);
   }
+  const back = teaching ? undefined : () => {
+    sfx.tap();
+    setVisit(value => value + 1);
+    if (step > 0) setStep(step - 1);
+    else setPracticeOpen(false);
+  };
   return (
     <LessonSurface ref={overlay} depth={depth} label={`Chapter ${chapter.num}: ${mission.title}`}>
       <header className="mx-auto grid w-full max-w-xl shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center px-4 pb-2 pt-3">
@@ -90,7 +97,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
-      <LessonContext T={T} step={step} total={3} onTopics={onTopics} />
+      <LessonContext T={T} step={step} total={3} onTopics={onTopics} onBack={back}
+      backLabel={step === 0 ? "Back to the explanation" : "Back to previous step"} />
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           {teaching ? <div className="kelvin-study-flow kelvin-course-intro">

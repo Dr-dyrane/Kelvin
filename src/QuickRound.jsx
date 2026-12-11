@@ -12,7 +12,7 @@ import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
 import { quickReviewFor } from './quickReview.js';
 import QuickReview, { quickRoundButton as shortButton } from './QuickReview.jsx';
-import { QUICK_LOOKUP, QUICK_ROUND_KEY, ROUND_SIZE, advanceRound, answerRound, recordQuickRetry, restoreRoundState, startQuickRound } from './quickRound.js';
+import { QUICK_LOOKUP, QUICK_ROUND_KEY, ROUND_SIZE, advanceRound, answerRound, previousRoundQuestion, recordQuickRetry, restoreRoundState, startQuickRound } from './quickRound.js';
 
 function freshSeed() {
   return String(Date.now()) + '-' + Math.random().toString(36).slice(2);
@@ -74,9 +74,17 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
     else setReview(null);
   }
 
+  function previousQuestion() {
+    const next = previousRoundQuestion(state);
+    if (next === state) return;
+    sfx.tap();
+    update(next);
+  }
+
   return <ChoiceSheet T={T} label={activeReview ? review.step === 'retry' ? 'Try a fresh example' : activeReview.title : daily ? 'Daily practice' : 'Quick round'}
     icon={Zap} side="bottom" onClose={onClose} returnFocusRef={returnFocusRef}
-    onBack={activeReview ? backFromReview : undefined} backLabel={review?.step === 'clue' ? 'Back to example' : 'Back to results'}>
+    onBack={activeReview ? backFromReview : !summary && attempt.step > 0 ? previousQuestion : undefined}
+    backLabel={activeReview ? review?.step === 'clue' ? 'Back to example' : 'Back to results' : 'Previous question'}>
     {!activeReview && <div>
       <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>
         {summary ? 'Round complete' : `Question ${attempt.step + 1} of ${ROUND_SIZE}`}
@@ -108,6 +116,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
         onAnother={() => { sfx.tap(); setPracticed({}); setBadgeFor(null); update(startQuickRound(state, missedIds, freshSeed())); }}
       /> : answered ? <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
+        <p className={`kelvin-type-caption ${T.sub}`}>{renderStem(q.shortStem, true)}</p>
         {ROUND_ILLUSTRATION[q.id] && <StudyIllustration id={ROUND_ILLUSTRATION[q.id]} />}
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>
           <p className="kelvin-type-label">{q.shortOpts[0]}</p>

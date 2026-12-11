@@ -59,3 +59,20 @@ test('starting from Path enters the first explanation and does not restart a sav
   assert.equal(answered.answers.cycle, true);
   assert.equal(send(answered, 'start'), answered);
 });
+
+test('going back across Basics keeps the exact saved answer without recording it twice', () => {
+  let p = send(send(fresh, 'start'), 'try');
+  const answer = (route[0].answer + 1) % route[0].choices.length;
+  p = send(p, 'pick', { index: answer });
+  p = send(p, 'next');
+  p = restore(JSON.parse(JSON.stringify(send(p, 'back'))));
+  assert.equal(p.index, 0);
+  assert.equal(p.phase, 'learn');
+  p = send(p, 'back');
+  assert.equal(p.phase, 'overview');
+  p = send(send(p, 'start'), 'try');
+  assert.equal(p.attempt, answer);
+  assert.equal(p.answers.cycle, false);
+  assert.equal(send(p, 'pick', { index: route[0].answer }), p);
+  assert.equal(send(p, 'next').index, 1);
+});

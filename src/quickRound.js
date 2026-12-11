@@ -127,6 +127,12 @@ export function answerRound(state, choice) {
   return { ...state, history, attempt: { ...attempt, selected } };
 }
 
+export function previousRoundQuestion(state) {
+  const attempt = state.attempt;
+  if (!attempt || attempt.step === 0 || attempt.step >= ROUND_SIZE) return state;
+  return { ...state, attempt: { ...attempt, step: attempt.step - 1 } };
+}
+
 export function advanceRound(state) {
   const attempt = state.attempt;
   if (!attempt || attempt.step >= attempt.selected.length) return state;

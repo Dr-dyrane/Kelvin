@@ -57,7 +57,8 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     </div>
   </div>;
   return <ChoiceSheet T={T} label={full ? 'Full P/T table' : 'From loop to gauges'} titleRef={sheetTitle}
-    onBack={full ? toggleReference : onBack} backLabel={full ? 'Back to worked example' : 'Back to study diagrams'}
+    onBack={full ? toggleReference : step > 0 ? () => jump(step - 1) : onBack}
+    backLabel={full ? 'Back to worked example' : step > 0 ? 'Previous step' : 'Back to study diagrams'}
     roomy containPageScroll studyHeight returnFocusRef={returnFocusRef} onClose={onClose}
     onEscape={full ? toggleReference : undefined} footer={footer}>
     <PhasePane phase={full ? 'full-chart' : current.id} fadeOnly>

@@ -134,8 +134,12 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const [conf, setConf] = useState(draft?.conf ?? 'sure');
   const [picked, setPicked] = useState(draft?.picked ?? null);
   const [missed, setMissed] = useState(draft?.missed ?? false);
-  const [visualChoice, setVisualChoice] = useState(() =>
-    guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null);
+  const [visualChoices, setVisualChoices] = useState(() => ({
+    ...draft?.visualChoices,
+    ...(draft?.visualChoices ? {} : { [step]: guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null }),
+  }));
+  const visualChoice = visualChoices[step] ?? null;
+  const setVisualChoice = value => setVisualChoices(previous => ({ ...previous, [step]: value }));
   const [firstPass, setFirstPass] = useState(draft?.missionFirstPass === true);
   const scroller = useRef(null);
   const overlay = useRef(null);
@@ -153,9 +157,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
   useIso(() => {
-    onSave(ch.id, { kind: 'classic', step, links, finalSub, numDone, conf, picked, missed, visualChoice,
+    onSave(ch.id, { kind: 'classic', step, links, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices,
       ...(guided ? { missionVersion: 1, missionFirstPass: firstPass } : {}) });
-  }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, guided, firstPass, onSave]);
+  }, [ch.id, step, links, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices, guided, firstPass, onSave]);
   const canNext = beat.kind === 'teach' ? !guided || visualChoice !== null
     : beat.kind === 'link' ? links >= pairs.length : (guided ? picked !== null : numDone || picked !== null);
   const correct = picked !== null && (guided ? picked === transfer.answer : Boolean(quizOpts[picked]?.ok));
@@ -173,9 +177,13 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
       return;
     }
     setStep(step + 1);
-    setVisualChoice(null);
     scroller.current?.scrollTo(0, 0);
   };
+  const back = step > 0 ? () => {
+    sfx.tap();
+    scroller.current?.scrollTo(0, 0);
+    setStep(step - 1);
+  } : undefined;
 
   const comparing = guided && step === 0;
   const next = <LessonFooter T={T} inline={comparing} disabled={!canNext} onClick={advance}>
@@ -189,7 +197,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(ch, event.currentTarget)} className={`kelvin-header-target rounded-full grid place-items-center ${T.orb}`} aria-label="Manual notes"><BookOpen className="w-4 h-4" /></button>
       </div>
-      <LessonContext T={T} step={step} total={total} onTopics={onTopics} />
+      <LessonContext T={T} step={step} total={total} onTopics={onTopics} onBack={back} />
       <div ref={scroller} tabIndex={-1} className={`kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overscroll-contain overflow-y-auto overflow-x-clip ${comparing ? 'kelvin-lesson-compare' : ''}`}>
         <div ref={lessonBody} className="w-full max-w-xl mx-auto space-y-2">
           {guided && <FirstLesson T={T} lens={lens} sfx={sfx} beat={step} selected={visualChoice} onSelect={setVisualChoice}

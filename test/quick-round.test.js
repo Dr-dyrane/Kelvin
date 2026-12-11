@@ -80,3 +80,15 @@ test('only the untouched first-lesson round opens with the equipment skill and t
   const first = startQuickRound(blank(), [], 'started');
   assert.deepEqual(startQuickRound(first, [], seed, { afterFirstLesson: true }), startQuickRound(first, [], seed));
 });
+
+test('revisiting a Quick Round question is read-only and never duplicates an answer', async () => {
+  const { previousRoundQuestion, restoreRoundState, startQuickRound, QUICK_LOOKUP, answerRound, advanceRound } = await import('../src/quickRound.js');
+  let state = startQuickRound(restoreRoundState(null), [], 'back-test');
+  state = answerRound(state, QUICK_LOOKUP.get(state.attempt.ids[0]).opts[1]);
+  const forward = advanceRound(state);
+  const back = previousRoundQuestion(forward);
+  assert.equal(back.attempt.step, 0);
+  assert.deepEqual(back.attempt.selected, forward.attempt.selected);
+  assert.equal(answerRound(back, QUICK_LOOKUP.get(back.attempt.ids[0]).opts[0]), back);
+  assert.deepEqual(advanceRound(back), forward);
+});
