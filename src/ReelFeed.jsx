@@ -1,3 +1,4 @@
+import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
 import { Bookmark, Ellipsis, Layers3, Zap } from 'lucide-react';
@@ -64,6 +65,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const showLive = LIVE_REEL_CHAPTERS.has(beat.num);
   const hasDiagram = showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
+  const narration = coreNarrationId(beat.id, lens);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
@@ -96,8 +98,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       <div className="kelvin-identity-group kelvin-sheet-directory">
         <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
         <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(actionsOpener.current); }} />
-        <IdentityRow T={T} identity="audio" title={sfx.speaking === beat.id ? 'Stop reading' : 'Read aloud'}
-          current={sfx.speaking === beat.id} affordance={false} onClick={() => sfx.speak(beat.id, [title, hook].join('. '))} />
+        {actions && <StudyNarration key={narration} id={narration} T={T} label="Read aloud"
+          control={({ active, text, toggle }) => <IdentityRow T={T} identity="audio" title={text}
+            current={active} affordance={false} onClick={toggle} />} />}
         {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
       </div>
     </ChoiceSheet>

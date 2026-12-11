@@ -94,7 +94,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, a
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
           {teaching ? <div className="kelvin-study-flow kelvin-course-intro">
-            <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} sfx={sfx} />
+            <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} />
             <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
               onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
             {chapter.id === 'ch9' && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">

@@ -196,7 +196,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
             picked={picked} onAnswer={setAnswer} firstPass={firstPass} transfer={transfer} />}
           {beat.kind === 'teach' && !guided && (
             <>
-              <LessonReading chapter={ch} beat={beat} lens={lens} T={T} sfx={sfx}
+              <LessonReading chapter={ch} beat={beat} lens={lens} T={T}
                 visual={!hasCoreTransfer(ch.num, step) || (ch.num === 6 && step === 1)} />
               {hasCoreTransfer(ch.num, step) && <CoreTransfer chapter={ch.num} step={step} selected={visualChoice}
                 onSelect={setVisualChoice} T={T} lens={lens} sfx={sfx} />}

@@ -753,7 +753,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', progressSettings: 'Study progress', resetProgress: 'Reset study progress', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} savedCount={savedBeats.length}
-          sfx={sfx} primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
+          primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, basicsPrimary, basicsStarted: basicsProgress.phase !== 'overview', online,
             nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}

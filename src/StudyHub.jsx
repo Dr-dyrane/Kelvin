@@ -300,7 +300,7 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
       onClose={onClose} closeLabel="Close study panel" />}
     <PhasePane phase={page} fadeOnly>
     {(page === 'guide' || props.showGuideHistory) && <div hidden={page !== 'guide'} className="min-w-0">
-      <KelvinGuide T={T} visible={page === 'guide'} sfx={props.sfx} guideContext={props.guideContext} onAction={props.onGuideAction} />
+      <KelvinGuide T={T} visible={page === 'guide'} guideContext={props.guideContext} onAction={props.onGuideAction} />
     </div>}
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'guide' ? null :

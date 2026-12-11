@@ -63,8 +63,6 @@ export function useGlobalScrollLock(locked) {
 export function useAudio(muted) {
   const ctx = useRef(null);
   const lastPulse = useRef(-Infinity);
-  const [speaking, setSpeaking] = useState(null);
-  const activeSpeech = useRef(null);
   const chime = useCallback((kind, freqs, dur = 0.08, type = 'sine') => {
     if (muted || document.visibilityState === 'hidden') return;
     const now = performance.now();
@@ -86,39 +84,11 @@ export function useAudio(muted) {
       });
     } catch {}
   }, [muted]);
-  const stopSpeaking = useCallback((id) => {
-    if (!activeSpeech.current || (id != null && activeSpeech.current.id !== id)) return;
-    activeSpeech.current = null;
-    setSpeaking(null);
-    window.speechSynthesis?.cancel();
-  }, []);
-  const canSpeak = typeof window !== 'undefined' && Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-  const speak = useCallback((id, text) => {
-    if (!canSpeak) return;
-    if (activeSpeech.current?.id === id) { stopSpeaking(id); return; }
-    stopSpeaking();
-    try {
-      const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.rate = 1.02;
-      const done = () => {
-        if (activeSpeech.current?.utterance !== utterance) return;
-        activeSpeech.current = null;
-        setSpeaking(null);
-      };
-      utterance.onend = done;
-      utterance.onerror = done;
-      activeSpeech.current = { id, utterance };
-      setSpeaking(id);
-      try { window.speechSynthesis.speak(utterance); }
-      catch { done(); }
-    } catch { /* If the device has no working voice, keep the lesson usable. */ }
-  }, [canSpeak, stopSpeaking]);
   return useMemo(() => ({
     tap: () => chime('tap', [690], 0.022),
     key: (n) => chime('key', [440 + (Number(n) || 0) * 34], 0.03, 'triangle'),
     pair: () => chime('complete', [587.33, 880], 0.07, 'triangle'),
     ok: () => chime('correct', [523.25, 659.25, 783.99, 1046.5], 0.11, 'triangle'),
-    err: () => chime('retry', [220, 172], 0.11),
-    speaking, speak, stopSpeaking, canSpeak
-  }), [chime, speak, speaking, stopSpeaking, canSpeak]);
+    err: () => chime('retry', [220, 172], 0.11)
+  }), [chime]);
 }

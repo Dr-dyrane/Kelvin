@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v147';
+const CACHE_NAME = 'kelvin-v41-cache-v148';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
 
@@ -7,8 +7,18 @@ const NARRATION = new Set(['overview', 'cycle', 'sides', 'chart', 'tools', 'gaug
   .map(topic => '/lesson-audio/' + topic + '.mp3'));
 
 async function narrationResponse(request, cache) {
-  const cached = await cache.match(new URL(request.url).pathname);
-  if (!cached) return fetch(request);
+  const path = new URL(request.url).pathname;
+  let cached = await cache.match(path);
+  if (!cached) {
+    try {
+      const full = await fetch(path, typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+        ? { signal: AbortSignal.timeout(6500) } : undefined);
+      if (!full.ok || !/^audio\//i.test(full.headers.get('Content-Type') || '')) return Response.error();
+      if (full.status !== 200) return Response.error();
+      await cache.put(path, full.clone()).catch(() => {});
+      cached = full;
+    } catch { return Response.error(); }
+  }
   const range = request.headers.get('Range');
   if (!range) return cached;
   const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
@@ -79,7 +89,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const { origin, pathname } = new URL(request.url);
   const navigation = request.mode === 'navigate';
-  const narration = NARRATION.has(pathname) && !navigation;
+  const narration = !navigation && (NARRATION.has(pathname) || /^\/lesson-audio\/core-c(?:[1-9]|1[0-6])_[12]-(?:learn|exam)\.mp3$/.test(pathname));
   const asset = pathname.startsWith('/assets/');
   if (request.method !== 'GET' || origin !== self.location.origin
     || !(navigation || narration || asset || PUBLIC_FILES.has(pathname))) return;

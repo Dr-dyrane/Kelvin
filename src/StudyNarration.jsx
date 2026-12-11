@@ -5,7 +5,11 @@ import timing from './basicsNarrationTiming.json';
 import guideScripts from './guideNarrationScript.json';
 import guideTiming from './guideNarrationTiming.json';
 
-export default function StudyNarration({ id, T, sfx, onFocus, label = 'Listen' }) {
+let playingElsewhere;
+
+export const coreNarrationId = (id, lens) => `core-${id}-${lens === 'exam' ? 'exam' : 'learn'}`;
+
+export default function StudyNarration({ id, T, onFocus, label = 'Listen', control }) {
   const audio = useRef(null);
   const pending = useRef(0);
   const [state, setState] = useState('ready');
@@ -17,20 +21,27 @@ export default function StudyNarration({ id, T, sfx, onFocus, label = 'Listen' }
     return () => {
       pending.current++;
       element?.pause();
+      if (playingElsewhere?.element === element) playingElsewhere = undefined;
       onFocus?.(null);
     };
   }, [onFocus]);
 
   function sync() {
+    if (!starts || !cues) return;
     const t = audio.current?.currentTime ?? 0;
     const index = Math.max(0, starts.findLastIndex(start => start <= t));
     setBeat(index);
     onFocus?.(cues[index]?.focus ?? (id === 'chart' ? index === 0 ? 'pressure' : 'temperature' : null));
   }
 
+  function release() {
+    if (playingElsewhere?.element === audio.current) playingElsewhere = undefined;
+    onFocus?.(null);
+  }
+
   function fail() {
     pending.current++;
-    onFocus?.(null);
+    release();
     setState('unavailable');
   }
 
@@ -40,11 +51,17 @@ export default function StudyNarration({ id, T, sfx, onFocus, label = 'Listen' }
     if (state === 'playing' || state === 'loading') {
       pending.current++;
       element.pause();
-      onFocus?.(null);
+      release();
       setState('paused');
       return;
     }
-    sfx?.stopSpeaking?.();
+    if (playingElsewhere?.element !== element) playingElsewhere?.pause();
+    playingElsewhere = { element, pause: () => {
+      pending.current++;
+      element.pause();
+      setState('paused');
+      onFocus?.(null);
+    } };
     if (state === 'unavailable') element.load();
     const attempt = ++pending.current;
     setState('loading');
@@ -57,17 +74,18 @@ export default function StudyNarration({ id, T, sfx, onFocus, label = 'Listen' }
     });
   }
 
+  const active = state === 'playing' || state === 'loading';
+  const text = active ? 'Pause narration' :
+    state === 'paused' ? 'Resume narration' : state === 'ended' ? 'Replay narration' :
+    state === 'unavailable' ? 'Retry audio' : label;
   return <div className="min-w-0">
     <audio ref={audio} preload="none" src={`/lesson-audio/${id}.mp3`}
       onTimeUpdate={() => { if (state === 'playing') sync(); }}
-      onEnded={() => { setState('ended'); onFocus?.(null); }}
-      onPause={() => { if (!audio.current?.ended && state === 'playing') { setState('paused'); onFocus?.(null); } }}
+      onEnded={() => { setState('ended'); release(); }}
+      onPause={() => { if (!audio.current?.ended && state === 'playing') { setState('paused'); release(); } }}
       onError={fail} />
-    <StudyTool identity="audio" onClick={toggle}>
-      {state === 'playing' || state === 'loading' ? 'Pause narration' :
-        state === 'paused' ? 'Resume narration' : state === 'ended' ? 'Replay narration' : label}
-    </StudyTool>
-    {(state === 'playing' || state === 'paused') && <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{cues[beat]?.text}</p>}
-    {state === 'unavailable' && <p role="status" className={`kelvin-type-caption ${T.sub}`}>Audio couldn’t play. You can try again or keep reading.</p>}
+    {control ? control({ active, text, toggle }) : <StudyTool identity="audio" onClick={toggle}>{text}</StudyTool>}
+    {cues && (state === 'playing' || state === 'paused') && <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{cues[beat]?.text}</p>}
+    {state === 'unavailable' && <p role="status" className={control ? 'sr-only' : `kelvin-type-caption ${T.sub}`}>Audio couldn’t play. You can try again or keep reading.</p>}
   </div>;
 }

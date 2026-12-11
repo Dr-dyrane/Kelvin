@@ -7,7 +7,7 @@ import { answerKelvinGuide, getKelvinGreeting, GUIDE_EXAMPLES, GUIDE_STARTERS } 
 
 const glass = 'kelvin-glass-clear kelvin-canvas-control';
 
-export default function KelvinGuide({ T, onAction, guideContext, sfx, visible }) {
+export default function KelvinGuide({ T, onAction, guideContext, visible }) {
   const [query, setQuery] = useState('');
   const [reply, setReply] = useState(null);
   const [showExamples, setShowExamples] = useState(false);
@@ -53,7 +53,7 @@ export default function KelvinGuide({ T, onAction, guideContext, sfx, visible })
       <div className="flex min-w-0 flex-wrap items-start gap-x-2">
         <button type="button" onClick={() => onAction(greeting.action)}
           className={`kelvin-choice-press kelvin-type-caption min-h-11 rounded-full px-3 ${T.primary}`}>{greeting.action.label}</button>
-        {visible && <StudyNarration key={greeting.narration} id={greeting.narration} T={T} sfx={sfx} label="Hear Kelvin" />}
+        {visible && <StudyNarration key={greeting.narration} id={greeting.narration} T={T} label="Hear Kelvin" />}
       </div>
     </StudySection>}
     <PhasePane phase={reply?.prompt ?? (showExamples ? 'suggestions' : 'start')} fadeOnly>
@@ -67,7 +67,7 @@ export default function KelvinGuide({ T, onAction, guideContext, sfx, visible })
             <p className={`kelvin-type-body ${T.sub}`}>{body}</p>
             {source && <p className={`kelvin-type-caption ${T.muted}`}>{source}</p>}
           </StudyBlockHeading>
-          {visible && narration && <StudyNarration key={reply.prompt} id={narration} T={T} sfx={sfx} />}
+          {visible && narration && <StudyNarration key={reply.prompt} id={narration} T={T} />}
         </StudySection>
         <div className="kelvin-identity-group kelvin-sheet-directory mt-2">
           {actions.map(action =>

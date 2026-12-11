@@ -67,7 +67,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const key = `${page}:${index}:${review}`;
   const [narrationFocus, setNarrationFocus] = useState(null);
   const voice = (page === 'overview' || page === 'learn') && (
-    <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} sfx={sfx} onFocus={setNarrationFocus} />
+    <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} onFocus={setNarrationFocus} />
   );
   const compact = ['overview', 'outline', 'result'].includes(page);
   useIso(() => {

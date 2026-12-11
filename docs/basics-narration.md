@@ -7,3 +7,9 @@ The seven mono MP3s are generated from original Kelvin scripts with [Kokoro-82M 
 ## Kelvin Guide
 
 The existing Guide supports a short, opt-in welcome or return message. It chooses a next action from local progress: start Basics, resume Basics, review, open the next lesson, or practice briefly. Selected Quick Round and pressure-chart answers use the same narrator. The Guide plays verified, prepared clips; it does not listen, record, or generate technical answers remotely. Every narrated route works without listening.
+
+## Core lessons and Reels
+
+Read Aloud uses the same narrator in Core and Reels. Each teaching beat has a Learn and Exam recording of its title and lead text. Shop notes stay separately readable. The two surfaces share the recordings and playback control; switching lenses stops the old audio. Kelvin no longer invokes the browser’s speech synthesizer. The Guide and Basics are installed with the app; Core/Reel clips are saved as they are played online for subsequent offline playback, so they do not delay startup.
+
+Generate speech-ready inputs from the 32 Core teaching beats with `node scripts/core-narration.mjs <output.json>`. Render with the same voice and mono MP3 settings above (24 kbps for Core); keep the output names in sync with beat IDs and lens.
