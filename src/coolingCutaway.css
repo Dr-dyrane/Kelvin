@@ -49,7 +49,7 @@
       stroke: var(--kelvin-ink);
       stroke-width: 1.2px;
       stroke-dasharray: 2 13;
-      animation: kelvin-cutaway-flow 850ms linear 3 both;
+      animation: kelvin-cutaway-flow var(--kelvin-motion-cutaway-flow) linear 3 both;
     }
   }
   .kelvin-cutaway-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding-block: .125rem .5rem; }

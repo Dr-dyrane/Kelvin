@@ -30,7 +30,7 @@ function RapidLinkBeat({ pairs, T, sfx, step, onStep }) {
       <div className="flex items-center justify-between">
         <span className={`kelvin-weight-medium px-3 py-1 rounded-full text-xs ${T.C.blue.soft}`}>Quick Match • Step 3 of 4</span>
         <div className="flex gap-1.5">
-          {pairs.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i < step ? 'w-2.5 bg-[#16A34A]' : i === step ? 'w-6 bg-[#0066CC]' : `w-2.5 ${T.well}`}`} />)}
+          {pairs.map((_, i) => <span key={i} className={`h-2.5 rounded-full kelvin-motion-step-marker ${i < step ? 'w-2.5 bg-[#16A34A]' : i === step ? 'w-6 bg-[#0066CC]' : `w-2.5 ${T.well}`}`} />)}
         </div>
       </div>
       {step >= pairs.length ? (

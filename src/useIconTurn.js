@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { motionMilliseconds } from './motionTiming.js';
-import { SPRING } from './kelvinTheme.js';
+import { motionEasing, motionMilliseconds, REDUCED_MOTION_QUERY } from './motionTiming.js';
 
 // Animate only the glyph. The caller commits navigation or selection normally;
 // there is no animation-dependent input lock or artificial wait.
@@ -12,7 +11,7 @@ export function useIconTurn() {
     turn.current = null;
   }, []);
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = window.matchMedia(REDUCED_MOTION_QUERY);
     const onPreference = event => { if (event.matches) cancel(); };
     preference.addEventListener?.('change', onPreference);
     return () => {
@@ -24,11 +23,11 @@ export function useIconTurn() {
   const play = useCallback((direction = 1, fan = false) => {
     const element = ref.current;
     cancel();
-    if (!element?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!element?.animate || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
     const style = getComputedStyle(element);
     const duration = motionMilliseconds(style, '--kelvin-motion-icon-turn', 340);
     if (!duration) return;
-    const settle = style.getPropertyValue('--kelvin-ease-settle').trim() || SPRING;
+    const settle = motionEasing(style);
     const polarity = direction < 0 ? -1 : 1;
     const angle = polarity * (fan ? 360 : 34);
     const rest = fan ? angle : 0;

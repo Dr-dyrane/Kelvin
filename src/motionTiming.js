@@ -1,3 +1,10 @@
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const SETTLE_FALLBACK = 'cubic-bezier(.22,1,.36,1)';
+
+export function motionEasing(styles, token = '--kelvin-ease-settle', fallback = SETTLE_FALLBACK) {
+  return styles?.getPropertyValue(token).trim() || fallback;
+}
+
 // CSS owns the motion values; these fallbacks also cover styles not yet loaded.
 export function motionMilliseconds(styles, token, fallback) {
   const value = styles?.getPropertyValue(token).trim() ?? '';

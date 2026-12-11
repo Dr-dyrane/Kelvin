@@ -10,6 +10,7 @@
   --kelvin-motion-dock-expand: 180ms;
   --kelvin-delay-dock-expand: 60ms;
   --kelvin-motion-reel: 175ms;
+  --kelvin-motion-reel-release: 410ms;
   --kelvin-motion-step: 170ms;
   --kelvin-motion-discovery: 460ms;
   --kelvin-motion-capsule: 260ms;
@@ -34,6 +35,12 @@
   --kelvin-motion-trail-press: 160ms;
   --kelvin-motion-icon-turn: 340ms;
   --kelvin-icon-turn-scale: .78;
+  --kelvin-motion-cutaway-flow: 850ms;
+  --kelvin-motion-diagram-flow: 1.8s;
+  --kelvin-motion-heat-particle: 2s;
+  --kelvin-motion-type-flow: 800ms;
+  --kelvin-motion-fan-cycle: 3s;
+  --kelvin-motion-scroll-timeline: 1ms;
   --kelvin-motion-lesson-return: 180ms;
 }
 
@@ -98,7 +105,10 @@
     .kelvin-motion-sheet { animation: kelvin-sheet-reveal var(--kelvin-motion-sheet) var(--kelvin-ease-settle); }
     .kelvin-motion-answer { animation: kelvin-answer-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }
     .kelvin-motion-reel { animation: kelvin-page-reveal var(--kelvin-motion-reel) var(--kelvin-ease-settle); }
-    .kelvin-motion-step-marker { transition: background-color var(--kelvin-motion-step) var(--kelvin-ease-settle); }
+    .kelvin-motion-step-marker {
+      transition: width var(--kelvin-motion-step) var(--kelvin-ease-settle),
+        background-color var(--kelvin-motion-step) var(--kelvin-ease-settle);
+    }
   }
 }
 

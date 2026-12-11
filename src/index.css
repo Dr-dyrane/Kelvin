@@ -128,7 +128,7 @@ body,
 
 @media (prefers-reduced-motion: no-preference) {
   .kelvin-flow {
-    animation: kelvin-flow-dashes 1.8s linear infinite;
+    animation: kelvin-flow-dashes var(--kelvin-motion-diagram-flow) linear infinite;
   }
 }
 

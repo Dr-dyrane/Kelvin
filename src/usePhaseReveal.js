@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { motionMilliseconds } from './motionTiming.js';
-import { SPRING } from './kelvinTheme.js';
+import { motionEasing, motionMilliseconds, REDUCED_MOTION_QUERY } from './motionTiming.js';
 
 // Animate only the new content. The sheet, its scrollport, and the controls'
 // state remain in place; no outgoing clone, focus changes, or input delay.
@@ -11,7 +10,7 @@ export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = fals
     previous.current = { phase, depth };
     if (changeOnly && prior.phase === phase) return undefined;
     const el = ref.current;
-    const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const preference = window.matchMedia?.(REDUCED_MOTION_QUERY);
     if (!el?.animate || preference?.matches) return undefined;
 
     const direction = Math.sign((depth ?? 0) - (prior.depth ?? 0));
@@ -30,7 +29,7 @@ export function usePhaseReveal(ref, phase, { changeOnly = false, fadeOnly = fals
     const duration = motionMilliseconds(styles, durationToken ?? (spatial ? '--kelvin-motion-pane-depth' : '--kelvin-motion-pane'),
       durationFallback ?? (spatial ? 235 : 190));
     if (!duration) return undefined;
-    const easing = styles.getPropertyValue('--kelvin-ease-settle').trim() || SPRING;
+    const easing = motionEasing(styles);
     const animation = el.animate(frames, { duration, easing });
     const stopIfReduced = (event) => { if (event.matches) animation.cancel(); };
     preference?.addEventListener?.('change', stopIfReduced);

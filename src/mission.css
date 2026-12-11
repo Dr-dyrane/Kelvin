@@ -38,7 +38,7 @@
 @keyframes kelvin-trace-line { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes kelvin-mission-earned { from { opacity: .55; scale: .9; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .kelvin-heat-particle { animation: kelvin-send-heat 2s ease-in-out infinite; }
+  .kelvin-heat-particle { animation: kelvin-send-heat var(--kelvin-motion-heat-particle) ease-in-out infinite; }
 }
 @keyframes kelvin-send-heat {
   from { transform: translateX(0); opacity: 0; }
@@ -95,8 +95,8 @@
 
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    .kelvin-type-flow { animation: kelvin-type-stream .8s linear infinite; }
-    .kelvin-type-fan { animation: kelvin-type-spin 3s linear infinite; }
+    .kelvin-type-flow { animation: kelvin-type-stream var(--kelvin-motion-type-flow) linear infinite; }
+    .kelvin-type-fan { animation: kelvin-type-spin var(--kelvin-motion-fan-cycle) linear infinite; }
   }
 }
 @keyframes kelvin-type-stream { to { stroke-dashoffset: -24; } }

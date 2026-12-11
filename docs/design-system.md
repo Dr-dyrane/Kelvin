@@ -341,3 +341,9 @@ A light vertical swipe on an aligned card can move to its neighbor without
 the outgoing card dragging it back. Reel only settles a long swipe near an
 upcoming card; tall cards and Reduce Motion retain unrestricted scrolling.
 Desktop Reel keeps browser snapping, and Next uses the same reading line.
+
+Reel's short-swipe release starts on the next animation frame instead of
+waiting for an idle timeout, carries a bounded release velocity into a
+no-overshoot settle, and stops on a new touch. Long swipes remain native.
+Path keeps its existing settle. CSS remains the source for interaction and
+diagram timing; reduced motion skips the optional glide.

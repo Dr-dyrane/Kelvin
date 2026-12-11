@@ -1,3 +1,6 @@
+import { motionMilliseconds, REDUCED_MOTION_QUERY } from './motionTiming.js';
+import { glideReel } from './reelGlide.js';
+
 const SETTLE_MS = 64;
 const HERO = '.kelvin-path-hero-page';
 const CARD = HERO + ', [data-path-stop]';
@@ -35,10 +38,10 @@ function verticalDirection(dx, dy) {
 // One touch settle owner. Native motion keeps control while a finger is down
 // and during momentum. A timer covers browsers without scrollend.
 function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMetrics,
-  targetFor, move, proximity = false }) {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  targetFor, move, proximity = false, handoff }) {
+  const motion = window.matchMedia(REDUCED_MOTION_QUERY);
   const opts = { passive: true };
-  let gesture = null, pending = null, timer;
+  let gesture = null, pending = null, timer, releaseFrame, cancelHandoff;
   let width = window.innerWidth;
   const blocked = () => motion.matches || document.hidden || !page.isConnected
     || (window.visualViewport?.scale ?? 1) > 1.01
@@ -46,6 +49,10 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
   const stop = () => {
     gesture = pending = null;
     window.clearTimeout(timer);
+    if (releaseFrame !== undefined) window.cancelAnimationFrame(releaseFrame);
+    releaseFrame = undefined;
+    cancelHandoff?.();
+    cancelHandoff = undefined;
   };
   function resize() {
     // Height can change as Safari's address bar moves during a swipe.
@@ -65,7 +72,13 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
     if (!aligned || !fits || available < 260) return;
     const point = event.touches[0];
     gesture = { card, from: track(), x: point.clientX, y: point.clientY,
-      id: point.identifier, available };
+      id: point.identifier, available, recent: handoff ? [{ y: point.clientY, t: event.timeStamp }] : null };
+  }
+  function sample(event) {
+    if (!gesture?.recent || event.touches.length !== 1 || event.touches[0].identifier !== gesture.id) return;
+    const now = event.timeStamp;
+    gesture.recent = gesture.recent.filter(point => now - point.t <= 90).slice(-3);
+    gesture.recent.push({ y: event.touches[0].clientY, t: now });
   }
   function settle() {
     window.clearTimeout(timer);
@@ -83,10 +96,13 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
       const stops = cards().filter(card => startMetrics(card).fits).map(card => targetFor(card, now));
       destination = nearbyCardStop({ stops, now, direction, available });
     }
-    if (destination !== null) move(destination);
+    if (destination === null) return;
+    if (intent.immediate && handoff) {
+      cancelHandoff = handoff(now, destination, intent.velocity, blocked);
+    } else move(destination);
   }
   function queue() {
-    if (!pending) return;
+    if (!pending || pending.immediate) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(settle, SETTLE_MS);
   }
@@ -103,7 +119,16 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
       const index = list.indexOf(start.card);
       const neighbor = index < 0 ? null : list[index + direction];
       if (!neighbor) return;
-      pending = { neighbor, from: start.from, direction };
+      const recent = start.recent?.filter(sample => event.timeStamp - sample.t <= 100)?.[0];
+      const velocity = recent && event.timeStamp > recent.t
+        ? (recent.y - point.clientY) / (event.timeStamp - recent.t) : 0;
+      pending = { neighbor, from: start.from, direction, immediate: Boolean(handoff), velocity };
+      if (handoff) {
+        // Replace the quiet-period wait on a short Reel swipe. Longer
+        // gestures still coast to their native stopping point.
+        releaseFrame = window.requestAnimationFrame(() => { releaseFrame = undefined; settle(); });
+        return;
+      }
     } else if (proximity && verticalDirection(dx, dy)) {
       pending = { from: start.from, direction: verticalDirection(dx, dy), available: start.available };
     } else return;
@@ -111,6 +136,7 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
   }
 
   page.addEventListener('touchstart', begin, opts);
+  if (handoff) page.addEventListener('touchmove', sample, opts);
   page.addEventListener('touchend', end, opts);
   page.addEventListener('touchcancel', stop, opts);
   scrolled.addEventListener('scroll', queue, opts);
@@ -119,9 +145,11 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
   window.addEventListener('wheel', stop, opts);
   window.addEventListener('keydown', stop);
   document.addEventListener('visibilitychange', stop);
+  motion.addEventListener?.('change', stop);
   return () => {
     stop();
     page.removeEventListener('touchstart', begin);
+    if (handoff) page.removeEventListener('touchmove', sample);
     page.removeEventListener('touchend', end);
     page.removeEventListener('touchcancel', stop);
     scrolled.removeEventListener('scroll', queue);
@@ -130,6 +158,7 @@ function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMe
     window.removeEventListener('wheel', stop);
     window.removeEventListener('keydown', stop);
     document.removeEventListener('visibilitychange', stop);
+    motion.removeEventListener?.('change', stop);
   };
 }
 
@@ -171,5 +200,13 @@ export function attachReelSwipe(page, snapStart) {
     targetFor: (card, now) => Math.max(0, Math.min(page.scrollHeight - page.clientHeight,
       now + card.getBoundingClientRect().top - snapStart(page))),
     move: top => page.scrollTo({ top, behavior: 'smooth' }),
+    handoff: (start, target, releaseVelocity, blocked) => glideReel({
+      start, target, releaseVelocity, blocked,
+      duration: motionMilliseconds(getComputedStyle(page), '--kelvin-motion-reel-release', 410),
+      read: () => page.scrollTop,
+      write: top => page.scrollTo({ top, behavior: 'instant' }),
+      request: callback => window.requestAnimationFrame(callback),
+      cancel: frame => window.cancelAnimationFrame(frame),
+    }),
   });
 }
