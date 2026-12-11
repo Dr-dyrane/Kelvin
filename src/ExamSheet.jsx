@@ -10,6 +10,7 @@ import { OfficialPtChart, StudyPtTable } from './StudyReference.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { useIso, useStore } from './appHooks.js';
+import { useStudyFeedback } from './useStudyFeedback.js';
 import PracticeResources from './PracticeResources.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { TYPE_OPTIONS } from './typePracticeBank.js';
@@ -230,6 +231,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const canReviewMissed = attemptMistakes.length > 0;
   const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
+  const feedback = useStudyFeedback(open && mode === 'practice' && !showingReference && !missingQuestion && picked !== undefined, q.id, picked);
   const referenceTitle = tool === 'pt' ? 'Pressure–temperature chart' : tool === 'calc' ? 'Calculator' : showingResources ? 'Practice resources' : 'Questions';
   useIso(() => {
     if (!open) { referenceTrigger.current = null; return; }
@@ -452,9 +454,10 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
               })}
             </div>
             {mode === 'practice' && picked !== undefined && (
-              <div role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.C.amber.soft}`}>
-                {opts[picked]?.ok && <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>}
-                <div>{q.trap}</div>
+              <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.C.amber.soft}`}>
+                {opts[picked]?.ok ? <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>
+                  : <p className="kelvin-type-label">Here’s the clue</p>}
+                <p className="wrap-anywhere">{q.trap}</p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"
                     className="kelvin-type-small inline-flex min-h-11 items-center underline underline-offset-4">{q.source.label} ↗</a>}

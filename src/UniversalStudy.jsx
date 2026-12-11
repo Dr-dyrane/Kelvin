@@ -7,6 +7,7 @@ import { LessonNextAction } from './LessonNextAction.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
 import { useIso } from './appHooks.js';
+import { useStudyFeedback } from './useStudyFeedback.js';
 import { finishTypeLessonDraft, listTypeLessonDrafts, normalizeTypeLessonDraft, openTypeLessonDraft, readTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -74,19 +75,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const titleId = useId();
   const heading = useRef(null);
   const navHeading = useRef(null);
-  const answerFeedback = useRef(null);
-
-  useIso(() => {
-    const feedback = answerFeedback.current;
-    const body = feedback?.closest('[data-kelvin-sheet-scroll]');
-    if (stage !== 'check' || selected === null || !body) return;
-    const notice = feedback.getBoundingClientRect();
-    const viewport = body.getBoundingClientRect();
-    const clearBottom = viewport.bottom - (parseFloat(getComputedStyle(body).scrollPaddingBottom) || 0);
-    // Move only the lesson body, and only far enough to reveal the feedback.
-    const delta = Math.min(notice.top - viewport.top - 8, notice.bottom - clearBottom);
-    if (delta > 0) body.scrollBy({ top: delta, behavior: 'instant' });
-  }, [lessonId, stage, selected]);
+  const answerFeedback = useStudyFeedback(stage === 'check' && selected !== null, lessonId, selected);
 
   useEffect(() => {
     const previous = returnFocusRef?.current ?? document.activeElement;
