@@ -799,6 +799,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                   onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
                   remembered={recalledId ? recallTitle(recalledId) : undefined}
                   onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
+                  onWalkthrough={event => openGuide('pages34', event.currentTarget)}
                   basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
                   result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
                   recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}

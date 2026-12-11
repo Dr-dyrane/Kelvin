@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { BASICS_PROGRESS_KEY, BASICS_CASE } from '../src/refrigerationBasics.js';
+import { WALKTHROUGH_CHECKS } from '../src/unitTwoRecallData.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(executablePath ? {executablePath,args:['--no-sandbox']} : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+try {
+for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
+  const narrow = width === 320;
+  const context = await browser.newContext({viewport:{width,height:narrow?640:830},isMobile:true,hasTouch:true,
+    colorScheme:narrow?'light':'dark',reducedMotion:narrow?'reduce':'no-preference'});
+  try {
+    const page = await context.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(7000);
+    if (contrast) await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
+    await page.goto(origin);
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    if(narrow){await context.setOffline(true);await page.reload();}
+    await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow?'font-size:150% !important;':''}}`});
+    if (contrast) await page.waitForFunction(()=>document.documentElement.dataset.kelvinAppearance==='contrast');
+    const before = await page.evaluate(key=>localStorage.getItem(key),BASICS_PROGRESS_KEY);
+    const view = name=>page.getByRole('dialog',{name,exact:true});
+    const button = (name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'});
+    const click = (name,scope=page)=>button(name,scope).tap();
+    const layout = async name=>{
+      const sheet=view(name);
+      const evidence=await sheet.evaluate(async el=>{
+        await Promise.all(el.getAnimations().map(animation=>animation.finished.catch(()=>{})));
+        const body=el.querySelector('.kelvin-choice-sheet-body');
+        const footer=el.querySelector('footer');
+        return [document.documentElement.scrollWidth<=innerWidth+1, body.scrollWidth<=body.clientWidth+1,
+          footer.scrollWidth<=footer.clientWidth+1, Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1,
+          parseFloat(getComputedStyle(footer).paddingBottom)>=34];
+      });
+      assert.deepEqual(evidence,[true,true,true,true,true],name);
+    };
+    const title='From loop to gauges';
+    const guide=view(title);
+    await button('Start basics').waitFor();
+    await button('Cycle, chart & gauges').focus();
+    await button('Cycle, chart & gauges').press('Enter');
+    await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
+    await layout(title);
+    assert.equal(await guide.getByRole('group',{name:/Vapor-compression loop/}).getByRole('button').count(),4);
+    const rootScroll=await page.evaluate(()=>scrollY);
+    const part=button(/Metering device/,guide);
+    await part.focus();await part.press('Enter');
+    assert.equal(await part.getAttribute('aria-pressed'),'true');
+    await click('P/T',guide);
+    await guide.getByText(/Figure 2/).first().waitFor();
+    await guide.getByText(new RegExp(BASICS_CASE.pressure.toString().replace('.','\\.'))).first().waitFor();
+    await layout(title);
+    await click('Open full P/T table',guide);
+    const full=view('Full P/T table');
+    await layout('Full P/T table');
+    assert(await full.getByRole('row').count()>12);
+    await page.keyboard.press('Escape');
+    await button('Open full P/T table',guide).waitFor();
+    assert(await button('Open full P/T table',guide).evaluate(el=>{
+      const pane=el.closest('.kelvin-choice-sheet-body').getBoundingClientRect();
+      const item=el.getBoundingClientRect();
+      return el===document.activeElement && item.top>=pane.top-1 && item.bottom<=pane.bottom+1;
+    }));
+    await click('Gauges',guide);
+    await guide.getByText(/of superheat/).first().waitFor();
+    await guide.getByText(/Use microns/).waitFor();
+    await layout(title);
+    await click('Check yourself',guide);
+    const recall=view('Check yourself');
+    await layout('Check yourself');
+    assert.equal(await recall.getByRole('table').count(),0);
+    assert.equal(await recall.getByRole('group',{name:/Vapor-compression loop/}).count(),0);
+    await click(WALKTHROUGH_CHECKS[0].choices[0],recall);
+    await recall.getByRole('status').filter({hasText:/Here’s the clue/}).waitFor();
+    await click('Next example',recall);
+    await click('Show explanation',recall);
+    await recall.getByRole('status').filter({hasText:/52°F/}).waitFor();
+    await click('Compare answers',recall);
+    const key=view('Your answer guide');
+    await layout('Your answer guide');
+    await key.getByText('The metering device',{exact:true}).waitFor();
+    await click('Cycle',key);
+    await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
+    assert.equal(await page.evaluate(()=>scrollY),rootScroll);
+    await click(/^Close/,guide);
+    await guide.waitFor({state:'detached'});
+    await page.waitForFunction(()=>document.activeElement?.textContent.includes('Cycle, chart & gauges'));
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),BASICS_PROGRESS_KEY),before);
+    assert.deepEqual(errors,[]);
+    console.log(`PASS ${width}px${contrast?' high contrast':''}: one-tap entry, loop, table, gauge example, recall and return focus`);
+  } finally {await context.close();}
+}
+} finally {await browser.close();}

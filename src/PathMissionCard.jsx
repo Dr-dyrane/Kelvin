@@ -11,11 +11,12 @@ import { BASICS_TITLE } from './refrigerationBasics.js';
 import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
-function MissionFrame({ T, children, onBasics, label = 'Next up' }) {
+function MissionFrame({ T, children, onBasics, onWalkthrough, label = 'Next up' }) {
   return <section className={`kelvin-next-up kelvin-feature-card ${T.canvasCard}`} aria-label={label}>
     {children}
-    {onBasics && <StudyTools label="Help getting started">
+    {(onBasics || onWalkthrough) && <StudyTools label="Help getting started">
       {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}
+      {onWalkthrough && <StudyTool identity="ptTable" aria-haspopup="dialog" onClick={onWalkthrough}>Cycle, chart &amp; gauges</StudyTool>}
     </StudyTools>}
   </section>;
 }
@@ -52,7 +53,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onWalkthrough, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -61,7 +62,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
-  if (basicsPrimary) return <MissionFrame T={T}>
+  if (basicsPrimary) return <MissionFrame T={T} onWalkthrough={onWalkthrough}>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
     </StudyBlockHeading>
@@ -70,7 +71,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   </MissionFrame>;
 
   return (
-    <MissionFrame T={T} onBasics={onBasics}>
+    <MissionFrame T={T} onBasics={onBasics} onWalkthrough={onWalkthrough}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-caption ${T.muted}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}
