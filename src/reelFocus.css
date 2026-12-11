@@ -20,6 +20,11 @@
     gap: min(.75rem, 16px);
   }
   .kelvin-reel-scroll[data-has-more] { scroll-snap-type: y mandatory; }
+  @media (width < 48rem) and (any-pointer: coarse) {
+    /* A touch gesture has one settle owner. Mandatory snap can otherwise
+       pull the outgoing card backward before the directional assist. */
+    .kelvin-reel-scroll[data-has-more] { scroll-snap-type: none; }
+  }
   .kelvin-reel-card {
     flex: 0 0 auto;
     /* Grow past one view for explanations or large text; don't clip a reel to

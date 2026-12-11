@@ -18,12 +18,24 @@ export function adjacentPathStop({ from, to, now, direction }) {
   return progress >= -8 && progress < stride - 2 ? to : null;
 }
 
-// Observe native touch scrolling. Only assist a short swipe that starts
-// aligned with a card that fits. No preventDefault, scroll hijack, per-frame
-// layout reads, or coupling with the illustration's CSS scroll timeline.
-export function attachPathSwipe(nav) {
-  const page = nav?.closest('main[data-kelvin-tab="path"]');
-  if (!page) return undefined;
+export function nearbyCardStop({ stops, now, direction, available }) {
+  if (!direction) return null;
+  // A long native swipe can finish between cards. Only close a small gap
+  // in the swipe direction; never chase a card backward after momentum.
+  const distances = stops.map(to => (to - now) * direction);
+  if (distances.some(gap => Math.abs(gap) <= 2)) return null;
+  const gap = Math.min(...distances.filter(gap => gap > 2));
+  return gap <= Math.min(available * .18, 110) ? now + gap * direction : null;
+}
+
+function verticalDirection(dx, dy) {
+  return Math.abs(dy) >= 22 && Math.abs(dy) >= Math.abs(dx) * 1.55 ? (dy < 0 ? 1 : -1) : 0;
+}
+
+// One touch settle owner. Native motion keeps control while a finger is down
+// and during momentum. A timer covers browsers without scrollend.
+function attachCardSwipe({ page, selector, track, scrolled, scrollEnded, startMetrics,
+  targetFor, move, proximity = false }) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const opts = { passive: true };
   let gesture = null, pending = null, timer;
@@ -36,30 +48,23 @@ export function attachPathSwipe(nav) {
     window.clearTimeout(timer);
   };
   function resize() {
-    // Safari's address bar can change the height during an ordinary swipe.
-    // The cards use svh, so only a change of width invalidates the gesture.
+    // Height can change as Safari's address bar moves during a swipe.
     if (width === window.innerWidth) return;
     width = window.innerWidth;
     stop();
   }
-  const offset = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const cards = () => Array.from(page.querySelectorAll(selector));
 
   function begin(event) {
     stop();
     if (event.touches.length !== 1 || blocked()
       || event.target.closest?.('input, textarea, select, [contenteditable], [role="slider"]')) return;
-    const card = event.target.closest?.(CARD);
-    if (!card) return;
-    const dock = document.querySelector('.kelvin-mobile-dock');
-    const rect = card.getBoundingClientRect(), top = offset();
-    const available = (dock?.getBoundingClientRect().top ?? window.innerHeight) - top;
-    // Keep unrestricted scrolling for larger text, landscape, or a card
-    // with more content than fits above the dock.
-    const aligned = card.matches(HERO) ? window.scrollY < 60 : Math.abs(rect.top - top) <= 60;
-    const fits = card.matches(HERO) ? rect.bottom <= top + available + 5 : rect.height <= available + 5;
+    const card = event.target.closest?.(selector);
+    if (!card || !page.contains(card)) return;
+    const { aligned, fits, available } = startMetrics(card);
     if (!aligned || !fits || available < 260) return;
     const point = event.touches[0];
-    gesture = { card, from: window.scrollY, x: point.clientX, y: point.clientY,
+    gesture = { card, from: track(), x: point.clientX, y: point.clientY,
       id: point.identifier, available };
   }
   function settle() {
@@ -67,14 +72,18 @@ export function attachPathSwipe(nav) {
     const intent = pending;
     pending = null;
     if (!intent || blocked()) return;
-    const { neighbor, from, direction } = intent;
-    if (!neighbor.isConnected) return;
-    const now = window.scrollY;
-    const to = neighbor.matches(HERO) ? 0
-      : Math.max(0, Math.min(document.scrollingElement.scrollHeight - window.innerHeight,
-        now + neighbor.getBoundingClientRect().top - offset()));
-    const destination = adjacentPathStop({ from, to, now, direction });
-    if (destination !== null) window.scrollTo({ top: destination, behavior: 'smooth' });
+    const { neighbor, from, direction, available } = intent;
+    const now = track();
+    let destination;
+    if (neighbor) {
+      if (!neighbor.isConnected) return;
+      destination = adjacentPathStop({ from, to: targetFor(neighbor, now), now, direction });
+    } else {
+      if ((now - from) * direction < 20) return;
+      const stops = cards().filter(card => startMetrics(card).fits).map(card => targetFor(card, now));
+      destination = nearbyCardStop({ stops, now, direction, available });
+    }
+    if (destination !== null) move(destination);
   }
   function queue() {
     if (!pending) return;
@@ -87,22 +96,25 @@ export function attachPathSwipe(nav) {
     if (!start || event.touches.length || blocked()) return;
     const point = Array.from(event.changedTouches).find(touch => touch.identifier === start.id);
     if (!point) return;
-    const direction = shortSwipeDirection(point.clientX - start.x, point.clientY - start.y,
-      start.available);
-    if (!direction) return;
-    const cards = Array.from(page.querySelectorAll(CARD));
-    const index = cards.indexOf(start.card);
-    const neighbor = index < 0 ? null : cards[index + direction];
-    if (!neighbor) return;
-    pending = { neighbor, from: start.from, direction };
+    const dx = point.clientX - start.x, dy = point.clientY - start.y;
+    const direction = shortSwipeDirection(dx, dy, start.available);
+    if (direction) {
+      const list = cards();
+      const index = list.indexOf(start.card);
+      const neighbor = index < 0 ? null : list[index + direction];
+      if (!neighbor) return;
+      pending = { neighbor, from: start.from, direction };
+    } else if (proximity && verticalDirection(dx, dy)) {
+      pending = { from: start.from, direction: verticalDirection(dx, dy), available: start.available };
+    } else return;
     queue();
   }
 
   page.addEventListener('touchstart', begin, opts);
   page.addEventListener('touchend', end, opts);
   page.addEventListener('touchcancel', stop, opts);
-  window.addEventListener('scroll', queue, opts);
-  document.addEventListener('scrollend', settle, opts);
+  scrolled.addEventListener('scroll', queue, opts);
+  scrollEnded.addEventListener('scrollend', settle, opts);
   window.addEventListener('resize', resize, opts);
   window.addEventListener('wheel', stop, opts);
   window.addEventListener('keydown', stop);
@@ -112,11 +124,52 @@ export function attachPathSwipe(nav) {
     page.removeEventListener('touchstart', begin);
     page.removeEventListener('touchend', end);
     page.removeEventListener('touchcancel', stop);
-    window.removeEventListener('scroll', queue);
-    document.removeEventListener('scrollend', settle);
+    scrolled.removeEventListener('scroll', queue);
+    scrollEnded.removeEventListener('scrollend', settle);
     window.removeEventListener('resize', resize);
     window.removeEventListener('wheel', stop);
     window.removeEventListener('keydown', stop);
     document.removeEventListener('visibilitychange', stop);
   };
+}
+
+export function attachPathSwipe(nav) {
+  const page = nav?.closest('main[data-kelvin-tab="path"]');
+  if (!page) return undefined;
+  const offset = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return attachCardSwipe({
+    page, selector: CARD, track: () => window.scrollY, scrolled: window, scrollEnded: document,
+    startMetrics(card) {
+      const dock = document.querySelector('.kelvin-mobile-dock');
+      const rect = card.getBoundingClientRect(), top = offset();
+      const available = (dock?.getBoundingClientRect().top ?? window.innerHeight) - top;
+      return {
+        available,
+        aligned: card.matches(HERO) ? window.scrollY < 60 : Math.abs(rect.top - top) <= 60,
+        fits: card.matches(HERO) ? rect.bottom <= top + available + 5 : rect.height <= available + 5,
+      };
+    },
+    targetFor: (card, now) => card.matches(HERO) ? 0
+      : Math.max(0, Math.min(document.scrollingElement.scrollHeight - window.innerHeight,
+        now + card.getBoundingClientRect().top - offset())),
+    move: top => window.scrollTo({ top, behavior: 'smooth' }),
+  });
+}
+
+export function attachReelSwipe(page, snapStart) {
+  if (!page || !window.matchMedia('(width < 48rem) and (any-pointer: coarse)').matches) return undefined;
+  const selector = '.kelvin-reel-card';
+  return attachCardSwipe({
+    page, selector, track: () => page.scrollTop, scrolled: page, scrollEnded: page, proximity: true,
+    startMetrics(card) {
+      const dock = document.querySelector('.kelvin-mobile-dock');
+      const rect = card.getBoundingClientRect(), top = snapStart(page);
+      const bottom = Math.min(page.getBoundingClientRect().bottom, dock?.getBoundingClientRect().top ?? window.innerHeight);
+      const available = bottom - top;
+      return { available, aligned: Math.abs(rect.top - top) <= 60, fits: rect.height <= available + 5 };
+    },
+    targetFor: (card, now) => Math.max(0, Math.min(page.scrollHeight - page.clientHeight,
+      now + card.getBoundingClientRect().top - snapStart(page))),
+    move: top => page.scrollTo({ top, behavior: 'smooth' }),
+  });
 }

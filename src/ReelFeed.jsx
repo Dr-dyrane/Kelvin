@@ -2,7 +2,7 @@ import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
 import { Bookmark, Ellipsis, Layers3, Zap } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy, StudyPageHeader } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
 import { renderStem } from './questionText.jsx';
@@ -17,6 +17,7 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
 import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
+import { attachReelSwipe } from './pathSwipe.js';
 
 // The feed paints under compact controls, but card navigation still aims
 // for the visible reading line below them.
@@ -136,6 +137,17 @@ export default function ReelFeed({ feed, scrollRef, filter, onFilter, T, lens, s
   onSave, onManual, solvedGates, onSolve }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
+  useEffect(() => {
+    const phone = window.matchMedia('(width < 48rem) and (any-pointer: coarse)');
+    let detach;
+    function setUp() {
+      detach?.();
+      detach = feed.length > 1 ? attachReelSwipe(scrollRef.current, reelSnapStart) : undefined;
+    }
+    setUp();
+    phone.addEventListener?.('change', setUp);
+    return () => { detach?.(); phone.removeEventListener?.('change', setUp); };
+  }, [scrollRef, feed]);
   const updateScroll = () => {
     const el = scrollRef.current;
     if (!el) return;

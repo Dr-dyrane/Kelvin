@@ -335,3 +335,9 @@ Compact Reel also paints underneath its top controls with a short fade.
 The reading line below that fade stays the CSS snap and Next destination.
 Horizontal gestures on Path and Reel do not open a card or change tabs;
 keep taps, vertical browsing, and in-illustration gestures distinct.
+
+Phone Reel and Path share a directional settle after native momentum.
+A light vertical swipe on an aligned card can move to its neighbor without
+the outgoing card dragging it back. Reel only settles a long swipe near an
+upcoming card; tall cards and Reduce Motion retain unrestricted scrolling.
+Desktop Reel keeps browser snapping, and Next uses the same reading line.
