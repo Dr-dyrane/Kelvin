@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { COURSE_MISSIONS } from '../src/courseMissions.js';
+import { CHAPTERS } from '../src/syllabus.js';
+import { EQUIPMENT_TRANSFERS } from '../src/lessonProgress.js';
+import { HUMAN_MATCHES } from '../src/humanPractice.js';
+import { ALL_TYPE_PRACTICE } from '../src/allTypePractice.js';
+import { EXAM_BANK } from '../src/examBank.js';
+import { UNIVERSAL_KEY, questionKey } from '../src/universalExam.js';
+import { getUniversalReview } from '../src/universalReview.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(executablePath ? {executablePath,args:['--no-sandbox']} : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const only = process.env.KELVIN_DEEP_ONLY;
+const issues=[];
+
+try {
+for (const width of only ? [320] : [320,390]) {
+  const narrow=width===320;
+  const context=await browser.newContext({viewport:{width,height:narrow?640:830},isMobile:true,hasTouch:true,
+    colorScheme:narrow?'light':'dark',reducedMotion:narrow?'reduce':'no-preference'});
+  const page=await context.newPage();
+  page.setDefaultTimeout(7500);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  try {
+    await page.goto(origin);
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    if(narrow){await context.setOffline(true);await page.reload();}
+    const insets=()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow?'font-size:150% !important;':''}}`});
+    await insets();
+    const view=name=>page.getByRole('dialog',{name,exact:typeof name==='string'});
+    const native=()=>page.locator('dialog[open]').last();
+    const button=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'});
+    const click=(name,scope=page)=>button(name,scope).tap();
+    const close=async(sheet,name=/^Close/)=>{
+      await button(name,sheet).first().tap();await sheet.waitFor({state:'hidden'});
+    };
+    const fit=async(sheet,id)=>{
+      const result=await sheet.evaluate(e=>{
+        const body=e.querySelector('.kelvin-lesson-scroll,.kelvin-choice-sheet-body,.kelvin-story-scroll');
+        return [document.documentElement.scrollWidth-innerWidth,body?.scrollWidth-body?.clientWidth||0];
+      });
+      assert(result.every(n=>n<=1),id+' overflows: '+result.join(','));
+    };
+    async function chapter(n,entry=/^(Open|Continue|Review) lesson$/) {
+      await click(new RegExp('^Chapter '+n+':'));
+      await click(entry,native());
+      const lesson=view(new RegExp('^Chapter '+n+':'));
+      await button('Save and close',lesson).waitFor();
+      return lesson;
+    }
+    async function launch(group,item) {
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await click('Study options');await click(new RegExp('^'+group),view('Study options'));
+      await click(item,view(group));
+    }
+    async function firstMission(){
+      const lesson=await chapter(2);
+      const transfer=EQUIPMENT_TRANSFERS[0];
+      await fit(lesson,'Chapter 2 first prediction');
+      await lesson.locator('.kelvin-lesson-scroll').getByRole('group').first().getByRole('button').first().tap();
+      await click('Spot the clue',lesson);
+      await click('Reveal where the pipes were connected',lesson);
+      await click('Try a new machine',lesson);
+      await click(transfer.options[transfer.answer][0],lesson);
+      await lesson.getByRole('status').filter({hasText:'You spotted it on a new machine.'}).waitFor();
+      await click('Can I work while I’m training?',lesson);
+      await fit(native(),'Chapter 2 apprenticeship detail');await close(native());
+      await click('Finish mission',lesson);await lesson.waitFor({state:'hidden'});
+    }
+    async function mission(id, data) {
+      const n=Number(id.slice(2));
+      let lesson=await chapter(n);
+      await click(n===9?'Try an ozone question':'Try it',lesson);
+      await fit(lesson,id+' prediction');
+      const phase=lesson.locator('.kelvin-lesson-scroll');
+      if(n===6) await click('It goes up.',lesson);
+      else await phase.getByRole('group').first().getByRole('button').first().tap();
+      await click('Spot the clue',lesson);
+      await fit(lesson,id+' clue');
+      const reveal=phase.locator('button').first();
+      assert(await reveal.isVisible(),id+' reveal control');
+      await reveal.tap();
+      const tools=phase.locator('button[aria-haspopup="dialog"]');
+      if(await tools.count()){
+        await tools.first().tap();await fit(native(),id+' interactive diagram');await close(native());
+      }
+      await click('Try a new example',lesson);
+      await fit(lesson,id+' transfer');
+      const wrong=n===9;
+      const choice=data.transfer.options[wrong ? 1-data.transfer.answer : data.transfer.answer];
+      await click(choice,lesson);
+      const finish=wrong?'Finish for now':'Finish mission';
+      await button(finish,lesson).waitFor();
+      if(n===6||n===9){
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');
+        await click('Previous step',lesson);
+        await click('Try a new example',lesson);
+        assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');
+      }
+      await click(finish,lesson);
+      await lesson.waitFor({state:'hidden'});
+    }
+    async function classic(){
+      const n=7;
+      let lesson=await chapter(n);
+      if(await button('Read the full chapter instead',lesson).count()) await click('Read the full chapter instead',lesson);
+      await click('Continue',lesson);await click('Continue',lesson);
+      const pairs=HUMAN_MATCHES[n-1];
+      await click(pairs[1][1],lesson);
+      await lesson.getByRole('status').filter({hasText:/This one matches/}).waitFor();
+      await click(pairs[0][1],lesson);
+      await lesson.getByRole('status').filter({hasText:/That’s a match/}).waitFor();
+      await close(lesson,'Save and close');
+      lesson=await chapter(n,'Continue lesson');
+      await lesson.getByRole('status').filter({hasText:/That’s a match/}).waitFor();
+      await click('Next match',lesson);
+      for(const [i,[,answer]] of pairs.entries()){
+        if(!i)continue;
+        await click(answer,lesson);await click(i===pairs.length-1?'Continue':'Next match',lesson);
+      }
+      await fit(lesson,'classic keypad');
+      const target=CHAPTERS[n-1].numGate[1];
+      await button('Delete last digit',lesson).waitFor();
+      await button('Check number',lesson).waitFor();
+      await click('0',lesson);await click('Check number',lesson);
+      await lesson.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('Delete last digit',lesson);
+      for(const digit of target) await click(digit,lesson);
+      await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
+      await click('Continue to exam check',lesson);
+      await click(CHAPTERS[n-1].qOpts[0],lesson);
+      await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
+      await fit(lesson,'classic exam check');
+      await close(lesson,'Save and close');
+    }
+    async function review(){
+      const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
+        const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
+        return [...priority,...bank.filter(q=>!priority.includes(q))].slice(0,25);
+      });
+      const attempt={seed:'release-purge',position:99,ids:pools.map(p=>p.map(q=>q.id)),answers:{},flags:{},submitted:false};
+      pools.forEach((p,s)=>p.forEach((q,i)=>{attempt.answers[questionKey(s,q.id)]=s===3&&i<8?q.opts[1]:q.opts[0];}));
+      const correction=getUniversalReview(pools,{...attempt,submitted:true});
+      assert.equal(correction.topic,'Purge units');
+      await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:UNIVERSAL_KEY,value:attempt});
+      await page.reload();await insets();
+      await launch('Types I–III and Universal','Universal practice exam');
+      const exam=view('Universal practice exam');
+      await click('Review and submit',exam);await click('Submit exam',view('Ready to submit?'));
+      await exam.getByText('17/25 · Below pass mark',{exact:true}).waitFor();
+      await click('Review purge units',exam);
+      await click('See where the air goes',view('Review purge units'));
+      await click('Try one question',view('Review purge units'));
+      await click(correction.opts[0],view('Try one question'));
+      await view('Review purge units').getByRole('heading',{name:'You got it this time'}).waitFor();
+      await click('Back to results',view('Review purge units'));
+      await exam.getByText('17/25 · Below pass mark',{exact:true}).waitFor();
+      await click(/^Badges/,exam);
+      await view('Practice badges').getByText('Corrected a miss',{exact:true}).waitFor();
+      await click('Back to results',view('Practice badges'));
+      await close(exam,'Close Universal practice');
+    }
+
+    for (const [name,flow] of [
+      ['First mission',firstMission],
+      ...Object.entries(COURSE_MISSIONS).map(([id,data])=>[id,()=>mission(id,data)]),
+      ['Classic match and keypad',classic],
+      ['Universal correction',review],
+    ]){
+      if (only && !name.startsWith(only)) continue;
+      // Maintain isolated route state across failures while keeping real saves.
+      try{await flow();console.log(`PASS ${width}px ${name}`);}
+      catch(error){issues.push(`${width}px ${name}: ${error.stack}`);console.error(issues.at(-1));await page.goto(origin);await insets();}
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await context.close();}
+}
+assert.deepEqual(issues,[]);
+}finally{await browser.close();}

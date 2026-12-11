@@ -103,14 +103,15 @@ function NumericRecallGate({ gate, T, sfx, solved, onSolved }) {
         </div>
         <div className="flex-1 min-w-0 space-y-1">
           <div className="kelvin-weight-medium text-xs opacity-75">Unit</div>
-          <div className="kelvin-weight-medium text-base truncate">{unit}</div>
+          <div className="kelvin-weight-medium text-base wrap-anywhere">{unit}</div>
           {!solved && showHint && status !== 'ok' && <div className="kelvin-weight-medium text-xs ">{hint}</div>}
-          {!solved && <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>}
+          {!solved && <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold min-h-11 text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>}
         </div>
       </div>
+      {status === 'err' && !solved && <p role="status" className="kelvin-type-caption">Not quite. Check the unit and try again.</p>}
       {solved ? <StudySuccess /> : <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
         {['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => (
-          <button key={k} type="button" onClick={() => press(k)}
+          <button key={k} type="button" aria-label={k === 'del' ? 'Delete last digit' : k === 'ok' ? 'Check number' : undefined} onClick={() => press(k)}
             className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : T.chip}`}>
             {k === 'del' ? <Delete className="w-4 h-4" /> : k === 'ok' ? <Check className="w-4 h-4 text-white" /> : k}
           </button>
