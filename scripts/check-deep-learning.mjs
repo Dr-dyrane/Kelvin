@@ -79,6 +79,15 @@ for (const width of only ? [320] : [320,390]) {
         await comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true}).waitFor();
         await fit(lesson,id+' worked comparison');
       }
+      if(n===11){
+        const worked=lesson.getByRole('region',{name:'One pressure, two temperatures'});
+        await worked.getByText('Use this chart value',{exact:false}).waitFor();
+        await worked.getByText('80°F − 73°F = 7°F of subcooling.').waitFor();
+        await click('Vapor line',worked);
+        await worked.getByText('70°F − 62°F = 8°F of superheat.').waitFor();
+        assert.equal(await button('Vapor line',worked).getAttribute('aria-pressed'),'true');
+        await fit(lesson,'Blend worked example');
+      }
       await click(n===9?'Try an ozone question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import BlendWorkedExample from './BlendWorkedExample.jsx';
 
 const EXAMPLES = {
   ch9: {
@@ -30,6 +31,7 @@ const EXAMPLES = {
 export default function CoreWorkedExample({ chapterId, lens, T }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
+  if (chapterId === 'ch11') return <BlendWorkedExample T={T} lens={lens} />;
   if (!example) return null;
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <section className={`kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
