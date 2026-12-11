@@ -1,9 +1,9 @@
 import { useId, useRef } from 'react';
-import { ClipboardCheck, ClipboardList, FileCheck2, Refrigerator, Unplug } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, FileCheck2, Flame, Refrigerator, Tag, Unplug } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import TypeVisual from './TypeVisual.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE } from './typeOnePath.js';
+import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
@@ -72,6 +72,32 @@ function RecoveryAccess({ T }) {
   </section>;
 }
 
+function RefrigerantNameplates({ T }) {
+  return <section aria-label="Example refrigerant nameplates" className="min-w-0 space-y-2">
+    <p className={`kelvin-type-caption ${T.sub}`}>Find the line marked <strong>Refrigerant</strong>. Here’s what three different labels mean.</p>
+    <ul className="kelvin-identity-group kelvin-sheet-directory">
+      {TYPE_ONE_NAMEPLATES.map(({ marking, family, tone, clue }) => {
+        const Icon = tone === 'amber' ? Flame : Tag;
+        return <li key={marking} className="flex min-w-0 items-start gap-2 px-2 py-2">
+          <span className={`grid size-[34px] shrink-0 place-items-center rounded-full ${T.C[tone].soft}`} aria-hidden="true"><Icon size={16} /></span>
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <strong className="kelvin-type-row-title">{marking}</strong>
+              <span className={`kelvin-type-caption ${T.sub}`}>{family}</span>
+            </p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{clue}</p>
+          </div>
+        </li>;
+      })}
+    </ul>
+    <p className="kelvin-type-callout">Missing or conflicting labels? Check the model’s service documentation and any documented retrofit. Don’t guess from the appliance’s age, oil, or a single pressure reading.</p>
+    <StudyDisclosure T={T} label="Why the oil matters">
+      <p className="kelvin-type-callout">Older R-12 systems often used mineral oil. Many household R-134a compressors use polyolester (POE). That difference matters for compatibility, but oil alone doesn’t tell you which refrigerant is inside.</p>
+    </StudyDisclosure>
+    <a href={TYPE_ONE_NAMEPLATE_GUIDE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">See EPA label examples ↗</a>
+  </section>;
+}
+
 function RecoveryTargets({ T }) {
   return <StudyDisclosure T={T} label="Recovery targets">
     <p className={`kelvin-type-callout ${T.sub}`}>Use the manufacture date of the recovery machine, not the fridge.</p>
@@ -100,12 +126,14 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
     onReveal();
   }
   const recovery = item.id === 'small-recover';
+  const nameplate = item.id === 'small-safety';
   return <>
-    {recovery && active ? null : item.variant ? <TypeVisual domain="type1" variant={item.variant} active={active} /> : <TypeOneDiagram id={item.id} active={active} />}
+    {(recovery || nameplate) && active ? null : item.variant ? <TypeVisual domain="type1" variant={item.variant} active={active} /> : <TypeOneDiagram id={item.id} active={active} />}
     {!active ? <button type="button" ref={revealTrigger} onClick={toggle}
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
         <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
+        {nameplate && <RefrigerantNameplates T={T} />}
         {recovery && <>
           <RecoveryAccess T={T} />
           <RecoveryTargets T={T} />

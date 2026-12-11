@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex } from '../src/allTypePractice.js';
-import { TYPE_I, TYPE_ONE_PATH, TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES } from '../src/typeOnePath.js';
+import { TYPE_I, TYPE_ONE_PATH, TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_NAMEPLATES } from '../src/typeOnePath.js';
 import { normalizeTypeLessonDraft } from '../src/typeLessonDraft.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 
@@ -36,4 +36,14 @@ test('the passive examples connect compressor condition to access and the modern
   ]);
   const recovery = UNIVERSAL_LESSONS[TYPE_I].lessons.find(lesson => lesson.id === 'small-recover');
   assert.equal(recovery.options[0], TYPE_ONE_RECOVERY_CASES[1].target);
+});
+
+test('Type I nameplates distinguish legacy and flammable refrigerants before the unchanged safety check', () => {
+  assert.deepEqual(TYPE_ONE_NAMEPLATES.map(({ marking, family }) => [marking, family]), [
+    ['R-12', 'CFC-12'], ['R-134a', 'HFC-134a'], ['R-600a', 'Isobutane · A3'],
+  ]);
+  assert.match(TYPE_ONE_NAMEPLATES[1].clue, /not a drop-in/i);
+  const safety = UNIVERSAL_LESSONS[TYPE_I].lessons.find(lesson => lesson.id === 'small-safety');
+  assert.match(safety.prompt, /R-600a/);
+  assert.equal(safety.options[0], 'Check that the equipment and procedure are suitable for R-600a');
 });
