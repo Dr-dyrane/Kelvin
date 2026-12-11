@@ -11,3 +11,7 @@ The current [refinement audit and pass plan](docs/refinement-passes.md) records 
 npm install
 npm run dev
 ```
+
+### Release quality
+
+See [the Kelvin release standard](docs/release-standard.md) for the learner-flow checks, audit queue, and mobile browser smoke test.

@@ -1,0 +1,36 @@
+# Kelvin release standard
+
+**Goal:** A first-time learner can open Kelvin, know where to start, and explain the idea after one guided example and one check, without needing the PDF to orient themselves. The PDF and official references remain available for depth and verification. Clear and useful beats ornamental.
+
+## Definition of done
+
+- **One job per view.** A recognizable title, one visual or question in focus, one obvious next action. Use a clearly placed previous-step chevron beside Continue in Core; Close is separate. A sheet’s header Back means parent view. Avoid duplicate buttons, headings, and dev terminology.
+- **Teach → try → recall.** Put the essential rule and worked example on the main route; reserve optional detail for an intentional tap. Show correct and incorrect feedback before leaving the question. Never use a visual alone to convey a rule or a result.
+- **Coherent design, not a blanket restyle.** Edit the shared component or tokens when the defect is shared, then check sibling consumers. Use the established glass, typography, icon and motion vocabulary. Soft edge bleed for chrome; keep text and charts readable. Short sheets stay compact. Larger diagrams earn available space without pushing the primary action off screen.
+- **Phone acceptance.** On a narrow and normal phone viewport, check top and bottom safe areas, no sideways overflow, 44px main touch targets, focus restoration, the last accessible sheet control, and no scroll passing to the page beneath. Check Light/Dark, large text, Reduce Motion, and an opaque contrast or reduced-transparency fallback. Verify a true offline reopening after the first successful online load.
+- **Protect the class version.** Preserve draft/answer history and user progress. Keep source-backed Learn/Exam distinctions and the ESCO reference boundaries. Do not change exam questions, scoring, or Proctor behavior as a side effect. No new paid service. Attach tests to confirmed regressions.
+- **Release in coherent batches.** Record each entry path, issue, sibling views checked, and evidence. Run `npm test`, `npm run build`, and relevant journey checks. Verify the production commit and shell. Keep emulated checks separate from Home Screen Safari device checks. Off-device testing is not iPhone sign-off.
+
+## Audit queue and evidence
+
+| Batch | View families and entry paths | Status |
+| --- | --- | --- |
+| 1 · First use → recall | Fresh launch, Path → Start basics, all six visual lesson/check pairs, saved feedback on Back and reopen, recap and targeted retry | Browser smoke suite; see results below. First install, VoiceOver and Safari still need a device pass. |
+| 2 · Study and resume | Core and Types I–III Path, every checkpoint, chapter player and mission, Topics, manual notes, every lesson diagram/disclosure, Source links, transition to practice | Core and Types must be audited beyond the existing spot checks. Verify chapter-by-chapter as well as shared layouts. |
+| 3 · Explore | Reel states, filters, saved/empty, Stories, Chart directory, gas details and Compare, P/T figures, Lab activities and pickers, Search and result links | Read the deepest linked view. Check focus and every local control. |
+| 4 · Practice and review | Practice hub, Core and Type drills, Quick Round/daily practice, memory-check list and correction, test tools, Core/Universal exam resume and results/badges | Verify existing behavior; audit-only inside Proctor unless explicitly approved. No bank or scoring changes. |
+| 5 · Ownership & recovery | Profile and settings, appearance/contrast, replay and reset confirmation, offline audio, reminders, progress report, keyboard, loading/404/error paths | Confirm previews do not alter genuine progress and offline features say what is available. |
+| 6 · Hardware sign-off | iPhone Safari and Home Screen: real gestures, home/status areas, keyboard, VoiceOver, larger text, offline launcher and narration | Pending after browser batches; bundle one short device pass instead of asking for review after each tweak. |
+
+When a new issue is confirmed, record whether it blocks learning, hides or loses work, or is polish. Fix in that order. An outstanding device check does not justify repeatedly deploying unverified guesses.
+
+## Running the first journey check
+
+Run `npm run build` and serve `dist` (for example, `npm run preview`). With Playwright and Chromium locally available, run `node scripts/check-learner-journey.mjs`. Default target: `http://localhost:4173`. Use `KELVIN_TEST_URL` for a different test origin. The runner can use an existing Playwright installation and browser through `KELVIN_PLAYWRIGHT_MODULE` and `KELVIN_BROWSER_EXECUTABLE`; it adds no production dependency.
+
+The runner starts fresh in isolated browser contexts, verifies the actual first-time route, checks intermediate feedback, and includes a 320px offline/large-text/Reduce Motion case. It does not modify regular learner data. Extend journey coverage as each batch is audited rather than substituting a checklist for actual interactions.
+
+### First-pass evidence (Dec 11, 2026)
+
+- Passed the first journey in Chromium at 390×830 (dark) and 320×640 (light, 150% text, Reduce Motion, offline after caching). Both used 47px/34px simulated safe areas. The runner deliberately misses once, verifies feedback on reopen and Back, completes all six steps, then corrects that missed concept with a different example.
+- This proves the first learning loop against the browser checks, not a timed comparison with a PDF and not physical iPhone behavior. Batch 2 begins with Core/Types checkpoint and lesson continuity; shared sheet variants are checked as each journey opens them.
