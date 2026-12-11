@@ -135,6 +135,14 @@ export function answerKelvinGuide(question, context = {}) {
   if (option.score) {
     const [id,,title,body,actions] = option.row;
     if (id === 'start') {
+      if (context.basicsPrimary) return {
+        kind: 'navigation',
+        title: context.basicsStarted ? 'Return to Refrigeration Basics' : 'Start with Refrigeration Basics',
+        body: context.basicsStarted ? 'Pick up at the step you left. You don’t have to restart the walkthrough.'
+          : 'Watch heat move through an AC, then try one question. You don’t need any tools or prior experience.',
+        actions: [{ ...nav.basics, label: context.basicsStarted ? 'Continue Refrigeration Basics' : 'Open Refrigeration Basics' }],
+        related,
+      };
       const count = context.doneCount ?? context.completed ?? 0;
       const active = label[context.activeTrail] ?? 'Core';
       const next = display(context.nextTitle ?? '');

@@ -3,6 +3,7 @@ import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
+import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
 export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
   const promptId = useId();
@@ -32,6 +33,8 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         <p className="kelvin-type-callout">{picked === guide.answer ? 'Right. ' : 'Here’s what happens. '}{guide.reveal}</p>
         <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
       </div>
+      {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
+        title="Open the R-123 P/T chart" showCount={false} />}
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Technical reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
         {item.detail && <p className="kelvin-type-callout mt-2">{item.detail}</p>}

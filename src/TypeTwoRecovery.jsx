@@ -1,7 +1,8 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { RECOVERY_COLUMNS, RECOVERY_ROWS, RECOVERY_WORKED_CELL } from './typeTwoRecovery.js';
+import { SegmentedSwitch } from './learningUI.jsx';
+import { RECOVERY_COLUMNS, RECOVERY_ROWS, RECOVERY_WORKED_CELL, TYPE_II_TABLE_ONE } from './typeTwoRecovery.js';
 
 function RecoveryStamp() {
   const id = useId();
@@ -26,6 +27,26 @@ function RecoveryStamp() {
     <path d="M22 34h12m-12 5h12m-12 5h12" fill="none" stroke={ink} strokeOpacity=".51" strokeWidth="1.8" strokeLinecap="round"/>
     <circle cx="46" cy="40" r="4" fill={amber}/>
   </svg>;
+}
+
+function RecoveryTableReference({ T }) {
+  const [era, setEra] = useState('after');
+  return <section className="kelvin-study-flow">
+    <p className={`kelvin-type-caption ${T.sub}`}>Use the recovery machine’s manufacture or import date. The cutoff is November 15, 1993.</p>
+    <SegmentedSwitch T={T} label="Recovery machine date"
+      options={[[ 'before', 'Before cutoff' ], [ 'after', 'On or after' ]]}
+      active={era} onChange={setEra} surface="compact" />
+    <table className="w-full text-start kelvin-type-caption tabular-nums">
+      <caption className="text-start kelvin-type-label">Standard targets · inches Hg vacuum</caption>
+      <thead><tr className={T.well}><th scope="col" className="p-2 text-start">Appliance & charge</th><th scope="col" className="p-2 text-end">Target</th></tr></thead>
+      <tbody>{TYPE_II_TABLE_ONE.map(({ label, ...target }, i) => <tr key={label} className={i % 2 ? T.well : ''}>
+        <th scope="row" className="p-2 text-start font-normal">{label}</th><td className="p-2 text-end">{target[era]}</td>
+      </tr>)}</tbody>
+    </table>
+    <p className={`kelvin-type-caption ${T.sub}`}>Low-pressure units use a different scale: 25 mm Hg absolute. Exceptions are separate from the standard table.</p>
+    <a className="inline-flex min-h-11 items-center underline kelvin-type-caption"
+      href="https://www.epa.gov/section608/required-level-evacuation-appliances" target="_blank" rel="noreferrer">EPA evacuation table ↗</a>
+  </section>;
 }
 
 export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onReset, item }) {
@@ -73,6 +94,9 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
         {picked ? correct ? 'That’s the match. ' : 'Match both clues: high pressure and under 200 lb. ' : ''}
         Zero means no vacuum below atmospheric pressure is required here. It does not mean skip recovery.
       </p>
+      <StudyDisclosure T={T} label="Compare recovery machine dates" shortcut="ptTable">
+        <RecoveryTableReference T={T} />
+      </StudyDisclosure>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Table notes' : 'Why the machine date matters'}>
         <p className="kelvin-type-callout">{item.exam}</p>
         <p className="kelvin-type-callout">This exercise uses the column for machines made or imported on or after November 15, 1993. See Table 1 and its exceptions before using the rule in the field.</p>

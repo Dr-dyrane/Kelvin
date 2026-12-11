@@ -81,7 +81,12 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
         <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
-        {item.id === 'small-recover' && <RecoveryTargets T={T} />}
+        {item.id === 'small-recover' && <>
+          <RecoveryTargets T={T} />
+          <StudyDisclosure T={T} label="When pressure doesn’t match" shortcut="ptTable">
+            <p className={`kelvin-type-callout ${T.sub}`}>Start with the nameplate. If the known refrigerant has liquid and vapor together at a stable temperature, compare the gauge reading with its P/T chart. Higher pressure can point to air or other gases that don’t condense. It does not prove which refrigerant is inside.</p>
+          </StudyDisclosure>
+        </>}
         {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
         {item.detail && item.id !== 'small-recover' && <StudyDisclosure T={T} label="Good to know"><p className="kelvin-type-callout">{item.detail}</p></StudyDisclosure>}
         <button type="button" onClick={toggle} className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}>Reset diagram</button>

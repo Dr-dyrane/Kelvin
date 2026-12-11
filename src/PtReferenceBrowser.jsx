@@ -82,8 +82,8 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
   </div>;
 }
 
-export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
-  const [gas, setGas] = useState('R-32');
+export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker, setPicker }) {
+  const [gas, setGas] = useState(() => Object.hasOwn(PT_REFERENCE, initialGas) ? initialGas : 'R-32');
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState(initialMode);
   const [index, setIndex] = useState(17);
@@ -133,16 +133,16 @@ export function PtReferenceContent({ T, initialMode, picker, setPicker }) {
   );
 }
 
-export default function PtReferenceBrowser({ T, initialMode = 'table' }) {
+export default function PtReferenceBrowser({ T, initialMode = 'table', initialGas, title = 'All P/T refrigerants', showCount = true }) {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
   return <>
-    <IdentityRow T={T} identity="ptTable" title="All P/T refrigerants" value={PT_REFERENCE_COUNT} compact
+    <IdentityRow T={T} identity="ptTable" title={title} value={showCount ? PT_REFERENCE_COUNT : undefined} compact
       onClick={() => setOpen(true)} />
     <ChoiceSheet T={T} open={open} label={picker ? "Choose refrigerant" : "ESCO 2026 P/T reference"} studyHeight containPageScroll
       onBack={picker ? () => setPicker(false) : undefined} backLabel="Back to reference"
       onEscape={picker ? () => setPicker(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
-      <PtReferenceContent T={T} initialMode={initialMode} picker={picker} setPicker={setPicker} />
+      <PtReferenceContent T={T} initialMode={initialMode} initialGas={initialGas} picker={picker} setPicker={setPicker} />
     </ChoiceSheet>
   </>;
 }

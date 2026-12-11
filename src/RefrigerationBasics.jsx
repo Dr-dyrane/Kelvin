@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading, StudyTool } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
+const introTitle = 'See how an AC moves heat';
+const introNote = 'Six short steps. Start with what happens inside the AC, then learn to read the tools.';
 const secondary = 'kelvin-choice-press kelvin-type-caption justify-self-start min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
 
 function RouteOutline({ T, answers, index, started }) {
@@ -62,6 +64,16 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   immediate.current = progress;
   const page = view ?? phase;
   const key = `${page}:${index}:${review}`;
+  const voiceId = `basics-voice:${key}`;
+  const stopSpeaking = sfx.stopSpeaking;
+  useEffect(() => () => stopSpeaking(voiceId), [stopSpeaking, voiceId]);
+  const voice = (page === 'overview' || page === 'learn') && sfx.canSpeak ? (
+    <StudyTool identity="audio" aria-pressed={sfx.speaking === voiceId}
+      onClick={() => {
+        const text = page === 'overview' ? `${introTitle}. ${introNote}` : `${topic.title} ${topic.note}`;
+        sfx.speak(voiceId, text.replaceAll('P/T', 'pressure and temperature').replaceAll(' psig', ' pounds per square inch gauge').replaceAll('in. Hg', 'inches of mercury').replaceAll('°F', ' degrees Fahrenheit'));
+      }}>{sfx.speaking === voiceId ? 'Stop reading' : 'Read aloud'}</StudyTool>
+  ) : null;
   const compact = ['overview', 'outline', 'result'].includes(page);
   useIso(() => {
     const target = intendedFocus.current === 'table' ? fullButton.current : intendedFocus.current === 'outline' ? routeButton.current : heading.current;
@@ -113,9 +125,10 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
       <section className="kelvin-study-flow">
         {page === 'overview' ? <>
           <StudyBlockHeading T={T} identity="cycle" heading="h3" leadingRef={heading}
-            title="See how an AC moves heat" titleClass="kelvin-type-title focus:outline-none">
-            <p className={`kelvin-type-callout ${T.sub}`}>Six short steps. Start with what happens inside the AC, then learn to read the tools.</p>
+            title={introTitle} titleClass="kelvin-type-title focus:outline-none">
+            <p className={`kelvin-type-callout ${T.sub}`}>{introNote}</p>
           </StudyBlockHeading>
+          {voice}
           <RouteOutline T={T} answers={answers} index={index} started={false} />
         </> : page === 'outline' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Here’s what you’ve covered and what’s still ahead.</p>
@@ -137,9 +150,12 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
         </> : <>
-          <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
-            {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <button type="button" ref={routeButton} className={secondary} onClick={() => openView('outline')} aria-label="See the full learning route">
+              {review ? 'Review' : `${index + 1} of ${ROUTE.length}`} · {topic.short}
+            </button>
+            {voice}
+          </div>
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
             title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
             {page === 'learn' && <p className={`kelvin-type-callout ${T.sub}`}>{topic.note}</p>}
