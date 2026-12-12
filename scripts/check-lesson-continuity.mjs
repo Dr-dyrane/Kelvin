@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { TYPE_THREE_EXAMPLES } from '../src/typeThreeGuides.js';
 import { TYPE_ONE_PATH } from '../src/typeOnePath.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 import { TYPE_II_PT, TYPE_II_PT_EXAMPLE } from '../src/typeTwoPt.js';
@@ -128,11 +129,11 @@ try {
           if (lesson.id === 'type2-exceptions') await type.getByText(/exception applies only there/).waitFor();
           if (lesson.id === 'type2-components') await type.getByText(/receiver stores liquid after the condenser/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/gauge matches the 40°F row/).waitFor();
-          if (lesson.id === 'type3-purge' || lesson.id === 'type3-recover') {
-            const isPurge = lesson.id === 'type3-purge';
-            const example = type.getByRole('region', { name: isPurge ? 'When the room pushes in' : 'Read the absolute scale' });
-            await example.getByText(isPurge ? /not a leak location or a measured leak rate/ : /35 is above the 25 mm Hg absolute target/).waitFor();
-            await type.getByText(isPurge ? /On a second chiller/ : /gauge shows 30 mm Hg absolute/).waitFor();
+          const typeThreeExample = TYPE_THREE_EXAMPLES[lesson.id];
+          if (typeThreeExample) {
+            const example = type.getByRole('region', { name: typeThreeExample.title });
+            await example.getByText(typeThreeExample.explanation, { exact: true }).waitFor();
+            await example.getByText(typeThreeExample.takeaway, { exact: true }).waitFor();
             assert.equal(await check.isDisabled(), true);
           }
           if (await check.isDisabled()) await reveal(lesson);

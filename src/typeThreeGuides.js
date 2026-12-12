@@ -51,4 +51,19 @@ export const TYPE_THREE_EXAMPLES = Object.freeze({
     takeaway: 'Recover the remaining vapor and verify the target before opening. Neither a P/T chart nor a reading in psig gives this target.',
     pressure: 35,
   }),
+  'type3-freeze': Object.freeze({
+    title: 'Where the cold comes from',
+    explanation: 'During a shutdown, liquid refrigerant boils around a tube with still water inside. The refrigerant takes heat from the water. If the water freezes, expanding ice can damage the tube.',
+    takeaway: 'Use the maker’s water-side protection instructions. Charging is a different job: starting with vapor rather than liquid helps prevent the same freeze damage.',
+  }),
+  'type3-warm': Object.freeze({
+    title: 'Use the chiller’s own limit',
+    explanation: 'A work order borrows a pressure limit from a rooftop unit. That number does not belong on this chiller’s test: the crew needs the method and limit for this exact model.',
+    takeaway: 'If the maker specifies controlled heat, it raises refrigerant pressure without adding shop air. Never use this drawing as a test setup.',
+  }),
+  'type3-oil': Object.freeze({
+    title: 'The reading can climb again',
+    explanation: 'A crew sees pressure return to 7 psig before an oil change. Refrigerant can come out of warm oil, like bubbles leaving soda. A reading above the 5 psig oil-change ceiling means stop and recheck.',
+    takeaway: '5 psig is the oil-change ceiling. The standard recovery table uses a different number and scale: 25 mm Hg absolute.',
+  }),
 });
