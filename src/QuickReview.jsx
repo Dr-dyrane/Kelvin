@@ -66,7 +66,7 @@ export function QuickReviewClue({ T, id, item, heading }) {
   </>;
 }
 
-export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer, onDone, onClue, earned = false }) {
+export default function QuickReview({ T, id, item, step, picked, onNext, onAnswer, onDone, onClue, doneLabel = 'Back to results', nextLabel = 'Try a new example', earned = false }) {
   const read = step === 'clue';
   const checked = picked !== null;
   const correct = picked === item.answer;
@@ -74,7 +74,7 @@ export default function QuickReview({ T, id, item, step, picked, onNext, onAnswe
     {read ? <>
       <QuickReviewClue T={T} id={id} item={item} />
       <button type="button" className={`${quickRoundButton} w-full ${T.primary}`} onClick={onNext}>
-        Try a new example <ArrowRight size={16} aria-hidden="true" />
+        {nextLabel} <ArrowRight size={16} aria-hidden="true" />
       </button>
     </> : <>
       <p className="kelvin-type-headline">{renderStem(item.prompt, true)}</p>
@@ -88,7 +88,7 @@ export default function QuickReview({ T, id, item, step, picked, onNext, onAnswe
         {earned && <IdentityNote T={T} identity="badgeEarned" className="kelvin-mission-earned pt-2">Badge earned: Corrected a miss</IdentityNote>}
       </div>}
       {!checked && onClue && <button type="button" onClick={onClue} className={`${quickRoundButton} w-full ${T.chip}`}>See a clue</button>}
-      {checked && onDone && <button type="button" onClick={onDone} className={`${quickRoundButton} w-full ${T.primary}`}>Back to results</button>}
+      {checked && onDone && <button type="button" onClick={onDone} className={`${quickRoundButton} w-full ${T.primary}`}>{doneLabel}</button>}
     </>}
   </>;
 }

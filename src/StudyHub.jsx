@@ -1,3 +1,4 @@
+import TargetedReview from './TargetedReview.jsx';
 import { canVibrate } from './practiceFeedback.js';
 import PracticeProgress from './PracticeProgress.jsx';
 import { PRACTICE_TARGET } from './dailyPractice.js';
@@ -127,7 +128,7 @@ function TrackProgress({ id, title, done, total, T }) {
   </div>;
 }
 
-function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress }) {
+function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress }) {
   const date = readableDate(profile.examDate);
   const finished = tracks.reduce((sum, track) => sum + track.done, 0);
   return <div className="kelvin-my-study">
@@ -136,7 +137,10 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
         titleClass="kelvin-type-reading-title" title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
         {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
       </StudyBlockHeading>
-      <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
+      {targetReview && <p className={`kelvin-type-callout wrap-anywhere ${T.sub}`}>{targetReview.item.title}</p>}
+      <button type="button" className={`${layout} ${T.primary} w-full justify-center`}
+        onClick={targetReview ? () => onTargetReview(targetReview) : onContinue}>{targetReview ? 'Review this topic' : primaryLabel}</button>
+      {targetReview && <button type="button" className={`${layout} ${T.chip} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>}
     </section>
     {review.total > 0 && <section className="kelvin-identity-group" aria-label="Ready to review">
       {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" value={review.memory.length} onClick={onMemory} />}
@@ -289,10 +293,11 @@ function StudyBackup({ T, backup, setBackup }) {
 export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
   const [backup, setBackup] = useState(null);
+  const [focusedReview, setFocusedReview] = useState(null);
   const confirmingBackup = page === 'backup' && Boolean(backup);
   const back = confirmingBackup ? () => setBackup(null) : onBack;
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
-  const titles = { menu: 'Study menu', study: 'My Study', guide: 'Kelvin Guide', reminders: 'Reminders',
+  const titles = { menu: 'Study menu', study: 'My Study', targetedReview: 'Review topic', guide: 'Kelvin Guide', reminders: 'Reminders',
     appearance: 'Appearance', offlineAudio: 'Offline audio', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
   const title = titles[page] ?? 'Settings';
   useEffect(() => {
@@ -310,7 +315,10 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     </div>}
     {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
-      page === 'study' ? <MyStudy T={T} {...props} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
+      page === 'study' ? <MyStudy T={T} {...props}
+        onTargetReview={target => { setFocusedReview(target); props.onFeedback(); onChange('targetedReview'); }} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
+      page === 'targetedReview' && focusedReview ? <TargetedReview key={focusedReview.id} T={T} target={focusedReview}
+        onAnswer={props.onTargetedAnswer} onDone={onBack} sfx={props.sfx} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} openOfflineAudio={() => onChange('offlineAudio')} /> :
       page === 'offlineAudio' ? <OfflineAudioSettings T={T} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :

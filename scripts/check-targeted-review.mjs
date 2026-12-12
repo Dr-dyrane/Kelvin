@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { quickReviewFor } from '../src/quickReview.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const path = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
+const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const id = 'core-case-13';
+const example = quickReviewFor(id);
+try {
+  for (const width of [320, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 680 }, hasTouch: true,
+      isMobile: true, colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(url);
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await page.evaluate(miss => {
+      localStorage.setItem('kelvin_missed_v41', JSON.stringify([miss, 'q_ch6']));
+      localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2: { ts: Date.now(), mastery: 1 } }));
+    }, id);
+    await context.setOffline(true);
+    await page.reload();
+    if (width === 320) await page.addStyleTag({ content: 'html:root{font-size:150% !important}' });
+    const dialog = name => page.getByRole('dialog', { name, exact: true });
+    const tap = (target, name) => target.getByRole('button', { name, exact: true }).tap();
+    const misses = () => page.evaluate(() => JSON.parse(localStorage.getItem('kelvin_missed_v41')));
+    const originalScores = await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1'));
+    await tap(page, 'Study menu');
+    await tap(dialog('Study menu'), 'My Study');
+    const study = dialog('My Study');
+    const review = dialog('Review topic');
+    await study.getByText(example.title, { exact: true }).waitFor();
+    await tap(study, 'Review this topic');
+    await review.getByText(example.clue, { exact: true }).waitFor();
+    assert.equal(await review.getByRole('group', { name: 'Review answer choices' }).count(), 0);
+    await tap(review, 'Try an example');
+    await review.getByText(example.prompt, { exact: true }).waitFor();
+    assert.equal(await review.evaluate(el => {
+      const body = el.querySelector('.kelvin-choice-sheet-body');
+      return body.scrollWidth <= body.clientWidth + 1;
+    }), true, 'review fits inside the mobile sheet');
+    await tap(review, example.options[1 - example.answer]);
+    await review.getByRole('status').getByText('Here’s the clue').waitFor();
+    await tap(review, 'Done');
+    assert.ok((await misses()).includes(id), 'wrong follow-up stays in review');
+    await tap(study, 'Review this topic');
+    await tap(review, 'Try an example');
+    await tap(review, example.options[example.answer]);
+    await review.getByRole('status').getByText('That’s right').waitFor();
+    await tap(review, 'Done');
+    await study.waitFor();
+    assert.deepEqual(await misses(), ['q_ch6'], 'correcting the follow-up clears only the matching practice miss');
+    assert.equal(await study.getByRole('button', { name: 'Review this topic', exact: true }).count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1')), originalScores);
+    assert.deepEqual(errors, []);
+    await context.close();
+    console.log('PASS ' + width + 'px offline: targeted lesson, optional transfer, feedback, return and scoring isolation');
+  }
+} finally { await browser.close(); }
