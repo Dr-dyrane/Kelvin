@@ -152,7 +152,11 @@ try {
           if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
           if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
           if (lesson.id === 'type2-paper') await type.getByText('Follow-up verification', { exact: true }).waitFor();
-          if (lesson.id === 'type2-leak') await type.getByText(/exceeds the 20% threshold for commercial refrigeration/).waitFor();
+          if (lesson.id === 'type2-leak') {
+            await type.getByText(/exceeds the 20% threshold for commercial refrigeration/).waitFor();
+            await button(type, 'Before you recharge').waitFor();
+          }
+          if (lesson.id === 'type2-recover') await button(type, 'Don’t start it under vacuum').waitFor();
 
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
@@ -167,6 +171,11 @@ try {
             await tap(opener);
             const child = page.locator('dialog[open]');
             await layout(child, lesson.id + ' detail');
+            if (openerLabel === 'Before you recharge' || openerLabel === 'Don’t start it under vacuum') {
+              const safety = child.getByRole('region', { name: 'Worked safety example' });
+              await safety.getByText(openerLabel === 'Before you recharge' ? /regulated dry nitrogen/ : /Don’t energize it in a vacuum/).waitFor();
+              await safety.getByRole('link', { name: 'EPA safety study topics' }).waitFor();
+            }
             if (openerLabel === 'Where the charge goes') {
               const caseStudy = child.getByRole('region', { name: 'Worked chiller charging example' });
               await caseStudy.getByText(/evaporator charging valve tells you where/i).waitFor();

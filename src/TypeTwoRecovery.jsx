@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
+import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
+import { TYPE_II_COMPRESSOR_EXAMPLE } from './typeTwoSafety.js';
 import { SegmentedSwitch } from './learningUI.jsx';
 import { RECOVERY_COLUMNS, RECOVERY_ROWS, RECOVERY_WORKED_CELL, TYPE_II_TABLE_ONE } from './typeTwoRecovery.js';
 
@@ -114,6 +116,7 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
       <StudyDisclosure T={T} label="When the needle moves back">
         <RecoveryFinishExample T={T} />
       </StudyDisclosure>
+      <TypeTwoSafetyExample T={T} example={TYPE_II_COMPRESSOR_EXAMPLE} />
       <StudyDisclosure T={T} label="Compare recovery machine dates" shortcut="ptTable">
         <RecoveryTableReference T={T} />
       </StudyDisclosure>
