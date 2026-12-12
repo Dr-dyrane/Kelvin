@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -16,7 +17,14 @@ const nonBlockingAppStyles = {
   },
 };
 
+// The loaded bundle and offline shell report the same release. Don't query
+// the network: an older cached bundle should identify itself as older.
+const worker = readFileSync(new URL('./public/sw.js', import.meta.url), 'utf8');
+const releaseVersion = worker.match(/^const CACHE_NAME = 'kelvin-v41-cache-v([1-9]\d*)';$/m)?.[1];
+if (!releaseVersion) throw new Error('Kelvin release number is missing from the shell cache name.');
+
 export default defineConfig({
+  define: { __KELVIN_RELEASE__: JSON.stringify(releaseVersion) },
   plugins: [react(), tailwindcss(), nonBlockingAppStyles],
   build: {
     outDir: 'dist',

@@ -23,12 +23,19 @@ const layout = 'kelvin-type-label kelvin-choice-press flex min-h-11 min-w-0 item
 const input = 'kelvin-study-field block min-h-11 w-full min-w-0 rounded-xl px-3 py-2';
 
 export function HubNavigation({ T, current, onChoose, themeMode }) {
-  return <nav aria-label="Personal study" className="kelvin-identity-group kelvin-sheet-directory">
+  return <>
+    <nav aria-label="Personal study" className="kelvin-identity-group kelvin-sheet-directory">
     {HUB_NAV.map(([id, title, identity]) => <IdentityRow key={id} T={T} identity={identity}
       title={title} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
       onClick={event => onChoose(id, event)} />)}
     {themeMode && <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />}
-  </nav>;
+    </nav>
+    <footer className={`px-3 pt-2 pb-1 kelvin-type-caption ${T.sub}`} aria-label="About Kelvin">
+      <p className="kelvin-type-label">Kelvin</p>
+      <p>Made by dyrane</p>
+      <p className="tabular-nums">Version {__KELVIN_RELEASE__}</p>
+    </footer>
+  </>;
 }
 
 const displayModes = [['light', 'Light'], ['dark', 'Dark']];
