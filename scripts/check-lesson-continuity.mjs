@@ -117,7 +117,16 @@ try {
             await tap(button(type, 'Back to the explanation'));
             check = button(type, 'Try a quick check');
           }
+          if (lesson.id === 'type2-class') {
+            await type.getByText(/factory-sealed window AC is Type I/).waitFor();
+            await type.getByText(/high-pressure split AC is Type II/).waitFor();
+          }
+          if (lesson.id === 'type2-recover') {
+            await type.getByText(/high-pressure row and the under-200 lb column/).waitFor();
+            await type.getByText('Example', { exact: true }).waitFor();
+          }
           if (await check.isDisabled()) await reveal(lesson);
+          if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
           if (lesson.id === 'small-disposal' || lesson.id === 'small-access') {
             const disposal = lesson.id === 'small-disposal';
             const example = type.getByRole('region', { name: disposal ? 'Worked disposal example' : 'Worked fitting example' });

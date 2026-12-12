@@ -67,7 +67,10 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
       <span className="block w-20"><RecoveryStamp /></span>
     </div>
     {!revealed ? <>
-      <p ref={intro} tabIndex={-1} className="kelvin-type-body">Match the pressure class and full charge. Tap the cell you’d use.</p>
+      <div ref={intro} tabIndex={-1} className="kelvin-copy-group">
+        <h3 className="kelvin-type-headline">Follow the worked row</h3>
+        <p className={`kelvin-type-callout ${T.sub}`}>Use the modern-machine column because the equipment was made in 2020. For a high-pressure unit with 180 lb, read the high-pressure row and the under-200 lb column: 0 in. Hg vacuum. Tap the marked cell to see what zero means.</p>
+      </div>
       <div className={`rounded-[20px] px-2 py-1 ${T.well}`}>
         <table className="w-full table-fixed text-center kelvin-type-caption tabular-nums">
           <caption className="py-2 text-start">Standard targets · in. Hg vacuum</caption>
@@ -79,8 +82,10 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
             <th className="p-1 text-start font-normal" scope="row">{pressure}</th>
             {cells.map(({ id, vacuum }, i) => <td className="p-0.5" key={id}>
               <button type="button" aria-label={`${pressure}, ${RECOVERY_COLUMNS[i]}, ${vacuum} inches Hg vacuum`}
-                className={`kelvin-choice-press kelvin-type-label w-full min-h-11 rounded-2xl ${T.flatSheet}`}
-                onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{vacuum}</button>
+                className={`kelvin-choice-press kelvin-type-label w-full min-h-11 rounded-2xl ${id === RECOVERY_WORKED_CELL ? T.C.amber.soft : T.flatSheet}`}
+                onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>
+                {vacuum}{id === RECOVERY_WORKED_CELL && <span aria-hidden="true" className="block kelvin-type-caption">Example</span>}
+              </button>
             </td>)}
           </tr>)}</tbody>
         </table>
@@ -91,7 +96,7 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
         <span className="kelvin-type-value tabular-nums">0 in. Hg vacuum</span>
       </div>
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
-        {picked ? correct ? 'That’s the match. ' : 'Match both clues: high pressure and under 200 lb. ' : ''}
+        {picked && !correct ? 'For this case, use high pressure and under 200 lb. ' : ''}
         Zero means no vacuum below atmospheric pressure is required here. It does not mean skip recovery.
       </p>
       <StudyDisclosure T={T} label="Compare recovery machine dates" shortcut="ptTable">
