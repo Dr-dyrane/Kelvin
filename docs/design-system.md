@@ -356,3 +356,5 @@ Reel typography is intentionally quieter than the app title: reading titles 20/5
 Dark disclosure sheets use neutral smoked glass and a softly dimmed blur; the wine glow belongs to the canvas, not the sheet tint. Content wells and the higher-contrast fallback remain solid. On short phones Reel preserves its diagram and details actions as labeled 44px icon targets, making room for the drawing without shrinking reading text.
 
 Phone practice drills extend the question scrollport under both pinned control rows, with a short translucent blur and fade rather than an abrupt clipping line. Padding at both ends keeps complete answers and feedback reachable. Keep the high-contrast and reduced-transparency fallback and do not propagate the effect to closed-book Proctor by accident.
+
+The cooling-loop illustration responds to a tap with one brief pulse along the selected outlet. The pulse follows the exact drawn pipe and can be replayed by selecting the same part. Static direction arrows, the selection ring, and the written explanation remain available with Reduce Motion. This is illustration feedback, not a new scroll or sheet animation.

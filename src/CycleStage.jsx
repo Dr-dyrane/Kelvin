@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { Fan, Gauge } from 'lucide-react';
 import { useIconTurn } from './useIconTurn.js';
 
@@ -28,38 +28,7 @@ function PartSymbol({ index, ink }) {
   return <g {...style}><path d="M-13-7H9q4 0 4 4t-4 4H-9q-4 0-4 4t4 4h22M-10-12v3m7-3v3m7-3v3m7-3v3M-8 12v3m7-3v3m7-3v3" /></g>;
 }
 
-function RefrigerantFlow({ P, selected, guide }) {
-  const group = useRef(null);
-  const order = [0, 1, 2, 3].map((i) => (i + selected) % 4);
-  const points = [...order, selected].map((i) => `${parts[i].x},${parts[i].y}`);
-  const colors = [...order, selected].map((i) => P[lines[i].tone]);
-  const end = guide ? 2.2 : 4.3;
-  const firstSpan = selected % 2 === 0 ? 185 / 622 : 126 / 622;
-  const colorTimes = `0;${firstSpan};0.5;${0.5 + firstSpan};1`;
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) return;
-    for (const animation of group.current?.querySelectorAll('[data-cycle-offset]') ?? []) {
-      animation.beginElementAt?.(Number(animation.getAttribute('data-cycle-offset')));
-    }
-  }, [selected, guide]);
-
-  return <g ref={group} aria-hidden="true" data-cycle-motion className="pointer-events-none hidden motion-safe:block">
-    {[0, 1, 2].map((i) => <g key={i} opacity="0">
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.91;1" dur={`${end}s`}
-        begin="indefinite" data-cycle-offset={i * -.20} />
-      <animateMotion path={guide ? lines[selected].d : `M${points.join('L')}`} dur={`${end}s`}
-        begin="indefinite" data-cycle-offset={i * -.20} calcMode="paced" />
-      <circle r={i === 0 ? '3.8' : i === 1 ? '3.1' : '2.6'} fill={colors[0]}>
-        {!guide && <animate attributeName="fill" keyTimes={colorTimes} values={colors.join(';')} calcMode="discrete"
-          begin="indefinite" data-cycle-offset={i * -.20} dur={`${end}s`} />}
-      </circle>
-    </g>)}
-  </g>;
-}
-
-function Loop({ id, P, selected, select, divided, exam, guide }) {
+function Loop({ id, P, selected, select, divided, exam, guide, activation }) {
   return (
     <svg viewBox="0 0 355 263" className="block h-auto w-full min-w-0" aria-labelledby={id + 'loop'} role="group">
       <title id={id + 'loop'}>Vapor-compression loop: compressor, condenser, metering device, evaporator.</title>
@@ -72,22 +41,26 @@ function Loop({ id, P, selected, select, divided, exam, guide }) {
       </g>}
       {lines.map(({ d, tone, arrow, label }, index) => (
         <g key={tone} aria-hidden="true">
-          <path d={d} fill="none" stroke={P[tone]} strokeWidth={index === selected ? 8 : index === 2 ? 6 : 5} strokeOpacity={index === selected ? '.42' : '.27'} strokeLinecap="round" />
+          <path d={d} data-cycle-departure={index === selected ? index : undefined} fill="none" stroke={P[tone]} strokeWidth={index === selected ? 8 : index === 2 ? 6 : 5} strokeOpacity={index === selected ? '.42' : '.27'} strokeLinecap="round" />
           <path d={d} fill="none" stroke={P[tone]} strokeWidth="2.7" strokeDasharray={index === 2 ? '2 5' : index !== 1 ? '6 3' : undefined} strokeLinecap="round" />
           <path d={arrow} fill="none" stroke={P[tone]} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           <text x={label[2]} y={label[3]} textAnchor={index === 1 ? 'start' : index === 3 ? 'end' : 'middle'} fill={P[tone]} fontSize="11.5" fontWeight="800">{label[exam ? 1 : 0]}</text>
           {index === 2 && <g fill="none" stroke={P.flash} strokeWidth="2"><circle cx="224" cy="182" r="3.5" /><circle cx="211" cy="175" r="2.5" /><circle cx="204" cy="185" r="2.5" /></g>}
         </g>
       ))}
-      <RefrigerantFlow P={P} selected={selected} guide={guide} />
+      {activation > 0 && <path key={activation} d={lines[selected].d} pathLength="1"
+        data-cycle-activation={activation} aria-hidden="true" pointerEvents="none"
+        className="kelvin-cycle-flow-feedback" stroke={P[lines[selected].tone]}
+        fill="none" strokeWidth="4.5" strokeLinecap="round" strokeDasharray=".22 1.22" />}
       {parts.map(({ name, short, x, y, color }, index) => {
         const active = selected === index;
         return (
           <g transform={`translate(${x} ${y})`} key={name} role="button" tabIndex="0" aria-label={exam ? name : short + ' (' + name + ')'} aria-pressed={active}
             onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }} className="group cursor-pointer outline-none">
-            <circle r="29" fill="none" stroke={P.ink} strokeWidth="2" className="opacity-0 group-focus-visible:opacity-100" />
+            <circle r="32" fill="none" stroke={P.ink} strokeWidth="2" className="opacity-0 group-focus-visible:opacity-100" />
+            {active && <circle r="28.5" fill="none" stroke={P[lines[index].tone]} strokeWidth="1.8" opacity=".85" />}
             {divided && (index === 0 || index === 2) && <circle r="31" fill={color} opacity=".2" />}
-            <circle r="25" fill={active ? color : P.surface} />
+            <circle r="25" fill={active ? color : P.surface} className="kelvin-motion-mechanism" />
             <circle r="34" fill="transparent" />
             <PartSymbol index={index} ink={active && index !== 1 ? '#FFFFFF' : active ? '#111827' : P.ink} />
             <text x="0" y={index < 2 ? -35 : 42} textAnchor="middle" fill={P.ink} fontSize="12" fontWeight="850">{exam || guide ? name : short}</text>
@@ -198,6 +171,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const view = guide ? chapterView : interactiveView;
   const [divided, setDivided] = useState(false);
   const [part, setPart] = useState(0);
+  const [activation, setActivation] = useState(0);
   const [gauge, setGauge] = useState(0);
   const [vacuum, setVacuum] = useState(false);
   const fanTurn = useIconTurn();
@@ -217,7 +191,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
       : sample && gauge === 3 ? `The clamp measures the pipe itself: ${sample.pipe}°F here, not the chart’s ${sample.saturation}°F.`
         : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
   const session = (fn) => { sfx?.tap?.(); fn(); };
-  const selectPart = (index) => session(() => setPart(index));
+  const selectPart = (index) => session(() => { setPart(index); setActivation(n => n + 1); });
   const selectGauge = (index) => session(() => setGauge(index));
   const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
   return (
@@ -227,7 +201,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
       {!guide && <div className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={view === 'loop'} onClick={() => {
-          if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => setView('loop')); }
+          if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => { setActivation(0); setView('loop'); }); }
         }} className={`${control} inline-flex items-center gap-1.5 ${view === 'loop' ? T.C.blue.solid : T.chip}`}>
           <span ref={fanTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Fan size={15} /></span>
           <span>{exam ? 'Refrigerant loop' : 'Follow the heat'}</span>
@@ -243,7 +217,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         style={{ '--kelvin-light-x': focusX + '%', '--kelvin-light-y': focusY + '%' }}
         className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
         {view === 'loop' ? (
-          <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} />
+          <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} activation={activation} />
         ) : (
           <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} />
         )}

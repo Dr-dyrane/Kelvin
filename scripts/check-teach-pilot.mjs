@@ -76,6 +76,19 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     const part=button(/Metering device/,guide);
     await part.focus();await part.press('Enter');
     assert.equal(await part.getAttribute('aria-pressed'),'true');
+    const flow = guide.locator('[data-cycle-activation]');
+    const outlet = guide.locator('[data-cycle-departure="2"]');
+    await flow.waitFor({state:'attached'});
+    assert.equal(await flow.getAttribute('d'), await outlet.getAttribute('d'), 'Feedback follows the selected outlet exactly');
+    const motion = await flow.evaluate(el => ({
+      reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      name: getComputedStyle(el).animationName,
+      count: Number(el.dataset.cycleActivation),
+    }));
+    assert.equal(motion.name, motion.reduced ? 'none' : 'kelvin-cycle-departure');
+    await part.press('Enter');
+    assert.equal(Number(await flow.getAttribute('data-cycle-activation')), motion.count + 1);
+
     await click('P/T',guide);
     await guide.getByText(/Figure 2/).first().waitFor();
     await guide.getByText(new RegExp(BASICS_CASE.pressure.toString().replace('.','\\.'))).first().waitFor();
