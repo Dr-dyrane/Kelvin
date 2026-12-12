@@ -128,6 +128,13 @@ try {
           if (lesson.id === 'type2-exceptions') await type.getByText(/exception applies only there/).waitFor();
           if (lesson.id === 'type2-components') await type.getByText(/receiver stores liquid after the condenser/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/gauge matches the 40°F row/).waitFor();
+          if (lesson.id === 'type3-purge' || lesson.id === 'type3-recover') {
+            const isPurge = lesson.id === 'type3-purge';
+            const example = type.getByRole('region', { name: isPurge ? 'When the room pushes in' : 'Read the absolute scale' });
+            await example.getByText(isPurge ? /not a leak location or a measured leak rate/ : /35 is above the 25 mm Hg absolute target/).waitFor();
+            await type.getByText(isPurge ? /On a second chiller/ : /gauge shows 30 mm Hg absolute/).waitFor();
+            assert.equal(await check.isDisabled(), true);
+          }
           if (await check.isDisabled()) await reveal(lesson);
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();

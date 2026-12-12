@@ -7,7 +7,7 @@ const guide = (practice, setup, prompt, choices, answer, reveal, caution) => Obj
 
 export const TYPE_THREE_GUIDES = Object.freeze({
   'type3-purge': guide('uni-3-3',
-    'The pressure inside this chiller is lower than the room pressure. A small opening appears in its shell.',
+    'On a second chiller, pressure inside is lower than room pressure. A small opening appears in the shell.',
     'Which way will the air move?',
     [['inside','From the room into the chiller'], ['outside','From the chiller into the room']],
     'inside', 'Air moves toward the lower pressure inside. The purge unit removes gases such as air; more frequent purging points to possible air entry.',
@@ -36,4 +36,19 @@ export const TYPE_THREE_GUIDES = Object.freeze({
     [['dissolved','Refrigerant that was dissolved in the oil'], ['water','Water flowing through the separate tubes']],
     'dissolved', 'Like gas leaving a soda, refrigerant can come out of oil and raise the pressure. Recheck the endpoint before opening.',
     'The oil-change provision uses a separate ceiling of 5 psig, not the standard 25 mm Hg absolute recovery target.'),
+});
+
+// These examples teach the rule before the existing guided prediction.
+export const TYPE_THREE_EXAMPLES = Object.freeze({
+  'type3-purge': Object.freeze({
+    title: 'When the room pushes in',
+    explanation: 'A building chiller is running below room pressure. Air slips in through a worn seal. The purge unit removes that air from the refrigerant circuit.',
+    takeaway: 'If the purge runs more often, investigate air entry. It’s a clue, not a leak location or a measured leak rate.',
+  }),
+  'type3-recover': Object.freeze({
+    title: 'Read the absolute scale',
+    explanation: 'On a standard recovery job, the liquid is gone but the chiller is still at 35 mm Hg absolute. Zero on this scale means a perfect vacuum, so 35 is above the 25 mm Hg absolute target.',
+    takeaway: 'Recover the remaining vapor and verify the target before opening. Neither a P/T chart nor a reading in psig gives this target.',
+    pressure: 35,
+  }),
 });

@@ -39,15 +39,16 @@ function Purge({ shown, ids }) {
   </>;
 }
 
-function Recovery({ shown, ids }) {
+function Recovery({ shown, ids, pressure = 30 }) {
+  const x = 68 + (pressure - 20) * 15;
   return <>
     <path d="M42 81h263" fill="none" stroke={ink} strokeWidth="3" strokeOpacity=".45" strokeLinecap="round" />
     <path d="M68 77v8m75-8v8m75-13v18m75-13v8" stroke={ink} strokeWidth="2" />
-    <circle cx="218" cy="81" r="6" fill={amber} />
-    <Label x="218" y="64" color={amber}>30 now</Label>
+    <circle cx={x} cy="81" r="6" fill={amber} />
+    <Label x={x} y="64" color={amber}>{pressure} now</Label>
     <Label x="155" y="20">mm Hg absolute</Label>
     <Label x="68" y="108">20</Label><Label x="143" y="108">25 target</Label><Label x="293" y="108">35</Label>
-    {shown && <PipeArrow id={ids.blue} path="M215 43H147" />}
+    {shown && <PipeArrow id={ids.blue} path={`M${x - 3} 43H147`} />}
   </>;
 }
 
@@ -94,7 +95,7 @@ const SCENES = {
   'type3-warm': Warm, 'type3-oil': Oil,
 };
 
-export default function TypeThreeArt({ lessonId, shown }) {
+export default function TypeThreeArt({ lessonId, shown, pressure }) {
   const uid = useId();
   const Scene = SCENES[lessonId];
   if (!Scene) return null;
@@ -104,6 +105,6 @@ export default function TypeThreeArt({ lessonId, shown }) {
       <marker key={id} id={id} orient="auto" markerWidth="5" markerHeight="5" refX="4.3" refY="2.5">
         <path d="M0 0 5 2.5 0 5Z" fill={color} />
       </marker>)}</defs>
-    <Scene shown={shown} ids={ids} />
+    <Scene shown={shown} ids={ids} pressure={pressure} />
   </svg>;
 }

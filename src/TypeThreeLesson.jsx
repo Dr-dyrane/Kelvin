@@ -1,15 +1,16 @@
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
 export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
-  const promptId = useId();
+  const promptId = useId(), exampleId = useId();
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
   const guide = TYPE_THREE_GUIDES[item.id];
   const showAnswer = revealed;
+  const example = TYPE_THREE_EXAMPLES[item.id];
   useIso(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
@@ -17,10 +18,18 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
   }, [showAnswer]);
 
   return <>
+    {example && !showAnswer && <section aria-labelledby={exampleId} className="min-w-0 space-y-2">
+      <h3 id={exampleId} className="kelvin-type-label">{example.title}</h3>
+      <p className="kelvin-type-body">{example.explanation}</p>
+      <div className={`rounded-[20px] p-2 ${T.well}`}>
+        <TypeThreeArt lessonId={item.id} pressure={example.pressure} shown />
+      </div>
+      <p className={`kelvin-type-caption ${T.sub}`}>{example.takeaway}</p>
+    </section>}
     <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
-    <div className={`rounded-[20px] p-2 ${T.well}`}>
+    {(!example || showAnswer) && <div className={`rounded-[20px] p-2 ${T.well}`}>
       <TypeThreeArt lessonId={item.id} shown={showAnswer} />
-    </div>
+    </div>}
     {!showAnswer ? <>
       <p id={promptId} ref={prompt} tabIndex={-1} className="kelvin-type-body outline-none">{guide.prompt}</p>
       <div role="group" aria-labelledby={promptId} className="grid gap-2">
