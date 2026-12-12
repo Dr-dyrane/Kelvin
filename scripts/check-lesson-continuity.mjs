@@ -70,7 +70,12 @@ try {
       const [small, recovery] = UNIVERSAL_LESSONS['Type I'].lessons;
       await track('Type I');
       await checkpoint('Type I lesson', 1);
+      assert(await button(type, 'Try a quick check').isDisabled());
       await reveal(small);
+      const classification = type.getByRole('region', { name: 'Worked Type I example' });
+      await classification.getByText('5 lb window unit · Type I', { exact: true }).waitFor();
+      await classification.getByText('5 lb mini-split · Not Type I', { exact: true }).waitFor();
+      await layout(type, 'Type I worked classification');
       await tap(button(type, 'Try a quick check'));
       await tap(button(type, small.options[1]));
       await feedback('Not quite.');
@@ -79,6 +84,11 @@ try {
       await tap(button(type, 'Back to section'));
       await tap(button(type, recovery.title));
       await reveal(recovery);
+      const workedRecovery = type.getByRole('region', { name: 'Compressor comparison' });
+      await workedRecovery.getByText('90%', { exact: true }).waitFor();
+      await workedRecovery.getByText('80%', { exact: true }).waitFor();
+      await workedRecovery.getByText(/4 in Hg vacuum alternative/).waitFor();
+      await layout(type, 'Type I worked recovery');
       await tap(button(type, 'Try a quick check'));
       await tap(button(type, recovery.options[0]));
       await feedback('That’s right');

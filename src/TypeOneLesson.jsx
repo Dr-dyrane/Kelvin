@@ -10,7 +10,7 @@ const green = 'var(--kelvin-emerald-data)';
 const amber = 'var(--kelvin-amber-soft-ink)';
 
 function Prop({ icon: Icon, x, y = 13, color = 'currentColor' }) {
-  return <Icon x={x} y={y} width={42} height={42} stroke={color} strokeWidth={1.65} />;
+  return <Icon aria-hidden="true" focusable="false" x={x} y={y} width={42} height={42} stroke={color} strokeWidth={1.65} />;
 }
 
 const labels = {
@@ -48,9 +48,22 @@ function TypeOneDiagram({ id, active }) {
   </figure>;
 }
 
+function SmallApplianceCase({ T }) {
+  return <section aria-label="Worked Type I example" className={`kelvin-copy-group rounded-2xl p-3 ${T.well}`}>
+    <h3 className="kelvin-type-headline">Same charge, different answer</h3>
+    <dl className="space-y-2 kelvin-type-callout">
+      <div><dt className="kelvin-type-label">5 lb window unit · Type I</dt>
+        <dd className={T.sub}>It arrived fully assembled, charged, and sealed at the factory. Exactly 5 lb is within the limit.</dd></div>
+      <div><dt className="kelvin-type-label">5 lb mini-split · Not Type I</dt>
+        <dd className={T.sub}>Its indoor and outdoor refrigerant lines were joined on site. The weight passes, but the factory-sealed requirement does not.</dd></div>
+    </dl>
+  </section>;
+}
+
 function RecoveryAccess({ T }) {
   return <section aria-label="Compressor comparison" className="space-y-2">
-    <p className={`kelvin-type-caption ${T.sub}`}>Percentage targets with certified recovery equipment made on or after Nov 15, 1993.</p>
+    <h3 className="kelvin-type-headline">Same recovery machine, different fridge</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>Suppose the certified recovery machine was made in 2020. To choose the percentage target, now check whether the fridge’s compressor works.</p>
     <ul className="kelvin-identity-group kelvin-sheet-directory">
       {TYPE_ONE_RECOVERY_CASES.map(({ id, label, ports, target, why }) => (
         <li key={id} className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 px-2 py-2">
@@ -68,6 +81,7 @@ function RecoveryAccess({ T }) {
         </li>
       ))}
     </ul>
+    <p className={`kelvin-type-callout ${T.sub}`}>With a recovery machine made before Nov 15, 1993, the percentage target is 80% either way. The 4 in Hg vacuum alternative is a separate target, not another percentage.</p>
     <a href={TYPE_ONE_TECHNIQUE_SOURCE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">EPA study outline ↗</a>
   </section>;
 }
@@ -133,6 +147,7 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
         <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
+        {item.id === 'small' && <SmallApplianceCase T={T} />}
         {nameplate && <RefrigerantNameplates T={T} />}
         {recovery && <>
           <RecoveryAccess T={T} />
