@@ -159,7 +159,11 @@ try {
             await type.getByText(/exceeds the 20% threshold for commercial refrigeration/).waitFor();
             await button(type, 'Before you recharge').waitFor();
           }
-          if (lesson.id === 'type2-recover') await button(type, 'Don’t start it under vacuum').waitFor();
+          if (lesson.id === 'type2-recover') {
+            await button(type, 'Don’t start it under vacuum').waitFor();
+            await button(type, 'When passive recovery is allowed').waitFor();
+          }
+          if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
 
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
@@ -178,6 +182,13 @@ try {
               const safety = child.getByRole('region', { name: 'Worked safety example' });
               await safety.getByText(openerLabel === 'Before you recharge' ? /regulated dry nitrogen/ : /Don’t energize it in a vacuum/).waitFor();
               await safety.getByRole('link', { name: 'EPA safety study topics' }).waitFor();
+            }
+            if (openerLabel === 'Fan motor or condenser?') {
+              await child.getByRole('region', {name:'Worked repair classification example'}).getByText(/over 4 square inches.*over 15 minutes/).waitFor();
+            }
+            if (openerLabel === 'When passive recovery is allowed') {
+              await child.getByRole('region', {name:'Worked recovery equipment example'}).getByText(/pump-out unit permanently attached/).waitFor();
+              await child.getByText(/Exactly 15 lb is not over/).waitFor();
             }
             if (openerLabel === 'What the room alarm means') {
               const worked = child.getByRole('region', { name: 'Worked chiller alarm example' });
