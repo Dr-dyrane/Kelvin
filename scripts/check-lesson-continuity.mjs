@@ -147,7 +147,10 @@ try {
           if (lesson.id === 'type2-leak')
             await type.getByText(/doesn’t identify the leaking joint/).waitFor();
           if (await check.isDisabled()) await reveal(lesson);
-          if (lesson.id === 'type3-purge') await button(type, 'Purge log or annual leak rate?').waitFor();
+          if (lesson.id === 'type3-purge') {
+            await button(type, 'Purge log or annual leak rate?').waitFor();
+            await button(type, 'What the room alarm means').waitFor();
+          }
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
           if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
@@ -175,6 +178,14 @@ try {
               const safety = child.getByRole('region', { name: 'Worked safety example' });
               await safety.getByText(openerLabel === 'Before you recharge' ? /regulated dry nitrogen/ : /Don’t energize it in a vacuum/).waitFor();
               await safety.getByRole('link', { name: 'EPA safety study topics' }).waitFor();
+            }
+            if (openerLabel === 'What the room alarm means') {
+              const worked = child.getByRole('region', { name: 'Worked chiller alarm example' });
+              await worked.getByText(/crew stays outside/i).waitFor();
+              await tap(button(worked, 'Enter because the purge log is normal'));
+              await worked.getByRole('status').getByText(/not quite/i).waitFor();
+              await tap(button(worked, 'Stay out and follow the alarm procedure'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'Where the charge goes') {
               const caseStudy = child.getByRole('region', { name: 'Worked chiller charging example' });

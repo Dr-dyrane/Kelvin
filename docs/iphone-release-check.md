@@ -7,3 +7,11 @@ Test the [class PWA](https://escoepa.vercel.app/) on an iPhone. These are the be
 3. **Home Screen and offline.** Open the Home Screen version online once. In Settings → Offline audio, wait for the downloaded confirmation. Turn on Airplane Mode, fully close and reopen Kelvin, and use Settings → Study progress → Replay first visit. The app and narration should open offline. Replay should leave existing progress in place.
 
 **Don’t erase progress for this test.** Scheduled student reminders and the separate native haptics build are not part of the class-PWA sign-off.
+
+### Version changes and the drill detour
+
+After completing an active attempt, compare the installed Study menu footer with the deployed release. The first Home Screen open can still show the previous installed shell while an update loads; don't reset study progress to refresh it. Once reopened on the new release, check progress and a downloaded clip in Airplane Mode.
+
+On the same session, use Lab → Drills & Proctor → Cycle & Gauges. Choose an answer and confidence, open its chapter, and close the chapter. Confirm the same filter, question, answer, confidence, and position return before closing the drill. Exact drill position after a force quit is not part of this check.
+
+Browser-only upgrade regression: build two different releases, then run `node scripts/check-offline-upgrade.mjs /absolute/build-a/dist /absolute/build-b/dist A B` with Playwright installed. This checks one origin switching from A to B with an open drill, verifies no forced reload, and verifies the new footer, mastery, and narration remain available on offline reopen. It does not replace the physical iPhone check.
