@@ -18,6 +18,9 @@ test('the branded launch is HTML, includes inline art, and respects reduced moti
   assert.doesNotMatch(shell, /stroke=|kelvin-boot-wordmark|kelvin-boot-spinner/);
   assert.doesNotMatch(shell, /<(?:link|img|script)[^>]*(?:src|href)=/);
   assert.match(source, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(source, /id="root"><\/div>\s*<div id="kelvin-boot">/);
+  assert.match(source, /#kelvin-boot\[data-handoff\] \{ pointer-events: none/);
+  assert.match(source, /@keyframes kelvin-boot-handoff \{ from \{ opacity: 1; \} to \{ opacity: 0; \}/);
   assert.match(shell, /role="status"/);
   assert.match(shell, />Try again<\/button>/);
 });

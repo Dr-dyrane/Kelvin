@@ -37,8 +37,11 @@
       }
       #kelvin-boot {
         box-sizing: border-box;
-        min-height: 100vh;
-        min-height: 100dvh;
+        position: fixed;
+        inset: 0;
+        z-index: var(--kelvin-z-overlay, 50);
+        overflow-y: auto;
+        background: var(--kelvin-launch-chrome);
         display: grid;
         place-items: center;
         padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px))
@@ -81,7 +84,14 @@
         color: #fff;
         font: inherit;
       }
+      #kelvin-boot[data-handoff] { pointer-events: none; }
       @media (prefers-reduced-motion: no-preference) {
+        .kelvin-boot-mark {
+          animation: kelvin-boot-settle var(--kelvin-motion-soft-press, 180ms) var(--kelvin-ease-settle, cubic-bezier(.22,1,.36,1)) both;
+        }
+        #kelvin-boot[data-handoff] {
+          animation: kelvin-boot-handoff var(--kelvin-motion-page, 210ms) var(--kelvin-ease-return, cubic-bezier(.4,0,.7,1)) both;
+        }
         .kelvin-boot-dots i { animation: kelvin-boot-pulse 1.2s ease-in-out infinite; }
         .kelvin-boot-dots i:nth-child(2) { animation-delay: .15s; }
         .kelvin-boot-dots i:nth-child(3) { animation-delay: .3s; }
@@ -92,6 +102,8 @@
       @media (forced-colors: active) {
         .kelvin-boot-mark, #kelvin-boot button { background: ButtonFace; color: ButtonText; }
       }
+      @keyframes kelvin-boot-settle { from { transform: scale(.94); } to { transform: scale(1); } }
+      @keyframes kelvin-boot-handoff { from { opacity: 1; } to { opacity: 0; } }
       @keyframes kelvin-boot-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
     </style>
     <script>
@@ -113,8 +125,8 @@
     </script>
   </head>
   <body class="antialiased">
-    <div id="root">
-      <div id="kelvin-boot">
+    <div id="root"></div>
+    <div id="kelvin-boot">
         <div class="kelvin-boot-brand">
           <div class="kelvin-boot-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" focusable="false">
@@ -130,7 +142,6 @@
             <noscript>Kelvin needs JavaScript to open. Enable it, then reload.</noscript>
           </div>
         </div>
-      </div>
     </div>
     <script>
       (() => {
@@ -162,15 +173,34 @@
           fresh.searchParams.set('retry', '1');
           window.location.replace(fresh);
         });
-        const observer = new MutationObserver(() => {
-          if (host.isConnected) return;
+        const root = document.documentElement;
+        function handoff() {
+          if (root.hasAttribute('data-kelvin-loading')) return;
+          observer.disconnect();
           clearTimeout(slow);
           clearTimeout(stalled);
           document.removeEventListener('error', onError, true);
           window.removeEventListener('vite:preloadError', onError);
-          observer.disconnect();
-        });
-        observer.observe(host.parentElement, { childList: true });
+          if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
+            || document.hidden) {
+            host.remove();
+            return;
+          }
+          // The styled app is already mounted; the overlay never gates input.
+          if (host.contains(document.activeElement)) document.activeElement.blur();
+          host.inert = true;
+          host.setAttribute('aria-hidden', 'true');
+          host.dataset.handoff = '';
+          const cleanup = setTimeout(() => host.remove(), 360);
+          host.addEventListener('animationend', event => {
+            if (event.target !== host || event.animationName !== 'kelvin-boot-handoff') return;
+            clearTimeout(cleanup);
+            host.remove();
+          });
+        }
+        const observer = new MutationObserver(handoff);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-kelvin-loading'] });
+        handoff();
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
