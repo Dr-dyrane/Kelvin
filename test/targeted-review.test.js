@@ -15,3 +15,17 @@ test('chooses the latest eligible unresolved review with an actual transfer exam
   assert.equal(target.item.options.length, 2);
   assert.equal(selectTargetedReview(misses.filter(id => id !== target.id)).id, 'core-case-5');
 });
+
+test('standard drills get exact review examples without changing the original ID or prompt', async () => {
+  const { CORE_REVIEW_ALIASES, CORE_DRILL_REVIEWS } = await import('../src/coreReviewTargets.js');
+  const { EXAM_BANK } = await import('../src/examBank.js');
+  for (const id of [...Object.keys(CORE_REVIEW_ALIASES), ...Object.keys(CORE_DRILL_REVIEWS)]) {
+    const target=selectTargetedReview([id]);
+    const question=EXAM_BANK.find(q=>q.id===id);
+    assert.ok(question, id);
+    assert.equal(target.id,id);
+    assert.notEqual(target.item.prompt, question.stem);
+    assert.ok(target.item.options[target.item.answer]);
+  }
+  assert.equal(selectTargetedReview(['q_ex6']).exampleId,'core-case-13');
+});

@@ -46,6 +46,8 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
   const questionHeading = useRef(null);
   const chapterLink = useRef(null);
   const drillReturn = useRef(null);
+  const beforeRetry = useRef(null);
+  const finishRetry = useRef(false);
   const focusRetriedQuestion = useRef(false);
   const [seed, setSeed] = useState(1);
   const startedAt = useRef(Date.now());
@@ -92,6 +94,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
       return;
     }
     if (initialMode === 'practice' && initialDomain === 'Focus' && missedIds.length) {
+      beforeRetry.current = { dom: dom === 'Focus' ? 'All' : dom, idx: practiceIdx, conf };
       setMode('practice');
       setDom('Focus');
       focusRetriedQuestion.current = true;
@@ -285,6 +288,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
     const ids = [...missedIds];
     if (!ids.length) return;
     sfx.tap();
+    beforeRetry.current = { dom, idx: practiceIdx, conf };
     focusRetriedQuestion.current = true;
     setAttemptReview(ids);
     setDom('Focus');
@@ -297,9 +301,25 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
     });
   }
   const clearReference = () => { setTool(null); setShowGrid(false); };
+  const focusedRetry = mode === 'practice' && dom === 'Focus';
+  const canGoBackInRetry = idx > 0;
+  const canGoNextInRetry = idx < pool.length - 1;
+  function closeAssessment() {
+    const done = finishRetry.current;
+    finishRetry.current = false;
+    if (focusedRetry && (done || (pool.length > 0 && pool.every(item => Number.isInteger(practiceAnswers[item.id]))))) {
+      const previous = beforeRetry.current;
+      beforeRetry.current = null;
+      setDom(previous?.dom ?? 'All');
+      setPracticeIdx(previous?.idx ?? 0);
+      setConf(previous?.conf ?? 'sure');
+      setAttemptReview(null);
+    }
+    onClose();
+  }
 
   return (
-    <ChoiceSheet open={open} studyHeight containPageScroll={mode === 'practice'} className={mode === 'practice' ? `kelvin-practice-sheet ${!showingReference && !missingQuestion ? 'kelvin-practice-bleed' : ''}` : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
+    <ChoiceSheet open={open} studyHeight containPageScroll={mode === 'practice'} className={mode === 'practice' ? `kelvin-practice-sheet ${!showingReference && !missingQuestion ? 'kelvin-practice-bleed' : ''}` : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={closeAssessment} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={!confirmRestart && showingReference ? referenceTitle : confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       onBack={!confirmRestart && showingReference ? showingResources ? backFromResources : clearReference : undefined}
       backLabel={submitted && mode === 'proctor' && !showingResources ? 'Back to results' : 'Back to question'}
@@ -329,7 +349,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
 
         </div>
       )}
-      footer={
+      footer={dismiss =>
         confirmRestart || showingReference ? null : mode === 'proctor' && !submitted ? (
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
@@ -339,7 +359,20 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
               {idx < 24 ? 'Next Question' : `Submit Proctor Exam (${Object.keys(ans).length}/25)`}
             </button>
           </div>
-        ) : mode === 'practice' && !missingQuestion ? (
+        ) : focusedRetry && !missingQuestion && pool.length > 0 ? (
+          canGoBackInRetry || canGoNextInRetry || picked !== undefined ? <div className="flex gap-2">
+            {canGoBackInRetry && <button type="button" aria-label="Previous question"
+              onClick={() => { sfx.tap(); setIdx(idx - 1); }}
+              className={`kelvin-choice-press kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}>
+              <NavigationGlyph direction="previous" size={20} />
+            </button>}
+            {(canGoNextInRetry || picked !== undefined) && <button type="button"
+              onClick={() => { sfx.tap(); if (canGoNextInRetry) setIdx(idx + 1); else { finishRetry.current = true; dismiss(); } }}
+              className={`kelvin-choice-press flex-1 min-w-0 min-h-11 rounded-full px-3 kelvin-type-label ${T.primary}`}>
+              {canGoNextInRetry ? 'Next' : 'Done'}
+            </button>}
+          </div> : null
+        ) : mode === 'practice' && !missingQuestion && !focusedRetry ? (
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-choice-press kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
             <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`kelvin-choice-press flex-1 min-w-0 min-h-[44px] rounded-full px-3 kelvin-type-label ${T.primary}`}>Next</button>
@@ -368,7 +401,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
         </section>}
         {mode === 'practice' && !showingReference && <div className="kelvin-practice-shortcuts">
             <StudyPicker T={T} concise shortLabel="Topics" label="Practice topic" value={dom}
-              onChange={(d) => { sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
+              onChange={(d) => { if (d === 'Focus') { if (!focusedRetry) openMissedReview(); return; } sfx.tap(); setDom(d); setIdx(nextExpandedTypeQuestion(d, typeAnswers)); setMissingQuestion(false); setAttemptReview(null); clearReference(); }}
               options={domains.map((d) => [d, d === 'Focus' ? `Review misses (${(attemptReview ?? missedIds).length})` : d === 'All' ? 'Core · all topics' : d])} />
             <button ref={resourcesTrigger} type="button" aria-label="Practice resources" onClick={openResources}
               className="kelvin-choice-press kelvin-practice-resources kelvin-type-caption">

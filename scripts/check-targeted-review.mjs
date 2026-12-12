@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
-import { quickReviewFor } from '../src/quickReview.js';
+import { selectTargetedReview } from '../src/targetedReview.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const path = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
 const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
-const id = 'core-case-13';
-const example = quickReviewFor(id);
 try {
-  for (const width of [320, 390]) {
+  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7']]) {
+    const example=selectTargetedReview([id]).item;
     const context = await browser.newContext({ viewport: { width, height: 680 }, hasTouch: true,
       isMobile: true, colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
     const page = await context.newPage();

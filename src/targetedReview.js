@@ -1,3 +1,4 @@
+import { standardCoreReviewFor } from './coreReviewTargets.js';
 import { recallTeachingFor } from './recallTeaching.js';
 import { recallCasesFor, recallTitle } from './recallCases.js';
 import { CORE_CASES } from './corePracticeCases.js';
@@ -20,6 +21,8 @@ export function selectTargetedReview(missed, due = []) {
   if (!Array.isArray(missed)) return null;
   for (let i = missed.length - 1; i >= 0; i--) {
     const id = missed[i];
+    const standard = standardCoreReviewFor(id);
+    if (standard) return standard;
     if (!supported.has(id)) continue;
     const item = quickReviewFor(id);
     if (item) return { id, item };

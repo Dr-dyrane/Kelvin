@@ -145,9 +145,10 @@ export default function ChoiceSheet({
   if (!open || typeof document === 'undefined') return null;
   const custom = typeof header === 'function';
   const headerContent = custom ? header(dismiss) : null;
+  const footerContent = typeof footer === 'function' ? footer(dismiss) : footer;
   return createPortal(
     <dialog ref={dialog} aria-label={custom ? label : undefined} aria-labelledby={custom ? undefined : id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
-      data-fade-edges={fadeEdges && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
+      data-fade-edges={fadeEdges && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footerContent) || undefined} style={viewportStyle}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell} ${className}`}
       onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); escape(); } }}
       onAnimationEnd={event => {
@@ -204,7 +205,7 @@ export default function ChoiceSheet({
             subtitle={subtitle} icon={Icon} onBack={onBack} backLabel={backLabel} closeLabel={closeLabel}
             onClose={dismiss} scrollRegion={studyHeight} />}
       <div key={contentKey} ref={scrollBody} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body kelvin-balanced-sheet-body min-w-0">{children}</div>
-      {footer && <footer data-kelvin-sheet-scroll className="kelvin-choice-sheet-footer">{footer}</footer>}
+      {footerContent && <footer data-kelvin-sheet-scroll className="kelvin-choice-sheet-footer">{footerContent}</footer>}
     </dialog>, document.body
   );
 }
