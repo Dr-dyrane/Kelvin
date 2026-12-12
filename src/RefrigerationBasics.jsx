@@ -4,27 +4,23 @@ import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
-import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
+import LearningStepList from './LearningStepList.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSuperheat } from './BasicsConcepts.jsx';
-import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss } from './refrigerationBasics.js';
+import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
 const introTitle = 'See how an AC moves heat';
 const introNote = 'Six short steps. Start with what happens inside the AC, then learn to read the tools.';
 const secondary = 'kelvin-choice-press kelvin-type-caption justify-self-start min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
 
-function RouteOutline({ T, answers, index, started }) {
-  return <ol className="kelvin-identity-group">
-    {ROUTE.map(({ id, short, identity }, i) => <li key={id} aria-current={started && i === index ? 'step' : undefined}
-      className="flex min-h-11 min-w-0 items-center gap-2 px-2 py-1">
-      <IdentityOrb T={T} identity={identity} compact quiet={!started || i !== index} featured={started && i === index} />
-      <span className="kelvin-type-row-title min-w-0 flex-1">{short}</span>
-      <span className={`kelvin-type-caption shrink-0 tabular-nums ${T.sub}`}>{!started ? i + 1 :
-        i === index ? 'Current' : answers[id] === true ? 'Got it' : answers[id] === false ? 'Revisit' : 'Up next'}</span>
-    </li>)}
-  </ol>;
+function RouteOutline({ T, answers, index, onSelect, results = false }) {
+  return <LearningStepList T={T} label={results ? 'Review a step' : 'Learning steps'} currentId={ROUTE[index]?.id} onSelect={onSelect}
+    steps={ROUTE.map(({ id, short, identity }, i) => ({
+      id, identity, title: short, completed: Object.hasOwn(answers, id),
+      value: results ? (answers[id] ? 'Got it' : 'Revisit') : i + 1,
+    }))} />;
 }
 
 export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false }) {
@@ -97,6 +93,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     }
     else { sfx.tap(); intendedFocus.current = 'heading'; }
     if (index !== next.index) setRow(CASE.saturation);
+    if (action.type === 'jump') setView(null);
     onProgress(next);
   }
   function openView(name) {
@@ -112,12 +109,14 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const primary = (text, onClick, disabled = false) => <button type="button" onClick={onClick} disabled={disabled}
     className={`${button} ${T.primary} disabled:opacity-60`}>{text}</button>;
   const missed = firstBasicsMiss(answers);
+  const nextIndex = nextBasicsIndex(progress);
+  const jump = id => dispatch({ type: 'jump', id });
   const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
     : page === 'outline' ? primary('Back to the lesson', () => openView(null))
     : page === 'result' ? missed ? primary('Retry: ' + missed.short, () => dispatch({ type: 'review', id: missed.id }))
       : onContinue ? primary('Continue to Core', onContinue) : primary('Back to Path', onFinish)
     : page === 'learn' ? primary('Try one question', () => dispatch({ type: 'try' }))
-    : page === 'check' ? primary(review ? 'Back to results' : index === ROUTE.length - 1 ? 'See what you learned' : `Next: ${ROUTE[index + 1].short}`,
+    : page === 'check' ? primary(review ? 'Back to results' : nextIndex === null ? 'See what you learned' : `Next: ${ROUTE[nextIndex].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
   return <ChoiceSheet T={T} fadeTop label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
@@ -133,19 +132,16 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             <p className={`kelvin-type-callout ${T.sub}`}>{introNote}</p>
           </StudyBlockHeading>
           {voice}
-          <RouteOutline T={T} answers={answers} index={index} started={false} />
+          <RouteOutline T={T} answers={answers} onSelect={jump} />
         </> : page === 'outline' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-callout focus:outline-none ${T.sub}`}>Follow the heat, read the tools, and check what you remember.</p>
-          <RouteOutline T={T} answers={answers} index={index} started />
+          <RouteOutline T={T} answers={answers} index={index} onSelect={jump} />
         </> : page === 'result' ? <>
           <StudyBlockHeading T={T} identity={missed ? 'lessonReview' : 'lessonRemembered'} heading="h3" leadingRef={heading}
             title="What you learned" titleClass="kelvin-type-title focus:outline-none">
             <p className={`kelvin-type-callout ${T.sub}`}>{correctCount} of {ROUTE.length} right. Tap any topic to revisit it and try a different example.</p>
           </StudyBlockHeading>
-          <div className="kelvin-identity-group kelvin-sheet-directory">
-            {ROUTE.map(({ id, short }) => <IdentityRow key={id} T={T} compact identity={answers[id] ? 'lessonRemembered' : 'lessonReview'}
-              title={short} value={answers[id] ? 'Got it' : 'Revisit'} onClick={() => dispatch({ type: 'review', id })} />)}
-          </div>
+          <RouteOutline T={T} answers={answers} results onSelect={id => dispatch({ type: 'review', id })} />
           {(missed || onContinue) && <div className="flex flex-wrap gap-2">
             {missed && onContinue && <button type="button" className={secondary} onClick={onContinue}>Continue to Core</button>}
             <button type="button" className={secondary} onClick={onFinish}>Back to Path</button>

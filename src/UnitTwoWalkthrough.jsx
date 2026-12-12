@@ -42,7 +42,6 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     pendingFocus.current = 'heading';
     setFull(false);
     setCheck(null);
-    setPicks({});
     setRow(CASE.saturation);
     setStep(index);
   }

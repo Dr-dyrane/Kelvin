@@ -104,6 +104,14 @@ try {
       await close(type, 'Close Universal lessons');
       await checkpoint('Type I lesson', 1);
       await feedback('Not quite.');
+      await tap(button(type, 'Back to the explanation'));
+      await tap(button(type, 'Back to section'));
+      const typeTopics = type.getByRole('list', { name: 'Type I lessons' });
+      await tap(button(typeTopics, new RegExp('^' + small.title)));
+      await button(type, 'Try a quick check').waitFor();
+      await tap(button(type, 'Try a quick check'));
+      await feedback('Not quite.');
+      assert.equal(await button(type, small.options[1]).getAttribute('aria-pressed'), 'true');
       await close(type, 'Close Universal lessons');
       console.log(`${viewport.width}px: Type I sibling completion and Path reopen preserved the exact answer`);
       if (onlyRegression) continue;
@@ -194,6 +202,17 @@ try {
           await tap(diagram);
           await layout(named('Explore the diagram'), `Chapter ${chapter} diagram`);
           await close(named('Explore the diagram'));
+        }
+        if (chapter === 2) {
+          await tap(button(lesson, 'Topics in this unit'));
+          const destinations = page.getByRole('list', { name: 'Unit lessons' });
+          assert.equal(await destinations.getByRole('button', {name:/Chapter 2/}).getAttribute('aria-current'), 'step');
+          await tap(destinations.getByRole('button', {name:/Chapter 3/}));
+          const nextLesson = named(/^Chapter 3:/);
+          await nextLesson.getByRole('button', {name:'Topics in this unit'}).waitFor();
+          await tap(button(nextLesson, 'Topics in this unit'));
+          await tap(destinations.getByRole('button', {name:/Chapter 2/}));
+          await button(lesson, 'Topics in this unit').waitFor();
         }
         await close(lesson, 'Save and close');
         console.log(`${viewport.width}px: Core Chapter ${chapter}, checkpoint, manual notes, topics and available diagram`);

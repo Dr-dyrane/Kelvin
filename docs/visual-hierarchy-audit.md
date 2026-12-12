@@ -54,3 +54,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Mobile study-sheet header edge
 - iPhone feedback showed a hard cut below the Refrigeration basics heading. Basics, the loop-to-gauges walkthrough, field guides/diagrams and unit topic sheets share an opt-in header fade using the existing edge-glass tokens. The scrollport keeps its reading inset and footer; custom headers, exams, and unrelated sheets are unchanged.
 - High contrast and Reduce Transparency keep a solid boundary, and keyboard focus can disable the content mask. Physical Safari verification remains separate.
+
+## Learning destinations
+- Basics uses one named-step directory in the overview, during study, and for targeted review. Rows open explanations, mark only answered steps completed, and retain saved picks and retry results. Guided Next and Back remain. Reaching the last step out of order leads to unfinished work instead of counting skipped steps.
+- Core and Types I–III topic sheets use the same row component. Named lesson rows open the explanation without dropping saved choices; Continue still resumes. The compact loop-to-gauges walkthrough already had direct step buttons; switching examples now retains its recall answers. Read-only labels and closed-book navigation stay unchanged.

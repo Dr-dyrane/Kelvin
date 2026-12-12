@@ -143,6 +143,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [searchScope, setSearchScope] = useState('All');
 
   const [activeChId, setActiveChId] = useState(null);
+  const [lessonReadFirst, setLessonReadFirst] = useState(false);
   const [trailChapter, setTrailChapter] = useState(null);
   const trailOpener = useRef(null);
   const guideOpener = useRef(null);
@@ -155,7 +156,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [basicsSaved, setBasicsProgress] = useStore(BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS);
   const [basicsReplay, setBasicsReplay] = useState(null);
   const basicsProgress = useMemo(() => restoreBasicsProgress(basicsSaved), [basicsSaved]);
-  const dismissLesson = useCallback(() => setActiveChId(null), []);
+  const dismissLesson = useCallback(() => { setLessonReadFirst(false); setActiveChId(null); }, []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
   const [storyCatalog, setStoryCatalog] = useState(null);
@@ -314,8 +315,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     // A lesson already on screen has a persisted draft and an original
     // return target. Switch the chapter, not the trail or the return target.
-    if (activeChId) setActiveChId(id);
-    else openPathLesson(id, topicsOpener.current);
+    if (activeChId) {
+      setLessonReadFirst(true);
+      setActiveChId(id);
+    } else openPathLesson(id, topicsOpener.current, true);
   }
   const lessonChapter = CHAPTERS.find(chapter => chapter.id === activeChId);
   const showLessonTopics = lessonChapter && lessonChapter.num !== 1
@@ -480,8 +483,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     assessmentLaunch.current = opener;
     setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
   }
-  function openPathLesson(id, opener) {
+  function openPathLesson(id, opener, readFirst = false) {
     lessonDepth.liftFrom(opener);
+    setLessonReadFirst(readFirst);
     setActiveChId(id);
   }
   function openMission(event) {
@@ -563,7 +567,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setResult({ id, needsPractice, courseMission, applied: applied && !needsPractice && !mastery[id]?.appliedAt });
     if (!needsPractice) setMissedIds((all) => all.filter((qid) => qid !== `q_${id}`));
     navigateTab('path', { top: true });
-    setActiveChId(null);
+    dismissLesson();
   };
   const exitWarmup = (start) => {
     setShowWarmup(false);
@@ -913,13 +917,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
       {/* 7. Active 4-Step Lesson */}
       {lessonChapter && (usesCourseMission(activeChId, drafts[activeChId]) ? (
-        <CourseMission key={activeChId} chapter={lessonChapter}
+        <CourseMission key={activeChId} chapter={lessonChapter} readFirst={lessonReadFirst}
           T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} attempt={mastery[activeChId]?.transferRuns ?? 0}
           onSave={saveDraft} onFinish={completeLesson} onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual}
           onTopics={showLessonTopics}
           onClassic={() => saveDraft(activeChId, { kind: 'classic', step: 0 })} />
       ) : (
-        <LessonModal key={activeChId} ch={lessonChapter} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
+        <LessonModal key={activeChId} ch={lessonChapter} readFirst={lessonReadFirst} T={T} sfx={sfx} lens={lens} setLens={setLens} draft={drafts[activeChId]} missionAttempt={mastery[activeChId]?.transferRuns ?? 0} onSave={saveDraft}
           onFinish={completeLesson} onMiss={(qid) => setMissedIds((m) => (m.includes(qid) ? m : [...m, qid]))}
           onClose={lessonDepth.close} depth={lessonDepth} onShowVerbatim={openManual}
           onTopics={showLessonTopics} />

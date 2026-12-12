@@ -43,6 +43,14 @@ try {
         };
       });
       await open('Start basics');
+      await button(dialog, 'Back to the overview').tap();
+      const outline = dialog.getByRole('list', { name: 'Learning steps', exact: true });
+      await button(outline, /^Read the chart/).tap();
+      await dialog.getByRole('heading', { name: BASICS_ROUTE[2].title, exact: true }).waitFor();
+      await button(dialog, 'See the full learning route').tap();
+      const route = page.getByRole('dialog', { name: 'Your learning route' });
+      assert.equal(await button(route, /^Read the chart/).getAttribute('aria-current'), 'step');
+      await button(route, /^Follow the heat/).tap();
       for (const [i, topic] of BASICS_ROUTE.entries()) {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
@@ -56,6 +64,14 @@ try {
           // A close / reopen is not a second attempt and must not undo feedback.
           await close();
           await open('Continue basics');
+          await dialog.getByText('Here’s the clue', { exact: true }).waitFor();
+          await button(dialog, 'See the full learning route').tap();
+          await button(route, /^Use the right units/).tap();
+          await dialog.getByRole('heading', { name: BASICS_ROUTE[5].title, exact: true }).waitFor();
+          await button(dialog, 'See the full learning route').tap();
+          await button(route, /^Follow the heat.*Completed/).tap();
+          await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
+          await button(dialog, 'Try one question').tap();
           await dialog.getByText('Here’s the clue', { exact: true }).waitFor();
           await button(dialog, 'Back to the explanation').tap();
           await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();

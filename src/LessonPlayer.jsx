@@ -135,11 +135,12 @@ function WordsUnlocked({ words, T, compact = false }) {
   </StudyDisclosure>;
 }
 
-export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionAttempt = 0, onSave, onFinish, onMiss, onClose, depth, onShowVerbatim, onTopics }) {
+export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirst, missionAttempt = 0, onSave, onFinish, onMiss, onClose, depth, onShowVerbatim, onTopics }) {
   const guided = ch.num === 2;
   const total = guided ? 3 : 4;
   const transfer = EQUIPMENT_TRANSFERS[missionAttempt % EQUIPMENT_TRANSFERS.length];
-  const [step, setStep] = useState(() => Math.max(0, Math.min(total - 1, draft?.step ?? 0)));
+  const savedStep = Math.max(0, Math.min(total - 1, draft?.step ?? 0));
+  const [step, setStep] = useState(() => readFirst ? 0 : savedStep);
   const [links, setLinks] = useState(draft?.links ?? 0);
   const [pendingMatch, setPendingMatch] = useState(draft?.pendingMatch === true && (draft?.links ?? 0) > 0);
   const [finalSub, setFinalSub] = useState(draft?.finalSub ?? 'num');
@@ -149,7 +150,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
   const [missed, setMissed] = useState(draft?.missed ?? false);
   const [visualChoices, setVisualChoices] = useState(() => ({
     ...draft?.visualChoices,
-    ...(draft?.visualChoices ? {} : { [step]: guided && step === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null }),
+    ...(draft?.visualChoices ? {} : { [savedStep]: guided && savedStep === 1 && draft?.missionVersion !== 1 ? null : draft?.visualChoice ?? null }),
   }));
   const visualChoice = visualChoices[step] ?? null;
   const setVisualChoice = value => setVisualChoices(previous => ({ ...previous, [step]: value }));

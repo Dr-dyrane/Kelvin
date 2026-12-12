@@ -174,6 +174,10 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await key.getByText('The metering device',{exact:true}).waitFor();
     await click('Cycle',key);
     await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
+    await click('Gauges',guide);
+    await click('Check yourself',guide);
+    await recall.getByRole('status').filter({hasText:/Here’s the clue/}).waitFor();
+    await click('Cycle',recall);
     assert.equal(await page.evaluate(()=>scrollY),rootScroll);
     await click(/^Close/,guide);
     await guide.waitFor({state:'detached'});

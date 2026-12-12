@@ -25,14 +25,14 @@ const missionTools = {
   ch10: 'Safety grid', ch11: 'Blend chart', ch12: 'Oil and safety',
   ch14: 'Recovery tank', ch15: 'Vacuum graph', ch16: 'Cylinder types',
 };
-export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim, onTopics }) {
+export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, readFirst, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim, onTopics }) {
   const mission = getCourseMission(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
   const visualMission = pressurePilot || Boolean(benchCue);
   const toolLabel = missionTools[chapter.id];
-  const [step, setStep] = useState(draft?.step ?? 0);
-  const [practiceOpen, setPracticeOpen] = useState(() => resumesCoursePractice(draft));
+  const [step, setStep] = useState(readFirst ? 0 : draft?.step ?? 0);
+  const [practiceOpen, setPracticeOpen] = useState(() => !readFirst && resumesCoursePractice(draft));
   const teaching = step === 0 && !practiceOpen;
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);

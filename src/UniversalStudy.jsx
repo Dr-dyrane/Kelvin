@@ -10,7 +10,7 @@ import { useIso } from './appHooks.js';
 import { useStudyFeedback } from './useStudyFeedback.js';
 import { finishTypeLessonDraft, listTypeLessonDrafts, normalizeTypeLessonDraft, openTypeLessonDraft, readTypeLessonDraft, readTypeTrailDraft, typeLessonStep, writeTypeTrailDraft } from './typeLessonDraft.js';
 import { UNIVERSAL_LESSONS, nextUniversalLesson } from './universalLessons.js';
-import { IdentityRow } from './StudyIdentity.jsx';
+import LearningStepList from './LearningStepList.jsx';
 import TypeOneLesson from './TypeOneLesson.jsx';
 import TypeTwoSnap from './TypeTwoSnap.jsx';
 import { TYPE_II_SNAP } from './typeTwoSnap.js';
@@ -113,14 +113,14 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
     writeTypeTrailDraft(value.section, value);
     setDraft(value);
   }
-  function openLesson(which, id) {
+  function openLesson(which, id, fromOutline = false) {
     const restored = openTypeLessonDraft(readTypeLessonDraft(which, id), which, id);
     if (!restored) return;
     sfx.tap();
     setFinishedLesson(null);
     setSection(which);
     setLessonId(id);
-    saveDraft(restored);
+    saveDraft(fromOutline && restored.stage === 'check' ? typeLessonStep(restored, 'learn') : restored);
   }
   function updateDraft(change) {
     saveDraft(normalizeTypeLessonDraft({ ...draft, ...change }));
@@ -196,13 +196,12 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
           {resume?.id === next ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
         </button>}
-        <ul aria-label={section + ' lessons'} className="kelvin-identity-group kelvin-sheet-directory">
-          {group.lessons.map(l => <li key={l.id}>
-            <IdentityRow T={T} identity={completed[l.id] ? 'lessonRemembered' : TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter'} compact title={l.title}
-              label={completed[l.id] ? l.title + ', finished' : l.title}
-              value={completed[l.id] ? 'Done' : savedLessons.has(l.id) ? 'Resume' : undefined} onClick={() => openLesson(section, l.id)} />
-          </li>)}
-        </ul>
+        <LearningStepList T={T} label={section + ' lessons'} onSelect={id => openLesson(section, id, true)}
+          steps={group.lessons.map(l => ({
+            id: l.id, title: l.title,
+            identity: TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter',
+            completed: Boolean(completed[l.id]), value: !completed[l.id] && savedLessons.has(l.id) ? 'Saved' : undefined,
+          }))} />
         <button type="button" onClick={() => onPractice(section, finishedPractice)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>
           {finishedLesson ? finishedGuide?.practiceLabel ?? 'Try a practice case' : `Practice ${section}`}

@@ -76,3 +76,36 @@ test('going back across Basics keeps the exact saved answer without recording it
   assert.equal(send(p, 'pick', { index: route[0].answer }), p);
   assert.equal(send(p, 'next').index, 1);
 });
+
+test('jump opens the explanation, retains the exact answer and does not complete skipped steps', () => {
+  let p = send(fresh, 'jump', { id: 'units' });
+  assert.equal(p.index, 5);
+  assert.equal(p.phase, 'learn');
+  assert.deepEqual(p.answers, {});
+  p = send(send(p, 'try'), 'pick', { index: route[5].answer });
+  const answered = p;
+  p = send(p, 'next');
+  assert.equal(p.index, 0, 'the final step points to unfinished work');
+  assert.equal(p.completed, false);
+  assert.deepEqual(p.answers, { units: true });
+  p = restore(send(p, 'jump', { id: 'units' }));
+  assert.equal(p.phase, 'learn');
+  assert.deepEqual(p.answers, answered.answers);
+  assert.deepEqual(p.picks, answered.picks);
+  assert.equal(send(p, 'try').attempt, route[5].answer);
+  assert.equal(send(p, 'jump', { id: 'nonexistent' }), p);
+});
+
+test('jumping during review preserves both the retry and the original pick', () => {
+  const before = finishRoute();
+  let p = send(before, 'review', { id: 'gauges' });
+  p = send(send(p, 'try'), 'pick', { index: route[4].retry.answer });
+  p = restore(send(p, 'jump', { id: 'chart' }));
+  assert.equal(p.phase, 'learn');
+  assert.equal(p.attempt, null);
+  p = restore(send(p, 'jump', { id: 'gauges' }));
+  assert.equal(p.attempt, route[4].retry.answer);
+  assert.deepEqual(p.picks, before.picks);
+  assert.deepEqual(p.answers, { ...before.answers, gauges: true });
+  assert.equal(p.completed, true);
+});
