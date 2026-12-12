@@ -231,11 +231,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             <p className="kelvin-type-callout">{item.detail}</p>
           </StudyDisclosure>}
         </>) : <>
-          <p className="kelvin-type-body">{item.prompt}</p>
+          <h3 className="kelvin-type-question">{item.prompt}</h3>
           {item.id === TYPE_II_PT && <TypeTwoPtRows T={T} />}
           {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
             onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else { sfx.tap(); onMiss?.(item.id); } }}
-            className={`w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
+            className={`kelvin-choice-press w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
             {option.text}
           </button>)}
           {selected !== null && (correct ? <StudySuccess feedbackRef={answerFeedback}><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>

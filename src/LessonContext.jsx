@@ -4,7 +4,7 @@ export default function LessonContext({ T, step, total, onTopics, centered = fal
   const position = step + 1;
   const label = `Step ${position} of ${total}`;
   return <div className="kelvin-lesson-context" data-centered={centered || undefined}>
-    <div className={`kelvin-lesson-position kelvin-type-caption ${T.muted}`} role="progressbar"
+    <div className={`kelvin-lesson-position kelvin-type-caption tabular-nums ${T.muted}`} role="progressbar"
       aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={total} aria-valuenow={position} aria-valuetext={label}>
       <span>{label}</span>
       <span aria-hidden="true" className="kelvin-lesson-ticks">

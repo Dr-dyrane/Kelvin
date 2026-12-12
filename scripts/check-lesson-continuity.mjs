@@ -164,6 +164,8 @@ try {
           }
           await tap(check);
           await button(type, lesson.options[0]).waitFor();
+          const prompt = type.getByRole('heading', {name:lesson.prompt,exact:true});
+          assert.equal(await prompt.count(),1,'the Type check has one distinct focal prompt');
           await layout(type, lesson.id + ' check');
           await close(type, 'Close Universal lessons');
         }

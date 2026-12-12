@@ -12,7 +12,7 @@ export function LessonReading({ chapter, beat, lens, T, visual = true }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <StudyBlockHeading T={T} identity="chapter" quiet compact title={title}
+    <StudyBlockHeading T={T} identity="chapter" quiet compact title={title} titleClass="kelvin-type-title kelvin-weight-medium"
       context={`Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`} trailing={
       <StudyNarration key={narration} id={narration} T={T} label="Read aloud" control={({ active, text, toggle }) =>
         <button type="button" aria-label={text} aria-pressed={active} onClick={toggle}

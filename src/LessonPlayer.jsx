@@ -249,7 +249,6 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
               {!human && step === 1 && <StudyNotes notes={STUDY_NOTES[ch.num]} T={T} />}
             </>
           )}
-          {(!guided && beat.kind !== 'teach' || guided && step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
           {beat.kind === 'link' && <RapidLinkBeat pairs={pairs} T={T} sfx={sfx}
             step={pendingMatch ? links - 1 : links} matched={pendingMatch} onMatch={() => {
               if (pendingMatch) return;
@@ -266,25 +265,26 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, missionA
               ) : (
                 <div className="space-y-3">
                   {human && <p className={`kelvin-type-caption ${T.sub}`}>Try it the way it’s asked on test day.</p>}
-                  <h2 className="kelvin-type-title">{renderStem(ch.qStem, true)}</h2>
+                  <h2 className="kelvin-type-question">{renderStem(ch.qStem, true)}</h2>
                   <SegmentedSwitch T={T} surface="wide" label="Answer confidence" options={[[ 'sure', '100% Sure' ], [ 'guess', 'Guessing' ]]}
                     active={conf} onChange={setConf} />
                   <div className="space-y-2">
                     {quizOpts.map((o, i) => (
-                      <button key={o.item} type="button" disabled={correct}
+                      <button key={o.item} type="button" disabled={correct} aria-pressed={picked === i}
                         onClick={() => setAnswer(i, o.ok)}
-                        className={`kelvin-weight-semibold w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-2 ${picked === null ? T.well : correct && o.ok ? T.C.emerald.solid : picked === i ? T.C.amber.solid : T.well}`}>
+                        className={`kelvin-choice-press kelvin-type-callout w-full min-h-11 p-3.5 rounded-2xl text-left flex items-center justify-between gap-2 ${picked === null ? T.well : correct && o.ok ? T.C.emerald.solid : picked === i ? T.C.amber.solid : T.well}`}>
                         <span>{o.item}</span>{correct && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
                       </button>
                     ))}
                   </div>
                   {picked !== null && (correct
                     ? <StudySuccess><p className="kelvin-type-callout">{ch.trap}</p></StudySuccess>
-                    : <div role="status" className={`kelvin-weight-medium rounded-2xl p-3 text-xs ${T.C.blue.soft}`}>{ch.trap}</div>)}
+                    : <div role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{ch.trap}</div>)}
                 </div>
               )}
             </div>
           )}
+          {(!guided && beat.kind !== 'teach' || guided && step === 2 && picked !== null) && <WordsUnlocked key={ch.id} words={LESSON_WORDS[ch.num]} T={T} />}
           {comparing && next}
         </div>
       </div>

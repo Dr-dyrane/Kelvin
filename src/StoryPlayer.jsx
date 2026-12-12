@@ -262,7 +262,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
             <header className="kelvin-copy-group">
               <div className="kelvin-copy-heading">
                 <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
-                <h3 className="kelvin-type-display">{title}</h3>
+                <h3 className="kelvin-type-display kelvin-weight-medium">{title}</h3>
               </div>
               <p className="kelvin-story-note kelvin-type-body">{note}</p>
             </header>

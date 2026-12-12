@@ -177,7 +177,10 @@ for (const width of only ? [320] : [320,390]) {
       for(const digit of target) await click(digit,lesson);
       await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
       await click('Continue to exam check',lesson);
-      await click(CHAPTERS[n-1].qOpts[0],lesson);
+      const answer = button(CHAPTERS[n-1].qOpts[0],lesson);
+      assert.equal(await answer.getAttribute('aria-pressed'),'false');
+      await answer.tap();
+      assert.equal(await answer.getAttribute('aria-pressed'),'true');
       await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
       await fit(lesson,'classic exam check');
       await close(lesson,'Save and close');
