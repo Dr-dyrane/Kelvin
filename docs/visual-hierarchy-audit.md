@@ -37,3 +37,10 @@ For each affected view, record the visible response and user control, not the nu
 - Guide places Ask Kelvin above clearly labeled suggestions, using the shared reading title, visible field focus, and an explicit return from an answer to the suggested questions. Responses, lesson links and offline data are unchanged.
 - These are position and focus cues, not added motion. Explore checks Search and Guide in narrow offline/enlarged/Reduce Motion and dark phone-browser layouts. Real iOS keyboard and VoiceOver remain device checks.
 - Next: study console, settings, profile, progress and notifications.
+
+## Study console, settings and reminders
+- My Study keeps one next step with a shared reading title. Progress separates finished lessons by track from the weekly practice goal, and preserves the existing score and saved-item data.
+- Profile returns focus to the date field after clearing it. Appearance, reset confirmation, backup, and offline audio retain their existing controls and press feedback; no new motion.
+- Reminders distinguishes unverified availability from an explicitly off schedule. Device permission and Home Screen guidance stay visible when applicable. No notification or subscription is requested as part of this pass.
+- Ownership checks cover profile, settings, progress, reset confirmation, offline audio/recovery, and reminder presentation on narrow/enlarged and dark phone-browser layouts.
+- Next: shared dialogs and Drills/Proctor presentation only, with no scoring or question changes.

@@ -99,6 +99,7 @@ function readableDate(value) {
 }
 
 function ExamDateField({ value, onChange, T }) {
+  const dateField = useRef(null);
   const date = readableDate(value);
   return <div className="space-y-1">
     <p className="kelvin-type-label">Exam date <span className={T.sub}>(optional)</span></p>
@@ -108,10 +109,10 @@ function ExamDateField({ value, onChange, T }) {
           <CalendarDays size={17} className="shrink-0" /><span className="min-w-0 flex-1">{date || 'Set a date'}</span>
           <NavigationGlyph direction="picker" size={15} />
         </span>
-        <input type="date" aria-label="Exam date (optional)" value={date ? value : ''} onChange={event => onChange(event.target.value)} />
+        <input ref={dateField} type="date" aria-label="Exam date (optional)" value={date ? value : ''} onChange={event => onChange(event.target.value)} />
       </label>
       {date && <button type="button" className={`kelvin-exam-date-clear kelvin-choice-press grid shrink-0 place-items-center rounded-full ${T.chip}`}
-        aria-label="Clear exam date" onClick={() => onChange('')}><X size={16} aria-hidden="true" /></button>}
+        aria-label="Clear exam date" onClick={() => { onChange(''); dateField.current?.focus({ preventScroll: true }); }}><X size={16} aria-hidden="true" /></button>}
     </div>
   </div>;
 }
@@ -132,7 +133,7 @@ function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onConti
   return <div className="kelvin-my-study">
     <section className="kelvin-my-study-next kelvin-study-flow" aria-label="Next study session">
       <StudyBlockHeading T={T} identity="chapter" compact quiet heading="h3"
-        titleClass="kelvin-type-display" title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
+        titleClass="kelvin-type-reading-title" title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
         {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
       </StudyBlockHeading>
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
@@ -155,15 +156,18 @@ function StudyProgress({ T, tracks, best, scores, week }) {
   return <div className="kelvin-study-flow">
     <StudySection T={T} aria-label="Progress by section">
       <StudyBlockHeading T={T} identity="chapter" compact quiet heading="h3" title="Lessons finished" />
-      {week && <div className="kelvin-study-track">
-        <p className="kelvin-type-caption">Practice goal <span className={T.sub}>· {week.count} of the last 7 days</span></p>
-        <PracticeProgress label="Three-day practice goal" value={Math.min(week.count, PRACTICE_TARGET)} total={PRACTICE_TARGET} />
-      </div>}
       <div className="space-y-2">
         {tracks.map(track => <TrackProgress key={track.id} {...track} T={T} />)}
       </div>
-      {best > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Best Core practice test: {best}/25</p>}
+      {best > 0 && <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>Best Core practice test: {best}/25</p>}
     </StudySection>
+    {week && <StudySection T={T} aria-label="Practice goal">
+      <StudyBlockHeading T={T} identity="round" compact quiet heading="h3" title="Practice goal" />
+      <div className="kelvin-study-track">
+        <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>{week.count} of the last 7 days</p>
+        <PracticeProgress label="Three-day practice goal" value={Math.min(week.count, PRACTICE_TARGET)} total={PRACTICE_TARGET} />
+      </div>
+    </StudySection>}
     {scores.length > 0 && <StudySection T={T} aria-label="Recent scores">
       <StudyBlockHeading T={T} identity="exam" compact quiet heading="h3" title="Recent scores" />
       <div className="space-y-2">{scores.slice(0,3).map(({kind,id,score,at}) => {

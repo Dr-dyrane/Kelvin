@@ -108,8 +108,11 @@ export default function StudyReminders({ T, reminders }) {
 
   useEffect(() => {
     let mounted=true;
-    fetch('/api/reminders',{cache:'no-store'}).then(res=>res.json()).then(config=>{if(mounted)setReady(config);})
-      .catch(()=>{if(mounted)setReady({available:false});});
+    fetch('/api/reminders',{cache:'no-store'}).then(res=>{
+      if (!res.ok) throw new Error('Reminder settings unavailable');
+      return res.json();
+    }).then(config=>{if(mounted)setReady(config);})
+      .catch(()=>{if(mounted)setReady({available:false, unavailable:true});});
     navigator.serviceWorker?.ready.then(value=>{if(mounted)setRegistration(value);}).catch(()=>{});
     return () => {mounted=false;};
   }, []);
@@ -204,8 +207,11 @@ export default function StudyReminders({ T, reminders }) {
   const deviceNote = needsInstall ? 'Add Kelvin to your Home Screen, then open it there to receive notifications.'
     : permission === 'denied' ? 'Allow Kelvin notifications in your device’s Settings.'
     : !availableOnDevice() ? 'Notifications aren’t available in this browser.' : '';
-  const title = !ready ? 'Checking reminders…' : needsInstall ? 'Open from your Home Screen'
-    : deviceNote ? 'Notifications are off' : 'Scheduled reminders are off';
+  const title = needsInstall ? 'Open from your Home Screen' : deviceNote ? 'Notifications are off'
+    : !ready ? 'Checking reminders…' : ready.unavailable ? 'Can’t check reminders' : 'Scheduled reminders are off';
+  const reminderNote = deviceNote || (ready?.unavailable
+    ? 'Try again when you have a connection. Due reviews still show in My Study.'
+    : ready ? 'Due reviews still show in My Study.' : undefined);
   const message = <div role="status" className={`kelvin-reminder-status kelvin-type-caption ${T.sub}`}>{status}</div>;
   return <div className="kelvin-study-flow">
     {showTest && <StudySection T={T} as="form" aria-label="Test a notification" onSubmit={sendTest}>
@@ -221,7 +227,7 @@ export default function StudyReminders({ T, reminders }) {
     </StudySection>}
     {showSchedule ? <ScheduleSettings {...{ T, draft, setDraft, plan, saved, busy, registration, enable }} />
       : !showTest && <StudySection T={T}>
-        <ReminderHeading T={T} title={title}>{deviceNote || (ready ? 'Due reviews still show in My Study.' : undefined)}</ReminderHeading>
+        <ReminderHeading T={T} title={title}>{reminderNote}</ReminderHeading>
       </StudySection>}
     {saved.enabled && <button type="button" disabled={busy} className={`${capsule} w-full ${glass}`} onClick={disable}>Turn reminders off</button>}
     {pilotDevice && !saved.enabled && <button type="button" disabled={busy || !registration} className={`${capsule} w-full ${glass}`} onClick={disconnectTest}>Disconnect test device</button>}

@@ -58,6 +58,7 @@ for (const width of only ? [320] : [320,390]) {
     assert(await date.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'Date input should remain keyboard-safe');
     await tap('Clear exam date',settings);
     assert.equal((await read(PROFILE_KEY)).examDate,'');
+    assert(await date.evaluate(el=>el === document.activeElement),'Clearing the date returns focus to the field');
     await tap('Appearance',settings);
     await fit('Appearance');
     await tap('Dark',d('Appearance'));
@@ -80,6 +81,9 @@ for (const width of only ? [320] : [320,390]) {
       return [gap>=23,getComputedStyle(next).backgroundColor,getComputedStyle(shortcuts).backgroundColor];
     }),[true,'rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'Study groups need a visible section break without stacked cards');
     await tap(/^Progress/,study);await fit('Progress');
+    const progress=d('Progress');
+    await progress.getByRole('region',{name:'Progress by section'}).getByRole('progressbar',{name:'Core progress'}).waitFor();
+    await progress.getByRole('region',{name:'Practice goal'}).getByRole('progressbar',{name:'Three-day practice goal'}).waitFor();
     assert.equal(await d('Progress').getByRole('progressbar',{name:'Core progress'}).getAttribute('aria-valuenow'),'1');
     await close('Progress');
    },
@@ -149,7 +153,7 @@ for (const width of only ? [320] : [320,390]) {
    },
    Recovery: async()=>{
     await menu('Settings');await tap('Reminders',d('Settings'));await fit('Reminders');
-    await d('Reminders').getByRole('heading',{name:/Scheduled reminders are off|Notifications are off|Open from your Home Screen/}).waitFor();
+    await d('Reminders').getByRole('heading',{name:/Scheduled reminders are off|Notifications are off|Open from your Home Screen|Can’t check reminders/}).waitFor();
     assert.equal(await button('Send test notification',d('Reminders')).count(),0,'No real push test requested');
     await close('Reminders');
     await context.setOffline(true);
