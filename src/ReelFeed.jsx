@@ -26,7 +26,7 @@ function reelSnapStart(scroller) {
   return scroller.getBoundingClientRect().top + inset;
 }
 
-const pill = 'min-h-11 rounded-full px-4 kelvin-type-label';
+const pill = 'min-h-11 rounded-full px-4 kelvin-reel-primary';
 const titleClass = 'kelvin-type-title';
 const LIVE_REEL_CHAPTERS = new Set([5, 6, 7, 8]);
 const REEL_FIGURES = new Set(FIGURE_CHAPTERS.map(([chapter]) => chapter));
@@ -120,9 +120,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow kelvin-story-reading my-auto pb-3">
-      <div className="kelvin-copy-heading kelvin-story-copy">
-        <h2 className="kelvin-type-title">{title}</h2>
-        {takeaway !== title && <p className={`kelvin-type-callout ${T.sub}`}>{takeaway}</p>}
+      <div className="kelvin-reel-copy kelvin-story-copy">
+        <h2 className="kelvin-reel-title">{title}</h2>
+        {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
       </div>
       <StudyIllustration id={beat.id} />
       <button ref={quizControl} type="button" className={`${pill} kelvin-story-action inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>

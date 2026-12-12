@@ -350,3 +350,5 @@ Path and Reel story cards share centered teaching copy, balanced headings,
 and a centered next action. Left-align reading-heavy answer choices and
 keep chapter controls distinct. Shortcuts get short visible names with full
 accessible names; only the pressed control moves, never its glass wrapper.
+
+Reel typography is intentionally quieter than the app title: reading titles 20/500, explanations 17/400, primary actions 15/500, and chapter metadata 13/400 at default text size. Keep the title and its explanation close; let the illustration and the action have their own space. Keep answer choices, Charts, and Proctor typography independent.

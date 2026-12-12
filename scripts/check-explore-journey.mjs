@@ -203,6 +203,25 @@ for (const width of only ? [320] : [320, 390]) {
         await pick('Reel filters',/^All reels/);
         await click('Next reel');
         const next = feed.locator('article').nth(1);
+        await next.locator('.kelvin-reel-title').waitFor();
+        const reelType = await next.evaluate(el => {
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const read = selector => {
+            const style = getComputedStyle(el.querySelector(selector));
+            return [parseFloat(style.fontSize) / rem, Number(style.fontWeight)];
+          };
+          return {
+            title: read('.kelvin-reel-title'), body: read('.kelvin-reel-copy > p'),
+            meta: read('.kelvin-reel-context'), action: read('.kelvin-reel-primary'),
+            actionHeight: el.querySelector('.kelvin-reel-primary').getBoundingClientRect().height,
+          };
+        });
+        assert.deepEqual(reelType.title, [1.25, 500]);
+        assert.deepEqual(reelType.body, [1.0625, 400]);
+        assert.deepEqual(reelType.meta, [.8125, 400]);
+        assert.deepEqual(reelType.action, [.9375, 500]);
+        assert(reelType.actionHeight >= 44);
+        await check(next);
         await click(/^(Diagram|Details)$/,next);
         await check(all().last());await close();
         await tab('Path');
