@@ -35,8 +35,8 @@ export default function TypeTwoCharge({ item, picked, revealed, T, lens, onPick,
   }, [revealed]);
 
   return <>
-    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">A refill brought this rack back to full. Which number goes on the bottom of the fraction?</p>}
-    {!revealed ? <div role="group" aria-label="Choose the amount to divide by" className="grid gap-2">
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">The rack normally holds {full} lb. Today’s refill added {added} lb. Divide {added} by {full} to find the share replaced today. Tap either reading to see the calculation.</p>}
+    {!revealed ? <div role="group" aria-label="Explore the two charge readings" className="grid gap-2">
       {CHARGE_CHOICES.map(({ id, label }) => <button key={id} type="button"
         className={`kelvin-choice-press kelvin-canvas-control min-h-11 w-full min-w-0 rounded-[20px] px-2 py-1.5 flex items-center gap-2 text-start ${T.sheetCard}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>

@@ -5,7 +5,7 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { REPAIR_CHOICES } from './typeTwoRepair.js';
 
 const steps = [
-  { identity: 'equipment', label: 'Leak repaired', detail: 'The circuit stayed closed.' },
+  { identity: 'equipment', label: 'Leak repaired', detail: 'Record what was repaired.' },
   { identity: 'pressure', label: 'Initial test passed', detail: 'Checked before adding refrigerant.' },
   { identity: 'question', label: 'Follow-up verification', detail: 'Check that the repair held and document the test.' },
 ];
@@ -20,7 +20,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
 
   return <>
     {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">
-      This rack is covered by Section 608’s leak-repair rule. The first test passed. Is the job finished?
+      For this covered retail rack, the initial test verifies the fix before refrigerant goes back in. The follow-up test checks that the repair held. Record both results.
     </p>}
     <section className="kelvin-mission-preview kelvin-core-bench rounded-[23px] p-3" aria-label="Service ticket">
       <h4 className={`kelvin-type-caption ${T.sub}`}>Service ticket · Retail rack</h4>
@@ -29,13 +29,13 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
           className={`flex min-w-0 items-center gap-2 px-1 py-1.5 ${i === 2 && revealed ? 'kelvin-mission-reveal' : ''}`}>
           <IdentityOrb T={T} identity={i === 2 && revealed ? 'exam' : identity} compact />
           <div className="min-w-0">
-            <p className="kelvin-type-label">{i === 2 && !revealed ? 'What’s missing?' : label}</p>
-            {(i < 2 || revealed) && <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>}
+            <p className="kelvin-type-label">{label}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>
           </div>
         </li>)}
       </ol>
     </section>
-    {!revealed ? <div role="group" aria-label="Choose how to finish the job" className="grid gap-2">
+    {!revealed ? <div role="group" aria-label="Explore how to finish the job" className="grid gap-2">
       {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button"
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}

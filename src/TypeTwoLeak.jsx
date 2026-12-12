@@ -52,9 +52,9 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
   }, [revealed]);
 
   return <>
-    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">The same unit is low again after two top-ups. What’s your next move?</p>}
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">The same unit is low after two top-ups. That’s a clue to investigate for a leak, not proof and not a reason to keep topping it up.</p>}
     <LeakHistory revealed={revealed} T={T} />
-    {!revealed ? <div role="group" aria-label="Choose the next move" className="grid gap-2">
+    {!revealed ? <div role="group" aria-label="Explore the service decision" className="grid gap-2">
       {LEAK_CHOICES.map(({ id, label }) => <button key={id} type="button"
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
@@ -62,6 +62,10 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
         {picked === 'look-for-leak' ? 'Right. ' : ''}Repeated low charge is a clue, not proof. Investigate for a leak; adding refrigerant doesn’t fix the cause.
       </p>
+      <div className="kelvin-copy-group">
+        <h3 className="kelvin-type-headline">Compare the annual rate, not one refill</h3>
+        <p className={`kelvin-type-callout ${T.sub}`}>A covered retail rack holds 80 lb of ozone-depleting refrigerant. Its calculated annual leak rate is 25%. That exceeds the 20% threshold for commercial refrigeration under Section 608. The amount added once is not the annual rate.</p>
+      </div>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 thresholds' : 'When the rule applies'}>
         <p className="kelvin-type-callout">{item.exam}</p>
         <dl className="kelvin-identity-group kelvin-sheet-directory">

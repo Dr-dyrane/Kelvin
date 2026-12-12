@@ -131,6 +131,10 @@ try {
           if (await check.isDisabled()) await reveal(lesson);
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
+          if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
+          if (lesson.id === 'type2-paper') await type.getByText('Follow-up verification', { exact: true }).waitFor();
+          if (lesson.id === 'type2-leak') await type.getByText(/exceeds the 20% threshold for commercial refrigeration/).waitFor();
+
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
           if (lesson.id === 'small-disposal' || lesson.id === 'small-access') {
