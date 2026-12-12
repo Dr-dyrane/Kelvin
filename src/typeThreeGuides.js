@@ -67,3 +67,9 @@ export const TYPE_THREE_EXAMPLES = Object.freeze({
     takeaway: '5 psig is the oil-change ceiling. The standard recovery table uses a different number and scale: 25 mm Hg absolute.',
   }),
 });
+
+export const PURGE_INSPECTION_EXAMPLE = Object.freeze({
+  title: 'Purge log or annual leak rate?',
+  explanation: 'A low-pressure comfort-cooling chiller holds 100 lb of R-123. Its purge runs more often, but the owner uses the refrigerant service records to calculate the annual leak rate. The result is 12%, above the 10% threshold for this covered chiller.',
+  takeaway: 'In this example, there is no qualifying automatic detection system. Section 608 requires a certified technician’s leak inspection each calendar year until records demonstrate a full year without exceeding the rate. Purge frequency alone doesn’t trigger that inspection schedule.',
+});

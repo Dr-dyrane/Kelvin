@@ -136,7 +136,10 @@ try {
             await example.getByText(typeThreeExample.takeaway, { exact: true }).waitFor();
             assert.equal(await check.isDisabled(), true);
           }
+          if (lesson.id === 'type2-leak')
+            await type.getByText(/doesn’t identify the leaking joint/).waitFor();
           if (await check.isDisabled()) await reveal(lesson);
+          if (lesson.id === 'type3-purge') await button(type, 'Purge log or annual leak rate?').waitFor();
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
           if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
@@ -155,6 +158,8 @@ try {
             await tap(opener);
             const child = page.locator('dialog[open]');
             await layout(child, lesson.id + ' detail');
+            if (lesson.id === 'type3-purge' && await child.getByText(/100 lb of R-123/).count())
+              await child.getByText(/each calendar year/).waitFor();
             await close(child);
           }
           await tap(check);

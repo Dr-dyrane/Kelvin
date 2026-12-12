@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { LEAK_CHOICES, SECTION_608_LEAK_RATES } from './typeTwoLeak.js';
+import { LEAK_CHOICES, ROOM_ALARM_EXAMPLE, SECTION_608_LEAK_RATES } from './typeTwoLeak.js';
 
 function LeakHistory({ revealed, T }) {
   const id = useId();
@@ -54,6 +54,10 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
   return <>
     {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">The same unit is low after two top-ups. That’s a clue to investigate for a leak, not proof and not a reason to keep topping it up.</p>}
     <LeakHistory revealed={revealed} T={T} />
+    {!revealed && <section aria-label={ROOM_ALARM_EXAMPLE.title} className="kelvin-copy-group min-w-0">
+      <h3 className="kelvin-type-headline">{ROOM_ALARM_EXAMPLE.title}</h3>
+      <p className={`kelvin-type-callout ${T.sub}`}>{ROOM_ALARM_EXAMPLE.explanation}</p>
+    </section>}
     {!revealed ? <div role="group" aria-label="Explore the service decision" className="grid gap-2">
       {LEAK_CHOICES.map(({ id, label }) => <button key={id} type="button"
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
@@ -75,6 +79,9 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
           </div>)}
         </dl>
         <p className={`kelvin-type-caption ${T.sub}`}>{item.detail}</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>{ROOM_ALARM_EXAMPLE.reference}</p>
+        <a href="https://www.ecfr.gov/current/title-40/section-82.157#p-82.157(g)(4)" target="_blank" rel="noreferrer"
+          className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA inspection exception</a>
       </StudyDisclosure>
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the diagnosis again</button>

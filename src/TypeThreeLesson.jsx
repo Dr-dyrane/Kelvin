@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
@@ -44,6 +44,12 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       </div>
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
+      {item.id === 'type3-purge' && <StudyDisclosure T={T} label={PURGE_INSPECTION_EXAMPLE.title}>
+        <p className="kelvin-type-body">{PURGE_INSPECTION_EXAMPLE.explanation}</p>
+        <p className={`kelvin-type-callout ${T.sub}`}>{PURGE_INSPECTION_EXAMPLE.takeaway}</p>
+        <a href="https://www.ecfr.gov/current/title-40/section-82.157#p-82.157(g)" target="_blank" rel="noreferrer"
+          className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA leak inspection rule</a>
+      </StudyDisclosure>}
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Technical reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
         {item.detail && <p className="kelvin-type-callout mt-2">{item.detail}</p>}
