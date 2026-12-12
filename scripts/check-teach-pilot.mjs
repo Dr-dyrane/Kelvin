@@ -41,6 +41,22 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     const title='From loop to gauges';
     const guide=view(title);
     await button('Start basics').waitFor();
+    await click('Study options');
+    await click(/^Getting started/,view('Study options'));
+    await click('About the ESCO Exam & Certification',view('Getting started'));
+    const orientation=view('About the ESCO Exam & Certification');
+    await orientation.getByText(/17 in Core and 24 in Type II/).waitFor();
+    await orientation.getByText(/qualifying registered apprentice/).waitFor();
+    await button('Read Chapter 1 notes',orientation).waitFor();
+    assert(await orientation.evaluate(el=>el.scrollWidth <= el.clientWidth+1));
+    await page.keyboard.press('Escape');
+    assert(await button('About the ESCO Exam & Certification',view('Getting started')).evaluate(el=>el===document.activeElement));
+    await page.keyboard.press('Escape');
+    await view('Study options').waitFor();
+    await click(/^Close/,view('Study options'));
+    await view('Study options').waitFor({state:'hidden'});
+    await button('Start basics').waitFor();
+
     await page.waitForFunction(() => [...document.fonts].some(face => face.family === 'Geist' && face.status === 'loaded'));
     assert(await page.locator('.kelvin-next-up h1').evaluate(el => getComputedStyle(el).fontFamily.startsWith('Geist')),
       'The installed build should use the bundled Geist font, even after offline reload');

@@ -109,7 +109,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
         {transfer.why[exam ? 1 : 0]}</div>
       </div>}
       {picked !== null && <StudyDisclosure T={T} label="Can I work while I’m training?" side="center">
-        <p className="kelvin-type-callout pb-3">Apprentices can work without their own card while closely and continually supervised by a technician certified for that equipment.</p>
+        <p className="kelvin-type-callout pb-3">Qualifying registered apprentices may do covered work without their own card while closely and continually supervised by a technician certified for that equipment. Enrollment in a training course alone does not establish that exception.</p>
       </StudyDisclosure>}
     </section>
   );
