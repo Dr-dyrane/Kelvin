@@ -31,3 +31,9 @@ For each affected view, record the visible response and user control, not the nu
 - The live P/T stage gives the reading and plot more visual weight than the directions. Its labels now use flexible text roles instead of fixed 11px; gas, curve, slider and calculations are unchanged.
 - Browser coverage: Explore journey at 320px offline with 150% text and Reduce Motion, and at 390px dark. It checks chart search/reset, comparison, guide/boiling reference, curve/table, Lab gestures, and Reel release/no backwards jerk. Actual iPhone feel remains a device check.
 - Next: Search and Guide, then study console/settings/profile/progress/notifications, dialogs, and practice presentation.
+
+## Search and Kelvin Guide
+- Search keeps its existing field and filters. A no-result lookup shows one recovery action that clears the query and category and returns to the field; matched results still route to their original destinations.
+- Guide places Ask Kelvin above clearly labeled suggestions, using the shared reading title, visible field focus, and an explicit return from an answer to the suggested questions. Responses, lesson links and offline data are unchanged.
+- These are position and focus cues, not added motion. Explore checks Search and Guide in narrow offline/enlarged/Reduce Motion and dark phone-browser layouts. Real iOS keyboard and VoiceOver remain device checks.
+- Next: study console, settings, profile, progress and notifications.

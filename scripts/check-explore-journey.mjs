@@ -65,9 +65,12 @@ for (const width of only ? [320] : [320, 390]) {
         await check(search);
         assert(await field.evaluate(el => el === document.activeElement), 'Search should focus its input');
         assert(await field.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
+        await click('Gases', search);
         await field.fill('no-such-kelvin-topic');
         await search.getByText('No matches', {exact:true}).waitFor();
-        await click('Clear search', search);
+        await click('Start a new search', search);
+        await page.waitForFunction(() => document.activeElement?.getAttribute('type') === 'search');
+        assert.equal(await button('All',search).getAttribute('aria-pressed'),'true');
         assert.equal(await field.inputValue(), '');
         await click('Chapters',search);
         await field.fill('ozone');
@@ -83,6 +86,31 @@ for (const width of only ? [320] : [320, 390]) {
         await check(gas);
         await close(gas);
         await page.waitForFunction(() => document.activeElement?.id === 'chart-gas-R-32').catch(() => assert.fail('Closing a search-opened gas should focus its directory row'));
+      },
+      Guide: async () => {
+        await click('Study menu');
+        await click('Kelvin Guide', dialog('Study menu'));
+        const guide = dialog('Kelvin Guide');
+        await check(guide);
+        const field = guide.getByRole('textbox',{name:'Ask Kelvin'});
+        const form = button('Ask question', guide);
+        assert.equal(await form.isDisabled(),true);
+        const suggested = guide.getByRole('heading',{name:'Suggested questions'});
+        assert(await suggested.evaluate((heading) => Boolean(
+          heading.compareDocumentPosition(document.querySelector('dialog[open] input[placeholder="Ask about a lesson or tool"]')) & Node.DOCUMENT_POSITION_PRECEDING)),
+          'Ask field comes before the suggestions in visual and keyboard order');
+        await field.fill('what is lab');
+        await field.press('Enter');
+        const answer = guide.getByRole('heading',{name:'Lab is where you try it'});
+        await answer.waitFor();
+        await page.waitForFunction(() => document.activeElement?.textContent === 'Lab is where you try it');
+        await click('Back to suggestions',guide);
+        await suggested.waitFor();
+        await page.waitForFunction(() => document.activeElement?.closest('ul')?.closest('dialog') !== null && Boolean(document.activeElement?.closest('ul')));
+        await click('Can I study offline?',guide);
+        await guide.getByRole('heading',{name:'Keep studying without a connection'}).waitFor();
+        await check(guide);
+        await close(guide);
       },
       Chart: async () => {
         await tab('Chart');

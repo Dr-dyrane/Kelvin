@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { Search, X } from 'lucide-react';
-import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
+import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { searchIdentity } from './studyIdentity.js';
 
@@ -47,6 +47,11 @@ function useSearchViewport(open) {
 export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, human = true, returnFocusRef }) {
   const viewportStyle = useSearchViewport(open);
   const inputRef = useRef(null);
+  function resetLookup() {
+    setQuery('');
+    setScope('All');
+    inputRef.current?.focus({ preventScroll: true });
+  }
   return (
     <ChoiceSheet studyHeight open={open} onClose={onClose} T={T} label="Search Kelvin"
       className="kelvin-search-sheet" viewportStyle={viewportStyle} initialFocusRef={inputRef} returnFocusRef={returnFocusRef}
@@ -99,11 +104,13 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             ))}
           </ul>
         ) : (
-          <StudySection T={T}>
-            <StudyBlockHeading T={T} identity="search" compact quiet heading="h3" title="No matches">
-              <p className={`kelvin-type-caption ${T.sub}`}>Try a shorter search or another category.</p>
+          <div className="kelvin-copy-group px-1 py-3">
+            <StudyBlockHeading T={T} identity="search" compact quiet titleClass="kelvin-type-headline" title="No matches">
+              <p className={`kelvin-type-callout ${T.sub}`}>Try a shorter search or another category.</p>
             </StudyBlockHeading>
-          </StudySection>
+            <button type="button" onClick={resetLookup}
+              className={`kelvin-choice-press kelvin-type-label w-fit min-h-11 rounded-full px-3 ${T.chip}`}>Start a new search</button>
+          </div>
         )}
       </PhasePane>
     </ChoiceSheet>
