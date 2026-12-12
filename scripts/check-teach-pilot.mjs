@@ -37,6 +37,36 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
           parseFloat(getComputedStyle(footer).paddingBottom)>=34];
       });
       assert.deepEqual(evidence,[true,true,true,true,true],name);
+      const edge=await sheet.evaluate(el=>{
+        const body=el.querySelector('.kelvin-choice-sheet-body');
+        const header=el.querySelector('.kelvin-choice-sheet-header');
+        const active=document.activeElement;
+        if(body.contains(active)) active.blur();
+        const original=body.scrollTop;
+        body.scrollTop=75;
+        const scrollable=body.scrollHeight>body.clientHeight+1;
+        const bounds=body.getBoundingClientRect();
+        const fixed=header.getBoundingClientRect();
+        const close=header.querySelector('button:last-child');
+        const hit=close.getBoundingClientRect();
+        const result={
+          overlap:fixed.bottom-bounds.top,
+          mask:getComputedStyle(body).maskImage,
+          blur:getComputedStyle(header,'::before').backdropFilter,
+          keptHeaderTarget:close.contains(document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)),
+          stillScrolls:!scrollable||body.scrollTop>0,
+        };
+        body.scrollTop=original;
+        if(body.contains(active)) active.focus({preventScroll:true});
+        return result;
+      });
+      assert(edge.keptHeaderTarget && edge.stillScrolls, name + ' header controls and native scrolling');
+      if(contrast) {
+        assert(Math.abs(edge.overlap)<1 && edge.mask==='none', name + ' solid high-contrast edge');
+      } else {
+        assert(edge.overlap>=15 && edge.mask.includes('rgba(0, 0, 0, 0) 0px')
+          && edge.blur.includes('blur'), name + ' moving content fades under the pinned header ' + JSON.stringify(edge));
+      }
     };
     const title='From loop to gauges';
     const guide=view(title);
@@ -149,6 +179,12 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await guide.waitFor({state:'detached'});
     await page.waitForFunction(()=>document.activeElement?.textContent.includes('Cycle, chart & gauges'));
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),BASICS_PROGRESS_KEY),before);
+    await click('Start basics');
+    const basics=view('Refrigeration basics');
+    await basics.getByRole('heading',{name:'Where does the heat go?'}).waitFor();
+    await layout('Refrigeration basics');
+    await click(/^Close/,basics);
+    await basics.waitFor({state:'detached'});
     assert.deepEqual(errors,[]);
     console.log(`PASS ${width}px${contrast?' high contrast':''}: one-tap entry, loop, table, gauge example, recall and return focus`);
   } finally {await context.close();}

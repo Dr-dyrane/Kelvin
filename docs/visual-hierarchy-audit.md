@@ -50,3 +50,7 @@ For each affected view, record the visible response and user control, not the nu
 - Quick Round feedback and score use the same reading-title role. Questions, pass thresholds, feedback content, scoring and saved attempts are unchanged. Proctor and Universal required no visual change.
 - The practice journey checks responsive dialogs, native scroll and fade, immediate press versus revealed state, focus and exits to/from references, keep-attempt confirmation, and closed-book answer/flag restoration at 320px offline with 150% text and Reduce Motion and at 390px dark.
 - Main visual coverage is recorded above. Verify live launch/recovery and phone journeys together before handing off remaining physical-device checks.
+
+## Mobile study-sheet header edge
+- iPhone feedback showed a hard cut below the Refrigeration basics heading. Basics, the loop-to-gauges walkthrough, field guides/diagrams and unit topic sheets share an opt-in header fade using the existing edge-glass tokens. The scrollport keeps its reading inset and footer; custom headers, exams, and unrelated sheets are unchanged.
+- High contrast and Reduce Transparency keep a solid boundary, and keyboard focus can disable the content mask. Physical Safari verification remains separate.

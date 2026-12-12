@@ -5,7 +5,7 @@ import { unitTopics } from './unitTopics.js';
 export default function UnitTopicsSheet({ unitId, currentId, T, lens, drafts, mastery, opener, onSelect, onClose }) {
   const unit = unitTopics(unitId, lens);
   if (!unit) return null;
-  return <ChoiceSheet T={T} label={unit.title} side="bottom" className="kelvin-content-sheet"
+  return <ChoiceSheet T={T} fadeTop label={unit.title} side="bottom" className="kelvin-content-sheet"
     subtitle="Lessons in this unit" returnFocusRef={opener} onClose={onClose}>
     <ul className="kelvin-identity-group kelvin-sheet-directory" aria-label="Unit lessons">
       {unit.lessons.map(({ id, number, title, identity }) => {

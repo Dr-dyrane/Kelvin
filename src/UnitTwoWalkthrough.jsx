@@ -79,7 +79,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
     </div>
   </div>;
   const title = full ? 'Full P/T table' : compare ? 'Your answer guide' : checking ? 'Check yourself' : 'From loop to gauges';
-  return <ChoiceSheet T={T} label={title} titleRef={sheetTitle} onBack={back} backLabel={backLabel}
+  return <ChoiceSheet T={T} fadeTop label={title} titleRef={sheetTitle} onBack={back} backLabel={backLabel}
     roomy containPageScroll studyHeight returnFocusRef={returnFocusRef} onClose={onClose}
     onEscape={back} footer={footer}>
     <PhasePane phase={full ? 'full-chart' : checking ? 'check-' + check : current.id} fadeOnly>

@@ -78,3 +78,40 @@
     --kelvin-sheet-scroll-mask: none;
   }
 }
+
+/* Study readers with a pinned header can scroll into its glass edge without
+   changing the resting text inset, footer, or native scroll ownership. */
+@media (width < 48rem) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) {
+    --kelvin-study-header-edge: 1rem;
+  }
+  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body {
+    margin-block-start: calc(-1 * var(--kelvin-study-header-edge));
+    padding-block-start: calc(.25rem + var(--kelvin-study-header-edge));
+    scroll-padding-block-start: calc(.25rem + var(--kelvin-study-header-edge));
+  }
+  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body:not(:has(:focus-visible:not([tabindex="-1"]))) {
+    --kelvin-sheet-scroll-mask: linear-gradient(to bottom,
+      transparent 0, #000 var(--kelvin-study-header-edge), #000 calc(100% - var(--kelvin-sheet-feather)),
+      rgb(0 0 0 / 72%) calc(100% - var(--kelvin-sheet-feather) * .55),
+      rgb(0 0 0 / 20%) calc(100% - var(--kelvin-sheet-feather) * .2), transparent 100%);
+  }
+  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-header {
+    position: relative;
+    z-index: var(--kelvin-z-local-face);
+    isolation: isolate;
+  }
+  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-header::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: auto 0 0;
+    block-size: var(--kelvin-study-header-edge);
+    background-image: linear-gradient(to top, var(--kelvin-edge-stops));
+    -webkit-backdrop-filter: var(--kelvin-edge-blur);
+    backdrop-filter: var(--kelvin-edge-blur);
+    -webkit-mask-image: linear-gradient(to top, var(--kelvin-edge-mask-stops));
+    mask-image: linear-gradient(to top, var(--kelvin-edge-mask-stops));
+  }
+}

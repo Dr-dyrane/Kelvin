@@ -120,7 +120,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     : page === 'check' ? primary(review ? 'Back to results' : index === ROUTE.length - 1 ? 'See what you learned' : `Next: ${ROUTE[index + 1].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
-  return <ChoiceSheet T={T} label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
+  return <ChoiceSheet T={T} fadeTop label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
     onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={back}
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation'
       : review ? 'Back to results' : index > 0 ? 'Previous step' : 'Back to the overview'}

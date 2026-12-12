@@ -20,7 +20,7 @@ function canScrollVertically(target, region, delta) {
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
   children, roomy = false, icon: Icon, header, footer, contentKey, onBack, backLabel, subtitle, titleRef, closeLabel,
-  studyHeight = false, containPageScroll = true, className = '', viewportStyle, initialFocusRef, returnFocusRef,
+  studyHeight = false, fadeTop = false, containPageScroll = true, className = '', viewportStyle, initialFocusRef, returnFocusRef,
 }) {
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -143,7 +143,7 @@ export default function ChoiceSheet({
   const headerContent = custom ? header(dismiss) : null;
   return createPortal(
     <dialog ref={dialog} aria-label={custom ? label : undefined} aria-labelledby={custom ? undefined : id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
-      data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
+      data-fade-top={fadeTop && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell} ${className}`}
       onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); escape(); } }}
       onAnimationEnd={event => {
