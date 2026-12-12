@@ -12,7 +12,7 @@ export default function QuickRoundResult({ T, score, total, next, remaining, bad
       <IdentityOrb T={T} identity={allRight ? 'lessonRemembered' : 'round'}
         className={didReview ? '' : 'kelvin-mission-earned'} />
       <div className={`min-w-0 ${didReview ? '' : 'kelvin-mission-earned'}`}>
-        <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-display tabular-nums">{score} of {total} right</h3>
+        <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-reading-title tabular-nums">{score} of {total} right</h3>
         {daily && week && <p className={`kelvin-type-caption ${T.sub}`}>{practiceGoalLabel(week)}</p>}
       </div>
     </div>

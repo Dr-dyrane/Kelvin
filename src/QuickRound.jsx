@@ -116,7 +116,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
         onClose={onClose}
         onAnother={() => { sfx.tap(); setPracticed({}); setBadgeFor(null); update(startQuickRound(state, missedIds, freshSeed())); }}
       /> : answered ? <>
-        <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
+        <h3 ref={heading} tabIndex={-1} className="kelvin-type-reading-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
         <p className={`kelvin-type-caption ${T.sub}`}>{renderStem(q.shortStem, true)}</p>
         {ROUND_ILLUSTRATION[q.id] && <StudyIllustration id={ROUND_ILLUSTRATION[q.id]} />}
         <div className={`space-y-1 rounded-[20px] p-3 ${right ? 'kelvin-success-glass flex items-start gap-2' : T.C.amber.soft}`}>

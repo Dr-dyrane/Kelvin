@@ -314,7 +314,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
           </div>
         ) : mode === 'practice' && !missingQuestion ? (
           <div className="flex gap-2">
-            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
+            <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx((idx - 1 + pool.length) % pool.length); }} className={`kelvin-choice-press kelvin-practice-prev rounded-full grid place-items-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
             <button type="button" onClick={() => { sfx.tap(); setIdx((idx + 1) % pool.length); }} className={`kelvin-choice-press flex-1 min-w-0 min-h-[44px] rounded-full px-3 kelvin-type-label ${T.primary}`}>Next</button>
           </div>
         ) : null
@@ -447,8 +447,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                       setAns((a) => ({ ...a, [q.id]: i }));
                       sfx.tap();
                     }
-                  }} className={`w-full min-h-11 p-3.5 rounded-2xl text-left kelvin-type-callout flex items-center justify-between gap-2 ${cls}`}>
-                    <span>{o.item}</span>{reveal && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
+                  }} className={`w-full min-h-11 p-3.5 rounded-2xl text-left kelvin-type-callout flex items-center justify-between gap-2 ${mode === 'practice' ? `min-w-0 ${reveal ? '' : 'kelvin-choice-press'}` : ''} ${cls}`}>
+                    <span className={mode === 'practice' ? 'min-w-0 wrap-anywhere' : undefined}>{o.item}</span>{reveal && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
                   </button>
                 );
               })}

@@ -44,3 +44,9 @@ For each affected view, record the visible response and user control, not the nu
 - Reminders distinguishes unverified availability from an explicitly off schedule. Device permission and Home Screen guidance stay visible when applicable. No notification or subscription is requested as part of this pass.
 - Ownership checks cover profile, settings, progress, reset confirmation, offline audio/recovery, and reminder presentation on narrow/enlarged and dark phone-browser layouts.
 - Next: shared dialogs and Drills/Proctor presentation only, with no scoring or question changes.
+
+## Practice, Proctor and shared dialogs
+- An unanswered Drill option and its back control now use the shared press response. Revealed choices stay static and long answers can wrap. The restored mobile Drills fade and progression are unchanged.
+- Quick Round feedback and score use the same reading-title role. Questions, pass thresholds, feedback content, scoring and saved attempts are unchanged. Proctor and Universal required no visual change.
+- The practice journey checks responsive dialogs, native scroll and fade, immediate press versus revealed state, focus and exits to/from references, keep-attempt confirmation, and closed-book answer/flag restoration at 320px offline with 150% text and Reduce Motion and at 390px dark.
+- Main visual coverage is recorded above. Verify live launch/recovery and phone journeys together before handing off remaining physical-device checks.

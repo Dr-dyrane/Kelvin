@@ -100,7 +100,10 @@ for (const width of only ? [320] : [320,390]) {
         await tap('Type I',view('Practice topic'));
         const [first,second] = ALL_TYPE_PRACTICE['Type I'];
         await drills.getByRole('heading',{name:first.stem,exact:true}).waitFor();
-        await tap(first.opts[0],drills);
+        const choice = button(first.opts[0],drills);
+        assert(await choice.evaluate(el => el.classList.contains('kelvin-choice-press')), 'An available drill answer uses immediate press feedback');
+        await choice.tap();
+        assert(!(await choice.evaluate(el => el.classList.contains('kelvin-choice-press'))), 'A revealed answer stays static');
         await visibleFeedback(drills,/That’s right/);
         await close(drills,'Close assessment');
         await page.reload();await applyInsets();
@@ -142,6 +145,7 @@ for (const width of only ? [320] : [320,390]) {
         await answers.first().tap();
         const feedback = round.getByRole('heading',{name:/That’s right|Here’s the clue/});
         const label = await feedback.textContent();
+        assert(await feedback.evaluate(el => el.classList.contains('kelvin-type-reading-title')));
         await close(round,'Close Quick round');
         await launch('Core practice','Quick round · 3 questions');
         await round.getByRole('heading',{name:label,exact:true}).waitFor();
