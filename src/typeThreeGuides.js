@@ -73,3 +73,12 @@ export const PURGE_INSPECTION_EXAMPLE = Object.freeze({
   explanation: 'A low-pressure comfort-cooling chiller holds 100 lb of R-123. Its purge runs more often, but the owner uses the refrigerant service records to calculate the annual leak rate. The result is 12%, above the 10% threshold for this covered chiller.',
   takeaway: 'In this example, there is no qualifying automatic detection system. Section 608 requires a certified technician’s leak inspection each calendar year until records demonstrate a full year without exceeding the rate. Purge frequency alone doesn’t trigger that inspection schedule.',
 });
+
+// Concept-only example. Use the manufacturer's instructions on real equipment.
+export const CHILLER_CHARGE_EXAMPLE = Object.freeze({
+  title: 'Where the charge goes',
+  setup: 'On a training chiller diagram, the evaporator is the shell around the chilled-water tubes. The study outline identifies its charging valve as the place to introduce refrigerant in a centrifugal chiller.',
+  reason: 'If liquid goes into a chiller under deep vacuum, some can boil right away and pull heat out of nearby water. Vapor first raises refrigerant pressure without that initial rush of boiling liquid, helping protect the tubes from freezing.',
+  takeaway: 'Evaporator charging valve tells you where. Vapor first tells you the order. A real machine’s ports, charge, and limits come from the manufacturer’s instructions.',
+  source: 'https://www.epa.gov/section608/test-topics#type3',
+});

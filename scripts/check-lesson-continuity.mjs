@@ -167,6 +167,12 @@ try {
             await tap(opener);
             const child = page.locator('dialog[open]');
             await layout(child, lesson.id + ' detail');
+            if (openerLabel === 'Where the charge goes') {
+              const caseStudy = child.getByRole('region', { name: 'Worked chiller charging example' });
+              await caseStudy.getByText(/evaporator charging valve tells you where/i).waitFor();
+              await caseStudy.getByText(/vapor first tells you the order/i).waitFor();
+              await caseStudy.getByRole('link', { name: 'EPA chiller study topics' }).waitFor();
+            }
             if (openerLabel === 'When the needle moves back') {
               const example = child.getByRole('region', { name: 'Worked recovery example' });
               await example.getByText(/10 to 8 in. Hg vacuum/).waitFor();

@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { CHILLER_CHARGE_EXAMPLE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
@@ -44,6 +44,15 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       </div>
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
+      {item.id === 'type3-freeze' && <StudyDisclosure T={T} label={CHILLER_CHARGE_EXAMPLE.title}>
+        <section aria-label="Worked chiller charging example" className="kelvin-study-flow">
+          <p className="kelvin-type-body">{CHILLER_CHARGE_EXAMPLE.setup}</p>
+          <p className={`kelvin-type-callout ${T.sub}`}>{CHILLER_CHARGE_EXAMPLE.reason}</p>
+          <p className="kelvin-type-callout">{CHILLER_CHARGE_EXAMPLE.takeaway}</p>
+          <a href={CHILLER_CHARGE_EXAMPLE.source} target="_blank" rel="noreferrer"
+            className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA chiller study topics</a>
+        </section>
+      </StudyDisclosure>}
       {item.id === 'type3-purge' && <StudyDisclosure T={T} label={PURGE_INSPECTION_EXAMPLE.title}>
         <p className="kelvin-type-body">{PURGE_INSPECTION_EXAMPLE.explanation}</p>
         <p className={`kelvin-type-callout ${T.sub}`}>{PURGE_INSPECTION_EXAMPLE.takeaway}</p>
