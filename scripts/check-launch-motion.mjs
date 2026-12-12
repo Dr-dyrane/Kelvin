@@ -20,7 +20,8 @@ for (const reduced of [false,true]) {
           const s=getComputedStyle(host), mark=host.querySelector('.kelvin-boot-mark');
           window.launchTrace.push({opacity:+s.opacity, handoff:host.hasAttribute('data-handoff'),
             ready:!document.documentElement.hasAttribute('data-kelvin-loading') && Boolean(root?.firstElementChild),
-            pointers:s.pointerEvents, inert:host.inert, settle:getComputedStyle(mark).animationName});
+            pointers:s.pointerEvents, inert:host.inert, settle:getComputedStyle(mark).animationName,
+            settleState:mark.getAnimations().find(a=>a.animationName==='kelvin-boot-settle')?.playState});
         }
         requestAnimationFrame(measure);
       }
@@ -46,6 +47,7 @@ for (const reduced of [false,true]) {
     } else {
       assert(frames.some(f=>f.settle==='kelvin-boot-settle'),'the startup mark settles once');
       assert(frames.some(f=>f.handoff&&f.opacity>0&&f.opacity<1),'measure intermediate opacity, not a hard cut');
+      assert(frames.filter(f=>f.handoff).every(f=>f.settleState==='finished'),'the K is fully settled throughout the fade');
       assert(frames.filter(f=>f.handoff).every(f=>f.ready&&f.inert&&f.pointers==='none'),
         'every fading frame already has the styled, usable app beneath it');
     }
@@ -55,6 +57,35 @@ for (const reduced of [false,true]) {
     await page.reload();
     await menu.waitFor();
     await boot.waitFor({state:'detached'});
+    if (!reduced) {
+      // A fast reopening can render before the mark has settled. Hold just
+      // the CSS animation so the order remains deterministic even in CI.
+      await page.addInitScript(()=>{
+        const observer=new MutationObserver(()=>{
+          const host=document.getElementById('kelvin-boot');
+          const mark=host?.querySelector('.kelvin-boot-mark');
+          const settle=mark?.getAnimations().find(a=>a.animationName==='kelvin-boot-settle');
+          if (!settle) return;
+          observer.disconnect();
+          settle.pause();
+          const ready=new MutationObserver(()=>{
+            if (document.documentElement.hasAttribute('data-kelvin-loading')) return;
+            ready.disconnect();
+            setTimeout(()=>{
+              window.heldAtReady=host.isConnected&&!host.hasAttribute('data-handoff')
+                && getComputedStyle(host).opacity==='1' && host.inert;
+              settle.finish();
+            },25);
+          });
+          ready.observe(document.documentElement,{attributes:true,attributeFilter:['data-kelvin-loading']});
+        });
+        observer.observe(document,{subtree:true,childList:true});
+      });
+      await page.reload();
+      await menu.waitFor();
+      await boot.waitFor({state:'detached'});
+      assert.equal(await page.evaluate(()=>window.heldAtReady),true,'a ready app waits for the unfinished entrance before fading');
+    }
     console.log(`PASS ${reduced?'Reduce Motion':'animated'} launch, delayed styles and offline reopening`);
   } finally {await context.close();}
 }

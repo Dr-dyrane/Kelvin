@@ -84,7 +84,7 @@
         color: #fff;
         font: inherit;
       }
-      #kelvin-boot[data-handoff] { pointer-events: none; }
+      #kelvin-boot[data-app-ready] { pointer-events: none; }
       @media (prefers-reduced-motion: no-preference) {
         .kelvin-boot-mark {
           animation: kelvin-boot-settle var(--kelvin-motion-soft-press, 180ms) var(--kelvin-ease-settle, cubic-bezier(.22,1,.36,1)) both;
@@ -181,22 +181,32 @@
           clearTimeout(stalled);
           document.removeEventListener('error', onError, true);
           window.removeEventListener('vite:preloadError', onError);
-          if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
-            || document.hidden) {
-            host.remove();
-            return;
-          }
+          const allowMotion = () => !document.hidden
+            && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches;
+          if (!allowMotion()) { host.remove(); return; }
           // The styled app is already mounted; the overlay never gates input.
           if (host.contains(document.activeElement)) document.activeElement.blur();
           host.inert = true;
           host.setAttribute('aria-hidden', 'true');
-          host.dataset.handoff = '';
-          const cleanup = setTimeout(() => host.remove(), 360);
-          host.addEventListener('animationend', event => {
-            if (event.target !== host || event.animationName !== 'kelvin-boot-handoff') return;
-            clearTimeout(cleanup);
-            host.remove();
-          });
+          host.dataset.appReady = '';
+          function fade() {
+            if (!host.isConnected || host.hasAttribute('data-handoff')) return;
+            if (!allowMotion()) { host.remove(); return; }
+            host.dataset.handoff = '';
+            const cleanup = setTimeout(() => host.remove(), 360);
+            host.addEventListener('animationend', event => {
+              if (event.target !== host || event.animationName !== 'kelvin-boot-handoff') return;
+              clearTimeout(cleanup);
+              host.remove();
+            });
+          }
+          const settle = host.querySelector('.kelvin-boot-mark').getAnimations?.()
+            .find(animation => animation.animationName === 'kelvin-boot-settle');
+          if (!settle || settle.playState === 'finished') { fade(); return; }
+          // Wait only for the remaining entrance motion, not a second dwell.
+          const settleGuard = setTimeout(fade, 320);
+          const settled = () => { clearTimeout(settleGuard); fade(); };
+          settle.finished.then(settled, settled);
         }
         const observer = new MutationObserver(handoff);
         observer.observe(root, { attributes: true, attributeFilter: ['data-kelvin-loading'] });
