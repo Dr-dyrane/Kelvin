@@ -25,15 +25,16 @@ const input = 'kelvin-study-field block min-h-11 w-full min-w-0 rounded-xl px-3 
 export function HubNavigation({ T, current, onChoose, themeMode }) {
   return <>
     <nav aria-label="Personal study" className="kelvin-identity-group kelvin-sheet-directory">
-    {HUB_NAV.map(([id, title, identity]) => <IdentityRow key={id} T={T} identity={identity}
-      title={title} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
-      onClick={event => onChoose(id, event)} />)}
-    {themeMode && <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />}
+      {HUB_NAV.map(([id, title, identity]) => <IdentityRow key={id} T={T} identity={identity}
+        title={title} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
+        onClick={event => onChoose(id, event)} />)}
+      {themeMode && <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />}
     </nav>
-    <footer className={`px-3 pt-2 pb-1 kelvin-type-caption ${T.sub}`} aria-label="About Kelvin">
-      <p className="kelvin-type-label">Kelvin</p>
-      <p>Made by dyrane</p>
-      <p className="tabular-nums">Version {__KELVIN_RELEASE__}</p>
+    <footer className={`px-2 pt-4 pb-1 text-center kelvin-type-small ${T.muted}`} aria-label="About Kelvin">
+      <p className="tabular-nums">
+        <span>Kelvin</span>{' · '}<span className="whitespace-nowrap">Made by dyrane</span>{' · '}
+        <span className="whitespace-nowrap">Version {__KELVIN_RELEASE__}</span>
+      </p>
     </footer>
   </>;
 }

@@ -21,7 +21,14 @@ try {
     for(const text of ['Kelvin','Made by dyrane','Version '+version]) await about.getByText(text,{exact:true}).waitFor();
     assert(await about.evaluate(el=>{
       const pane=el.closest('[data-kelvin-sheet-scroll]')??el.parentElement;
-      return pane.scrollWidth<=pane.clientWidth+1;
+      const style=getComputedStyle(el);
+      const menu=el.previousElementSibling;
+      const text=el.querySelector('p');
+      const compact = text.getBoundingClientRect().height <= 2 * parseFloat(style.lineHeight) + 1;
+      return pane.scrollWidth<=pane.clientWidth+1 && style.textAlign==='center'
+        && parseFloat(style.fontSize)<parseFloat(getComputedStyle(menu.querySelector('button .kelvin-type-label')??menu).fontSize)
+        && el.classList.contains('kelvin-copy-muted') && compact
+        && el.getBoundingClientRect().top>=menu.getBoundingClientRect().bottom;
     }));
     await context.close();
     console.log('PASS '+width+'px offline: attribution and loaded release '+version);
