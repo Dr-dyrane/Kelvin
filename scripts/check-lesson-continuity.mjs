@@ -164,6 +164,7 @@ try {
             await button(type, 'When passive recovery is allowed').waitFor();
           }
           if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
+          if (lesson.id === 'small-safety') await button(type, 'Try a nameplate').waitFor();
 
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
@@ -189,6 +190,14 @@ try {
             if (openerLabel === 'When passive recovery is allowed') {
               await child.getByRole('region', {name:'Worked recovery equipment example'}).getByText(/pump-out unit permanently attached/).waitFor();
               await child.getByText(/Exactly 15 lb is not over/).waitFor();
+            }
+            if (openerLabel === 'Try a nameplate') {
+              const worked = child.getByRole('region', {name:'Refrigerant label check'});
+              await worked.getByText(/faded label reads HFC-134a/).waitFor();
+              await tap(button(worked,'R-12'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked,'R-134a'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'What the room alarm means') {
               const worked = child.getByRole('region', { name: 'Worked chiller alarm example' });

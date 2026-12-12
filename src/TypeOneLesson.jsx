@@ -2,6 +2,7 @@ import { useId, useRef } from 'react';
 import { ClipboardCheck, ClipboardList, FileCheck2, Flame, Refrigerator, Tag, Unplug } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import TypeVisual from './TypeVisual.jsx';
+import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
@@ -140,6 +141,14 @@ function RefrigerantNameplates({ T }) {
     <p className="kelvin-type-callout">Missing or conflicting labels? Check the model’s service documentation and any documented retrofit. Don’t guess from the appliance’s age, oil, or a single pressure reading.</p>
     <StudyDisclosure T={T} label="Why the oil matters">
       <p className="kelvin-type-callout">Older R-12 systems often used mineral oil. Many household R-134a compressors use polyolester (POE). That difference matters for compatibility, but oil alone doesn’t tell you which refrigerant is inside.</p>
+    </StudyDisclosure>
+    <StudyDisclosure T={T} label="Try a nameplate">
+      <section aria-label="Refrigerant label check" className="kelvin-study-flow">
+        <LessonTransferCheck T={T}
+          prompt="A faded label reads HFC-134a. Which refrigerant does that label identify?"
+          options={[[false,'R-12'],[true,'R-134a']]}
+          explanation="HFC-134a and R-134a name the same refrigerant. R-12 is CFC-12. A label identifies the specified refrigerant; it isn’t permission to swap one for another." />
+      </section>
     </StudyDisclosure>
     <StudyDisclosure T={T} label="Why heat still matters" shortcut="safety">
       <TypeOneWorkedCase T={T} example={TYPE_ONE_HEAT_EXAMPLE} />
