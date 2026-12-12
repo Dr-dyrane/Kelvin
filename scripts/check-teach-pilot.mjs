@@ -65,7 +65,7 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
       const art = el.querySelector('.kelvin-heat-preview');
       return [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('h1')).fontWeight,
         getComputedStyle(art).backgroundColor !== 'rgba(0, 0, 0, 0)', document.documentElement.scrollWidth <= innerWidth + 1];
-    }), ['rgba(0, 0, 0, 0)', '400', true, true], 'Path title stays on the canvas while the art has a defined tile');
+    }), ['rgba(0, 0, 0, 0)', '600', true, true], 'Path title stays on the canvas while the art has a defined tile');
 
     await button('Cycle, chart & gauges').focus();
     await button('Cycle, chart & gauges').press('Enter');

@@ -89,6 +89,7 @@ test('the shared primary and quiet icon roles retain contrast in all themes', ()
     assert.ok(ratio(resolve(palette,'quiet-orb-ink'),resolve(palette,'quiet-orb-fill')) >= 4.5);
   }
   assert.match(read('typography.css'), /\.kelvin-type-screen \{[^}]*font-weight: var\(--kelvin-weight-regular\)/);
+  assert.match(read('typography.css'), /\.kelvin-type-hero \{[^}]*font-weight: var\(--kelvin-weight-semibold\)/);
   assert.match(read('SheetNavigation.jsx'), /kelvin-type-sheet-title/);
   assert.match(read('learningUI.jsx'), /kelvin-type-screen/);
 });

@@ -35,14 +35,16 @@
 }
 
 @layer components {
-  .kelvin-type-screen {
+  .kelvin-type-screen,
+  .kelvin-type-hero {
     font-size: var(--kelvin-size-screen);
-    font-weight: var(--kelvin-weight-regular);
     line-height: 1.12;
     letter-spacing: -.025em;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
+  .kelvin-type-screen { font-weight: var(--kelvin-weight-regular); }
+  .kelvin-type-hero { font-weight: var(--kelvin-weight-semibold); }
   .kelvin-type-sheet-title {
     font-size: var(--kelvin-size-sheet-title);
     font-weight: var(--kelvin-weight-regular);

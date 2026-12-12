@@ -32,14 +32,9 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
   return <MissionFrame label={`${track.section} study`}>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className={`kelvin-type-caption ${T.muted}`}>
-        {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
-      </span>
-      <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{progress.finished}/{track.lessons.length} finished</span>
-    </div>
+    {lesson && <p className={`kelvin-type-caption ${T.muted}`}>{progress.resuming ? 'In progress' : 'Next lesson'}</p>}
     <StudyBlockHeading T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} heading="h1"
-      title={lesson ? lesson.title : `${track.section} lessons finished`} titleClass="kelvin-type-screen">
+      title={lesson ? lesson.title : `${track.section} lessons finished`} titleClass="kelvin-type-hero">
       <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
         {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
       </p>
@@ -53,7 +48,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, done, total, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onWalkthrough, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onWalkthrough, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -63,7 +58,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
   if (basicsPrimary) return <MissionFrame onWalkthrough={onWalkthrough}>
-    <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
+    <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
     </StudyBlockHeading>
     <HeatFlowPreview expanded={paged} />
@@ -72,12 +67,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
 
   return (
     <MissionFrame onBasics={onBasics} onWalkthrough={onWalkthrough}>
-      {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`kelvin-type-caption ${T.muted}`}>
-          {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}
-        </span>
-        {done > 0 && <span className="kelvin-type-caption tabular-nums">{done}/{total} finished</span>}
-      </div>}
+      {!resumed && !complete && <p className={`kelvin-type-caption ${T.muted}`}>
+        {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : course ? 'Next mission' : 'Next lesson'}
+      </p>}
       {completedFirst && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You spotted the clue on a new machine.' : result.needsPractice ? 'Good practice. Weight alone doesn’t settle it.' : 'Mission finished.'}
       </p>}
@@ -86,8 +78,8 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
       </p>}
       <StudyBlockHeading T={T} heading="h1" identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
         title={recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
-        titleClass="kelvin-type-screen">
-        <p className={`kelvin-type-caption ${T.sub}`}>
+        titleClass="kelvin-type-hero">
+        <p className={`kelvin-type-caption ${resumed && focus !== 'resume' ? T.muted : T.sub}`}>
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
             : complete ? handoff.detail
             : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
@@ -96,7 +88,6 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
             : first ? 'See what makes one AC a small appliance.'
             : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
         </p>
-        {resumed && done > 0 && <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{done}/{total} finished</span>}
       </StudyBlockHeading>
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}

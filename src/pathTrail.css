@@ -224,7 +224,8 @@
 
 @layer components {
   .kelvin-path-hero-page { display: contents; }
-  .kelvin-path-canvas-copy :is(.kelvin-type-screen, .kelvin-path-story-title),
+  .kelvin-path-canvas-copy .kelvin-path-story-title { font-weight: var(--kelvin-weight-medium); }
+  .kelvin-path-canvas-copy .kelvin-type-screen,
   .kelvin-chart-directory .kelvin-type-screen {
     font-weight: var(--kelvin-weight-regular);
   }

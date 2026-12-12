@@ -794,7 +794,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               ) : <>
                 <PathMissionCard T={T} paged={!wide} focus={focus} label={missionLabel}
                   chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
-                  done={doneCount} total={CORE_PATH.length} actionRef={pathAction}
+                  actionRef={pathAction}
                   onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
                   onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
                   remembered={recalledId ? recallTitle(recalledId) : undefined}
