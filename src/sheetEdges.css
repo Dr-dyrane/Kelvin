@@ -79,39 +79,48 @@
   }
 }
 
-/* Study readers with a pinned header can scroll into its glass edge without
-   changing the resting text inset, footer, or native scroll ownership. */
+/* Study readers scroll under translucent edges on both pinned controls.
+   Offset the excess with padding so opening and end-of-scroll insets stay put. */
 @media (width < 48rem) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
-  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) {
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) {
     --kelvin-study-header-edge: 1rem;
+    --kelvin-study-footer-edge: 0px;
   }
-  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body {
-    margin-block-start: calc(-1 * var(--kelvin-study-header-edge));
-    padding-block-start: calc(.25rem + var(--kelvin-study-header-edge));
-    scroll-padding-block-start: calc(.25rem + var(--kelvin-study-header-edge));
+  .kelvin-choice-sheet[data-fade-edges][data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) {
+    --kelvin-study-footer-edge: 1.25rem;
   }
-  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body:not(:has(:focus-visible:not([tabindex="-1"]))) {
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body {
+    margin-block: calc(-1 * var(--kelvin-study-header-edge)) calc(-1 * var(--kelvin-study-footer-edge));
+    padding-block: calc(.25rem + var(--kelvin-study-header-edge)) calc(var(--kelvin-sheet-tail) + var(--kelvin-study-footer-edge));
+    scroll-padding-block: calc(.25rem + var(--kelvin-study-header-edge)) calc(var(--kelvin-sheet-tail) + var(--kelvin-study-footer-edge));
+  }
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body:not(:has(:focus-visible:not([tabindex="-1"]))) {
+    --kelvin-study-exit-fade: max(var(--kelvin-sheet-feather), var(--kelvin-study-footer-edge));
     --kelvin-sheet-scroll-mask: linear-gradient(to bottom,
-      transparent 0, #000 var(--kelvin-study-header-edge), #000 calc(100% - var(--kelvin-sheet-feather)),
-      rgb(0 0 0 / 72%) calc(100% - var(--kelvin-sheet-feather) * .55),
-      rgb(0 0 0 / 20%) calc(100% - var(--kelvin-sheet-feather) * .2), transparent 100%);
+      transparent 0, #000 var(--kelvin-study-header-edge), #000 calc(100% - var(--kelvin-study-exit-fade)), transparent 100%);
   }
-  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-header {
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-footer) {
     position: relative;
     z-index: var(--kelvin-z-local-face);
     isolation: isolate;
   }
-  .kelvin-choice-sheet[data-fade-top]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-header::before {
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-footer)::before {
+    --kelvin-study-edge-direction: top;
     content: "";
     position: absolute;
     pointer-events: none;
     z-index: -1;
     inset: auto 0 0;
     block-size: var(--kelvin-study-header-edge);
-    background-image: linear-gradient(to top, var(--kelvin-edge-stops));
+    background-image: linear-gradient(to var(--kelvin-study-edge-direction), var(--kelvin-edge-stops));
     -webkit-backdrop-filter: var(--kelvin-edge-blur);
     backdrop-filter: var(--kelvin-edge-blur);
-    -webkit-mask-image: linear-gradient(to top, var(--kelvin-edge-mask-stops));
-    mask-image: linear-gradient(to top, var(--kelvin-edge-mask-stops));
+    -webkit-mask-image: linear-gradient(to var(--kelvin-study-edge-direction), var(--kelvin-edge-mask-stops));
+    mask-image: linear-gradient(to var(--kelvin-study-edge-direction), var(--kelvin-edge-mask-stops));
+  }
+  .kelvin-choice-sheet[data-fade-edges]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-footer::before {
+    --kelvin-study-edge-direction: bottom;
+    inset-block: 0 auto;
+    block-size: var(--kelvin-study-footer-edge);
   }
 }

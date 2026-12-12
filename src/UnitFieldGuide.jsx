@@ -146,7 +146,7 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack 
   const backLabel = pickingGas ? 'Back to reference' : phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools';
 
   return (
-    <ChoiceSheet T={T} fadeTop label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
+    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
       onBack={phase !== 'example' ? back : onBack} backLabel={phase === 'example' ? 'Back to study diagrams' : backLabel}
       onClose={onClose} onEscape={phase === 'example' ? undefined : back} returnFocusRef={returnFocusRef}>
       <section ref={pane} tabIndex={-1} aria-label={title} className="min-w-0 space-y-2 focus:outline-none">
@@ -173,7 +173,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   if (guideId === BASICS_ENTRY) return <RefrigerationBasics progress={basicsProgress} onProgress={onBasicsProgress} onFinish={onFinishBasics} onContinue={onContinueBasics} onMiss={onBasicsMiss} {...{ T, sfx, lens, onClose, returnFocusRef }} />;
   if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef, onBack }} />;
   if (guideId === 'index') return (
-    <ChoiceSheet T={T} fadeTop label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
+    <ChoiceSheet T={T} fadeEdges label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <div className="kelvin-identity-group kelvin-sheet-directory" ref={el => {
         if (el && restoreGuide) queueMicrotask(() => el.querySelector(`[data-identity-action="${restoreGuide}"]`)?.focus({ preventScroll: true }));
       }}>
@@ -187,7 +187,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   const { title, chapter, stage } = GUIDES.find(guide => guide.id === guideId);
   if (guideId === 'pt') return <PressureGuide {...{ T, sfx, lens, chapter, onClose, returnFocusRef, onBack }} />;
   return (
-    <ChoiceSheet T={T} fadeTop label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
+    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
       className={guideId === 'machines' ? 'kelvin-content-sheet' : ''} onBack={onBack} backLabel="Back to study diagrams">
       {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
         : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />}

@@ -9,7 +9,7 @@ const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 try {
 for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
   const narrow = width === 320;
-  const context = await browser.newContext({viewport:{width,height:narrow?640:830},isMobile:true,hasTouch:true,
+  const context = await browser.newContext({viewport:{width,height:narrow?640:710},isMobile:true,hasTouch:true,
     colorScheme:narrow?'light':'dark',reducedMotion:narrow?'reduce':'no-preference'});
   try {
     const page = await context.newPage();
@@ -49,10 +49,20 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
         const fixed=header.getBoundingClientRect();
         const close=header.querySelector('button:last-child');
         const hit=close.getBoundingClientRect();
+        const footer=el.querySelector('.kelvin-choice-sheet-footer');
+        const footerTop=footer.getBoundingClientRect().top;
+        const primary=footer.querySelector('button:not(:disabled)');
+        const primaryRect=primary?.getBoundingClientRect();
+        const footerButtonReachable=!primary || primary.contains(document.elementFromPoint(primaryRect.x+primaryRect.width/2,primaryRect.y+primaryRect.height/2));
+        const footerOverlap=bounds.bottom-footerTop;
+        const footerBlur=getComputedStyle(footer,'::before').backdropFilter;
+        body.scrollTop=body.scrollHeight;
+        const tail=parseFloat(getComputedStyle(body).paddingBottom);
         const result={
           overlap:fixed.bottom-bounds.top,
           mask:getComputedStyle(body).maskImage,
           blur:getComputedStyle(header,'::before').backdropFilter,
+          footerOverlap, footerBlur, footerButtonReachable, canClearFooter:tail>footerOverlap,
           keptHeaderTarget:close.contains(document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)),
           stillScrolls:!scrollable||body.scrollTop>0,
         };
@@ -60,12 +70,12 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
         if(body.contains(active)) active.focus({preventScroll:true});
         return result;
       });
-      assert(edge.keptHeaderTarget && edge.stillScrolls, name + ' header controls and native scrolling');
+      assert(edge.keptHeaderTarget && edge.stillScrolls && edge.footerButtonReachable && edge.canClearFooter, name + ' header controls and native scrolling');
       if(contrast) {
-        assert(Math.abs(edge.overlap)<1 && edge.mask==='none', name + ' solid high-contrast edge');
+        assert(Math.abs(edge.overlap)<1 && Math.abs(edge.footerOverlap)<1 && edge.mask==='none', name + ' solid high-contrast edge');
       } else {
         assert(edge.overlap>=15 && edge.mask.includes('rgba(0, 0, 0, 0) 0px')
-          && edge.blur.includes('blur'), name + ' moving content fades under the pinned header ' + JSON.stringify(edge));
+          && edge.blur.includes('blur') && edge.footerOverlap>=19 && edge.footerBlur.includes('blur'), name + ' moving content fades under the pinned header ' + JSON.stringify(edge));
       }
     };
     const title='From loop to gauges';
@@ -187,6 +197,14 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     const basics=view('Refrigeration basics');
     await basics.getByRole('heading',{name:'Where does the heat go?'}).waitFor();
     await layout('Refrigeration basics');
+    await click('Back to the overview',basics);
+    await basics.getByRole('heading',{name:'See how an AC moves heat'}).waitFor();
+    const freshTop=await basics.evaluate(el=>{
+      const body=el.querySelector('.kelvin-choice-sheet-body');
+      return [body.scrollTop, el.querySelector('h3').getBoundingClientRect().top-el.querySelector('header').getBoundingClientRect().bottom];
+    });
+    assert.equal(freshTop[0],0);
+    assert(freshTop[1]>=0,'The opening title must be below the pinned header at rest');
     await click(/^Close/,basics);
     await basics.waitFor({state:'detached'});
     assert.deepEqual(errors,[]);

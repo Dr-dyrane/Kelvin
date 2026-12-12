@@ -20,9 +20,10 @@ function canScrollVertically(target, region, delta) {
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
   children, roomy = false, icon: Icon, header, footer, contentKey, onBack, backLabel, subtitle, titleRef, closeLabel,
-  studyHeight = false, fadeTop = false, containPageScroll = true, className = '', viewportStyle, initialFocusRef, returnFocusRef,
+  studyHeight = false, fadeEdges = false, containPageScroll = true, className = '', viewportStyle, initialFocusRef, returnFocusRef,
 }) {
   const dialog = useRef(null);
+  const scrollBody = useRef(null);
   const heading = useRef(null);
   const opener = useRef(null);
   const id = useId();
@@ -118,6 +119,9 @@ export default function ChoiceSheet({
     window.addEventListener('wheel', keepScrollInBody, { passive: false, capture: true });
     window.addEventListener('touchmove', keepScrollInBody, { passive: false, capture: true });
     (initialFocusRef?.current ?? heading.current ?? el).focus({ preventScroll: true });
+    // The dialog's native autofocus can move its scrollport before the
+    // intentional heading focus runs. A newly opened reader starts at the top.
+    if (fadeEdges && scrollBody.current) scrollBody.current.scrollTop = 0;
     return () => {
       preference.removeEventListener?.('change', stopIfReduced);
       if (containPageScroll) window.removeEventListener('touchstart', trackTouch, true);
@@ -136,14 +140,14 @@ export default function ChoiceSheet({
         });
       }
     };
-  }, [open, initialFocusRef, returnFocusRef, containPageScroll]);
+  }, [open, initialFocusRef, returnFocusRef, containPageScroll, fadeEdges]);
 
   if (!open || typeof document === 'undefined') return null;
   const custom = typeof header === 'function';
   const headerContent = custom ? header(dismiss) : null;
   return createPortal(
     <dialog ref={dialog} aria-label={custom ? label : undefined} aria-labelledby={custom ? undefined : id} data-side={side} data-roomy={roomy || undefined} data-closing={closing || undefined}
-      data-fade-top={fadeTop && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
+      data-fade-edges={fadeEdges && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footer) || undefined} style={viewportStyle}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell} ${className}`}
       onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); escape(); } }}
       onAnimationEnd={event => {
@@ -199,7 +203,7 @@ export default function ChoiceSheet({
             headingRef={element => { heading.current = element; if (titleRef) titleRef.current = element; }}
             subtitle={subtitle} icon={Icon} onBack={onBack} backLabel={backLabel} closeLabel={closeLabel}
             onClose={dismiss} scrollRegion={studyHeight} />}
-      <div key={contentKey} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body kelvin-balanced-sheet-body min-w-0">{children}</div>
+      <div key={contentKey} ref={scrollBody} data-kelvin-sheet-scroll className="kelvin-choice-sheet-body kelvin-balanced-sheet-body min-w-0">{children}</div>
       {footer && <footer data-kelvin-sheet-scroll className="kelvin-choice-sheet-footer">{footer}</footer>}
     </dialog>, document.body
   );

@@ -78,7 +78,8 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     // Reveal it in the sheet only; leave keyboard focus on the chosen answer.
     const bounds = scroller.getBoundingClientRect();
     const rect = feedback.getBoundingClientRect();
-    const offset = Math.min(rect.bottom - bounds.bottom + 8, rect.top - bounds.top - 8);
+    const footerTop = scroller.parentElement.querySelector('.kelvin-choice-sheet-footer')?.getBoundingClientRect().top ?? bounds.bottom;
+    const offset = Math.min(rect.bottom - Math.min(footerTop, bounds.bottom) + 8, rect.top - bounds.top - 8);
     if (offset > 0) scroller.scrollBy({ top: offset, behavior: 'instant' });
   }, [attempt, page]);
   function dispatch(action) {
@@ -119,7 +120,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     : page === 'check' ? primary(review ? 'Back to results' : nextIndex === null ? 'See what you learned' : `Next: ${ROUTE[nextIndex].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
-  return <ChoiceSheet T={T} fadeTop label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
+  return <ChoiceSheet T={T} fadeEdges label={label} side="right" roomy containPageScroll studyHeight={!compact} className={compact ? "kelvin-content-sheet" : ""} contentKey={key} footer={footer}
     onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={back}
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation'
       : review ? 'Back to results' : index > 0 ? 'Previous step' : 'Back to the overview'}
