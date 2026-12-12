@@ -272,7 +272,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const clearReference = () => { setTool(null); setShowGrid(false); };
 
   return (
-    <ChoiceSheet open={open} studyHeight containPageScroll={mode === 'practice'} className={mode === 'practice' ? `kelvin-practice-sheet ${!showingReference && !missingQuestion ? 'kelvin-practice-bleed' : ''}` : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
+    <ChoiceSheet open={open} studyHeight className={mode === 'practice' ? 'kelvin-practice-sheet' : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={onClose} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={!confirmRestart && showingReference ? referenceTitle : confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       onBack={!confirmRestart && showingReference ? showingResources ? backFromResources : clearReference : undefined}
       backLabel={submitted && mode === 'proctor' && !showingResources ? 'Back to results' : 'Back to question'}
