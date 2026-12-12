@@ -64,6 +64,32 @@ for (const width of only ? [320] : [320,390]) {
       Drills: async () => {
         await tap('Drills & Proctor');
         await fit(drills,'Practice');
+        const edges = await drills.evaluate(el => {
+          const head = el.querySelector('header'), pane = el.querySelector('.kelvin-choice-sheet-body');
+          const foot = el.querySelector('footer'), box = pane.getBoundingClientRect();
+          return {
+            top: Math.round(head.getBoundingClientRect().bottom - box.top),
+            bottom: Math.round(box.bottom - foot.getBoundingClientRect().top),
+            headerBlur: getComputedStyle(head, '::before').backdropFilter,
+            footerBlur: getComputedStyle(foot, '::before').backdropFilter,
+            mask: getComputedStyle(pane).maskImage,
+          };
+        });
+        assert.equal(edges.top,20);
+        assert.equal(edges.bottom,20);
+        assert.match(edges.headerBlur,/blur/);
+        assert.match(edges.footerBlur,/blur/);
+        assert.match(edges.mask,/linear-gradient/);
+        await drills.evaluate(el => {
+          const body = el.querySelector('.kelvin-choice-sheet-body');
+          body.scrollTop = body.scrollHeight;
+        });
+        if (narrow) assert(await drills.evaluate(el => {
+          const pane = el.querySelector('.kelvin-choice-sheet-body');
+          const last = el.querySelector('.kelvin-practice-question > .space-y-2 > button:last-child');
+          return pane.scrollTop > 0 && last.getBoundingClientRect().bottom <= el.querySelector('footer').getBoundingClientRect().top;
+        }), 'last answer must clear the pinned footer after scrolling');
+
         await tap('Practice resources', drills);
         await fit(view('Practice resources'),'Practice resources');
         await tap('Back to question',view('Practice resources'));

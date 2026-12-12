@@ -35,3 +35,46 @@
     :is(.kelvin-choice-sheet-body, .kelvin-native-sheet-body) { --kelvin-sheet-scroll-mask: none; }
   }
 }
+
+/* Assessments have pinned controls at both ends. Let the moving question
+   extend beneath each one, and keep the original reading and focus insets. */
+@media (width < 48rem) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+  .kelvin-practice-bleed[data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) {
+    --kelvin-practice-edge: 20px;
+  }
+  .kelvin-practice-bleed[data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-body {
+    margin-block: calc(0px - var(--kelvin-practice-edge));
+    padding-block-start: calc(.25rem + var(--kelvin-practice-edge));
+    padding-block-end: calc(var(--kelvin-sheet-tail) + var(--kelvin-practice-edge));
+    scroll-padding-block: calc(.25rem + var(--kelvin-practice-edge)) calc(var(--kelvin-sheet-tail) + var(--kelvin-practice-edge));
+    --kelvin-sheet-scroll-mask: linear-gradient(to bottom, transparent 0, #000 var(--kelvin-practice-edge),
+      #000 calc(100% - var(--kelvin-practice-edge)), transparent 100%);
+  }
+  .kelvin-practice-bleed[data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-footer) {
+    position: relative;
+    z-index: var(--kelvin-z-local-face);
+    isolation: isolate;
+  }
+  .kelvin-practice-bleed[data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) > :is(.kelvin-choice-sheet-header, .kelvin-choice-sheet-footer)::before {
+    --kelvin-edge-blend-direction: top;
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--kelvin-practice-edge);
+    background-image: linear-gradient(to var(--kelvin-edge-blend-direction), var(--kelvin-edge-stops));
+    -webkit-backdrop-filter: var(--kelvin-edge-blur);
+    backdrop-filter: var(--kelvin-edge-blur);
+    -webkit-mask-image: linear-gradient(to var(--kelvin-edge-blend-direction), var(--kelvin-edge-mask-stops));
+    mask-image: linear-gradient(to var(--kelvin-edge-blend-direction), var(--kelvin-edge-mask-stops));
+  }
+  .kelvin-practice-bleed[data-has-footer]:not(:root[data-kelvin-appearance="contrast"] *) > .kelvin-choice-sheet-footer::before {
+    --kelvin-edge-blend-direction: bottom;
+    inset-block: 0 auto;
+  }
+  .kelvin-practice-bleed[data-has-footer] > .kelvin-choice-sheet-body:has(:focus-visible:not([tabindex="-1"])) {
+    --kelvin-sheet-scroll-mask: none;
+  }
+}
