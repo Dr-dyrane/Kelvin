@@ -201,7 +201,7 @@
          exactly where it was. Only the artwork passing above that line fades. */
       --kelvin-reel-overlap: var(--kelvin-reel-top-bleed, 0px);
       margin-block-start: calc(0px - var(--kelvin-reel-overlap));
-      padding-block-start: var(--kelvin-reel-overlap);
+      padding-block-start: var(--kelvin-reel-content-inset, var(--kelvin-reel-overlap));
       scroll-padding-block-start: var(--kelvin-reel-overlap);
       --kelvin-reel-overlap-mask: linear-gradient(to bottom, transparent 0px,
         rgb(0 0 0 / 17%) calc(var(--kelvin-reel-overlap) * .16),

@@ -477,3 +477,7 @@ The compact Chapter 9 illustration shows the two reactions using atoms as well a
   trace tip and a persistent status label pair valve closure with the
   plot. Reduced Motion retains the plotted observations and status but
   not the pulse. Chart values, time, and diagnosis behavior are unchanged.
+
+- Reel chrome: keep the content inset steady when the toolbar folds away.
+  Its snap destination can move with the visible controls without shifting
+  the outgoing card under a finger; the edge bleed still follows the toolbar.

@@ -234,6 +234,49 @@ for (const width of only ? [320] : [320, 390]) {
         await click('Browse all reels');
         const feed = page.getByRole('region',{name:'Reel feed'});
         const first = feed.locator('article').first();
+        if (!narrow) {
+          // Measure the card in screen space, not just scrollTop. An older
+          // layout jumped ~118px with no scroll when its controls collapsed.
+          await page.waitForTimeout(400); // Let the restored-dock grace period finish.
+          const frame = await feed.evaluate(el => {
+            const read = () => {
+              const [first, second] = el.querySelectorAll('article');
+              return { y:first.getBoundingClientRect().top, scroll:el.scrollTop,
+                compact:el.closest('[data-study-chrome]').dataset.studyChrome === 'compact',
+                next:second.getBoundingClientRect().top,
+                line:el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop) };
+            };
+            const frames = [];
+            let id;
+            function collect() { frames.push(read()); id = requestAnimationFrame(collect); }
+            collect();
+            window.finishReelTrace = () => { cancelAnimationFrame(id); return frames; };
+            return frames[0];
+          });
+          const client = await context.newCDPSession(page);
+          const x = width * .35, y = frame.y + 220;
+          try {
+            await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+            for (let i=1; i<=8; i++) {
+              await page.waitForTimeout(24);
+              await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*11.5}]});
+            }
+            await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await page.waitForFunction(() => {
+              const el = document.querySelector('.kelvin-reel-scroll');
+              const line = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop);
+              return Math.abs(el.querySelectorAll('article')[1].getBoundingClientRect().top-line) < 2;
+            });
+          } finally { await client.detach(); }
+          const frames = await page.evaluate(() => window.finishReelTrace());
+          assert(frames.some(row=>row.compact), 'test must fold away the Reel toolbar');
+          assert(frames.every(row=>Math.abs(row.y + row.scroll - frame.y - frame.scroll) < 3),
+            'changing the toolbar must not move the feed independently of the swipe');
+          assert(frames.every((row,i)=>i === 0 || row.scroll >= frames[i-1].scroll - 2),
+            'releasing a short swipe must not reverse the feed');
+          await feed.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
+        }
         await click('Reel actions',first);
         await click('Save reel',dialog('Reel actions'));
         await button('Unsave reel',dialog('Reel actions')).waitFor();

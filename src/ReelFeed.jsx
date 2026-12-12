@@ -175,8 +175,14 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
       if (!layout || !toolbar || !mobile.matches) return;
       const box = toolbar.getBoundingClientRect();
       const gap = parseFloat(getComputedStyle(layout).rowGap) || 0;
-      layout.style.setProperty('--kelvin-reel-top-bleed', Math.max(0, box.bottom + gap) + 'px');
+      const toolbarEnd = Math.max(0, box.bottom + gap) + 'px';
+      layout.style.setProperty('--kelvin-reel-top-bleed', toolbarEnd);
       layout.style.setProperty('--kelvin-reel-toolbar-top', Math.max(0, box.top) + 'px');
+      // The controls can slide away without moving the content under a finger.
+      // The reading line still follows the visible toolbar for the next reel.
+      if (!layout.closest('[data-study-chrome="compact"]')) {
+        layout.style.setProperty('--kelvin-reel-content-inset', toolbarEnd);
+      }
     }
     updateOverlap();
     if (typeof ResizeObserver === 'undefined') return undefined;
