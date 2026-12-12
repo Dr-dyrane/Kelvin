@@ -31,7 +31,7 @@ export function selectStories(dueList, missedIds, human) {
   missedIds.slice(0, 3).forEach((qid) => { const q = EXAM_BANK.find((x) => x.id === qid); if (q) focus.push([q.dom, q.trap, q.chNum]); });
   const items = focus.length ? focus.slice(0, 5) : [
     ['No Silicone w/ HFO','Silicone elastomer gaskets fail with HFOs — check SDS!',15],['Pitch ≠ 80% Fill','Recovery pitch NEVER controls cylinder fill — use scale/float.',16],
-    ['5–50 lb Disposal','Model & serial numbers are NOT required on 5–50 lb logs.',14],['Lost 608 Card','Request replacement cards from your certifying org — NOT EPA.',13]
+    ['Disposal records','For this rule, the full charge is more than 5 lb and less than 50 lb. Model and serial numbers aren’t required.',14],['Lost 608 Card','Request replacement cards from your certifying org — NOT EPA.',13]
   ];
   const decks = [...STORY_DECKS, { id: 'focus', label: 'Focus', ring: 'from-[#0A84FF] via-[#E11D48] to-[#F59E0B]', items }];
   const collections = getStoryCollections(human);

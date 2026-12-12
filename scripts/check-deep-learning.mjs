@@ -98,6 +98,17 @@ for (const width of only ? [320] : [320,390]) {
         await comparison.getByText(clue,{exact:false}).waitFor();
         assert.equal(await comparison.getByRole('listitem').count(),count);
         await fit(lesson,id+' worked example');
+        if(n===14){
+          const records=lesson.getByRole('region',{name:'What goes in the disposal record?'});
+          await records.getByText(/full charges over 5 lb and under 50 lb/).waitFor();
+          await records.getByText(/monthly total for R-22/).waitFor();
+          await lesson.getByRole('region',{name:'Try a different job'}).getByText(/buildings have different owners/).waitFor();
+          await click('See the answer',lesson);
+          await native().getByText(/equipment owner changed/).waitFor();
+          await fit(native(),'Chapter 14 different-owner case');
+          await close(native());
+        }
+
       }
       if(n===15||n===16){
         const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});

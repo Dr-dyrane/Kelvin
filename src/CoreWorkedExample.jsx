@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import CoreBenchArt from './CoreBenchArt.jsx';
 import BlendWorkedExample from './BlendWorkedExample.jsx';
+import { StudyDisclosure } from './StudyControls.jsx';
 
 const EXAMPLES = {
   ch9: {
@@ -55,12 +56,12 @@ const EXAMPLES = {
     examLabels: ['Example'],
     rows: [
       ['Recover · Collect it', 'Move the refrigerant out of the appliance and into a container. Collection alone does not clean or verify it.'],
-      ['Recycle · Clean it', 'Clean the used refrigerant for reuse in equipment belonging to the same owner. Cleaning alone is not reclamation.'],
-      ['Reclaim · Restore and verify', 'Used covered refrigerant for resale to a new owner goes to an EPA-certified reclaimer. The reclaimer processes it to the required purity and verifies it.'],
+      ['Recycle · Clean it', 'A shop cleans covered refrigerant for another unit at a different site owned by the same company. That is still same-owner reuse, not resale. The rule does not require reclamation for that reuse.'],
+      ['Reclaim · Restore and verify', 'If the shop sells that same batch to a different owner, the batch must first be reclaimed by an EPA-certified reclaimer. The reclaimer processes it to the required purity and verifies it.'],
     ],
     takeaway: 'Reusing cleaned refrigerant for the same owner and reselling it to someone else are different cases.',
-    source: 'https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants',
-    sourceName: 'EPA · The Three Rs',
+    source: 'https://www.epa.gov/section608/stationary-refrigeration-refrigerant-reclamation-requirements',
+    sourceName: 'EPA · Reuse and resale',
   },
   ch15: {
     title: 'Watch what the line does next',
@@ -92,13 +93,29 @@ const EXAMPLES = {
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
+function DisposalRecordExample({ T }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">What goes in the disposal record?</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>A technician disposes of a unit with a 12 lb full charge, recovers 8 lb of covered R-22, then sends it to a reclaimer. Keep this disposal record for three years. The rule covers full charges over 5 lb and under 50 lb; use the full charge, not the amount recovered.</p>
+    <dl className="kelvin-type-callout space-y-2">
+      <div><dt className="kelvin-type-label">At the job</dt><dd className={T.sub}>Company, unit location, recovery date and refrigerant type.</dd></div>
+      <div><dt className="kelvin-type-label">At month end</dt><dd className={T.sub}>Include those 8 lb in the monthly total for R-22 from disposed units.</dd></div>
+      <div><dt className="kelvin-type-label">At transfer</dt><dd className={T.sub}>Record type and amount sent, who received it, and when.</dd></div>
+    </dl>
+    <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+      href="https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)" target="_blank" rel="noreferrer">EPA disposal record rule</a>
+  </section>;
+}
+
 export default function CoreWorkedExample({ chapterId, lens, T }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
   if (chapterId === 'ch11') return <BlendWorkedExample T={T} lens={lens} />;
   if (!example) return null;
   const labels = lens === 'exam' ? example.examLabels : example.labels;
-  return <section className={`kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
+  return <>
+  <section className={`kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
     <h3 id={id} className="kelvin-type-headline">{example.title}</h3>
     {example.illustration && <CoreBenchArt chapterId={chapterId} revealed />}
     <ul className="space-y-2" aria-label="Worked comparison">
@@ -114,5 +131,13 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
     <p className={`kelvin-type-callout ${T.sub}`}>{example.takeaway}</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
-  </section>;
+    {chapterId === 'ch14' && <section aria-label="Try a different job" className="kelvin-copy-group min-w-0">
+      <p className="kelvin-type-callout">The service company is the same at both sites, but the buildings have different owners. Can the shop sell the cleaned batch to the second owner without reclamation?</p>
+      <StudyDisclosure T={T} side="bottom" label="See the answer">
+        <p className="kelvin-type-body">No. The equipment owner changed even though the service company did not. Used covered refrigerant for resale to the second owner must be reclaimed first.</p>
+      </StudyDisclosure>
+    </section>}
+  </section>
+  {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
+  </>;
 }
