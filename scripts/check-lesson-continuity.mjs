@@ -165,6 +165,7 @@ try {
           }
           if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
           if (lesson.id === 'small-safety') await button(type, 'Try a nameplate').waitFor();
+          if (lesson.id === 'type3-recover') await button(type, 'Which rule fits this job?').waitFor();
 
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
@@ -190,6 +191,14 @@ try {
             if (openerLabel === 'When passive recovery is allowed') {
               await child.getByRole('region', {name:'Worked recovery equipment example'}).getByText(/pump-out unit permanently attached/).waitFor();
               await child.getByText(/Exactly 15 lb is not over/).waitFor();
+            }
+            if (openerLabel === 'Which rule fits this job?') {
+              const worked = child.getByRole('region', {name:'Worked chiller service examples'});
+              await worked.getByText(/82°F at standard atmospheric pressure/).waitFor();
+              await tap(button(worked,'0 psig'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked,'25 mm Hg absolute'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'Try a nameplate') {
               const worked = child.getByRole('region', {name:'Refrigerant label check'});
