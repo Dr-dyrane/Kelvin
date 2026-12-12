@@ -224,6 +224,22 @@
 
 @layer components {
   .kelvin-path-hero-page { display: contents; }
+  .kelvin-path-canvas-copy :is(.kelvin-type-screen, .kelvin-path-story-title),
+  .kelvin-chart-directory .kelvin-type-screen {
+    font-weight: var(--kelvin-weight-regular);
+  }
+  /* Give the illustration a small matte plane, not the entire scroll stop. */
+  .kelvin-path-canvas-copy :is(.kelvin-heat-preview, .kelvin-path-story-art) {
+    border-radius: var(--kelvin-path-art-radius, 1rem);
+    background-color: var(--kelvin-canvas-inset-tint);
+    max-inline-size: 100%;
+  }
+  .kelvin-path-canvas-copy .kelvin-heat-preview {
+    inline-size: min(100%, 25rem);
+    margin-inline: auto;
+    padding: clamp(.5rem, 2.5vw, .875rem);
+  }
+
   @media (width >= 48rem) {
     .kelvin-path-hero-page > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--kelvin-section-gap); }
     .kelvin-path-hero-page > .kelvin-path-trail-bar { margin-block-start: var(--kelvin-gap-section); }
@@ -270,6 +286,12 @@
         block-size: 27px;
       }
       .kelvin-path-start .kelvin-track-progress > svg { display: none; }
+      .kelvin-path-start > .kelvin-study-tool {
+        flex: 0 0 44px;
+        justify-content: center;
+        padding-inline: 0;
+      }
+      .kelvin-path-start > .kelvin-study-tool > span { display: none; }
     }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-page {
       margin-block-start: var(--kelvin-gap-related);
@@ -407,13 +429,9 @@
   .kelvin-path-index-title .kelvin-study-tool { justify-content: flex-start; color: var(--kelvin-ink); }
   .kelvin-path-index-title .kelvin-study-tool > span { display: inline-flex; align-items: center; gap: .3125rem; }
   @media (width < 48rem) {
-    .kelvin-page .kelvin-path-story.kelvin-canvas-card {
+    .kelvin-path-story.kelvin-path-canvas-copy {
       position: relative;
       isolation: isolate;
-      /* Only the dock and controls need live glass while swiping past art.
-         Preserve the translucent fill, without a viewport of live blur. */
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
     }
     .kelvin-path-story-ribbon {
       position: absolute;

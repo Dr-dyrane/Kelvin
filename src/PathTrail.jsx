@@ -162,7 +162,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             if (paged) {
               const reverse = (chapter.num - (typeName ? 1 : 2)) % 2 !== 0;
-              return <li key={chapter.id} id={checkpointId(chapter.id)} className={`kelvin-path-story kelvin-feature-card ${T.canvasCard}`}
+              return <li key={chapter.id} id={checkpointId(chapter.id)} className="kelvin-path-story kelvin-path-canvas-copy"
                 data-path-stop={chapter.id} data-pattern={reverse ? 'right' : 'left'}>
                 <StoryRibbon reverse={reverse} />
                 <header className="kelvin-path-story-top kelvin-story-copy">

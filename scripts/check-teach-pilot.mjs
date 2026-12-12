@@ -41,6 +41,12 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     const title='From loop to gauges';
     const guide=view(title);
     await button('Start basics').waitFor();
+    assert.deepEqual(await page.locator('.kelvin-next-up').evaluate(el => {
+      const art = el.querySelector('.kelvin-heat-preview');
+      return [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('h1')).fontWeight,
+        getComputedStyle(art).backgroundColor !== 'rgba(0, 0, 0, 0)', document.documentElement.scrollWidth <= innerWidth + 1];
+    }), ['rgba(0, 0, 0, 0)', '400', true, true], 'Path title stays on the canvas while the art has a defined tile');
+
     await button('Cycle, chart & gauges').focus();
     await button('Cycle, chart & gauges').press('Enter');
     await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();

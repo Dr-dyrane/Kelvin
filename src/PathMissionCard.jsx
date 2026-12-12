@@ -11,8 +11,8 @@ import { BASICS_TITLE } from './refrigerationBasics.js';
 import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
-function MissionFrame({ T, children, onBasics, onWalkthrough, label = 'Next up' }) {
-  return <section className={`kelvin-next-up kelvin-feature-card ${T.canvasCard}`} aria-label={label}>
+function MissionFrame({ children, onBasics, onWalkthrough, label = 'Next up' }) {
+  return <section className="kelvin-next-up kelvin-path-canvas-copy" aria-label={label}>
     {children}
     {(onBasics || onWalkthrough) && <StudyTools label="Help getting started">
       {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}
@@ -31,7 +31,7 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
 export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onMemoryCheck, remembered, paged = false }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
-  return <MissionFrame T={T} label={`${track.section} study`}>
+  return <MissionFrame label={`${track.section} study`}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span className={`kelvin-type-caption ${T.muted}`}>
         {track.section} · {lesson ? progress.resuming ? 'In progress' : 'Next lesson' : 'Finished'}
@@ -62,7 +62,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
-  if (basicsPrimary) return <MissionFrame T={T} onWalkthrough={onWalkthrough}>
+  if (basicsPrimary) return <MissionFrame onWalkthrough={onWalkthrough}>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-screen">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
     </StudyBlockHeading>
@@ -71,7 +71,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, done, 
   </MissionFrame>;
 
   return (
-    <MissionFrame T={T} onBasics={onBasics} onWalkthrough={onWalkthrough}>
+    <MissionFrame onBasics={onBasics} onWalkthrough={onWalkthrough}>
       {!resumed && <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`kelvin-type-caption ${T.muted}`}>
           {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : complete ? 'Core · Finished' : course ? 'Next mission' : 'Next lesson'}

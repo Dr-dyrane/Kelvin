@@ -37,7 +37,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
       <p className={`kelvin-type-caption px-1 ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>
       <PhasePane phase={filter} fadeOnly>
         {rows.length > 0 ? (
-          <ul className={`kelvin-identity-group kelvin-feature-card ${T.canvasCard}`} aria-label="Refrigerant results">
+          <ul className="kelvin-identity-group" aria-label="Refrigerant results">
             {rows.map((r) => <li key={r.ref} className="min-w-0">
               <IdentityRow T={T} rowId={`chart-gas-${r.ref}`} identity={refrigerantIdentity(r.family)} title={r.ref} detail={exam ? r.family : r.use}
                 value={r.ashrae} previewDetail colorful label={`Details for ${r.ref}, safety class ${r.ashrae}`}
