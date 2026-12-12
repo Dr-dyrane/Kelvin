@@ -71,7 +71,12 @@
   }
   .kelvin-glass-button { position: relative; user-select: none; }
 
+  .kelvin-vacuum-trace-start { opacity: 0; }
+
   @media (prefers-reduced-motion: no-preference) {
+    .kelvin-vacuum-trace-start {
+      animation: kelvin-vacuum-trace-start var(--kelvin-motion-line-trace) var(--kelvin-ease-settle) both;
+    }
     .kelvin-motion-control {
       transition: background-color var(--kelvin-motion-control) var(--kelvin-ease-settle),
         transform var(--kelvin-motion-control) var(--kelvin-ease-settle);
@@ -209,4 +214,9 @@
 @keyframes kelvin-gauge-reading {
   0%, 100% { opacity: 0; }
   34% { opacity: .88; }
+}
+
+@keyframes kelvin-vacuum-trace-start {
+  from { opacity: .8; transform: scale(.65); }
+  to { opacity: 0; transform: scale(1.5); }
 }

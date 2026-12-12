@@ -465,3 +465,15 @@ A Core mission now remembers that the learner opened practice even before their 
 ### Illustration readability
 
 The compact Chapter 9 illustration shows the two reactions using atoms as well as formulas. Its live Lab version waits for Play or a step tap; reduced motion retains all four frames without autoplay. The study P/T vignette reuses the Figure 2 row from the existing data module. It displays 45°F and 133.1 psig and stays visible in the full Chapter 6 lesson, before the transfer prompt. This is not the official exam chart. The vacuum vignette labels the axes and separates moisture from a leak by line shape and dashing as well as color. No quiz questions, scores, or threshold values changed.
+
+### December 12 teaching motion pass
+
+- Cooling loop: selecting a part traces its outgoing pipe once. Gauge
+  selection highlights the existing reading without moving the needle;
+  only switching the simulated measurement changes it. Clamp selection
+  traces both pipe-to-probe connections.
+- Standing vacuum: the wheel follows a horizontal turn directly and
+  leaves vertical touch gestures to native scroll. A brief cue at the
+  trace tip and a persistent status label pair valve closure with the
+  plot. Reduced Motion retains the plotted observations and status but
+  not the pulse. Chart values, time, and diagnosis behavior are unchanged.

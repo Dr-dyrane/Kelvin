@@ -170,8 +170,41 @@ for (const width of only ? [320] : [320, 390]) {
         assert.equal(await dialCue.count(),0);
 
         await tool(/^Moisture or leak/);
-        await click('Close isolation valve',lab);
-        await button('Open isolation valve and reset',lab).waitFor();
+        const valve = button('Close isolation valve',lab);
+        const sampler = lab.getByRole('region',{name:'Standing vacuum simulator'});
+        const tracePoint = sampler.locator('[data-vacuum-trace-point]');
+        const restingX = await tracePoint.getAttribute('cx');
+        const dragValve = async (dx, dy) => {
+          await valve.scrollIntoViewIfNeeded();
+          const {x, y, width, height} = await valve.boundingBox();
+          const start = { x: x + width / 2, y: y + height / 2 };
+          const session = await context.newCDPSession(page);
+          try {
+            await session.send('Input.dispatchTouchEvent',{type:'touchStart', touchPoints:[start]});
+            for (const fraction of [.25,.5,.75,1]) {
+              await session.send('Input.dispatchTouchEvent',{type:'touchMove', touchPoints:[{
+                x:start.x + dx*fraction, y:start.y + dy*fraction,
+              }]});
+            }
+            await session.send('Input.dispatchTouchEvent',{type:'touchEnd', touchPoints:[]});
+          } finally { await session.detach(); }
+        };
+        await dragValve(4,-72);
+        assert.equal(await valve.getAttribute('aria-pressed'),'false','vertical swipe leaves the valve open');
+        await dragValve(34,0);
+        const open = button('Open isolation valve and reset',lab);
+        await open.waitFor();
+        await sampler.getByRole('status').filter({hasText:'Valve closed · Watch the line'}).waitFor();
+        const cue = sampler.locator('.kelvin-vacuum-trace-start');
+        assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),narrow?'none':'kelvin-vacuum-trace-start');
+        await page.waitForFunction(x=>document.querySelector('[data-vacuum-trace-point]')?.getAttribute('cx') !== x,restingX);
+        await open.tap();
+        assert.equal(await tracePoint.getAttribute('cx'),restingX,'reopening resets the plot');
+        await click('Sample A',sampler);
+        await valve.press('Enter');
+        await sampler.getByText('What does the curve show?').waitFor({timeout:10500});
+        await click('Sealed and dry',sampler);
+        await sampler.getByRole('status').filter({hasText:/^Correct/}).waitFor();
         await check(lab);
         await tool(/^Earth’s shield/);
         await click('Read a safety label',lab);

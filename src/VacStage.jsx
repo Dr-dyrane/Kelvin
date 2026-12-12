@@ -89,7 +89,7 @@ export default function VacStage({ T, lens, sfx }) {
   const currentY = yAt(microns);
   const area = trace + ' L' + currentX + ' 154 L51 154 Z';
   const capsule = "min-w-0 min-h-11 rounded-full px-3 py-2 text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.98]";
-  const valvePressed = closed ? 88 : 0;
+  const valveAngle = (closed ? 90 : 0) + (closed ? -drag : drag);
 
   return (
     <section aria-label="Standing vacuum simulator" className={'min-w-0 space-y-3 rounded-[28px] p-3 sm:p-4 ' + T.card}>
@@ -134,24 +134,33 @@ export default function VacStage({ T, lens, sfx }) {
         </svg>
         <button type="button" aria-label={closed ? 'Open isolation valve and reset' : 'Close isolation valve'} aria-pressed={closed}
           onClick={(event) => { if (event.detail === 0 || !moved.current) turnValve(); moved.current = false; }}
-          onPointerDown={(event) => { moved.current = false; pointer.current = event.clientX; event.currentTarget.setPointerCapture?.(event.pointerId); }}
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            moved.current = false;
+            pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          }}
           onPointerMove={(event) => {
-            if (pointer.current === null) return;
-            const delta = Math.abs(event.clientX - pointer.current);
-            setDrag(Math.min(80, delta * 2));
+            if (pointer.current?.id !== event.pointerId) return;
+            const x = Math.abs(event.clientX - pointer.current.x);
+            const y = Math.abs(event.clientY - pointer.current.y);
+            setDrag(x > y ? Math.min(90, x * 2) : 0);
           }}
           onPointerUp={(event) => {
-            if (pointer.current === null) return;
-            const delta = Math.abs(event.clientX - pointer.current);
+            if (pointer.current?.id !== event.pointerId) return;
+            const x = Math.abs(event.clientX - pointer.current.x);
+            const y = Math.abs(event.clientY - pointer.current.y);
             pointer.current = null;
             setDrag(0);
-            if (delta >= 12) { moved.current = true; turnValve(); }
+            moved.current = Math.max(x, y) >= 12;
+            if (x >= 12 && x > y) turnValve();
           }}
-          onPointerCancel={() => { pointer.current = null; setDrag(0); }}
-          className={'absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full shadow-md active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}
+          onLostPointerCapture={() => { pointer.current = null; setDrag(0); }}
+          onPointerCancel={() => { pointer.current = null; setDrag(0); moved.current = true; }}
+          className={'absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-pan-y touch-pinch-zoom place-items-center rounded-full shadow-md kelvin-motion-control motion-safe:active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}
           style={{ left: VALVE.x / 3.6 + '%', top: VALVE.y / 1.5 + '%' }}>
-          <svg viewBox="0 0 32 32" aria-hidden="true" className="h-7 w-7 kelvin-motion-mechanism"
-            style={{ transform: 'rotate(' + (valvePressed + (closed ? -drag : drag)) + 'deg)' }}>
+          <svg viewBox="0 0 32 32" aria-hidden="true" className={'h-7 w-7 ' + (drag === 0 ? 'kelvin-motion-mechanism' : '')}
+            style={{ transform: 'rotate(' + valveAngle + 'deg)' }}>
             <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5"/>
             <path d="M6.5 16h19" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
             <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
@@ -159,6 +168,9 @@ export default function VacStage({ T, lens, sfx }) {
         </button>
       </div>
       <div className={'min-w-0 rounded-[22px] px-1 pt-2 ' + T.well}>
+        <p role="status" className={'px-2 kelvin-type-caption ' + T.sub}>
+          {!closed ? 'Ready to trace' : completed ? 'Trace complete' : 'Valve closed · Watch the line'}
+        </p>
         <svg viewBox="0 0 360 192" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
           <title id={chartLabel}>Simulated absolute pressure in microns over time, with a 500 micron reference and 1,300 micron moisture zone.</title>
           <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={blue} stopOpacity=".35"/><stop offset="1" stopColor={blue} stopOpacity=".04"/></linearGradient></defs>
@@ -167,11 +179,14 @@ export default function VacStage({ T, lens, sfx }) {
           <rect x="51" y={yAt(1470)} width="282" height={yAt(1150) - yAt(1470)} rx="4" fill={amber} fillOpacity=".14"/>
           <path d={'M51 ' + yAt(500) + 'H333'} stroke={blue} strokeWidth="1.7" strokeDasharray="5 4"/>
           <path d={'M51 ' + yAt(4000) + 'H333'} stroke={muted} strokeOpacity=".35" strokeWidth="1.4" strokeDasharray="2 6"/>
-          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + 3.6} textAnchor="end" fill={color} fontSize="13.5" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
+          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + (p === 0 ? 6 : 2)} textAnchor="end" fill={color} fontSize="13.5" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
           <path d={area} fill={'url(#' + fillId + ')'}/>
           <path d={trace} fill="none" stroke={blue} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
           {closed && <path d={'M' + currentX + ' ' + currentY + 'V154'} stroke={blue} strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="4 4"/>}
-          <circle cx={currentX} cy={currentY} r="5.5" fill={blue} stroke={surface} strokeWidth="2"/>
+          {closed && !completed && <g transform={'translate(' + currentX + ' ' + currentY + ')'} aria-hidden="true">
+            <circle className="kelvin-vacuum-trace-start" r="9" fill="none" stroke={blue} strokeWidth="1.5"/>
+          </g>}
+          <circle data-vacuum-trace-point cx={currentX} cy={currentY} r="5.5" fill={blue} stroke={surface} strokeWidth="2"/>
           {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="13.5" fontWeight="800" className="tabular-nums">{sec}</text>)}
           <text x="192" y="189" textAnchor="middle" fill={muted} fontSize="13" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
@@ -182,7 +197,7 @@ export default function VacStage({ T, lens, sfx }) {
       </div>
       {closed ? (
         <div className="space-y-2">
-          <p className="kelvin-type-callout " role="status">{completed ? 'What does the curve show?' : 'Watch the shape of the line…'}</p>
+          {completed && <p className="kelvin-type-callout">What does the curve show?</p>}
           {completed && !exam && <p className={"kelvin-type-caption " + T.sub}>{solution.shape}.</p>}
           {completed && LESSONS.map(({ label, human }, index) => (
             <button key={label} type="button" aria-pressed={answer === index} onClick={() => diagnose(index)}
