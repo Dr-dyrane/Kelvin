@@ -189,7 +189,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
         <Artwork item={item} highlighted={answer !== null} featured />
       </div>
       <div className="kelvin-reel-copy kelvin-story-copy">
-        <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-reel-title">
+        <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-reading-title">
           {item.label}: Which Type covers it?
         </h2>
         <p className={`kelvin-type-body ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>

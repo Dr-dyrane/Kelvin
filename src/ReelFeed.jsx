@@ -47,7 +47,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
     <header className="kelvin-copy-heading kelvin-story-copy">
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
-      <h2 className={titleClass}>{prompt}</h2>
+      <h2 className="kelvin-type-question">{prompt}</h2>
     </header>
     {options.map((label, index) => <button type="button" key={label} aria-pressed={selected === index}
       onClick={() => { onChoose(index); index === 0 ? sfx.ok() : sfx.err(); }}
@@ -121,7 +121,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow kelvin-story-reading my-auto pb-3">
       <div className="kelvin-reel-copy kelvin-story-copy">
-        <h2 className="kelvin-reel-title">{title}</h2>
+        <h2 className="kelvin-type-reading-title">{title}</h2>
         {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
       </div>
       <StudyIllustration id={beat.id} />

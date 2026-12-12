@@ -245,7 +245,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
 
   return (
     <StudySection T={T} compact aria-label="Live PT and math" className="w-full max-w-full">
-      <StudyBlockHeading T={T} identity="pt" compact heading="h3" title={lensExam ? 'Read the curve' : 'Think pressure cooker'}>
+      <StudyBlockHeading T={T} identity="pt" compact heading="h3" titleClass="kelvin-type-reading-title" title={lensExam ? 'Read the curve' : 'Think pressure cooker'}>
         <p className={"kelvin-type-caption " + T.sub}>
           {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
@@ -263,17 +263,17 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           {blend
             ? (
-              <div className="kelvin-weight-medium flex min-w-0 flex-wrap gap-1.5 text-[11px] ">
+              <div className="kelvin-type-small flex min-w-0 flex-wrap gap-1.5">
                 <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>{lensExam ? 'Bubble · solid' : 'Liquid edge · solid'}</span>
                 <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>{lensExam ? 'Dew · dashed' : 'Vapor edge · dashed'}</span>
               </div>
-            ) : <span className={"kelvin-weight-medium rounded-full px-2 py-1 text-[11px] " + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
-          <span className="kelvin-weight-semibold text-[11px] tabular-nums">{fixed(pressure)} psig · {fixed(sat)}°F</span>
+            ) : <span className={"kelvin-type-small rounded-full px-2 py-1 " + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
+          <span className="kelvin-type-label kelvin-weight-medium tabular-nums">{fixed(pressure)} psig · {fixed(sat)}°F</span>
         </div>
         <PtPlot label={fluid + ' pressure–temperature practice curve'} first={first} last={last}
           low={low} high={high} temp={sat} tempTicks={tempTicks} series={series}
           band={band} glide={counterpart} onScrub={scrubGraph} />
-        <label htmlFor={key + '-pt-range'} className="kelvin-weight-semibold block pt-1 text-[11px] ">
+        <label htmlFor={key + '-pt-range'} className="kelvin-type-caption block pt-1">
           {lensExam ? 'Drag the curve or scrub here' : 'Slide right. Watch both pressure and temperature rise.'}
         </label>
         <input id={key + '-pt-range'} aria-valuetext={fixed(sat) + ' degrees Fahrenheit, ' + fixed(pressure) + ' psig'}

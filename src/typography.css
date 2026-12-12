@@ -72,6 +72,14 @@
     letter-spacing: -.016em;
     text-wrap: balance;
   }
+  .kelvin-type-reading-title {
+    font-size: var(--kelvin-size-reading-title);
+    font-weight: var(--kelvin-weight-medium);
+    line-height: 1.24;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
   .kelvin-type-headline {
     font-size: var(--kelvin-size-headline);
     font-weight: var(--kelvin-weight-medium);

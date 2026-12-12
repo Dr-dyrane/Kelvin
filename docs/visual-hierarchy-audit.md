@@ -25,3 +25,10 @@ For each affected view, record the visible response and user control, not the nu
 - Safari controls the surface before a first, uncached HTML response. The actual iPhone Home Screen handoff still needs a device check; browser tests only verify web paint and cache behavior.
 - Splash motion: the inline K is visible from first paint and settles once. The same overlay fades off the already-rendered app instead of being removed mid-frame. The app accepts input during the fade, Reduce Motion skips it, and the offline launch budget and recovery path remain unchanged.
 - The mark fades and scales in for 150 ms; the full overlay fades out for 150 ms. The background paints immediately, and the two animations run in order. If the app is ready early it waits only for the remainder of the entrance; if it is ready later it starts the fade immediately. The overlay becomes non-interactive as soon as the app is ready.
+
+## Reel, Chart and Lab
+- Reel reading and equipment titles share the medium-weight, balanced reading role; both quick-check variants use the question role. Chapter markers stay quiet. Existing press states, feedback, swipe release and sheet actions are unchanged.
+- Refrigerant search has a quiet, tabular count and the empty-state reset returns focus to the lookup. Chart guide sections separate safety, pressure and environmental notes without new cards; boiling points stay one step deeper with a clear return.
+- The live P/T stage gives the reading and plot more visual weight than the directions. Its labels now use flexible text roles instead of fixed 11px; gas, curve, slider and calculations are unchanged.
+- Browser coverage: Explore journey at 320px offline with 150% text and Reduce Motion, and at 390px dark. It checks chart search/reset, comparison, guide/boiling reference, curve/table, Lab gestures, and Reel release/no backwards jerk. Actual iPhone feel remains a device check.
+- Next: Search and Guide, then study console/settings/profile/progress/notifications, dialogs, and practice presentation.

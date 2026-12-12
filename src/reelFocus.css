@@ -52,12 +52,6 @@
   }
   /* Make the topic lead, not the chapter tag or the action. */
   .kelvin-reel-copy { display: grid; gap: .375rem; min-inline-size: 0; }
-  .kelvin-reel-title {
-    font-size: var(--kelvin-size-reading-title);
-    font-weight: var(--kelvin-weight-medium);
-    line-height: 1.24;
-    letter-spacing: -.015em;
-  }
   .kelvin-reel-primary {
     font-size: var(--kelvin-size-row-title);
     font-weight: var(--kelvin-weight-medium);

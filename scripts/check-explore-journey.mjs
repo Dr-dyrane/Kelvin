@@ -94,6 +94,9 @@ for (const width of only ? [320] : [320, 390]) {
         await pick('Filter gases', 'All');
         await find.fill('not-a-refrigerant');
         assert.equal(await chart.getByRole('list',{name:'Refrigerant results'}).count(),0);
+        await click('Reset search and filter');
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Find a cooling gas');
+        await chart.getByRole('list', {name:'Refrigerant results'}).waitFor();
         await find.fill('R-454B');
         await click(/^Details for R-454B,/);
         await check(dialog('R-454B'));
@@ -122,6 +125,17 @@ for (const width of only ? [320] : [320, 390]) {
         await changed.waitFor();
         assert(await changed.evaluate(el=>el === document.activeElement),'Compare should return focus to Gas A');
         await close(compare);
+        await click('Chart guide');
+        const guide = dialog('How to read the chart');
+        await check(guide);
+        for (const name of ['Safety classes', 'Pressure groups', 'Environmental impact']) {
+          await guide.getByRole('heading', {name, exact:true}).waitFor();
+        }
+        await click('Normal boiling points', guide);
+        await check(dialog('Normal boiling points'));
+        await click('Back to chart guide', dialog('Normal boiling points'));
+        await check(guide);
+        await close(guide);
         await click('Read the P/T chart');
         await click('Chart tools',all().last());
         await click(/^All P\/T refrigerants/,all().last());
@@ -327,7 +341,7 @@ for (const width of only ? [320] : [320, 390]) {
         await pick('Reel filters',/^All reels/);
         await click('Next reel');
         const next = feed.locator('article').nth(1);
-        await next.locator('.kelvin-reel-title').waitFor();
+        await next.locator('.kelvin-type-reading-title').waitFor();
         const reelType = await next.evaluate(el => {
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const read = selector => {
@@ -335,7 +349,7 @@ for (const width of only ? [320] : [320, 390]) {
             return [parseFloat(style.fontSize) / rem, Number(style.fontWeight)];
           };
           return {
-            title: read('.kelvin-reel-title'), body: read('.kelvin-reel-copy > p'),
+            title: read('.kelvin-type-reading-title'), body: read('.kelvin-reel-copy > p'),
             meta: read('.kelvin-reel-context'), action: read('.kelvin-reel-primary'),
             actionHeight: el.querySelector('.kelvin-reel-primary').getBoundingClientRect().height,
           };
