@@ -13,6 +13,33 @@ function Prop({ icon: Icon, x, y = 13, color = 'currentColor' }) {
   return <Icon aria-hidden="true" focusable="false" x={x} y={y} width={42} height={42} stroke={color} strokeWidth={1.65} />;
 }
 
+const TYPE_ONE_CASES = {
+  small: {
+    title: 'Same charge, different answer', label: 'Worked Type I example',
+    rows: [
+      ['5 lb window unit · Type I', 'It arrived fully assembled, charged, and sealed at the factory. Exactly 5 lb is within the limit.'],
+      ['5 lb mini-split · Not Type I', 'Its indoor and outdoor refrigerant lines were joined on site. The weight passes, but the factory-sealed requirement does not.'],
+    ],
+  },
+  'small-disposal': {
+    title: 'A freezer at the scrap yard', label: 'Worked disposal example',
+    rows: [
+      ['An “empty” sticker', 'A one-time supplier says the refrigerant was recovered. The sticker alone does not verify recovery.'],
+      ['A signed statement', 'It gives the recoverer’s name and address and the date of recovery. The final processor keeps the signed record on site for three years, on paper or electronically.'],
+    ],
+    detail: 'A qualifying written contract is a separate option for regular commercial suppliers, not for this one-time drop-off.',
+    source: 'https://www.ecfr.gov/current/title-40/section-82.155',
+    sourceName: 'Federal rule · Disposal and records',
+  },
+  'small-access': {
+    title: 'A door and a shutoff', label: 'Worked fitting example',
+    rows: [
+      ['Process stub', 'The small service tube gives access to the sealed refrigeration circuit. It is not a drain.'],
+      ['Low-loss fitting', 'When a service hose is disconnected, this fitting closes, either on its own or manually, to limit what escapes. It does not recover the charge.'],
+    ],
+  },
+};
+
 const labels = {
   small: { setup: 'A dorm refrigerator and a split air conditioner', before: ['Dorm fridge', 'Mini-split'], after: ['Sealed at factory', 'Lines joined on site'] },
   'small-disposal': { setup: 'Two ways a supplier might describe an appliance as empty', before: ['“Empty” sticker', 'Signed record'], after: ['Not verification', 'Who, address, and date'] },
@@ -48,15 +75,18 @@ function TypeOneDiagram({ id, active }) {
   </figure>;
 }
 
-function SmallApplianceCase({ T }) {
-  return <section aria-label="Worked Type I example" className={`kelvin-copy-group rounded-2xl p-3 ${T.well}`}>
-    <h3 className="kelvin-type-headline">Same charge, different answer</h3>
+function TypeOneWorkedCase({ T, example }) {
+  return <section aria-label={example.label} className={`kelvin-copy-group rounded-2xl p-3 ${T.well}`}>
+    <h3 className="kelvin-type-headline">{example.title}</h3>
     <dl className="space-y-2 kelvin-type-callout">
-      <div><dt className="kelvin-type-label">5 lb window unit · Type I</dt>
-        <dd className={T.sub}>It arrived fully assembled, charged, and sealed at the factory. Exactly 5 lb is within the limit.</dd></div>
-      <div><dt className="kelvin-type-label">5 lb mini-split · Not Type I</dt>
-        <dd className={T.sub}>Its indoor and outdoor refrigerant lines were joined on site. The weight passes, but the factory-sealed requirement does not.</dd></div>
+      {example.rows.map(([label, note]) => <div key={label}>
+        <dt className="kelvin-type-label">{label}</dt>
+        <dd className={T.sub}>{note}</dd>
+      </div>)}
     </dl>
+    {example.detail && <p className={`kelvin-type-callout ${T.sub}`}>{example.detail}</p>}
+    {example.source && <a href={example.source} target="_blank" rel="noreferrer"
+      className="inline-flex min-h-11 items-center underline kelvin-type-caption">{example.sourceName}</a>}
   </section>;
 }
 
@@ -147,7 +177,7 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
         <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
-        {item.id === 'small' && <SmallApplianceCase T={T} />}
+        {TYPE_ONE_CASES[item.id] && <TypeOneWorkedCase T={T} example={TYPE_ONE_CASES[item.id]} />}
         {nameplate && <RefrigerantNameplates T={T} />}
         {recovery && <>
           <RecoveryAccess T={T} />

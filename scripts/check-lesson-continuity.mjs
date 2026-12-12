@@ -118,6 +118,12 @@ try {
             check = button(type, 'Try a quick check');
           }
           if (await check.isDisabled()) await reveal(lesson);
+          if (lesson.id === 'small-disposal' || lesson.id === 'small-access') {
+            const disposal = lesson.id === 'small-disposal';
+            const example = type.getByRole('region', { name: disposal ? 'Worked disposal example' : 'Worked fitting example' });
+            await example.getByText(disposal ? /on site for three years/ : /It does not recover the charge/).waitFor();
+            await layout(type, lesson.id + ' worked example');
+          }
           for (const opener of await type.locator('[data-kelvin-sheet-scroll] button[aria-haspopup="dialog"]').all()) {
             await tap(opener);
             const child = page.locator('dialog[open]');
