@@ -3,7 +3,16 @@
    not for legibility; explanatory copy and captions stay Regular.
    Use clean, regular display type and modest emphasis in scan-first rows. Preserve 17px
    body and 16px-or-larger text fields; never shrink hit areas with type. */
+@font-face {
+  font-family: "Geist";
+  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
+  --kelvin-font-ui: "Geist", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --kelvin-weight-regular: 400;
   --kelvin-weight-medium: 500;
   --kelvin-weight-semibold: 600;
@@ -27,7 +36,7 @@
 @layer components {
   .kelvin-type-screen {
     font-size: var(--kelvin-size-screen);
-    font-weight: var(--kelvin-weight-semibold);
+    font-weight: var(--kelvin-weight-regular);
     line-height: 1.12;
     letter-spacing: -.025em;
     text-wrap: balance;
@@ -35,7 +44,7 @@
   }
   .kelvin-type-sheet-title {
     font-size: var(--kelvin-size-sheet-title);
-    font-weight: var(--kelvin-weight-medium);
+    font-weight: var(--kelvin-weight-regular);
     line-height: 1.22;
     letter-spacing: -.012em;
     text-wrap: balance;
@@ -55,7 +64,7 @@
   }
   .kelvin-type-title {
     font-size: var(--kelvin-size-title);
-    font-weight: var(--kelvin-weight-medium);
+    font-weight: var(--kelvin-weight-regular);
     line-height: 1.23;
     letter-spacing: -.016em;
     text-wrap: balance;
@@ -108,6 +117,10 @@
     font-size: var(--kelvin-size-label);
     font-weight: var(--kelvin-weight-regular);
     line-height: 1.3;
+  }
+  .kelvin-type-label.kelvin-choice-press,
+  .kelvin-type-label[aria-pressed="true"] {
+    font-weight: var(--kelvin-weight-medium);
   }
   .kelvin-type-caption {
     font-size: var(--kelvin-size-caption);

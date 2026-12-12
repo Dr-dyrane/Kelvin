@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v197';
+const CACHE_NAME = 'kelvin-v41-cache-v198';
 const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
@@ -51,7 +51,10 @@ self.addEventListener('install', (event) => {
     const assets = Array.from(new Set(
       Array.from(html.matchAll(/(?:src|href)=(["'])(\/assets\/[^"']+)\1/g), (m) => m[2])
     ));
-    await cache.addAll([...PUBLIC_FILES, ...assets]);
+    // A font fetch must not turn a readable app into an install failure.
+    const fonts = assets.filter(path => path.endsWith('.woff2'));
+    await cache.addAll([...PUBLIC_FILES, ...assets.filter(path => !fonts.includes(path))]);
+    await Promise.allSettled(fonts.map(path => cache.add(path)));
     // An unavailable clip must never prevent the written lesson from installing.
     const audio = await caches.open(AUDIO_CACHE).catch(() => null);
     if (audio) await Promise.allSettled([...NARRATION].map(async path => {

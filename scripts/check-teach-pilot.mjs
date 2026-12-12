@@ -41,6 +41,10 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     const title='From loop to gauges';
     const guide=view(title);
     await button('Start basics').waitFor();
+    await page.waitForFunction(() => [...document.fonts].some(face => face.family === 'Geist' && face.status === 'loaded'));
+    assert(await page.locator('.kelvin-next-up h1').evaluate(el => getComputedStyle(el).fontFamily.startsWith('Geist')),
+      'The installed build should use the bundled Geist font, even after offline reload');
+
     assert.deepEqual(await page.locator('.kelvin-next-up').evaluate(el => {
       const art = el.querySelector('.kelvin-heat-preview');
       return [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('h1')).fontWeight,

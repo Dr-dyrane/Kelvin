@@ -7,14 +7,15 @@
 }
 
 :root[data-kelvin-appearance="dark"] {
-  --kelvin-ambient-base: #08070c;
-  --kelvin-ambient-edge: #0b080e;
-  --kelvin-ambient-plum: rgb(136 66 189 / 11%);
-  --kelvin-ambient-wine: rgb(158 44 91 / 8%);
-  --kelvin-home-edge: #100b16;
-  --kelvin-home-plum: rgba(104, 52, 144, .14);
-  --kelvin-home-wine: rgba(124, 43, 76, .11);
-  --kelvin-home-veil: rgba(16, 11, 22, .78);
+  /* Smoked charcoal carries the reading surface; wine is only an edge glow. */
+  --kelvin-ambient-base: #060608;
+  --kelvin-ambient-edge: #09080b;
+  --kelvin-ambient-plum: rgb(100 75 133 / 8%);
+  --kelvin-ambient-wine: rgb(111 52 72 / 5%);
+  --kelvin-home-edge: #0b090d;
+  --kelvin-home-plum: rgba(91, 65, 117, .10);
+  --kelvin-home-wine: rgba(108, 49, 68, .07);
+  --kelvin-home-veil: rgba(11, 9, 13, .78);
 }
 
 @layer components {
@@ -97,11 +98,11 @@
 }
 
 :root[data-kelvin-appearance="dark"] {
-  --kelvin-canvas-card-tint: rgba(26, 22, 32, .24);
-  --kelvin-canvas-card-light: rgba(232, 209, 245, .065);
+  --kelvin-canvas-card-tint: rgba(24, 22, 27, .24);
+  --kelvin-canvas-card-light: rgba(235, 225, 242, .065);
   --kelvin-canvas-card-depth: rgba(15, 12, 19, .025);
   --kelvin-canvas-card-shadow: 0 6px 20px -12px rgba(0, 0, 0, .27);
-  --kelvin-canvas-inset-tint: rgba(220, 210, 236, .06);
+  --kelvin-canvas-inset-tint: rgba(226, 220, 232, .06);
   --kelvin-canvas-card-filter: blur(20px) saturate(120%);
 }
 

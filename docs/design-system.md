@@ -2,11 +2,11 @@
 
 For current findings and what to tackle next, see the [refinement audit and pass plan](refinement-passes.md).
 
-Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass, but it does not get the system's adaptive refraction or native per-pixel contrast behavior. Keep Kelvin's own plum canvas and use materials to separate surface roles, not as decoration.
+Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass, but it does not get the system's adaptive refraction or native per-pixel contrast behavior. Use materials to separate surface roles, not as decoration. Dark uses smoked charcoal with a quiet wine glow, not an all-over purple tint. Light and Contrast keep their existing palettes.
 
 | Surface | Treatment | Usage |
 | --- | --- | --- |
-| Canvas | Stable plum/wine light, dark, or contrast palette | Ambient stage and safe-area paint; no blur on the document itself |
+| Canvas | Theme-specific canvas: pale plum, smoked charcoal, or high contrast | Ambient stage and safe-area paint; no blur on the document itself |
 | Floating navigation | Regular-style glass with a readable tint | Main dock, search orb, top controls, desktop sidebar; thin selection fills, not more layers of blur |
 | Immersive controls | Clear-style glass with a slight bright edge and white symbols | Play, close, previous, and next over Stories' controlled dark gradients; not applied to text-heavy controls or reading cards |
 | Content | Matte or canvas-soft surfaces, with solid reading and answer cards | Path, Reel, Chart, Lab. Let the canvas tint come through without text from another view bleeding into questions or tables |
@@ -15,7 +15,7 @@ Kelvin is a web app. Its CSS suggests the depth and clarity of iOS Liquid Glass,
 
 Apple recommends [Regular and Clear for different jobs](https://developer.apple.com/design/human-interface-guidelines/materials), and [avoids stacking glass or applying it to a full table of content](https://developer.apple.com/videos/play/wwdc2025/219/). A successful glass surface preserves both background atmosphere and control legibility. It should never depend on color or movement alone.
 
-For browsing surfaces, put the heading, description, and ordinary list rows directly on the canvas. Path keeps its scroll rhythm without large framed stops, and Chart's directory uses its existing row separators without a second glass plate. My Study likewise places Next up and its directory directly on the sheet, with the shared section gap after the primary action. Give drawings small, softly rounded wells when the extra contrast helps; reserve glass for the dock and controls. Keep the system font stack and the reading roles. Use Regular for Path's display headings rather than copying another app's private font.
+For browsing surfaces, put the heading, description, and ordinary list rows directly on the canvas. Path keeps its scroll rhythm without large framed stops, and Chart's directory uses its existing row separators without a second glass plate. My Study likewise places Next up and its directory directly on the sheet, with the shared section gap after the primary action. Give drawings small, softly rounded wells when the extra contrast helps; reserve glass for the dock and controls. Kelvin uses the official Geist Sans variable font (one self-hosted WOFF2, pinned through `geist`, with the [SIL OFL notice](/licenses/geist.txt)). Keep headings and reading copy regular, and use Medium for interactive labels. Focused question and score roles stay distinct. The font is prefetched for offline use; native fonts remain immediate fallbacks, including startup and error screens.
 
 Before adding a view or control, look for an existing one that does the same job. Update or reuse it rather than starting a parallel pattern. The offline launch uses one centered, filled Kelvin orb; loading feedback appears only if opening takes longer, and there is no required splash delay.
 
