@@ -149,6 +149,40 @@ for (const width of only ? [320] : [320, 390]) {
         const lab = page.locator('main[data-kelvin-tab=lab]');
         const tool = name => pick('Choose a lab',name);
         await check(lab);
+        const plot = lab.getByRole('img',{name:/pressure–temperature practice curve/});
+        const temperature = lab.getByRole('slider');
+        const before = await temperature.inputValue();
+        assert.match(await plot.evaluate(el=>getComputedStyle(el).touchAction),/pinch-zoom/);
+        await plot.scrollIntoViewIfNeeded();
+        const rect = await plot.boundingBox();
+        const x = rect.x + rect.width * .35, y = rect.y + rect.height * .55;
+        const touch = await context.newCDPSession(page);
+        const sendTouch = (type, tx, ty) => touch.send('Input.dispatchTouchEvent',{
+          type, touchPoints:type === 'touchEnd' ? [] : [{x:tx,y:ty}],
+        });
+        try {
+          await sendTouch('touchStart',x,y);
+          await plot.locator('xpath=self::*[@data-pt-engaged]').waitFor();
+          assert.equal(await temperature.inputValue(),before,'touch feedback precedes a committed reading');
+          await sendTouch('touchMove',x+1,y-30);
+          await sendTouch('touchMove',x+1,y-65);
+          await sendTouch('touchEnd');
+          assert.equal(await temperature.inputValue(),before,'vertical scroll never changes the reading');
+          // Let native scroll finish before a separate horizontal gesture.
+          await page.waitForTimeout(450);
+          await plot.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          const again = await plot.boundingBox(), cy = again.y+again.height*.48;
+          const cx = f => again.x+again.width*f;
+          await sendTouch('touchStart',cx(.3),cy);
+          await plot.locator('xpath=self::*[@data-pt-engaged]').waitFor();
+          for (const fraction of [.43,.56,.71,.82]) await sendTouch('touchMove',cx(fraction),cy);
+          await sendTouch('touchEnd');
+          await plot.locator('xpath=self::*[@data-pt-engaged]').waitFor({state:'detached'});
+          assert.notEqual(await temperature.inputValue(),before,'horizontal drag updates and commits the reading');
+          const dragged = await temperature.inputValue();
+          await temperature.press('ArrowLeft');
+          assert.notEqual(await temperature.inputValue(),dragged,'keyboard range input still updates the plot');
+        } finally { await touch.detach(); }
         await click('Try pipe temperature math',lab);
         await check(all().last());
         await click('Raise line temperature by one degree',all().last());
@@ -175,7 +209,7 @@ for (const width of only ? [320] : [320, 390]) {
         const tracePoint = sampler.locator('[data-vacuum-trace-point]');
         const restingX = await tracePoint.getAttribute('cx');
         const dragValve = async (dx, dy) => {
-          await valve.scrollIntoViewIfNeeded();
+          await valve.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
           const {x, y, width, height} = await valve.boundingBox();
           const start = { x: x + width / 2, y: y + height / 2 };
           const session = await context.newCDPSession(page);
@@ -191,6 +225,7 @@ for (const width of only ? [320] : [320, 390]) {
         };
         await dragValve(4,-72);
         assert.equal(await valve.getAttribute('aria-pressed'),'false','vertical swipe leaves the valve open');
+        await page.waitForTimeout(450); // A separate gesture, after native scroll stops.
         await dragValve(34,0);
         const open = button('Open isolation valve and reset',lab);
         await open.waitFor();

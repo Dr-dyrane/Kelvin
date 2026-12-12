@@ -72,6 +72,8 @@
   .kelvin-glass-button { position: relative; user-select: none; }
 
   .kelvin-vacuum-trace-start { opacity: 0; }
+  .kelvin-pt-halo { opacity: .64; }
+  [data-pt-engaged] .kelvin-pt-halo { opacity: 1; }
 
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-vacuum-trace-start {
@@ -105,6 +107,7 @@
     .kelvin-pt-wash { animation: kelvin-pt-wash-in var(--kelvin-motion-mechanism) var(--kelvin-ease-settle) both; }
     .kelvin-pt-curve { transition: stroke-width var(--kelvin-motion-page) var(--kelvin-ease-settle); }
     .kelvin-pt-halo { transition: r var(--kelvin-motion-press) var(--kelvin-ease-settle); }
+    [data-pt-engaged] .kelvin-pt-halo { r: 22px; }
     .kelvin-motion-page { animation: kelvin-page-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }
     .kelvin-motion-sheet { animation: kelvin-sheet-reveal var(--kelvin-motion-sheet) var(--kelvin-ease-settle); }
     .kelvin-motion-answer { animation: kelvin-answer-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle); }

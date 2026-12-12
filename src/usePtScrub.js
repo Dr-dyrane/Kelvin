@@ -14,7 +14,7 @@ function toTemperature({ plot, x, y }, first, last) {
 }
 
 export function usePtScrub(first, last, onScrub) {
-  const [dragging, setDragging] = useState(false);
+  const [engaged, setEngaged] = useState(false);
   const gesture = useRef(null);
   const frame = useRef(0);
   const pending = useRef(null);
@@ -44,16 +44,24 @@ export function usePtScrub(first, last, onScrub) {
     if (flush) put(sample(event));
     pending.current = null;
     gesture.current = null;
-    setDragging(false);
+    setEngaged(false);
   }
 
-  return { dragging, handlers: {
+  return { engaged, handlers: {
     onPointerDown(event) {
-      if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+      if (!event.isPrimary) {
+        // A second touch opts out of the chart so the browser can zoom.
+        if (gesture.current) clear({ pointerId: gesture.current.id });
+        return;
+      }
+      if (event.button !== 0 || gesture.current) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
       const horizontal = event.pointerType === 'mouse';
       gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal };
-      if (horizontal) { setDragging(true); put(sample(event)); }
+      // Acknowledge touch immediately, but don't change the selected
+      // reading while the browser is still resolving tap versus scroll.
+      setEngaged(true);
+      if (horizontal) put(sample(event));
     },
     onPointerMove(event) {
       const active = gesture.current;
@@ -67,11 +75,15 @@ export function usePtScrub(first, last, onScrub) {
         }
         if (intent !== 'horizontal') return;
         active.horizontal = true;
-        setDragging(true);
       }
       queue(sample(event));
     },
-    onPointerUp: event => clear(event, true),
+    onPointerUp(event) {
+      const start = gesture.current;
+      if (start?.id !== event.pointerId) return;
+      const intent = ptDragIntent(event.clientX - start.x, event.clientY - start.y);
+      clear(event, start.horizontal || intent !== 'vertical');
+    },
     onPointerCancel: clear,
     onLostPointerCapture: clear,
   }};

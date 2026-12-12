@@ -12,7 +12,7 @@ const footerLip = 'M46 158Q46 164 52 164H329Q335 164 335 158V162Q335 170 328 170
 // math, and the associated keyboard-operable slider belong to the caller.
 export default function PtPlot({ label, first, last, low, high, temp, tempTicks, series, onScrub, band, glide, area = true, axis = 'psig' }) {
   const id = useId();
-  const { dragging, handlers } = usePtScrub(first, last, onScrub);
+  const { engaged, handlers } = usePtScrub(first, last, onScrub);
   const { x, y } = ptScales(first, last, low, high);
   const selected = series.find(line => line.active) ?? (series.length === 1 ? series[0] : null);
   const active = selected ?? series[0];
@@ -21,7 +21,8 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
   const ticks = prettyPtTicks(low, high);
   const plotArea = area && series.length === 1 && !active.path.trim().slice(1).includes('M');
   return <svg viewBox="0 0 354 206" role="img" aria-label={label}
-    className={`kelvin-pt-plot block h-auto w-full select-none tabular-nums ${onScrub ? 'cursor-ew-resize touch-pan-y' : ''}`}
+    className={`kelvin-pt-plot block h-auto w-full select-none tabular-nums ${onScrub ? 'cursor-ew-resize touch-pan-y touch-pinch-zoom' : ''}`}
+    data-pt-engaged={onScrub && engaged ? "" : undefined}
     {...(onScrub ? handlers : {})}>
     <defs>
       <linearGradient id={id + '-field'} x1="0%" y1="100%" x2="100%" y2="0%">
@@ -72,7 +73,7 @@ export default function PtPlot({ label, first, last, low, high, temp, tempTicks,
       <path d={'M' + px + ' ' + py + 'H' + x(glide)} strokeWidth="2.5" strokeDasharray="3 3"/>
       <circle cx={x(glide)} cy={py} r="4" fill="var(--kelvin-amber-soft-ink)"/>
     </g>}
-    {selected?.pressure != null && <circle cx={px} cy={py} r={dragging ? 23 : 16} className="kelvin-pt-halo" fill={'url(#' + id + '-halo)'} />}
+    {(selected?.pressure != null || (engaged && active.pressure != null)) && <circle cx={px} cy={py} r="16" className="kelvin-pt-halo" fill={'url(#' + id + '-halo)'} />}
     {series.map(({ name, pressure, color }, i) => pressure != null &&
       <g key={name} transform={'translate(' + px + ' ' + y(pressure) + ')'}>
         <circle r={!selected || series[i] === selected ? 6 : 3.5} fill={color}

@@ -9,3 +9,8 @@ Keep the full lesson, accessible names, contrast modes, larger text, safe areas,
 - Shared hero role applied to first visit, Core lesson/mission/resume/recall/handoff, and the Types I–III Path heroes. Track-level progress stays in the track picker; chapter/step subtitles remain visible and less prominent. Unit/checkpoint counts still communicate a different scope. Trail headings intentionally stay a step below the hero.
 - Next: audit lesson/story phases and nested sheets, then Reel, Chart/Lab, Search, Guide/study console/settings/profile/progress/notifications, Drills/Proctor presentation, and startup/offline/error states.
 - Browser checks do not replace real iPhone/Home Screen review.
+
+## Interaction and motion checks
+For each affected view, record the visible response and user control, not the number of animations. Check press/selection/error feedback; finite motion and interruptibility; direct touch, scrolling and keyboard; useful disclosure and exits; accessible loading, empty and recovery states. Treat fast acknowledgment as a target, not an iPhone timing claim. Keep native scrolling, the current offline splash, and static feedback under Reduce Motion. Actual iPhone motion and tactile feedback are separate checks.
+
+- P/T practice curve and reference curve: touch acknowledges without committing a reading before intent resolves. Vertical scrolling leaves readings alone, horizontal drags control the reticle, and native pinch zoom and the keyboard slider remain available. Reduced Motion gets a static emphasis cue.
