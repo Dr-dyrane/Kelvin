@@ -21,6 +21,7 @@ for (const reduced of [false,true]) {
           window.launchTrace.push({opacity:+s.opacity, handoff:host.hasAttribute('data-handoff'),
             ready:!document.documentElement.hasAttribute('data-kelvin-loading') && Boolean(root?.firstElementChild),
             pointers:s.pointerEvents, inert:host.inert, settle:getComputedStyle(mark).animationName,
+            enter:getComputedStyle(mark).animationDuration, exit:s.animationDuration,
             settleState:mark.getAnimations().find(a=>a.animationName==='kelvin-boot-settle')?.playState});
         }
         requestAnimationFrame(measure);
@@ -45,7 +46,8 @@ for (const reduced of [false,true]) {
     if (reduced) {
       assert(frames.every(f=>!f.handoff&&f.settle==='none'),'Reduce Motion skips both animations');
     } else {
-      assert(frames.some(f=>f.settle==='kelvin-boot-settle'),'the startup mark settles once');
+      assert(frames.some(f=>f.settle==='kelvin-boot-settle'&&f.enter==='0.15s'),'the startup mark settles for 150 ms');
+      assert(frames.filter(f=>f.handoff).every(f=>f.exit==='0.15s'),'the exit fade lasts 150 ms');
       assert(frames.some(f=>f.handoff&&f.opacity>0&&f.opacity<1),'measure intermediate opacity, not a hard cut');
       assert(frames.filter(f=>f.handoff).every(f=>f.settleState==='finished'),'the K is fully settled throughout the fade');
       assert(frames.filter(f=>f.handoff).every(f=>f.ready&&f.inert&&f.pointers==='none'),
