@@ -1,3 +1,4 @@
+import { typeReviewTarget } from './typeReviewTargets.js';
 import { selectTargetedReview } from './targetedReview.js';
 import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
@@ -778,7 +779,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
           onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', progressSettings: 'Study progress', resetProgress: 'Reset study progress', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
-          muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} targetReview={selectTargetedReview(reviewQueue.questions)} onTargetedAnswer={logQuickAnswer} sfx={sfx} savedCount={savedBeats.length}
+          muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} targetReview={selectTargetedReview(reviewQueue.questions, memoryItems)} onTargetedAnswer={logQuickAnswer}
+          onMemoryAnswer={answerMemoryCheck} sfx={sfx} lens={lens} savedCount={savedBeats.length}
           primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, basicsPrimary, basicsStarted: basicsProgress.phase !== 'overview', online,
@@ -1007,6 +1009,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           setInitialQuestionId(null);
         }} T={T} sfx={sfx}
         onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
+        onTypeMiss={id => { const target = typeReviewTarget(id); if (target) queueLearningMiss(target); }}
         onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
     </div>
   );

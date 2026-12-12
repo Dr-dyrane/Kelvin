@@ -11,7 +11,7 @@ import { useIso } from './appHooks.js';
 import RecallTeaching from './RecallTeaching.jsx';
 import { recallTeachingFor } from './recallTeaching.js';
 
-function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRef, sfx }) {
+export function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, studyRef, sfx }) {
   const question = recallCasesFor(item.id)[item.variant];
   const concept = recallTitle(item.id);
   const [picked, setPicked] = useState(null);

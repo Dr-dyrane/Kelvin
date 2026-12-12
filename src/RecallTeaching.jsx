@@ -9,7 +9,7 @@ import { IdentityNote } from './StudyIdentity.jsx';
 import { StudyBlockHeading } from './learningUI.jsx';
 
 // A short read-only lesson: its diagram has local controls, never a course draft.
-export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack }) {
+export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack, actionLabel = 'Back to result' }) {
   const [row, setRow] = useState(BASICS_CASE.saturation);
   const [active, setActive] = useState(false);
   const { kind, item, domain } = lesson;
@@ -32,6 +32,6 @@ export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack }) {
       {item.detail && lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>{item.detail}</p>}
     </>}
     <button type="button" className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}
-      onClick={onBack}>Back to result</button>
+      onClick={onBack}>{actionLabel}</button>
   </section>;
 }

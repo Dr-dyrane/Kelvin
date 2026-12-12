@@ -318,7 +318,7 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
       page === 'study' ? <MyStudy T={T} {...props}
         onTargetReview={target => { setFocusedReview(target); props.onFeedback(); onChange('targetedReview'); }} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
       page === 'targetedReview' && focusedReview ? <TargetedReview key={focusedReview.id} T={T} target={focusedReview}
-        onAnswer={props.onTargetedAnswer} onDone={onBack} sfx={props.sfx} /> :
+        onAnswer={props.onTargetedAnswer} onMemoryAnswer={props.onMemoryAnswer} onDone={onBack} sfx={props.sfx} lens={props.lens} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} openOfflineAudio={() => onChange('offlineAudio')} /> :
       page === 'offlineAudio' ? <OfflineAudioSettings T={T} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :

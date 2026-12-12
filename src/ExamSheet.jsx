@@ -17,7 +17,7 @@ import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onComplete, returnFocusRef }) {
+export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onTypeMiss, onComplete, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -436,7 +436,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                     if (reveal) return;
                     if (typeBank) {
                       setTypeAnswers((previous) => Object.hasOwn(previous, q.id) ? previous : ({ ...previous, [q.id]: i }));
-                      o.ok ? sfx.ok() : sfx.err();
+                      if (o.ok) sfx.ok();
+                      else { sfx.err(); onTypeMiss?.(q.id); }
                       return;
                     }
                     if (mode === 'practice') {

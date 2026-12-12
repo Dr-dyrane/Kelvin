@@ -111,6 +111,10 @@ for (const width of only ? [320] : [320,390]) {
         await tap('Practice topic',drills);
         await tap('Type I',view('Practice topic'));
         await drills.getByRole('heading',{name:second.stem,exact:true}).waitFor();
+        await tap(second.opts[1],drills);
+        await visibleFeedback(drills,/Here’s the clue/);
+        const typeMiss = await page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.['type-lesson:small'],NEXT_DAY_RECALL_KEY);
+        assert.equal(typeMiss?.used,0,'a mapped incorrect Type drill queues an unseen follow-up');
         await tap('Previous question',drills);
         assert.equal(await button(first.opts[0],drills).getAttribute('aria-pressed'),'true');
         await visibleFeedback(drills,/That’s right/);
