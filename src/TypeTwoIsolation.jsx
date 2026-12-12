@@ -39,7 +39,7 @@ function Circuit({ split, T }) {
   </figure>;
 }
 
-export default function TypeTwoIsolation({ picked, revealed, T, lens, onPick, onReset }) {
+export default function TypeTwoIsolation({ revealed, T, lens, onPick, onReset }) {
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
   useIso(() => {
     if (!moveFocus.current) return;
@@ -49,23 +49,22 @@ export default function TypeTwoIsolation({ picked, revealed, T, lens, onPick, on
 
   return <>
     {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">
-      A leak makes the normal recovery target unattainable. You can isolate the leaking part. Where does the exception apply?
+      In this example, a leak makes the normal recovery target unattainable. The leaking part can be isolated, so the exception applies only there. See how the two parts are treated.
     </p>}
     <Circuit split={revealed} T={T} />
-    {!revealed ? <div role="group" aria-label="Choose where the exception applies" className="grid gap-2">
+    {!revealed ? <div role="group" aria-label="Explore where the exception applies" className="grid gap-2">
       {ISOLATION_CHOICES.map(({ id, label }) => <button key={id} type="button"
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
     </div> : <>
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
-        {picked === 'leaking' ? 'Right. ' : ''}Isolate where possible. The nonleaking part still has to meet its normal target if you’re opening it or disposing of it.
+        Isolate the leaking part where possible. Here, the nonleaking part still has to meet its normal target if it will be opened or disposed of. For the leaking component, go as low as possible without substantial contamination and never above 0 psig.
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 exception' : 'What the exception allows'}>
         <p className="kelvin-type-callout">Use this exception when the leak makes the normal target unattainable or would substantially contaminate the recovered refrigerant.</p>
-        <p className="kelvin-type-callout">For the leaking component, go as low as possible without substantially contaminating the refrigerant. The pressure must not exceed 0 psig.</p>
-      </StudyDisclosure>
+       </StudyDisclosure>
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
-        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the split again</button>
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Reset the diagram</button>
     </>}
   </>;
 }

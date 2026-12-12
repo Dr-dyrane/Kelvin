@@ -32,7 +32,7 @@ function VesselCutaway({ suction, revealed }) {
   </svg>;
 }
 
-export default function TypeTwoTanks({ item, picked, revealed, T, lens, onPick, onReset }) {
+export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset }) {
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
   useIso(() => {
     if (!moveFocus.current) return;
@@ -41,7 +41,7 @@ export default function TypeTwoTanks({ item, picked, revealed, T, lens, onPick, 
   }, [revealed]);
 
   return <>
-    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">Which tank catches returning liquid before it reaches the compressor?</p>}
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">Follow the pipe. The receiver stores liquid after the condenser. The suction accumulator catches returning liquid before the compressor. Tap either route to see the difference.</p>}
     <div role="group" aria-label="Two parts of the cooling loop" className="grid gap-2">
       {TANK_LOCATIONS.map(({ id, route, name, job }) => {
         const suction = id === 'suction-line';
@@ -63,13 +63,13 @@ export default function TypeTwoTanks({ item, picked, revealed, T, lens, onPick, 
     </div>
     {revealed && <>
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
-        {picked === 'suction-line' ? 'Right. ' : ''}Follow the pipe, not the shape. The accumulator protects the compressor; the receiver stores liquid on the other side of the loop.
+        If liquid is returning from the evaporator, look for the accumulator. If liquid just left the condenser, the receiver is the storage vessel.
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Circuit reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
       </StudyDisclosure>
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
-        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the two paths again</button>
+        onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Reset the diagram</button>
     </>}
   </>;
 }

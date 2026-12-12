@@ -125,7 +125,13 @@ try {
             await type.getByText(/high-pressure row and the under-200 lb column/).waitFor();
             await type.getByText('Example', { exact: true }).waitFor();
           }
+          if (lesson.id === 'type2-exceptions') await type.getByText(/exception applies only there/).waitFor();
+          if (lesson.id === 'type2-components') await type.getByText(/receiver stores liquid after the condenser/).waitFor();
+          if (lesson.id === TYPE_II_PT) await type.getByText(/gauge matches the 40°F row/).waitFor();
           if (await check.isDisabled()) await reveal(lesson);
+          if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
+          if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
+
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
           if (lesson.id === 'small-disposal' || lesson.id === 'small-access') {
             const disposal = lesson.id === 'small-disposal';
