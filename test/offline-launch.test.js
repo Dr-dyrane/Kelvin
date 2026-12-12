@@ -5,23 +5,21 @@ import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('the branded launch is HTML, includes inline art, and respects reduced motion', () => {
+test('launch paints a static, unbranded Path outline with no asset dependencies', () => {
   const source = read('index.html');
   const start = source.indexOf('<div id="kelvin-boot">');
   const end = source.indexOf('<script>', start);
-  assert.notEqual(start, -1);
-  assert(end > start);
+  assert(start !== -1 && end > start);
   const shell = source.slice(start, end);
-  assert.match(shell, /<svg[^>]*viewBox=/);
-  assert.match(shell, /role="status">Opening Kelvin…<\/p>/);
-  assert.match(shell, /class="kelvin-boot-dots"><i><\/i><i><\/i><i><\/i>/);
-  assert.doesNotMatch(shell, /stroke=|kelvin-boot-wordmark|kelvin-boot-spinner/);
-  assert.doesNotMatch(shell, /<(?:link|img|script)[^>]*(?:src|href)=/);
-  assert.match(source, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(shell, /class="kelvin-boot-path" aria-hidden="true"/);
+  assert.match(shell, /kelvin-boot-top/);
+  assert.match(shell, /kelvin-boot-dock/);
+  assert.match(shell, /kelvin-boot-sidebar/);
+  assert.doesNotMatch(shell, /<(?:svg|img|link|script)\b|kelvin-boot-mark/);
+  assert.doesNotMatch(source, /@keyframes|data-handoff|settleGuard/);
   assert.match(source, /id="root"><\/div>\s*<div id="kelvin-boot">/);
-  assert.match(source, /#kelvin-boot\[data-app-ready\] \{ pointer-events: none/);
-  assert.match(source, /@keyframes kelvin-boot-handoff \{ from \{ opacity: 1; \} to \{ opacity: 0; \}/);
-  assert.match(shell, /role="status"/);
+  assert.match(source, /host\.remove\(\)/);
+  assert.match(shell, /role="status">Opening Kelvin…<\/p>/);
   assert.match(shell, />Try again<\/button>/);
 });
 

@@ -15,23 +15,30 @@
     <link rel="preload" href="/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <title>Kelvin</title>
     <style>
-      /* Initial paint cannot depend on the app stylesheet or the JS bundle. */
+      /* Paint a quiet version of Path before the stylesheet or bundle arrives. */
       :root {
-        --kelvin-launch-chrome: #f1edf5;
-        --kelvin-launch-ink: #493451;
-        --kelvin-launch-orb: #69458b;
-        --kelvin-launch-enter: 150ms;
-        --kelvin-launch-exit: 150ms;
+        --kelvin-launch-chrome: #f2f3f7;
+        --kelvin-launch-canvas: #f1edf5;
+        --kelvin-launch-bottom: #f4edf1;
+        --kelvin-launch-surface: rgb(255 255 255 / 48%);
+        --kelvin-launch-ink: #34283b;
+        --kelvin-launch-action: #4d355a;
       }
       :root[data-kelvin-appearance="dark"] {
-        --kelvin-launch-chrome: #110a10;
-        --kelvin-launch-ink: #dbc5e5;
-        --kelvin-launch-orb: #765091;
+        --kelvin-launch-chrome: #0b090d;
+        --kelvin-launch-canvas: #060608;
+        --kelvin-launch-bottom: #09080b;
+        --kelvin-launch-surface: rgb(235 225 242 / 8%);
+        --kelvin-launch-ink: #ece7ee;
+        --kelvin-launch-action: #55376c;
       }
       :root[data-kelvin-appearance="contrast"] {
         --kelvin-launch-chrome: #0c0610;
+        --kelvin-launch-canvas: #0c0610;
+        --kelvin-launch-bottom: #0c0610;
+        --kelvin-launch-surface: #211828;
         --kelvin-launch-ink: #fff;
-        --kelvin-launch-orb: #573573;
+        --kelvin-launch-action: #573573;
       }
       :root[data-kelvin-loading], :root[data-kelvin-loading] body {
         margin: 0;
@@ -43,28 +50,54 @@
         inset: 0;
         z-index: var(--kelvin-z-overlay, 50);
         overflow-y: auto;
-        background: var(--kelvin-launch-chrome);
         display: grid;
-        place-items: center;
-        padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px))
-          calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
+        align-items: center;
+        padding: 1rem;
+        background: linear-gradient(148deg, var(--kelvin-launch-canvas), var(--kelvin-launch-bottom));
         color: var(--kelvin-launch-ink);
         text-align: center;
         font: 400 .9375rem/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        pointer-events: none;
       }
-      .kelvin-boot-brand { position: relative; width: min(100%, 18rem); }
-      .kelvin-boot-mark {
-        width: 4rem;
-        aspect-ratio: 1;
-        margin-inline: auto;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        background: var(--kelvin-launch-orb);
-        color: #fff;
+      .kelvin-boot-path { position: absolute; inset: 0; }
+      .kelvin-boot-path > div { position: absolute; display: flex; align-items: center; gap: .5rem; }
+      .kelvin-boot-top {
+        inset: calc(env(safe-area-inset-top, 0px) + .75rem) max(12px, env(safe-area-inset-right, 0px)) auto max(12px, env(safe-area-inset-left, 0px));
+        justify-content: space-between;
       }
-      .kelvin-boot-mark svg { width: 46%; height: 46%; fill: currentColor; }
-      .kelvin-boot-feedback { position: absolute; inset-inline: 0; top: calc(100% + 1rem); }
+      .kelvin-boot-track {
+        inset: calc(env(safe-area-inset-top, 0px) + 4.25rem) max(12px, env(safe-area-inset-right, 0px)) auto max(12px, env(safe-area-inset-left, 0px));
+      }
+      .kelvin-boot-track span:first-child { flex: 1; border-radius: 1rem; }
+      .kelvin-boot-track span:last-child { width: 4.25rem; }
+      .kelvin-boot-dock {
+        inset: auto max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + .5rem) max(12px, env(safe-area-inset-left, 0px));
+        justify-content: center;
+      }
+      .kelvin-boot-path span {
+        display: block;
+        min-width: 0;
+        height: 44px;
+        width: 44px;
+        border-radius: 999px;
+        background: var(--kelvin-launch-surface);
+      }
+      .kelvin-boot-top span:nth-child(2) { width: min(45%, 152px); }
+      .kelvin-boot-dock span:first-child { width: min(80%, 20rem); }
+      .kelvin-boot-path .kelvin-boot-sidebar { display: none; }
+      @media (width >= 48rem) {
+        .kelvin-boot-path :is(.kelvin-boot-top, .kelvin-boot-track, .kelvin-boot-dock) { display: none; }
+        .kelvin-boot-path .kelvin-boot-sidebar {
+          position: absolute;
+          display: block;
+          inset: 1rem auto 1rem 1rem;
+          width: 12rem;
+          height: auto;
+          border-radius: 2rem;
+        }
+      }
+      #kelvin-boot[data-stalled] { pointer-events: auto; }
+      #kelvin-boot[data-stalled] .kelvin-boot-path { visibility: hidden; }
       #kelvin-boot-status { margin: 0; }
       #kelvin-boot:not([data-stalled]) #kelvin-boot-status {
         position: absolute;
@@ -74,42 +107,20 @@
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      .kelvin-boot-dots { display: flex; justify-content: center; gap: .375rem; }
-      .kelvin-boot-dots i { width: .375rem; height: .375rem; border-radius: 50%; background: currentColor; }
       #kelvin-boot button {
         margin-top: .75rem;
         min-height: 44px;
         border: 0;
         border-radius: 999px;
         padding: .5rem 1.125rem;
-        background: var(--kelvin-launch-orb);
+        background: var(--kelvin-launch-action);
         color: #fff;
         font: inherit;
       }
-      #kelvin-boot[data-app-ready] { pointer-events: none; }
-      @media (prefers-reduced-motion: no-preference) {
-        .kelvin-boot-mark {
-          animation: kelvin-boot-settle var(--kelvin-launch-enter) var(--kelvin-ease-settle, cubic-bezier(.22,1,.36,1)) both;
-        }
-        #kelvin-boot[data-handoff] {
-          animation: kelvin-boot-handoff var(--kelvin-launch-exit) var(--kelvin-ease-return, cubic-bezier(.4,0,.7,1)) both;
-        }
-        .kelvin-boot-dots i { animation: kelvin-boot-pulse 1.2s ease-in-out infinite; }
-        .kelvin-boot-dots i:nth-child(2) { animation-delay: .15s; }
-        .kelvin-boot-dots i:nth-child(3) { animation-delay: .3s; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .kelvin-boot-dots i { animation: none; }
-      }
       @media (forced-colors: active) {
-        .kelvin-boot-mark, #kelvin-boot button { background: ButtonFace; color: ButtonText; }
+        .kelvin-boot-path span { background: Canvas; border: 1px solid ButtonText; }
+        #kelvin-boot button { background: ButtonFace; color: ButtonText; }
       }
-      @keyframes kelvin-boot-settle {
-        from { transform: scale(.94); opacity: .55; }
-        to { transform: scale(1); opacity: 1; }
-      }
-      @keyframes kelvin-boot-handoff { from { opacity: 1; } to { opacity: 0; } }
-      @keyframes kelvin-boot-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
     </style>
     <script>
       (() => {
@@ -132,38 +143,27 @@
   <body class="antialiased">
     <div id="root"></div>
     <div id="kelvin-boot">
-        <div class="kelvin-boot-brand">
-          <div class="kelvin-boot-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" focusable="false">
-              <path d="M5 4h4v12L23 4h5L16 15l12 13h-5L13 18l-4 4v6H5z" />
-            </svg>
-          </div>
-          <div class="kelvin-boot-feedback">
-            <div id="kelvin-boot-wait" hidden aria-hidden="true">
-              <span class="kelvin-boot-dots"><i></i><i></i><i></i></span>
-            </div>
-            <p id="kelvin-boot-status" role="status">Opening Kelvin…</p>
-            <button id="kelvin-boot-retry" type="button" hidden>Try again</button>
-            <noscript>Kelvin needs JavaScript to open. Enable it, then reload.</noscript>
-          </div>
-        </div>
+      <div class="kelvin-boot-path" aria-hidden="true">
+        <div class="kelvin-boot-top"><span></span><span></span><span></span></div>
+        <div class="kelvin-boot-track"><span></span><span></span></div>
+        <div class="kelvin-boot-dock"><span></span><span></span></div>
+        <span class="kelvin-boot-sidebar"></span>
+      </div>
+      <div>
+        <p id="kelvin-boot-status" role="status">Opening Kelvin…</p>
+        <button id="kelvin-boot-retry" type="button" hidden>Try again</button>
+        <noscript>Kelvin needs JavaScript to open. Enable it, then reload.</noscript>
+      </div>
     </div>
     <script>
       (() => {
         const host = document.getElementById('kelvin-boot');
-        const wait = document.getElementById('kelvin-boot-wait');
         const status = document.getElementById('kelvin-boot-status');
         const retry = document.getElementById('kelvin-boot-retry');
-        const slow = setTimeout(() => {
-          if (!host.isConnected || !retry.hidden) return;
-          wait.hidden = false;
-        }, 700);
         const stalled = setTimeout(recover, 12000);
         function recover() {
           if (!host.isConnected) return;
-          clearTimeout(slow);
           clearTimeout(stalled);
-          wait.hidden = true;
           host.dataset.stalled = '';
           status.textContent = navigator.onLine ? 'Kelvin couldn’t open yet.' : 'You’re offline. Reconnect to open Kelvin.';
           retry.hidden = false;
@@ -182,36 +182,11 @@
         function handoff() {
           if (root.hasAttribute('data-kelvin-loading')) return;
           observer.disconnect();
-          clearTimeout(slow);
           clearTimeout(stalled);
           document.removeEventListener('error', onError, true);
           window.removeEventListener('vite:preloadError', onError);
-          const allowMotion = () => !document.hidden
-            && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches;
-          if (!allowMotion()) { host.remove(); return; }
-          // The styled app is already mounted; the overlay never gates input.
-          if (host.contains(document.activeElement)) document.activeElement.blur();
-          host.inert = true;
-          host.setAttribute('aria-hidden', 'true');
-          host.dataset.appReady = '';
-          function fade() {
-            if (!host.isConnected || host.hasAttribute('data-handoff')) return;
-            if (!allowMotion()) { host.remove(); return; }
-            host.dataset.handoff = '';
-            const cleanup = setTimeout(() => host.remove(), 260);
-            host.addEventListener('animationend', event => {
-              if (event.target !== host || event.animationName !== 'kelvin-boot-handoff') return;
-              clearTimeout(cleanup);
-              host.remove();
-            });
-          }
-          const settle = host.querySelector('.kelvin-boot-mark').getAnimations?.()
-            .find(animation => animation.animationName === 'kelvin-boot-settle');
-          if (!settle || settle.playState === 'finished') { fade(); return; }
-          // Wait only for the remaining entrance motion, not a second dwell.
-          const settleGuard = setTimeout(fade, 260);
-          const settled = () => { clearTimeout(settleGuard); fade(); };
-          settle.finished.then(settled, settled);
+          // The first styled view is committed. Do not hold an overlay over it.
+          host.remove();
         }
         const observer = new MutationObserver(handoff);
         observer.observe(root, { attributes: true, attributeFilter: ['data-kelvin-loading'] });

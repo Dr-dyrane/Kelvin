@@ -21,10 +21,9 @@ For each affected view, record the visible response and user control, not the nu
 - Validation: chapter/Type entry, topic switcher, manual notes, diagram disclosures, practice, resume, and feedback are covered by the lesson continuity and deep learning browser journeys. Story forward and disclosure are checked in the Explore journey. Physical iPhone sign-off remains separate.
 
 ## Cold launch and offline states
-- The branded mark already paints in HTML before the JS and stylesheet finish. The installed web app previously waited up to 1.5 seconds for the document before that HTML was available. A normal launch now returns the complete saved shell immediately, while first visits, reloads and parameterized links still fetch normally. Try again explicitly requests a fresh shell; playback caches and progress remain untouched.
-- Safari controls the surface before a first, uncached HTML response. The actual iPhone Home Screen handoff still needs a device check; browser tests only verify web paint and cache behavior.
-- Splash motion: the inline K is visible from first paint and settles once. The same overlay fades off the already-rendered app instead of being removed mid-frame. The app accepts input during the fade, Reduce Motion skips it, and the offline launch budget and recovery path remain unchanged.
-- The mark fades and scales in for 150 ms; the full overlay fades out for 150 ms. The background paints immediately, and the two animations run in order. If the app is ready early it waits only for the remainder of the entrance; if it is ready later it starts the fade immediately. The overlay becomes non-interactive as soon as the app is ready.
+- The installed web app can open from its complete saved shell immediately. First visits, reloads and parameterized links still fetch normally. Try again explicitly requests a fresh shell; playback caches and progress remain untouched.
+- Following Apple's launch guidance, the inline opening view uses Kelvin's real appearance and a static outline of Path navigation. No logo, fake text, or timed intro. The outline leaves on the first styled commit in either motion mode; timeout and failed-load recovery remain available.
+- Safari controls the surface before a first, uncached HTML response. Physical iPhone Home Screen handoff remains a device check.
 
 ## Reel, Chart and Lab
 - Reel reading and equipment titles share the medium-weight, balanced reading role; both quick-check variants use the question role. Chapter markers stay quiet. Existing press states, feedback, swipe release and sheet actions are unchanged.
