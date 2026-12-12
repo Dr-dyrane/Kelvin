@@ -163,9 +163,15 @@ try {
             await layout(type, lesson.id + ' worked example');
           }
           for (const opener of await type.locator('[data-kelvin-sheet-scroll] button[aria-haspopup="dialog"]').all()) {
+            const openerLabel = (await opener.getAttribute('aria-label')) || (await opener.textContent())?.trim();
             await tap(opener);
             const child = page.locator('dialog[open]');
             await layout(child, lesson.id + ' detail');
+            if (openerLabel === 'When the needle moves back') {
+              const example = child.getByRole('region', { name: 'Worked recovery example' });
+              await example.getByText(/10 to 8 in. Hg vacuum/).waitFor();
+              await example.getByText(/pressure went up/).waitFor();
+            }
             if (await child.getByRole('heading', { name: 'When pressure doesn’t match', exact: true }).count()) {
               await child.getByText(/71\.1 psig/).waitFor();
               await child.getByRole('link', { name: 'ESCO pressure–temperature chart' }).waitFor();
