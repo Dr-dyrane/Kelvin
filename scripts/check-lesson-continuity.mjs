@@ -166,6 +166,14 @@ try {
             await tap(opener);
             const child = page.locator('dialog[open]');
             await layout(child, lesson.id + ' detail');
+            if (await child.getByRole('heading', { name: 'When pressure doesn’t match', exact: true }).count()) {
+              await child.getByText(/71\.1 psig/).waitFor();
+              await child.getByRole('link', { name: 'ESCO pressure–temperature chart' }).waitFor();
+            }
+            if (await child.getByRole('heading', { name: 'Why heat still matters', exact: true }).count()) {
+              await child.getByText(/hydrogen fluoride/).waitFor();
+              await child.getByRole('link', { name: 'Chemours R-134a safety guidance' }).waitFor();
+            }
             if (lesson.id === 'type3-purge' && await child.getByText(/100 lb of R-123/).count())
               await child.getByText(/each calendar year/).waitFor();
             await close(child);

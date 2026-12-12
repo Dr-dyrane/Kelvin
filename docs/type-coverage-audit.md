@@ -44,3 +44,18 @@ All five existing lessons show a model before their unchanged prediction and ind
 
 ### Detection, location and inspection
 The Type II leak lesson distinguishes a fixed room alarm, a technician locating the leak, and the narrow federal automatic-monitoring exception. [ASHRAE Standard 15 addendum q, §8.9.5](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=6) grounds the room-alarm purpose; applicable editions, setpoints and installation details are outside this lesson. The Type III purge lesson's optional worked case uses a fictional 100 lb R-123 comfort chiller with a calculated 12% leak rate and no qualifying continuous detection system. This stays within [§82.157(a), (c) and (g)](https://www.ecfr.gov/current/title-40/section-82.157); its inspection schedule is not an AIM requirement. [§82.152](https://www.ecfr.gov/current/title-40/section-82.152) supplies the distinction between observing loss and locating it. Existing checks and scoring are unchanged.
+
+### Type I objective map (December 12)
+
+The objective baseline is the [EPA Type I public outline](https://www.epa.gov/section608/test-topics#type1); the legal targets come from [40 CFR §82.156(b)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(b)). Examples and checks are independent practice. The linked code identifiers are repository references, not student-facing labels.
+
+| Objective | Explanation → worked example | Separate practice |
+|---|---|---|
+| Small-appliance definition, including the 5 lb boundary | `small` → `TYPE_ONE_CASES.small`: same charge, factory-sealed vs. field-connected | `tp-1-2`, `uni-1-1` |
+| Recovery targets by equipment date and compressor condition; vacuum alternative | `small-recover` → `RecoveryAccess` compares newer equipment on two compressor conditions, then older equipment and the separate vacuum route | `tp-1-3` to `tp-1-6`, `uni-1-15` |
+| Passive recovery with working or stopped compressor | `small-recover` → `TYPE_ONE_RECOVERY_CASES` compares compressor assistance and high/low access. Older hands-on techniques in the outline are not modeled as generic service instructions; use approved equipment and model procedures. | `uni-1-2` to `uni-1-4` |
+| Compare P/T; recognize possible noncondensables without assuming identity | `small-recover` → `TYPE_ONE_STATIC_EXAMPLE`: known R-134a at 70°F, published chart value and higher hypothetical gauge reading. `small-safety` teaches nameplate and records for identification. | `uni-1-6` |
+| Temporary access, resealing, and low-loss fittings | `small-access` → `TYPE_ONE_CASES['small-access']`: shutoff vs. access, with removal of temporary solderless fittings | `tp-1-11`, `tp-1-12`, `uni-1-5` |
+| Legacy R-12/R-134a recognition and no assumed drop-in | `small-safety` → `TYPE_ONE_NAMEPLATES`: contrast illustrative labels and what they permit you to conclude | `uni-1-12` and `uni-1-13` apply the separate no-drop-in principle; no dedicated legacy label identification check yet. |
+| Decomposition hazard from heat | `small-safety` → `TYPE_ONE_HEAT_EXAMPLE`: R-134a case sourced to the manufacturer, distinguishing hazardous fumes from flammability | `uni-1-14` |
+| Safe disposal and records | `small-disposal` → `TYPE_ONE_CASES['small-disposal']`: sticker vs. signed statement, retention, commercial arrangement | `tp-1-8` to `tp-1-10`, `uni-1-7` to `uni-1-11` |

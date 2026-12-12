@@ -5,6 +5,8 @@ import TypeVisual from './TypeVisual.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
+import { TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE } from './typeOneExamples.js';
+
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
 const amber = 'var(--kelvin-amber-soft-ink)';
@@ -37,6 +39,7 @@ const TYPE_ONE_CASES = {
       ['Process stub', 'The small service tube gives access to the sealed refrigeration circuit. It is not a drain.'],
       ['Low-loss fitting', 'When a service hose is disconnected, this fitting closes, either on its own or manually, to limit what escapes. It does not recover the charge.'],
     ],
+    detail: 'A temporary solderless access fitting is not a permanent repair. Remove it at the end of service and leave the circuit sealed as specified for the appliance.',
   },
 };
 
@@ -138,6 +141,9 @@ function RefrigerantNameplates({ T }) {
     <StudyDisclosure T={T} label="Why the oil matters">
       <p className="kelvin-type-callout">Older R-12 systems often used mineral oil. Many household R-134a compressors use polyolester (POE). That difference matters for compatibility, but oil alone doesn’t tell you which refrigerant is inside.</p>
     </StudyDisclosure>
+    <StudyDisclosure T={T} label="Why heat still matters" shortcut="safety">
+      <TypeOneWorkedCase T={T} example={TYPE_ONE_HEAT_EXAMPLE} />
+    </StudyDisclosure>
     <a href={TYPE_ONE_NAMEPLATE_GUIDE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">See EPA label examples ↗</a>
   </section>;
 }
@@ -183,7 +189,7 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
           <RecoveryAccess T={T} />
           <RecoveryTargets T={T} />
           <StudyDisclosure T={T} label="When pressure doesn’t match" shortcut="ptTable">
-            <p className={`kelvin-type-callout ${T.sub}`}>Start with the nameplate. If the known refrigerant has liquid and vapor together at a stable temperature, compare the gauge reading with its P/T chart. Higher pressure can point to air or other gases that don’t condense. It does not prove which refrigerant is inside.</p>
+            <TypeOneWorkedCase T={T} example={TYPE_ONE_STATIC_EXAMPLE} />
           </StudyDisclosure>
         </>}
         {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
