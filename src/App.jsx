@@ -158,7 +158,16 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [basicsSaved, setBasicsProgress] = useStore(BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS);
   const [basicsReplay, setBasicsReplay] = useState(null);
   const basicsProgress = useMemo(() => restoreBasicsProgress(basicsSaved), [basicsSaved]);
-  const dismissLesson = useCallback(() => { setLessonReadFirst(false); setActiveChId(null); }, []);
+  const returnToDrill = useRef(false);
+  const dismissLesson = useCallback(() => {
+    setLessonReadFirst(false);
+    setActiveChId(null);
+    if (returnToDrill.current) {
+      returnToDrill.current = false;
+      setExamResume(true);
+      setExamOpen(true);
+    }
+  }, []);
   const lessonDepth = useLessonDepth(activeChId, dismissLesson, pathAction);
   const [storyState, setStoryState] = useState(null);
   const [storyCatalog, setStoryCatalog] = useState(null);
@@ -180,6 +189,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [examOpen, setExamOpen] = useState(false);
   const [examMode, setExamMode] = useState('practice');
   const [examDom, setExamDom] = useState('All');
+  const [examResume, setExamResume] = useState(false);
 
   const [reelFilter, setReelFilter] = useState('All');
   const [solvedGates, setSolvedGates] = useState({});
@@ -263,6 +273,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       if (chapter) { openRecall(chapter, null); return; }
     }
     if (target?.kind === 'question' && reviewQueue.questions.includes(target.id)) {
+      setExamResume(false);
       setInitialQuestionId(target.id);
       setExamMode('practice');
       setExamDom('All');
@@ -382,15 +393,22 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     setSearchOpen(true);
   }
-  function openDrills(event) {
+  function openDrills(event, domain = null) {
     assessmentLaunch.current = event.currentTarget;
     sfx.tap();
     setInitialQuestionId(null);
     setExamMode('practice');
-    setExamDom('All');
+    setExamResume(domain === null);
+    if (domain !== null) setExamDom(domain);
     setExamOpen(true);
   }
+  function openDrillChapter(id) {
+    returnToDrill.current = true;
+    setExamOpen(false);
+    openPathLesson(id, null, true);
+  }
   function openTypePractice(section, questionId = null) {
+    setExamResume(false);
     assessmentLaunch.current = (universal === 'study' ? (typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current) : null) ?? studyOptionsLaunch.current;
     setInitialQuestionId(questionId);
     setTypeStudyEntry(questionId ? section : null);
@@ -483,7 +501,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   function openProctor(opener = studyOptionsLaunch.current) {
     assessmentLaunch.current = opener;
-    setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
+    setExamResume(false); setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
   }
   function openPathLesson(id, opener, readFirst = false) {
     lessonDepth.liftFrom(opener);
@@ -689,8 +707,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function missedFromHub() {
     closeHub();
-    openDrills({ currentTarget: hubOpener.current });
-    setExamDom('Focus');
+    openDrills({ currentTarget: hubOpener.current }, 'Focus');
   }
   const tracks = [{ id: 'core', title: 'Core', done: doneCount, total: CORE_PATH.length },
     ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
@@ -888,7 +905,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
           else if (hit.kind === 'ref') { detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
-          else { assessmentLaunch.current = searchLaunch.current; setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+          else { assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
@@ -1000,7 +1017,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onClose={() => setUniversal(null)} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
-      <ExamSheet open={examOpen} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
+      <ExamSheet open={examOpen} resumePractice={examResume} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
         dueLessonCount={reviewQueue.lessons.length} onRecallDue={openRecallFromDrills}
         dueMemoryCount={memoryItems.length} onMemoryDue={() => openMemoryDirectory("drills")}
         onClose={() => {
@@ -1010,7 +1027,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         }} T={T} sfx={sfx}
         onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onTypeMiss={id => { const target = typeReviewTarget(id); if (target) queueLearningMiss(target); }}
-        onJumpCh={(id) => setActiveChId(id)} onNextType={() => openUniversal('study')} />
+        onJumpCh={openDrillChapter} onNextType={() => openUniversal('study')} />
     </div>
   );
 }

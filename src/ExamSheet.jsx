@@ -17,7 +17,7 @@ import { TYPE_OPTIONS } from './typePracticeBank.js';
 
 import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onTypeMiss, onComplete, returnFocusRef }) {
+export default function ExamSheet({ open, resumePractice, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onTypeMiss, onComplete, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -44,6 +44,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const referenceTrigger = useRef(null);
   const resourcesReturn = useRef(null);
   const questionHeading = useRef(null);
+  const chapterLink = useRef(null);
+  const drillReturn = useRef(null);
   const focusRetriedQuestion = useRef(false);
   const [seed, setSeed] = useState(1);
   const startedAt = useRef(Date.now());
@@ -60,6 +62,11 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
     restoreFocus.current = null;
     resourcesReturn.current = null;
     focusRetriedQuestion.current = false;
+    if (resumePractice && initialMode === 'practice') {
+      setMode('practice');
+      setMissingQuestion(false);
+      return;
+    }
     setMissingQuestion(false);
     setAttemptReview(null);
     if (initialMode === 'practice' && initialQuestionId != null && Object.hasOwn(ALL_TYPE_PRACTICE, initialDomain)) {
@@ -99,7 +106,7 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
       setDom(initialDomain);
       if (initialMode !== 'proctor') setPracticeIdx(nextExpandedTypeQuestion(initialDomain, typeAnswers));
     }
-  }, [open, initialMode, initialDomain, initialQuestionId]);
+  }, [open, resumePractice, initialMode, initialDomain, initialQuestionId]);
   useIso(() => {
     if (!open) return;
     if (confirmRestart) restartTitle.current?.focus({ preventScroll: true });
@@ -232,6 +239,26 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
   const canStartTypeI = rightCount >= 18 && Boolean(onNextType);
   const showingReference = Boolean(tool || (mode === 'proctor' && showGrid && !submitted));
   const feedback = useStudyFeedback(open && mode === 'practice' && !showingReference && !missingQuestion && picked !== undefined, q.id, picked);
+  useIso(() => {
+    if (!open || !resumePractice || mode !== 'practice' || drillReturn.current?.id !== q.id) return;
+    const { top } = drillReturn.current;
+    const frame = requestAnimationFrame(() => {
+      const link = chapterLink.current;
+      const body = link?.closest('[data-kelvin-sheet-scroll]');
+      if (!body) return;
+      drillReturn.current = null;
+      body.scrollTop = top;
+      link.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, resumePractice, mode, q.id]);
+
+  function viewChapter() {
+    drillReturn.current = { id: q.id, top: chapterLink.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0 };
+    sfx.tap();
+    onJumpCh(`ch${q.chNum}`);
+  }
+
   const referenceTitle = tool === 'pt' ? 'Pressure–temperature chart' : tool === 'calc' ? 'Calculator' : showingResources ? 'Practice resources' : 'Questions';
   useIso(() => {
     if (!open) { referenceTrigger.current = null; return; }
@@ -245,8 +272,8 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
       (target ?? questionHeading.current)?.focus({ preventScroll: true });
     }
   }, [open, showingReference, tool]);
-  const showDue = mode === 'practice' && dom === 'All' && !showingReference
-    && !missingQuestion && initialQuestionId == null && (dueMemoryCount > 0 || dueLessonCount > 0 || missedIds.length > 0);
+  const showDue = mode === 'practice' && !showingReference && !missingQuestion && initialQuestionId == null
+    && ((dom === 'All' && (dueMemoryCount > 0 || dueLessonCount > 0)) || (dom !== 'Focus' && missedIds.length > 0));
   useIso(() => {
     if (!open || !focusRetriedQuestion.current) return;
     focusRetriedQuestion.current = false;
@@ -330,12 +357,12 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
         </section>
       ) : <>
         {showDue && <section aria-label="Ready to review" className="kelvin-identity-group kelvin-sheet-directory kelvin-practice-review">
-          {dueMemoryCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Memory checks"
+          {dom === 'All' && dueMemoryCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Memory checks"
             value={dueMemoryCount} label={`Memory checks · ${dueMemoryCount} ready`} onClick={onMemoryDue} />}
-          {dueLessonCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Quick Memory Refresh"
+          {dom === 'All' && dueLessonCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Quick Memory Refresh"
             value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
             onClick={onRecallDue} />}
-          {missedIds.length > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Retry missed questions"
+          {dom !== 'Focus' && missedIds.length > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Retry missed questions"
             value={missedIds.length} label={`Retry missed questions · ${missedIds.length} to review`}
             onClick={openMissedReview} />}
         </section>}
@@ -430,9 +457,12 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
             <div className="space-y-2">
               {opts.map((o, i) => {
                 const sel = picked === i, reveal = mode === 'practice' && picked !== undefined;
-                const cls = reveal ? (o.ok ? T.C.emerald.solid : sel ? T.C.red.solid : T.well) : sel ? T.C.blue.solid : T.well;
+                const wrong = reveal && sel && !o.ok;
+                const correct = reveal && o.ok;
+                const cls = reveal ? (correct ? T.sheetCard : wrong ? T.glass : T.well) : sel ? T.C.blue.solid : T.well;
                 return (
-                  <button key={o.item} type="button" aria-pressed={sel} onClick={() => {
+                  <button key={o.item} type="button" aria-pressed={sel} aria-describedby={correct || wrong ? `kelvin-drill-answer-state-${i}` : undefined}
+                    aria-label={correct || wrong ? o.item : undefined} onClick={() => {
                     if (reveal) return;
                     if (typeBank) {
                       setTypeAnswers((previous) => Object.hasOwn(previous, q.id) ? previous : ({ ...previous, [q.id]: i }));
@@ -449,20 +479,25 @@ export default function ExamSheet({ open, initialMode, initialDomain, initialQue
                       sfx.tap();
                     }
                   }} className={`w-full min-h-11 p-3.5 rounded-2xl text-left kelvin-type-callout flex items-center justify-between gap-2 ${mode === 'practice' ? `min-w-0 ${reveal ? '' : 'kelvin-choice-press'}` : ''} ${cls}`}>
-                    <span className={mode === 'practice' ? 'min-w-0 wrap-anywhere' : undefined}>{o.item}</span>{reveal && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
+                    <span className={mode === 'practice' ? 'min-w-0 wrap-anywhere' : undefined}>
+                      {o.item}{(correct || wrong) && <span id={`kelvin-drill-answer-state-${i}`} className="sr-only">{correct ? 'Correct answer' : 'Your answer, incorrect'}</span>}
+                    </span>
+                    {(correct || wrong) && <span className={`grid size-7 shrink-0 place-items-center rounded-full ${correct ? T.C.emerald.soft : T.C.red.soft}`} aria-hidden="true">
+                      {correct ? <Check size={15} /> : <X size={15} />}
+                    </span>}
                   </button>
                 );
               })}
             </div>
             {mode === 'practice' && picked !== undefined && (
-              <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.C.amber.soft}`}>
+              <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.sheetCard}`}>
                 {opts[picked]?.ok ? <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>
                   : <p className="kelvin-type-label">Here’s the clue</p>}
-                <p className="wrap-anywhere">{q.trap}</p>
+                <p className={`wrap-anywhere ${T.sub}`}>{q.trap}</p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"
                     className="kelvin-type-small inline-flex min-h-11 items-center underline underline-offset-4">{q.source.label} ↗</a>}
-                  {q.chNum && <button type="button" onClick={() => { onClose(); onJumpCh(`ch${q.chNum}`); }} className={`min-h-11 px-3.5 rounded-full kelvin-type-small ${T.C.blue.solid}`}>Open Chapter {q.chNum}</button>}
+                  {q.chNum && <button type="button" ref={chapterLink} onClick={viewChapter} className={`min-h-11 px-3.5 rounded-full kelvin-type-small kelvin-choice-press ${T.chip}`}>Open Chapter {q.chNum}</button>}
                 </div>
               </div>
             )}
