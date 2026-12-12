@@ -43,9 +43,9 @@
     --choice-y: 2rem;
   }
   .kelvin-choice-sheet::backdrop {
-    background: rgb(10 6 18 / 56%);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-    backdrop-filter: blur(26px) saturate(160%);
+    background: var(--kelvin-sheet-scrim, rgb(10 6 18 / 56%));
+    -webkit-backdrop-filter: var(--kelvin-sheet-scrim-filter, blur(26px) saturate(160%));
+    backdrop-filter: var(--kelvin-sheet-scrim-filter, blur(26px) saturate(160%));
   }
   :root[data-kelvin-appearance="contrast"] .kelvin-choice-sheet::backdrop { background: rgb(0 0 0 / 83%); backdrop-filter: none; }
   .kelvin-choice-sheet-header { display: flex; align-items: center; gap: var(--kelvin-sheet-head-gap); padding: .625rem var(--kelvin-study-gutter); flex: none; }

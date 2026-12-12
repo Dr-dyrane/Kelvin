@@ -87,11 +87,21 @@
   }
 }
 
+@media (width < 48rem) and (height <= 700px) {
+  .kelvin-reel-layout { gap: var(--kelvin-gap-context); }
+  .kelvin-reel-card-header { gap: var(--kelvin-gap-context); }
+  .kelvin-reel-card .kelvin-reel-diagram { inline-size: 44px; padding-inline: 0; justify-content: center; }
+  .kelvin-reel-diagram-label { display: none; }
+  .kelvin-reel-card .kelvin-study-vignette {
+    inline-size: min(100%, 18rem);
+    block-size: clamp(6.25rem, 18dvh, 7.25rem);
+  }
+}
 @media (width < 48rem) and (height <= 640px) {
   .kelvin-reel-card:has(.kelvin-reel-equipment) { padding: .625rem; gap: .25rem; }
   .kelvin-reel-equipment { --tw-space-y-reverse: 0; }
   .kelvin-reel-equipment > :not(:last-child) { margin-block-end: .25rem; }
-  .kelvin-reel-equipment-art { --kelvin-reel-equipment-height: clamp(5rem, 15dvh, 6.5rem); }
+  .kelvin-reel-equipment-art { --kelvin-reel-equipment-height: clamp(5.75rem, 17dvh, 7rem); }
 }
 
 @media (width < 48rem) {

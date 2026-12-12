@@ -104,10 +104,10 @@
    The regular sheet and closed-book Proctor keep their own solid treatment. */
 @layer components {
   .kelvin-frost-overlay {
-    --kelvin-frost-screen: rgb(0 0 0 / 20%);
-    --kelvin-frost-panel-top: rgb(23 22 27 / 28%);
-    --kelvin-frost-panel-base: rgb(9 9 12 / 45%);
-    --kelvin-frost-filter: blur(34px) saturate(130%);
+    --kelvin-frost-screen: rgb(3 3 4 / 26%);
+    --kelvin-frost-panel-top: rgb(22 22 25 / 44%);
+    --kelvin-frost-panel-base: rgb(9 9 11 / 55%);
+    --kelvin-frost-filter: blur(34px) saturate(105%);
     background-color: rgb(0 0 0 / 78%);
   }
 
@@ -127,7 +127,7 @@
   @media not (prefers-reduced-transparency: reduce) {
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
       .kelvin-frost-overlay .kelvin-search-result {
-        background-color: rgb(15 14 20 / 22%);
+        background-color: rgb(15 15 17 / 22%);
         box-shadow: none;
       }
       .kelvin-frost-overlay .kelvin-search-result:is(:hover, :focus-visible) {

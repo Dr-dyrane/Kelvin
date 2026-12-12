@@ -1,4 +1,5 @@
 :root { --kelvin-story-edge: #271525; }
+:root[data-kelvin-appearance="dark"] { --kelvin-story-edge: #0b0a0d; }
 :root[data-kelvin-appearance="contrast"] { --kelvin-story-edge: #000; }
 :root[data-kelvin-story="open"] {
   --kelvin-home-edge: var(--kelvin-story-edge);
@@ -25,7 +26,7 @@
   background-image: radial-gradient(ellipse at 90% 8%, var(--story-glow), transparent 29%),
     radial-gradient(ellipse at 84% 98%, var(--story-glow), transparent 35%),
     radial-gradient(ellipse at 50% 38%, var(--story-glow), transparent 68%),
-    linear-gradient(180deg, #170f21 0%, #180f1d 60%, var(--kelvin-story-edge) 100%);
+    linear-gradient(180deg, var(--kelvin-story-base-top, #170f21) 0%, var(--kelvin-story-base-mid, #180f1d) 60%, var(--kelvin-story-edge) 100%);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -33,6 +34,13 @@
 .kelvin-story:is([data-deck="glide"], [data-deck="recovery"], [data-deck="climate"]) { --story-accent: #b6f3e2; --story-glow: rgb(31 124 111 / 35%); }
 .kelvin-story:is([data-deck="a2l"], [data-deck="heat"]) { --story-accent: #ffcf8e; --story-glow: rgb(155 59 41 / 38%); }
 .kelvin-story[data-deck="focus"] { --story-accent: #e9cbff; }
+:root[data-kelvin-appearance="dark"] .kelvin-story {
+  --kelvin-story-base-top: #0d0d10;
+  --kelvin-story-base-mid: #111014;
+}
+:root[data-kelvin-appearance="dark"] .kelvin-story[data-deck="focus"] {
+  --story-glow: rgb(101 53 76 / 16%);
+}
 .kelvin-story[data-contrast] { background-image: none; --story-accent: #fff; }
 .kelvin-story[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .75rem; }
 .kelvin-story::backdrop { background: var(--kelvin-story-edge); }

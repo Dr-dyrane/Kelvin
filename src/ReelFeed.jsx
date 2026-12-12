@@ -83,9 +83,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       {quiz && <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />}
       <span className={`kelvin-reel-context kelvin-type-caption ${T.sub} ${quiz ? 'flex-1 text-center' : ''}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
       {quiz ? <span aria-hidden="true" className="w-[44px] shrink-0" /> : <div className="kelvin-reel-card-actions">
-          {!isEquipment && <button ref={diagramOpener} type="button" aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
+          {!isEquipment && <button ref={diagramOpener} type="button" aria-label={hasDiagram ? 'Diagram' : 'Details'} title={hasDiagram ? 'Diagram' : 'Details'} aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
             className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control kelvin-reel-diagram min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
-            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> <span>{hasDiagram ? 'Diagram' : 'Details'}</span>
+            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> <span className="kelvin-reel-diagram-label">{hasDiagram ? 'Diagram' : 'Details'}</span>
           </button>}
           <button ref={actionsOpener} type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
             className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-[44px] shrink-0 rounded-full grid place-items-center"

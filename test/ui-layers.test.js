@@ -21,7 +21,7 @@ test('surface layering uses named roles instead of arbitrary global z-index valu
 
 test('surface tint remains conditional on contrast and reduce transparency', () => {
   const layers = read('layers.css');
-  assert.match(layers, /--kelvin-lucent-sheet: rgb\(25 19 31 \/ 72%\)/);
+  assert.match(layers, /--kelvin-lucent-sheet: rgb\(18 18 21 \/ 76%\)/);
   assert.match(layers, /prefers-reduced-transparency: reduce/);
   assert.match(layers, /--kelvin-lucent-sheet: var\(--kelvin-sheet-card\)/);
 });

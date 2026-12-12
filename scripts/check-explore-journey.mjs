@@ -222,8 +222,28 @@ for (const width of only ? [320] : [320, 390]) {
         assert.deepEqual(reelType.action, [.9375, 500]);
         assert(reelType.actionHeight >= 44);
         await check(next);
-        await click(/^(Diagram|Details)$/,next);
-        await check(all().last());await close();
+        const diagram = button(/^(Diagram|Details)$/, next);
+        if (narrow) {
+          const compact = await next.evaluate(el => ({
+            diagram: el.querySelector('.kelvin-reel-diagram').getBoundingClientRect().width,
+            label: getComputedStyle(el.querySelector('.kelvin-reel-diagram-label')).display,
+            art: el.querySelector('.kelvin-study-vignette').getBoundingClientRect().height,
+          }));
+          assert.equal(compact.diagram, 44);
+          assert.equal(compact.label, 'none');
+          assert(compact.art >= 100, `Compact art should have at least 100px, got ${compact.art}`);
+        }
+        await diagram.tap();
+        await check(all().last());
+        if (!narrow) {
+          const paint = await all().last().evaluate(el => ({
+            fill: getComputedStyle(el).backgroundColor,
+            blur: getComputedStyle(el, '::backdrop').backdropFilter,
+          }));
+          assert.equal(paint.fill, 'rgba(18, 18, 21, 0.76)');
+          assert.match(paint.blur, /blur\(26px\)/);
+        }
+        await close();
         await tab('Path');
         await click('Study options');
         await click(/^Diagrams and stories/,all().last());

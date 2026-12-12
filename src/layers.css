@@ -15,8 +15,10 @@
   --kelvin-lucent-shine: rgb(255 255 255 / 14%);
 }
 :root[data-kelvin-appearance="dark"] {
-  --kelvin-lucent-sheet: rgb(25 19 31 / 72%);
-  --kelvin-lucent-shine: rgb(236 213 248 / 7%);
+  --kelvin-lucent-sheet: rgb(18 18 21 / 76%);
+  --kelvin-sheet-scrim: rgb(4 4 5 / 60%);
+  --kelvin-sheet-scrim-filter: blur(26px) saturate(105%);
+  --kelvin-lucent-shine: rgb(255 255 255 / 6%);
 }
 :root[data-kelvin-appearance="contrast"] {
   --kelvin-lucent-sheet: var(--kelvin-sheet-card);
