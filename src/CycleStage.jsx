@@ -93,11 +93,13 @@ function dialPoint(angle, radius) {
   return [Math.sin(angle * Math.PI / 180) * radius, -Math.cos(angle * Math.PI / 180) * radius];
 }
 
-function Dial({ x, color, number, unit, angle, title, figures, selected }) {
+function Dial({ x, color, number, unit, angle, title, figures, selected, activation }) {
   return (
     <g transform={`translate(${x} 76)`}>
       {selected && <circle r="58" fill={color} opacity=".2" />}
       <circle r="53" fill={color} />
+      {selected && activation > 0 && <circle key={activation} r="49" fill="none" stroke="#fff" strokeWidth="2"
+        className="kelvin-gauge-reading-feedback" data-gauge-feedback="dial" data-gauge-activation={activation} />}
       {Array.from({ length: 13 }, (_, i) => {
         const a = -128 + i * (256 / 12);
         const [x1, y1] = dialPoint(a, i % 3 === 0 ? 37 : 42);
@@ -109,12 +111,15 @@ function Dial({ x, color, number, unit, angle, title, figures, selected }) {
         style={{ transform: `rotate(${angle}deg)` }} className="motion-safe:transition-transform motion-safe:duration-[var(--kelvin-motion-mechanism)] motion-safe:ease-[var(--kelvin-ease-settle)]" />
       <circle r="5" fill="#FFF" />
       <text textAnchor="middle" y="26" fill="#FFF" fontSize="12" fontWeight="900" className="tabular-nums">{number} {unit}</text>
+      {selected && <path d="M-16 30H16" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".86" />}
       <text textAnchor="middle" y="43" fill="#FFF" fontSize="9.5" fontWeight="750">{title}</text>
     </g>
   );
 }
 
-function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
+const CLAMP_HEAT_TRACES = ['M36 243H77', 'M319 243H277'];
+
+function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activation }) {
   const scenarioPressure = Number(sample?.pressure ?? 118);
   const sampleNeedle = Number.isFinite(scenarioPressure)
     ? -65 + (Math.max(0, Math.min(500, scenarioPressure)) / 500) * 193 : -19.452;
@@ -137,13 +142,18 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample }) {
         <path d="M85 160h12m161 0h12" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
         <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">{exam ? 'Manifold' : 'Gauge set'}</text>
         <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : sampleNeedle} number={vacuum ? '15' : sample?.pressure ?? '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
-          figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} />
+          figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} activation={activation} />
         <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title={guide ? 'High side' : '0–800 psig'}
-          figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} />
+          figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} activation={activation} />
         <rect x="139" y="190" width="77" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
         <text x="177" y="207" fill={selected === 2 ? '#111827' : P.liquid} textAnchor="middle" fontSize="11.5" fontWeight="850" paintOrder="stroke" stroke={selected === 2 ? 'none' : P.surface} strokeWidth="3.5">{exam ? 'Service hose' : 'Middle hose'}</text>
         <path d="M36 243h94m95 0h94" stroke={P.quiet} strokeWidth="3.5" strokeLinecap="round" />
         {selected === 3 && <path d="M36 243h94m95 0h94" fill="none" stroke={P.ink} opacity=".19" strokeWidth="10" strokeLinecap="round" />}
+        {selected === 3 && activation > 0 && <g key={activation} data-gauge-feedback="clamps" data-gauge-activation={activation}>
+          {CLAMP_HEAT_TRACES.map((d, i) => <path key={d} d={d} pathLength="1"
+            className="kelvin-cycle-flow-feedback" fill="none" stroke={i === 0 ? P.cool : P.hot}
+            strokeWidth="4" strokeDasharray=".22 1.22" strokeLinecap="round" />)}
+        </g>}
         <rect x="57" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#0066CC' : P.surface} />
         <rect x="257" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#DC2626' : P.surface} />
         <path d="M67 240h22m-11-5v10m188-5h22m-11-5v10" stroke={selected === 3 ? '#FFF' : P.ink} strokeWidth="2.5" strokeLinecap="round" />
@@ -173,6 +183,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const [part, setPart] = useState(0);
   const [activation, setActivation] = useState(0);
   const [gauge, setGauge] = useState(0);
+  const [gaugeActivation, setGaugeActivation] = useState(0);
   const [vacuum, setVacuum] = useState(false);
   const fanTurn = useIconTurn();
   const gaugeTurn = useIconTurn();
@@ -192,7 +203,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => { setPart(index); setActivation(n => n + 1); });
-  const selectGauge = (index) => session(() => setGauge(index));
+  const selectGauge = (index) => session(() => { setGauge(index); setGaugeActivation(n => n + 1); });
   const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
   return (
     <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
@@ -207,7 +218,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
           <span>{exam ? 'Refrigerant loop' : 'Follow the heat'}</span>
         </button>
         <button type="button" aria-pressed={view === 'gauge'} onClick={() => {
-          if (view !== 'gauge') { fanTurn.cancel(); gaugeTurn.play(); session(() => setView('gauge')); }
+          if (view !== 'gauge') { fanTurn.cancel(); gaugeTurn.play(); session(() => { setGaugeActivation(0); setView('gauge'); }); }
         }} className={`${control} inline-flex items-center gap-1.5 ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>
           <span ref={gaugeTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Gauge size={15} /></span>
           <span>{exam ? 'Gauge manifold' : 'Read the gauges'}</span>
@@ -219,7 +230,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         {view === 'loop' ? (
           <Loop id={id} P={P} selected={part} select={selectPart} divided={showDivide} exam={exam} guide={guide} activation={activation} />
         ) : (
-          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} />
+          <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} activation={gaugeActivation} />
         )}
         <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -233,7 +244,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
       <div className="flex flex-wrap items-center gap-2">
         {view === 'loop' && !guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))}
           className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
-        {view === 'gauge' && <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); })}
+        {view === 'gauge' && <button type="button" aria-pressed={vacuum} onClick={() => session(() => { setVacuum(!vacuum); setGauge(0); setGaugeActivation(n => n + 1); })}
           className={`${control} ${vacuum ? T.C.blue.solid : T.chip}`}>Blue gauge: {vacuum ? 'vacuum (in. Hg)' : 'pressure (psig)'}</button>}
         <p className={`min-w-0 kelvin-type-small ${T.muted}`}>{view === 'loop' ? 'Tap a part to follow the refrigerant.' : 'Tap the gauges, hoses, or clips. Readings are examples.'}</p>
       </div>

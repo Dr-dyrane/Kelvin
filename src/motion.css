@@ -198,3 +198,15 @@
   80% { opacity: 1; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
+
+/* Mark the selected reading without moving the needle to a false value. */
+.kelvin-gauge-reading-feedback { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .kelvin-gauge-reading-feedback {
+    animation: kelvin-gauge-reading var(--kelvin-motion-earned) var(--kelvin-ease-settle) both;
+  }
+}
+@keyframes kelvin-gauge-reading {
+  0%, 100% { opacity: 0; }
+  34% { opacity: .88; }
+}

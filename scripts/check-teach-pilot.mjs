@@ -107,6 +107,17 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await click('Gauges',guide);
     await guide.getByText(/of superheat/).first().waitFor();
     await guide.getByText(/Use microns/).waitFor();
+    const dials = guide.getByRole('group',{name:/Illustrative manifold/});
+    const clamp = button(/Clamp-on probes/,dials);
+    await clamp.focus();
+    await clamp.press('Enter');
+    assert.equal(await clamp.getAttribute('aria-pressed'),'true');
+    const clampTrace = dials.locator('[data-gauge-feedback="clamps"]');
+    assert.equal(await clampTrace.locator('path').count(),2);
+    assert.equal(await clampTrace.locator('path').first().evaluate(el => getComputedStyle(el).animationName),
+      motion.reduced ? 'none' : 'kelvin-cycle-departure');
+    await guide.getByText(/the pipe itself/).waitFor();
+
     await layout(title);
     await click('Check yourself',guide);
     const recall=view('Check yourself');

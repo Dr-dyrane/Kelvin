@@ -156,6 +156,19 @@ for (const width of only ? [320] : [320, 390]) {
         await tool(/^How cooling works/);
         await click('Read the gauges',lab);
         await lab.getByRole('group',{name:/manifold/i}).first().waitFor();
+        const dials = lab.getByRole('group',{name:/Illustrative manifold/});
+        const firstNeedle = dials.locator('[data-cycle-needle="89"]');
+        const originalAngle = await firstNeedle.evaluate(el => el.style.transform);
+        await click(/Blue compound gauge/,dials);
+        const dialCue = dials.locator('[data-gauge-feedback="dial"]');
+        assert.equal(await dialCue.count(),1);
+        assert.equal(await firstNeedle.evaluate(el => el.style.transform), originalAngle, 'selecting a readout never changes the measurement');
+        await click(/Blue gauge: pressure/,lab);
+        assert.notEqual(await firstNeedle.evaluate(el => el.style.transform), originalAngle, 'switching the gauge example moves the needle');
+        await click(/Clamp-on probes/,dials);
+        assert.equal(await dials.locator('[data-gauge-feedback="clamps"] path').count(),2);
+        assert.equal(await dialCue.count(),0);
+
         await tool(/^Moisture or leak/);
         await click('Close isolation valve',lab);
         await button('Open isolation valve and reset',lab).waitFor();
