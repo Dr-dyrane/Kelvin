@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v215';
+const CACHE_NAME = 'kelvin-v41-cache-v216';
 const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
@@ -135,10 +135,16 @@ self.addEventListener('fetch', (event) => {
 
     const appNavigation = navigation && APP_PATHS.has(pathname);
     const savedShell = appNavigation ? await cache.match('/index.html') : null;
+    // A normal Home Screen launch shouldn't wait for navigation on a weak
+    // connection. Start from the installed release and its own hashed assets;
+    // the browser can still update the worker for the next visit.
+    // Explicit reloads and links with parameters retain network-first behavior.
+    const freshRequest = request.cache === 'reload' || request.cache === 'no-cache';
+    if (savedShell && pathname === '/' && !searchParams.toString() && !freshRequest) return savedShell;
     let response;
     try {
-      // Keep normal requests network-first. On a hung connection a verified
-      // installed shell can launch without waiting on network recovery.
+      // First visits and explicit reloads still go to the network; installed
+      // sessions keep a timeout fallback on those requests.
       const options = savedShell && typeof AbortSignal !== 'undefined' && AbortSignal.timeout
         ? { signal: AbortSignal.timeout(1500) } : undefined;
       response = await fetch(request, options);

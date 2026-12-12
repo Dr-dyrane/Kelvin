@@ -157,7 +157,11 @@
         }
         document.addEventListener('error', onError, true);
         window.addEventListener('vite:preloadError', onError);
-        retry.addEventListener('click', () => window.location.reload());
+        retry.addEventListener('click', () => {
+          const fresh = new URL(window.location.href);
+          fresh.searchParams.set('retry', '1');
+          window.location.replace(fresh);
+        });
         const observer = new MutationObserver(() => {
           if (host.isConnected) return;
           clearTimeout(slow);

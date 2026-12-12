@@ -46,3 +46,25 @@ test('a stalled installed launch hands off to its own cached shell', async () =>
   assert.equal(await (await returned).text(), 'installed Kelvin shell');
   assert.equal(budget, 1500);
 });
+
+test('ordinary launch starts from the paired installed release without fetching HTML', async () => {
+  let listener, returned, fetchCount = 0;
+  runInNewContext(read('public/sw.js'), {
+    URL, Response, AbortSignal,
+    fetch: async () => { ++fetchCount; return new Response('fresh Kelvin shell'); },
+    caches: { open: async () => ({ match: async () => new Response('installed Kelvin shell') }) },
+    self: { location: { origin: 'https://kelvin.test' }, addEventListener(name, fn) {
+      if (name === 'fetch') listener = fn;
+    } },
+  });
+  const navigate = (url, cache) => {
+    listener({ request: { url, method: 'GET', mode: 'navigate', cache },
+      respondWith(promise) { returned = promise; } });
+    return returned.then(response => response.text());
+  };
+  assert.equal(await navigate('https://kelvin.test/', 'default'), 'installed Kelvin shell');
+  assert.equal(fetchCount, 0, 'a normal launch does not wait for the document request');
+  assert.equal(await navigate('https://kelvin.test/', 'reload'), 'fresh Kelvin shell');
+  assert.equal(await navigate('https://kelvin.test/?retry=1', 'default'), 'fresh Kelvin shell');
+  assert.equal(fetchCount, 2);
+});
