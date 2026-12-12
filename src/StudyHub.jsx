@@ -129,26 +129,26 @@ function TrackProgress({ id, title, done, total, T }) {
 function MyStudy({ T, profile, tracks, review, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress }) {
   const date = readableDate(profile.examDate);
   const finished = tracks.reduce((sum, track) => sum + track.done, 0);
-  return <>
-    <StudySection T={T} aria-label="Next study session">
+  return <div className="kelvin-my-study">
+    <section className="kelvin-my-study-next kelvin-study-flow" aria-label="Next study session">
       <StudyBlockHeading T={T} identity="chapter" compact quiet heading="h3"
-        title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
+        titleClass="kelvin-type-display" title={profile.name ? `Study plan for ${profile.name}` : 'Next up'}>
         {date && <p className={`kelvin-type-caption ${T.sub}`}>Exam date: <time dateTime={profile.examDate}>{date}</time></p>}
       </StudyBlockHeading>
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>
-    </StudySection>
-    {review.total > 0 && <section className="kelvin-identity-group kelvin-sheet-directory" aria-label="Ready to review">
+    </section>
+    {review.total > 0 && <section className="kelvin-identity-group" aria-label="Ready to review">
       {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" value={review.memory.length} onClick={onMemory} />}
       {review.lessons.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}
-    <div className="kelvin-identity-group kelvin-sheet-directory">
+    <nav className="kelvin-identity-group" aria-label="Study shortcuts">
       <IdentityRow T={T} identity="chapter" title="Progress" valueNote={`${finished} finished`} onClick={onProgress} />
       <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
       <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
       <IdentityRow T={T} identity="settings" title="Settings" onClick={onSettings} />
-    </div>
-  </>;
+    </nav>
+  </div>;
 }
 
 function StudyProgress({ T, tracks, best, scores, week }) {

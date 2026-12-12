@@ -70,8 +70,16 @@ for (const width of only ? [320] : [320,390]) {
     await d('Settings').waitFor();
     await close('Settings');
     await menu('My Study');
-    await d('My Study').getByText('Study plan for Kelvin test learner',{exact:true}).waitFor();
-    await tap(/^Progress/,d('My Study'));await fit('Progress');
+    const study=d('My Study');
+    await study.getByText('Study plan for Kelvin test learner',{exact:true}).waitFor();
+    await fit('My Study');
+    assert.deepEqual(await study.evaluate(el=>{
+      const next=el.querySelector('[aria-label="Next study session"]');
+      const shortcuts=el.querySelector('[aria-label="Study shortcuts"]');
+      const gap=shortcuts.getBoundingClientRect().top-next.getBoundingClientRect().bottom;
+      return [gap>=23,getComputedStyle(next).backgroundColor,getComputedStyle(shortcuts).backgroundColor];
+    }),[true,'rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'Study groups need a visible section break without stacked cards');
+    await tap(/^Progress/,study);await fit('Progress');
     assert.equal(await d('Progress').getByRole('progressbar',{name:'Core progress'}).getAttribute('aria-valuenow'),'1');
     await close('Progress');
    },

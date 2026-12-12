@@ -1,4 +1,15 @@
 @layer components {
+  .kelvin-my-study {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--kelvin-gap-section);
+  }
+  .kelvin-my-study-next {
+    padding-inline: var(--kelvin-identity-padding, .75rem);
+  }
+  .kelvin-my-study-next .kelvin-type-display { overflow-wrap: anywhere; }
+
+
   .kelvin-study-field {
     margin-block-start: .375rem;
     font-size: max(16px, .9375rem);
