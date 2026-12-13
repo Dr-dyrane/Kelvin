@@ -75,7 +75,13 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       let lesson=await chapter(n);
       if(n===9||n===10){
         const comparison=lesson.getByRole('list',{name:'Worked comparison'});
-        assert.equal(await comparison.getByRole('listitem').count(),2);
+        assert.equal(await comparison.getByRole('listitem').count(),n===10?3:2);
+        if(n===10){
+          const legacy= comparison.getByRole('listitem').filter({hasText:'R-123 · B1'});
+          await legacy.getByText('B: higher toxicity',{exact:true}).waitFor();
+          await legacy.getByText('1: no flame spread in the test',{exact:true}).waitFor();
+          await comparison.getByRole('listitem').filter({hasText:'R-134a · A1'}).getByText('1: no flame spread in the test',{exact:true}).waitFor();
+        }
         await comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true}).waitFor();
         await fit(lesson,id+' worked comparison');
       }
@@ -138,7 +144,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       }
       await click('Try a new example',lesson);
       await fit(lesson,id+' transfer');
-      const wrong=n===9;
+      const wrong=n===9||n===10;
       const choice=data.transfer.options[wrong ? 1-data.transfer.answer : data.transfer.answer];
       await click(choice,lesson);
       const finish=wrong?'Finish for now':'Finish mission';
@@ -155,7 +161,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your chlorine answer');
       }
-      if(n===6||n===9){
+      if(n===6||n===9||n===10){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');

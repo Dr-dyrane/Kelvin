@@ -23,9 +23,10 @@ const EXAMPLES = {
     rows: [
       ['R-134a · A1', 'A: lower toxicity', '1: no flame spread in the test'],
       ['R-32 · A2L', 'A: lower toxicity', '2L: flame can spread slowly'],
+      ['R-123 · B1', 'B: higher toxicity', '1: no flame spread in the test'],
     ],
-    takeaway: 'Both labels start with A. The different endings tell you how flame behaves. Use the equipment nameplate to identify the refrigerant, not the color or the safety class alone.',
-    source: 'https://handbook.ashrae.org/handbooks/R26/IP/r26_ch01/R26_ch01_ip.aspx',
+    takeaway: 'A1 and A2L share the same toxicity class. A1 and B1 share the same flame classification. Read both parts, then use the refrigerant number on the nameplate to identify the gas.',
+    source: 'https://handbook.ashrae.org/handbooks/F25/SI/f25_ch29/f25_ch29_si.aspx',
     sourceName: 'ASHRAE refrigerant safety groups',
   },
   ch12: {
