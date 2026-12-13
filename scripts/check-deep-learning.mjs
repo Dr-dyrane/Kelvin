@@ -91,6 +91,10 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await lesson.getByRole('region',{name:'Recall the chlorine cycle'}).count(),0);
       }
       if(n===11){
+        const blend=lesson.getByRole('region',{name:'Why the mix can change'});
+        await blend.getByText(/removing only vapor can change the mix left behind/).waitFor();
+        await blend.getByText(/normally drawn from the cylinder as liquid/).waitFor();
+        assert.equal(await button('Check your blend answer',lesson).count(),0);
         const worked=lesson.getByRole('region',{name:'One pressure, two temperatures'});
         await worked.getByText('Use this chart value',{exact:false}).waitFor();
         await worked.getByText('80°F − 73°F = 7°F of subcooling.').waitFor();
@@ -161,7 +165,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your chlorine answer');
       }
-      if(n===6||n===9||n===10){
+      if(n===11){
+        const recall=lesson.getByRole('region',{name:'Recall what changes in a blend'});
+        const opener=button('Check your blend answer',recall);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your blend answer');
+        await solution.getByText(/^Fractionation\. The ratio changed/).waitFor();
+        await fit(solution,'Blend recall explanation');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your blend answer');
+      }
+      if(n===6||n===9||n===10||n===11){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');
