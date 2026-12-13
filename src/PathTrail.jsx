@@ -24,8 +24,8 @@ const chapterIdentity = chapter => chapter.identity ?? WAYPOINTS[chapter.num - 1
 const chapterLabel = (chapter, labels) => labels?.[chapter.num - 1] ?? chapter.label;
 const checkpointId = id => `kelvin-path-checkpoint-${id}`;
 
-export function TrailTool({ icon: Icon, children, ...props }) {
-  return <button type="button" className="kelvin-trail-tool kelvin-choice-press kelvin-type-small" {...props}>
+export function TrailTool({ icon: Icon, children, emphasis = 'utility', ...props }) {
+  return <button type="button" data-trail-tool={emphasis} className="kelvin-trail-tool kelvin-choice-press kelvin-type-small" {...props}>
     <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
     <span>{children}</span>
   </button>;
@@ -46,7 +46,7 @@ export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
   }
   return <>
     <h2 className="kelvin-path-index-title">
-      <TrailTool icon={ListOrdered} aria-haspopup="dialog" aria-expanded={open}
+      <TrailTool icon={ListOrdered} emphasis="index" aria-haspopup="dialog" aria-expanded={open}
         aria-label={`Open ${title} index`} onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
         {title}
       </TrailTool>
