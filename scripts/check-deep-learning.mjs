@@ -413,8 +413,12 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await launch('Types I–III and Universal','Types I–III lessons');
       await click(/^Type II ·/,lesson);
       await click(/^Make the repair count/,lesson);
-      await click('Follow up and record the result',lesson);
-      await lesson.getByRole('status').filter({hasText:/keep both records for at least three years/}).waitFor();
+      const followUp=button('Follow up and record the result',lesson);
+      const feedback=lesson.getByRole('status').filter({hasText:/keep both records for at least three years/});
+      // The earlier verification scenario can leave the worked ticket open.
+      await followUp.or(feedback).first().waitFor();
+      if (await followUp.isVisible()) await followUp.tap();
+      await feedback.waitFor();
       const title='Who keeps the repair records?';
       const opener=button(title,lesson);
       await opener.focus();await opener.press('Enter');
@@ -428,8 +432,11 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Who keeps the repair records?');
       await click('Back to section',lesson);
       await click(/^Find the right row/,lesson);
-      await click(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
-      await click('When the needle moves back',lesson);
+      const row=button(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
+      const rebound=button('When the needle moves back',lesson);
+      await row.or(rebound).first().waitFor();
+      if (await row.isVisible()) await row.tap();
+      await rebound.tap();
       const recovery=view('When the needle moves back');
       await recovery.getByText(/correct cylinder has enough capacity left/).waitFor();
       await fit(recovery,'Type II recovery preparation');await close(recovery);
@@ -441,8 +448,11 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await launch('Types I–III and Universal','Types I–III lessons');
       await click(/^Type II ·/,lesson);
       await click(/^Find the right row/,lesson);
-      await click(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
-      await click('When the needle moves back',lesson);
+      const row=button(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
+      const rebound=button('When the needle moves back',lesson);
+      await row.or(rebound).first().waitFor();
+      if (await row.isVisible()) await row.tap();
+      await rebound.tap();
       const recovery=view('When the needle moves back');
       await recovery.getByText(/cooler receiving cylinder can have lower pressure/).waitFor();
       await fit(recovery,'Type II pressure difference');await close(recovery);
