@@ -85,3 +85,7 @@ For each affected view, record the visible response and user control, not the nu
 - v302: In Reels, the bare shortcuts overlap the right edge of the artwork plane, not a separate column. The drawing keeps a clear margin around the icons; its caption and answers stay below. Icons are 20px and takeaways use the smaller 15px reading role. Targets are still 44px and the dock is unchanged.
 
 - v305–306: Reel artwork is centered across the whole card. The overlay rail does not displace it. An upward swipe to later reels hides the top controls, including Filter; reversing brings them back. Keyboard access, safe-area fade, and the bottom dock are retained.
+
+## Type I–III lesson completion (v307)
+- The finished screen names the lesson, shows track progress, and previews the saved or next lesson. Continue/Next remains the single primary action; the existing targeted practice is secondary until the section is complete. Back brings up the original full outline, with saved lessons and completion marks.
+- No lesson ordering, saved answers, progress, practice question IDs, or closed-book behavior changed. Narrow and larger-text checks cover focus, exact resumed answers, and the separation of completion from the outline.

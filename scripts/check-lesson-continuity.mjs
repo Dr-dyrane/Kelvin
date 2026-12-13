@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { ALL_TYPE_PRACTICE } from '../src/allTypePractice.js';
 import { TYPE_THREE_EXAMPLES } from '../src/typeThreeGuides.js';
 import { TYPE_ONE_PATH } from '../src/typeOnePath.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
@@ -68,6 +69,48 @@ try {
         if (lesson.id === 'type2-recover') return tap(button(type, /High pressure, Under 200 lb, 0 inches Hg vacuum/i));
         return tap(type.getByRole('group').first().getByRole('button').first());
       }
+      async function checkFinishedTrack() {
+        const [small, ...others] = UNIVERSAL_LESSONS['Type I'].lessons;
+        await page.evaluate(ids => localStorage.setItem('kelvin_type_lessons_v41',
+          JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))), others.map(l => l.id));
+        await page.reload();
+        await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}` });
+        await track('Type I');
+        await checkpoint('Type I lesson', 1);
+        if (await button(type, 'Back to the explanation').count()) await tap(button(type, 'Back to the explanation'));
+        if (await button(type, 'Try a quick check').isDisabled()) await reveal(small);
+        await tap(button(type, 'Try a quick check'));
+        await tap(button(type, small.options[0]));
+        await tap(button(type, 'Finish lesson'));
+        const result = type.getByRole('region', { name:'Lesson complete' });
+        await result.getByText('You’ve finished every Type I lesson.', {exact:true}).waitFor();
+        assert.equal(await result.locator('.kelvin-lesson-next').count(), 1);
+        assert.equal(await button(result,'Next lesson').count(),0);
+        await layout(type, 'Complete Type I track');
+        if (process.env.KELVIN_TYPE_COMPLETION_CAPTURE) {
+          await page.screenshot({ path: `${process.env.KELVIN_TYPE_COMPLETION_CAPTURE}-${viewport.width}.png` });
+        }
+        await tap(button(type, 'Back to section'));
+        const outline = type.getByRole('list', {name:'Type I lessons'});
+        await outline.waitFor();
+        assert.equal(await outline.getByRole('button').count(),5);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Small appliances');
+        await tap(button(outline, new RegExp('^' + small.title)));
+        if (await button(type, 'Try a quick check').isDisabled()) await reveal(small);
+        await tap(button(type, 'Try a quick check'));
+        await tap(button(type, small.options[0]));
+        await tap(button(type, 'Finish lesson'));
+        await tap(button(result,'Try a practice case'));
+        const exact = ALL_TYPE_PRACTICE['Type I'].find(q => q.id === TYPE_ONE_PATH[small.id].practice);
+        await named('Practice drills').getByText(exact.stem,{exact:true}).waitFor();
+        await close(named('Practice drills'), 'Close assessment');
+        console.log(`${viewport.width}px: final Type I result, outline focus and exact targeted practice`);
+      }
+      if (process.env.KELVIN_TEST_TYPE_COMPLETE === '1') {
+        await checkFinishedTrack();
+        assert.deepEqual(errors, []);
+        continue;
+      }
       const [small, recovery] = UNIVERSAL_LESSONS['Type I'].lessons;
       await track('Type I');
       await checkpoint('Type I lesson', 1);
@@ -96,6 +139,15 @@ try {
       await tap(button(type, recovery.options[0]));
       await feedback('That’s right');
       await tap(button(type, 'Finish lesson'));
+      const completion = type.getByRole('region', { name: 'Lesson complete' });
+      await completion.getByRole('heading', {name: recovery.title, exact: true}).waitFor();
+      await completion.getByText('Type I · 1/5 finished', {exact:true}).waitFor();
+      await completion.getByText(small.title, {exact:true}).waitFor();
+      assert.equal(await type.getByRole('list', {name:'Type I lessons'}).count(), 0, 'Completion does not repeat the outline');
+      assert.equal(await completion.locator('.kelvin-lesson-next').count(),1, 'Completion has one primary action');
+      assert(await button(completion, 'Try a practice case').isEnabled());
+      await layout(type, 'Type I completion and resume');
+      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Lesson complete');
       const resume = button(type, 'Continue lesson');
       assert.equal(await resume.count(), 1, 'Finishing the second lesson must keep the earlier lesson available to resume');
       await tap(resume);
@@ -367,6 +419,7 @@ try {
         await close(lesson, 'Save and close');
         console.log(`${viewport.width}px: Core Chapter ${chapter}, checkpoint, manual notes, topics and available diagram`);
       }
+      await checkFinishedTrack();
       assert.deepEqual(errors, []);
     } finally {
       await context.close();

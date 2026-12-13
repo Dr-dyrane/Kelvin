@@ -469,6 +469,9 @@
   }
   /* A brief reading ends with an inline action. Multi-step exercises still
      reserve their own safe-area footer outside the scroll port. */
+  .kelvin-type-completion { padding-block: var(--kelvin-gap-context) var(--kelvin-gap-related); }
+  .kelvin-type-completion > .kelvin-lesson-next { inline-size: min(100%, 22rem); justify-self: start; }
+  .kelvin-type-completion > .kelvin-study-tool { justify-self: start; }
   .kelvin-course-intro { padding-block-start: clamp(.25rem, 1.75vh, 1.125rem); }
   .kelvin-course-intro > button { inline-size: min(100%, 19rem); justify-self: start; }
   .kelvin-lesson-scroll-contained:has(.kelvin-course-intro) {

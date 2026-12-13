@@ -4,6 +4,7 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import NativeSheet from './NativeSheet.jsx';
 import LessonContext from './LessonContext.jsx';
+import { StudyTool } from './learningUI.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import TypeVisual from './TypeVisual.jsx';
@@ -69,6 +70,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const cue = typeOne && TYPE_ONE_PATH[item?.id];
   const GuidedTypeLesson = TYPE_VIEWS[item?.id];
   const guided = Boolean(cue || GuidedTypeLesson);
+  const finishedItem = group?.lessons.find(l => l.id === finishedLesson);
   const finishedGuide = TYPE_GUIDES[finishedLesson] ?? TYPE_ONE_PATH[finishedLesson];
   const finishedPractice = finishedGuide?.practice;
   const options = item ? optionOrder.map(i => ({ id: i, text: item.options[i] })) : [];
@@ -152,9 +154,13 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const next = group && (resume && pending.section === section && completed[resume.id] !== true
     ? resume.id : nextUniversalLesson(group.lessons, completed));
 
+  const finishedCount = group?.lessons.filter(l => completed[l.id]).length;
+  const nextItem = group?.lessons.find(l => l.id === next);
+  const practiceLabel = finishedGuide?.practiceLabel ?? 'Try a practice case';
+
   return (
     <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
-      label="Types I–III lessons" contentKey={item ? item.id + stage : section ?? 'types'}
+      label="Types I–III lessons" contentKey={item ? item.id + stage : finishedItem ? finishedItem.id + ':complete' : section ?? 'types'}
       header={<><SheetHeader title={item ? (stage === 'check' ? 'Make the call' : item.title) : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
         subtitle={item ? section : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
@@ -187,15 +193,31 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           </button>))}
         <button type="button" onClick={onExam} className={`min-h-11 w-full rounded-full px-4 kelvin-type-label ${T.chip}`}>Open Universal practice exam</button>
       </section>}
-      {group && !item && <section aria-labelledby={titleId} className="min-w-0 space-y-2">
-        {!finishedLesson && <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{group.label}</h3>}
-        <p className={`kelvin-type-caption ${T.sub}`}>
-          {finishedLesson ? `Finished: ${group.lessons.find(l => l.id === finishedLesson)?.title}` : group.example}
-          {' · '}{group.lessons.filter(l => completed[l.id]).length}/{group.lessons.length} finished
-        </p>
+      {finishedItem && <section aria-labelledby={titleId} className="kelvin-type-completion kelvin-study-flow">
+        <div className="kelvin-copy-heading">
+          <p className={`kelvin-type-caption tabular-nums ${T.sub}`}>{section} · {finishedCount}/{group.lessons.length} finished</p>
+          <h3 className="kelvin-type-reading-title">{finishedItem.title}</h3>
+        </div>
+        {nextItem ? <>
+          <div className="kelvin-copy-heading">
+            <p className={`kelvin-type-caption ${T.sub}`}>{resume?.id === next ? 'Pick up where you left off' : 'Up next'}</p>
+            <p className="kelvin-type-body">{nextItem.title}</p>
+          </div>
+          <LessonNextAction T={T} direction="next" onClick={() => openLesson(section, next)}>
+            {resume?.id === next ? 'Continue lesson' : 'Next lesson'}
+          </LessonNextAction>
+          <StudyTool identity="question" onClick={() => onPractice(section, finishedPractice)}>{practiceLabel}</StudyTool>
+        </> : <>
+          <p className={`kelvin-type-body ${T.sub}`}>You’ve finished every {section} lesson.</p>
+          <LessonNextAction T={T} direction="next" onClick={() => onPractice(section, finishedPractice)}>{practiceLabel}</LessonNextAction>
+        </>}
+      </section>}
+      {group && !item && !finishedItem && <section aria-labelledby={titleId} className="min-w-0 space-y-2">
+        <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{group.label}</h3>
+        <p className={`kelvin-type-caption ${T.sub}`}>{group.example} · {finishedCount}/{group.lessons.length} finished</p>
         {next && <button type="button" onClick={() => openLesson(section, next)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
-          {resume?.id === next ? 'Continue lesson' : finishedLesson ? 'Next lesson' : 'Start next lesson'}
+          {resume?.id === next ? 'Continue lesson' : 'Start next lesson'}
         </button>}
         <LearningStepList T={T} label={section + ' lessons'} onSelect={id => openLesson(section, id, true)}
           steps={group.lessons.map(l => ({
@@ -203,9 +225,9 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             identity: TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter',
             completed: Boolean(completed[l.id]), value: !completed[l.id] && savedLessons.has(l.id) ? 'Saved' : undefined,
           }))} />
-        <button type="button" onClick={() => onPractice(section, finishedPractice)}
+        <button type="button" onClick={() => onPractice(section)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>
-          {finishedLesson ? finishedGuide?.practiceLabel ?? 'Try a practice case' : `Practice ${section}`}
+          Practice {section}
         </button>
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
