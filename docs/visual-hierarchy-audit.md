@@ -106,3 +106,6 @@ For each affected view, record the visible response and user control, not the nu
 - Search retains its query and category, including when it hands off to a lesson or Chart. No new entry or parallel results surface.
 - Back to suggestions in Kelvin Guide returns to the exact question the learner tapped, at the same disclosure level. Typed questions keep the shortcut to all suggestions.
 - Closing refrigerant details returns focus to the directory row that opened them, even if touch activation did not focus the row. The current lookup and filter remain in place; Search-to-Chart return behavior is unchanged.
+
+## Path resume typography (v313)
+- The Core resume heading keeps the screen title size but uses Medium instead of Semibold. The saved step becomes 15px Regular supporting text with clearer contrast, and the chapter/step marker stays 12px Regular at standard text size. The action label, icon, layout and other heading roles are unchanged.

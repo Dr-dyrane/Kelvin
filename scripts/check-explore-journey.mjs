@@ -179,7 +179,21 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.reload();await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
         const resume=page.locator('.kelvin-path-hero-stage[data-compact]');
         await button('Continue lesson',resume).waitFor();
-        await resume.getByText('Chapter 5 · Step 2').waitFor();
+        const chapterStep = resume.getByText('Chapter 5 · Step 2');
+        await chapterStep.waitFor();
+        const type = await resume.locator('.kelvin-block-heading').evaluate(el => {
+          const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const style = node => {
+            const css = getComputedStyle(node);
+            return { size: parseFloat(css.fontSize) / root, weight: css.fontWeight };
+          };
+          const [step, meta] = el.querySelectorAll('p');
+          return { title: style(el.querySelector('h1')), step: style(step), meta: style(meta) };
+        });
+        assert.equal(type.title.weight, '500');
+        assert(type.title.size >= 1.5 && type.title.size <= 1.625);
+        assert.deepEqual(type.step, { size: .9375, weight: '400' });
+        assert.deepEqual(type.meta, { size: .75, weight: '400' });
         await check(resume);
         if(!narrow){
           assert(await resume.locator('.kelvin-path-hero-page').evaluate(el=>el.offsetHeight) < newHeight*.8);

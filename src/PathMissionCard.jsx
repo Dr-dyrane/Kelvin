@@ -58,6 +58,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
   const complete = focus === 'complete';
+  const continuing = resumed && !recall && !complete;
   const course = !complete && usesCourseMission(chapter.id, draft) ? getCourseMission(chapter.id) : null;
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
@@ -92,8 +93,8 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
       </p>}
       <StudyBlockHeading T={T} heading="h1" identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
         title={recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
-        titleClass="kelvin-type-hero">
-        <p className={`kelvin-type-caption ${resumed && focus !== 'resume' ? T.muted : T.sub}`}>
+        titleClass={continuing ? "kelvin-type-hero kelvin-weight-medium" : "kelvin-type-hero"}>
+        <p className={continuing ? `kelvin-type-callout ${T.sub}` : `kelvin-type-caption ${resumed && focus !== 'resume' ? T.muted : T.sub}`}>
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
             : complete ? handoff.detail
             : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
@@ -102,7 +103,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
             : first ? 'See what makes one AC a small appliance.'
             : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
         </p>
-        {resumed && !recall && !complete && <p className={`kelvin-type-small ${T.muted}`}>Chapter {chapter.num} · Step {step + 1}</p>}
+        {continuing && <p className={`kelvin-type-small ${T.muted}`}>Chapter {chapter.num} · Step {step + 1}</p>}
       </StudyBlockHeading>
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
