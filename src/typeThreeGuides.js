@@ -42,8 +42,8 @@ export const TYPE_THREE_GUIDES = Object.freeze({
 export const TYPE_THREE_EXAMPLES = Object.freeze({
   'type3-purge': Object.freeze({
     title: 'When the room pushes in',
-    explanation: 'A building chiller is running below room pressure. Air slips in through a worn seal. The purge unit removes that air from the refrigerant circuit.',
-    takeaway: 'If the purge runs more often, investigate air entry. It’s a clue, not a leak location or a measured leak rate.',
+    explanation: 'A chiller runs below room pressure, so air slips in through a worn seal and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
+    takeaway: 'The purge sends the separated liquid back into the chiller and removes the air. Frequent purging is a clue, not a leak location or a measured leak rate.',
   }),
   'type3-recover': Object.freeze({
     title: 'Read the absolute scale',

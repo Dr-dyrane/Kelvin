@@ -28,7 +28,7 @@ try {
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     };
-    const card = page.getByRole('button', { name: /^Preview lesson:/ }).first();
+    const card = page.getByRole('button', { name: /^Chapter \d+:.*Preview lesson$/ }).first();
     await assertMaterial(card);
     await card.tap();
     const preview = page.getByRole('dialog');

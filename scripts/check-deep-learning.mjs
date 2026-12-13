@@ -480,6 +480,22 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeThreePurge(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type III',track);
+      await click(/^Type III lesson 1:/);
+      const lesson=view('Types I–III lessons');
+      const example=lesson.getByRole('region',{name:'When the room pushes in'});
+      await example.getByText(/refrigerant turns back into liquid, while air stays a gas/).waitFor();
+      await example.getByText(/sends the separated liquid back into the chiller/).waitFor();
+      assert(await button('Try a quick check',lesson).isDisabled());
+      await click('From the room into the chiller',lesson);
+      await lesson.getByRole('status').filter({hasText:/Air moves toward the lower pressure inside/}).waitFor();
+      await fit(lesson,'Type III purge');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -520,6 +536,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II sight glass',typeTwoSightGlass],
+      ['Type III purge',typeThreePurge],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

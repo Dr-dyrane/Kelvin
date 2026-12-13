@@ -184,7 +184,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                 <div className="kelvin-path-story-content kelvin-story-reading">
                   <PathChapterArt T={T} chapter={chapter} type={Boolean(typeName)} />
                   {status && <span id={gradient + chapter.id} className={`kelvin-type-caption ${T.sub}`}>{status}</span>}
-                  <button type="button" data-path-lesson aria-label={`${action}: ${label}`}
+                  <button type="button" data-path-lesson aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label} · ${action}`}
                     aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                     aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}
                     className={`kelvin-path-story-action kelvin-story-action kelvin-choice-press kelvin-type-label kelvin-canvas-control kelvin-glass-clear kelvin-path-lesson-glass`}>
