@@ -162,3 +162,9 @@ The printed handout remains reference-only: do not merge it into Kelvin’s onli
 PDF page 32 is the low- and medium-pressure reverse of the bound chart. This 32-page file includes three front-matter pages, the numbered study pages 1–27, and the two chart sides. It does not supply separately numbered printed pages 29–32. The reverse maps to the same Chart → **P/T chart** → **Chart tools** → **All P/T refrigerants** entry. The bound page remains reference-only, not a second set of values to memorize.
 
 Of the 400 pressure cells (40 temperatures × 10 columns), 399 match Kelvin's transcription of ESCO's separately supplied online chart. The exception is R-124 at −25°F: 11.8 in. Hg vacuum in the bound manual versus 17.8 in. Hg in the online chart. Both sources report vacuum, not psig. The study view labels the discrepancy when R-124 is selected; it does not change either chart, exam aids, exam questions, scoring, or keys. See the [source ledger](source-ledger.md#printed-low-and-medium-pressure-reverse-vs-online-reference).
+
+### Learner walkthrough checkpoint · v293
+
+- Fresh Path → Basics: the labeled cycle, the chart and gauges, all six guided steps, feedback, Back, resume, and a separate targeted retry were exercised at 320/390px. The Cycle guide pilot also passed at 320px in High Contrast.
+- Type I–III: an offline targeted retry per track opened the teaching example before the new question, then returned to My Study with prior drill answers unchanged. Lab → filtered Drill → Chapter 7 → Drill returned to the same answer, confidence, scroll position, and focus at 320/390px.
+- The page and figure map covers all supplied pages, including both sides of the bound chart. Printed pages 29–32 are not separately present in this file and are not claimed. Physical iPhone Safari and installed Home Screen behavior remain distinct from these browser checks.

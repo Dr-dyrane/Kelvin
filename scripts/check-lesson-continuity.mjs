@@ -288,7 +288,7 @@ try {
             }
             if (openerLabel === 'What the room alarm means') {
               const worked = child.getByRole('region', { name: 'Worked chiller alarm example' });
-              await worked.getByText(/crew stays outside/i).waitFor();
+              await worked.getByText(/crew (still )?stays outside/i).waitFor();
               await tap(button(worked, 'Enter because the purge log is normal'));
               await worked.getByRole('status').getByText(/not quite/i).waitFor();
               await tap(button(worked, 'Stay out and follow the alarm procedure'));
@@ -306,7 +306,10 @@ try {
               await example.getByText(/pressure went up/).waitFor();
             }
             if (await child.getByRole('heading', { name: 'When pressure doesn’t match', exact: true }).count()) {
-              await child.getByText(/71\.1 psig/).waitFor();
+              await child.getByText(/temperature and pressure are still changing/).waitFor();
+              await child.getByText(/80°F.*86\.7 psig.*101 psig/).waitFor();
+              await tap(button(child, 'No. Wait for temperature and pressure to stabilize.'));
+              await child.getByRole('status').getByText(/at equilibrium/).waitFor();
               await child.getByRole('link', { name: 'ESCO pressure–temperature chart' }).waitFor();
             }
             if (await child.getByRole('heading', { name: 'Why heat still matters', exact: true }).count()) {

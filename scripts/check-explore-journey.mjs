@@ -578,6 +578,13 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       try { await body(); console.log(`PASS ${width}px ${name}`); }
       catch (error) { problems.push(`${width}px ${name}: ${error.message}`); console.error(problems.at(-1)); }
       if (!only) {
+        if (name === 'Path layout') {
+          // Keep the resume/lens fixture from changing the labels in later scenarios.
+          await page.evaluate(() => {
+            localStorage.removeItem('kelvin_lens_v41');
+            localStorage.removeItem('kelvin_lesson_drafts_v41');
+          });
+        }
         await page.reload();
         await page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
       }
