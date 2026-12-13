@@ -54,6 +54,7 @@ try {
       for (const [i, topic] of BASICS_ROUTE.entries()) {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
+        if (topic.id === "gauges") await dialog.getByText(/8°F subcooling/).waitFor();
         await button(dialog, 'Try one question').tap();
         await dialog.getByRole('heading', { name: topic.stem, exact: true }).waitFor();
         const miss = i === 0;

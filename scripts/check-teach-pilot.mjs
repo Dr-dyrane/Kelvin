@@ -146,6 +146,7 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     }));
     await click('Gauges',guide);
     await guide.getByText(/of superheat/).first().waitFor();
+    await guide.getByText(/8°F subcooling/).waitFor();
     await guide.getByText(/Use microns/).waitFor();
     const dials = guide.getByRole('group',{name:/Illustrative manifold/});
     const clamp = button(/Clamp-on probes/,dials);
@@ -170,13 +171,18 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await click('Show explanation',recall);
     await recall.getByRole('status').filter({hasText:/52°F/}).waitFor();
     await click('Next example',recall);
+    await recall.getByRole('heading',{name:/What is the subcooling/}).waitFor();
+    assert.equal(await recall.getByText(/°F of subcooling/).count(), 0);
+    await click(WALKTHROUGH_CHECKS[2].choices[1],recall);
+    await recall.getByRole('status').filter({hasText:/11°F of subcooling/}).waitFor();
+    await click('Next example',recall);
     await recall.getByRole('heading',{name:'Can you trace the whole cooling loop?'}).waitFor();
     assert.equal(await recall.getByRole('group',{name:'Answer choices'}).count(),0);
     assert.equal(await recall.getByText(/compressor \(pressure rises/).count(),0);
     await click('Show explanation',recall);
     await recall.getByRole('status').filter({hasText:/compressor \(pressure rises/}).waitFor();
     await click('Previous check',recall);
-    await recall.getByRole('status').filter({hasText:/52°F/}).waitFor();
+    await recall.getByRole('status').filter({hasText:/11°F of subcooling/}).waitFor();
     await click('Next example',recall);
     await click('Compare answers',recall);
     const key=view('Your answer guide');

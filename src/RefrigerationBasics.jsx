@@ -8,7 +8,7 @@ import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import LearningStepList from './LearningStepList.jsx';
 import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
-import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSuperheat } from './BasicsConcepts.jsx';
+import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
@@ -27,7 +27,7 @@ function RouteOutline({ T, answers, index, onSelect, results = false }) {
 export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false }) {
   if (topic.id === 'gauges') return <>
     <WorkedSuperheat T={T} />
-    <p className={`kelvin-type-caption ${T.sub}`}>On the liquid line, subcooling is the other way round: saturation temperature minus measured liquid temperature.</p>
+    <WorkedSubcooling T={T} />
   </>;
   if (topic.id === 'units') return <RecoveryOrDrying T={T} />;
   return <>

@@ -12,6 +12,12 @@ export const WALKTHROUGH_CHECKS = [
     clue: 'The clamp measures the pipe. The chart gives saturation temperature. The difference, 52°F − 40°F, is 12°F of superheat.',
   },
   {
+    stem: 'At a different condenser, the chart gives 105°F and the liquid-line clamp reads 94°F. What is the subcooling?',
+    choices: ['11°F', '94°F', '105°F'],
+    answer: 0,
+    clue: 'The liquid is cooler than saturation. Subtract the clamp reading from the chart reading: 105°F − 94°F = 11°F of subcooling.',
+  },
+  {
     stem: 'Can you trace the whole cooling loop?',
     prompt: 'Start at the indoor coil. Name the next three parts and where pressure rises and falls. Think it through, say it, or jot it down.',
     model: 'Indoor coil → compressor (pressure rises) → outdoor coil → metering device (pressure drops) → back to the indoor coil.',

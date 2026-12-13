@@ -46,6 +46,17 @@ export function WorkedSuperheat({ T }) {
   </figure>;
 }
 
+export function WorkedSubcooling({ T }) {
+  // These are illustrative temperatures from a separate high-side example.
+  const saturation = 100;
+  const pipe = 92;
+  return <figure className="kelvin-copy-group px-1">
+    <figcaption className="kelvin-type-label">On the liquid line: subcooling</figcaption>
+    <p className={`kelvin-type-caption ${T.sub}`}>Outside, the condenser cools the liquid below its chart temperature. This time the pipe is cooler, so subtract the clamp reading from the chart reading.</p>
+    <p className="kelvin-type-label tabular-nums">{saturation}°F (chart) − {pipe}°F (clamp) = {saturation - pipe}°F subcooling</p>
+  </figure>;
+}
+
 export function RecoveryOrDrying({ T }) {
   return <div className={`${inset} ${T.well}`} role="group" aria-label="Recovery versus deep vacuum">
     <Cue T={T} identity="storyRecovery" title="Recover the refrigerant">

@@ -6,6 +6,7 @@ import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { PhasePane, StudyTool } from './learningUI.jsx';
 import { BASICS_CASE as CASE, BASICS_STEPS as STEPS } from './refrigerationBasics.js';
+import { WorkedSubcooling } from './BasicsConcepts.jsx';
 import UnitTwoRecall from './UnitTwoRecall.jsx';
 import { WALKTHROUGH_CHECKS } from './unitTwoRecallData.js';
 
@@ -113,6 +114,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
                 Recovery targets may use psig or inches or millimeters of mercury. Use microns when checking deep vacuum to dry the system.
               </p>
             </div>
+            <WorkedSubcooling T={T} />
             <StudyTool identity="question" emphasized onClick={() => moveCheck(0)}>Check yourself</StudyTool>
           </>}
         </section>}
