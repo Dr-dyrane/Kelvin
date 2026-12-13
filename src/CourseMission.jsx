@@ -16,7 +16,7 @@ import { LessonFooter, LessonPracticeAction, LessonReading } from './LessonReadi
 import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import CoreWorkedExample, { hasWorkedVisual } from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { hasWorkedVisual, OzoneReactionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -140,6 +140,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
             </div>
             {pick !== null && (correct ? <StudySuccess><p className="kelvin-type-callout">{mission.transfer.why}</p></StudySuccess>
               : <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.sheetCard}`}>{mission.transfer.why}</p>)}
+            {chapter.id === 'ch9' && pick !== null && <OzoneReactionRecall T={T} />}
           </section>}
           </>}
           </PhasePane>

@@ -108,6 +108,30 @@ function DisposalRecordExample({ T }) {
   </section>;
 }
 
+function OzoneReactionExample({ T, lens }) {
+  const id = useId();
+  const exam = lens === 'exam';
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">Why chlorine can act again</h3>
+    <ol className={`grid gap-2 list-decimal ps-5 kelvin-type-callout ${T.sub}`}>
+      <li>{exam ? 'Cl + O₃ → ClO + O₂. Chlorine takes one oxygen atom from ozone.'
+        : 'Chlorine takes one atom from ozone, leaving an ordinary oxygen pair.'}</li>
+      <li>{exam ? 'ClO + O → Cl + O₂. A free oxygen atom regenerates chlorine.'
+        : 'A free oxygen atom takes that atom back. The same chlorine is free to react again.'}</li>
+    </ol>
+    <p className={`kelvin-type-caption ${T.sub}`}>Less ozone means more harmful ultraviolet light reaches Earth. That’s different from warming.</p>
+  </section>;
+}
+
+export function OzoneReactionRecall({ T }) {
+  return <section aria-label="Recall the chlorine cycle" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">A chlorine atom has already reacted with ozone. What has to happen before that same atom can react with another ozone molecule?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your chlorine answer">
+      <p className="kelvin-type-body">It has to be freed again. In this example, a free oxygen atom reacts with chlorine monoxide, producing ordinary oxygen and releasing the same chlorine atom.</p>
+    </StudyDisclosure>
+  </section>;
+}
+
 export default function CoreWorkedExample({ chapterId, lens, T }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
@@ -138,6 +162,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
       </StudyDisclosure>
     </section>}
   </section>
+  {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   </>;
 }

@@ -16,7 +16,7 @@ const only = process.env.KELVIN_DEEP_ONLY;
 const issues=[];
 
 try {
-for (const width of only ? [320] : [320,390]) {
+for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320,390]) {
   const narrow=width===320;
   const context=await browser.newContext({viewport:{width,height:narrow?640:830},isMobile:true,hasTouch:true,
     colorScheme:narrow?'light':'dark',reducedMotion:narrow?'reduce':'no-preference'});
@@ -79,6 +79,11 @@ for (const width of only ? [320] : [320,390]) {
         await comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true}).waitFor();
         await fit(lesson,id+' worked comparison');
       }
+      if(n===9){
+        const worked=lesson.getByRole('region',{name:'Why chlorine can act again'});
+        await worked.getByText(/same chlorine is free to react again/).waitFor();
+        assert.equal(await lesson.getByRole('region',{name:'Recall the chlorine cycle'}).count(),0);
+      }
       if(n===11){
         const worked=lesson.getByRole('region',{name:'One pressure, two temperatures'});
         await worked.getByText('Use this chart value',{exact:false}).waitFor();
@@ -138,6 +143,18 @@ for (const width of only ? [320] : [320,390]) {
       await click(choice,lesson);
       const finish=wrong?'Finish for now':'Finish mission';
       await button(finish,lesson).waitFor();
+      if(n===9){
+        const recall=lesson.getByRole('region',{name:'Recall the chlorine cycle'});
+        await recall.getByText(/what has to happen/i).waitFor();
+        assert.equal(await recall.getByText(/It has to be freed again/).count(),0);
+        const opener=button('Check your chlorine answer',recall);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your chlorine answer');
+        await solution.getByText(/releasing the same chlorine atom/).waitFor();
+        await fit(solution,'Ozone recall explanation');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your chlorine answer');
+      }
       if(n===6||n===9){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');

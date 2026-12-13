@@ -70,3 +70,17 @@ chlorine atom can react again), then p. 8 (which side of the chart to use),
 followed by p. 10–15 (separate regulatory and safety decisions from optional
 manual notes). For the separate, two-sided 2026 P/T reference, see the
 [source ledger](source-ledger.md); its full data audit remains open.
+
+
+### Core pages 5–6: ozone versus warming
+
+The Chapter 9 guided lesson already had an EPA-sourced worked comparison,
+a new ODP/GWP application and saved answer feedback. It now also walks
+through both stages of chlorine regeneration before practice. A separate
+unscored recall prompt uses progressive disclosure for its explanation.
+The existing Lab animation remains optional, and scored items are unchanged.
+
+The manual gives the teaching topic. For this illustrated two-step cycle
+Kelvin uses atomic oxygen in the second step, as in [NASA/WMO Q8](https://science.nasa.gov/wp-content/uploads/2024/09/final-20qs-2022-full-document-26april2023-digital-version.pdf#page=29);
+the prose shorthand in the manual is not reproduced. Compare environmental
+ratings using the appropriate definition and time horizon, not as equivalents.
