@@ -69,7 +69,7 @@ registry. The first verification queue is p. 5–6 (ODP versus GWP; why a
 chlorine atom can react again), then p. 8 (which side of the chart to use),
 followed by p. 10–15 (separate regulatory and safety decisions from optional
 manual notes). For the separate, two-sided 2026 P/T reference, see the
-[source ledger](source-ledger.md); its full data audit remains open.
+[source ledger](source-ledger.md#two-sided-pt-data-audit--december-13-2026): both PDF sides and all 960 pressure cells matched Kelvin, including vacuum units and unavailable values. Permission review remains separate. Next: verify available printed pages 17–32 against Types I–III, starting with Type I.
 
 
 ### Core pages 5–6: ozone versus warming

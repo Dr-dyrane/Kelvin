@@ -7,13 +7,26 @@ not confirmation of redistribution rights or equivalence to a live exam.
 | --- | --- | --- |
 | Core topics | [EPA test topics](https://www.epa.gov/section608/test-topics) and the ESCO 10th Edition manual, printed pp. 1–16. Kelvin teaches with original scenarios and redraws. | Do not bundle the manual or claim it supplies an official question bank. Check individual figures and excerpts before native release. |
 | Short study tables | Manual Figure 2 (printed p. 3) and Figure 6 for R‑454B, represented as interactive tables in `LearningVisual.jsx` and `LearningPtTable.jsx`. Figure 2 was checked visually: R‑32 is 133.1 psig at 45°F and 145.9 at 50°F. The lesson, walkthrough and Lab single-gas example use Figure 2. | Name the source separately from the exam chart. Publication permission for any replicated table layout or excerpt not established here. |
-| Separate 2026 P/T reference | [ESCO practice landing page](https://www.escogroup.org/Practice/Default.aspx) lists the 2026 P/T chart. Kelvin’s `escoPt2026.js` identifies that chart as its source; both R‑32 values were spot-checked against the linked PDF, p. 2: 133.0 and 145.8 psig at those temperatures. Drills, Proctor and Universal use the reference; Lab’s wider R‑454B range also uses its data. | Full row-by-row verification and permission review are open. Do not merge tables or change numbers or answer keys to hide the discrepancy. |
+| Separate 2026 P/T reference | [ESCO practice landing page](https://www.escogroup.org/Practice/Default.aspx) lists the 2026 P/T chart. Kelvin’s `escoPt2026.js` identifies that chart as its source; both R‑32 values were spot-checked against the linked PDF, p. 2: 133.0 and 145.8 psig at those temperatures. Drills, Proctor and Universal use the reference; Lab’s wider R‑454B range also uses its data. | Both PDF sides were verified cell by cell (see audit below). Redistribution permission is still unverified. Do not merge tables or change numbers or answer keys to hide the discrepancy. |
 | Practice sources | ESCO hosts its own practice tests; independent Core practice and a third-party mock PDF are separate external links. EPA/eCFR citations are supplied with individual cases where applicable. | Link out; do not mirror external questions or present them as certification exam questions. |
 | Earlier study guide PDF | The [COAD-hosted older guide](https://coadinc.org/wp-content/uploads/2023/02/EPA-608-Test-Study-Guide.pdf) is a comparison reference, not a substitute for the 10th Edition or current federal source. | Verify edition-sensitive numbers and instructions independently. Public availability does not establish permission to republish. |
 | Type I–III | Supplemental study and practice. [EPA test topics](https://www.epa.gov/section608/test-topics) lists the separate exams. | Map each Type objective and its primary citation before describing the course as complete. |
 
 When a source differs, use the table accompanying that question. Keep question
 wording, scoring and closed-book tools stable during presentation passes.
+
+## Two-sided P/T data audit · December 13, 2026
+
+Compared the existing Kelvin data, not a new copy, to the [exact two-page ESCO PDF](https://escostrapifiles.blob.core.windows.net/uploads/TP_Chart_091026_ce050d44c5.pdf) linked by ESCO for 10th Edition practice. PDF SHA-256: `439f76b3d6673dc063f3a0539fd8fc8cc68c8cda097a1e1359d2f33e480e5664`.
+
+| PDF side | Kelvin destination | Checked values |
+| --- | --- | --- |
+| 1: Low and medium pressure | Chart → P/T reference → listed refrigerants; shared assessment reference, unchanged | 40 temperature rows × 10 pressure columns, including 94 blue vacuum readings and 4 unavailable cells. |
+| 2: High and very high pressure | Same reference, with the relevant single, bubble and dew columns for each listed refrigerant | 40 × 14, including 11 blue vacuum readings and 14 unavailable cells. |
+
+All **960 pressure cells** matched. The audit matched rows by temperature (including 104°F), ordered columns by their PDF text positions, and used the blue numbers to distinguish in. Hg from psig, not the sign or magnitude. Asterisks remained unavailable and were not treated as zero. Seven printed/text-extraction spacing and decimal artifacts were normalized without changing values (e.g. `26..7` → `26.7`). Example on side 2: the R-32 reading at 45°F is 133.0 psig, distinct from 133.1 in manual Figure 2.
+
+This audit verifies transcription only, not live-exam equivalence, service suitability, or permission to redistribute. No source PDF was added to the app. No chart values, questions, scoring, exam tools, or app assets were changed by this audit.
 
 ## Type coverage triage
 
