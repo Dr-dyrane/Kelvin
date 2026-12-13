@@ -1,0 +1,61 @@
+/* Path pilot: related information stays close; different jobs get a wider gap.
+   Keep the full-height trail and the shared dialog/scroll mechanics intact. */
+@layer components {
+  .kelvin-next-up {
+    --kelvin-path-action-space: clamp(.625rem, 2svh, var(--kelvin-gap-section));
+  }
+
+  .kelvin-next-up .kelvin-mission-primary {
+    margin-block-start: var(--kelvin-path-action-space);
+  }
+
+  .kelvin-next-up .kelvin-study-tools {
+    justify-content: flex-start;
+    gap: var(--kelvin-gap-related) var(--kelvin-gap-block);
+    margin-block-start: var(--kelvin-path-action-space);
+  }
+
+  .kelvin-next-up .kelvin-study-tools > .kelvin-study-tool {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--kelvin-chrome-target);
+    text-align: start;
+    white-space: normal;
+  }
+
+  .kelvin-path-study-sheet .kelvin-study-flow {
+    gap: var(--kelvin-gap-section);
+  }
+
+  @media (height < 40rem) {
+    .kelvin-next-up { --kelvin-path-action-space: .375rem; }
+    .kelvin-path-study-sheet .kelvin-study-flow { gap: var(--kelvin-gap-block); }
+  }
+
+  @media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+    :root[data-kelvin-appearance="dark"] .kelvin-mobile-shell[data-kelvin-destination="path"] {
+      --kelvin-ambient-base: #000;
+      --kelvin-ambient-edge: #000;
+      --kelvin-ambient-plum: transparent;
+      --kelvin-ambient-wine: transparent;
+      --kelvin-home-plum: transparent;
+      --kelvin-home-wine: transparent;
+      --kelvin-home-veil: rgb(0 0 0 / 42%);
+      --kelvin-home-edge: #000;
+    }
+
+    :root[data-kelvin-appearance="dark"] [data-kelvin-destination="path"] .kelvin-mobile-dock {
+      --kelvin-glass: rgb(23 23 25 / 54%);
+      --kelvin-orb: rgb(24 24 26 / 58%);
+      --kelvin-glass-selected: rgb(255 255 255 / 11%);
+      --kelvin-shadow-glass: 0 10px 28px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 12%);
+      --kelvin-shadow-orb: var(--kelvin-shadow-glass);
+    }
+
+    :root[data-kelvin-appearance="dark"] .kelvin-path-study-sheet {
+      --kelvin-lucent-sheet: rgb(18 18 20 / 88%);
+      --kelvin-lucent-shine: rgb(255 255 255 / 4%);
+    }
+  }
+}

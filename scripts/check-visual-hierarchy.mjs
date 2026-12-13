@@ -45,6 +45,28 @@ for (const [width, theme] of [[390,'dark'],[320,'light'],[320,'tinted']]) {
           document.documentElement.scrollWidth<=innerWidth+1];
       });
       assert.deepEqual(state,['600','500','tabular-nums',true],scenario);
+      const hierarchy = await hero.evaluate(el => {
+        const action = el.querySelector('.kelvin-mission-primary');
+        const tools = el.querySelector('.kelvin-study-tools');
+        const shell = el.closest('[data-kelvin-destination]');
+        return {
+          canvas: getComputedStyle(shell).getPropertyValue('--kelvin-ambient-base').trim(),
+          toolsClearAction: !tools || tools.getBoundingClientRect().top - action.getBoundingClientRect().bottom >= 12,
+          toolsFit: !tools || [...tools.children].every(tool =>
+            tool.scrollWidth <= tool.clientWidth + 1 && tool.getBoundingClientRect().height >= 43),
+        };
+      });
+      assert.equal(hierarchy.canvas === '#000', theme === 'dark', scenario + ' scoped AMOLED');
+      assert(hierarchy.toolsClearAction && hierarchy.toolsFit, scenario + ' clearly spaced, reachable study links');
+      if (scenario === 'Core resume' && theme === 'dark') {
+        if (process.env.KELVIN_PILOT_SCREENSHOTS) await page.screenshot({path:process.env.KELVIN_PILOT_SCREENSHOTS + '/kelvin-amoled-path.png'});
+        await hero.getByRole('button',{name:'Cycle, chart & gauges'}).tap();
+        const sheet = page.getByRole('dialog',{name:'From loop to gauges'});
+        await sheet.waitFor();
+        assert.match(await sheet.evaluate(el => getComputedStyle(el).backgroundColor), /^rgba\(18, 18, 20, 0\.88/);
+        await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))));
+        if (process.env.KELVIN_PILOT_SCREENSHOTS) await page.screenshot({path:process.env.KELVIN_PILOT_SCREENSHOTS + '/kelvin-amoled-sheet.png'});
+      }
     } finally { await context.close(); }
   }
   console.log(`PASS Path hierarchy: ${fixtures.length} states, ${width}px ${theme}`);

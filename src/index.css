@@ -24,6 +24,7 @@
 @import "./mobileEdgeGlass.css";
 @import "./studySuccess.css";
 @import "./sheetEdges.css";
+@import "./pathSurface.css";
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
