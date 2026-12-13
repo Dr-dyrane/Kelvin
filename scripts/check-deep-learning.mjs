@@ -126,6 +126,9 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await comparison.getByRole('listitem').count(),count);
         await fit(lesson,id+' worked example');
         if(n===14){
+          const label=lesson.getByRole('region',{name:'Read past the logo'});
+          await label.getByText(/explicitly names EPA recovery requirements and the appliance category/).waitFor();
+          assert.equal(await button('Check your equipment answer',lesson).count(),0);
           const records=lesson.getByRole('region',{name:'What goes in the disposal record?'});
           await records.getByText(/full charges over 5 lb and under 50 lb/).waitFor();
           await records.getByText(/monthly total for R-22/).waitFor();
@@ -205,7 +208,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your venting answer');
       }
-      if(n===6||n===9||n===10||n===11||n===12||n===13){
+      if(n===14){
+        const opener=button('Check your equipment answer',lesson);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your equipment answer');
+        await solution.getByText(/alone doesn’t establish coverage/).waitFor();
+        await fit(solution,'Recovery label recall');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your equipment answer');
+      }
+      if(n===6||n===9||n===10||n===11||n===12||n===13||n===14){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');

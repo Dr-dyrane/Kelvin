@@ -94,6 +94,26 @@ const EXAMPLES = {
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
+function RecoveryLabelExample({ T }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">Read past the logo</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>Two newer recovery machines are on the bench. One shows an electrical safety mark. The other has a certification label from AHRI or UL that explicitly names EPA recovery requirements and the appliance category. Only the second label tells you what recovery work the machine was certified for.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>Match the category on the machine’s label to the appliance. The logo alone, or your own Section 608 card, doesn’t establish that match.</p>
+    <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+      href="https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification" target="_blank" rel="noreferrer">EPA recovery equipment labels</a>
+  </section>;
+}
+
+export function RecoveryLabelRecall({ T }) {
+  return <section aria-label="Recall what the label proves" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">A machine’s EPA recovery label lists small appliances. Does that label alone show it is certified to recover refrigerant from a low-pressure chiller?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your equipment answer">
+      <p className="kelvin-type-body">No. The label names the appliance category covered by the certification. A small-appliance listing alone doesn’t establish coverage for a low-pressure chiller.</p>
+    </StudyDisclosure>
+  </section>;
+}
+
 function DisposalRecordExample({ T }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
@@ -212,6 +232,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
   {chapterId === 'ch12' && <PressureGroupExample T={T} lens={lens} />}
   {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
+  {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   </>;
 }
