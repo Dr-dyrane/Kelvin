@@ -2,7 +2,8 @@ import { HeatFlowPreview, PathChapterArt } from './PathStart.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { MessageCircle, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import KelvinCoachGlyph from './KelvinCoachGlyph.jsx';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
@@ -13,7 +14,7 @@ import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 function MissionHelp({ onGuide }) {
   return onGuide && <StudyTools label="Lesson help">
     <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" aria-haspopup="dialog" onClick={onGuide}>
-      <MessageCircle size={16} aria-hidden="true" /> Ask Kelvin
+      <KelvinCoachGlyph size={20} /> Ask Kelvin
     </button>
   </StudyTools>;
 }

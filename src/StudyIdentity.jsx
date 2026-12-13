@@ -6,8 +6,9 @@ import {
 } from 'lucide-react';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { STUDY_IDENTITY } from './studyIdentity.js';
+import KelvinCoachGlyph from './KelvinCoachGlyph.jsx';
 
-const GLYPHS = { ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
+const GLYPHS = { KelvinCoachGlyph, ArrowLeftRight, Atom, Award, Bell, Bookmark, BookOpen, Box, Check, CircleAlert, ClipboardCheck, ClipboardList, Clock, Compass, Cylinder,
   Download, Droplets, Fan, Flame, FlaskConical, Gauge, Globe2, Hash, History, Layers3, LayoutGrid, Languages, Leaf, Moon, Recycle, RotateCcw, Search,
   Settings, ShieldCheck, Snowflake, Sun, Table2, Thermometer, Upload, UserRound, Volume2, Wrench, Zap };
 

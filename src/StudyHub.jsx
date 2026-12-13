@@ -15,7 +15,7 @@ import { inspectStudyBackup, makeStudyBackup, resetStudyProgress, restoreStudyBa
 
 export const HUB_NAV = [
   ['study', 'My Study', 'profile'],
-  ['guide', 'Kelvin Guide', 'guide'],
+  ['guide', 'Kelvin Guide', 'kelvinCoach'],
   ['saved', 'Saved', 'saved'],
   ['settings', 'Settings', 'settings'],
 ];

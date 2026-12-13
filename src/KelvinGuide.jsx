@@ -48,7 +48,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
   }
   return <section className="min-w-0 space-y-3" aria-label="Guide to studying with Kelvin">
     {initial && <StudySection T={T} compact aria-labelledby={greetingId}>
-      <StudyBlockHeading T={T} identity="guide" id={greetingId} title={greeting.title} titleClass="kelvin-type-reading-title" compact quiet>
+      <StudyBlockHeading T={T} identity="kelvinCoach" id={greetingId} title={greeting.title} titleClass="kelvin-type-reading-title" compact quiet>
         <p className={`kelvin-type-body ${T.sub}`}>{greeting.body}</p>
       </StudyBlockHeading>
       <div className="flex min-w-0 flex-wrap items-start gap-x-2">
@@ -79,7 +79,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
         </ul>
       </section> : <>
         <StudySection T={T} compact aria-labelledby={replyId}>
-          <StudyBlockHeading T={T} identity="guide" id={replyId} leadingRef={heading} title={title} titleClass="kelvin-type-reading-title outline-none" compact quiet>
+          <StudyBlockHeading T={T} identity="kelvinCoach" id={replyId} leadingRef={heading} title={title} titleClass="kelvin-type-reading-title outline-none" compact quiet>
             <p className={`kelvin-type-body ${T.sub}`}>{body}</p>
             {source && <p className={`kelvin-type-caption ${T.muted}`}>{source}</p>}
           </StudyBlockHeading>
