@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CHAPTERS, CORE_PATH } from '../src/syllabus.js';
 import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { REFRIGERANTS } from '../src/refrigerants.js';
-import { dockAction, STUDY_TABS } from '../src/studyNavigation.js';
+import { studySection, STUDY_TABS } from '../src/studyNavigation.js';
 import { selectStudyProgress, selectReelFeed, selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { finishLesson, lessonStatus, readyForReview, reviewLesson } from '../src/lessonProgress.js';
 
@@ -40,13 +40,10 @@ test('Finished and practiced are not the same as remembered later', () => {
   assert.equal(lessonStatus(reviewLesson(missed, NOW + DAY, false), NOW + DAY), 'practice');
 });
 
-test('every tab has a compact action and Lab returns to the previous tool', () => {
-  const state = { resumed: false, doneCount: 0, total: CORE_PATH.length, missionLabel: 'Which machine?', reelFilter: 'All', labTab: 'pt', lastLabTool: 'vac' };
-  assert.deepEqual(STUDY_TABS.map(({ id }) => dockAction(id, state)?.command), ['lesson', 'reelFilter', 'compare', 'labTool']);
-  assert.equal(dockAction('path', { ...state, resumed: true }).label, 'Continue');
-  assert.equal(dockAction('lab', { ...state, labTab: 'figures' }).value, 'vac');
-  assert.equal(dockAction('reel', { ...state, reelFilter: 'Saved' }).value, 'All');
-  assert.equal(dockAction('missing', state), null);
+test('Lab belongs to Path without adding a fourth primary tab', () => {
+  assert.deepEqual(STUDY_TABS.map(({ id }) => id), ['path', 'reel', 'chart']);
+  assert.equal(studySection('lab'), 'path');
+  for (const { id } of STUDY_TABS) assert.equal(studySection(id), id);
 });
 
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_MISSION, firstMissionFocus, firstTransferResult, finishFirstMission } from '../src/firstMission.js';
 import { EQUIPMENT_REVIEW, EQUIPMENT_TRANSFERS, readyForReview, reviewLesson, lessonStatus } from '../src/lessonProgress.js';
-import { dockAction } from '../src/studyNavigation.js';
 
 const DAY = 86_400_000;
 const NOW = 12 * DAY;
@@ -15,7 +14,6 @@ test('Path resumes a draft before recommending recall, and recall never blocks t
   assert.equal(firstMissionFocus({ missionTarget: next, nextReview: first, resumed: next }), 'other');
   assert.equal(firstMissionFocus({ missionTarget: next, nextReview: first }), 'recall');
   assert.equal(firstMissionFocus({ missionTarget: next }), 'other');
-  assert.equal(dockAction('path', { recall: true }).command, 'recall');
 });
 
 test('the practice and delayed review examples are distinct', () => {

@@ -43,14 +43,15 @@ export function StudyBlockHeading({ T, identity, title, id, leadingRef, heading:
   </header>;
 }
 
-export function StudyPageHeader({ id, title, note, children, T, identity }) {
+export function StudyPageHeader({ id, title, note, children, T, identity, leading }) {
+  const heading = identity ? <StudyBlockHeading T={T} identity={identity} compact quiet heading="h1" id={id}
+    title={title} titleClass="kelvin-type-screen">{note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}</StudyBlockHeading> :
+    <div className="min-w-0">
+      <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-screen">{title}</h1>
+      {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
+    </div>;
   return <header className="kelvin-study-page-header">
-    {identity ? <StudyBlockHeading T={T} identity={identity} compact quiet heading="h1" id={id}
-      title={title} titleClass="kelvin-type-screen">{note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}</StudyBlockHeading> :
-      <div className="min-w-0">
-        <h1 id={id} tabIndex={id ? -1 : undefined} className="kelvin-type-screen">{title}</h1>
-        {note && <p className="kelvin-type-caption kelvin-copy-secondary">{note}</p>}
-      </div>}
+    {leading ? <div className="flex min-w-0 items-center gap-2">{leading}{heading}</div> : heading}
     {children && <div className="kelvin-study-page-actions">{children}</div>}
   </header>;
 }

@@ -43,7 +43,7 @@ const rows = [
   ['chart', ['what is chart','chart tab','refrigerant chart','compare gases','compare refrigerants','find a gas','gas chart','look up a refrigerant'],
     'Chart is for refrigerant lookups', 'Look up a refrigerant’s safety class, use, or pressure group. If you already have a gauge reading and need a temperature, open the pressure–temperature walkthrough.',[nav.chart,nav.pt]],
   ['lab', ['what is lab','lab tab','use the lab','practice with math','experiment','interactive tools','practice tools','hands on','what can i tap'],
-    'Lab is where you try it', 'Change a pressure, follow a cooling loop, or watch how a vacuum reading moves. Try one control and notice what changes before looking at the explanation.',[nav.lab,nav.diagrams]],
+    'Lab is where you try it', 'In Path, tap Lab near the trail. Change a pressure, follow a cooling loop, or watch how a vacuum reading moves.',[nav.lab,nav.diagrams]],
   ['pt', ['pressure temperature chart','p t chart','how to read pt','read the pt chart','how do i use the p t chart','how to use the p t chart','how do i read the p t chart','how do i use the pt chart','how do i read the pt chart','p t table','pt table','pt chart','gauge reading','pressure to temperature','temperature from pressure'],
     'Read the pressure–temperature chart', 'Use the column for the refrigerant you actually have. Find the pressure, then read across to the corresponding saturation temperature. The walkthrough lets you try a worked example first.',[nav.pt,nav.walk]],
   ['drill', ['how do drills work','what are drills','how to practice','practice questions','answer explanations','exam questions','study questions','drills','drill'],

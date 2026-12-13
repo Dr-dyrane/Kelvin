@@ -28,12 +28,14 @@
     }
     .kelvin-mobile-header {
       --kelvin-header-edge: max(var(--kelvin-shell-gutter, var(--kelvin-gutter)), calc((100% - var(--kelvin-page-width)) / 2 + var(--kelvin-shell-gutter, var(--kelvin-gutter))));
-      grid-template-columns: var(--kelvin-chrome-target) minmax(0, 1fr) var(--kelvin-chrome-target);
+      grid-template-columns: var(--kelvin-chrome-target) minmax(0, 1fr) auto;
       column-gap: 4px;
       align-items: center;
       padding: calc(var(--safe-top) + .75rem) var(--kelvin-header-edge) .625rem;
     }
   }
+
+  .kelvin-mobile-header-actions { display: flex; gap: 4px; }
 
   .kelvin-header-target {
     inline-size: var(--kelvin-chrome-target);
@@ -589,8 +591,7 @@
 }
 
 
-/* The dock and top tools share a direction signal. Document-scrolling pages
-   keep their layout; only the local control takes over the sticky position. */
+/* Document-scrolling pages keep their layout when local chrome takes over. */
 @layer components {
   @media (width < 48rem) {
     [data-study-chrome] {

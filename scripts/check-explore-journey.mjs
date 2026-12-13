@@ -43,8 +43,6 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       await view.waitFor({ state: 'hidden' });
     };
     const tab = async name => {
-      const collapsed = button(/^Show tabs, current page/);
-      if (await collapsed.isVisible()) await collapsed.tap();
       await click(name, page.getByRole('navigation', {name:'Kelvin tabs'}));
       await page.locator(`main[data-kelvin-tab="${name.toLowerCase()}"]`).waitFor();
     };
@@ -56,6 +54,48 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       await sheet.waitFor({state:'hidden'});
     };
     const flows = {
+      Navigation: async () => {
+        await tab('Path');
+        const nav = page.getByRole('navigation', { name:'Kelvin tabs' });
+        const tabs = nav.getByRole('button');
+        assert.equal(await tabs.count(), 3);
+        assert.deepEqual(await tabs.evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-label'),el.textContent.trim()])),
+          [['Path',''],['Reel',''],['Chart','']]);
+        const dock = await nav.boundingBox();
+        assert(Math.abs(dock.x + dock.width / 2 - width / 2) < 2 && dock.width < 180);
+        assert(await tabs.evaluateAll(nodes=>nodes.every(el=>el.offsetHeight >= 44 && el.offsetWidth >= 44)));
+        const header = page.locator('.kelvin-mobile-header');
+        const search = await button('Search Kelvin',header).boundingBox();
+        const drills = await button('Drills & Proctor',header).boundingBox();
+        assert(search.width >= 44 && drills.width >= 44 && search.x + search.width <= drills.x);
+        assert.equal(await nav.getByRole('button',{name:'Search Kelvin'}).count(),0);
+        const opener = button('Lab');
+        await opener.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await opener.focus({preventScroll:true});
+        const from = await page.evaluate(()=>scrollY);
+        assert(from > 0,'the return check starts away from the top of Path');
+        await opener.press('Enter');
+        const lab = page.locator('main[data-kelvin-tab=lab]');
+        await check(lab);
+        await page.waitForFunction(()=>document.activeElement?.id==='kelvin-lab-title');
+        assert.equal(await button('Path',nav).getAttribute('aria-current'),'page');
+        await pick('Choose a lab',/^How cooling works/);
+        await button('Back to Path',lab).tap();
+        await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
+        assert(Math.abs(await page.evaluate(()=>scrollY)-from) < 6, 'return restores the Path position');
+        await opener.tap();
+        await button('Choose a lab',lab).getByText('How cooling works').waitFor();
+        await button('Path',nav).tap();
+        await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
+        await tab('Reel');
+        await tab('Chart');
+        await tab('Path');
+        await page.evaluate(()=>scrollTo({ top:0, behavior:'instant' }));
+        await button('Search Kelvin',header).waitFor();
+        await click('Drills & Proctor',header);
+        await check(all().last());
+        await close();
+      },
       Search: async () => {
         const opener = button('Search Kelvin');
         await opener.focus();
@@ -203,7 +243,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await close();
       },
       Lab: async () => {
-        await tab('Lab');
+        await tab('Path');
+        await click('Lab');
         const lab = page.locator('main[data-kelvin-tab=lab]');
         const tool = name => pick('Choose a lab',name);
         await check(lab);

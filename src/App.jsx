@@ -5,8 +5,7 @@ import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
-  Bookmark, Compass, Film, Table2, Sliders,
-  ArrowLeftRight, WifiOff, BookOpen
+  Compass, Film, Table2, WifiOff
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
@@ -25,10 +24,10 @@ import { CompareGasSheet } from './SmartCompareCard.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
 import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, selectStudyProgress, STUDY_UNITS } from './studySelectors.js';
-import { dockAction, STUDY_TABS } from './studyNavigation.js';
+import { studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
-import MobileDock, { useDockMinimized } from './MobileDock.jsx';
+import MobileDock, { useCompactStudyChrome } from './MobileDock.jsx';
 import { GlassSelection, PageFrame, LensSwitch, beatCopy, StudyTool } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
@@ -68,10 +67,9 @@ import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { StudyNotes, BoilingPointTable } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
-const NAV_ICONS = { path: Compass, reel: Film, chart: Table2, lab: Sliders };
+const NAV_ICONS = { path: Compass, reel: Film, chart: Table2 };
 const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
 const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','gauges','ozone','safety','blend','recovery','vacuum','cylinders']);
-const DOCK_ICONS = { arrow: ChevronRight, film: Film, bookmark: Bookmark, compare: ArrowLeftRight, tools: Sliders, book: BookOpen };
 
 function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
   const online = useOnlineStatus();
@@ -136,7 +134,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const reelScrollRef = useRef(null);
   const pathAction = useRef(null);
-  const [pathActionVisible, setPathActionVisible] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
   const assessmentLaunch = useRef(null);
@@ -201,7 +198,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
-  const lastLabTool = useRef('pt');
   const [labFigure, setLabFigure] = useState(5);
 
   const sfx = useAudio(muted);
@@ -238,7 +234,29 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   });
 
 
-  const [dockMinimized, expandDock, pathNearStart] = useDockMinimized(tab, anyModal, reelScrollRef, reelFilter);
+  const [compactChrome, pathNearStart] = useCompactStudyChrome(tab, anyModal, reelScrollRef, reelFilter);
+  const section = studySection(tab);
+  const navFocus = useRef(null);
+  useIso(() => {
+    if (anyModal || !navFocus.current || navFocus.current.tab !== tab) return;
+    document.getElementById(navFocus.current.id)?.focus({ preventScroll: true });
+    navFocus.current = null;
+  }, [anyModal, tab]);
+
+  function openLab() {
+    if (tab === 'lab') return;
+    sfx.tap();
+    navFocus.current = { tab: 'lab', id: 'kelvin-lab-title' };
+    navigateTab('lab', { top: true });
+  }
+  function navigateSection(id) {
+    if (tab === 'lab' && id === 'path') navFocus.current = { tab: 'path', id: 'kelvin-path-lab' };
+    if (tab !== id || hubPage) {
+      sfx.tap();
+      closeHub();
+      navigateTab(id);
+    }
+  }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -299,15 +317,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const recalledId = latestRemembered(recallLog, memorySection);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
   const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start basics' : 'Continue basics';
-  useEffect(() => {
-    if (tab !== 'path') { setPathActionVisible(true); return undefined; }
-    const button = pathAction.current;
-    if (!button || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(([entry]) => setPathActionVisible(entry.isIntersecting),
-      { rootMargin: '0px 0px -72px 0px', threshold: 0 });
-    observer.observe(button);
-    return () => observer.disconnect();
-  }, [tab, trailView, basicsPrimary]);
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
     : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
       ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
@@ -550,30 +559,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     reelScrollRef.current?.scrollTo(0, 0);
   }
   function openCompare() { sfx.tap(); setCompareOpen(true); }
-  function changeLabTool(tool, resetScroll = false) {
+  function changeLabTool(tool) {
     if (tool === labTab) return;
     sfx.tap();
-    if (tool !== 'figures') lastLabTool.current = tool;
     setLabTab(tool);
-    if (resetScroll) window.scrollTo(0, 0);
   }
-  const action = dockAction(tab, { resumed: Boolean(resumed), doneCount, total: CORE_PATH.length, missionLabel,
-    reelFilter, labTab, lastLabTool: lastLabTool.current, recall: focus === 'recall' && !reviewChapter, complete: focus === 'complete' });
-  const dockShortcut = tab === 'path' && typeTrail
-    ? { label: trailProgress.next ? `Continue ${typeTrail.section}` : handoff.label, Icon: ChevronRight, onPress: openTypeMission }
-    : tab === 'path' && basicsPrimary ? { label: basicsActionLabel, Icon: ChevronRight, onPress: openMission }
-    : action ? {
-    ...action,
-    ...(tab === 'path' && action.command === 'proctor' ? { label: handoff.label } : {}),
-    Icon: DOCK_ICONS[action.icon],
-    onPress: event => {
-      if (action.command === 'lesson' || action.command === 'proctor') openMission(event);
-      else if (action.command === 'recall') startRecall(event);
-      else if (action.command === 'reelFilter') changeReelFilter(action.value);
-      else if (action.command === 'compare') openCompare();
-      else if (action.command === 'labTool') changeLabTool(action.value, true);
-    },
-  } : null;
 
   const saveDraft = useCallback((id, state) => {
     setDrafts((previous) => ({ ...previous, [id]: { ...state, updatedAt: Date.now() } }));
@@ -672,7 +662,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         sfx.tap(); goDeeperInHub(id); return;
       case 'continue':
         continueFromHub(); return;
-      case 'path': case 'reel': case 'chart': case 'lab':
+      case 'lab':
+        closeHub(); openLab(); return;
+      case 'path': case 'reel': case 'chart':
         sfx.tap(); closeHub(); navigateTab(id, { top: true }); return;
       case 'trail':
         if (!STUDY_TRAILS.some(([id]) => id === value)) return;
@@ -726,7 +718,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 
   return (
-    <div data-kelvin-destination={tab} data-study-chrome={tab !== 'path' ? (dockMinimized ? 'compact' : 'full') : undefined} data-path-chrome={tab === 'path' ? (dockMinimized ? 'track' : pathNearStart ? 'start' : 'controls') : undefined}
+    <div data-kelvin-destination={tab} data-study-chrome={tab !== 'path' ? (tab !== 'lab' && compactChrome ? 'compact' : 'full') : undefined} data-path-chrome={tab === 'path' ? (compactChrome ? 'track' : pathNearStart ? 'start' : 'controls') : undefined}
       className={`kelvin-mobile-shell kelvin-atmosphere w-full max-w-[100vw] min-h-[100dvh] overflow-x-clip flex ${T.bg} selection:bg-[#0066CC] selection:text-white`}>
       {/* Desktop / iPad Left Sidebar (`>=768px`) */}
       <aside data-kelvin-background className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-[100dvh] p-4">
@@ -743,10 +735,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               <Search className="w-4 h-4 shrink-0" /><span className="truncate">Search (⌘K)</span>
             </button>
             <nav aria-label="Kelvin sidebar" className="kelvin-glass-switch kelvin-glass-switch-vertical grid gap-1"
-              style={{ '--kelvin-switch-index': Math.max(0, NAV_ITEMS.findIndex(({ id }) => id === tab)) }}>
+              style={{ '--kelvin-switch-index': Math.max(0, NAV_ITEMS.findIndex(({ id }) => id === section)) }}>
               <GlassSelection />
               {NAV_ITEMS.map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-current={!hubPage && tab === id ? 'page' : undefined} onClick={() => { sfx.tap(); closeHub(); navigateTab(id); }}
+                <button key={id} type="button" aria-current={!hubPage && section === id ? 'page' : undefined} onClick={() => navigateSection(id)}
                   className="kelvin-glass-button kelvin-type-label w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2">
                   <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                 </button>
@@ -772,7 +764,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
       {/* Main Content Column */}
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
-        {/* Mobile Top Bar (`<768px`, Bounded `grid-cols-[44px_1fr_44px]`) */}
+        {/* Mobile top bar */}
         <header className="kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome">
             <div className="relative kelvin-header-target">
               <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
@@ -782,15 +774,21 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               </span>}
             </div>
             <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} />
-            <button type="button" onClick={openDrills} aria-haspopup="dialog" aria-label="Drills & Proctor"
-              aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
-              className={`kelvin-motion-touch relative kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
-              <Zap size={16} aria-hidden="true" />
-              {dueBadge > 0 && <>
-                <span aria-hidden="true" className={`kelvin-weight-semibold absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] tabular-nums flex items-center justify-center ${T.C.amber.solid}`}>{dueBadge}</span>
-                <span className="sr-only" id="kelvin-review-count">{dueBadge} to review</span>
-              </>}
-            </button>
+            <div className="kelvin-mobile-header-actions">
+              <button type="button" aria-label="Search Kelvin" aria-haspopup="dialog" onClick={openSearch}
+                className={`kelvin-motion-touch kelvin-header-target rounded-full grid place-items-center ${T.orb}`}>
+                <Search size={19} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={openDrills} aria-haspopup="dialog" aria-label="Drills & Proctor"
+                aria-describedby={dueBadge > 0 ? 'kelvin-review-count' : undefined}
+                className={`kelvin-motion-touch relative kelvin-header-target rounded-full flex items-center justify-center ${T.orb}`}>
+                <Zap size={16} aria-hidden="true" />
+                {dueBadge > 0 && <>
+                  <span aria-hidden="true" className={`kelvin-weight-semibold absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] tabular-nums flex items-center justify-center ${T.C.amber.solid}`}>{dueBadge}</span>
+                  <span className="sr-only" id="kelvin-review-count">{dueBadge} to review</span>
+                </>}
+              </button>
+            </div>
         </header>
 
         {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener}
@@ -847,7 +845,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
                 units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
                 unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
-                onStart={!typeTrail && basicsPrimary ? openCoreMission : undefined} />
+                onStart={!typeTrail && basicsPrimary ? openCoreMission : undefined} onLab={openLab} />
             </div>
             {typeTrail ? (
               <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
@@ -864,7 +862,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <ReelFeed feed={reelFeed} compact={dockMinimized} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
+            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
@@ -884,14 +882,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         )}
 
         {tab === 'lab' && <LabPage T={T} tool={labTab} onTool={changeLabTool}
-          figure={labFigure} onFigure={setLabFigure} lens={lens} sfx={sfx}
+          figure={labFigure} onFigure={setLabFigure} lens={lens} sfx={sfx} onBack={() => navigateSection('path')}
           pair={comparePair} onPair={setComparePair} />}
 
         <span className="kelvin-home-edge-wash" aria-hidden="true" />
-        <MobileDock T={T} items={NAV_ITEMS} tab={tab} minimized={dockMinimized} expand={expandDock}
-          setTab={(id) => { if (tab !== id) { sfx.tap(); navigateTab(id); } }}
-          action={tab === 'path' && pathActionVisible ? null : dockShortcut}
-          onSearch={openSearch} />
+        <MobileDock T={T} items={NAV_ITEMS} section={section} onNavigate={navigateSection} />
         </div>
       </div>
 
@@ -1033,10 +1028,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 }
 
-function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onStart }) {
+function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onStart, onLab }) {
   return <header className="kelvin-path-trail-bar">
     <TrailIndex {...{ T, title, units, labels, unitLabels, mastery }} />
     {onStart && <StudyTool identity="chapter" aria-label="Start Core lessons" aria-haspopup="dialog" onClick={onStart}>Start Core</StudyTool>}
+    <StudyTool id="kelvin-path-lab" identity="pressure" onClick={onLab}>Lab</StudyTool>
     <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
   </header>;
 }
