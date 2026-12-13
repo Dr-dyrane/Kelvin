@@ -1,19 +1,19 @@
 import { ESCO_PT_TABLES, ESCO_PT_URL } from './escoPt2026.js';
 
 const gas = 'R-134a';
-const temperature = 70;
-const measured = 90; // Fictional classroom reading, not a service target.
+const temperature = 80;
+const measured = 101; // Fictional classroom reading, not a service target.
 const table = ESCO_PT_TABLES.find(({ columns }) => columns.includes(gas));
 const chartPressure = table.rows.find(([temp]) => temp === temperature)[table.columns.indexOf(gas) + 1];
 
 export const TYPE_ONE_STATIC_EXAMPLE = Object.freeze({
-  title: 'A reading higher than expected',
+  title: 'Wait for the readings to settle',
   label: 'Worked pressure and temperature example',
   rows: [
-    ['Known refrigerant', `A training fridge contains ${gas}. It is off, with liquid and vapor together at a stable ${temperature}°F.`],
-    ['Chart vs. gauge', `The chart gives ${chartPressure} psig. The gauge reads ${measured} psig. Air is one possibility because it adds pressure without condensing at that temperature.`],
+    ['Too soon to compare', 'A recovery cylinder marked R-134a has just come in from a hot truck. Its temperature and pressure are still changing. The chart can’t tell you much yet.'],
+    ['Compare like with like', `The cylinder contains one known refrigerant (${gas}), with both liquid and vapor present. Once it settles at ${temperature}°F and both readings are steady, the chart shows ${chartPressure} psig but the gauge reads ${measured} psig.`],
   ],
-  detail: 'Use the label and service records to establish what should be inside. One reading is a clue, not proof of air or refrigerant identity.',
+  detail: 'The mismatch can be a clue that air or another contaminant is present, not proof of what’s inside. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
   source: `${ESCO_PT_URL}#page=1`,
   sourceName: 'ESCO pressure–temperature chart',
 });

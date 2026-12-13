@@ -322,6 +322,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await transfer.getByRole('status').filter({hasText:/Right/}).waitFor();
       await fit(transfer,'Type I equipment check');await close(transfer);
       await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check which tool to use');
+      const pressureOpener=button('When pressure doesn’t match',lesson);
+      await pressureOpener.focus();await pressureOpener.press('Enter');
+      const pressure=view('When pressure doesn’t match');
+      await pressure.getByText(/86\.7 psig/).waitFor();
+      await click('Yes. The pressure is already on the gauge.',pressure);
+      await pressure.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('No. Wait for temperature and pressure to stabilize.',pressure);
+      await pressure.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(pressure,'Type I cylinder comparison');await close(pressure);
+      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'When pressure doesn’t match');
       await click('Back to section',lesson);
       await click(/^Where does the gas go/,lesson);
       await worked.waitFor();

@@ -37,7 +37,7 @@ const TYPE_ONE_CASES = {
   'small-access': {
     title: 'A door and a shutoff', label: 'Worked fitting example',
     rows: [
-      ['Process stub', 'The small service tube gives access to the sealed refrigeration circuit. It is not a drain.'],
+      ['Process stub', 'The small service tube gives access to the sealed refrigeration circuit. If an access fitting is installed, check that the connection is leak-tight before recovery.'],
       ['Low-loss fitting', 'When a service hose is disconnected, this fitting closes, either on its own or manually, to limit what escapes. It does not recover the charge.'],
     ],
     detail: 'A temporary solderless access fitting is not a permanent repair. Remove it at the end of service and leave the circuit sealed as specified for the appliance.',
@@ -206,6 +206,10 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
           <RecoveryTargets T={T} />
           <StudyDisclosure T={T} label="When pressure doesn’t match" shortcut="ptTable">
             <TypeOneWorkedCase T={T} example={TYPE_ONE_STATIC_EXAMPLE} />
+            <LessonTransferCheck T={T}
+              prompt="A labeled recovery cylinder contains liquid and vapor. It just came out of cold storage, and the gauge is still climbing. Can you use the chart to decide whether the refrigerant is contaminated yet?"
+              options={[[false, 'Yes. The pressure is already on the gauge.'], [true, 'No. Wait for temperature and pressure to stabilize.']]}
+              explanation="The chart describes refrigerant at equilibrium. While the cylinder warms, the measured temperature can differ from the refrigerant temperature. Compare only once both readings are steady; a mismatch is a clue, not an identification." />
           </StudyDisclosure>
         </>}
         {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
