@@ -140,6 +140,10 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         }
 
       }
+      if(n===15){
+        await lesson.getByRole('region',{name:'A clue isn’t a location'}).getByText(/bubbles at one fitting show the leak’s location/).waitFor();
+        assert.equal(await button('Check your leak answer',lesson).count(),0);
+      }
       if(n===15||n===16){
         const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});
         assert.equal(await worked.getByRole('img').count(),1);
@@ -217,7 +221,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your equipment answer');
       }
-      if(n===6||n===9||n===10||n===11||n===12||n===13||n===14){
+      if(n===15){
+        const opener=button('Check your leak answer',lesson);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your leak answer');
+        await solution.getByText(/does not identify the leaking part/).waitFor();
+        await fit(solution,'Leak location recall');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your leak answer');
+      }
+      if(n===6||n===9||n===10||n===11||n===12||n===13||n===14||n===15){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');

@@ -94,6 +94,28 @@ const EXAMPLES = {
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
+function LeakLocationExample({ T, lens }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">A clue isn’t a location</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>The vacuum reading keeps rising after the system is isolated. That can point to a leak, but it can’t tell you which joint is leaking. In this example, a compatible detector narrows the search and bubbles at one fitting show the leak’s location.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
+      ? 'Standing pressure or vacuum decay alone is not a leak inspection under Section 608. Use a location-capable method as specified by the equipment manufacturer.'
+      : 'The gauge gives you a clue. A test that can find the exact spot gives you a location. Use only methods and detectors the equipment maker approves for that refrigerant, especially when it can catch fire.'}</p>
+    <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+      href="https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified" target="_blank" rel="noreferrer">EPA leak inspection guidance</a>
+  </section>;
+}
+
+export function LeakLocationRecall({ T }) {
+  return <section aria-label="Recall what a pressure test tells you" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">A standing pressure test on a rooftop unit suggests a leak. A coworker marks a valve as the source based only on that reading. What evidence is still missing?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your leak answer">
+      <p className="kelvin-type-body">A test that locates the leak at that valve. A pressure drop tells you to investigate; it does not identify the leaking part.</p>
+    </StudyDisclosure>
+  </section>;
+}
+
 function RecoveryLabelExample({ T }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
@@ -234,5 +256,6 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
+  {chapterId === 'ch15' && <LeakLocationExample T={T} lens={lens} />}
   </>;
 }
