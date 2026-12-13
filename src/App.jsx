@@ -880,7 +880,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
               onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
-              onOpenPressureChart={event => openGuide('pt', event.currentTarget)}
+              onOpenPressureChart={event => openGuide('pt-reference', event.currentTarget)}
               boilingReference={<BoilingPointTable rows={BOILING_POINT_REFERENCE} T={T} />} />
           </PageFrame>
         )}

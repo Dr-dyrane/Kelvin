@@ -52,8 +52,6 @@ try {
 
       await page.locator('.kelvin-mobile-dock').getByRole('button', { name: 'Chart', exact: true }).tap();
       await button('Read the P/T chart').tap();
-      await button('Chart tools', active()).tap();
-      await button(/^All P\/T refrigerants/, active()).tap();
       const tableView = active();
       await fits(tableView);
       await button('Table', tableView).tap();

@@ -307,9 +307,15 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await check(guide);
         await close(guide);
         await click('Read the P/T chart');
-        await click('Chart tools',all().last());
-        await click(/^All P\/T refrigerants/,all().last());
-        await check(all().last());
+        const reference = dialog('ESCO 2026 P/T reference');
+        await check(reference);
+        assert.equal(await all().count(),1,'One tap opens the full reference in one sheet');
+        await page.waitForFunction(() => {
+          const grid = document.querySelector('dialog[open] .kelvin-reference-grid');
+          const selected = grid?.querySelector('button[aria-pressed="true"]');
+          return selected && selected.getBoundingClientRect().top >= grid.querySelector('thead').getBoundingClientRect().bottom - 1 &&
+            selected.getBoundingClientRect().bottom <= grid.getBoundingClientRect().bottom + 1;
+        });
         await click(/^Refrigerant · /,all().last());
         const pt = all().last();
         await pt.getByRole('searchbox').fill('r454b');
@@ -321,12 +327,28 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Table',all().last());
         await button('45 degrees Fahrenheit',all().last()).tap();
         assert.equal(await button('45 degrees Fahrenheit',all().last()).getAttribute('aria-pressed'),'true');
+        const worked = button('Worked lookup example',reference);
+        await worked.scrollIntoViewIfNeeded();
+        const readOffset = () => reference.locator('.kelvin-choice-sheet-body').evaluate(el => el.scrollTop);
+        const referenceOffset = await readOffset();
+        await worked.tap();
+        const example = dialog('P/T Chart');
+        await button('Try a lookup',example).waitFor();
+        assert(await example.getByRole('region',{name:'P/T Chart',exact:true}).evaluate(el=>el===document.activeElement),
+          'Worked example receives focus when it replaces the full reference');
+        await click('Back to reference',example);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Worked lookup example');
+        assert(Math.abs(await readOffset() - referenceOffset) < 2, 'Back restores the outer reading position');
+        assert.equal(await button('45 degrees Fahrenheit',reference).getAttribute('aria-pressed'),'true');
+        await button('Refrigerant · R-454B',reference).waitFor();
         const missing = PT_REFERENCE_GASES.find(ref=>!PT_REFERENCE[ref]);
         await click(/^Refrigerant · /,all().last());
         await all().last().getByRole('searchbox').fill(missing);
         await click(new RegExp('^'+missing.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')),all().last());
         await all().last().getByText(/has no pressure–temperature values/).waitFor();
         await close();
+        assert.equal(await find.inputValue(),'R-454B','Reference should not reset directory search');
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Read the P/T chart');
       },
       Lab: async () => {
         await tab('Path');

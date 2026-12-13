@@ -56,10 +56,17 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
   const region = useRef(null);
   useIso(() => {
     const container = region.current;
-    const selected = container?.querySelector('button[aria-pressed="true"]')?.closest('tr');
-    const header = container?.querySelector('thead');
-    if (!selected || !header) return;
-    container.scrollTop += selected.getBoundingClientRect().top - container.getBoundingClientRect().top - header.offsetHeight;
+    if (!container) return undefined;
+    function alignSelected() {
+      const selected = container.querySelector('button[aria-pressed="true"]')?.closest('tr');
+      const header = container.querySelector('thead');
+      if (selected && header)
+        container.scrollTop += selected.getBoundingClientRect().top - container.getBoundingClientRect().top - header.offsetHeight;
+    }
+    if (container.getClientRects().length) { alignSelected(); return undefined; }
+    // A direct-open dialog has no layout until its parent calls showModal.
+    const frame = requestAnimationFrame(alignSelected);
+    return () => cancelAnimationFrame(frame);
   }, []);
   return <div ref={region} className={`kelvin-reference-grid max-h-[42dvh] overflow-auto overscroll-contain rounded-2xl px-2 ${T.well}`} tabIndex={0} role="region" aria-label={gas + ' P/T rows'}>
     <table className="kelvin-reference-table w-full text-start tabular-nums kelvin-type-caption">
@@ -82,7 +89,7 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
   </div>;
 }
 
-export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker, setPicker }) {
+export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker, setPicker, afterRead }) {
   const [gas, setGas] = useState(() => Object.hasOwn(PT_REFERENCE, initialGas) ? initialGas : 'R-32');
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState(initialMode);
@@ -129,6 +136,7 @@ export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker
           </> : <p className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>{gas} is listed in the manual’s refrigerant directory, but the 2026 P/T chart has no pressure–temperature values for it.</p>}
           {gas === 'R-441A' && <p className={`kelvin-type-caption ${T.sub}`}>The printed manual and ESCO’s online chart give different readings for R-441A. This view uses the online chart. Use the chart supplied with your question.</p>}
           {gas === 'R-124' && <p className={`kelvin-type-caption ${T.sub}`}>At −25°F, the printed manual shows 11.8 in. Hg for R-124; ESCO’s online chart shows 17.8 in. Hg. This view uses the online chart. Use the chart supplied with your question.</p>}
+          {afterRead}
           <a className={`inline-flex items-center min-h-11 kelvin-type-caption underline ${T.sub}`} href={ESCO_PT_URL} target="_blank" rel="noopener noreferrer">Source: ESCO 2026 chart ↗</a>
         </section>}
       </PhasePane>

@@ -89,3 +89,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type I–III lesson completion (v307)
 - The finished screen names the lesson, shows track progress, and previews the saved or next lesson. Continue/Next remains the single primary action; the existing targeted practice is secondary until the section is complete. Back brings up the original full outline, with saved lessons and completion marks.
 - No lesson ordering, saved answers, progress, practice question IDs, or closed-book behavior changed. Narrow and larger-text checks cover focus, exact resumed answers, and the separation of completion from the outline.
+
+## Chart and Lab study route (v308)
+- Chart’s P/T shortcut now opens the full published reference table in one tap. Its Curve is the same published data drawn as a graph; changing view keeps the selected reading. The manual’s Figure 2 lookup remains available as a worked example, and Back returns the reference to the same gas, row and scroll position.
+- Lab stays distinct: its curve lets the learner try a simulated gauge reading and pipe-temperature calculation. The existing Lab entry, calculations and scope stay unchanged. The refrigerant directory, amber table selection, source notes, printed manual examples, and closed-book chart all keep their current data.

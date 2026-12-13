@@ -24,8 +24,6 @@ try {
       const dialog = name => page.getByRole('dialog', { name, exact: true });
       await button(page, 'Chart').tap();
       await button(page, 'Read the P/T chart').tap();
-      await button(dialog('P/T Chart'), 'Chart tools').tap();
-      await button(dialog('Chart tools'), /^All P\/T refrigerants/).tap();
       const ref = dialog('ESCO 2026 P/T reference');
       const note = ref.getByText(/printed manual and ESCO’s online chart give different readings/);
       assert.equal(await note.count(), 0, 'do not add the caveat to unaffected gases');
@@ -46,10 +44,8 @@ try {
       const vacuumRow = ref.getByRole('row').filter({ has: button(page, '-25 degrees Fahrenheit') });
       assert.deepEqual(await vacuumRow.getByRole('cell').allTextContents(), ['17.8 in Hg vacuum']);
       assert.ok(await ref.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
-      await button(ref, 'Back to chart tools').tap();
-      await button(dialog('Chart tools'), 'Back to example').tap();
-      await button(dialog('P/T Chart'), /^Close/).tap();
-      await dialog('P/T Chart').waitFor({ state:'hidden' });
+      await button(ref, /^Close/).tap();
+      await ref.waitFor({ state:'hidden' });
       await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Read the P/T chart');
       console.log(`PASS ${width}px: selected R-441A and R-124 caveats, unchanged readings, Back and return focus`);
     } finally { await context.close(); }

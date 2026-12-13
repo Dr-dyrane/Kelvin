@@ -98,8 +98,9 @@ const CHART_VIEWS = [
   ['reference', 'refrigerantCollection', 'All P/T refrigerants', 'Look up a refrigerant in the ESCO 2026 table.'],
 ];
 
-function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack }) {
-  const [phase, setPhase] = useState('example');
+function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack, referenceFirst = false }) {
+  const entry = referenceFirst ? 'reference' : 'example';
+  const [phase, setPhase] = useState(entry);
   const [row, setRow] = useState(45);
   const [practiceRow, setPracticeRow] = useState(null);
   const [pickingGas, setPickingGas] = useState(false);
@@ -107,25 +108,35 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack 
   const pane = useRef(null);
   const toolsAction = useRef(null);
   const practiceAction = useRef(null);
+  const workedAction = useRef(null);
+  const readingOffset = useRef(0);
   useIso(() => {
     if (!nextFocus.current) return;
-    const target = nextFocus.current === 'tools' ? toolsAction.current
+    const scroller = pane.current?.closest('[data-kelvin-sheet-scroll]');
+    if (referenceFirst && scroller) scroller.scrollTop = phase === 'reference' ? readingOffset.current : 0;
+    const target = nextFocus.current === 'reference' ? workedAction.current
+      : nextFocus.current === 'tools' ? toolsAction.current
       : nextFocus.current === 'practice' ? practiceAction.current
       : nextFocus.current.startsWith('view:') ? pane.current?.querySelector('[data-identity-action="' + nextFocus.current.slice(5) + '"]')
       : pane.current;
     target?.focus({ preventScroll: true });
     nextFocus.current = null;
-  }, [phase]);
+  }, [phase, referenceFirst]);
 
   function go(target) {
     sfx.tap();
-    nextFocus.current = target === 'example' ? phase : target === 'tools' && phase !== 'example' ? 'view:' + phase : 'pane';
+    if (referenceFirst && phase === 'reference')
+      readingOffset.current = pane.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0;
+    nextFocus.current = referenceFirst && target === 'reference' ? 'reference' :
+      target === 'example' && phase === 'reference' ? 'pane' :
+      target === 'example' ? phase : target === 'tools' && phase !== 'example' ? 'view:' + phase : 'pane';
     if (target === 'practice') setPracticeRow(null);
     if (target !== 'reference') setPickingGas(false);
     setPhase(target);
   }
   function back() {
     if (phase === 'reference' && pickingGas) setPickingGas(false);
+    else if (referenceFirst && phase === 'example') go('reference');
     else go(phase === 'practice' || phase === 'tools' ? 'example' : 'tools');
   }
 
@@ -143,22 +154,27 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack 
   ) : null;
   const title = pickingGas ? 'Choose refrigerant' : ({ example: 'P/T Chart', practice: 'Practice lookup', tools: 'Chart tools',
     table: 'Manual study table', curve: 'Practice with math', reference: 'ESCO 2026 P/T reference' })[phase];
-  const backLabel = pickingGas ? 'Back to reference' : phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools';
+  const subpage = phase !== entry || pickingGas;
+  const backLabel = pickingGas || (referenceFirst && phase === 'example') ? 'Back to reference'
+    : phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools';
 
   return (
-    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={phase}
-      onBack={phase !== 'example' ? back : onBack} backLabel={phase === 'example' ? 'Back to study diagrams' : backLabel}
-      onClose={onClose} onEscape={phase === 'example' ? undefined : back} returnFocusRef={returnFocusRef}>
+    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={referenceFirst ? undefined : phase}
+      onBack={subpage ? back : onBack} backLabel={subpage ? backLabel : 'Back to study diagrams'}
+      onClose={onClose} onEscape={subpage ? back : undefined} returnFocusRef={returnFocusRef}>
       <section ref={pane} tabIndex={-1} aria-label={title} className="min-w-0 space-y-2 focus:outline-none">
+        {(referenceFirst || phase === 'reference') && <div hidden={phase !== 'reference'}>
+          <PtReferenceContent T={T} initialMode="table" picker={pickingGas} setPicker={setPickingGas}
+            afterRead={referenceFirst && <button ref={workedAction} type="button" onClick={() => go('example')}
+              className="kelvin-choice-press min-h-11 px-2 kelvin-type-label underline underline-offset-4">Worked lookup example</button>} />
+        </div>}
         {phase === 'tools' ? <>
           <div className="kelvin-identity-group kelvin-sheet-directory">
             {CHART_VIEWS.map(([id, identity, label, detail]) => (
               <IdentityRow key={id} T={T} identity={identity} title={label} detail={detail} compact actionId={id} onClick={() => go(id)} />
             ))}
           </div>
-        </> : phase === 'reference' ? <>
-          <PtReferenceContent T={T} initialMode="table" picker={pickingGas} setPicker={setPickingGas} />
-        </>
+        </> : phase === 'reference' ? null
           : phase === 'curve' ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
           : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
               guide={phase === 'practice'
@@ -184,8 +200,10 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
       </div>
     </ChoiceSheet>
   );
-  const { title, chapter, stage } = GUIDES.find(guide => guide.id === guideId);
-  if (guideId === 'pt') return <PressureGuide {...{ T, sfx, lens, chapter, onClose, returnFocusRef, onBack }} />;
+  const pressureReference = guideId === 'pt-reference';
+  const { title, chapter, stage } = GUIDES.find(guide => guide.id === (pressureReference ? 'pt' : guideId));
+  if (guideId === 'pt' || pressureReference)
+    return <PressureGuide referenceFirst={pressureReference} {...{ T, sfx, lens, chapter, onClose, returnFocusRef, onBack }} />;
   return (
     <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
       className={guideId === 'machines' ? 'kelvin-content-sheet' : ''} onBack={onBack} backLabel="Back to study diagrams">
