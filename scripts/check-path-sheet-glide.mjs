@@ -92,6 +92,26 @@ try {
     await sheet.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Cycle, chart & gauges');
     console.log(`PASS ${width}px Cycle guide: P/T table, short pull, Back, swipe close and return focus`);
+    const nav=page.getByRole('navigation',{name:'Kelvin tabs'});
+    for (const [tab,trigger,name] of [['Reel','Reel actions','Reel actions'], ['Chart','Chart guide','How to read the chart']]) {
+      await nav.getByRole('button',{name:tab,exact:true}).tap();
+      const opener=page.getByRole('button',{name:trigger,exact:true}).first();
+      await opener.tap();
+      sheet=page.getByRole('dialog',{name,exact:true});
+      handle=sheet.locator('.kelvin-choice-sheet-handle');
+      assert.equal(await sheet.getAttribute('data-glide'),'true');
+      await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+      y=await start(); await move(y+18);
+      assert.equal(await sheet.getAttribute('data-glide-taken'),'true');
+      assert.ok(Math.abs(await offset()-18)<3);
+      await release();
+      await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+      assert.equal(await offset(),0);
+      y=await start(); await move(y+355); await release();
+      await sheet.waitFor({state:'hidden'});
+      assert(await opener.evaluate(el=>document.activeElement===el),'focus returns to '+trigger);
+      console.log(`PASS ${width}px ${tab}: Path-style short pull, dismissal, and return focus`);
+    }
     await context.close();
     console.log(`PASS ${width}px Path and Study options sheet finger tracking, settle, dismissal, focus and jump`);
   }

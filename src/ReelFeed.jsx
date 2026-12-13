@@ -102,7 +102,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
       </>}
     </ChoiceSheet>
-    <ChoiceSheet material="clear" T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
+    <ChoiceSheet glide fadeEdges material="clear" T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
       <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {formatStudyReference(beat.page)}</p>
       <div className="kelvin-identity-group kelvin-sheet-directory">
         <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />

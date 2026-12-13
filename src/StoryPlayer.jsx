@@ -3,7 +3,7 @@ import { motionExitDelay } from './motionTiming.js';
 import { useIconTurn } from './useIconTurn.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Pause, Play, X } from 'lucide-react';
+import { Eye, Pause, Play } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
 import { renderStem } from './questionText.jsx';
@@ -248,8 +248,7 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
             className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch" onClick={() => { tap(); if (!playing) resetFinishedTimer(); setPlaying(!playing); }}>
             {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
           </button>
-          <button type="button" aria-label="Close story" onClick={() => leave()}
-            className="kelvin-story-control kelvin-story-orb kelvin-glass-clear kelvin-motion-touch"><X size={19} aria-hidden="true" /></button>
+          <NavigationButton direction="close" label="Close story" onClick={() => leave()} />
         </div>
       </header>
       <div ref={scroller} className="kelvin-story-scroll" onPointerDown={onPointerDown}
@@ -257,9 +256,9 @@ export default function StoryPlayer({ deck, chapters, opener, onClose, onChapter
         onTouchStartCapture={onTouchStart} onTouchEndCapture={onTouchFinish} onTouchCancelCapture={onTouchFinish}>
         <div ref={face} className="kelvin-story-face kelvin-study-flow">
           {!check ? <>
-            {art ? <div className="kelvin-story-art"><StudyIllustration id={art} /></div>
+            {art ? <div className="kelvin-story-art kelvin-canvas-art"><StudyIllustration id={art} /></div>
               : <div className="kelvin-story-emblem" aria-hidden="true"><IdentityGlyph identity={storyIdentity(deck.id)} size={42} strokeWidth={1.55} /></div>}
-            <header className="kelvin-copy-group">
+            <header className="kelvin-copy-group kelvin-story-copy">
               <div className="kelvin-copy-heading">
                 <span className="kelvin-story-chapter kelvin-type-caption">Chapter {number}</span>
                 <h3 className="kelvin-type-display kelvin-weight-medium">{title}</h3>

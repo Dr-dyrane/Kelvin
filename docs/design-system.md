@@ -372,3 +372,10 @@ high contrast, normal and reduced-motion behavior, and the approved dock
 intact. For the next deep-view pass, compare lessons, Stories, Study menu,
 reference sheets, and assessed/review states against these same roles. Don't
 change assessment behavior to make a lesson and an exam look identical.
+
+The next deep-view pass applies Path's drag and scroll-edge behavior to Reel
+actions and Chart guide. Stories keep their chapter art and deck color, but use
+the same small art surface, section spacing, and close control. Search keeps
+keyboard-first behavior. The Study menu and Settings already use a single
+clear sheet; technical tables, lesson figures, and Proctor preserve their
+reading and contrast roles rather than adopting the browsing look wholesale.

@@ -39,7 +39,7 @@ try {
       }
       await checkFill(page.locator('.kelvin-heat-preview').first(), 'rgba(5, 6, 9, 0.28)', 'rgb(16, 17, 22)');
       const dock = page.locator('.kelvin-mobile-dock .kelvin-dock-expanded');
-      await checkFill(dock, 'rgba(5, 6, 9, 0.62)', 'rgb(20, 21, 27)');
+      await checkFill(dock, 'rgba(5, 6, 9, 0.37)', 'rgb(20, 21, 27)');
       if (dark) assert.equal((await dock.evaluate(el => getComputedStyle(el).backdropFilter)).startsWith('blur(28px)'), !solid);
 
       await button(/^Chapter 5:/).first().tap();
@@ -56,6 +56,7 @@ try {
       await button(/^All P\/T refrigerants/, active()).tap();
       const tableView = active();
       await fits(tableView);
+      await button('Table', tableView).tap();
       await checkFill(tableView.locator('.kelvin-reference-grid'), 'rgba(8, 9, 13, 0.42)', 'rgb(13, 14, 19)');
       if (dark) assert.equal(await fill(tableView.locator('thead')), 'rgb(19, 21, 27)');
       const row = button('45 degrees Fahrenheit', tableView);

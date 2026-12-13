@@ -68,7 +68,7 @@ function ChartGuide({ T, exam, boilingReference }) {
   return <>
     <StudyTool identity="guide" aria-haspopup="dialog" aria-expanded={Boolean(phase)}
       onClick={event => { opener.current = event.currentTarget; setPhase('guide'); }}>Chart guide</StudyTool>
-    <ChoiceSheet material="clear" T={T} open={Boolean(phase)} onClose={() => setPhase(null)} roomy
+    <ChoiceSheet glide fadeEdges material="clear" T={T} open={Boolean(phase)} onClose={() => setPhase(null)} roomy
       label={phase === 'boiling' ? 'Normal boiling points' : 'How to read the chart'} titleRef={heading}
       contentKey={phase} returnFocusRef={opener} onBack={phase === 'boiling' ? () => setPhase('guide') : undefined}
       backLabel="Back to chart guide" onEscape={phase === 'boiling' ? () => setPhase('guide') : undefined}>
