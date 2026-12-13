@@ -84,3 +84,9 @@ The manual gives the teaching topic. For this illustrated two-step cycle
 Kelvin uses atomic oxygen in the second step, as in [NASA/WMO Q8](https://science.nasa.gov/wp-content/uploads/2024/09/final-20qs-2022-full-document-26april2023-digital-version.pdf#page=29);
 the prose shorthand in the manual is not reproduced. Compare environmental
 ratings using the appropriate definition and time horizon, not as equivalents.
+
+
+### Type I: printed page 17
+
+The supplied ESCO 608PM10 (083126) file has printed page 17 on PDF page 20.
+Type I → **What counts as small?** covers the factory-sealed and weight criteria; field-connected, mobile and retrofit distinctions are supported by Core classification and SNAP lessons. Type I → **Where does the gas go?** covers certified recovery equipment, passive versus self-contained operation and the 80/90 percent versus vacuum targets. A new required worked case separates recovering the refrigerant from evacuating air and moisture with a vacuum pump, followed by a separate unscored transfer check. Core Ch. 14 and Ch. 16 cover refrigerant separation and cylinder fill. Model-specific hookups and transfer procedures remain reference-only. No new figure occurs on p. 17. Next: printed p. 18 (PDF p. 21), including Figures 16 and 17.

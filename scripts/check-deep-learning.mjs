@@ -304,6 +304,30 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await fit(lesson,'classic exam check');
       await close(lesson,'Save and close');
     }
+    async function typeOneRecovery(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type I ·/,lesson);
+      await click(/^Where does the gas go/,lesson);
+      await click('Compare a working and stopped compressor',lesson);
+      const worked=lesson.getByRole('region',{name:'Worked recovery equipment example'});
+      await worked.getByText(/evacuating air and moisture after recovery/).waitFor();
+      await fit(lesson,'Type I equipment lesson');
+      const opener=button('Check which tool to use',lesson);
+      await opener.focus();await opener.press('Enter');
+      const transfer=view('Check which tool to use');
+      await click('The vacuum pump to collect the refrigerant',transfer);
+      await transfer.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('Certified refrigerant recovery equipment',transfer);
+      await transfer.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(transfer,'Type I equipment check');await close(transfer);
+      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check which tool to use');
+      await click('Back to section',lesson);
+      await click(/^Where does the gas go/,lesson);
+      await worked.waitFor();
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -337,6 +361,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ...Object.entries(COURSE_MISSIONS).map(([id,data])=>[id,()=>mission(id,data)]),
       ['Classic match and keypad',classic],
       ['Universal correction',review],
+      ['Type I equipment',typeOneRecovery],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

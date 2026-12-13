@@ -28,3 +28,15 @@ export const TYPE_ONE_HEAT_EXAMPLE = Object.freeze({
   source: 'https://www.chemours.com/en/-/media/files/freon/freon-134a-push-bulletin.pdf#page=5',
   sourceName: 'Chemours R-134a safety guidance',
 });
+
+
+export const TYPE_ONE_TOOL_EXAMPLE = Object.freeze({
+  title: 'Two pumps, two jobs',
+  label: 'Worked recovery equipment example',
+  rows: [
+    ['Capture the refrigerant', 'A charged window unit needs to be opened. Use recovery equipment certified for the job to collect its refrigerant. A self-contained machine can move it without help from the appliance compressor.'],
+    ['Remove air and moisture', 'A standard vacuum pump has a different job: evacuating air and moisture after recovery. It isn’t a certified recovery machine.'],
+  ],
+  source: 'https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(b)',
+  sourceName: 'EPA small-appliance recovery rule',
+});
