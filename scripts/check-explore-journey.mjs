@@ -516,9 +516,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           assert(frames.every((row,i)=>i === 0 || row.scroll >= frames[i-1].scroll - 2),
             'releasing a short swipe must not reverse the feed');
           const compactFilter = await filters.boundingBox();
-          const compactNext = await nextControl.boundingBox();
-          assert(compactFilter.x < width / 4 && compactNext.x > 3 * width / 4, 'Compact scroll controls put Filter at left and Next at right');
-          await nextControl.tap();
+          assert(compactFilter.x < width / 4, 'Compact scroll controls keep Filter at the upper left');
+          assert.equal(await nextControl.evaluate(el => getComputedStyle(el).clipPath), 'inset(50%)', 'The compact toolbar does not invite a tap to scroll');
+          await filters.focus();
+          await page.keyboard.press('Tab');
+          assert(await nextControl.evaluate(el => el === document.activeElement && getComputedStyle(el).clipPath === 'none'));
+          await nextControl.press('Enter');
           await page.waitForFunction(() => document.activeElement === document.querySelectorAll('.kelvin-reel-scroll > article')[2]);
           await feed.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
           await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
@@ -559,7 +562,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             return [parseFloat(style.fontSize) / rem, Number(style.fontWeight)];
           };
           return {
-            title: read('.kelvin-type-reading-title'), body: read('.kelvin-reel-copy > p'),
+            title: read('.kelvin-type-reading-title'), body: read('.kelvin-reel-copy > .kelvin-type-body'),
             meta: read('.kelvin-reel-context'), action: read('.kelvin-reel-primary'),
             actionHeight: el.querySelector('.kelvin-reel-primary').getBoundingClientRect().height,
           };
@@ -572,26 +575,29 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const canvas = await next.evaluate(card => {
           const art = card.querySelector('.kelvin-canvas-art');
           const action = card.querySelector('.kelvin-reel-primary');
-          const middle = rect => rect.left + rect.width / 2;
+          const title = card.querySelector('h2').getBoundingClientRect();
+          const actions = [...card.querySelectorAll('.kelvin-reel-card-actions button')].map(el => el.getBoundingClientRect());
           return {
             backdrop: getComputedStyle(card).backgroundColor,
             art: getComputedStyle(art).backgroundColor,
-            centered: Math.abs(middle(action.getBoundingClientRect()) - middle(card.getBoundingClientRect())) < 2,
+            lowCopy: art.getBoundingClientRect().bottom <= title.top && Math.abs(action.getBoundingClientRect().left - title.left) < 2,
+            rail: actions.length === 2 && actions.every(rect => rect.left >= title.right && rect.width === 44 && rect.height === 44) &&
+              Math.abs(actions[0].left-actions[1].left) < 2 && actions[0].bottom <= actions[1].top,
           };
         });
         assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
         assert.notEqual(canvas.art, 'rgba(0, 0, 0, 0)', 'only artwork receives the matte plane');
-        assert(canvas.centered, 'the sole story action is centered');
+        assert(canvas.lowCopy && canvas.rail, 'details follow the art at left, with a separate 44px action rail at right');
         await check(next);
         const diagram = button(/^(Diagram|Details)$/, next);
         if (narrow) {
           const compact = await next.evaluate(el => ({
             diagram: el.querySelector('.kelvin-reel-diagram').getBoundingClientRect().width,
-            label: getComputedStyle(el.querySelector('.kelvin-reel-diagram-label')).display,
+            label: el.querySelector('.kelvin-reel-diagram').getAttribute('aria-label'),
             art: el.querySelector('.kelvin-study-vignette').getBoundingClientRect().height,
           }));
           assert.equal(compact.diagram, 44);
-          assert.equal(compact.label, 'none');
+          assert.match(compact.label, /^(Diagram|Details)$/);
           assert(compact.art >= 100, `Compact art should have at least 100px, got ${compact.art}`);
         }
         await diagram.tap();

@@ -80,20 +80,21 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
-  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2`}>
-    <div className="kelvin-reel-card-header">
-      {quiz && <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />}
-      <span className={`kelvin-reel-context kelvin-type-caption ${T.sub} ${quiz ? 'flex-1 text-center' : ''}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
-      {quiz ? <span aria-hidden="true" className="w-[44px] shrink-0" /> : <div className="kelvin-reel-card-actions">
-          {!isEquipment && <button ref={diagramOpener} type="button" aria-label={hasDiagram ? 'Diagram' : 'Details'} title={hasDiagram ? 'Diagram' : 'Details'} aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
-            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control kelvin-reel-diagram min-h-11 rounded-full px-3 flex items-center gap-1.5 kelvin-type-caption">
-            <Layers3 size={15} className="shrink-0" aria-hidden="true" /> <span className="kelvin-reel-diagram-label">{hasDiagram ? 'Diagram' : 'Details'}</span>
-          </button>}
-          <button ref={actionsOpener} type="button" aria-label="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
-            className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control size-[44px] shrink-0 rounded-full grid place-items-center"
-            onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
-        </div>}
-    </div>
+  const rail = !quiz && <div className="kelvin-reel-card-actions" role="group" aria-label="Reel shortcuts">
+    {!isEquipment && <button ref={diagramOpener} type="button" aria-label={hasDiagram ? 'Diagram' : 'Details'} title={hasDiagram ? 'Diagram' : 'Details'} aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
+      className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control kelvin-reel-diagram">
+      <Layers3 size={18} aria-hidden="true" />
+    </button>}
+    <button ref={actionsOpener} type="button" aria-label="Reel actions" title="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
+      className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control"
+      onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
+  </div>;
+  return <article tabIndex={-1} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
+    {quiz && <div className="kelvin-reel-card-header">
+      <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />
+      <span className={`kelvin-reel-context kelvin-type-caption flex-1 text-center ${T.sub}`}>Quick check</span>
+      <span aria-hidden="true" className="w-[44px] shrink-0" />
+    </div>}
     <ChoiceSheet T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
       label={hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
@@ -121,17 +122,23 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           className={choice}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
-    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow kelvin-story-reading my-auto pb-3">
-      <div className="kelvin-reel-copy kelvin-story-copy">
-        <h2 className="kelvin-type-reading-title">{title}</h2>
-        {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
+    </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-reel-reading">
+      <div className="kelvin-reel-visual">
+        <div className="kelvin-reel-art kelvin-canvas-art"><StudyIllustration id={beat.id} /></div>
       </div>
-      <div className="kelvin-reel-art kelvin-canvas-art"><StudyIllustration id={beat.id} /></div>
-      <button ref={quizControl} type="button" className={`${pill} kelvin-story-action kelvin-choice-press inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
-        <Zap size={16} aria-hidden="true" /> Check yourself
-      </button>
+      <div className="kelvin-reel-footer">
+        <div className="kelvin-reel-copy">
+          <p className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>Chapter {beat.num}</p>
+          <h2 className="kelvin-type-reading-title">{title}</h2>
+          {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
+          <button ref={quizControl} type="button" className={`${pill} kelvin-choice-press inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
+            <Zap size={16} aria-hidden="true" /> Check yourself
+          </button>
+        </div>
+        {rail}
+      </div>
     </section>}
-    {isEquipment && <div hidden={quiz} className="my-auto"><ReelEquipmentCase T={T} lens={lens} sfx={sfx} /></div>}
+    {isEquipment && <div hidden={quiz} className="kelvin-reel-equipment-wrap"><ReelEquipmentCase T={T} lens={lens} sfx={sfx} rail={rail} /></div>}
   </article>;
 }
 
@@ -237,9 +244,6 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
           className={`kelvin-choice-press kelvin-reel-next min-h-11 rounded-full disabled:opacity-50 ${T.orb}`}>
           <span className="kelvin-type-caption kelvin-reel-next-label">Next</span>
           <span className="kelvin-reel-next-icon" aria-hidden="true">
-            <svg className="kelvin-reel-travel" viewBox="0 0 44 44">
-              <circle cx="22" cy="22" r="19" pathLength="1" />
-            </svg>
             <span ref={nextTurn.ref} className="kelvin-turn-glyph"><NavigationGlyph direction="down" size={17} /></span>
           </span>
         </button>}

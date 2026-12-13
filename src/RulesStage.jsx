@@ -161,7 +161,7 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
 }
 
 // Reel is a short exercise, not a second copy of the Lab sorter.
-export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
+export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
   const heading = useRef(null);
@@ -185,15 +185,21 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
   }
 
   return (
-    <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
-      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-canvas-art kelvin-scroll-anchor mx-auto">
-        <Artwork item={item} highlighted={answer !== null} featured />
+    <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0">
+      <div className="kelvin-reel-visual">
+        <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-canvas-art kelvin-scroll-anchor">
+          <Artwork item={item} highlighted={answer !== null} featured />
+        </div>
       </div>
-      <div className="kelvin-reel-copy kelvin-story-copy">
-        <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-reading-title">
-          {item.label}: Which Type covers it?
-        </h2>
-        <p className={`kelvin-type-body ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+      <div className="kelvin-reel-footer">
+        <div className="kelvin-reel-copy">
+          <p className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>Match the machine</p>
+          <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-reading-title">
+            {item.label}: Which Type covers it?
+          </h2>
+          <p className={`kelvin-type-body ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+        </div>
+        {rail}
       </div>
       <div role="group" aria-label="Certification answers" className="grid min-w-0 grid-cols-2 gap-1.5">
         {ANSWERS.map((type) => (
