@@ -57,6 +57,21 @@
     font-weight: var(--kelvin-weight-medium);
     line-height: 1.3;
   }
+  /* Open reading canvas, like Path. The illustration gets the only inset;
+     neither its size nor the breathing room owns the swipe/snap state. */
+  .kelvin-reel-card .kelvin-story-reading {
+    gap: clamp(var(--kelvin-gap-related), 2.5dvh, var(--kelvin-gap-block));
+  }
+  .kelvin-reel-art {
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, 24rem);
+    margin-inline: auto;
+  }
+  .kelvin-reel-art .kelvin-study-vignette {
+    inline-size: min(100%, 24rem);
+    block-size: clamp(6.25rem, 19dvh, 9.25rem);
+  }
   .kelvin-reel-diagram { max-inline-size: 100%; }
   .kelvin-reel-diagram > span { min-inline-size: 0; }
   .kelvin-reel-equipment-art {
@@ -86,7 +101,7 @@
   .kelvin-reel-card-header { gap: var(--kelvin-gap-context); }
   .kelvin-reel-card .kelvin-reel-diagram { inline-size: 44px; padding-inline: 0; justify-content: center; }
   .kelvin-reel-diagram-label { display: none; }
-  .kelvin-reel-card .kelvin-study-vignette {
+  .kelvin-reel-card .kelvin-reel-art .kelvin-study-vignette {
     inline-size: min(100%, 18rem);
     block-size: clamp(6.25rem, 18dvh, 7.25rem);
   }
@@ -190,6 +205,8 @@
       grid-template-columns: minmax(0, 1fr);
     }
     [data-kelvin-tab="reel"] .kelvin-study-page-actions > :is(button, .kelvin-reel-filter) { pointer-events: auto; }
+    .kelvin-reel-next { inline-size: 44px; flex: 0 0 44px; justify-content: center; padding-inline: 0; }
+    .kelvin-reel-next-label { display: none; }
     .kelvin-reel-scroll {
       /* Paint up to the screen edge while leaving the reading and snap line
          exactly where it was. Only the artwork passing above that line fades. */

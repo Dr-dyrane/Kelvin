@@ -230,7 +230,7 @@
     font-weight: var(--kelvin-weight-regular);
   }
   /* Give the illustration a small matte plane, not the entire scroll stop. */
-  .kelvin-path-canvas-copy :is(.kelvin-heat-preview, .kelvin-path-story-art) {
+  .kelvin-path-canvas-copy :is(.kelvin-heat-preview, .kelvin-path-story-art), .kelvin-canvas-art {
     border-radius: var(--kelvin-path-art-radius, 1rem);
     background-color: var(--kelvin-canvas-inset-tint);
     max-inline-size: 100%;

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
+import { NavigationButton } from './SheetNavigation.jsx';
 import { Search, X } from 'lucide-react';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
@@ -75,10 +76,8 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
                 </button>
               )}
             </form>
-            <button type="button" aria-label="Close search" onClick={() => { inputRef.current?.blur(); dismiss(); }}
-              className={'grid size-11 shrink-0 place-items-center rounded-full kelvin-glass-clear kelvin-canvas-control ' + focusStyle}>
-              <X size={18} aria-hidden="true" />
-            </button>
+            <NavigationButton direction="close" label="Close search" className={focusStyle}
+              onClick={() => { inputRef.current?.blur(); dismiss(); }} />
           </div>
           <div role="group" aria-label="Search categories" className="flex min-w-0 flex-wrap gap-1">
             {scopes.map((value) => (

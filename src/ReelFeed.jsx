@@ -45,7 +45,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const gateIndex = Math.floor(Number(entry.gateId.slice(2)) / 4);
   const [prompt, ...options] = lens === 'exam'
     ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
-  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4`}>
     <header className="kelvin-copy-heading kelvin-story-copy">
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
       <h2 className="kelvin-type-question">{prompt}</h2>
@@ -79,7 +79,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
-  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2 ${T.canvasCard}`}>
+  return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2`}>
     <div className="kelvin-reel-card-header">
       {quiz && <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />}
       <span className={`kelvin-reel-context kelvin-type-caption ${T.sub} ${quiz ? 'flex-1 text-center' : ''}`}>{isEquipment && !quiz ? 'Match the machine' : quiz ? 'Quick check' : `Chapter ${beat.num}`}</span>
@@ -125,8 +125,8 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         <h2 className="kelvin-type-reading-title">{title}</h2>
         {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
       </div>
-      <StudyIllustration id={beat.id} />
-      <button ref={quizControl} type="button" className={`${pill} kelvin-story-action inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
+      <div className="kelvin-reel-art kelvin-canvas-art"><StudyIllustration id={beat.id} /></div>
+      <button ref={quizControl} type="button" className={`${pill} kelvin-story-action kelvin-choice-press inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
         <Zap size={16} aria-hidden="true" /> Check yourself
       </button>
     </section>}
@@ -234,7 +234,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
           className={`kelvin-choice-press kelvin-reel-next min-h-11 rounded-full disabled:opacity-50 ${T.orb}`}>
-          <span className="kelvin-type-caption">Next</span>
+          <span className="kelvin-type-caption kelvin-reel-next-label">Next</span>
           <span className="kelvin-reel-next-icon" aria-hidden="true">
             <svg className="kelvin-reel-travel" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="19" pathLength="1" />
@@ -245,7 +245,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
     </StudyPageHeader>
     <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
-      {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3 ${T.canvasCard}`}>
+      {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3`}>
         <Bookmark size={24} aria-hidden="true" className="mx-auto" />
         <h2 className={titleClass}>No saved reels yet</h2>
         <button ref={browseReels} type="button" onClick={() => { restoreReelFocus.current = true; onFilter('All'); }} className={`${pill} kelvin-story-action ${T.primary}`}>Browse all reels</button>

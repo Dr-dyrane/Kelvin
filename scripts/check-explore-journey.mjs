@@ -182,6 +182,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         }
       },
       Search: async () => {
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         const opener = button('Search Kelvin');
         await opener.focus();
         await opener.press('Enter');
@@ -538,6 +539,19 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.deepEqual(reelType.meta, [.8125, 400]);
         assert.deepEqual(reelType.action, [.9375, 500]);
         assert(reelType.actionHeight >= 44);
+        const canvas = await next.evaluate(card => {
+          const art = card.querySelector('.kelvin-canvas-art');
+          const action = card.querySelector('.kelvin-reel-primary');
+          const middle = rect => rect.left + rect.width / 2;
+          return {
+            backdrop: getComputedStyle(card).backgroundColor,
+            art: getComputedStyle(art).backgroundColor,
+            centered: Math.abs(middle(action.getBoundingClientRect()) - middle(card.getBoundingClientRect())) < 2,
+          };
+        });
+        assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
+        assert.notEqual(canvas.art, 'rgba(0, 0, 0, 0)', 'only artwork receives the matte plane');
+        assert(canvas.centered, 'the sole story action is centered');
         await check(next);
         const diagram = button(/^(Diagram|Details)$/, next);
         if (narrow) {

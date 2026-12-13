@@ -186,7 +186,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
 
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0 space-y-2">
-      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-scroll-anchor mx-auto">
+      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-canvas-art kelvin-scroll-anchor mx-auto">
         <Artwork item={item} highlighted={answer !== null} featured />
       </div>
       <div className="kelvin-reel-copy kelvin-story-copy">

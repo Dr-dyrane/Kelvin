@@ -360,3 +360,15 @@ Phone practice drills extend the question scrollport under both pinned control r
 The cooling-loop illustration responds to a tap with one brief pulse along the selected outlet. The pulse follows the exact drawn pipe and can be replayed by selecting the same part. Static direction arrows, the selection ring, and the written explanation remain available with Reduce Motion. This is illustration feedback, not a new scroll or sheet animation.
 
 The same manifold is used in Cycle, chart & gauges and Lab. Selecting a dial confirms the indicated reading without moving the needle; only changing the example (pressure versus vacuum) moves it. Selecting pipe clamps briefly traces the separate pipes into the clamps. The learned distinction is pressure in the circuit versus temperature at the pipe; no controls move, and reduced motion retains the selected readout/targets.
+
+### Path-led alignment, December 13
+
+Path is the visual reference, not a page template. Reel now keeps its copy and
+single main action on the canvas and gives only illustrations a small matte
+plane. Reel, Chart and Lab join Path's near-black browsing canvas in dark mode.
+Chart separates browsing controls from results without tinting the data tables.
+Lab Back and Search Close use the shared glass navigation controls. Keep light,
+high contrast, normal and reduced-motion behavior, and the approved dock
+intact. For the next deep-view pass, compare lessons, Stories, Study menu,
+reference sheets, and assessed/review states against these same roles. Don't
+change assessment behavior to make a lesson and an exam look identical.

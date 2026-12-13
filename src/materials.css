@@ -166,6 +166,7 @@
   --kelvin-clear-edge: var(--kelvin-dark-glint);
 }
 :root[data-kelvin-appearance="dark"] .kelvin-path-canvas-copy :is(.kelvin-heat-preview, .kelvin-path-story-art),
+:root[data-kelvin-appearance="dark"] .kelvin-canvas-art,
 :root[data-kelvin-appearance="dark"] :is(.kelvin-reading-figure, .kelvin-reading-panel, .kelvin-course-card.kelvin-canvas-card) {
   background-color: var(--kelvin-dark-air);
   background-image: linear-gradient(155deg, var(--kelvin-dark-glint), transparent 42%);

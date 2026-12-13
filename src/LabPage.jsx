@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { NavigationButton } from './SheetNavigation.jsx';
 import { PageFrame, PhasePane, StudyPageHeader } from './learningUI.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { ChapterFigure, FIGURE_CHAPTERS, InteractiveStage } from './LearningVisual.jsx';
@@ -20,10 +20,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
   return (
     <PageFrame tab="lab">
       <StudyPageHeader title="Lab" id="kelvin-lab-title" T={T} leading={
-        <button type="button" aria-label="Back to Path" onClick={onBack}
-          className={`kelvin-header-target shrink-0 grid place-items-center rounded-full kelvin-motion-touch ${T.orb}`}>
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
+        <NavigationButton label="Back to Path" onClick={onBack} />
       }>
         <StudyPicker T={T} concise fit label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
           options={TOOLS.map(([key, learn, exam, hint]) => [key, lens === 'exam' ? exam ?? learn : learn, hint])} />

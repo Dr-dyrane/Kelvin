@@ -223,6 +223,7 @@
     margin-block-start: var(--kelvin-space-action);
   }
   .kelvin-chart-directory { display: grid; gap: var(--kelvin-gap-related); }
+  .kelvin-chart-directory > .kelvin-study-tools { margin-block-end: var(--kelvin-gap-block); }
   .kelvin-chart-directory > .kelvin-study-page-header + .kelvin-chart-lookup {
     margin-block-start: var(--kelvin-gap-context);
   }

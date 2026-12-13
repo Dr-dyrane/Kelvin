@@ -1,4 +1,4 @@
-/* Path pilot: related information stays close; different jobs get a wider gap.
+/* Path-led browsing: related information stays close; different jobs get a wider gap.
    Keep the full-height trail and the shared dialog/scroll mechanics intact. */
 @layer components {
   .kelvin-next-up {
@@ -34,7 +34,7 @@
   }
 
   @media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
-    :root[data-kelvin-appearance="dark"] .kelvin-mobile-shell[data-kelvin-destination="path"] {
+    :root[data-kelvin-appearance="dark"] .kelvin-mobile-shell:is([data-kelvin-destination="path"], [data-kelvin-destination="reel"], [data-kelvin-destination="chart"], [data-kelvin-destination="lab"]) {
       --kelvin-ambient-base: #000;
       --kelvin-ambient-edge: #000;
       --kelvin-ambient-plum: transparent;
