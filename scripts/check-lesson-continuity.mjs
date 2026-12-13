@@ -152,7 +152,10 @@ try {
             await button(type, 'What the room alarm means').waitFor();
           }
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
-          if (lesson.id === TYPE_II_PT) await type.getByText(/12°F superheat/).waitFor();
+          if (lesson.id === TYPE_II_PT) {
+            await type.getByText(/12°F superheat/).waitFor();
+            await button(type, 'What do psig and psia mean?').waitFor();
+          }
           if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
           if (lesson.id === 'type2-paper') await type.getByText('Follow-up verification', { exact: true }).waitFor();
           if (lesson.id === 'type2-leak') {
@@ -230,6 +233,14 @@ try {
               await tap(button(worked, 'Yes, 46 psia qualifies'));
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked, 'No, 46 psia is above the cutoff'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'What do psig and psia mean?') {
+              const worked = child.getByRole('region', { name:'Worked gauge-to-absolute example' });
+              await worked.getByText('118 psig + 14.7 psi ≈ 132.7 psia', {exact:true}).waitFor();
+              await tap(button(worked, '94.7 psia'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, '92.2 psia'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When a leak needs a report') {

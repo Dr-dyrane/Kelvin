@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useIso } from './appHooks.js';
 import { IdentityNote } from './StudyIdentity.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
+import TypeTwoAbsoluteExample from './TypeTwoAbsoluteExample.jsx';
 import { PT_REFRIGERANT, TYPE_II_PT_EXAMPLE as sample, TYPE_II_PT_ROWS, isTypeTwoPtPrediction } from './typeTwoPt.js';
 
 export function TypeTwoPtRows({ T, onChoose, picked, worked = false }) {
@@ -60,6 +61,7 @@ export default function TypeTwoPt({ T, lens, picked, revealed, onPick }) {
         <p className="kelvin-type-label tabular-nums">{sample.pipe}°F − {sample.temp}°F = {sample.difference}°F superheat</p>
         <p className={`kelvin-type-caption ${T.sub}`}>Actual suction-line temperature minus the chart’s saturation temperature. That tells you how far above saturation the vapor is, not whether the system needs refrigerant.</p>
       </section>
+      <TypeTwoAbsoluteExample T={T} />
     </PhasePane>}
   </div>;
 }

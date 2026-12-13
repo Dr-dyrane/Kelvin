@@ -1,18 +1,18 @@
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { ptReferenceRows } from './ptReferenceSeries.js';
+import { gaugeToAbsolute, STANDARD_ATMOSPHERE_PSI } from './pressureReference.js';
 
 const { reading } = ptReferenceRows('R-123').find(row => row.temp === 104).readings[0];
-const standardAtmosphere = 14.7;
-const absolute = (reading.gaugeEquivalent + standardAtmosphere).toFixed(1);
 
 export default function ChillerClassificationExample({ T }) {
+  const absolute = gaugeToAbsolute(reading.gaugeEquivalent, STANDARD_ATMOSPHERE_PSI).toFixed(1);
   return <StudyDisclosure T={T} label="What makes a chiller low-pressure?">
     <section aria-label="Worked low-pressure classification example" className="kelvin-study-flow">
       <p className="kelvin-type-body">A chiller’s size doesn’t tell you its pressure class. Use the refrigerant’s liquid saturation pressure at 104°F, in absolute pressure.</p>
       <dl className={`min-w-0 space-y-1 rounded-2xl p-3 tabular-nums ${T.well}`}>
         <dt className="kelvin-type-caption">R-123 · ESCO chart at 104°F</dt>
-        <dd className="kelvin-type-label">{reading.label} + {standardAtmosphere} psi ≈ {absolute} psia</dd>
+        <dd className="kelvin-type-label">{reading.label} + {STANDARD_ATMOSPHERE_PSI} psi ≈ {absolute} psia</dd>
       </dl>
       <p className={`kelvin-type-callout ${T.sub}`}>Gauge pressure starts at local atmospheric pressure. Absolute pressure starts at a perfect vacuum. Using standard atmospheric pressure here, {absolute} psia is below 45 psia, so the appliance is low-pressure.</p>
       <LessonTransferCheck T={T}
