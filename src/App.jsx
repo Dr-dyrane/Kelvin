@@ -27,6 +27,7 @@ import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, se
 import { studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
+import useHeaderSpace from './useHeaderSpace.js';
 import MobileDock, { StudyNavIcon, useCompactStudyChrome } from './MobileDock.jsx';
 import { GlassSelection, PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
@@ -99,6 +100,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }, []);
 
   const [showWarmup, setShowWarmup] = useState(false);
+  const mobileHeader = useHeaderSpace(showWarmup);
   const [tab, setTab] = useStore('kelvin_tab_v41', 'path');
   const [trailView, setTrailView] = useStore('kelvin_trail_v41', 'core');
   const [typeCompleted, setTypeCompleted] = useStore('kelvin_type_lessons_v41', {});
@@ -768,7 +770,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {/* Main Content Column */}
       <div data-kelvin-background className="flex-1 min-w-0 max-w-full overflow-x-clip relative flex flex-col">
         {/* Mobile top bar */}
-        <header className="kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome">
+        <header ref={mobileHeader} className="kelvin-mobile-header grid md:hidden sticky top-0 kelvin-layer-chrome">
             <div className="relative kelvin-header-target">
               <ProfileOrb name={profile?.name} onClick={event => { hubOpener.current = event.currentTarget; sfx.tap(); setStudyMenuOpen(true); }} />
               {!online && <span role="status" title="Offline; your study material is still available"

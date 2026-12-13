@@ -249,7 +249,7 @@
   @media (width < 48rem) {
     :root:has(main[data-kelvin-tab="path"]) {
       /* Sticky header, including the status bar and its top/bottom spacing. */
-      scroll-padding-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem);
+      scroll-padding-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem + var(--kelvin-header-extra-row, 0px));
     }
     .kelvin-page[data-kelvin-tab="path"] {
       /* Leave a deliberate preview of the next checkpoint above the dock.
@@ -280,7 +280,7 @@
       flex-wrap: nowrap;
     }
     [data-path-chrome="controls"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start {
-      inset-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem);
+      inset-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem + var(--kelvin-header-extra-row, 0px));
     }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-stage {
       display: block;
