@@ -139,7 +139,7 @@ export default function PtReferenceBrowser({ T, initialMode = 'table', initialGa
   return <>
     <IdentityRow T={T} identity="ptTable" title={title} value={showCount ? PT_REFERENCE_COUNT : undefined} compact
       onClick={() => setOpen(true)} />
-    <ChoiceSheet T={T} open={open} label={picker ? "Choose refrigerant" : "ESCO 2026 P/T reference"} studyHeight containPageScroll
+    <ChoiceSheet material={picker ? "clear" : undefined} T={T} open={open} label={picker ? "Choose refrigerant" : "ESCO 2026 P/T reference"} studyHeight containPageScroll
       onBack={picker ? () => setPicker(false) : undefined} backLabel="Back to reference"
       onEscape={picker ? () => setPicker(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
       <PtReferenceContent T={T} initialMode={initialMode} initialGas={initialGas} picker={picker} setPicker={setPicker} />

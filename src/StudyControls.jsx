@@ -84,7 +84,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         {indicator && <span id={currentId + '-progress'} className="flex shrink-0 items-center">{indicator}</span>}
         {!iconOnly && <NavigationGlyph direction="picker" size={16} />}
       </button>
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
+      <ChoiceSheet material="clear" T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}

@@ -44,7 +44,7 @@ export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
         {title} <NavigationGlyph direction="picker" size={13} />
       </StudyTool>
     </h2>
-    <ChoiceSheet T={T} open={open} side="right" studyHeight label={`${title} index`} returnFocusRef={opener} onClose={() => setOpen(false)}>
+    <ChoiceSheet material="clear" T={T} open={open} side="right" studyHeight label={`${title} index`} returnFocusRef={opener} onClose={() => setOpen(false)}>
       <p className={`kelvin-type-caption ${T.sub}`}>Choose a lesson to jump to its card.</p>
       {units.map(unit => <section key={unit.uId} className="kelvin-copy-group">
         <h3 className="kelvin-type-headline">{unitLabels?.[unit.uId] ?? unit.title}</h3>

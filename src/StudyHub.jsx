@@ -339,5 +339,5 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   </div>;
   const compact = ['menu', 'progressSettings', 'resetProgress'].includes(page);
   if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} className={page === 'menu' ? 'kelvin-study-menu kelvin-study-hub-glass' : page === 'settings' ? 'kelvin-study-hub-glass' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={back}>{content}</ChoiceSheet>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} material={page === 'resetProgress' || page === 'targetedReview' ? undefined : 'clear'} className={page === 'menu' ? 'kelvin-study-menu' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={back}>{content}</ChoiceSheet>;
 }

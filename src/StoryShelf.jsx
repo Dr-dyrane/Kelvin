@@ -20,7 +20,7 @@ export function StoryCatalog({ T, decks, onChoose, onClose, returnFocusRef }) {
   const byId = new Map(decks.map(deck => [deck.id, deck]));
   const ordered = [...FEATURED.map(id => byId.get(id)).filter(Boolean),
     ...decks.filter(deck => !FEATURED.includes(deck.id))];
-  return <ChoiceSheet T={T} label="All stories" icon={BookOpen} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}>
+  return <ChoiceSheet material="clear" T={T} label="All stories" icon={BookOpen} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}>
     <div role="group" aria-label="Choose a deck" className="kelvin-identity-group kelvin-sheet-directory">
       {ordered.map(deck => <IdentityRow key={deck.id} T={T} identity={storyIdentity(deck.id)}
         label={`${deck.label}, ${deck.items.length} cards`} title={deck.label} detail={DESCRIPTIONS[deck.id]}

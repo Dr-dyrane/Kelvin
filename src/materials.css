@@ -95,3 +95,43 @@
     backdrop-filter: none;
   }
 }
+
+/* Clear is opt-in for mobile menus, pickers and reference directories.
+   Leave immersive lessons, Proctor, the chart grid and existing canvas
+   controls on their own materials. Accessibility only changes the glass,
+   so a browser preference cannot bring back a second background layer. */
+@media (width < 48rem) {
+  :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"] {
+    --kelvin-clear-sheet-tint: rgb(5 6 9 / 54%);
+    --kelvin-clear-sheet-blur: blur(18px) saturate(115%);
+    --kelvin-muted: #b4b4be;
+    background: var(--kelvin-clear-sheet-tint);
+    box-shadow: inset 0 1px 1px rgb(232 237 255 / 16%), 0 1rem 4rem rgb(0 0 0 / 32%);
+    -webkit-backdrop-filter: var(--kelvin-clear-sheet-blur);
+    backdrop-filter: var(--kelvin-clear-sheet-blur);
+  }
+
+  :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"]::backdrop {
+    --kelvin-clear-sheet-scrim: rgb(3 4 6 / 42%);
+    --kelvin-clear-sheet-scrim-blur: blur(7px) saturate(105%);
+    background: var(--kelvin-clear-sheet-scrim);
+    -webkit-backdrop-filter: var(--kelvin-clear-sheet-scrim-blur);
+    backdrop-filter: var(--kelvin-clear-sheet-scrim-blur);
+  }
+
+  :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"] :is(.kelvin-sheet-directory, .kelvin-study-profile) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"] {
+      --kelvin-clear-sheet-tint: #0b0c0f;
+      --kelvin-clear-sheet-blur: none;
+    }
+    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"]::backdrop {
+      --kelvin-clear-sheet-scrim: rgb(0 0 0 / 72%);
+      --kelvin-clear-sheet-scrim-blur: none;
+    }
+  }
+}

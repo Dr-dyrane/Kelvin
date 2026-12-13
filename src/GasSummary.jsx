@@ -50,7 +50,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
 
   const back = overview ? undefined : () => move('overview');
   const title = overview ? gas.ref : phase === 'makeup' && exam ? 'Composition' : PHASES[phase];
-  return <ChoiceSheet T={T} className="kelvin-content-sheet" label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
+  return <ChoiceSheet material="clear" T={T} className="kelvin-content-sheet" label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
     containPageScroll onBack={back} onEscape={back} backLabel={`Back to ${gas.ref} overview`}>
     <PhasePane phase={phase} depth={overview ? 0 : 1}>
       {overview ? <div ref={body} className="space-y-3">

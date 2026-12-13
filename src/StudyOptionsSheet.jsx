@@ -45,7 +45,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
       choose('start');
     } else choose(null);
   };
-  return <ChoiceSheet T={T} open side="left" label={about ? "About the ESCO Exam & Certification" : section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
+  return <ChoiceSheet material="clear" T={T} open side="left" label={about ? "About the ESCO Exam & Certification" : section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
     onBack={section || about ? goBack : undefined} onEscape={section || about ? goBack : undefined} backLabel={about ? "Back to getting started" : "Back to study options"}>
     <PhasePane phase={active ?? 'overview'} depth={about ? 2 : section ? 1 : 0}>
       <div hidden={Boolean(section || about)} className="min-w-0 space-y-2">

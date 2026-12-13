@@ -60,7 +60,7 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
 export function UniversalBadgesSheet({ badges, T, onBack, onClose }) {
   const collection = badges ?? db.get(BADGES_KEY, {});
   const earned = BADGES.filter(item => collection?.[item.id] === true);
-  return <ChoiceSheet T={T} side="bottom" label="Practice badges" icon={Award} onClose={onClose} onBack={onBack} backLabel="Back to results">
+  return <ChoiceSheet material="clear" T={T} side="bottom" label="Practice badges" icon={Award} onClose={onClose} onBack={onBack} backLabel="Back to results">
     {earned.length ? <ul className="space-y-1.5">
       {earned.map(({ id, label, note }) => {
         return <li key={id} className={`flex min-w-0 items-center gap-2.5 rounded-[18px] px-3 py-2 ${T.sheetCard}`}>

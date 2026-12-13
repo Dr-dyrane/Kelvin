@@ -173,7 +173,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   if (guideId === BASICS_ENTRY) return <RefrigerationBasics progress={basicsProgress} onProgress={onBasicsProgress} onFinish={onFinishBasics} onContinue={onContinueBasics} onMiss={onBasicsMiss} {...{ T, sfx, lens, onClose, returnFocusRef }} />;
   if (guideId === 'pages34') return <UnitTwoWalkthrough {...{ T, sfx, lens, onClose, returnFocusRef, onBack }} />;
   if (guideId === 'index') return (
-    <ChoiceSheet T={T} fadeEdges label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
+    <ChoiceSheet material="clear" T={T} fadeEdges label="Study diagrams" side="right" containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}>
       <div className="kelvin-identity-group kelvin-sheet-directory" ref={el => {
         if (el && restoreGuide) queueMicrotask(() => el.querySelector(`[data-identity-action="${restoreGuide}"]`)?.focus({ preventScroll: true }));
       }}>

@@ -53,7 +53,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
     inputRef.current?.focus({ preventScroll: true });
   }
   return (
-    <ChoiceSheet studyHeight open={open} onClose={onClose} T={T} label="Search Kelvin"
+    <ChoiceSheet material="clear" studyHeight open={open} onClose={onClose} T={T} label="Search Kelvin"
       className="kelvin-search-sheet" viewportStyle={viewportStyle} initialFocusRef={inputRef} returnFocusRef={returnFocusRef}
       onShortcut={(event, dismiss) => {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); dismiss(); }
