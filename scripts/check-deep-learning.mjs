@@ -408,6 +408,34 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoRecords(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type II ·/,lesson);
+      await click(/^Make the repair count/,lesson);
+      await click('Follow up and record the result',lesson);
+      await lesson.getByRole('status').filter({hasText:/keep both records for at least three years/}).waitFor();
+      const title='Who keeps the repair records?';
+      const opener=button(title,lesson);
+      await opener.focus();await opener.press('Enter');
+      const sheet=view(title);
+      await sheet.getByRole('region',{name:'Worked leak records example'}).getByText(/when each service ends/).waitFor();
+      await click('Yes. Three years have passed.',sheet);
+      await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('No. Keep it until three years after retirement.',sheet);
+      await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(sheet,'Type II records');await close(sheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Who keeps the repair records?');
+      await click('Back to section',lesson);
+      await click(/^Find the right row/,lesson);
+      await click(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
+      await click('When the needle moves back',lesson);
+      const recovery=view('When the needle moves back');
+      await recovery.getByText(/correct cylinder has enough capacity left/).waitFor();
+      await fit(recovery,'Type II recovery preparation');await close(recovery);
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -445,6 +473,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type I warning label',typeOneNameplate],
       ['Type II classification',typeTwoClassification],
       ['Type II leak inspections',typeTwoInspections],
+      ['Type II records',typeTwoRecords],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

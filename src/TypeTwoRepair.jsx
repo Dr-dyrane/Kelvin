@@ -5,6 +5,7 @@ import { IdentityOrb } from './StudyIdentity.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoExtensionExample from './TypeTwoExtensionExample.jsx';
 import TypeTwoInspectionExample from './TypeTwoInspectionExample.jsx';
+import TypeTwoRecordsExample from './TypeTwoRecordsExample.jsx';
 import { REPAIR_CHOICES } from './typeTwoRepair.js';
 
 const steps = [
@@ -45,7 +46,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
     </div> : <>
       <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, picked === 'follow-up')}`}>
-        {picked === 'follow-up' ? 'Right. ' : ''}The first test checks the fix. The follow-up checks that it held. Keep a record of both.
+        {picked === 'follow-up' ? 'Right. ' : ''}The first test checks the fix. The follow-up checks that it held. Give the owner or operator the results; they keep both records for at least three years.
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 timing' : 'Two deadlines to know'}>
         <dl className="kelvin-identity-group kelvin-sheet-directory">
@@ -61,6 +62,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         <p className={`kelvin-type-caption ${T.sub}`}>These clocks apply to covered repairs. Check the rule for exceptions and extensions.</p>
       </StudyDisclosure>
       <TypeTwoInspectionExample T={T} />
+      <TypeTwoRecordsExample T={T} />
       <TypeTwoExtensionExample T={T} />
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the ticket again</button>

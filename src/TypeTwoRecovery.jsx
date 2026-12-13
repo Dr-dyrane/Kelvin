@@ -58,7 +58,7 @@ function RecoveryFinishExample({ T }) {
     <p className={`kelvin-type-callout ${T.sub}`}>In a classroom case, both liquid and vapor are present. With approved equipment that supports both, taking out the bulk liquid first saves time. Vapor still needs to come out.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>The target is 10 in. Hg vacuum. After the recovery machine is isolated, the gauge moves from 10 to 8 in. Hg vacuum. A smaller vacuum reading means pressure went up. Refrigerant still boiling out of liquid or oil is one possibility.</p>
     <p className="kelvin-type-callout">Don’t open the circuit on the first reading. Verify the applicable target again using the approved procedure.</p>
-    <p className={`kelvin-type-caption ${T.sub}`}>Switching refrigerants on the next job? Verify the refrigerant on the appliance label, use the correct separate cylinder, and clear the recovery equipment as its manufacturer directs. Don’t mix the two charges.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>Before recovery, check the refrigerant label and make sure the correct cylinder has enough capacity left for the charge. When changing refrigerants, use a separate cylinder and clear the recovery equipment as its manufacturer directs—even if one refrigerant is an ingredient in the other.</p>
     <a className="inline-flex min-h-11 items-center underline kelvin-type-caption"
       href="https://www.epa.gov/section608/test-topics#type2" target="_blank" rel="noreferrer">EPA recovery study topics ↗</a>
   </section>;
