@@ -493,6 +493,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click('From the room into the chiller',lesson);
       await lesson.getByRole('status').filter({hasText:/Air moves toward the lower pressure inside/}).waitFor();
       await fit(lesson,'Type III purge');
+      const title='Plan to retrofit or retire';
+      await click(title,lesson);
+      const exampleSheet=view(title);
+      await exampleSheet.getByRole('region',{name:'Worked chiller retirement example'}).getByText(/written plan within 30 days/).waitFor();
+      await click('Yes, any exempt refrigerant qualifies',exampleSheet);
+      await exampleSheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('No, this automatic extension is for retirement',exampleSheet);
+      await exampleSheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(exampleSheet,'Type III retirement');
+      await close(exampleSheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Plan to retrofit or retire');
       await close(lesson,'Close Universal lessons');
     }
 
