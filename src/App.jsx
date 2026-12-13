@@ -968,7 +968,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
         onClose={() => setTrailChapter(null)}
         footer={<button type="button" onClick={() => { sfx.tap(); openPathLesson(trailChapter.id, trailOpener.current); setTrailChapter(null); }}
-          className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}>
+          className="kelvin-choice-press kelvin-type-label kelvin-canvas-control kelvin-glass-clear kelvin-path-lesson-glass min-h-11 w-full rounded-full px-4">
           {drafts[trailChapter.id] ? 'Continue lesson' : mastery[trailChapter.id]?.ts ? 'Review lesson' : 'Open lesson'}
         </button>}>
         <div className="kelvin-checkpoint-summary min-w-0">

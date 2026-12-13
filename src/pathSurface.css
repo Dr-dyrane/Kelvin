@@ -51,3 +51,21 @@
     }
   }
 }
+
+
+/* The dock and hero retain their existing materials. The lesson trigger
+   uses clear glass on both the trail and its preview, with the shared
+   opaque fallback for higher contrast or reduced transparency. */
+.kelvin-path-lesson-glass {
+  --kelvin-clear-tint: rgb(255 255 255 / 44%);
+  --kelvin-clear-blur: 22px;
+  --kelvin-clear-edge: rgb(255 255 255 / 58%);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-path-lesson-glass {
+  --kelvin-clear-tint: rgb(169 184 218 / 16%);
+  --kelvin-clear-edge: var(--kelvin-dark-glint);
+}
+.kelvin-path-lesson-glass:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

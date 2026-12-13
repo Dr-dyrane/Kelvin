@@ -168,6 +168,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
             const status = state === 'remembered' ? 'Remembered' : applied ? (chapter.id === 'ch2' ? 'Clue found' : 'Solved a new case')
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             if (paged) {
+              const action = typeName ? 'Open lesson' : 'Preview lesson';
               const reverse = (chapter.num - (typeName ? 1 : 2)) % 2 !== 0;
               return <li key={chapter.id} id={checkpointId(chapter.id)} className="kelvin-path-story kelvin-path-canvas-copy"
                 data-path-stop={chapter.id} data-pattern={reverse ? 'right' : 'left'}>
@@ -183,11 +184,11 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                 <div className="kelvin-path-story-content kelvin-story-reading">
                   <PathChapterArt T={T} chapter={chapter} type={Boolean(typeName)} />
                   {status && <span id={gradient + chapter.id} className={`kelvin-type-caption ${T.sub}`}>{status}</span>}
-                  <button type="button" data-path-lesson aria-label={`${typeName ? `${typeName} lesson` : 'Chapter'} ${chapter.num}: ${label}`}
+                  <button type="button" data-path-lesson aria-label={`${action}: ${label}`}
                     aria-haspopup="dialog" aria-current={current ? 'step' : undefined}
                     aria-describedby={status ? gradient + chapter.id : undefined} onClick={event => onChapter(chapter, event.currentTarget)}
-                    className={`kelvin-path-story-action kelvin-story-action kelvin-choice-press kelvin-type-label ${current ? T.primary : T.chip}`}>
-                    Open lesson <NavigationGlyph direction="next" size={15} />
+                    className={`kelvin-path-story-action kelvin-story-action kelvin-choice-press kelvin-type-label kelvin-canvas-control kelvin-glass-clear kelvin-path-lesson-glass`}>
+                    {action} <NavigationGlyph direction="next" size={15} />
                   </button>
                 </div>
               </li>;
