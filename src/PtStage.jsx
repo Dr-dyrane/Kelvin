@@ -106,6 +106,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   const wrong = formula(counterpart);
   const horizontalGlide = counterpart == null ? null : Math.abs(counterpart - sat);
   const lensExam = String(lens).toLowerCase() === 'exam';
+  const labLead = focused && chapter == null;
 
   const low = Math.floor(dew(first) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
   const high = Math.ceil(bubble(last) / (lowRange ? 10 : 25)) * (lowRange ? 10 : 25);
@@ -245,11 +246,17 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
 
   return (
     <StudySection T={T} compact aria-label="Live PT and math" className="w-full max-w-full">
+      {labLead ? <header className="kelvin-copy-heading">
+        <h2 className="kelvin-type-reading-title">{lensExam ? 'Read the P/T curve' : 'Pressure and boiling'}</h2>
+        <p className={`kelvin-type-caption ${T.sub}`}>
+          {lensExam ? 'Use gauge pressure to find saturation temperature.' : 'More pressure raises the boiling point.'}
+        </p>
+      </header> :
       <StudyBlockHeading T={T} identity="pt" compact heading="h3" titleClass="kelvin-type-reading-title" title={lensExam ? 'Read the curve' : 'Think pressure cooker'}>
         <p className={"kelvin-type-caption " + T.sub}>
           {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
-      </StudyBlockHeading>
+      </StudyBlockHeading>}
       {focused ? <StudyPicker T={T} concise label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
         {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
       </div>}
@@ -267,7 +274,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
                 <span className={'rounded-full px-2 py-1 ' + (subcool ? T.C.blue.solid : T.C.blue.soft)}>{lensExam ? 'Bubble · solid' : 'Liquid edge · solid'}</span>
                 <span className={'rounded-full px-2 py-1 ' + (!subcool ? T.C.emerald.solid : T.C.emerald.soft)}>{lensExam ? 'Dew · dashed' : 'Vapor edge · dashed'}</span>
               </div>
-            ) : <span className={"kelvin-type-small rounded-full px-2 py-1 " + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
+            ) : !labLead && <span className={"kelvin-type-small rounded-full px-2 py-1 " + T.C.blue.soft}>{lensExam ? 'One saturation curve' : 'Boiling & condensing'}</span>}
           <span className="kelvin-type-label kelvin-weight-medium tabular-nums">{fixed(pressure)} psig · {fixed(sat)}°F</span>
         </div>
         <PtPlot label={fluid + ' pressure–temperature practice curve'} first={first} last={last}

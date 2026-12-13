@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { PhasePane, StudyPageHeader, StudyTool, StudyTools } from './learningUI.jsx';
+import { PhasePane, StudyPageHeader, StudyTool } from './learningUI.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import { Search, X } from 'lucide-react';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -17,7 +17,9 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   const id = 'chart-directory-title';
   return (
     <section aria-labelledby={id} className="kelvin-chart-directory min-w-0">
-      <StudyPageHeader id={id} title="Refrigerants" T={T} identity="refrigerantCollection" />
+      <StudyPageHeader id={id} title="Chart" T={T} identity="refrigerantCollection">
+        <StudyTool identity="ptTable" emphasized aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
+      </StudyPageHeader>
       <div className="kelvin-chart-lookup flex min-w-0 items-center gap-2">
         <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3 focus-within:outline-2 focus-within:outline-offset-2 kelvin-glass-clear kelvin-canvas-control">
           <Search size={16} aria-hidden="true" className="shrink-0" />
@@ -30,12 +32,13 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
         <StudyPicker T={T} label="Filter gases" iconOnly identities={REFRIGERANT_FILTER_IDENTITIES} value={filter} onChange={setFilter}
           options={FILTERS.map(([value, label]) => [value, value === 'A2L' ? '2L: A2L and B2L' : label])} />
       </div>
-      <StudyTools label="Chart tools">
-        <StudyTool identity="ptTable" emphasized aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
-        <StudyTool identity="compare" aria-label="Compare Gases" aria-haspopup="dialog" onClick={onCompare}>Compare</StudyTool>
-        <ChartGuide T={T} exam={exam} boilingReference={boilingReference} />
-      </StudyTools>
-      <p className={`kelvin-type-caption px-1 tabular-nums ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>
+      <div className="kelvin-chart-results-bar">
+        <p className={`kelvin-type-caption tabular-nums ${T.muted}`} role="status">{rows.length} {rows.length === 1 ? 'refrigerant' : 'refrigerants'}{filter !== 'All' && ' · ' + (filter === 'A2L' ? '2L' : filter)}</p>
+        <nav className="kelvin-chart-secondary" aria-label="More chart tools">
+          <StudyTool identity="compare" aria-label="Compare Gases" aria-haspopup="dialog" onClick={onCompare}>Compare</StudyTool>
+          <ChartGuide T={T} exam={exam} boilingReference={boilingReference} />
+        </nav>
+      </div>
       <PhasePane phase={filter} fadeOnly>
         {rows.length > 0 ? (
           <ul className="kelvin-identity-group" aria-label="Refrigerant results">
@@ -66,8 +69,8 @@ function ChartGuide({ T, exam, boilingReference }) {
     if (phase) heading.current?.focus({ preventScroll: true });
   }, [phase]);
   return <>
-    <StudyTool identity="guide" aria-haspopup="dialog" aria-expanded={Boolean(phase)}
-      onClick={event => { opener.current = event.currentTarget; setPhase('guide'); }}>Chart guide</StudyTool>
+    <StudyTool identity="guide" aria-label="Chart guide" aria-haspopup="dialog" aria-expanded={Boolean(phase)}
+      onClick={event => { opener.current = event.currentTarget; setPhase('guide'); }}>Guide</StudyTool>
     <ChoiceSheet glide fadeEdges material="clear" T={T} open={Boolean(phase)} onClose={() => setPhase(null)} roomy
       label={phase === 'boiling' ? 'Normal boiling points' : 'How to read the chart'} titleRef={heading}
       contentKey={phase} returnFocusRef={opener} onBack={phase === 'boiling' ? () => setPhase('guide') : undefined}

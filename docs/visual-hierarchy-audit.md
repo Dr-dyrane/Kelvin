@@ -93,3 +93,8 @@ For each affected view, record the visible response and user control, not the nu
 ## Chart and Lab study route (v308)
 - Chart’s P/T shortcut now opens the full published reference table in one tap. Its Curve is the same published data drawn as a graph; changing view keeps the selected reading. The manual’s Figure 2 lookup remains available as a worked example, and Back returns the reference to the same gas, row and scroll position.
 - Lab stays distinct: its curve lets the learner try a simulated gauge reading and pipe-temperature calculation. The existing Lab entry, calculations and scope stay unchanged. The refrigerant directory, amber table selection, source notes, printed manual examples, and closed-book chart all keep their current data.
+
+## Chart and Lab opening screens (v309)
+- Chart pairs its title with a single clear P/T chart button, then gives search and filter their own row. Compare and Guide live beside the result count instead of taking up a full tools section.
+- Lab keeps Back and its compact chooser in one header. The selected experiment owns the first teaching surface and controls. The Path return and selected experiment are preserved when switching views.
+- The full published reference still opens in one tap. Published values, experiment behavior, the Reels layout and closed-book flow did not change.

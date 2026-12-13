@@ -38,6 +38,13 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       });
       assert(overflow.page <= 1 && overflow.pane <= 1, 'Horizontal overflow: ' + JSON.stringify(overflow));
     };
+    const firstScreen = target => target.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const dock = document.querySelector('nav[aria-label="Kelvin tabs"]')?.getBoundingClientRect();
+      const ok = box.top >= -1 && box.bottom <= (dock?.top || innerHeight - 75) && box.left >= -1 && box.right <= innerWidth + 1;
+      if (!ok) return { label: el.getAttribute('aria-label'), top:box.top, bottom:box.bottom, left:box.left, right:box.right, dock:dock?.top, height:innerHeight, scroll:scrollY };
+      return true;
+    });
     const close = async (view=all().last(), name=/^Close/) => {
       await button(name, view).first().tap();
       await view.waitFor({ state: 'hidden' });
@@ -243,6 +250,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const chart = page.locator('main[data-kelvin-tab="chart"]');
         const find = page.getByRole('textbox', {name:'Find a cooling gas'});
         await check(chart);
+        const primary = button('Read the P/T chart', chart);
+        const firstResult = chart.getByRole('listitem').first();
+        const chartStart = await Promise.all([primary,find,firstResult].map(firstScreen));
+        assert(chartStart.every(fits => fits === true), 'Chart opens with its primary action, search, and first result on screen: '+JSON.stringify(chartStart));
+        assert(await primary.evaluate(el => el.getBoundingClientRect().top < document.querySelector('.kelvin-chart-lookup').getBoundingClientRect().top));
         await pick('Filter gases', /^2L:/);
         assert.equal(await button(/^Details for R-22,/).count(),0);
         await pick('Filter gases', 'All');
@@ -357,10 +369,18 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const tool = name => pick('Choose a lab',name);
         await check(lab);
         const plot = lab.getByRole('img',{name:/pressure–temperature practice curve/});
+        const labStart = await Promise.all([button('Choose a lab',lab),button('Refrigerant',lab)].map(firstScreen));
+        assert(labStart.every(fits => fits === true), 'Lab opens with experiment chooser and the first control visible: '+JSON.stringify(labStart));
+        const plotStart = await plot.evaluate(el => {
+          const dockTop = document.querySelector('nav[aria-label="Kelvin tabs"]')?.getBoundingClientRect().top ?? innerHeight - 75;
+          return dockTop - el.getBoundingClientRect().top;
+        });
+        assert(plotStart >= 16, 'Lab curve starts above the dock: '+plotStart);
         const temperature = lab.getByRole('slider');
         const before = await temperature.inputValue();
         assert.match(await plot.evaluate(el=>getComputedStyle(el).touchAction),/pinch-zoom/);
-        await plot.scrollIntoViewIfNeeded();
+        // The page can bleed below the dock, but raw touch input needs an unobstructed point.
+        await plot.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
         const rect = await plot.boundingBox();
         const x = rect.x + rect.width * .35, y = rect.y + rect.height * .55;
         const touch = await context.newCDPSession(page);
@@ -441,6 +461,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),narrow?'none':'kelvin-vacuum-trace-start');
         await page.waitForFunction(x=>document.querySelector('[data-vacuum-trace-point]')?.getAttribute('cx') !== x,restingX);
         await open.tap();
+        await valve.waitFor();
+        await page.waitForFunction(x=>document.querySelector('[data-vacuum-trace-point]')?.getAttribute('cx') === x,restingX);
         assert.equal(await tracePoint.getAttribute('cx'),restingX,'reopening resets the plot');
         await click('Sample A',sampler);
         await valve.press('Enter');

@@ -47,11 +47,11 @@ function describeOption(key) {
 }
 
 function triggerIcon(label) {
-  return /filter/i.test(label) ? ListFilter : /diagram/i.test(label) ? BookOpen
+  return /lab/i.test(label) ? Beaker : /filter/i.test(label) ? ListFilter : /diagram/i.test(label) ? BookOpen
     : /refrigerant/i.test(label) ? Droplets : /practice/i.test(label) ? Zap : SlidersHorizontal;
 }
 
-export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel, indicator, fit = false }) {
+export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel, indicator, fit = false, highlighted = value !== 'All' }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
@@ -72,7 +72,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
     <>
       <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? `${currentId}${indicator ? ` ${currentId}-progress` : ''}` : undefined} onClick={() => { setQuery(''); setOpen(true); }}
-        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${value === 'All' ? 'kelvin-glass-clear kelvin-canvas-control' : T.chipOn}` : `flex ${fit ? 'w-fit max-w-full' : 'w-full'} min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
+        className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${highlighted ? T.chipOn : 'kelvin-glass-clear kelvin-canvas-control'}` : `flex ${fit ? 'w-fit max-w-full' : 'w-full'} min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
         <span ref={turn.ref} className="kelvin-turn-glyph" aria-hidden="true">
           {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} />}
         </span>

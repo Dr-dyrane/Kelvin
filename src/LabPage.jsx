@@ -22,7 +22,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
       <StudyPageHeader title="Lab" id="kelvin-lab-title" T={T} leading={
         <NavigationButton label="Back to Path" onClick={onBack} />
       }>
-        <StudyPicker T={T} concise fit label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
+        <StudyPicker T={T} iconOnly highlighted={false} label="Choose a lab" identities={LAB_IDENTITIES} value={tool} onChange={onTool}
           options={TOOLS.map(([key, learn, exam, hint]) => [key, lens === 'exam' ? exam ?? learn : learn, hint])} />
       </StudyPageHeader>
       <PhasePane phase={tool}>

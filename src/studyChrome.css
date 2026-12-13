@@ -220,13 +220,25 @@
   .kelvin-study-page-actions { flex-wrap: wrap; }
   .kelvin-study-page-actions > * { min-inline-size: 0; max-inline-size: 100%; }
   .kelvin-page[data-kelvin-tab="lab"] > .kelvin-study-page-header + * {
-    margin-block-start: var(--kelvin-space-action);
+    margin-block-start: var(--kelvin-gap-related);
   }
-  .kelvin-chart-directory { display: grid; gap: var(--kelvin-gap-related); }
-  .kelvin-chart-directory > .kelvin-study-tools { margin-block-end: var(--kelvin-gap-block); }
-  .kelvin-chart-directory > .kelvin-study-page-header + .kelvin-chart-lookup {
-    margin-block-start: var(--kelvin-gap-context);
+  .kelvin-chart-directory { display: grid; gap: var(--kelvin-gap-context); }
+  .kelvin-chart-directory > .kelvin-study-page-header {
+    margin-block-end: var(--kelvin-gap-related);
   }
+  .kelvin-chart-directory > .kelvin-study-page-header .kelvin-study-tool {
+    padding-inline: .875rem;
+  }
+  .kelvin-chart-results-bar,
+  .kelvin-chart-secondary {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--kelvin-gap-context);
+  }
+  .kelvin-chart-results-bar { justify-content: space-between; }
+  .kelvin-chart-secondary .kelvin-study-tool { padding-inline: .375rem; }
   .kelvin-search-sheet > .kelvin-choice-sheet-body,
   .kelvin-study-menu > .kelvin-choice-sheet-body {
     padding-block-start: var(--kelvin-space-action);
@@ -274,7 +286,6 @@
   .kelvin-study-tool:focus-visible { outline: 2px solid var(--kelvin-ink); outline-offset: -2px; }
   [data-kelvin-tab="reel"] .kelvin-study-page-actions { flex: 1 1 min(100%, 11rem); justify-content: flex-end; }
   [data-kelvin-tab="reel"] .kelvin-study-page-actions > div { flex: 0 1 auto; }
-  [data-kelvin-tab="lab"] .kelvin-study-page-actions { flex: 1 1 14rem; }
   .kelvin-search-sheet .kelvin-study-tool { padding-inline: .625rem; }
   .kelvin-sheet-directory {
     background-color: var(--kelvin-directory-wash);
