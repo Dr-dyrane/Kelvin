@@ -37,3 +37,36 @@ Types I–III using the [coverage audit](type-coverage-audit.md).
 Shared spacing separates related copy, teaching blocks, and primary/secondary
 actions. Density still depends on the task: keep chart rows and controls
 compact. Do not expand the Path AMOLED palette to other views.
+
+## Printed Core map (pages 1–16)
+
+Source checked against the original Introduction scan. This is a destination
+map, not a claim that every point is taught in a required step or that every
+destination passed its phone journey. For pages 3–4, see the verified pilot
+above. Chapter numbers identify existing destinations, not new screens.
+
+| Printed page | Main teaching destination | Figure, table, or reference disposition |
+| --- | --- | --- |
+| 1 | Path → Core Ch. 1–2 for the certification requirement and equipment categories. | Manual purpose and exam orientation: Study options → Getting started → About the ESCO Exam & Certification; optional before Basics. |
+| 2 | Path → Core Ch. 2–4; optional About the ESCO Exam & Certification for format and pass requirements. | Setup and delivery details are reference, not a first-lesson prerequisite. |
+| 3 | Start Basics → Follow the heat, Find high and low, Read the chart. | Fig. 1 → labeled whole loop; Fig. 2 → Basics chart and full study-table view. |
+| 4 | Start Basics → Know the gauges, Work out superheat, Use the right units. | Figs. 3 and 4 → manifold and clamp illustrations, worked superheat and subcooling. External companion video panel is reference-only. |
+| 5 | Path → Core Ch. 9 → ozone, ODP and GWP; Lab ozone model. | Fig. 5 → “Why chlorine keeps reacting”; GWP examples → Chart → Impact. Audit historical basis before comparing values across sources. |
+| 6 | Core Ch. 9–10 → distinguish ODP and GWP; decode the safety class. | ASHRAE matrix → Ch. 10 figure and Lab safety model; refrigerant entries → Chart reference. Check class meaning before memorizing examples. |
+| 7 | Core Ch. 10 → refrigerant families, safety classes and HFOs. | Family property lists → Chart → composition, safety and normal boiling points. Keep individual property lookup as reference unless needed to solve a worked scenario. |
+| 8 | Core Ch. 11 → blends, glide/fractionation, refrigerant substitution; Lab P/T Math. | Fig. 6 → manual R-454B bubble/dew rows, worked use in study mode. Keep the wider 2026 exam chart separately labeled. |
+| 9 | Core Ch. 12 → pressure groups and oils; Ch. 13 → refrigerant regulation context. | Pressure groups → Chart guide and Safety & pressure; oil compatibility detail stays in the lesson and manual notes, not a universal service instruction. |
+| 10 | Core Ch. 13 → certification, venting, and safe disposal. | Fig. 7 → “Technician certification” figure; replacement card details are reference. Audit the exceptions with an original scenario. |
+| 11 | Core Ch. 13–14 → same-owner reuse, records, and recovering/recycling/reclaiming. | AIM Act panel → manual context, not a practice-bank target. Equipment-label topic continues on p. 12. |
+| 12 | Core Ch. 14–15 → recovery equipment, approved leak detection, and why evacuation follows recovery. | Fig. 8 → “Identify the equipment label” (original illustration, not a real certification mark). |
+| 13 | Core Ch. 15 → deep vacuum and standing-vacuum diagnosis; Lab Moisture vs. Leak. | Figs. 9, 10, 11 → “Find the micron gauge” combines system, pump/hoses, and placement with the standing-vacuum model. |
+| 14 | Core Ch. 15 → service-safety notes and flammable refrigerant markings. | Fig. 12 → “Recognize the red service marking”; audit whether the required safety context is visible before related practice. |
+| 15 | Core Ch. 16 and Lab cylinder model → recovery versus disposable cylinders, parts and markings. | Fig. 13 → recovery cylinder; Fig. 14 → A1 versus A2L disposable examples; Fig. 15 → “Tell the shipping markings apart.” Detailed shipment paperwork is reference. |
+| 16 | Chart → refrigerant lookup and gas comparison; Core Ch. 16 → chart context. | Master refrigerant comparison table → Chart. Table lookup is reference; test concept use, not memorization of all rows. Row-by-row validation remains open. |
+
+The chapter map was cross-checked against the app’s chapter index and figure
+registry. The first verification queue is p. 5–6 (ODP versus GWP; why a
+chlorine atom can react again), then p. 8 (which side of the chart to use),
+followed by p. 10–15 (separate regulatory and safety decisions from optional
+manual notes). For the separate, two-sided 2026 P/T reference, see the
+[source ledger](source-ledger.md); its full data audit remains open.
