@@ -3,6 +3,7 @@ import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { CHILLER_CHARGE_EXAMPLE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
+import ChillerLeakReportExample from './ChillerLeakReportExample.jsx';
 import ChillerAlarmExample from './ChillerAlarmExample.jsx';
 import ChillerRecoveryExample from './ChillerRecoveryExample.jsx';
 import ChillerPtExample from './ChillerPtExample.jsx';
@@ -59,6 +60,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         </section>
       </StudyDisclosure>}
       {item.id === 'type3-purge' && <ChillerAlarmExample T={T} />}
+      {item.id === 'type3-purge' && <ChillerLeakReportExample T={T} />}
       {item.id === 'type3-purge' && <StudyDisclosure T={T} label={PURGE_INSPECTION_EXAMPLE.title}>
         <p className="kelvin-type-body">{PURGE_INSPECTION_EXAMPLE.explanation}</p>
         <p className={`kelvin-type-callout ${T.sub}`}>{PURGE_INSPECTION_EXAMPLE.takeaway}</p>

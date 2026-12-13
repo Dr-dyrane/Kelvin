@@ -164,6 +164,7 @@ try {
             await button(type, 'When passive recovery is allowed').waitFor();
           }
           if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
+          if (lesson.id === 'type3-purge') await button(type, 'When a leak needs a report').waitFor();
           if (lesson.id === 'small-safety') await button(type, 'Try a nameplate').waitFor();
           if (lesson.id === 'type3-recover') {
             await button(type, 'Which rule fits this job?').waitFor();
@@ -219,6 +220,16 @@ try {
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked,'R-134a'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'When a leak needs a report') {
+              const worked = child.getByRole('region', { name: 'Worked chronic leak reporting example' });
+              await worked.getByText('100 ÷ 80 × 100 = 125%', { exact: true }).waitFor();
+              await worked.getByText(/March 1 of the following year/).waitFor();
+              await tap(button(worked, 'Yes, more than a full charge leaked'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, 'No, below the reporting threshold'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+              await worked.getByRole('link', { name:'EPA chronic leak reporting rule' }).waitFor();
             }
             if (openerLabel === 'What the room alarm means') {
               const worked = child.getByRole('region', { name: 'Worked chiller alarm example' });
