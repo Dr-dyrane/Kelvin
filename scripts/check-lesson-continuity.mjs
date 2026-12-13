@@ -164,7 +164,10 @@ try {
             await button(type, 'When passive recovery is allowed').waitFor();
           }
           if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
-          if (lesson.id === 'type3-purge') await button(type, 'When a leak needs a report').waitFor();
+          if (lesson.id === 'type3-purge') {
+            await button(type, 'When a leak needs a report').waitFor();
+            await button(type, 'What makes a chiller low-pressure?').waitFor();
+          }
           if (lesson.id === 'small-safety') await button(type, 'Try a nameplate').waitFor();
           if (lesson.id === 'type3-recover') {
             await button(type, 'Which rule fits this job?').waitFor();
@@ -219,6 +222,14 @@ try {
               await tap(button(worked,'R-12'));
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked,'R-134a'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'What makes a chiller low-pressure?') {
+              const worked = child.getByRole('region', { name:'Worked low-pressure classification example' });
+              await worked.getByText('7.7 psig + 14.7 psi ≈ 22.4 psia', {exact:true}).waitFor();
+              await tap(button(worked, 'Yes, 46 psia qualifies'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, 'No, 46 psia is above the cutoff'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When a leak needs a report') {
