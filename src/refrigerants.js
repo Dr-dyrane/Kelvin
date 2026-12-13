@@ -13,18 +13,25 @@ export const REFRIGERANTS = [
   ['R-454A','HFC/HFO','R-32 (35%) / R-1234yf (65%)','0','238',238,'High','A2L','Med-Temp Comm./Ind. Refrig.','A2L zeotropic HFC/HFO blend: charge liquid; 1/4" LH cylinder thread.'],
   ['R-454B','HFC/HFO','R-32 (68.9%) / R-1234yf (31.1%)','0','466',466,'High','A2L','Comfort Cooling','A2L blend: charge liquid; Bubble = Subcool, Dew = Superheat, LH thread.'],
   ['R-454C','HFC/HFO','R-32 (21.5%) / R-1234yf (78.5%)','0','146',146,'High','A2L','Med-Temp & Comfort Cooling','Low-GWP A2L HFC/HFO blend; requires ≥1" red process-tube band.'],
-  ['R-441A','HC','Ethane / Propane / Butane / Isobutane','0','<5',4,'High','A3','Domestic Fridges & Vending','Higher-flammability A3 hydrocarbon blend; leak-test before ≤500 µm.'],
+  ['R-441A','HC','R-290 propane (54.8%) / R-600 butane (36.1%) / R-600a isobutane (6.0%) / R-170 ethane (3.1%)','0','<5',4,'High','A3','Home fridges and freezers, vending machines, and self-contained commercial refrigeration','Higher-flammability A3 hydrocarbon blend; leak-test before ≤500 µm.'],
   ['R-170','HC','Ethane','0','3',3,'Very High','A3','Ultra-Low Temp Refrigeration','Natural A3 hydrocarbon (GWP 3); ground recovery gear & zero odorants.'],
   ['R-290','HC','Propane','0','3',3,'High','A3','Commercial & Process Refrig.','Exempt A3 HC; NEVER substitute grilling propane (impurities ruin gear).'],
   ['R-600','HC','Butane','0','3',3,'Medium','A3','Blended with HC Refrigerants','Medium-pressure A3 hydrocarbon component (GWP 3, ODP 0).'],
-  ['R-600a','HC','Isobutane','0','3',3,'Medium','A3','Domestic Small Appliances','Exempt A3 HC in household freezers; ≥1" red band on service tubes.'],
+  ['R-600a','HC','Isobutane','0','3',3,'Medium','A3','Household small appliances and commercial or industrial process refrigeration','Exempt A3 HC in household freezers; ≥1" red band on service tubes.'],
   ['R-744','Inorganic','Carbon Dioxide (CO₂)','0','1 (Base)',1,'Very High','A1','Comm. & Ind. Process Refrig.','GWP = 1.0 baseline; Very High pressure (>340 psig @ 104°F); venting-exempt.'],
-  ['R-717','Inorganic','Ammonia (NH₃)','0','0',0,'High','B2L','Industrial Process & Chillers','Exempt natural refrigerant; higher toxicity & mildly flammable (B2L).'],
-  ['R-1234yf','HFO','2,3,3,3-tetrafluoropropene','0','<1',1,'Medium','A2L','Auto, Chillers & New Blends','C=C double-bond A2L HFO; POE-miscible; NO silicone elastomer seals!'],
+  ['R-717','Inorganic','Ammonia (NH₃)','0','0',0,'High','B2L','Comfort cooling and commercial or industrial process refrigeration','Exempt natural refrigerant; higher toxicity & mildly flammable (B2L).'],
+  ['R-1234yf','HFO','2,3,3,3-tetrafluoropropene','0','<1',1,'Medium','A2L','Automotive','C=C double-bond A2L HFO; POE-miscible; NO silicone elastomer seals!'],
   ['R-1234ze(E)','HFO','trans-1,3,3,3-tetrafluoro-1-propene','0','6',6,'Medium','A2L','Chillers, Heat Pumps & Vending','Medium-pressure A2L HFO; incompatible with silicone gaskets.'],
   ['R-1233zd(E)','HFO (HCFO)','trans-1-chloro-3,3,3-trifluoropropene','0.00034','1-4.5',3,'Low','A1','Chillers and Foam Blowing','Non-flammable (A1) low-pressure chiller HFO/HCFO.'],
-  ['R-1336mzz(Z)','HFO','1,1,1,4,4,4-hexafluoro-2-butene','0','2',2,'Low','A1','Data Center Direct-To-Chip','Non-flammable (A1) low-pressure HFO (≤30 psig @ 104°F).'],
+  ['R-1336mzz(Z)','HFO','1,1,1,4,4,4-hexafluoro-2-butene','0','2',2,'Low','A1','Industrial heat pumps and direct-to-chip data center cooling','Non-flammable (A1) low-pressure HFO (≤30 psig @ 104°F).'],
   ['R-1224yd(Z)','HFO (HCFO)','1-chloro-2,3,3,3-tetrafluoropropene','0.00023','<1',1,'Low','A1','Industrial Chillers & Heat Pumps','Non-flammable (A1) low-pressure HCFO for centrifugal chillers.']
 ].map(([ref, family, name, odp, gwp, gwpNum, pressure, ashrae, use, rule]) => ({ ref, family, name, odp, gwp, gwpNum, pressure, ashrae, use, rule }));
 
 export const COMPARE_PRESETS = [['R-410A','R-454B'],['R-22','R-407C'],['R-134a','R-1234yf'],['R-502','R-404A']];
+
+export const REFRIGERANT_COMPOSITION_NOTES = {
+  'R-422D': {
+    text: 'The printed page 16 puts the R-422B ratios on the R-422D row. This entry uses the ASHRAE composition for R-422D.',
+    url: 'https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations',
+  },
+};

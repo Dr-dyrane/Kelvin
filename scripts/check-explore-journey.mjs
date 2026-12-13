@@ -10,7 +10,7 @@ const only = process.env.KELVIN_EXPLORE_ONLY;
 const problems = [];
 
 try {
-for (const width of only ? [320] : [320, 390]) {
+for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [320, 390]) {
   const narrow = width === 320;
   const context = await browser.newContext({ viewport: { width, height: narrow ? 640 : 830 },
     isMobile: true, hasTouch: true, reducedMotion: narrow ? 'reduce' : 'no-preference', colorScheme: narrow ? 'light' : 'dark' });
@@ -125,6 +125,22 @@ for (const width of only ? [320] : [320, 390]) {
         await click('Reset search and filter');
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Find a cooling gas');
         await chart.getByRole('list', {name:'Refrigerant results'}).waitFor();
+        const directory = chart.getByRole('list', {name:'Refrigerant results'});
+        assert.equal(await directory.getByRole('listitem').count(),26);
+        for (const [gas, fact] of [['R-422D', '65.1%'], ['R-441A', '54.8%']]) {
+          await find.fill(gas);
+          await click(new RegExp('^Details for '+gas+','));
+          await click(/^What it’s made of/,dialog(gas));
+          const composition = all().last();
+          await composition.getByText(new RegExp(fact)).waitFor();
+          if (gas === 'R-422D') {
+            await composition.getByText(/puts the R-422B ratios on the R-422D row/).waitFor();
+            await composition.getByRole('link',{name:'ASHRAE source'}).waitFor();
+          } else await composition.getByText(/36.1%.*6.0%.*3.1%/).waitFor();
+          await check(composition);
+          await click('Back to '+gas+' overview',composition);
+          await close(dialog(gas));
+        }
         await find.fill('R-454B');
         await click(/^Details for R-454B,/);
         await check(dialog('R-454B'));

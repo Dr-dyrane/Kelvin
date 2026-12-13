@@ -1,3 +1,4 @@
+import { REFRIGERANT_COMPOSITION_NOTES } from './refrigerants.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
@@ -87,10 +88,16 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
           <Fact T={T} identity="ozone" label={exam ? 'Ozone depletion potential (ODP)' : 'Impact on the ozone layer'}
             value={gas.odp} note="R-11 is the baseline (1)." />
         </dl>}
-        {phase === 'makeup' && <dl className="kelvin-identity-group kelvin-sheet-directory">
+        {phase === 'makeup' && <>
+          <dl className="kelvin-identity-group kelvin-sheet-directory">
           <Fact T={T} identity={refrigerantIdentity(gas.family)} label="Family" value={gas.family} />
           <Fact T={T} identity="composition" label={exam ? 'Composition' : 'Ingredients'} value={gas.name} />
-        </dl>}
+          </dl>
+          {REFRIGERANT_COMPOSITION_NOTES[gas.ref] && <p className={`kelvin-type-caption px-1 ${T.sub}`}>
+            {REFRIGERANT_COMPOSITION_NOTES[gas.ref].text}{' '}
+            <a href={REFRIGERANT_COMPOSITION_NOTES[gas.ref].url} target="_blank" rel="noreferrer" className="underline underline-offset-4">ASHRAE source</a>
+          </p>}
+        </>}
         {phase === 'compare' && <div className="space-y-2">
           <p className={`kelvin-type-caption px-1 ${T.sub}`}>{pair[0]} compared with {pair[1]}</p>
           <SmartCompareCard T={T} pair={pair} setPair={setPair} lens={lens} sfx={sfx} inSheet fixedPair />
