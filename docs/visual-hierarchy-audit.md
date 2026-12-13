@@ -101,3 +101,8 @@ For each affected view, record the visible response and user control, not the nu
 
 ## Lab pipe math context (v311)
 - The Lab math sheet repeats the selected refrigerant, gauge pressure and chart temperature in a quiet readout. The learner can see what is held fixed while changing the pipe temperature without closing the sheet. Exam wording distinguishes bubble and dew for blends. The plotted reading and calculations are otherwise unchanged.
+
+## Search, Guide, and Chart return focus (v312)
+- Search retains its query and category, including when it hands off to a lesson or Chart. No new entry or parallel results surface.
+- Back to suggestions in Kelvin Guide returns to the exact question the learner tapped, at the same disclosure level. Typed questions keep the shortcut to all suggestions.
+- Closing refrigerant details returns focus to the directory row that opened them, even if touch activation did not focus the row. The current lookup and filter remain in place; Search-to-Chart return behavior is unchanged.

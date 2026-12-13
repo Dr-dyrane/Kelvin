@@ -45,7 +45,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
             {rows.map((r) => <li key={r.ref} className="min-w-0">
               <IdentityRow T={T} rowId={`chart-gas-${r.ref}`} identity={refrigerantIdentity(r.family)} title={r.ref} detail={exam ? r.family : r.use}
                 value={r.ashrae} previewDetail colorful label={`Details for ${r.ref}, safety class ${r.ashrae}`}
-                onClick={() => onDetail(r)} />
+                onClick={(event) => onDetail(r, event.currentTarget)} />
             </li>)}
           </ul>
         ) : (

@@ -196,6 +196,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [chartQ, setChartQ] = useState('');
   const [detailRef, setDetailRef] = useState(null);
   const detailFromSearch = useRef(null);
+  const gasDetailOpener = useRef(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
@@ -879,7 +880,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           <PageFrame tab="chart">
             <RefrigerantChart T={T} lens={lens} rows={filteredChart} query={chartQ} setQuery={setChartQ}
               filter={chartFilter} setFilter={(value) => { sfx.tap(); setChartFilter(value); }}
-              onCompare={openCompare} onDetail={(row) => { sfx.tap(); setDetailRef(row); }}
+              onCompare={openCompare} onDetail={(row, opener) => { gasDetailOpener.current = opener; sfx.tap(); setDetailRef(row); }}
               onOpenPressureChart={event => openGuide('pt-reference', event.currentTarget)}
               boilingReference={<BoilingPointTable rows={BOILING_POINT_REFERENCE} T={T} />} />
           </PageFrame>
@@ -904,14 +905,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
-          else if (hit.kind === 'ref') { detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
+          else if (hit.kind === 'ref') { gasDetailOpener.current = null; detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
           else { assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
         onClose={() => setCompareOpen(false)} />}
 
-      {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx}
+      {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx} returnFocusRef={gasDetailOpener}
         onClose={() => setDetailRef(null)} />}
 
       {verbatimCh && <ChoiceSheet T={T} side="right" roomy containPageScroll

@@ -24,7 +24,7 @@ function Fact({ T, identity, label, value, note, meter }) {
 const PHASES = { safety: 'Safety & pressure', impact: 'Environmental impact',
   makeup: 'What it’s made of', compare: 'Compare gases' };
 
-export default function GasSummary({ gas, T, lens, sfx, onClose }) {
+export default function GasSummary({ gas, T, lens, sfx, onClose, returnFocusRef }) {
   const [phase, setPhase] = useState('overview');
   const [pair, setPair] = useState(() => [gas.ref === 'R-410A' ? 'R-454B' : 'R-410A', gas.ref]);
   const [visited, setVisited] = useState(false);
@@ -52,7 +52,7 @@ export default function GasSummary({ gas, T, lens, sfx, onClose }) {
   const back = overview ? undefined : () => move('overview');
   const title = overview ? gas.ref : phase === 'makeup' && exam ? 'Composition' : PHASES[phase];
   return <ChoiceSheet material="clear" T={T} className="kelvin-content-sheet" label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
-    containPageScroll onBack={back} onEscape={back} backLabel={`Back to ${gas.ref} overview`}>
+    containPageScroll returnFocusRef={returnFocusRef} onBack={back} onEscape={back} backLabel={`Back to ${gas.ref} overview`}>
     <PhasePane phase={phase} depth={overview ? 0 : 1}>
       {overview ? <div ref={body} className="space-y-3">
         <div className="kelvin-identity-fact py-0">

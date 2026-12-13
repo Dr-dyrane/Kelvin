@@ -212,6 +212,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await close(chapter,'Save and close');
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Search Kelvin').catch(() => assert.fail('Closing a search-opened chapter should return focus to Search'));
         await click('Search Kelvin');
+        assert.equal(await field.inputValue(), 'ozone');
+        assert.equal(await button('Chapters',search).getAttribute('aria-pressed'),'true');
         await click('Gases', search);
         await field.fill('R-32');
         await click(/^R-32(?:\s|$)/, search);
@@ -232,6 +234,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert(await suggested.evaluate((heading) => Boolean(
           heading.compareDocumentPosition(document.querySelector('dialog[open] input[placeholder="Ask about a lesson or tool"]')) & Node.DOCUMENT_POSITION_PRECEDING)),
           'Ask field comes before the suggestions in visual and keyboard order');
+        const starter = button('Make sense of the chart',guide);
+        await starter.tap();
+        await click('Back to suggestions',guide);
+        await starter.waitFor();
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Make sense of the chart');
+        assert.equal(await button('More suggestions',guide).count(), 1, 'Returning to a starter keeps the short suggestions list');
         await field.fill('what is lab');
         await field.press('Enter');
         const answer = guide.getByRole('heading',{name:'Lab is where you try it'});
@@ -240,8 +248,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Back to suggestions',guide);
         await suggested.waitFor();
         await page.waitForFunction(() => document.activeElement?.closest('ul')?.closest('dialog') !== null && Boolean(document.activeElement?.closest('ul')));
+        const offlineSuggestion = button('Can I study offline?',guide);
         await click('Can I study offline?',guide);
         await guide.getByRole('heading',{name:'Keep studying without a connection'}).waitFor();
+        await click('Back to suggestions',guide);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Can I study offline?');
+        assert(await offlineSuggestion.evaluate(el => el === document.activeElement));
         await check(guide);
         await close(guide);
       },
@@ -284,7 +296,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await close(dialog(gas));
         }
         await find.fill('R-454B');
-        await click(/^Details for R-454B,/);
+        const blendRow = button(/^Details for R-454B,/);
+        // Simulate touch activation on a browser that leaves focus on the field.
+        await blendRow.evaluate(el => el.click());
+
         await check(dialog('R-454B'));
         for (const name of ['Safety & pressure','Environmental impact','What it’s made of','Compare gases']) {
           await click(new RegExp('^'+name),dialog('R-454B'));
@@ -296,6 +311,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           } else await click('Back to R-454B overview',all().last());
         }
         await close(dialog('R-454B'));
+        await page.waitForFunction(() => document.activeElement?.id === 'chart-gas-R-454B');
+        assert.equal(await find.inputValue(),'R-454B');
         await click('Compare Gases');
         const compare = dialog('Compare Gases');
         await click(/^Gas A:/,compare);

@@ -12,6 +12,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
   const [reply, setReply] = useState(null);
   const [showExamples, setShowExamples] = useState(false);
   const suggestionList = useRef(null);
+  const suggestionReturn = useRef(null);
   const heading = useRef(null);
   const promptLabel = useId();
   const replyId = useId();
@@ -23,14 +24,18 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
     heading.current?.scrollIntoView({block:'nearest',inline:'nearest'});
   }, [reply]);
   useEffect(() => {
-    if (showExamples && !reply) suggestionList.current?.querySelector('button')?.focus();
+    if (reply || (!showExamples && !suggestionReturn.current)) return;
+    const list = suggestionList.current;
+    const row = Array.from(list?.children ?? []).find(el => el.dataset.guidePrompt === suggestionReturn.current);
+    (row?.querySelector('button') ?? list?.querySelector('button'))?.focus();
+    suggestionReturn.current = null;
   }, [showExamples, reply]);
 
-  function ask(prompt) {
+  function ask(prompt, fromSuggestion = false) {
     const answer = answerKelvinGuide(prompt,guideContext);
     if (!answer) return;
     setQuery('');
-    setShowExamples(false);
+    suggestionReturn.current = fromSuggestion ? prompt : null;
     setReply({ prompt:prompt.trim(), answer });
   }
 
@@ -44,7 +49,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
   function revealSuggestions() {
     setQuery('');
     setReply(null);
-    setShowExamples(true);
+    if (!suggestionReturn.current) setShowExamples(true);
   }
   return <section className="min-w-0 space-y-3" aria-label="Guide to studying with Kelvin">
     {initial && <StudySection T={T} compact aria-labelledby={greetingId}>
@@ -74,7 +79,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible }) {
         <h2 id={suggestionsId} className={`kelvin-type-label px-1 ${T.sub}`}>Suggested questions</h2>
         <ul ref={suggestionList} className="kelvin-identity-group kelvin-sheet-directory">
           {suggestions.map(({ title, prompt, identity }) =>
-            <li key={prompt}><IdentityRow T={T} identity={identity} title={title} compact onClick={()=>ask(prompt)} /></li>
+            <li key={prompt} data-guide-prompt={prompt}><IdentityRow T={T} identity={identity} title={title} compact onClick={()=>ask(prompt, true)} /></li>
           )}
         </ul>
       </section> : <>
