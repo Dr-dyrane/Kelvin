@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIso } from './appHooks.js';
+import { STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
 import { GlassSelection } from './learningUI.jsx';
 
 const START = 68;
@@ -65,7 +66,7 @@ export function useCompactStudyChrome(tab, paused, reelScrollRef, reelFilter) {
 }
 
 // Silhouettes stay distinct without labels: a route, a play tile, and bars.
-export function StudyNavIcon({ id, size = 24 }) {
+export function StudyNavIcon({ id, size = STUDY_NAV_ICON_SIZE }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" data-nav-glyph={id}>
     {id === 'path' && <>
       <path d="M7 19.5h8.75a3.25 3.25 0 0 0 0-6.5h-7.5a3.25 3.25 0 0 1 0-6.5H17" stroke="currentColor" strokeWidth="2.35" fill="none" strokeLinecap="round" />

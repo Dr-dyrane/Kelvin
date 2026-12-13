@@ -55,13 +55,6 @@
     place-items: center;
     padding-block: clamp(.25rem, 2dvh, 1rem);
   }
-  .kelvin-reel-footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
-    align-items: end;
-    gap: var(--kelvin-gap-related);
-    padding-block-end: .5rem;
-  }
   .kelvin-reel-copy {
     display: grid;
     gap: var(--kelvin-gap-copy);
@@ -71,15 +64,28 @@
   }
   .kelvin-reel-card-actions {
     display: grid;
-    gap: var(--kelvin-gap-context);
+    gap: .25rem;
   }
-  .kelvin-reel-card-actions > button {
+  .kelvin-reel-shortcut {
     display: grid;
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
     border-radius: 50%;
   }
+  /* Keep the shortcuts beside both the art and the copy, not stacked
+     under the art on shorter screens. Answer choices still get both columns. */
+  :is(.kelvin-reel-reading, .kelvin-reel-equipment) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+  }
+  .kelvin-reel-footer { display: contents; }
+  .kelvin-reel-visual { grid-area: 1 / 1; }
+  .kelvin-reel-copy { grid-area: 2 / 1; align-self: end; }
+  .kelvin-reel-card-actions { grid-area: 1 / 2 / 3; align-self: end; }
+  .kelvin-reel-equipment > :not(.kelvin-reel-visual, .kelvin-reel-footer) { grid-column: 1 / -1; }
+  .kelvin-reel-equipment > [role="status"]:empty { display: none; }
   .kelvin-reel-primary {
     justify-self: start;
     max-inline-size: 100%;
@@ -132,7 +138,6 @@
   .kelvin-reel-card:has(.kelvin-reel-equipment) { padding: .625rem; gap: .25rem; }
   .kelvin-reel-equipment { gap: .375rem; }
   .kelvin-reel-equipment > .kelvin-reel-visual { padding-block: .25rem; }
-  .kelvin-reel-equipment > [role="status"]:empty { display: none; }
   .kelvin-reel-equipment-art { --kelvin-reel-equipment-height: clamp(5.75rem, 17dvh, 7rem); }
 }
 

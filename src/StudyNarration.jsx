@@ -9,7 +9,7 @@ let playingElsewhere;
 
 export const coreNarrationId = (id, lens) => `core-${id}-${lens === 'exam' ? 'exam' : 'learn'}`;
 
-export default function StudyNarration({ id, T, onFocus, label = 'Listen', control }) {
+export default function StudyNarration({ id, T, onFocus, label = 'Listen', control, onCaption }) {
   const audio = useRef(null);
   const pending = useRef(0);
   const [state, setState] = useState('ready');
@@ -78,6 +78,9 @@ export default function StudyNarration({ id, T, onFocus, label = 'Listen', contr
   const text = active ? 'Pause narration' :
     state === 'paused' ? 'Resume narration' : state === 'ended' ? 'Replay narration' :
     state === 'unavailable' ? 'Retry audio' : label;
+  const caption = cues && (state === 'playing' || state === 'paused') ? cues[beat]?.text : null;
+  useEffect(() => { onCaption?.(caption ?? null); }, [caption, onCaption]);
+  useEffect(() => () => { onCaption?.(null); }, [onCaption]);
   return <div className="min-w-0">
     <audio ref={audio} preload="none" src={`/lesson-audio/${id}.mp3`}
       onTimeUpdate={() => { if (state === 'playing') sync(); }}
@@ -85,7 +88,7 @@ export default function StudyNarration({ id, T, onFocus, label = 'Listen', contr
       onPause={() => { if (!audio.current?.ended && state === 'playing') { setState('paused'); release(); } }}
       onError={fail} />
     {control ? control({ active, text, toggle }) : <StudyTool identity="audio" onClick={toggle}>{text}</StudyTool>}
-    {cues && (state === 'playing' || state === 'paused') && <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{cues[beat]?.text}</p>}
+    {!onCaption && caption && <p className={`kelvin-type-caption mt-1 ${T.sub}`}>{caption}</p>}
     {state === 'unavailable' && <p role="status" className={control ? 'sr-only' : `kelvin-type-caption ${T.sub}`}>Audio couldn’t play. You can try again or keep reading.</p>}
   </div>;
 }

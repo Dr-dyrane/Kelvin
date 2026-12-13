@@ -70,3 +70,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Reels: illustration, details and action rail (v298)
 - Illustrations lead. The supporting copy and learning action now sit low on the left; existing Diagram/Details and More controls are stacked on the right with separate accessible names and 44px targets. The equipment exercise keeps its four choices full width.
 - Removed the visible mobile Next arrow in both toolbar states. Vertical swipe still uses the existing settle behavior. Keyboard focus still reveals Next, and desktop keeps the visible control. Filter stays left on scroll. The dock, answers, saved reels, and narration behavior are unchanged.
+
+## Reels: direct shortcuts (v299)
+- Replaced More with direct Diagram/Details, Manual notes, Read aloud and Save controls. The equipment reel has Chapter question in the first slot, and keeps the answer grid intact. The rail reuses the dock's 24px glyph size with 44px touch targets.
+- Active narration cues appear with the reel copy; Save, audio, quiz and reference actions retain their existing behavior.

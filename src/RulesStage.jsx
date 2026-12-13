@@ -161,7 +161,7 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
 }
 
 // Reel is a short exercise, not a second copy of the Lab sorter.
-export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail }) {
+export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail, caption }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
   const heading = useRef(null);
@@ -198,6 +198,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail }) {
             {item.label}: Which Type covers it?
           </h2>
           <p className={`kelvin-type-body ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+          {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
         </div>
         {rail}
       </div>

@@ -1,9 +1,9 @@
-import { REELS_LABEL } from './studyNavigation.js';
+import { REELS_LABEL, STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
-import { Bookmark, Ellipsis, Layers3, Zap } from 'lucide-react';
+import { Bookmark, BookOpen, Layers3, Pause, Volume2, Zap } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy, StudyPageHeader } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
@@ -15,7 +15,6 @@ import { ReelEquipmentCase } from './RulesStage.jsx';
 import { StudyPicker } from './StudyControls.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationButton, NavigationGlyph } from './SheetNavigation.jsx';
-import { IdentityRow } from './StudyIdentity.jsx';
 import { REEL_FILTER_IDENTITIES } from './studyIdentity.js';
 import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
@@ -58,36 +57,46 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   </article>;
 }
 
+function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ...props }) {
+  return <button ref={buttonRef} type="button" aria-label={label} title={label} {...props}
+    className={`kelvin-reel-shortcut kelvin-choice-press kelvin-glass-clear kelvin-canvas-control ${className}`}>
+    <Icon size={STUDY_NAV_ICON_SIZE} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+  </button>;
+}
+
 function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const [quiz, setQuiz] = useState(false);
   const [pick, setPick] = useState(null);
-  const [actions, setActions] = useState(false);
+  const [caption, setCaption] = useState(null);
   const [diagram, setDiagram] = useState(false);
   const diagramOpener = useRef(null);
-  const actionsOpener = useRef(null);
+  const equipmentCheck = useRef(null);
   const quizControl = useRef(null);
   const focusQuizControl = useRef(false);
   useLayoutEffect(() => {
     if (!focusQuizControl.current) return;
     focusQuizControl.current = false;
-    (quizControl.current ?? actionsOpener.current)?.focus({ preventScroll: true });
+    (quizControl.current ?? equipmentCheck.current)?.focus({ preventScroll: true });
   }, [quiz]);
   const showLive = LIVE_REEL_CHAPTERS.has(beat.num);
   const hasDiagram = showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
+  const reference = formatStudyReference(beat.page);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
-  const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); setActions(false); };
+  const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); };
   const rail = !quiz && <div className="kelvin-reel-card-actions" role="group" aria-label="Reel shortcuts">
-    {!isEquipment && <button ref={diagramOpener} type="button" aria-label={hasDiagram ? 'Diagram' : 'Details'} title={hasDiagram ? 'Diagram' : 'Details'} aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }}
-      className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control kelvin-reel-diagram">
-      <Layers3 size={18} aria-hidden="true" />
-    </button>}
-    <button ref={actionsOpener} type="button" aria-label="Reel actions" title="Reel actions" aria-haspopup="dialog" aria-expanded={actions}
-      className="kelvin-choice-press kelvin-glass-clear kelvin-canvas-control"
-      onClick={() => { sfx.tap(); setActions(value => !value); }}><Ellipsis size={20} aria-hidden="true" /></button>
+    {isEquipment
+      ? <ReelShortcut buttonRef={equipmentCheck} label="Try a chapter question" icon={Zap} onClick={() => openQuiz(true)} />
+      : <ReelShortcut buttonRef={diagramOpener} label={hasDiagram ? 'Diagram' : 'Details'} icon={Layers3}
+        aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }} className="kelvin-reel-diagram" />}
+    <ReelShortcut label="Manual notes" icon={BookOpen} aria-haspopup="dialog"
+      onClick={event => { sfx.tap(); onManual(event.currentTarget); }} />
+    <StudyNarration key={narration} id={narration} T={T} label="Read aloud" onCaption={setCaption}
+      control={({ active, text, toggle }) => <ReelShortcut label={text} icon={active ? Pause : Volume2} onClick={toggle} />} />
+    <ReelShortcut label={saved ? 'Unsave reel' : 'Save reel'} icon={Bookmark} filled={saved} onClick={onSave} />
   </div>;
   return <article tabIndex={-1} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
     {quiz && <div className="kelvin-reel-card-header">
@@ -95,7 +104,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       <span className={`kelvin-reel-context kelvin-type-caption flex-1 text-center ${T.sub}`}>Quick check</span>
       <span aria-hidden="true" className="w-[44px] shrink-0" />
     </div>}
-    <ChoiceSheet T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
+    <ChoiceSheet glide fadeEdges T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
       label={hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
         <p className={`kelvin-type-callout rounded-2xl px-3 py-2 ${T.sheetCard}`}>{takeaway}</p>
@@ -103,17 +112,6 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
       </>}
-    </ChoiceSheet>
-    <ChoiceSheet glide fadeEdges material="clear" T={T} open={actions} side="right" containPageScroll returnFocusRef={actionsOpener} onClose={() => setActions(false)} label="Reel actions">
-      <p className={`kelvin-type-caption px-1 ${T.sub}`}>Chapter {beat.num} · {formatStudyReference(beat.page)}</p>
-      <div className="kelvin-identity-group kelvin-sheet-directory">
-        <IdentityRow T={T} identity="saved" title={saved ? 'Unsave reel' : 'Save reel'} current={saved} affordance={false} onClick={onSave} />
-        <IdentityRow T={T} identity="chapter" title="Manual notes" onClick={() => { setActions(false); onManual(actionsOpener.current); }} />
-        {actions && <StudyNarration key={narration} id={narration} T={T} label="Read aloud"
-          control={({ active, text, toggle }) => <IdentityRow T={T} identity="audio" title={text}
-            current={active} affordance={false} onClick={toggle} />} />}
-        {isEquipment && !quiz && <IdentityRow T={T} identity="question" title="Try a chapter question" onClick={() => openQuiz(true)} />}
-      </div>
     </ChoiceSheet>
     {quiz ? <section className="kelvin-view-enter my-auto kelvin-study-flow">
       <h2 className="kelvin-type-question kelvin-story-copy">{renderStem(beat.qStem, true)}</h2>
@@ -128,9 +126,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       </div>
       <div className="kelvin-reel-footer">
         <div className="kelvin-reel-copy">
-          <p className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>Chapter {beat.num}</p>
+          <p className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>Chapter {beat.num} · {reference}</p>
           <h2 className="kelvin-type-reading-title">{title}</h2>
           {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
+          {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
           <button ref={quizControl} type="button" className={`${pill} kelvin-choice-press inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
             <Zap size={16} aria-hidden="true" /> Check yourself
           </button>
@@ -138,7 +137,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         {rail}
       </div>
     </section>}
-    {isEquipment && <div hidden={quiz} className="kelvin-reel-equipment-wrap"><ReelEquipmentCase T={T} lens={lens} sfx={sfx} rail={rail} /></div>}
+    {isEquipment && <div hidden={quiz} className="kelvin-reel-equipment-wrap"><ReelEquipmentCase T={T} lens={lens} sfx={sfx} rail={rail} caption={caption} /></div>}
   </article>;
 }
 

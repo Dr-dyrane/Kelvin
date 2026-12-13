@@ -526,10 +526,24 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await feed.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
           await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
         }
-        await click('Reel actions',first);
-        await click('Save reel',dialog('Reel actions'));
-        await button('Unsave reel',dialog('Reel actions')).waitFor();
-        await click('Try a chapter question',dialog('Reel actions'));
+        await click('Save reel',first);
+        await button('Unsave reel',first).waitFor();
+        await click('Manual notes',first);
+        await check(dialog('Manual notes'));
+        await close(dialog('Manual notes'));
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Manual notes');
+        if (!narrow) {
+          await click('Read aloud',first);
+          await first.locator('audio').evaluate(el => {
+            if (!el.paused) return;
+            return new Promise((resolve,reject) => {
+              el.addEventListener('playing',resolve,{once:true});
+              setTimeout(()=>reject(new Error('No direct Reel playback')),4000);
+            });
+          });
+          await click('Pause narration',first);
+        }
+        await click('Try a chapter question',first);
         await button('Back to reel',first).waitFor();
         const choices = first.locator('section.kelvin-view-enter button');
         assert(await choices.count() >= 2);
@@ -543,8 +557,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Back to reel',first);
         await pick('Filter reels',/^Saved/);
         assert.equal(await feed.locator('article').count(),1);
-        await click('Reel actions',first);
-        await click('Unsave reel',dialog('Reel actions'));
+        await click('Unsave reel',first);
         await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
         assert(await button('Browse all reels').evaluate(el => el === document.activeElement), 'Removing the last saved reel should focus the empty-state action');
         await pick('Filter reels',/^All reels/);
@@ -576,18 +589,22 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           const art = card.querySelector('.kelvin-canvas-art');
           const action = card.querySelector('.kelvin-reel-primary');
           const title = card.querySelector('h2').getBoundingClientRect();
-          const actions = [...card.querySelectorAll('.kelvin-reel-card-actions button')].map(el => el.getBoundingClientRect());
+          const shortcuts = [...card.querySelectorAll('.kelvin-reel-card-actions button')];
+          const actions = shortcuts.map(el => el.getBoundingClientRect());
+          const dockIcon = document.querySelector('.kelvin-mobile-dock [data-nav-glyph="reel"]');
+          const matchingIcons = shortcuts.every(el=>el.querySelector('svg').getAttribute('width') === dockIcon.getAttribute('width'));
           return {
             backdrop: getComputedStyle(card).backgroundColor,
             art: getComputedStyle(art).backgroundColor,
             lowCopy: art.getBoundingClientRect().bottom <= title.top && Math.abs(action.getBoundingClientRect().left - title.left) < 2,
-            rail: actions.length === 2 && actions.every(rect => rect.left >= title.right && rect.width === 44 && rect.height === 44) &&
-              Math.abs(actions[0].left-actions[1].left) < 2 && actions[0].bottom <= actions[1].top,
+            measurements: [matchingIcons, title.right, actions.map(r=>[r.left,r.top,r.width,r.height])],
+            rail: matchingIcons && actions.length === 4 && actions.every(rect => rect.left >= title.right - 1 && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
+              actions.every((rect,i)=>Math.abs(rect.left-actions[0].left)<2 && (!i || actions[i-1].bottom<=rect.top)),
           };
         });
         assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
         assert.notEqual(canvas.art, 'rgba(0, 0, 0, 0)', 'only artwork receives the matte plane');
-        assert(canvas.lowCopy && canvas.rail, 'details follow the art at left, with a separate 44px action rail at right');
+        assert(canvas.lowCopy && canvas.rail, 'details follow the art at left, with a separate 44px action rail at right: ' + JSON.stringify(canvas));
         await check(next);
         const diagram = button(/^(Diagram|Details)$/, next);
         if (narrow) {
