@@ -320,7 +320,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
   }
 
   return (
-    <ChoiceSheet open={open} studyHeight containPageScroll={mode === 'practice'} className={mode === 'practice' ? `kelvin-practice-sheet ${!showingReference && !missingQuestion ? 'kelvin-practice-bleed' : ''}` : ''} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={closeAssessment} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
+    <ChoiceSheet open={open} studyHeight containPageScroll={mode === 'practice'} className={mode === 'practice' ? `kelvin-practice-sheet ${!showingReference && !missingQuestion ? 'kelvin-practice-bleed' : ''}` : 'kelvin-proctor-sheet'} onEscape={showingResources ? backFromResources : undefined} returnFocusRef={returnFocusRef} onClose={closeAssessment} onDismiss={confirmRestart ? keepAttempt : undefined} T={T} contentKey={confirmRestart ? 'restart' : tool ?? (showingReference ? 'grid' : mode === 'proctor' && submitted ? 'result' : missingQuestion ? 'missing-question' : q.id)}
       label={!confirmRestart && showingReference ? referenceTitle : confirmRestart ? 'Restart practice test' : mode === 'proctor' ? 'Proctor exam' : 'Practice drills'}
       onBack={!confirmRestart && showingReference ? showingResources ? backFromResources : clearReference : undefined}
       backLabel={submitted && mode === 'proctor' && !showingResources ? 'Back to results' : 'Back to question'}
@@ -442,7 +442,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
             className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>Restart practice test</button>
         )}
         {!showingReference && (mode === 'proctor' && submitted ? (
-          <div className={`rounded-[28px] p-5 space-y-4 text-center ${T.sheetCard}`}>
+          <div className={`rounded-[28px] p-5 space-y-4 text-center kelvin-proctor-reading ${T.sheetCard}`}>
             <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${rightCount >= 18 ? T.C.emerald.solid : T.C.red.solid}`}><Award className="w-8 h-8 text-white" /></div>
             <div className="kelvin-type-score">{rightCount} / 25 ({Math.round((rightCount / 25) * 100)}%)</div>
             <p className="kelvin-type-label">{rightCount >= 18 ? 'Practice test passed' : 'Below the pass mark. Review missed topics and try again.'}</p>
@@ -461,7 +461,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
               className={`min-h-11 w-full rounded-full kelvin-type-label ${T.C.blue.solid}`}>Browse Core drills</button>
           </div>
         ) : (
-          <div className={`rounded-[28px] ${mode === 'practice' ? 'kelvin-practice-question' : 'p-4 sm:p-5 space-y-3.5'} ${T.sheetCard}`}>
+          <div className={`rounded-[28px] ${mode === 'practice' ? 'kelvin-practice-question' : 'p-4 sm:p-5 space-y-3.5 kelvin-proctor-reading'} ${T.sheetCard}`}>
             {mode === 'practice' ? (
               <div className={`kelvin-practice-progress flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 kelvin-type-caption tabular-nums ${T.sub}`}>
                 <span>{q.dom}</span>

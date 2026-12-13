@@ -1,4 +1,4 @@
-/* Clear is an icon control over known dark media, not a reading surface.
+/* Story controls use clear glass over known dark media.
    Keep the sturdy fill when transparency is unavailable or undesirable. */
 .kelvin-story-control.kelvin-glass-clear {
   background: #382b3e;
@@ -9,8 +9,7 @@
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    /* The dock is still Regular: a readable tint with a thin optical edge,
-       rather than the Clear preset made for a deliberately dark canvas. */
+    /* Light dock keeps its existing optical edge. */
     :root:not([data-kelvin-appearance="contrast"]) .kelvin-mobile-dock {
       --kelvin-glass: rgb(255 255 255 / 53%);
       --kelvin-orb: rgb(255 255 255 / 57%);
@@ -18,14 +17,6 @@
       --kelvin-dock-edge-depth: rgb(146 92 138 / 5%);
       --kelvin-dock-shade: rgb(24 21 26 / 10%);
       --kelvin-dock-rim: rgb(255 255 255 / 84%);
-    }
-    :root[data-kelvin-appearance="dark"] .kelvin-mobile-dock {
-      --kelvin-glass: rgb(29 23 35 / 53%);
-      --kelvin-orb: rgb(36 26 43 / 57%);
-      --kelvin-dock-edge-light: rgb(232 204 245 / 12%);
-      --kelvin-dock-edge-depth: rgb(25 10 25 / 8%);
-      --kelvin-dock-shade: rgb(0 0 0 / 25%);
-      --kelvin-dock-rim: rgb(255 255 255 / 29%);
     }
     :root:not([data-kelvin-appearance="contrast"]) .kelvin-mobile-dock :is(.kelvin-glass, .kelvin-orb) {
       background-image: linear-gradient(150deg, var(--kelvin-dock-edge-light), transparent 45%, var(--kelvin-dock-edge-depth));
@@ -96,10 +87,8 @@
   }
 }
 
-/* Clear is opt-in for mobile menus, pickers and reference directories.
-   Leave immersive lessons, Proctor, the chart grid and existing canvas
-   controls on their own materials. Accessibility only changes the glass,
-   so a browser preference cannot bring back a second background layer. */
+/* Directory glass is reserved for opt-in mobile menus and pickers.
+   Dense reading, reference tables, and exams have their own material roles. */
 @media (width < 48rem) {
   :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet[data-material="clear"] {
     --kelvin-clear-sheet-tint: rgb(5 6 9 / 54%);
@@ -133,5 +122,105 @@
       --kelvin-clear-sheet-scrim: rgb(0 0 0 / 72%);
       --kelvin-clear-sheet-scrim-blur: none;
     }
+  }
+}
+
+/* Dark glass roles: one veil per surface. Use a quiet top glint rather
+   than a gray panel or a perimeter stroke. Dense grids never blur text
+   underneath sticky cells; their neutral bands are solid and deliberate. */
+:root[data-kelvin-appearance="dark"] {
+  --kelvin-dark-air: rgb(5 6 9 / 28%);
+  --kelvin-dark-reading: rgb(5 6 9 / 52%);
+  --kelvin-dark-chrome: rgb(5 6 9 / 62%);
+  --kelvin-dark-exam: rgb(5 6 9 / 78%);
+  --kelvin-dark-glint: rgb(232 237 255 / 12%);
+  --kelvin-dark-glass-depth: rgb(0 0 0 / 38%);
+  --kelvin-dark-dock-filter: blur(28px) saturate(115%);
+  --kelvin-reference-base: rgb(8 9 13 / 42%);
+  --kelvin-reference-band: rgb(194 205 237 / 5%);
+  --kelvin-reference-pin: #13151b;
+  --kelvin-reference-pin-base: #0b0c10;
+  --kelvin-reference-pin-band: #12141a;
+}
+
+:root[data-kelvin-appearance="dark"] .kelvin-mobile-dock {
+  --kelvin-glass: var(--kelvin-dark-chrome);
+  --kelvin-orb: var(--kelvin-dark-chrome);
+  --kelvin-glass-selected: rgb(232 237 255 / 13%);
+  --kelvin-glass-selected-ink: var(--kelvin-ink);
+}
+/* Match the existing Regular dock rule's specificity, including on Path. */
+:root[data-kelvin-appearance="dark"] .kelvin-mobile-dock :is(.kelvin-glass, .kelvin-orb) {
+  background-image: linear-gradient(155deg, var(--kelvin-dark-glint), transparent 44%);
+  box-shadow: inset 0 1px 1px var(--kelvin-dark-glint),
+    0 .35rem 1.65rem -.45rem var(--kelvin-dark-glass-depth);
+  -webkit-backdrop-filter: var(--kelvin-dark-dock-filter);
+  backdrop-filter: var(--kelvin-dark-dock-filter);
+}
+
+/* Keep Path copy on the canvas. Only the existing card/art planes pick
+   up the new material, and the trail behind them stays visible. */
+:root[data-kelvin-appearance="dark"] .kelvin-trail-unit-card {
+  --kelvin-clear-tint: var(--kelvin-dark-air);
+  --kelvin-clear-edge: var(--kelvin-dark-glint);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-path-canvas-copy :is(.kelvin-heat-preview, .kelvin-path-story-art),
+:root[data-kelvin-appearance="dark"] :is(.kelvin-reading-figure, .kelvin-reading-panel, .kelvin-course-card.kelvin-canvas-card) {
+  background-color: var(--kelvin-dark-air);
+  background-image: linear-gradient(155deg, var(--kelvin-dark-glint), transparent 42%);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-kelvin-appearance="dark"] :is(.kelvin-reading-panel, .kelvin-course-card.kelvin-canvas-card) {
+  background-color: var(--kelvin-dark-reading);
+}
+
+:root[data-kelvin-appearance="dark"] .kelvin-reference-frame {
+  background-color: var(--kelvin-dark-air);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-grid {
+  background-color: var(--kelvin-reference-base);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-table tbody > :is(.kelvin-inset, .kelvin-flat-sheet:nth-child(even)) {
+  background-color: var(--kelvin-reference-band);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-table tbody > :is(.kelvin-flat-card, .kelvin-flat-sheet):nth-child(odd) {
+  background-color: var(--kelvin-reference-base);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-table :is(thead, .kelvin-table-header, .kelvin-table-corner) {
+  background-color: var(--kelvin-reference-pin);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-table .kelvin-table-row:is(.kelvin-flat-card, .kelvin-flat-sheet) {
+  background-color: var(--kelvin-reference-pin-base);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-reference-table .kelvin-table-row.kelvin-inset {
+  background-color: var(--kelvin-reference-pin-band);
+}
+
+/* Closed-book assessment keeps its protective scrim, tool affordances,
+   and opaque answer choices. Only its shell and reading panel change. */
+:root[data-kelvin-appearance="dark"] .kelvin-proctor-sheet {
+  --kelvin-lucent-sheet: var(--kelvin-dark-exam);
+  --kelvin-lucent-shine: var(--kelvin-dark-glint);
+}
+:root[data-kelvin-appearance="dark"] .kelvin-proctor-reading {
+  background-color: var(--kelvin-dark-reading);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-kelvin-appearance="dark"] {
+    --kelvin-dark-air: #101116;
+    --kelvin-dark-reading: #15161b;
+    --kelvin-dark-chrome: #14151b;
+    --kelvin-dark-exam: #0b0c0f;
+    --kelvin-dark-glint: transparent;
+    --kelvin-dark-dock-filter: none;
+    --kelvin-reference-base: #0d0e13;
+    --kelvin-reference-band: #191b22;
   }
 }

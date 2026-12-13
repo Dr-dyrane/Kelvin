@@ -14,14 +14,14 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
   const title = caption ?? (blend ? 'Figure 6: R-454B bubble and dew points' : 'Figure 2: Saturation pressure (psig)');
 
   const wideChart = Boolean(columnLabels);
-  const surfaceFill = T.dark ? (surface === 'sheet' ? 'bg-[#1D1D24]' : 'bg-[#16161A]') : 'bg-white';
+  const surfaceFill = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
-    <div data-study-surface={surface} className={'min-w-0 rounded-2xl p-3 ' + referenceCard(T, surface)}>
+    <div data-study-surface={surface} className={'kelvin-reference-frame min-w-0 rounded-2xl p-3 ' + referenceCard(T, surface)}>
       <div role={wideChart ? 'region' : undefined} tabIndex={wideChart ? 0 : undefined}
         aria-label={wideChart ? 'Scrollable chart' : undefined}
         className={'min-w-0 overflow-x-auto ' + (wideChart ? 'kelvin-table-scroll max-h-[43dvh] overflow-y-auto overscroll-contain' : '')}>
-        <table className={'kelvin-type-caption w-full text-right tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
+        <table className={'kelvin-reference-table kelvin-type-caption w-full text-right tabular-nums ' + (wideChart ? 'border-separate border-spacing-0 whitespace-nowrap' : '')}>
           <caption className="kelvin-type-row-title mb-2 text-left">{title}</caption>
           <thead data-reference-inset className={T.well}><tr>{columns.map((label, i) => (
             <th key={label} scope="col" className={(i ? 'kelvin-weight-medium px-2 py-1.5' : 'kelvin-weight-medium px-2 py-1.5 text-left') +
@@ -48,7 +48,7 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
 export function StudyNotes({ notes, T, surface = 'page' }) {
   if (!notes?.length) return null;
   return (
-    <section data-study-surface={surface} className={'rounded-2xl p-4 ' + referenceCard(T, surface)}>
+    <section data-study-surface={surface} className={'kelvin-reading-panel rounded-2xl p-4 ' + referenceCard(T, surface)}>
       <h3 className="mb-2 kelvin-type-headline">Key study points</h3>
       <ul className="kelvin-type-callout list-disc space-y-2 pl-5">{notes.map(note => <li key={note}>{formatStudyReference(note)}</li>)}</ul>
     </section>
@@ -58,7 +58,7 @@ export function StudyNotes({ notes, T, surface = 'page' }) {
 export function BoilingPointTable({ rows, T }) {
   return <>
       <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO manual, pages 6–7.</p>
-      <table className="w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
+      <table className="kelvin-reference-table w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
         <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>
         <tbody>{rows.map(([name, temp], i) => (
           <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="kelvin-weight-medium px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>

@@ -61,8 +61,8 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
     if (!selected || !header) return;
     container.scrollTop += selected.getBoundingClientRect().top - container.getBoundingClientRect().top - header.offsetHeight;
   }, []);
-  return <div ref={region} className={`max-h-[42dvh] overflow-auto overscroll-contain rounded-2xl px-2 ${T.well}`} tabIndex={0} role="region" aria-label={gas + ' P/T rows'}>
-    <table className="w-full text-start tabular-nums kelvin-type-caption">
+  return <div ref={region} className={`kelvin-reference-grid max-h-[42dvh] overflow-auto overscroll-contain rounded-2xl px-2 ${T.well}`} tabIndex={0} role="region" aria-label={gas + ' P/T rows'}>
+    <table className="kelvin-reference-table w-full text-start tabular-nums kelvin-type-caption">
       <caption className="sr-only">{gas} saturation pressure by temperature</caption>
       <thead className={`sticky top-0 ${T.well}`}><tr><th scope="col" className="py-2 text-start">°F</th>
         {rows[0].readings.map(({ phase }) => <th key={phase} scope="col" className="px-1 py-2 text-start">{phase}</th>)}</tr></thead>

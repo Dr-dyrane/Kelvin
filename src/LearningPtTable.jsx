@@ -28,7 +28,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
 
   return (
     <figure aria-labelledby={id + '-title'} data-study-surface={surface}
-      className={'min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
+      className={'kelvin-reference-frame min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
       <figcaption className="kelvin-copy-group">
         <p className={"kelvin-type-small " + T.muted}>ESCO manual · Study table</p>
         <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
@@ -59,8 +59,8 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
         </dl>
       </div>}
       <div role="region" tabIndex={guide ? undefined : 0} aria-label="Temperature and pressure rows"
-        className={'min-w-0 max-w-full rounded-2xl ' + (guide ? '' : 'max-h-[min(360px,49dvh)] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-offset-2 ') + T.well}>
-        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className={`kelvin-type-caption w-full table-fixed border-separate border-spacing-0 tabular-nums ${guide ? '' : 'min-w-[16rem]'}`}>
+        className={'kelvin-reference-grid min-w-0 max-w-full rounded-2xl ' + (guide ? '' : 'max-h-[min(360px,49dvh)] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-offset-2 ') + T.well}>
+        <table aria-label={title + ' lookup'} aria-describedby={id + '-hint'} className={`kelvin-reference-table kelvin-type-caption w-full table-fixed border-separate border-spacing-0 tabular-nums ${guide ? '' : 'min-w-[16rem]'}`}>
           <thead className="text-left">
             <tr>
               <th scope="col" className={'sticky top-0 kelvin-table-header w-[24%] px-1.5 py-2.5 text-center ' + T.well}>
