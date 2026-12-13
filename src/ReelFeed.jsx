@@ -1,3 +1,4 @@
+import { REELS_LABEL } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
@@ -227,9 +228,9 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
   }
   const hasMore = feed.length > 1;
   return <section className="kelvin-reel-layout min-w-0">
-    <StudyPageHeader title="Reel">
+    <StudyPageHeader title={REELS_LABEL}>
         <div className="kelvin-reel-filter min-w-0">
-          <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise iconOnly side="left" identities={REEL_FILTER_IDENTITIES}
+          <StudyPicker T={T} label="Filter reels" value={filter} onChange={onFilter} concise iconOnly side="left" identities={REEL_FILTER_IDENTITIES}
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
@@ -243,7 +244,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
           </span>
         </button>}
     </StudyPageHeader>
-    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label="Reel feed"
+    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label={REELS_LABEL}
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
       {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3`}>
         <Bookmark size={24} aria-hidden="true" className="mx-auto" />

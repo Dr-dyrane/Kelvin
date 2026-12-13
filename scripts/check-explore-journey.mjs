@@ -44,7 +44,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     };
     const tab = async name => {
       await click(name, page.getByRole('navigation', {name:'Kelvin tabs'}));
-      await page.locator(`main[data-kelvin-tab="${name.toLowerCase()}"]`).waitFor();
+      await page.locator(`main[data-kelvin-tab="${(name === 'Reels' ? 'reel' : name.toLowerCase())}"]`).waitFor();
     };
     const pick = async (trigger, item) => {
       await click(trigger);
@@ -60,7 +60,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const tabs = nav.getByRole('button');
         assert.equal(await tabs.count(), 3);
         assert.deepEqual(await tabs.evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-label'),el.textContent.trim()])),
-          [['Path',''],['Reel',''],['Chart','']]);
+          [['Path',''],['Reels',''],['Chart','']]);
         const dock = await nav.boundingBox();
         assert(Math.abs(dock.x + dock.width / 2 - width / 2) < 2 && dock.width >= width * .65 && dock.width <= width * .71);
         assert(await tabs.evaluateAll(nodes=>nodes.every(el=>el.offsetHeight >= 44 && el.offsetWidth >= 44)));
@@ -122,7 +122,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await button('Choose a lab',lab).getByText('How cooling works').waitFor();
         await button('Path',nav).tap();
         await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
-        await tab('Reel');
+        await tab('Reels');
         await tab('Chart');
         await tab('Path');
         await page.evaluate(()=>scrollTo({ top:0, behavior:'instant' }));
@@ -448,15 +448,15 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await check(lab);
       },
       Reel: async () => {
-        await tab('Reel');
+        await tab('Reels');
         const reelHeader = page.locator('.kelvin-reel-layout > header');
-        const filters = button('Reel filters',reelHeader);
+        const filters = button('Filter reels',reelHeader);
         const nextControl = button('Next reel',reelHeader);
-        await reelHeader.getByRole('heading',{name:'Reel',exact:true}).waitFor();
-        await check(page.getByRole('region',{name:'Reel feed'}));
+        await reelHeader.getByRole('heading',{name:'Reels',exact:true}).waitFor();
+        await check(page.getByRole('region',{name:'Reels'}));
         const firstHeader = await reelHeader.evaluate(el => {
           const title = el.querySelector('h1').getBoundingClientRect();
-          const filter = el.querySelector('[aria-label="Reel filters"]').getBoundingClientRect();
+          const filter = el.querySelector('[aria-label="Filter reels"]').getBoundingClientRect();
           const next = el.querySelector('[aria-label="Next reel"]');
           return { height:el.offsetHeight, width:filter.width, gap:filter.left-title.right,
             aligned: title.top >= filter.top && title.bottom <= filter.bottom,
@@ -468,12 +468,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           firstHeader.aligned && firstHeader.inside && firstHeader.nextHidden && !firstHeader.hint,
           'Only a title and icon-only filter should compete for attention in the opening row: ' + JSON.stringify(firstHeader));
         assert.equal(await filters.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent), 'All reels');
-        await pick('Reel filters',/^Saved/);
-        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Reel filters');
+        await pick('Filter reels',/^Saved/);
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Filter reels');
         assert.match(await filters.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent), /^Saved/);
         await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
         await click('Browse all reels');
-        const feed = page.getByRole('region',{name:'Reel feed'});
+        const feed = page.getByRole('region',{name:'Reels'});
         const first = feed.locator('article').first();
         if (!narrow) {
           // Measure the card in screen space, not just scrollTop. An older
@@ -538,14 +538,14 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await first.locator('[data-answer-outcome="incorrect"]').getAttribute('aria-describedby') !== null, true);
 
         await click('Back to reel',first);
-        await pick('Reel filters',/^Saved/);
+        await pick('Filter reels',/^Saved/);
         assert.equal(await feed.locator('article').count(),1);
         await click('Reel actions',first);
         await click('Unsave reel',dialog('Reel actions'));
         await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
         assert(await button('Browse all reels').evaluate(el => el === document.activeElement), 'Removing the last saved reel should focus the empty-state action');
-        await pick('Reel filters',/^All reels/);
-        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Reel filters');
+        await pick('Filter reels',/^All reels/);
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Filter reels');
         await page.keyboard.press('Tab');
         assert(await nextControl.evaluate(el => el === document.activeElement && getComputedStyle(el).clipPath === 'none'),
           'The keyboard can reveal Next without adding permanent header chrome');

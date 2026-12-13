@@ -93,7 +93,7 @@ try {
     await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Cycle, chart & gauges');
     console.log(`PASS ${width}px Cycle guide: P/T table, short pull, Back, swipe close and return focus`);
     const nav=page.getByRole('navigation',{name:'Kelvin tabs'});
-    for (const [tab,trigger,name] of [['Reel','Reel actions','Reel actions'], ['Chart','Chart guide','How to read the chart']]) {
+    for (const [tab,trigger,name] of [['Reels','Reel actions','Reel actions'], ['Chart','Chart guide','How to read the chart']]) {
       await nav.getByRole('button',{name:tab,exact:true}).tap();
       const opener=page.getByRole('button',{name:trigger,exact:true}).first();
       await opener.tap();
