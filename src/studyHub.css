@@ -37,25 +37,6 @@
     block-size: fit-content;
   }
 
-  /* On phones this menu needs one glass plane, not a card inside a sheet. */
-  @media (width < 48rem) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
-    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet.kelvin-study-menu {
-      --kelvin-lucent-sheet: rgb(5 6 9 / 57%);
-      --kelvin-lucent-shine: transparent;
-      box-shadow: inset 0 1px 1px rgb(232 237 255 / 15%), 0 1rem 4rem rgb(0 0 0 / 35%);
-      -webkit-backdrop-filter: blur(16px) saturate(115%);
-      backdrop-filter: blur(16px) saturate(115%);
-    }
-    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet.kelvin-study-menu::backdrop {
-      background: rgb(3 4 6 / 44%);
-      -webkit-backdrop-filter: blur(8px) saturate(105%);
-      backdrop-filter: blur(8px) saturate(105%);
-    }
-    :root[data-kelvin-appearance="dark"] .kelvin-study-menu .kelvin-sheet-directory {
-      background: transparent;
-    }
-  }
-
   .kelvin-appearance-previews {
     --kelvin-radius-selection-tile: .625rem;
     --kelvin-selection-radius: var(--kelvin-radius-selection-tile);
@@ -223,3 +204,41 @@
   .kelvin-personal-sidebar { overflow-y: auto; overscroll-behavior: contain; }
 }
 
+
+/* Keep the one-plane layout even if the browser does not report its
+   contrast preference. Accessibility only changes the glass material. */
+@media (width < 48rem) {
+  :root[data-kelvin-appearance="dark"] .kelvin-study-hub-glass {
+    --kelvin-study-hub-tint: rgb(5 6 9 / 54%);
+    --kelvin-study-hub-scrim: rgb(3 4 6 / 42%);
+    --kelvin-study-hub-blur: blur(18px) saturate(115%);
+    --kelvin-study-hub-scrim-blur: blur(7px) saturate(105%);
+    --kelvin-muted: #b4b4be;
+    background: var(--kelvin-study-hub-tint);
+    box-shadow: inset 0 1px 1px rgb(232 237 255 / 16%), 0 1rem 4rem rgb(0 0 0 / 32%);
+    -webkit-backdrop-filter: var(--kelvin-study-hub-blur);
+    backdrop-filter: var(--kelvin-study-hub-blur);
+  }
+
+  :root[data-kelvin-appearance="dark"] .kelvin-study-hub-glass::backdrop {
+    background: var(--kelvin-study-hub-scrim);
+    -webkit-backdrop-filter: var(--kelvin-study-hub-scrim-blur);
+    backdrop-filter: var(--kelvin-study-hub-scrim-blur);
+  }
+
+  :root[data-kelvin-appearance="dark"] .kelvin-study-hub-glass :is(.kelvin-sheet-directory, .kelvin-study-profile) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root[data-kelvin-appearance="dark"] .kelvin-study-hub-glass {
+      --kelvin-study-hub-tint: #0b0c0f;
+      --kelvin-study-hub-blur: none;
+    }
+    :root[data-kelvin-appearance="dark"] .kelvin-study-hub-glass::backdrop {
+      --kelvin-study-hub-scrim: rgb(0 0 0 / 72%);
+      --kelvin-study-hub-scrim-blur: none;
+    }
+  }
+}

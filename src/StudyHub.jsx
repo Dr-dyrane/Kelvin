@@ -195,7 +195,7 @@ function StudyProgress({ T, tracks, best, scores, week }) {
 
 function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, openAppearance, openReminders, openBackup, openProgressSettings, openOfflineAudio }) {
   return <div className="kelvin-study-flow">
-    <StudySection T={T} aria-label="Study profile">
+    <StudySection T={T} className="kelvin-study-profile" aria-label="Study profile">
       <StudyBlockHeading T={T} identity="profile" compact quiet heading="h3" title="Study profile" />
       <label className="block kelvin-type-label">Name <span className={T.sub}>(optional)</span>
         <input className={input} value={profile.name} maxLength={40} onChange={event => setProfile({ ...profile, name: event.target.value })} autoComplete="off" />
@@ -339,5 +339,5 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   </div>;
   const compact = ['menu', 'progressSettings', 'resetProgress'].includes(page);
   if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} className={page === 'menu' ? 'kelvin-study-menu' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={back}>{content}</ChoiceSheet>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} className={page === 'menu' ? 'kelvin-study-menu kelvin-study-hub-glass' : page === 'settings' ? 'kelvin-study-hub-glass' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={back}>{content}</ChoiceSheet>;
 }
