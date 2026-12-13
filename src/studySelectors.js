@@ -1,3 +1,4 @@
+import { REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
 import { formatStudyReference } from './studyCopy.js';
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
 import { EXAM_BANK } from './examBank.js';
@@ -48,9 +49,16 @@ export function selectStories(dueList, missedIds, human) {
 }
 
 export function selectReelFeed(reelFilter, savedBeats) {
-  const base = reelFilter === 'Intro' ? REEL_BEATS.filter((b) => b.num <= 8) : reelFilter === 'Core' ? REEL_BEATS.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? REEL_BEATS.filter((b) => savedBeats.includes(b.id)) : REEL_BEATS;
+  const all = [...REEL_BEATS, ...REEL_REINFORCEMENT];
+  const base = reelFilter === 'Intro' ? all.filter((b) => b.num <= 8) : reelFilter === 'Core' ? all.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? all.filter((b) => savedBeats.includes(b.id)) : all;
   const out = [];
-  base.forEach((b, i) => { out.push({ type: 'beat', beat: b }); if ((i + 1) % 4 === 0) out.push({ type: 'gate', gateId: `g_${i}`, gate: REFLEX_GATES[Math.floor(i / 4) % REFLEX_GATES.length] }); });
+  base.forEach((beat, i) => {
+    out.push({ type: 'beat', beat });
+    if ((i + 1) % 4 !== 0) return;
+    const index = Math.floor(i / 4);
+    const review = REEL_REINFORCEMENT_GATES[index - Math.floor(REEL_BEATS.length / 4)];
+    out.push({ type: 'gate', gateId: `g_${i}`, gate: REFLEX_GATES[index % REFLEX_GATES.length], review });
+  });
   return out;
 }
 

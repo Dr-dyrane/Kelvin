@@ -113,3 +113,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Study menu and Settings sheet return (v314)
 - Back returns to the exact row that opened the next view, including Appearance, Reminders, Offline audio, Study progress and the My Study progress report. It keeps the parent sheet’s place instead of sending the learner to the title. Close still exits to the original launcher.
 - Cancelling Reset study progress returns to the reset row; no progress, notification settings or display preferences were changed by the verification.
+
+## Reels library (v315)
+- Added 14 original, illustrated Core reinforcement cards and four quick gates. The first 30 cards, filters, dock, toolbar and gestures are unchanged. New reels use a distinct Learn/Exam explanation, a separate recall prompt, and stable Save IDs.
+- New illustrations reuse Kelvin’s own related figures. Until matching recordings exist, new cards have no Read aloud action; narration on the original 30 cards remains available. This feed does not write scores or add questions to the certification practice bank.

@@ -43,8 +43,9 @@ function ReelFeedback({ T, answered, correct, why }) {
 
 function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
   const gateIndex = Math.floor(Number(entry.gateId.slice(2)) / 4);
+  const [learn, exam, reason] = entry.review ?? [];
   const [prompt, ...options] = lens === 'exam'
-    ? entry.gate : HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
+    ? exam ?? entry.gate : learn ?? HUMAN_REEL_CHECKS[gateIndex % HUMAN_REEL_CHECKS.length];
   return <article tabIndex={-1} className={`kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex flex-col justify-center gap-4`}>
     <header className="kelvin-copy-heading kelvin-story-copy">
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
@@ -53,7 +54,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
     {options.map((label, index) => <AnswerChoice T={T} outcome={answerOutcome(selected !== undefined, index === 0, selected === index)} key={label} aria-pressed={selected === index}
       onClick={() => { onChoose(index); index === 0 ? sfx.ok() : sfx.err(); }}
       className={choice}>{label}</AnswerChoice>)}
-    <ReelFeedback T={T} answered={selected !== undefined} correct={selected === 0} why={reelGateWhy(gateIndex)} />
+    <ReelFeedback T={T} answered={selected !== undefined} correct={selected === 0} why={reason ?? reelGateWhy(gateIndex)} />
   </article>;
 }
 
@@ -81,11 +82,11 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const showLive = LIVE_REEL_CHAPTERS.has(beat.num);
   const hasDiagram = showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
-  const narration = coreNarrationId(beat.id, lens);
+  const narration = beat.artId ? null : coreNarrationId(beat.id, lens);
   const reference = formatStudyReference(beat.page);
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
-  const takeaway = lens === 'exam' ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
+  const takeaway = lens === 'exam' || beat.artId ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); };
   const rail = !quiz && <div className="kelvin-reel-card-actions" role="group" aria-label="Reel shortcuts">
     {isEquipment
@@ -94,8 +95,8 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         aria-haspopup="dialog" aria-expanded={diagram} onClick={() => { sfx.tap(); setDiagram(true); }} className="kelvin-reel-diagram" />}
     <ReelShortcut label="Manual notes" icon={BookOpen} aria-haspopup="dialog"
       onClick={event => { sfx.tap(); onManual(event.currentTarget); }} />
-    <StudyNarration key={narration} id={narration} T={T} label="Read aloud" onCaption={setCaption}
-      control={({ active, text, toggle }) => <ReelShortcut label={text} icon={active ? Pause : Volume2} onClick={toggle} />} />
+    {narration && <StudyNarration key={narration} id={narration} T={T} label="Read aloud" onCaption={setCaption}
+      control={({ active, text, toggle }) => <ReelShortcut label={text} icon={active ? Pause : Volume2} onClick={toggle} />} />}
     <ReelShortcut label={saved ? 'Unsave reel' : 'Save reel'} icon={Bookmark} filled={saved} onClick={onSave} />
   </div>;
   return <article tabIndex={-1} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
@@ -119,10 +120,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
         <AnswerChoice T={T} outcome={answerOutcome(pick !== null, option.ok, pick === index)} key={option.item} aria-pressed={pick === index}
           className={choice}
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
-      <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
+      <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={beat.why ?? REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-reel-reading">
       <div className="kelvin-reel-visual kelvin-canvas-art">
-        <div className="kelvin-reel-art"><StudyIllustration id={beat.id} /></div>
+        <div className="kelvin-reel-art"><StudyIllustration id={beat.artId ?? beat.id} /></div>
       </div>
       <div className="kelvin-reel-footer">
         <div className="kelvin-reel-copy">

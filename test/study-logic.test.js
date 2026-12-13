@@ -4,6 +4,8 @@ import { CHAPTERS, CORE_PATH } from '../src/syllabus.js';
 import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { REFRIGERANTS } from '../src/refrigerants.js';
 import { studySection, STUDY_TABS } from '../src/studyNavigation.js';
+import { illustrationFor } from '../src/illustrationCatalog.js';
+import { REEL_REINFORCEMENT } from '../src/reelLessons.js';
 import { selectStudyProgress, selectReelFeed, selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { finishLesson, lessonStatus, readyForReview, reviewLesson } from '../src/lessonProgress.js';
 
@@ -49,10 +51,27 @@ test('Lab belongs to Path without adding a fourth primary tab', () => {
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {
   const feed = selectReelFeed('All', []);
   assert.equal(feed[0].beat.num, 2);
-  assert.equal(feed.filter((x) => x.type === 'beat').length, 30);
-  assert.equal(feed.filter((x) => x.type === 'gate').length, 7);
+  assert.equal(feed.filter((x) => x.type === 'beat').length, 44);
+  assert.equal(feed.filter((x) => x.type === 'gate').length, 11);
   for (let i = 4; i < feed.length; i += 5) assert.equal(feed[i].type, 'gate');
   assert.equal(selectReelFeed('Saved', [feed[0].beat.id])[0].beat.id, feed[0].beat.id);
+});
+
+
+test('Extra Reels resolve to existing illustrations, and keep stable saves', () => {
+  const all = selectReelFeed('All', []);
+  const beats = all.filter(({ type }) => type === 'beat').map(({ beat }) => beat);
+  assert.equal(new Set(beats.map(({ id }) => id)).size, beats.length);
+  assert.deepEqual(beats.slice(30), REEL_REINFORCEMENT);
+  for (const beat of REEL_REINFORCEMENT) {
+    assert(illustrationFor({ id: beat.artId }));
+    assert.notEqual(beat.sTitle, beat.eTitle);
+    assert(beat.qOpts.length >= 2 && new Set(beat.qOpts).size === beat.qOpts.length);
+    const filter = beat.num <= 8 ? 'Intro' : 'Core';
+    assert(selectReelFeed(filter, []).some(entry => entry.beat?.id === beat.id));
+    assert.equal(selectReelFeed('Saved', [beat.id])[0].beat.id, beat.id);
+  }
+  assert.equal(all.filter(entry => entry.review).length, 4);
 });
 
 test('directory and Search keep their own public filters without duplicating data', () => {

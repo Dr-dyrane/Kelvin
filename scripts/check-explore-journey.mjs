@@ -583,6 +583,33 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await pick('Choose a diagram',/manifold/i);
         await check(lab);
       },
+      'Reel library': async () => {
+        await tab('Reels');
+        const feed = page.getByRole('region',{name:'Reels'});
+        const extra = feed.locator('article').filter({has:page.getByRole('heading',{name:'What goes in the compressor?',exact:true})});
+        await extra.getByRole('heading',{name:'What goes in the compressor?'}).scrollIntoViewIfNeeded();
+        await check(feed);
+        assert.equal(await extra.getByRole('button',{name:'Read aloud'}).count(),0,'Unrecorded narration never renders an audio control');
+        await click('Diagram',extra);
+        await check(dialog('Live diagram'));
+        await close(dialog('Live diagram'));
+        await click('Save reel',extra);
+        await button('Unsave reel',extra).waitFor();
+        await click('Check yourself',extra);
+        const quiz = feed.locator('article').filter({has:page.getByRole('heading',{name:'What should enter the compressor from the indoor coil?',exact:true})});
+        await click('Low-pressure vapor',quiz);
+        await quiz.getByRole('status').getByText(/That’s right/).waitFor();
+        await click('Back to reel',quiz);
+        await page.reload();
+        await tab('Reels');
+        await feed.getByRole('heading',{name:'What goes in the compressor?'}).waitFor();
+        const saved = feed.locator('article').filter({has:page.getByRole('heading',{name:'What goes in the compressor?',exact:true})});
+        await button('Unsave reel',saved).waitFor();
+        await page.evaluate(() => localStorage.setItem('kelvin_lens_v41',JSON.stringify('exam')));
+        await page.reload();
+        await tab('Reels');
+        await feed.getByRole('heading',{name:'Compressor suction',exact:true}).waitFor();
+      },
       Reel: async () => {
         await tab('Reels');
         const reelHeader = page.locator('.kelvin-reel-layout > header');
