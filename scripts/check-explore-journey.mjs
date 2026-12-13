@@ -131,6 +131,56 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await check(all().last());
         await close();
       },
+      'Path layout': async () => {
+        await tab('Path');
+        const trail = page.getByRole('region',{name:'Learning trail'});
+        const toolbar = trail.locator('.kelvin-path-trail-bar');
+        const buttons = toolbar.getByRole('button');
+        assert.deepEqual(await buttons.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label'))),
+          ['Study options','Cycle, chart & gauges','Open Core trail index']);
+        const measures = await buttons.evaluateAll(nodes=>nodes.map(el=>({ x:el.getBoundingClientRect().x, y:el.getBoundingClientRect().y, h:el.offsetHeight })));
+        assert(measures.every((item,i)=>Math.abs(item.y-measures[0].y)<2 && item.h>=44 && (!i || item.x>measures[i-1].x)));
+        const newHeight=await page.locator('.kelvin-path-hero-page').evaluate(el=>el.offsetHeight);
+        if (!narrow) {
+          await page.waitForTimeout(350);
+          const heat=await page.locator('.kelvin-heat-preview').boundingBox(), x=heat.x+heat.width*.5, y=heat.y+heat.height*.68;
+          await page.evaluate(()=>{
+            const frames=[]; let id;
+            const read=()=>{frames.push(scrollY);id=requestAnimationFrame(read);}; read();
+            window.endPathTrace=()=>{cancelAnimationFrame(id);return frames;};
+          });
+          const touch=await context.newCDPSession(page);
+          try {
+            await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+            for(let i=1;i<=8;i++){
+              await page.waitForTimeout(26);
+              await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*9}]});
+            }
+            await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await page.waitForFunction(()=>{
+              const line=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+              return Math.abs(document.querySelector('[data-path-stop]').getBoundingClientRect().top-line)<3;
+            });
+            const frames=await page.evaluate(()=>window.endPathTrace());
+            assert(frames.every((value,i)=>!i || value>=frames[i-1]-2), 'short swipe must not tug backward');
+          } finally { await touch.detach(); }
+        }
+        await page.evaluate(()=>{
+          localStorage.setItem('kelvin_lens_v41',JSON.stringify('exam'));
+          localStorage.setItem('kelvin_lesson_drafts_v41',JSON.stringify({ch5:{kind:'classic',step:1,updatedAt:Date.now()}}));
+        });
+        await page.reload();await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
+        const resume=page.locator('.kelvin-path-hero-stage[data-compact]');
+        await button('Continue lesson',resume).waitFor();
+        await resume.getByText('Chapter 5 · Step 2').waitFor();
+        await check(resume);
+        if(!narrow){
+          assert(await resume.locator('.kelvin-path-hero-page').evaluate(el=>el.offsetHeight) < newHeight*.8);
+          const checkpoint=await trail.locator('[data-path-stop]').first().boundingBox();
+          const dock=await page.getByRole('navigation',{name:'Kelvin tabs'}).boundingBox();
+          assert(checkpoint.y+44<dock.y,'the first lesson has a readable preview above the dock');
+        }
+      },
       Search: async () => {
         const opener = button('Search Kelvin');
         await opener.focus();

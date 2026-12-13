@@ -11,7 +11,7 @@
   @media not (prefers-reduced-transparency: reduce) {
     /* Light dock keeps its existing optical edge. */
     :root:not([data-kelvin-appearance="contrast"]) .kelvin-mobile-dock {
-      --kelvin-glass: rgb(255 255 255 / 44%);
+      --kelvin-glass: rgb(255 255 255 / 39%);
       --kelvin-orb: rgb(255 255 255 / 57%);
       --kelvin-dock-edge-light: rgb(255 255 255 / 21%);
       --kelvin-dock-edge-depth: rgb(146 92 138 / 5%);
@@ -136,7 +136,7 @@
   --kelvin-dark-glint: rgb(232 237 255 / 12%);
   --kelvin-dark-glass-depth: rgb(0 0 0 / 38%);
   --kelvin-dark-dock-filter: blur(28px) saturate(132%);
-  --kelvin-dark-dock-fill: rgb(5 6 9 / 45%);
+  --kelvin-dark-dock-fill: rgb(5 6 9 / 37%);
   --kelvin-reference-base: rgb(8 9 13 / 42%);
   --kelvin-reference-band: rgb(194 205 237 / 5%);
   --kelvin-reference-pin: #13151b;

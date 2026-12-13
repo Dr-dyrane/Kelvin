@@ -7,7 +7,7 @@ import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
+import { StudyBlockHeading, StudyTool, StudyTools, beatCopy } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
 function MissionHelp({ onGuide }) {
@@ -43,7 +43,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
         {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
       </p>
     </StudyBlockHeading>
-    {paged && checkpoint && <PathChapterArt T={T} chapter={checkpoint} type />}
+    {paged && !progress.resuming && checkpoint && <PathChapterArt T={T} chapter={checkpoint} type />}
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
     </MissionAction>
@@ -52,7 +52,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, lens, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -61,6 +61,12 @@ export default function PathMissionCard({ T, focus, label, resumed, step, action
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
+  const pendingBeat = chapter.beats?.[step];
+  const resumeTitle = draft?.kind === 'course-mission'
+    ? (step === 2 ? 'Try a new example' : step === 1 ? 'Read the explanation' : course?.title)
+    : pendingBeat?.kind === 'teach' ? beatCopy(pendingBeat, lens)[0]
+    : pendingBeat?.kind === 'link' ? 'Quick match'
+    : 'Practice check';
   if (basicsPrimary) return <MissionFrame>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes.</p>
@@ -90,11 +96,12 @@ export default function PathMissionCard({ T, focus, label, resumed, step, action
           {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
             : complete ? handoff.detail
             : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
-            : resumed ? `Chapter ${chapter.num} · Step ${step + 1}`
+            : resumed ? resumeTitle ?? `Step ${step + 1}`
             : course ? course.hook
             : first ? 'See what makes one AC a small appliance.'
             : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
         </p>
+        {resumed && !recall && !complete && <p className={`kelvin-type-small ${T.muted}`}>Chapter {chapter.num} · Step {step + 1}</p>}
       </StudyBlockHeading>
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}

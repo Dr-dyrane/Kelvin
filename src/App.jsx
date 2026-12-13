@@ -5,7 +5,7 @@ import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
-  WifiOff
+  Gauge, SlidersHorizontal, WifiOff
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
@@ -28,7 +28,7 @@ import { studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import MobileDock, { StudyNavIcon, useCompactStudyChrome } from './MobileDock.jsx';
-import { GlassSelection, PageFrame, LensSwitch, beatCopy, StudyTool } from './learningUI.jsx';
+import { GlassSelection, PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
 import FirstVisit from './FirstVisit.jsx';
@@ -49,7 +49,7 @@ import { recallSection, recallTitle } from './recallCases.js';
 import { typeRecallId } from './learningRecall.js';
 import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
-import PathTrail, { TrailIndex } from './PathTrail.jsx';
+import PathTrail, { TrailIndex, TrailTool } from './PathTrail.jsx';
 import { PathStart } from './PathStart.jsx';
 import PathHeroStack from './PathHeroStack.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
@@ -811,14 +811,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {tab === 'path' && (
           <PageFrame tab="path">
             <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} onLab={openLab} />
-            <PathHeroStack hero={<>
+            <PathHeroStack compact={typeTrail ? Boolean(trailProgress.resuming) : Boolean(resumed && !basicsPrimary)} hero={<>
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
                   actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
                   onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
               ) : <>
                 <PathMissionCard T={T} paged={!wide} focus={focus} label={missionLabel}
-                  chapter={missionTarget} resumed={resumed} step={drafts[missionTarget.id]?.step ?? 0}
+                  chapter={missionTarget} resumed={resumed} lens={lens} step={drafts[missionTarget.id]?.step ?? 0}
                   actionRef={pathAction}
                   onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
                   onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
@@ -1032,9 +1032,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
 function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onWalkthrough }) {
   return <header className="kelvin-path-trail-bar">
+    <TrailTool icon={SlidersHorizontal} aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</TrailTool>
+    {onWalkthrough && <TrailTool icon={Gauge} aria-haspopup="dialog" aria-label="Cycle, chart & gauges" onClick={onWalkthrough}>Cycle guide</TrailTool>}
     <TrailIndex {...{ T, title, units, labels, unitLabels, mastery }} />
-    <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
-    {onWalkthrough && <StudyTool identity="ptTable" aria-haspopup="dialog" onClick={onWalkthrough}>Cycle, chart &amp; gauges</StudyTool>}
   </header>;
 }
 

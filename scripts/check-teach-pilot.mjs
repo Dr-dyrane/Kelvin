@@ -197,7 +197,7 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     assert.equal(await page.evaluate(()=>scrollY),rootScroll);
     await click(/^Close/,guide);
     await guide.waitFor({state:'detached'});
-    await page.waitForFunction(()=>document.activeElement?.textContent.includes('Cycle, chart & gauges'));
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label') === 'Cycle, chart & gauges');
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),BASICS_PROGRESS_KEY),before);
     await click('Start basics');
     const basics=view('Refrigeration basics');

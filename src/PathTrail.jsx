@@ -1,6 +1,6 @@
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Flag } from 'lucide-react';
+import { Flag, ListOrdered } from 'lucide-react';
 import { PathChapterArt } from './PathStart.jsx';
 import { UnitFieldGuideHeader } from './UnitFieldGuide.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -24,6 +24,13 @@ const chapterIdentity = chapter => chapter.identity ?? WAYPOINTS[chapter.num - 1
 const chapterLabel = (chapter, labels) => labels?.[chapter.num - 1] ?? chapter.label;
 const checkpointId = id => `kelvin-path-checkpoint-${id}`;
 
+export function TrailTool({ icon: Icon, children, ...props }) {
+  return <button type="button" className="kelvin-trail-tool kelvin-choice-press kelvin-type-small" {...props}>
+    <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+    <span>{children}</span>
+  </button>;
+}
+
 export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
   const [open, setOpen] = useState(false);
   const opener = useRef(null);
@@ -39,10 +46,10 @@ export function TrailIndex({ T, title, units, labels, unitLabels, mastery }) {
   }
   return <>
     <h2 className="kelvin-path-index-title">
-      <StudyTool identity="specialties" aria-haspopup="dialog" aria-expanded={open}
+      <TrailTool icon={ListOrdered} aria-haspopup="dialog" aria-expanded={open}
         aria-label={`Open ${title} index`} onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
-        {title} <NavigationGlyph direction="picker" size={13} />
-      </StudyTool>
+        {title}
+      </TrailTool>
     </h2>
     <ChoiceSheet material="clear" T={T} open={open} side="right" studyHeight label={`${title} index`} returnFocusRef={opener} onClose={() => setOpen(false)}>
       <p className={`kelvin-type-caption ${T.sub}`}>Choose a lesson to jump to its card.</p>

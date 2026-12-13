@@ -3,7 +3,7 @@ import { useIso } from './appHooks.js';
 
 // The browser scrolls the trail normally. A bounded sticky stage holds the
 // hero only long enough for the trail to pass over it.
-export default function PathHeroStack({ hero, children }) {
+export default function PathHeroStack({ hero, children, compact = false }) {
   const stageRef = useRef(null);
   const heroRef = useRef(null);
   const sheetRef = useRef(null);
@@ -67,7 +67,7 @@ export default function PathHeroStack({ hero, children }) {
   }, []);
 
   return <>
-    <div className="kelvin-path-hero-stage" ref={stageRef}>
+    <div className="kelvin-path-hero-stage" data-compact={compact || undefined} ref={stageRef}>
       <div className="kelvin-path-hero-page" ref={heroRef}>{hero}</div>
     </div>
     <section className="kelvin-path-sheet" aria-label="Learning trail" ref={sheetRef}>{children}</section>
