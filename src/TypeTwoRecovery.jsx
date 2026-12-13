@@ -3,7 +3,7 @@ import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
 import { PASSIVE_RECOVERY_EXAMPLE } from './typeTwoServiceRules.js';
-import { TYPE_II_COMPRESSOR_EXAMPLE } from './typeTwoSafety.js';
+import { TYPE_II_COMPRESSOR_EXAMPLE, TYPE_II_CRANKCASE_EXAMPLE } from './typeTwoSafety.js';
 import { SegmentedSwitch } from './learningUI.jsx';
 import { RECOVERY_COLUMNS, RECOVERY_ROWS, RECOVERY_WORKED_CELL, TYPE_II_TABLE_ONE } from './typeTwoRecovery.js';
 
@@ -57,6 +57,7 @@ function RecoveryFinishExample({ T }) {
     <h3 className="kelvin-type-headline">The needle moved back</h3>
     <p className={`kelvin-type-callout ${T.sub}`}>In a classroom case, both liquid and vapor are present. With approved equipment that supports both, taking out the bulk liquid first saves time. Vapor still needs to come out.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>The target is 10 in. Hg vacuum. After the recovery machine is isolated, the gauge moves from 10 to 8 in. Hg vacuum. A smaller vacuum reading means pressure went up. Refrigerant still boiling out of liquid or oil is one possibility.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>A cooler receiving cylinder can have lower pressure, so the recovery machine has less pressure to push against. This is why cylinder temperature can affect speed. Follow equipment limits; this is not an instruction to heat or cool equipment in the field.</p>
     <p className="kelvin-type-callout">Don’t open the circuit on the first reading. Verify the applicable target again using the approved procedure.</p>
     <p className={`kelvin-type-caption ${T.sub}`}>Before recovery, check the refrigerant label and make sure the correct cylinder has enough capacity left for the charge. When changing refrigerants, use a separate cylinder and clear the recovery equipment as its manufacturer directs—even if one refrigerant is an ingredient in the other.</p>
     <a className="inline-flex min-h-11 items-center underline kelvin-type-caption"
@@ -119,6 +120,7 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
       </StudyDisclosure>
       <TypeTwoSafetyExample T={T} example={PASSIVE_RECOVERY_EXAMPLE} />
       <TypeTwoSafetyExample T={T} example={TYPE_II_COMPRESSOR_EXAMPLE} />
+      <TypeTwoSafetyExample T={T} example={TYPE_II_CRANKCASE_EXAMPLE} />
       <StudyDisclosure T={T} label="Compare recovery machine dates" shortcut="ptTable">
         <RecoveryTableReference T={T} />
       </StudyDisclosure>

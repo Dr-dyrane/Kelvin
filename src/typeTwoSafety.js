@@ -43,3 +43,18 @@ export const TYPE_II_IDENTIFICATION_EXAMPLE = Object.freeze({
   source: 'https://www.epa.gov/sites/default/files/2017-09/documents/hurricane_season_appliance_disposal.pdf#page=4',
   sourceLabel: 'EPA recovery guidance for unidentified refrigerant',
 });
+
+export const TYPE_II_CRANKCASE_EXAMPLE = Object.freeze({
+  title: 'Why warm the oil?',
+  groupLabel: 'Worked crankcase heater example',
+  setup: 'A rooftop unit sits off through a cold night. Refrigerant can move to its cold compressor and dissolve in the oil. That movement while the unit is off is called refrigerant migration.',
+  decision: 'Where the equipment calls for one, the crankcase heater keeps the oil warm enough to limit that buildup. Oil diluted by refrigerant does not protect moving parts as well, and it can foam on startup.',
+  takeaway: 'The heater protects the oil while the compressor is off. A suction accumulator is different: it protects against liquid returning through the suction line.',
+  check: {
+    prompt: 'A second unit has been off for hours. Which part is meant to limit refrigerant collecting in the compressor oil during that time?',
+    options: [[false, 'The suction accumulator'], [true, 'The crankcase heater']],
+    explanation: 'The crankcase heater limits off-cycle migration into the oil. The suction accumulator intercepts liquid coming back through the suction line.',
+  },
+  source: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1182#page=10',
+  sourceLabel: 'Copeland application guide: refrigerant migration',
+});

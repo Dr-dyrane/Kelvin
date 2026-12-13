@@ -436,6 +436,30 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoCompressor(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type II ·/,lesson);
+      await click(/^Find the right row/,lesson);
+      await click(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson);
+      await click('When the needle moves back',lesson);
+      const recovery=view('When the needle moves back');
+      await recovery.getByText(/cooler receiving cylinder can have lower pressure/).waitFor();
+      await fit(recovery,'Type II pressure difference');await close(recovery);
+      const title='Why warm the oil?';
+      const opener=button(title,lesson);
+      await opener.focus();await opener.press('Enter');
+      const sheet=view(title);
+      await sheet.getByRole('region',{name:'Worked crankcase heater example'}).getByText(/called refrigerant migration/).waitFor();
+      await click('The suction accumulator',sheet);
+      await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('The crankcase heater',sheet);
+      await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(sheet,'Type II crankcase heater');await close(sheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Why warm the oil?');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -474,6 +498,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II classification',typeTwoClassification],
       ['Type II leak inspections',typeTwoInspections],
       ['Type II records',typeTwoRecords],
+      ['Type II compressor',typeTwoCompressor],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.
