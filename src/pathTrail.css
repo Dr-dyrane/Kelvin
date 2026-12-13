@@ -282,20 +282,6 @@
     [data-path-chrome="controls"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start {
       inset-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem);
     }
-    @media (width < 360px) {
-      /* Keep the selected track legible when text is enlarged on small phones. */
-      .kelvin-path-start .kelvin-turn-glyph .kelvin-identity-orb {
-        inline-size: 27px;
-        block-size: 27px;
-      }
-      .kelvin-path-start .kelvin-track-progress > svg { display: none; }
-      .kelvin-path-start > button[aria-expanded] > span:nth-child(2) > span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .kelvin-path-start .kelvin-path-lab { padding-inline: .5rem; }
-    }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-stage {
       display: block;
       margin-block-start: var(--kelvin-gap-related);
@@ -496,15 +482,6 @@
 @keyframes kelvin-path-art-glide {
   from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 17px, -60px) rotateY(var(--kelvin-path-art-yaw, 0deg)); }
   to { transform: perspective(560px) translate3d(0, 0, 0) rotateY(0deg); }
-}
-
-@layer utilities {
-  @media (width < 360px) {
-    .kelvin-path-start > button[aria-expanded] {
-      gap: .25rem;
-      padding-inline: .5rem;
-    }
-  }
 }
 
 @keyframes kelvin-path-chrome-reveal {

@@ -69,3 +69,32 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+
+/* Keep the labels, then let nonessential decoration yield to larger text. */
+.kelvin-path-start { container: path-track / inline-size; }
+.kelvin-path-start .kelvin-picker-copy {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.kelvin-path-lab { flex-shrink: 0; }
+.kelvin-heat-preview { container: path-heat / inline-size; }
+.kelvin-heat-preview > div {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  overflow-wrap: normal;
+  align-items: baseline;
+}
+@container path-track (width < 21rem) {
+  .kelvin-path-start > button { column-gap: .25rem; padding-inline: .5rem; }
+  .kelvin-path-start .kelvin-turn-glyph .kelvin-identity-orb { inline-size: 27px; block-size: 27px; }
+  .kelvin-path-start .kelvin-track-progress > svg { display: none; }
+}
+@container path-track (width < 14rem) {
+  .kelvin-path-start .kelvin-track-progress { padding-inline-start: 0; }
+  /* The full count remains available to assistive technology. */
+  .kelvin-path-start .kelvin-track-progress > span[aria-hidden] { display: none; }
+}
+@container path-heat (width < 12rem) {
+  .kelvin-heat-preview > div { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
+  .kelvin-heat-preview > div > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}

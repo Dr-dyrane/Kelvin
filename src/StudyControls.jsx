@@ -76,7 +76,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         <span ref={turn.ref} className="kelvin-turn-glyph" aria-hidden="true">
           {!iconOnly && currentIdentity ? <IdentityOrb T={T} identity={currentIdentity} compact /> : <Icon size={17} />}
         </span>
-        <span className={iconOnly ? "sr-only" : "min-w-0 flex-1"}>
+        <span className={iconOnly ? "sr-only" : "kelvin-picker-copy min-w-0 flex-1"}>
           {!concise && <span aria-hidden="true" className={`block kelvin-type-caption ${T.sub}`}>{label}</span>}
           <span id={currentId} className={`block min-w-0 break-words kelvin-type-label ${shortLabel ? 'kelvin-picker-full-label' : ''}`}>{selected?.[1] ?? 'Choose an option'}</span>
           {shortLabel && <span aria-hidden="true" className="kelvin-picker-short-label kelvin-type-label">{shortLabel}</span>}
