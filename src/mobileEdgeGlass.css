@@ -64,6 +64,7 @@
   }
   [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header::before {
     inset-block-start: calc(0px - var(--kelvin-reel-toolbar-top, 0px));
+    inset-block-end: calc(100% - .75rem);
   }
   .kelvin-home-edge-wash,
   .kelvin-mobile-header::before,

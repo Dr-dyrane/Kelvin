@@ -83,3 +83,5 @@ For each affected view, record the visible response and user control, not the nu
 - Type I explanation and check remain scrollable without horizontal overflow. Type completion is the next concrete candidate: it repeats the full section outline between Next lesson and the optional practice case, even though Back already returns to that outline.
 
 - v302: In Reels, the bare shortcuts overlap the right edge of the artwork plane, not a separate column. The drawing keeps a clear margin around the icons; its caption and answers stay below. Icons are 20px and takeaways use the smaller 15px reading role. Targets are still 44px and the dock is unchanged.
+
+- v305–306: Reel artwork is centered across the whole card. The overlay rail does not displace it. An upward swipe to later reels hides the top controls, including Filter; reversing brings them back. Keyboard access, safe-area fade, and the bottom dock are retained.

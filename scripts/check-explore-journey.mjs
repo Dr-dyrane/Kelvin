@@ -525,14 +525,28 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             'changing the toolbar must not move the feed independently of the swipe');
           assert(frames.every((row,i)=>i === 0 || row.scroll >= frames[i-1].scroll - 2),
             'releasing a short swipe must not reverse the feed');
-          const compactFilter = await filters.boundingBox();
-          assert(compactFilter.x < width / 4, 'Compact scroll controls keep Filter at the upper left');
+          assert(await filters.evaluate(el => {
+            const style = getComputedStyle(el);
+            return style.clipPath === 'inset(50%)' && style.pointerEvents === 'none';
+          }), 'Filter must disappear and stop accepting taps during an upward swipe');
           assert.equal(await nextControl.evaluate(el => getComputedStyle(el).clipPath), 'inset(50%)', 'The compact toolbar does not invite a tap to scroll');
-          await filters.focus();
+          await nextControl.focus();
+          await page.keyboard.press('Shift+Tab');
+          assert(await filters.evaluate(el => el === document.activeElement && getComputedStyle(el).clipPath === 'none'),
+            'Filter remains discoverable by keyboard');
           await page.keyboard.press('Tab');
           assert(await nextControl.evaluate(el => el === document.activeElement && getComputedStyle(el).clipPath === 'none'));
           await nextControl.press('Enter');
           await page.waitForFunction(() => document.activeElement === document.querySelectorAll('.kelvin-reel-scroll > article')[2]);
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.kelvin-reel-scroll');
+            const line = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop);
+            return Math.abs(el.querySelectorAll('article')[2].getBoundingClientRect().top-line) < 3;
+          });
+          await feed.evaluate(el => el.scrollBy({top:-70,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
+          assert(await feed.evaluate(el=>el.scrollTop>24) && await filters.evaluate(el=>getComputedStyle(el).clipPath === 'none'),
+            'Reversing toward earlier reels brings Filter back without returning to the top');
           await feed.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
           await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
         }

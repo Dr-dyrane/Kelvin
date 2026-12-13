@@ -217,6 +217,15 @@
       grid-template-columns: minmax(0, 1fr);
     }
     [data-kelvin-tab="reel"] .kelvin-study-page-actions > :is(button, .kelvin-reel-filter) { pointer-events: auto; }
+    /* Leave Filter in the tab order without leaving a floating touch target
+       during playback. Keyboard focus can reveal it without moving the feed. */
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-filter > button:not(:focus-visible):not([aria-expanded="true"]) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-scroll {
+      --kelvin-reel-reading-edge: var(--kelvin-reel-toolbar-top, 0px);
+    }
     .kelvin-reel-next { inline-size: 44px; flex: 0 0 44px; justify-content: center; padding-inline: 0; }
     .kelvin-reel-next-label { display: none; }
     /* Swiping is the visible affordance on touch. Retain a focus-revealed
@@ -237,12 +246,13 @@
       --kelvin-reel-overlap: var(--kelvin-reel-top-bleed, 0px);
       margin-block-start: calc(0px - var(--kelvin-reel-overlap));
       padding-block-start: var(--kelvin-reel-content-inset, var(--kelvin-reel-overlap));
-      scroll-padding-block-start: var(--kelvin-reel-overlap);
+      --kelvin-reel-reading-edge: var(--kelvin-reel-overlap);
+      scroll-padding-block-start: var(--kelvin-reel-reading-edge);
       --kelvin-reel-overlap-mask: linear-gradient(to bottom, transparent 0px,
-        rgb(0 0 0 / 17%) calc(var(--kelvin-reel-overlap) * .16),
-        rgb(0 0 0 / 63%) calc(var(--kelvin-reel-overlap) * .55),
-        rgb(0 0 0 / 96%) calc(var(--kelvin-reel-overlap) * .8),
-        #000 var(--kelvin-reel-overlap));
+        rgb(0 0 0 / 17%) calc(var(--kelvin-reel-reading-edge) * .16),
+        rgb(0 0 0 / 63%) calc(var(--kelvin-reel-reading-edge) * .55),
+        rgb(0 0 0 / 96%) calc(var(--kelvin-reel-reading-edge) * .8),
+        #000 var(--kelvin-reel-reading-edge));
       -webkit-mask-image: var(--kelvin-reel-overlap-mask);
       mask-image: var(--kelvin-reel-overlap-mask);
     }
