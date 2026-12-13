@@ -338,6 +338,28 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeOneNameplate(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type I ·/,lesson);
+      await click(/^Read the label first/,lesson);
+      await click('Compare the nameplates',lesson);
+      const mark=lesson.getByRole('figure',{name:'Example A3 warning label'});
+      await mark.getByText('A3 · Highly flammable').waitFor();
+      await lesson.getByText(/That listing doesn’t allow a retrofit/).waitFor();
+      await fit(lesson,'Type I warning label');
+      const opener=button('Check a refrigerant swap',lesson);
+      await opener.focus();await opener.press('Enter');
+      const transfer=view('Check a refrigerant swap');
+      await click('Yes, because a similar new freezer uses it.',transfer);
+      await transfer.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('No. The older freezer was designed for a different refrigerant.',transfer);
+      await transfer.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(transfer,'Type I refrigerant swap');await close(transfer);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Check a refrigerant swap');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -372,6 +394,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Classic match and keypad',classic],
       ['Universal correction',review],
       ['Type I equipment',typeOneRecovery],
+      ['Type I warning label',typeOneNameplate],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

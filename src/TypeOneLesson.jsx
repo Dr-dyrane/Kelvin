@@ -138,6 +138,21 @@ function RefrigerantNameplates({ T }) {
         </li>;
       })}
     </ul>
+    <figure aria-label="Example A3 warning label" className={`min-w-0 rounded-2xl p-3 kelvin-copy-group ${T.well}`}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Flame size={17} aria-hidden="true" />
+        <strong className="kelvin-type-row-title">R-600a</strong>
+        <span className={`kelvin-type-caption ${T.sub}`}>A3 · Highly flammable</span>
+      </div>
+      <figcaption className={`kelvin-type-caption ${T.sub}`}>The warning tells you about the fire risk. The R-number tells you which refrigerant the fridge was designed for.</figcaption>
+    </figure>
+    <p className="kelvin-type-callout">EPA lists R-600a, R-290, and R-441A for qualifying new household refrigerators and freezers designed for that refrigerant. That listing doesn’t allow a retrofit of a fridge made for a different refrigerant.</p>
+    <StudyDisclosure T={T} label="Check a refrigerant swap">
+      <LessonTransferCheck T={T}
+        prompt="A household freezer’s label says R-134a. A coworker suggests switching it to R-600a because a new freezer nearby uses it. Is that allowed?"
+        options={[[false,'Yes, because a similar new freezer uses it.'],[true,'No. The older freezer was designed for a different refrigerant.']]}
+        explanation="R-600a may be used in qualifying new household equipment designed for it. A warning label on a different freezer doesn’t authorize an R-600a retrofit." />
+    </StudyDisclosure>
     <p className="kelvin-type-callout">Missing or conflicting labels? Check the model’s service documentation and any documented retrofit. Don’t guess from the appliance’s age, oil, or a single pressure reading.</p>
     <StudyDisclosure T={T} label="Why the oil matters">
       <p className="kelvin-type-callout">Older R-12 systems often used mineral oil. Many household R-134a compressors use polyolester (POE). That difference matters for compatibility, but oil alone doesn’t tell you which refrigerant is inside.</p>
