@@ -591,6 +591,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           const title = card.querySelector('h2').getBoundingClientRect();
           const shortcuts = [...card.querySelectorAll('.kelvin-reel-card-actions button')];
           const actions = shortcuts.map(el => el.getBoundingClientRect());
+          const bare = shortcuts.every(el=>{
+            const style = getComputedStyle(el);
+            return style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+              style.boxShadow === 'none' && style.backdropFilter === 'none';
+          });
           const dockIcon = document.querySelector('.kelvin-mobile-dock [data-nav-glyph="reel"]');
           const matchingIcons = shortcuts.every(el=>el.querySelector('svg').getAttribute('width') === dockIcon.getAttribute('width'));
           return {
@@ -598,8 +603,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             art: getComputedStyle(art).backgroundColor,
             lowCopy: art.getBoundingClientRect().bottom <= title.top && Math.abs(action.getBoundingClientRect().left - title.left) < 2,
             measurements: [matchingIcons, title.right, actions.map(r=>[r.left,r.top,r.width,r.height])],
-            rail: matchingIcons && actions.length === 4 && actions.every(rect => rect.left >= title.right - 1 && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
-              actions.every((rect,i)=>Math.abs(rect.left-actions[0].left)<2 && (!i || actions[i-1].bottom<=rect.top)),
+            rail: bare && matchingIcons && actions.length === 4 && actions.every(rect => rect.left >= title.right - 1 && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
+              actions.every((rect,i)=>Math.abs(rect.left-actions[0].left)<2 && (!i || rect.top-actions[i-1].bottom >= 7.5)),
           };
         });
         assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
@@ -617,6 +622,9 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           assert.match(compact.label, /^(Diagram|Details)$/);
           assert(compact.art >= 100, `Compact art should have at least 100px, got ${compact.art}`);
         }
+        await diagram.focus();
+        await page.keyboard.press('Tab');
+        assert(await button('Manual notes',next).evaluate(el => el === document.activeElement && getComputedStyle(el).outlineWidth === '2px'), 'Bare shortcuts retain an obvious keyboard focus ring');
         await diagram.tap();
         await check(all().last());
         if (!narrow) {

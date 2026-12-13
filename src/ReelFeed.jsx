@@ -59,7 +59,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
 
 function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ...props }) {
   return <button ref={buttonRef} type="button" aria-label={label} title={label} {...props}
-    className={`kelvin-reel-shortcut kelvin-choice-press kelvin-glass-clear kelvin-canvas-control ${className}`}>
+    className={`kelvin-reel-shortcut kelvin-choice-press ${className}`}>
     <Icon size={STUDY_NAV_ICON_SIZE} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
   </button>;
 }

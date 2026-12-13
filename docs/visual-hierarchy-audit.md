@@ -74,3 +74,5 @@ For each affected view, record the visible response and user control, not the nu
 ## Reels: direct shortcuts (v299)
 - Replaced More with direct Diagram/Details, Manual notes, Read aloud and Save controls. The equipment reel has Chapter question in the first slot, and keeps the answer grid intact. The rail reuses the dock's 24px glyph size with 44px touch targets.
 - Active narration cues appear with the reel copy; Save, audio, quiz and reference actions retain their existing behavior.
+
+- v300: Reels shortcuts use bare icons on the canvas with visibly wider spacing. Their 44px tap areas remain invisible, with an outline for keyboard focus only. The dock and sheet controls keep their existing glass styles.
