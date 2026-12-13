@@ -417,10 +417,18 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await temperature.press('ArrowLeft');
           assert.notEqual(await temperature.inputValue(),dragged,'keyboard range input still updates the plot');
         } finally { await touch.detach(); }
-        await click('Try pipe temperature math',lab);
-        await check(all().last());
-        await click('Raise line temperature by one degree',all().last());
-        await close();
+        const gaugeBeforeMath = await temperature.getAttribute('aria-valuetext');
+        const mathOpener = button('Try pipe temperature math',lab);
+        await mathOpener.tap();
+        const math = dialog('Try pipe temperature math');
+        await check(math);
+        const readings = math.locator('dl[aria-label="Current chart readings"]');
+        assert.deepEqual(await readings.locator('dd').allTextContents(),
+          [gaugeBeforeMath.split(' Fahrenheit, ')[1], gaugeBeforeMath.split(' degrees')[0] + '°F']);
+        await click('Raise line temperature by one degree',math);
+        assert.equal(await lab.locator('input[type=range][aria-valuetext]').getAttribute('aria-valuetext'),gaugeBeforeMath,'changing the pipe reading does not move the gauge');
+        await close(math);
+        assert.equal(await temperature.getAttribute('aria-valuetext'),gaugeBeforeMath,'closing the sheet retains the curve reading');
         await tool(/^How cooling works/);
         await click('Read the gauges',lab);
         await lab.getByRole('group',{name:/manifold/i}).first().waitFor();

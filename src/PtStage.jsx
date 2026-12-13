@@ -166,6 +166,18 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   }
 
   const calculation = <>
+      {labLead && <dl aria-label="Current chart readings" className="flex min-w-0 flex-wrap gap-x-5 gap-y-2 px-1 tabular-nums">
+        <div className="min-w-0">
+          <dt className={`kelvin-type-caption ${T.sub}`}>{fluid} · Gauge pressure</dt>
+          <dd className="kelvin-type-label">{fixed(pressure)} psig</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className={`kelvin-type-caption ${T.sub}`}>{lensExam
+            ? (blend ? (subcool ? 'Bubble temperature' : 'Dew temperature') : 'Saturation temperature')
+            : 'Temperature from the chart'}</dt>
+          <dd className="kelvin-type-label">{fixed(sat)}°F</dd>
+        </div>
+      </dl>}
       <div role="group" aria-label="Choose what to calculate" className={'grid min-w-0 grid-cols-2 gap-1 rounded-[20px] p-1 ' + T.well}>
         {options.map(([value, examTitle, learnTitle, Icon, tone]) => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => selectMode(value)}

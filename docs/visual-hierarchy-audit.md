@@ -98,3 +98,6 @@ For each affected view, record the visible response and user control, not the nu
 - Chart pairs its title with a single clear P/T chart button, then gives search and filter their own row. Compare and Guide live beside the result count instead of taking up a full tools section.
 - Lab keeps Back and its compact chooser in one header. The selected experiment owns the first teaching surface and controls. The Path return and selected experiment are preserved when switching views.
 - The full published reference still opens in one tap. Published values, experiment behavior, the Reels layout and closed-book flow did not change.
+
+## Lab pipe math context (v311)
+- The Lab math sheet repeats the selected refrigerant, gauge pressure and chart temperature in a quiet readout. The learner can see what is held fixed while changing the pipe temperature without closing the sheet. Exam wording distinguishes bubble and dew for blends. The plotted reading and calculations are otherwise unchanged.
