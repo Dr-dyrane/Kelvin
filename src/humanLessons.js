@@ -100,7 +100,7 @@ export const LESSON_WORDS = {
   ],
   8: [
     ['Low-loss fitting', 'A hose end designed to limit what escapes when the hose is connected or removed.'],
-    ['De minimis', 'The small unavoidable release that can happen during a good-faith attempt to recover or handle refrigerant properly.'],
+    ['De minimis', 'A small, incidental release during a good-faith recovery or recycling attempt that follows the applicable rules. Not permission to release a small amount on purpose.'],
     ['Micron', 'Here, a very small unit of pressure used to measure a deep vacuum.'],
   ],
   9: [

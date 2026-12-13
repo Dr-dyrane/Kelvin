@@ -109,6 +109,29 @@ function DisposalRecordExample({ T }) {
   </section>;
 }
 
+function VentingExceptionExample({ T, lens }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">A trace is not a free pass</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>During an otherwise compliant, good-faith recovery, a trace escapes when a low-loss fitting is disconnected. That incidental release can qualify as de minimis.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>Deliberately releasing regulated refrigerant is different. A small amount is not an exemption, and the prohibition still applies after recovery.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
+      ? 'Exempt substitutes are a separate category under 40 CFR 82.154(a)(1). For example, R-600a is listed for household refrigerators and freezers. A listed exemption is not a general safety clearance.'
+      : 'EPA exempts some refrigerants in specific equipment. An exemption for R-600a in a household fridge isn’t a blanket exemption for every use, or a statement that it’s safe to release.'}</p>
+    <a href="https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a)" target="_blank" rel="noreferrer"
+      className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA venting rule and exceptions</a>
+  </section>;
+}
+
+export function VentingExceptionRecall({ T }) {
+  return <section aria-label="Recall the limits on venting" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">A coworker says it’s fine to release a little R-22 from a recovery cylinder because the recovery is finished. What’s wrong with that reasoning?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your venting answer">
+      <p className="kelvin-type-body">The prohibition still applies after recovery. Knowingly releasing R-22 from the cylinder is not an incidental release from a good-faith recovery.</p>
+    </StudyDisclosure>
+  </section>;
+}
+
 function PressureGroupExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
@@ -188,6 +211,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
   {chapterId === 'ch12' && <PressureGroupExample T={T} lens={lens} />}
+  {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   </>;
 }

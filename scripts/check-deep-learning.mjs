@@ -109,6 +109,12 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await example.getByText(/absolute reading must be below 45 psia/).waitFor();
         assert.equal(await button('Check the pressure cutoff',lesson).count(),0);
       }
+      if(n===13){
+        const example=lesson.getByRole('region',{name:'A trace is not a free pass'});
+        await example.getByText(/incidental release can qualify as de minimis/).waitFor();
+        await example.getByText(/R-600a in a household fridge/).waitFor();
+        assert.equal(await button('Check your venting answer',lesson).count(),0);
+      }
       if(n>=12&&n<=14){
         const [clue, count] = {
           12: ['The open bottle can absorb water from humid air', 1],
@@ -190,7 +196,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check the pressure cutoff');
       }
-      if(n===6||n===9||n===10||n===11||n===12){
+      if(n===13){
+        const opener=button('Check your venting answer',lesson);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your venting answer');
+        await solution.getByText(/prohibition still applies after recovery/).waitFor();
+        await fit(solution,'Venting recall');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your venting answer');
+      }
+      if(n===6||n===9||n===10||n===11||n===12||n===13){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');
