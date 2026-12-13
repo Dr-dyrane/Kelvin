@@ -109,3 +109,7 @@ For each affected view, record the visible response and user control, not the nu
 
 ## Path resume typography (v313)
 - The Core resume heading keeps the screen title size but uses Medium instead of Semibold. The saved step becomes 15px Regular supporting text with clearer contrast, and the chapter/step marker stays 12px Regular at standard text size. The action label, icon, layout and other heading roles are unchanged.
+
+## Study menu and Settings sheet return (v314)
+- Back returns to the exact row that opened the next view, including Appearance, Reminders, Offline audio, Study progress and the My Study progress report. It keeps the parent sheet’s place instead of sending the learner to the title. Close still exits to the original launcher.
+- Cancelling Reset study progress returns to the reset row; no progress, notification settings or display preferences were changed by the verification.

@@ -26,7 +26,7 @@ export function HubNavigation({ T, current, onChoose, themeMode }) {
   return <>
     <nav aria-label="Personal study" className="kelvin-identity-group kelvin-sheet-directory">
       {HUB_NAV.map(([id, title, identity]) => <IdentityRow key={id} T={T} identity={identity}
-        title={title} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
+        title={title} actionId={id} currentPage={current === id} className={current === id ? T.chipOn : ''} compact
         onClick={event => onChoose(id, event)} />)}
       {themeMode && <AppearanceRow T={T} themeMode={themeMode} open={event => onChoose('appearance', event)} />}
     </nav>
@@ -44,7 +44,7 @@ const displayModes = [['light', 'Light'], ['dark', 'Dark']];
 function AppearanceRow({ T, themeMode, open }) {
   const mode = themeMode === 'tinted' ? 'High contrast' : themeMode === 'auto' ? 'Device' : themeMode === 'light' ? 'Light' : 'Dark';
   return <IdentityRow T={T} identity="appearance" title="Appearance" valueNote={mode}
-    label="Appearance" describeValue compact onClick={open} />;
+    label="Appearance" actionId="appearance" describeValue compact onClick={open} />;
 }
 
 function StudySwitch({ T, identity, label, checked, change }) {
@@ -147,7 +147,8 @@ function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, pri
       </StudyBlockHeading>
       {targetReview && <p className={`kelvin-type-callout wrap-anywhere ${T.sub}`}>{targetReview.item.title}</p>}
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`}
-        onClick={targetReview ? () => onTargetReview(targetReview) : onContinue}>{targetReview ? 'Review this topic' : primaryLabel}</button>
+        data-identity-action={targetReview ? 'targetedReview' : undefined}
+        onClick={targetReview ? event => onTargetReview(targetReview, event) : onContinue}>{targetReview ? 'Review this topic' : primaryLabel}</button>
       {targetReview && <button type="button" className={`${layout} ${T.chip} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>}
     </section>
     {review.total > 0 && <section className="kelvin-identity-group" aria-label="Ready to review">
@@ -156,10 +157,10 @@ function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, pri
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}
     <nav className="kelvin-identity-group" aria-label="Study shortcuts">
-      <IdentityRow T={T} identity="chapter" title="Progress" valueNote={`${finished} finished`} onClick={onProgress} />
+      <IdentityRow T={T} identity="chapter" title="Progress" actionId="progress" valueNote={`${finished} finished`} onClick={onProgress} />
       <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
       <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
-      <IdentityRow T={T} identity="settings" title="Settings" onClick={onSettings} />
+      <IdentityRow T={T} identity="settings" title="Settings" actionId="settings" onClick={onSettings} />
     </nav>
   </div>;
 }
@@ -204,10 +205,10 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
     </StudySection>
     <section className="kelvin-study-section kelvin-identity-group kelvin-sheet-directory" aria-label="Preferences">
       <AppearanceRow T={T} themeMode={themeMode} open={openAppearance} />
-      <IdentityRow T={T} identity="reminders" title="Reminders" compact onClick={openReminders} />
-      <IdentityRow T={T} identity="lessonReview" title="Study progress" compact onClick={openProgressSettings} />
-      <IdentityRow T={T} identity="download" title="Study backup" compact onClick={openBackup} />
-      <IdentityRow T={T} identity="audio" title="Offline audio" compact onClick={openOfflineAudio} />
+      <IdentityRow T={T} identity="reminders" title="Reminders" actionId="reminders" compact onClick={openReminders} />
+      <IdentityRow T={T} identity="lessonReview" title="Study progress" actionId="progressSettings" compact onClick={openProgressSettings} />
+      <IdentityRow T={T} identity="download" title="Study backup" actionId="backup" compact onClick={openBackup} />
+      <IdentityRow T={T} identity="audio" title="Offline audio" actionId="offlineAudio" compact onClick={openOfflineAudio} />
       <StudySwitch T={T} identity="audio" label={canVibrate() ? "Sound and vibration" : "Sound"} checked={!muted} change={() => setMuted(!muted)} />
     </section>
   </div>;
@@ -216,7 +217,7 @@ function SettingsContent({ T, profile, setProfile, themeMode, muted, setMuted, o
 function ProgressSettings({ T, onReplay, onReset }) {
   return <div className="kelvin-identity-group kelvin-sheet-directory">
     <IdentityRow T={T} identity="cycle" title="Replay first visit" detail="Restart the Basics walkthrough without changing progress." compact onClick={onReplay} />
-    <IdentityRow T={T} identity="lessonReview" title="Reset study progress" detail="Start fresh on this device." compact onClick={onReset} />
+    <IdentityRow T={T} identity="lessonReview" title="Reset study progress" actionId="resetProgress" detail="Start fresh on this device." compact onClick={onReset} />
   </div>;
 }
 
@@ -233,7 +234,7 @@ function ResetProgress({ T, onCancel, onBackup }) {
     <p className={`kelvin-type-body ${T.sub}`}>This clears lesson progress, practice scores, badges, and unfinished attempts on this device.</p>
     <p className={`kelvin-type-caption ${T.sub}`}>Your profile, saved Reels, appearance, sound, and reminder settings stay.</p>
     <div className="kelvin-identity-group kelvin-sheet-directory">
-      <IdentityRow T={T} identity="download" title="Back up progress first" compact onClick={onBackup} />
+      <IdentityRow T={T} identity="download" title="Back up progress first" actionId="backup" compact onClick={onBackup} />
     </div>
     <button type="button" className={`${layout} ${T.C.red.solid} w-full justify-center rounded-full`} onClick={confirm}>Erase study progress</button>
     <button type="button" className={`${layout} ${T.chip} w-full justify-center rounded-full`} onClick={onCancel}>Keep my progress</button>
@@ -302,16 +303,35 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   const body = useRef(null);
   const [backup, setBackup] = useState(null);
   const [focusedReview, setFocusedReview] = useState(null);
+  const returnByPage = useRef(new Map());
+  const pendingReturn = useRef(null);
   const confirmingBackup = page === 'backup' && Boolean(backup);
-  const back = confirmingBackup ? () => setBackup(null) : onBack;
+  function enter(next, event, change = onChange) {
+    const action = event?.currentTarget?.dataset.identityAction;
+    const scroll = body.current?.closest('[data-kelvin-sheet-scroll]');
+    if (action) returnByPage.current.set(next, { page, action, top: scroll?.scrollTop });
+    else returnByPage.current.delete(next);
+    change(next, event);
+  }
+  const back = confirmingBackup ? () => setBackup(null) : onBack ? () => {
+    pendingReturn.current = returnByPage.current.get(page) ?? null;
+    returnByPage.current.delete(page);
+    onBack();
+  } : undefined;
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
   const titles = { menu: 'Study menu', study: 'My Study', targetedReview: 'Review topic', guide: 'Kelvin Guide', reminders: 'Reminders',
     appearance: 'Appearance', offlineAudio: 'Offline audio', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
   const title = titles[page] ?? 'Settings';
   useEffect(() => {
     const el = body.current;
-    el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
-    if (wide) el?.querySelector('h1')?.focus({ preventScroll: true });
+    const origin = pendingReturn.current;
+    pendingReturn.current = null;
+    const target = origin?.page === page
+      ? Array.from(el?.querySelectorAll('[data-identity-action]') ?? []).find(row => row.dataset.identityAction === origin.action)
+      : null;
+    el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, target ? origin.top ?? 0 : 0);
+    if (target) target.focus();
+    else if (wide) el?.querySelector('h1')?.focus({ preventScroll: true });
     else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
   }, [page, wide]);
   const content = <div ref={body} className="space-y-3 min-w-0">
@@ -321,18 +341,18 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
     {(page === 'guide' || props.showGuideHistory) && <div hidden={page !== 'guide'} className="min-w-0">
       <KelvinGuide T={T} visible={page === 'guide'} guideContext={props.guideContext} onAction={props.onGuideAction} />
     </div>}
-    {page === 'menu' ? <HubNavigation T={T} onChoose={onChoose} themeMode={props.themeMode} /> :
+    {page === 'menu' ? <HubNavigation T={T} onChoose={(next, event) => enter(next, event, onChoose)} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
       page === 'study' ? <MyStudy T={T} {...props}
-        onTargetReview={target => { setFocusedReview(target); props.onFeedback(); onChange('targetedReview'); }} onSettings={() => onChange('settings')} onProgress={() => onChange('progress')} /> :
+        onTargetReview={(target, event) => { setFocusedReview(target); props.onFeedback(); enter('targetedReview', event); }} onSettings={event => enter('settings', event)} onProgress={event => enter('progress', event)} /> :
       page === 'targetedReview' && focusedReview ? <TargetedReview key={focusedReview.id} T={T} target={focusedReview}
-        onAnswer={props.onTargetedAnswer} onMemoryAnswer={props.onMemoryAnswer} onDone={onBack} sfx={props.sfx} lens={props.lens} /> :
-      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={() => onChange('appearance')} openReminders={() => onChange('reminders')} openBackup={() => onChange('backup')} openProgressSettings={() => onChange('progressSettings')} openOfflineAudio={() => onChange('offlineAudio')} /> :
+        onAnswer={props.onTargetedAnswer} onMemoryAnswer={props.onMemoryAnswer} onDone={back} sfx={props.sfx} lens={props.lens} /> :
+      page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={event => enter('appearance', event)} openReminders={event => enter('reminders', event)} openBackup={event => enter('backup', event)} openProgressSettings={event => enter('progressSettings', event)} openOfflineAudio={event => enter('offlineAudio', event)} /> :
       page === 'offlineAudio' ? <OfflineAudioSettings T={T} /> :
       page === 'appearance' ? <AppearanceSettings T={T} {...props} /> :
       page === 'progress' ? <StudyProgress T={T} {...props} /> :
-      page === 'progressSettings' ? <ProgressSettings T={T} onReplay={props.onReplayBasics} onReset={() => onChange('resetProgress')} /> :
-      page === 'resetProgress' ? <ResetProgress T={T} onCancel={back} onBackup={() => onChange('backup')} /> :
+      page === 'progressSettings' ? <ProgressSettings T={T} onReplay={props.onReplayBasics} onReset={event => enter('resetProgress', event)} /> :
+      page === 'resetProgress' ? <ResetProgress T={T} onCancel={back} onBackup={event => enter('backup', event)} /> :
       page === 'backup' ? <StudyBackup T={T} backup={backup} setBackup={setBackup} /> :
         <StudyReminders T={T} reminders={props.reminders} />}
     </PhasePane>

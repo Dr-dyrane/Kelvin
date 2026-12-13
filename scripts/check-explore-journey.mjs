@@ -271,6 +271,52 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await check(guide);
         await close(guide);
       },
+      Settings: async () => {
+        const launcher = button('Study menu');
+        await launcher.tap();
+        const menu = dialog('Study menu');
+        await check(menu);
+        const settingsRow = button('Settings',menu);
+        await settingsRow.tap();
+        const settings = dialog('Settings');
+        await check(settings);
+        await settings.getByRole('textbox',{name:/^Name/}).waitFor();
+        const date = settings.locator('input[type=date]');
+        assert.equal(await date.inputValue(), '');
+        for (const [row, title] of [['Appearance','Appearance'], ['Reminders','Reminders'], ['Offline audio','Offline audio'], ['Study progress','Study progress']]) {
+          await click(row,settings);
+          const child = dialog(title);
+          await check(child);
+          if (row === 'Appearance') await child.getByRole('switch',{name:'Match device appearance'}).waitFor();
+          if (row === 'Offline audio') await button('Download audio',child).waitFor();
+          if (row === 'Study progress') {
+            await child.getByRole('button',{name:/Reset study progress/}).tap();
+            const confirm = dialog('Reset study progress?');
+            await check(confirm);
+            await button('Erase study progress',confirm).waitFor();
+            await click('Keep my progress',confirm);
+            await child.waitFor();
+            assert(await child.getByRole('button',{name:/Reset study progress/}).evaluate(el=>el===document.activeElement),
+              'cancelling reset returns to the row without erasing anything');
+          }
+          if (row === 'Reminders') await page.keyboard.press('Escape');
+          else await click('Back to Settings',child);
+          await settings.waitFor();
+          assert(await button(row,settings).evaluate(el=>el===document.activeElement), 'Back should focus the '+row+' row');
+        }
+        await click('Back to Study menu',settings);
+        assert(await settingsRow.evaluate(el=>el===document.activeElement));
+        await click('My Study',menu);
+        const study = dialog('My Study');
+        await check(study);
+        await study.getByRole('button',{name:/^Progress/}).tap();
+        const progress = dialog('Progress');
+        await check(progress);
+        await click('Back to My Study',progress);
+        assert(await study.getByRole('button',{name:/^Progress/}).evaluate(el=>el===document.activeElement));
+        await close(study);
+        assert(await launcher.evaluate(el=>el===document.activeElement), 'Closing from My Study returns to its original launcher');
+      },
       Chart: async () => {
         await tab('Chart');
         const chart = page.locator('main[data-kelvin-tab="chart"]');
