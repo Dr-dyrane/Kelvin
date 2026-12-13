@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ServiceMarkDiagram } from './StudyFigures.jsx';
+import { ServiceMarkDiagram, ShippingMarkDiagram } from './StudyFigures.jsx';
 import CoreBenchArt from './CoreBenchArt.jsx';
 import BlendWorkedExample from './BlendWorkedExample.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -94,6 +94,30 @@ const EXAMPLES = {
 };
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
+
+function ShippingMarkExample({ T }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">Contents or shipping hazard?</h3>
+    <ShippingMarkDiagram T={T} />
+    <dl className="kelvin-type-callout space-y-2">
+      <div><dt className="kelvin-type-label">Contents label</dt><dd className={T.sub}>An R-134a label identifies the refrigerant collected in that recovery cylinder. It helps the next person keep refrigerants separate.</dd></div>
+      <div><dt className="kelvin-type-label">DOT hazard label</dt><dd className={T.sub}>Division 2.2 means nonflammable gas for transport. It doesn’t identify which refrigerant is inside. Division 2.1 is flammable gas.</dd></div>
+    </dl>
+    <p className={`kelvin-type-callout ${T.sub}`}>The stripe on the manual’s disposable-cylinder example is a warning, not a substitute for either label.</p>
+    <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+      href="https://www.ecfr.gov/current/title-49/section-173.115" target="_blank" rel="noreferrer">DOT gas hazard divisions</a>
+  </section>;
+}
+
+export function ShippingMarkRecall({ T }) {
+  return <section aria-label="Recall the difference between contents and hazard" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">Two recovery cylinders show Division 2.2, but one contents label is unreadable. Does the shared hazard label prove both contain the same refrigerant?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your cylinder answer">
+      <p className="kelvin-type-body">No. Their transport hazard division matches, but the refrigerant identity is still unknown. Don’t combine the contents based on that label.</p>
+    </StudyDisclosure>
+  </section>;
+}
 
 function ServiceMarkExample({ T, lens }) {
   const id = useId();
@@ -280,5 +304,6 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   {chapterId === 'ch15' && <ServiceMarkExample T={T} lens={lens} />}
   {chapterId === 'ch15' && <LeakLocationExample T={T} lens={lens} />}
+  {chapterId === 'ch16' && <ShippingMarkExample T={T} />}
   </>;
 }

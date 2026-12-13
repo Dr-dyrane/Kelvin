@@ -407,6 +407,11 @@ export function ServiceMarkDiagram({ T }) {
     label="A service connection with a red marking extending at least one inch on each side in the manual example." />;
 }
 
+export function ShippingMarkDiagram({ T }) {
+  return <Artwork kind="shipping" step={2} dark={T.dark} contrast={T.contrast}
+    label="Three distinct clues: a cylinder stripe, a contents label, and a DOT hazard label." />;
+}
+
 function Figure({ figure, dark, theme, lens, onTap, surface }) {
   const [step, setStep] = useState(0);
   const detailsId = useId();

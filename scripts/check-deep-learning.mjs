@@ -149,6 +149,12 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await marking.locator('[data-diagram-part]').count(),0);
         assert.equal(await button('Check your marking answer',lesson).count(),0);
       }
+      if(n===16){
+        const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
+        await shipping.getByRole('img',{name:/contents label, and a DOT hazard label/}).waitFor();
+        await shipping.getByText(/Division 2.2 means nonflammable gas/).waitFor();
+        assert.equal(await button('Check your cylinder answer',lesson).count(),0);
+      }
       if(n===15||n===16){
         const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});
         assert.equal(await worked.getByRole('img').count(),1);
@@ -242,7 +248,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(markingAnswer);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your marking answer');
       }
-      if(n===6||n===9||n===10||n===11||n===12||n===13||n===14||n===15){
+      if(n===16){
+        const opener=button('Check your cylinder answer',lesson);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check your cylinder answer');
+        await solution.getByText(/the refrigerant identity is still unknown/).waitFor();
+        await fit(solution,'Cylinder label recall');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your cylinder answer');
+      }
+      if(n===6||n===9||n===10||n===11||n===12||n===13||n===14||n===15||n===16){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');
