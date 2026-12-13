@@ -597,7 +597,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
               style.boxShadow === 'none' && style.backdropFilter === 'none';
           });
           const dockIcon = document.querySelector('.kelvin-mobile-dock [data-nav-glyph="reel"]');
-          const smallerIcons = dockIcon.getAttribute('width') === '24' && shortcuts.every(el=>el.querySelector('svg').getAttribute('width') === '20');
+          const dockStroke = Number(document.querySelector('.kelvin-mobile-dock [data-nav-glyph="path"] path').getAttribute('stroke-width'));
+          const smallerIcons = dockIcon.getAttribute('width') === '24' && shortcuts.every(el => {
+            const icon = el.querySelector('svg');
+            const size = Number(icon.getAttribute('width'));
+            return size === 20 && Math.abs(Number(icon.getAttribute('stroke-width')) * size / 24 - dockStroke) < .01;
+          });
           const area = art.getBoundingClientRect();
           return {
             backdrop: getComputedStyle(card).backgroundColor,

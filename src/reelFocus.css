@@ -100,7 +100,7 @@
     font-size: var(--kelvin-size-row-title);
     line-height: 1.4;
   }
-  .kelvin-reel-card-actions { grid-area: 1 / 2; align-self: center; justify-self: start; z-index: 1; }
+  .kelvin-reel-card-actions { grid-area: 1 / 2; align-self: center; justify-self: start; z-index: var(--kelvin-z-local-face); }
   .kelvin-reel-equipment > :not(.kelvin-reel-visual, .kelvin-reel-footer) { grid-column: 1 / -1; }
   .kelvin-reel-equipment > [role="status"]:empty { display: none; }
   .kelvin-reel-primary {

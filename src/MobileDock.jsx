@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIso } from './appHooks.js';
-import { STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
+import { STUDY_NAV_ICON_SIZE, STUDY_NAV_ICON_STROKE } from './studyNavigation.js';
 import { GlassSelection } from './learningUI.jsx';
 
 const START = 68;
@@ -69,7 +69,7 @@ export function useCompactStudyChrome(tab, paused, reelScrollRef, reelFilter) {
 export function StudyNavIcon({ id, size = STUDY_NAV_ICON_SIZE }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" data-nav-glyph={id}>
     {id === 'path' && <>
-      <path d="M7 19.5h8.75a3.25 3.25 0 0 0 0-6.5h-7.5a3.25 3.25 0 0 1 0-6.5H17" stroke="currentColor" strokeWidth="2.35" fill="none" strokeLinecap="round" />
+      <path d="M7 19.5h8.75a3.25 3.25 0 0 0 0-6.5h-7.5a3.25 3.25 0 0 1 0-6.5H17" stroke="currentColor" strokeWidth={STUDY_NAV_ICON_STROKE} fill="none" strokeLinecap="round" />
       <circle cx="5.2" cy="19.5" r="2.45" /><circle cx="18.8" cy="6.5" r="2.45" />
     </>}
     {id === 'reel' && <path fillRule="evenodd" d="M6 4.25h12A3.75 3.75 0 0 1 21.75 8v8A3.75 3.75 0 0 1 18 19.75H6A3.75 3.75 0 0 1 2.25 16V8A3.75 3.75 0 0 1 6 4.25Zm4.6 3.8a.85.85 0 0 0-1.32.71v6.48a.85.85 0 0 0 1.32.71l4.94-3.24a.85.85 0 0 0 0-1.42L10.6 8.05Z" />}

@@ -1,4 +1,5 @@
 export const STUDY_NAV_ICON_SIZE = 24;
+export const STUDY_NAV_ICON_STROKE = 2.35;
 export const REELS_LABEL = 'Reels';
 
 export const STUDY_TABS = [
