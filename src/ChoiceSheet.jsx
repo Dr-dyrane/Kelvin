@@ -148,7 +148,7 @@ export default function ChoiceSheet({
         });
       }
     };
-  }, [open, initialFocusRef, returnFocusRef, glide = false, containPageScroll, fadeEdges]);
+  }, [open, initialFocusRef, returnFocusRef, glide, containPageScroll, fadeEdges]);
 
   if (!open || typeof document === 'undefined') return null;
   const custom = typeof header === 'function';

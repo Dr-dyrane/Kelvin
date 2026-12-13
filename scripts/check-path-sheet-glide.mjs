@@ -15,6 +15,7 @@ try {
     let sheet = page.getByRole('dialog',{name:'Core trail index'});
     let handle = sheet.locator('.kelvin-choice-sheet-handle');
     await sheet.waitFor();
+    assert.equal(await sheet.getAttribute('data-glide'), 'true', 'Core trail exercises the new swipe path');
     await sheet.evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
     const box = await handle.boundingBox();
     assert.ok(box && box.width === width);
@@ -28,6 +29,8 @@ try {
     const release = () => cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const offset = () => sheet.evaluate(el=>parseFloat(getComputedStyle(el).translate.split(' ')[1]) || 0);
     let y=await start(); await move(y+18);
+    assert.equal(await sheet.getAttribute('data-glide-taken'), 'true', 'the glide handler owns this gesture');
+    assert.equal(await sheet.getAttribute('data-dragging'), null, 'legacy handler did not take over');
     assert.ok(Math.abs(await offset()-18)<3,'sheet tracks the finger');
     await release();
     await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -49,6 +52,7 @@ try {
     await study.tap();
     sheet = page.getByRole('dialog',{name:'Study options'});
     handle = sheet.locator('.kelvin-choice-sheet-handle');
+    assert.equal(await sheet.getAttribute('data-glide'), 'true', 'Study options exercises the new swipe path');
     await sheet.getByRole('button',{name:/Core practice/}).tap();
     sheet = page.getByRole('dialog',{name:'Core practice',exact:true});
     await sheet.getByRole('button',{name:'Core drills',exact:true}).waitFor();
@@ -56,7 +60,9 @@ try {
     sheet = page.getByRole('dialog',{name:'Study options'});
     handle = sheet.locator('.kelvin-choice-sheet-handle');
     await page.waitForFunction(()=>document.activeElement?.textContent.includes('Core practice'));
-    y=await start(); await move(y+245); await release();
+    y=await start(); await move(y+245);
+    assert.equal(await sheet.getAttribute('data-glide-taken'), 'true');
+    await release();
     await sheet.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Study options');
     await context.close();
@@ -67,6 +73,7 @@ try {
   await page.goto(base);
   await page.getByRole('button',{name:'Open Core trail index'}).tap();
   const sheet=page.getByRole('dialog',{name:'Core trail index'});
+  assert.equal(await sheet.getAttribute('data-glide'), 'true');
   assert.equal(await sheet.evaluate(el=>el.getAnimations().length),0,'no entrance animation in Reduce Motion');
   await sheet.getByRole('button',{name:/Close/}).tap();
   await sheet.waitFor({state:'hidden'});
