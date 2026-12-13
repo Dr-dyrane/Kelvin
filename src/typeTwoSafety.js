@@ -28,3 +28,18 @@ export const TYPE_II_ALARM_EXAMPLE = Object.freeze({
   source: 'https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=14',
   sourceLabel: 'ASHRAE machinery-room emergency procedure',
 });
+
+export const TYPE_II_IDENTIFICATION_EXAMPLE = Object.freeze({
+  title: 'When the labels disagree',
+  groupLabel: 'Worked refrigerant identification example',
+  setup: 'A split system’s factory plate says R-22, but an undated service sticker says R-407C. The factory plate tells you how the unit was built, not necessarily what is in it today.',
+  decision: 'Pause before adding refrigerant. Check documented conversion and service records against the exact unit, and verify the refrigerant with an appropriate identification method if it’s still unclear.',
+  takeaway: 'Pressure and temperature can flag a mismatch, but a single chart reading cannot confirm an unknown charge. Keep unidentified recovered refrigerant separate from known stock.',
+  check: {
+    prompt: 'On another unit, a paper tag is missing and a single standing pressure reading matches a chart row for R-410A. Is that enough to charge it with R-410A?',
+    options: [[false, 'Yes, the chart match confirms it'], [true, 'No, verify what is in the system']],
+    explanation: 'The chart describes a known refrigerant at saturation. A matching reading doesn’t prove that the charge is R-410A or rule out contamination or a different refrigerant.',
+  },
+  source: 'https://www.epa.gov/sites/default/files/2017-09/documents/hurricane_season_appliance_disposal.pdf#page=4',
+  sourceLabel: 'EPA recovery guidance for unidentified refrigerant',
+});

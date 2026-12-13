@@ -154,6 +154,7 @@ try {
             await button(type, 'What the room alarm means').waitFor();
           }
           if (lesson.id === 'type2-leak') await button(type, 'When the room alarm sounds').waitFor();
+          if (lesson.id === 'type2-class') await button(type, 'When the labels disagree').waitFor();
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) {
             await type.getByText(/12°F superheat/).waitFor();
@@ -248,6 +249,14 @@ try {
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked, '92.2 psia'));
               assert.equal(await button(worked,'92.2 psia').getAttribute('data-answer-outcome'),'correct');
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'When the labels disagree') {
+              const worked = child.getByRole('region', { name: 'Worked refrigerant identification example' });
+              await worked.getByText(/factory plate says R-22/).waitFor();
+              await tap(button(worked, 'Yes, the chart match confirms it'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, 'No, verify what is in the system'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When the room alarm sounds') {

@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import EquipmentCutaway from './EquipmentCutaway.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
+import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
+import { TYPE_II_IDENTIFICATION_EXAMPLE } from './typeTwoSafety.js';
 import { WORK_ORDER_CASES } from './typeTwoWorkOrder.js';
 
 export default function TypeTwoWorkOrder({ item, revealed, lens, T, onPick, onReset }) {
@@ -41,6 +43,7 @@ export default function TypeTwoWorkOrder({ item, revealed, lens, T, onPick, onRe
         {lens === 'exam' ? item.exam : 'Four pounds meets the weight limit, but the split AC’s lines were joined on site. Weight alone isn’t enough.'}
       </p>
       {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
+      <TypeTwoSafetyExample T={T} example={TYPE_II_IDENTIFICATION_EXAMPLE} />
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { focusAfterChange.current = event.detail === 0; onReset(); }}>Reset comparison</button>
     </>}
