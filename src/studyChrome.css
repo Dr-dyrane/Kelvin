@@ -517,7 +517,23 @@
     gap: clamp(.75rem, 1.8vh, 1.25rem);
     padding: .25rem .25rem .375rem;
   }
-  .kelvin-reading-beat .kelvin-copy-group { gap: var(--kelvin-gap-related); }
+  .kelvin-reading-lead {
+    gap: var(--kelvin-gap-copy);
+    overflow-wrap: anywhere;
+  }
+  .kelvin-reading-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: var(--kelvin-gap-context);
+  }
+  .kelvin-reading-listen {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+  }
   .kelvin-reading-figure {
     border-radius: 1.25rem;
     background-color: var(--kelvin-canvas-inset-tint);

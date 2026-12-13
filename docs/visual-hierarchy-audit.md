@@ -76,3 +76,8 @@ For each affected view, record the visible response and user control, not the nu
 - Active narration cues appear with the reel copy; Save, audio, quiz and reference actions retain their existing behavior.
 
 - v300: Reels shortcuts use bare icons on the canvas with visibly wider spacing. Their 44px tap areas remain invisible, with an outline for keyboard focus only. The dock and sheet controls keep their existing glass styles.
+
+## Narrow lesson reading (v301)
+- Compared the Core Chapter 5 preview and explanation with Type I's outline, explanation, check, and completion at 320px with 150% text and at 390px. The Core reading lead was the largest verified issue: a decorative book and the audio button shared columns with the lesson text. At 320px the title wrapped to three lines, the teaching sentence ran below the fold, and no illustration was visible.
+- Chapter metadata and Read aloud now share a small row. Title, teaching copy, caption, and figure use the full reading width. The audio button stays 44px; the illustration is visible on initial open at 320px and the heading is one line. Applied only to the shared Core reading lead (the mission explanation and full chapter reader). Lesson order, answer choices, completion and saved progress are unchanged.
+- Type I explanation and check remain scrollable without horizontal overflow. Type completion is the next concrete candidate: it repeats the full section outline between Next lesson and the optional practice case, even though Back already returns to that outline.

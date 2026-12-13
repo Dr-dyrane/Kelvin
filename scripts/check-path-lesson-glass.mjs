@@ -39,6 +39,28 @@ try {
     const close = page.getByRole('dialog').getByRole('button', { name: 'Save and close', exact: true }).first();
     await close.tap();
     await page.waitForFunction(() => document.activeElement?.matches('[data-path-lesson]'));
+    await page.getByRole('button', { name: /^Chapter 5:/ }).first().tap();
+    await page.locator('dialog[open]').last().getByRole('button', { name: 'Open lesson', exact: true }).tap();
+    const reading = page.getByRole('dialog', { name: /^Chapter 5:/ }).locator('.kelvin-reading-beat');
+    await reading.waitFor();
+    const geometry = await reading.evaluate(el => {
+      const [lead, art] = el.children;
+      const measure = node => node.getBoundingClientRect();
+      const header = measure(lead);
+      const copy = measure(lead.querySelector('.kelvin-type-body'));
+      const title = measure(lead.querySelector('h2'));
+      const listen = measure(lead.querySelector('button'));
+      const scroll = el.closest('.kelvin-lesson-scroll');
+      return { copy: copy.width, title: title.width, header: header.width, listen: [listen.width, listen.height],
+        artEntersFirstView: measure(art).top < measure(scroll).bottom,
+        overflow: scroll.scrollWidth - scroll.clientWidth };
+    });
+    assert(geometry.copy >= geometry.header - 1 && geometry.title >= geometry.header - 1 &&
+      geometry.artEntersFirstView && geometry.overflow <= 1, 'Reading copy must not squeeze the diagram off the first view: ' + JSON.stringify(geometry));
+    assert.deepEqual(geometry.listen, [44, 44]);
+    await reading.getByRole('button', { name: 'Read aloud', exact: true }).waitFor();
+    await page.getByRole('dialog', { name: /^Chapter 5:/ }).getByRole('button', { name: 'Save and close' }).tap();
+    await page.waitForFunction(() => document.activeElement?.matches('[data-path-lesson]'));
     console.log(`PASS ${width}px ${colorScheme}${moreContrast ? ' increased contrast' : ''}: preview label, material, lesson and return focus`);
     await context.close();
   }

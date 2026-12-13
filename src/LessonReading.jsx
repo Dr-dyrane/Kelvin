@@ -1,7 +1,8 @@
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Pause, Volume2 } from 'lucide-react';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { beatCopy, StudyBlockHeading } from './learningUI.jsx';
+import { beatCopy } from './learningUI.jsx';
 import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { formatStudyReference } from './studyCopy.js';
@@ -12,20 +13,28 @@ export function LessonReading({ chapter, beat, lens, T, visual = true }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <StudyBlockHeading T={T} identity="chapter" quiet compact title={title} titleClass="kelvin-type-title kelvin-weight-medium"
-      context={`Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`} trailing={
-      <StudyNarration key={narration} id={narration} T={T} label="Read aloud" control={({ active, text, toggle }) =>
-        <button type="button" aria-label={text} aria-pressed={active} onClick={toggle}
-          className={`kelvin-choice-press grid size-11 shrink-0 place-items-center rounded-full ${active ? T.chipOn : T.orb}`}>
-          {active ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-        </button>
-      } />
-    }>
-      <p className="kelvin-type-body">{hook}</p>
-      {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
-    </StudyBlockHeading>
+    <ReadingLead key={narration} title={title} hook={hook} chapter={chapter} narration={narration} T={T} />
     {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
   </section>;
+}
+
+function ReadingLead({ title, hook, chapter, narration, T }) {
+  const [caption, setCaption] = useState(null);
+  return <header className="kelvin-reading-lead kelvin-copy-group">
+    <div className="kelvin-reading-meta">
+      <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
+      <StudyNarration id={narration} T={T} label="Read aloud" onCaption={setCaption} control={({ active, text, toggle }) =>
+        <button type="button" aria-label={text} onClick={toggle}
+          className={`kelvin-choice-press kelvin-reading-listen ${active ? T.chipOn : T.orb}`}>
+          {active ? <Pause size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+        </button>
+      } />
+    </div>
+    <h2 className="kelvin-type-title kelvin-weight-medium">{title}</h2>
+    <p className="kelvin-type-body">{hook}</p>
+    {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
+    {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
+  </header>;
 }
 
 export function LessonDiagram({ chapter, T, sfx, lens }) {
