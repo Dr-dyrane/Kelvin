@@ -225,8 +225,7 @@
 @layer components {
   .kelvin-path-hero-stage, .kelvin-path-hero-page { display: contents; }
   .kelvin-path-canvas-copy .kelvin-path-story-title { font-weight: var(--kelvin-weight-medium); }
-  .kelvin-path-canvas-copy .kelvin-type-screen,
-  .kelvin-chart-directory .kelvin-type-screen {
+  .kelvin-path-canvas-copy .kelvin-type-screen {
     font-weight: var(--kelvin-weight-regular);
   }
   /* Give the illustration a small matte plane, not the entire scroll stop. */

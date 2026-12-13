@@ -44,6 +44,9 @@
     overflow-wrap: anywhere;
   }
   .kelvin-type-screen { font-weight: var(--kelvin-weight-regular); }
+  :is([data-kelvin-tab="chart"], [data-kelvin-tab="lab"]) .kelvin-study-page-header .kelvin-type-screen {
+    font-weight: var(--kelvin-weight-medium);
+  }
   .kelvin-type-hero { font-weight: var(--kelvin-weight-semibold); }
   .kelvin-type-sheet-title {
     font-size: var(--kelvin-size-sheet-title);

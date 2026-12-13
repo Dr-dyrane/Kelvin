@@ -250,7 +250,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const chart = page.locator('main[data-kelvin-tab="chart"]');
         const find = page.getByRole('textbox', {name:'Find a cooling gas'});
         await check(chart);
+        const title = chart.getByRole('heading',{name:'Chart',level:1});
+        assert.equal(await title.evaluate(el=>getComputedStyle(el).fontWeight),'500');
+        assert.equal(await title.evaluate(el=>Boolean(el.closest('.kelvin-block-heading'))),false,'Chart title has no decorative orb');
         const primary = button('Read the P/T chart', chart);
+        assert.equal(await primary.locator('svg').count(),1,'Chart keeps the P/T action icon');
         const firstResult = chart.getByRole('listitem').first();
         const chartStart = await Promise.all([primary,find,firstResult].map(firstScreen));
         assert(chartStart.every(fits => fits === true), 'Chart opens with its primary action, search, and first result on screen: '+JSON.stringify(chartStart));
@@ -369,6 +373,9 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const tool = name => pick('Choose a lab',name);
         await check(lab);
         const plot = lab.getByRole('img',{name:/pressure–temperature practice curve/});
+        const title = lab.getByRole('heading',{name:'Lab',level:1});
+        assert.equal(await title.evaluate(el=>getComputedStyle(el).fontWeight),'500');
+        assert.equal(await button('Choose a lab',lab).locator('svg').count(),1,'Lab keeps the experiment picker icon');
         const labStart = await Promise.all([button('Choose a lab',lab),button('Refrigerant',lab)].map(firstScreen));
         assert(labStart.every(fits => fits === true), 'Lab opens with experiment chooser and the first control visible: '+JSON.stringify(labStart));
         const plotStart = await plot.evaluate(el => {

@@ -17,7 +17,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   const id = 'chart-directory-title';
   return (
     <section aria-labelledby={id} className="kelvin-chart-directory min-w-0">
-      <StudyPageHeader id={id} title="Chart" T={T} identity="refrigerantCollection">
+      <StudyPageHeader id={id} title="Chart" T={T}>
         <StudyTool identity="ptTable" emphasized aria-label="Read the P/T chart" aria-haspopup="dialog" onClick={onOpenPressureChart}>P/T chart</StudyTool>
       </StudyPageHeader>
       <div className="kelvin-chart-lookup flex min-w-0 items-center gap-2">
