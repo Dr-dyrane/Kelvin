@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { SuccessMark } from './StudySuccess.jsx';
 import { useRef, useState } from 'react';
 import StudyNarration from './StudyNarration.jsx';
@@ -171,13 +172,12 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
               assessment={question.lookup} row={attempt === null ? null : question.lookup.options[attempt]}
               onRow={temp => dispatch({ type: 'pick', index: question.lookup.options.indexOf(temp) })} />
             : <div role="group" aria-label="Answer choices" className="grid gap-2">
-              {question.choices.map((choice, i) => <button type="button" key={choice} aria-disabled={attempt !== null}
+              {question.choices.map((choice, i) => <AnswerChoice T={T} surface={T.sheetCard} outcome={answerOutcome(attempt !== null, i === question.answer, i === attempt)} key={choice} aria-disabled={attempt !== null}
                 aria-pressed={attempt === i} onClick={() => dispatch({ type: 'pick', index: i })}
-                className={`kelvin-choice-press kelvin-type-body min-h-11 w-full min-w-0 rounded-2xl px-3 py-2.5 text-left ${attempt === null
-                  ? T.sheetCard : i === question.answer ? T.C.emerald.soft : i === attempt ? T.C.amber.soft : T.sheetCard}`}>{choice}</button>)}
+                className={`kelvin-choice-press kelvin-type-body min-h-11 w-full min-w-0 rounded-2xl px-3 py-2.5 text-left`}>{choice}</AnswerChoice>)}
             </div>}
             <div ref={answerFeedback} role="status" aria-atomic="true"
-              className={attempt === null ? 'sr-only' : `space-y-1 rounded-2xl px-3 py-2 ${attempt === question.answer ? 'kelvin-success-glass' : T.C.amber.soft}`}>
+              className={attempt === null ? 'sr-only' : `space-y-1 rounded-2xl px-3 py-2 ${answerFeedbackSurface(T, attempt === question.answer)}`}>
               {attempt !== null && <>
                 <p className="kelvin-type-label flex items-center gap-2">{attempt === question.answer && <SuccessMark />}{attempt === question.answer ? 'That’s right' : 'Here’s the clue'}</p>
                 <p className="kelvin-type-caption">{question.clue}</p>

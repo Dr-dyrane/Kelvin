@@ -1,5 +1,6 @@
+import AnswerChoice from './AnswerChoice.jsx';
 import { useId, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 function Fridge({ dark, choice, id }) {
   const solved = choice === 'back';
@@ -65,8 +66,8 @@ export default function FirstVisit({ T, sfx, onStart, onSkip }) {
       </div>
       <Fridge dark={T.dark} choice={choice} id={id} />
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Where does the heat go?">
-        <button type="button" className={`${button} ${choice === 'inside' ? T.C.amber.soft : T.chip}`} aria-pressed={choice === 'inside'} aria-disabled={solved} onClick={() => choose('inside')}>Inside</button>
-        <button type="button" className={`${button} inline-flex items-center justify-center gap-1.5 ${solved ? T.C.emerald.soft : T.chip}`} aria-pressed={solved} onClick={() => choose('back')}>{solved && <Check size={16} aria-hidden="true"/>}Out the back</button>
+        <AnswerChoice T={T} outcome={choice === 'inside' ? 'incorrect' : undefined} surface={T.chip} className={button} aria-pressed={choice === 'inside'} aria-disabled={solved} onClick={() => choose('inside')}>Inside</AnswerChoice>
+        <AnswerChoice T={T} outcome={solved ? 'correct' : undefined} surface={T.chip} className={button} aria-pressed={solved} onClick={() => choose('back')}>Out the back</AnswerChoice>
       </div>
       <p className={`kelvin-type-body min-h-10 ${T.sub}`} role="status">
         {choice && <span key={choice} className="kelvin-motion-answer block">{solved ? 'Exactly. The fridge moves heat out of the food compartment and releases it into the room.' : 'The food loses heat as it cools. Look at the coils behind the fridge and try again.'}</span>}

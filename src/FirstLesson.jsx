@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { SuccessMark } from './StudySuccess.jsx';
 import { StudyBlockHeading } from './learningUI.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -96,14 +97,14 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
       </StudyBlockHeading>
       <div className="grid gap-2" role="group" aria-labelledby={promptId}>
         {transfer.options.map(([learn, examText], index) => (
-          <button key={learn} type="button" disabled={picked !== null} aria-pressed={picked === index}
+          <AnswerChoice T={T} outcome={answerOutcome(picked === index, correct, true)} key={learn} disabled={picked !== null} aria-pressed={picked === index}
             onClick={() => onAnswer(index, index === transfer.answer)}
-            className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${picked === index ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.well}`}>
+            className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left`}>
             {exam ? examText : learn}
-          </button>
+          </AnswerChoice>
         ))}
       </div>
-      {picked !== null && <div role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${correct ? 'kelvin-success-glass flex items-start gap-2' : T.C.amber.soft}`}>
+      {picked !== null && <div role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${answerFeedbackSurface(T, correct)} ${correct ? 'flex items-start gap-2' : ''}`}>
         {correct && <SuccessMark />}
         <div className="min-w-0"><strong>{correct ? firstPass ? 'You spotted it on a new machine. ' : 'That’s the right rule. ' : 'Take another look at the rule. '}</strong>
         {transfer.why[exam ? 1 : 0]}</div>

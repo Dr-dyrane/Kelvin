@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -232,13 +233,13 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         </>) : <>
           <h3 className="kelvin-type-question">{item.prompt}</h3>
           {item.id === TYPE_II_PT && <TypeTwoPtRows T={T} />}
-          {options.map(option => <button key={option.id} type="button" aria-pressed={selected === option.id} disabled={correct}
+          {options.map(option => <AnswerChoice T={T} surface={T.sheetCard} outcome={answerOutcome(selected !== null, selected === option.id && correct, selected === option.id)} key={option.id} aria-pressed={selected === option.id} disabled={correct}
             onClick={() => { updateDraft({ selected: option.id }); if (option.id === 0) sfx.ok(); else { sfx.tap(); onMiss?.(item.id); } }}
-            className={`kelvin-choice-press w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout ${selected === option.id ? (correct ? T.C.emerald.soft : T.C.amber.soft) : T.sheetCard}`}>
+            className={`kelvin-choice-press w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout `}>
             {option.text}
-          </button>)}
+          </AnswerChoice>)}
           {selected !== null && (correct ? <StudySuccess feedbackRef={answerFeedback}><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>
-            : <div ref={answerFeedback} role="status" className={`rounded-[20px] p-3 ${T.well}`}>
+            : <div ref={answerFeedback} role="status" className={`rounded-[20px] p-3 ${T.sheetCard}`}>
             <p className="kelvin-type-callout">Not quite. Try another answer, or go back to the lesson.</p>
             <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>
           </div>)}

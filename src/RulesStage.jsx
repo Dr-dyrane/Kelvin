@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import { NavigationButton } from './SheetNavigation.jsx';
 import EquipmentCutaway from './EquipmentCutaway.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
@@ -134,10 +135,10 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
         <div role="group" aria-label="Which certificate covers this appliance?" className="kelvin-rules-answers min-w-0 gap-1.5">
           <p className="kelvin-type-callout col-span-full">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
-            <button key={type} type="button" aria-pressed={answer === type} onClick={() => { sfx?.tap?.(); setAnswer(type); }}
-              className={`kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1 wrap-anywhere ${LINE} motion-safe:active:scale-95 ${answer === type ? (correct ? T.C.emerald.solid : T.C.amber.solid) : T.chip}`}>
+            <AnswerChoice T={T} surface={T.chip} outcome={answerOutcome(answer === type, correct, true)} key={type} aria-pressed={answer === type} onClick={() => { sfx?.tap?.(); setAnswer(type); }}
+              className={`kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1 wrap-anywhere ${LINE} motion-safe:active:scale-95`}>
               {type}
-            </button>,
+            </AnswerChoice>,
           )}
         </div>
         <div aria-live="polite">
@@ -196,16 +197,16 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx }) {
       </div>
       <div role="group" aria-label="Certification answers" className="grid min-w-0 grid-cols-2 gap-1.5">
         {ANSWERS.map((type) => (
-          <button type="button" key={type} aria-pressed={answer === type}
+          <AnswerChoice T={T} surface={T.chip} outcome={answerOutcome(answer !== null, type === item.type, answer === type)} key={type} aria-pressed={answer === type}
             disabled={answer !== null}
             onClick={() => {
               if (type === item.type) sfx?.ok?.();
               else sfx?.err?.();
               setAnswer(type);
             }}
-            className={`kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2 text-center ${LINE} ${answer === null ? T.chip : type === item.type ? T.C.emerald.solid : answer === type ? T.C.amber.solid : T.chip}`}>
+            className={`kelvin-choice-press kelvin-type-label min-h-11 min-w-0 rounded-full px-2 text-center ${LINE}`}>
             {type}
-          </button>
+          </AnswerChoice>
         ))}
       </div>
       <div role="status">

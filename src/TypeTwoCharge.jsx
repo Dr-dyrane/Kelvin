@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -57,7 +58,7 @@ export default function TypeTwoCharge({ item, picked, revealed, T, lens, onPick,
         </svg>
         <figcaption className="kelvin-type-caption tabular-nums">{added} lb added ÷ {full} lb full charge × 100</figcaption>
       </figure>
-      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, picked === 'full')}`}>
         {picked === 'full' ? 'Right. ' : ''}Divide by what the system normally holds, not what you added. That’s the share replaced on this visit, not the annual leak rate.
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Exam wording' : 'How full charge is determined'}>

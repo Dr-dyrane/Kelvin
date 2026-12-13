@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
@@ -55,14 +56,14 @@ function RapidLinkBeat({ pairs, T, sfx, step, matched, onMatch }) {
             {matched && <StudySuccess feedbackRef={feedback} title={step + 1 === pairs.length ? "You matched all four." : "That’s a match"}>
               <p className="kelvin-type-callout">{cur[1]}</p>
             </StudySuccess>}
-            {wrongIdx !== null && !matched && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.amber.soft}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
+            {wrongIdx !== null && !matched && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.sheetCard}`}>This one matches <strong>{cur[1]}</strong>. Tap it to make the connection.</p>}
             {choices.map((c, i) => (
-              <button key={c.item} type="button" disabled={matched} aria-pressed={matched && c.item === cur[1]} onClick={event => {
+              <AnswerChoice T={T} outcome={answerOutcome(matched || wrongIdx !== null, matched && c.item === cur[1], wrongIdx === i)} key={c.item} disabled={matched} aria-pressed={matched && c.item === cur[1]} onClick={event => {
                 if (c.item === cur[1]) { revealInput.current = event.detail === 0 ? 'keyboard' : 'touch'; setWrongIdx(null); onMatch(); }
                 else { sfx.err(); setWrongIdx(i); }
-              }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98 ${matched && c.item === cur[1] ? T.C.emerald.soft : wrongIdx === i ? T.C.red.solid : T.well}`}>
-                <span>{c.item}</span>{matched && c.item === cur[1] && <Check size={15} className="shrink-0" aria-hidden="true" />}
-              </button>
+              }} className={`kelvin-weight-semibold w-full p-3.5 rounded-full text-left px-5 text-xs sm:text-sm flex items-center justify-between active:scale-98`}>
+                {c.item}
+              </AnswerChoice>
             ))}
           </div>
         </>
@@ -271,16 +272,16 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
                     active={conf} onChange={setConf} />
                   <div className="space-y-2">
                     {quizOpts.map((o, i) => (
-                      <button key={o.item} type="button" disabled={correct} aria-pressed={picked === i}
+                      <AnswerChoice T={T} outcome={answerOutcome(picked !== null, correct && o.ok, picked === i)} key={o.item} disabled={correct} aria-pressed={picked === i}
                         onClick={() => setAnswer(i, o.ok)}
-                        className={`kelvin-choice-press kelvin-type-callout w-full min-h-11 p-3.5 rounded-2xl text-left flex items-center justify-between gap-2 ${picked === null ? T.well : correct && o.ok ? T.C.emerald.solid : picked === i ? T.C.amber.solid : T.well}`}>
-                        <span>{o.item}</span>{correct && o.ok && <Check className="w-4 h-4 shrink-0 text-white" />}
-                      </button>
+                        className={`kelvin-choice-press kelvin-type-callout w-full min-h-11 p-3.5 rounded-2xl text-left flex items-center justify-between gap-2`}>
+                        {o.item}
+                      </AnswerChoice>
                     ))}
                   </div>
                   {picked !== null && (correct
                     ? <StudySuccess><p className="kelvin-type-callout">{ch.trap}</p></StudySuccess>
-                    : <div role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{ch.trap}</div>)}
+                    : <div role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.sheetCard}`}>{ch.trap}</div>)}
                 </div>
               )}
             </div>

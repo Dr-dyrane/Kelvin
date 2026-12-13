@@ -359,6 +359,15 @@ for (const width of only ? [320] : [320, 390]) {
         await button('Unsave reel',dialog('Reel actions')).waitFor();
         await click('Try a chapter question',dialog('Reel actions'));
         await button('Back to reel',first).waitFor();
+        const choices = first.locator('section.kelvin-view-enter button');
+        assert(await choices.count() >= 2);
+        await choices.first().click();
+        await first.locator('[data-answer-outcome="correct"]').waitFor();
+        const nextChoice = first.locator('section.kelvin-view-enter button:not([data-answer-outcome="correct"])').first();
+        await nextChoice.click();
+        await first.locator('[data-answer-outcome="incorrect"]').waitFor();
+        assert.equal(await first.locator('[data-answer-outcome="incorrect"]').getAttribute('aria-describedby') !== null, true);
+
         await click('Back to reel',first);
         await pick('Reel filters',/^Saved/);
         assert.equal(await feed.locator('article').count(),1);

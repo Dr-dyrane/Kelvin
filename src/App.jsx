@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { typeReviewTarget } from './typeReviewTargets.js';
 import { selectTargetedReview } from './targetedReview.js';
 import { formatStudyReference } from './studyCopy.js';
@@ -954,9 +955,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         returnFocusRef={reviewOpener} onClose={closeRecall}
         footer={<button type="button" onClick={closeRecall} className={`kelvin-type-label min-h-11 rounded-full w-full px-4 ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>}>
         <p className="kelvin-type-callout">{reviewWords.stem}</p>
-        {reviewWords.options.map((option, index) => <button key={option.item} type="button" disabled={reviewPick !== null}
-          onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left ${reviewPick === null ? T.well : option.ok ? T.C.emerald.solid : reviewPick === index ? T.C.amber.solid : T.well}`}>{option.item}</button>)}
-        {reviewPick !== null && <p role="status" className={`kelvin-type-caption p-2 ${T.sub}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
+        {reviewWords.options.map((option, index) => <AnswerChoice T={T} outcome={answerOutcome(reviewPick !== null, option.ok, reviewPick === index)} key={option.item} disabled={reviewPick !== null}
+          onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left`}>{option.item}</AnswerChoice>)}
+        {reviewPick !== null && <p role="status" className={`kelvin-type-caption rounded-2xl p-3 ${answerFeedbackSurface(T, reviewWords.options[reviewPick].ok)}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
       </ChoiceSheet>}
       {topicsUnit && <UnitTopicsSheet unitId={topicsUnit} currentId={activeChId} T={T} lens={lens}
         drafts={drafts} mastery={mastery} opener={topicsOpener} onSelect={selectUnitLesson} onClose={() => setTopicsUnit(null)} />}

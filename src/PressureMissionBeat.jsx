@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import { SuccessMark } from './StudySuccess.jsx';
 import { useEffect, useId, useRef } from 'react';
 import { Check, Table2, Thermometer } from 'lucide-react';
@@ -87,13 +88,12 @@ export default function PressureMissionBeat({ step, T, lens, prediction, onPredi
     </h2>
     <div className="grid gap-2" role="group" aria-labelledby={id}>
       {options.map((label, i) =>
-        <button key={label} type="button" aria-pressed={selected === i} aria-disabled={selected === i ? true : undefined}
+        <AnswerChoice T={T} outcome={answerOutcome(!predictionStep && selected === i, correct, true)} surface={predictionStep && selected === i ? T.C.violet.soft : T.well} key={label} aria-pressed={selected === i} aria-disabled={selected === i ? true : undefined}
           disabled={selected !== null && selected !== i}
           onClick={() => { if (selected === null) (predictionStep ? onPredict : onPick)(i); }}
-          className={`${choices} flex items-center justify-between gap-2 ${selected === i
-            ? T.C[predictionStep ? 'violet' : correct ? 'emerald' : 'amber'].soft : T.well}`}>
-          {label}{selected === i && <Check size={16} aria-hidden="true" />}
-        </button>)}
+          className={`${choices} flex items-center justify-between gap-2`}>
+          {label}{predictionStep && selected === i && <Check size={16} aria-hidden="true" />}
+        </AnswerChoice>)}
     </div>
     {!predictionStep && pick !== null && <div role="status" className={`kelvin-type-caption kelvin-motion-answer ${correct ? 'kelvin-success-glass flex items-start gap-2 rounded-2xl p-3' : T.sub}`}>
       {correct && <SuccessMark />}<p className="min-w-0">{correct ? 'That’s right. ' : 'Not quite. '}

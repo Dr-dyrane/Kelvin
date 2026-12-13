@@ -1,5 +1,6 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId } from 'react';
-import { Check, CircleHelp } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 
 // Keep observations distinct from the formal exam language.  These are original
 // scenarios, not items copied from the exam or from its closed-book simulator.
@@ -39,13 +40,13 @@ export default function CoreTransfer({ chapter, step, lens, T, selected, onSelec
       <div className="min-w-0"><h3 id={id} className="kelvin-type-headline ">{title}</h3><p className={`kelvin-type-callout mt-0.5 ${T.sub}`}>{isExam ? exam : learn}</p></div>
     </div>
     <div role="group" aria-labelledby={id} className="space-y-2">
-      {order.map((label, index) => <button key={label} type="button" aria-pressed={selected === index}
+      {order.map((label, index) => <AnswerChoice T={T} outcome={answerOutcome(selected === index, ok, true)} key={label} aria-pressed={selected === index}
         disabled={ok} onClick={() => { label === answer ? sfx.ok() : sfx.tap(); onSelect(index); }}
-        className={`kelvin-weight-semibold flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-sm ${selected === index ? ok ? T.C.emerald.solid : T.C.amber.solid : T.well}`}>
-        <span>{label}</span>{ok && selected === index && <Check aria-hidden="true" className="size-4 shrink-0"/>}
-      </button>)}
+        className={`kelvin-weight-semibold flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-sm`}>
+        {label}
+      </AnswerChoice>)}
     </div>
-    {selected !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${ok ? T.C.emerald.soft : T.C.amber.soft}`}>{ok ? 'That’s it. ' : 'Take another look. '}{isExam ? examWhy : why}</p>}
+    {selected !== null && <p role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, ok)}`}>{ok ? 'That’s it. ' : 'Take another look. '}{isExam ? examWhy : why}</p>}
   </section>;
 }
 

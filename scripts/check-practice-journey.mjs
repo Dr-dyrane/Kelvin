@@ -212,6 +212,7 @@ for (const width of only ? [320] : [320,390]) {
         const option = proctor.locator('button[aria-pressed="false"]').last();
         const picked = await option.textContent();
         await option.tap();
+        assert.equal(await proctor.locator('[data-answer-outcome], [id^="kelvin-drill-answer-state-"]').count(), 0, 'Closed-book answers must not reveal correctness');
         await tap('Flag',proctor);
         await tap('PT Chart',proctor);
         await fit(view('Pressure–temperature chart'),'Proctor reference');

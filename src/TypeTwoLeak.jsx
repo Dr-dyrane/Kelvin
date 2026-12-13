@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -65,7 +66,7 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
     </div> : <>
-      <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+      <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, picked === 'look-for-leak')}`}>
         {picked === 'look-for-leak' ? 'Right. ' : ''}Repeated low charge is a clue, not proof. Investigate for a leak; adding refrigerant doesn’t fix the cause.
       </p>
       <div className="kelvin-copy-group">

@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
@@ -40,7 +41,7 @@ export function MemoryQuestion({ T, item, onDone, doneLabel, onAnswer, onStudy, 
       {answered ? <>
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-title">{correct ? 'Remembered' : 'Worth another look'}</h3>
         <IdentityNote T={T} identity={correct ? 'lessonRemembered' : 'lessonReview'}>{concept}</IdentityNote>
-        <p className={`kelvin-type-caption ${T.sub}`}>{question.why}</p>
+        <p role="status" className={`kelvin-type-caption rounded-2xl p-3 ${answerFeedbackSurface(T, correct)}`}>{question.why}</p>
         {!correct && onStudy && <button ref={studyRef} type="button"
           className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4 ${T.primary}`}
           onClick={onStudy}>Review this topic</button>}

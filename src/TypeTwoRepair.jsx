@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
@@ -40,7 +41,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
         onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
     </div> : <>
-      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
+      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, picked === 'follow-up')}`}>
         {picked === 'follow-up' ? 'Right. ' : ''}The first test checks the fix. The follow-up checks that it held. Keep a record of both.
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 timing' : 'Two deadlines to know'}>

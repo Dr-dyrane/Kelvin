@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { ArrowRight, Eye, Minus, Wind } from 'lucide-react';
 import { IdentityNote } from './StudyIdentity.jsx';
 import PtPlot from './PtPlot.jsx';
@@ -79,10 +80,10 @@ export default function QuickReview({ T, id, item, step, picked, onNext, onAnswe
     </> : <>
       <p className="kelvin-type-headline">{renderStem(item.prompt, true)}</p>
       <div role="group" aria-label="Review answer choices" className="space-y-1.5">
-        {item.options.map((option, i) => <button type="button" key={option} disabled={checked} aria-pressed={checked && picked === i}
-          onClick={() => onAnswer(i)} className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left ${checked && picked === i ? correct ? T.C.emerald.soft : T.C.amber.soft : T.sheetCard}`}>{option}</button>)}
+        {item.options.map((option, i) => <AnswerChoice T={T} surface={T.sheetCard} outcome={answerOutcome(checked, picked === i && correct, picked === i)} key={option} disabled={checked} aria-pressed={checked && picked === i}
+          onClick={() => onAnswer(i)} className={`kelvin-choice-press kelvin-type-callout min-h-11 w-full rounded-2xl px-3 py-2 text-left`}>{option}</AnswerChoice>)}
       </div>
-      {checked && <div role="status" className={`rounded-[20px] p-3 ${correct ? T.C.emerald.soft : T.C.amber.soft}`}>
+      {checked && <div role="status" className={`rounded-[20px] p-3 ${answerFeedbackSurface(T, correct)}`}>
         <p className="kelvin-type-label">{correct ? 'That’s right' : 'Here’s the clue'}</p>
         <p className="kelvin-type-caption">{item.why}</p>
         {earned && <IdentityNote T={T} identity="badgeEarned" className="kelvin-mission-earned pt-2">Badge earned: Corrected a miss</IdentityNote>}

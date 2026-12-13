@@ -1,7 +1,8 @@
+import { AnswerBadge, answerSurface, answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { SuccessMark } from './StudySuccess.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useMemo, useRef, useState } from 'react';
-import { Award, BookOpen, Calculator, Check, Flag, Thermometer, X } from 'lucide-react';
+import { Award, BookOpen, Calculator, Flag, Thermometer, X } from 'lucide-react';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from './coreDrills.js';
 import { renderStem } from './questionText.jsx';
@@ -492,7 +493,8 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
                 const sel = picked === i, reveal = mode === 'practice' && picked !== undefined;
                 const wrong = reveal && sel && !o.ok;
                 const correct = reveal && o.ok;
-                const cls = reveal ? (correct ? T.sheetCard : wrong ? T.glass : T.well) : sel ? T.C.blue.solid : T.well;
+                const outcome = answerOutcome(reveal, o.ok, sel);
+                const cls = reveal ? answerSurface(T, outcome) : sel ? T.C.blue.solid : T.well;
                 return (
                   <button key={o.item} type="button" aria-pressed={sel} aria-describedby={correct || wrong ? `kelvin-drill-answer-state-${i}` : undefined}
                     aria-label={correct || wrong ? o.item : undefined} onClick={() => {
@@ -515,15 +517,13 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
                     <span className={mode === 'practice' ? 'min-w-0 wrap-anywhere' : undefined}>
                       {o.item}{(correct || wrong) && <span id={`kelvin-drill-answer-state-${i}`} className="sr-only">{correct ? 'Correct answer' : 'Your answer, incorrect'}</span>}
                     </span>
-                    {(correct || wrong) && <span className={`grid size-7 shrink-0 place-items-center rounded-full ${correct ? T.C.emerald.soft : T.C.red.soft}`} aria-hidden="true">
-                      {correct ? <Check size={15} /> : <X size={15} />}
-                    </span>}
+                    <AnswerBadge T={T} outcome={outcome} />
                   </button>
                 );
               })}
             </div>
             {mode === 'practice' && picked !== undefined && (
-              <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${opts[picked]?.ok ? 'kelvin-success-glass' : T.sheetCard}`}>
+              <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${answerFeedbackSurface(T, opts[picked]?.ok)}`}>
                 {opts[picked]?.ok ? <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>
                   : <p className="kelvin-type-label">Here’s the clue</p>}
                 <p className={`wrap-anywhere ${T.sub}`}>{q.trap}</p>

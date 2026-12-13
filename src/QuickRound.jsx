@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { SuccessMark } from './StudySuccess.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -119,7 +120,7 @@ export default function QuickRound({ T, missedIds, onResult, onClose, returnFocu
         <h3 ref={heading} tabIndex={-1} className="kelvin-type-reading-title">{right ? 'That’s right' : 'Here’s the clue'}</h3>
         <p className={`kelvin-type-caption ${T.sub}`}>{renderStem(q.shortStem, true)}</p>
         {ROUND_ILLUSTRATION[q.id] && <StudyIllustration id={ROUND_ILLUSTRATION[q.id]} />}
-        <div className={`space-y-1 rounded-[20px] p-3 ${right ? 'kelvin-success-glass flex items-start gap-2' : T.C.amber.soft}`}>
+        <div className={`space-y-1 rounded-[20px] p-3 ${answerFeedbackSurface(T, right)} ${right ? 'flex items-start gap-2' : ''}`}>
           {right && <SuccessMark />}<div className="min-w-0 space-y-1">
             <p className="kelvin-type-label">{q.shortOpts[0]}</p>
             <p className="kelvin-type-caption">{q.trap}</p>

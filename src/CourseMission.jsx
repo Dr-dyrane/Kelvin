@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
@@ -133,12 +134,12 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
               <p className={`kelvin-type-body ${T.sub}`}>{mission.transfer.prompt}</p>
             </header>
             <div className="grid gap-2" role="group" aria-labelledby={titleId}>
-              {mission.transfer.options.map((text, i) => <button type="button" key={text} disabled={pick !== null}
+              {mission.transfer.options.map((text, i) => <AnswerChoice T={T} outcome={answerOutcome(pick === i, correct, true)} key={text} disabled={pick !== null}
                 aria-pressed={pick === i} onClick={() => choose(i)}
-                className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left ${pick === i ? T.C[correct ? 'emerald' : 'amber'].soft : T.well}`}>{text}</button>)}
+                className={`kelvin-type-callout min-h-11 rounded-2xl p-3 text-left`}>{text}</AnswerChoice>)}
             </div>
             {pick !== null && (correct ? <StudySuccess><p className="kelvin-type-callout">{mission.transfer.why}</p></StudySuccess>
-              : <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.C.amber.soft}`}>{mission.transfer.why}</p>)}
+              : <p role="status" className={`kelvin-type-callout kelvin-mission-reveal rounded-2xl p-3 ${T.sheetCard}`}>{mission.transfer.why}</p>)}
           </section>}
           </>}
           </PhasePane>

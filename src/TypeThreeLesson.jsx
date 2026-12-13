@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -43,7 +44,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
           onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
       </div>
     </> : <>
-      <div ref={feedback} tabIndex={-1} role="status" className={`space-y-1 rounded-2xl p-3 outline-none ${T.well}`}>
+      <div ref={feedback} tabIndex={-1} role="status" className={`space-y-1 rounded-2xl p-3 outline-none ${answerFeedbackSurface(T, picked === guide.answer)}`}>
         <p className="kelvin-type-callout">{picked === guide.answer ? 'Right. ' : 'Here’s what happens. '}{guide.reveal}</p>
         <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
       </div>

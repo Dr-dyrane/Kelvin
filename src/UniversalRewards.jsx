@@ -1,3 +1,4 @@
+import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Award, Target } from 'lucide-react';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
@@ -45,7 +46,7 @@ export function UniversalReviewSheet({ review, T, sfx, seed, picked, onAnswer, o
         </div>
       </> : <>
         <h3 ref={focus} tabIndex={-1} className="kelvin-type-title">{right ? 'You got it this time' : 'Here’s the clue'}</h3>
-        <div className={`space-y-1 rounded-[20px] p-3 ${right ? T.C.emerald.soft : T.C.amber.soft}`}>
+        <div className={`space-y-1 rounded-[20px] p-3 ${answerFeedbackSurface(T, right)}`}>
           <p className="kelvin-type-label">{review.opts[0]}</p>
           <p className="kelvin-type-caption">{review.why}</p>
         </div>

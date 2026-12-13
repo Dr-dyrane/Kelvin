@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import { useStudyFeedback } from './useStudyFeedback.js';
 
@@ -24,11 +25,11 @@ export default function UnitTwoRecall({ T, heading, index, picked, onPick, compa
       </li>)}
     </ol> : <>
       {item.choices && <div role="group" aria-label="Answer choices" className="space-y-1.5">
-        {item.choices.map((answer, i) => <button key={answer} type="button" aria-pressed={picked === i}
+        {item.choices.map((answer, i) => <AnswerChoice T={T} surface={T.sheetCard} outcome={answerOutcome(picked === i, correct, true)} key={answer} aria-pressed={picked === i}
           disabled={picked !== null} onClick={() => onPick(i)}
-          className={`kelvin-choice-press w-full min-w-0 min-h-11 rounded-2xl px-3 py-2 text-start kelvin-type-callout ${picked === i ? correct ? T.C.emerald.soft : T.C.amber.soft : T.sheetCard}`}>
+          className={`kelvin-choice-press w-full min-w-0 min-h-11 rounded-2xl px-3 py-2 text-start kelvin-type-callout`}>
           {answer}
-        </button>)}
+        </AnswerChoice>)}
       </div>}
       {picked !== null && (correct
         ? <StudySuccess feedbackRef={feedback}><p className="kelvin-type-callout">{item.clue}</p></StudySuccess>

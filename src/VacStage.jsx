@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { Gauge } from 'lucide-react';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -200,10 +201,10 @@ export default function VacStage({ T, lens, sfx }) {
           {completed && <p className="kelvin-type-callout">What does the curve show?</p>}
           {completed && !exam && <p className={"kelvin-type-caption " + T.sub}>{solution.shape}.</p>}
           {completed && LESSONS.map(({ label, human }, index) => (
-            <button key={label} type="button" aria-pressed={answer === index} onClick={() => diagnose(index)}
-              className={capsule + ' w-full text-left ' + (answer !== null && index === sample ? T.C.emerald.solid : answer === index ? T.C.red.solid : T.chip)}>{exam ? label : human}</button>
+            <AnswerChoice T={T} surface={T.chip} outcome={answerOutcome(answer !== null, index === sample, answer === index)} key={label} aria-pressed={answer === index} onClick={() => diagnose(index)}
+              className={capsule + ' w-full text-left'}>{exam ? label : human}</AnswerChoice>
           ))}
-          {answer !== null && <p role="status" className={"kelvin-type-caption rounded-2xl p-3 " + (answer === sample ? T.C.emerald.soft : T.C.amber.soft)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
+          {answer !== null && <p role="status" className={"kelvin-type-caption rounded-2xl p-3 " + answerFeedbackSurface(T, answer === sample)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
         </div>
       ) : (
         <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>

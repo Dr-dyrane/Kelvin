@@ -1,3 +1,4 @@
+import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
@@ -33,7 +34,7 @@ const REEL_FIGURES = new Set(FIGURE_CHAPTERS.map(([chapter]) => chapter));
 const choice = 'kelvin-choice-press min-h-11 min-w-0 w-full rounded-2xl px-3 py-2 text-left kelvin-type-callout';
 
 function ReelFeedback({ T, answered, correct, why }) {
-  return <div role="status" aria-atomic="true" className={answered ? "kelvin-motion-answer" : "sr-only"}>
+  return <div role="status" aria-atomic="true" className={answered ? `kelvin-motion-answer rounded-2xl p-3 ${answerFeedbackSurface(T, correct)}` : "sr-only"}>
     {answered && <p className={`kelvin-type-callout ${T.sub}`}>
       <strong>{correct ? 'That’s right.' : 'Not quite.'}</strong> {why}
     </p>}
@@ -49,9 +50,9 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
       <p className={`kelvin-type-caption ${T.sub}`}>Quick check</p>
       <h2 className="kelvin-type-question">{prompt}</h2>
     </header>
-    {options.map((label, index) => <button type="button" key={label} aria-pressed={selected === index}
+    {options.map((label, index) => <AnswerChoice T={T} outcome={answerOutcome(selected !== undefined, index === 0, selected === index)} key={label} aria-pressed={selected === index}
       onClick={() => { onChoose(index); index === 0 ? sfx.ok() : sfx.err(); }}
-      className={`${choice} ${selected === undefined ? T.well : index === 0 ? T.C.emerald.solid : selected === index ? T.C.amber.soft : T.well}`}>{label}</button>)}
+      className={choice}>{label}</AnswerChoice>)}
     <ReelFeedback T={T} answered={selected !== undefined} correct={selected === 0} why={reelGateWhy(gateIndex)} />
   </article>;
 }
@@ -115,9 +116,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     {quiz ? <section className="kelvin-view-enter my-auto kelvin-study-flow">
       <h2 className="kelvin-type-question kelvin-story-copy">{renderStem(beat.qStem, true)}</h2>
       {options.map((option, index) =>
-        <button key={option.item} type="button" aria-pressed={pick === index}
-          className={`${choice} ${pick === null ? T.well : option.ok ? T.C.emerald.solid : pick === index ? T.C.amber.soft : T.well}`}
-          onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</button>)}
+        <AnswerChoice T={T} outcome={answerOutcome(pick !== null, option.ok, pick === index)} key={option.item} aria-pressed={pick === index}
+          className={choice}
+          onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-study-flow kelvin-story-reading my-auto pb-3">
       <div className="kelvin-reel-copy kelvin-story-copy">

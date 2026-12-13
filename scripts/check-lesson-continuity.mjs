@@ -79,6 +79,8 @@ try {
       await layout(type, 'Type I worked classification');
       await tap(button(type, 'Try a quick check'));
       await tap(button(type, small.options[1]));
+      assert.equal(await button(type, small.options[1]).getAttribute('data-answer-outcome'),'incorrect');
+      assert.equal(await button(type, small.options[1]).getAttribute('aria-describedby') !== null, true);
       await feedback('Not quite.');
       const order = await type.locator('section[aria-labelledby] > button[aria-pressed]').allTextContents();
       await tap(button(type, 'Back to the explanation'));
@@ -241,6 +243,7 @@ try {
               await tap(button(worked, '94.7 psia'));
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked, '92.2 psia'));
+              assert.equal(await button(worked,'92.2 psia').getAttribute('data-answer-outcome'),'correct');
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When a leak needs a report') {
