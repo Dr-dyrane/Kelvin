@@ -159,7 +159,10 @@ try {
             await button(type, 'What do psig and psia mean?').waitFor();
           }
           if (lesson.id === 'type2-charge') await type.getByText(/share replaced on this visit, not the annual leak rate/).waitFor();
-          if (lesson.id === 'type2-paper') await type.getByText('Follow-up verification', { exact: true }).waitFor();
+          if (lesson.id === 'type2-paper') {
+            await type.getByText('Follow-up verification', { exact: true }).waitFor();
+            await button(type, 'When a repair part is late').waitFor();
+          }
           if (lesson.id === 'type2-leak') {
             await type.getByText(/exceeds the 20% threshold for commercial refrigeration/).waitFor();
             await button(type, 'Before you recharge').waitFor();
@@ -244,6 +247,15 @@ try {
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked, '92.2 psia'));
               assert.equal(await button(worked,'92.2 psia').getAttribute('data-answer-outcome'),'correct');
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'When a repair part is late') {
+              const worked = child.getByRole('region', { name: 'Worked repair extension example' });
+              await worked.getByText('By day 92', { exact:true }).waitFor();
+              await worked.getByText(/Finish and verify the other significant leak repairs/).waitFor();
+              await tap(button(worked, 'Day 195'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, 'Day 180'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When a leak needs a report') {

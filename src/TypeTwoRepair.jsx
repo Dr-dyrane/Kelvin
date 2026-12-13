@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
+import TypeTwoExtensionExample from './TypeTwoExtensionExample.jsx';
 import { REPAIR_CHOICES } from './typeTwoRepair.js';
 
 const steps = [
@@ -57,6 +58,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         </dl>
         <p className={`kelvin-type-caption ${T.sub}`}>These clocks apply to covered repairs. Check the rule for exceptions and extensions.</p>
       </StudyDisclosure>
+      <TypeTwoExtensionExample T={T} />
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the ticket again</button>
     </>}
