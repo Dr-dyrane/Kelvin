@@ -4,6 +4,7 @@ import { useIso } from './appHooks.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoExtensionExample from './TypeTwoExtensionExample.jsx';
+import TypeTwoInspectionExample from './TypeTwoInspectionExample.jsx';
 import { REPAIR_CHOICES } from './typeTwoRepair.js';
 
 const steps = [
@@ -36,6 +37,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
           </div>
         </li>)}
       </ol>
+      <p className={`mt-2 kelvin-type-caption ${T.sub}`}>Verification checks the repaired leak. A scheduled inspection looks for leaks across the appliance and can still be due after both tests pass.</p>
     </section>
     {!revealed ? <div role="group" aria-label="Explore how to finish the job" className="grid gap-2">
       {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button"
@@ -58,6 +60,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         </dl>
         <p className={`kelvin-type-caption ${T.sub}`}>These clocks apply to covered repairs. Check the rule for exceptions and extensions.</p>
       </StudyDisclosure>
+      <TypeTwoInspectionExample T={T} />
       <TypeTwoExtensionExample T={T} />
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the ticket again</button>

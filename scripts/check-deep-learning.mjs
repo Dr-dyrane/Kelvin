@@ -387,6 +387,27 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoInspections(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type II ·/,lesson);
+      await click(/^Make the repair count/,lesson);
+      await lesson.getByText(/Verification checks the repaired leak/).waitFor();
+      await click('Follow up and record the result',lesson);
+      const title='Put the next inspection on the calendar';
+      const opener=button(title,lesson);
+      await opener.focus();await opener.press('Enter');
+      const sheet=view(title);
+      await sheet.getByText(/exactly 500 lb/).waitFor();
+      await click('Every three months',sheet);
+      await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('Once per calendar year',sheet);
+      await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(sheet,'Type II leak inspection calendar');await close(sheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Put the next inspection on the calendar');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -423,6 +444,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type I equipment',typeOneRecovery],
       ['Type I warning label',typeOneNameplate],
       ['Type II classification',typeTwoClassification],
+      ['Type II leak inspections',typeTwoInspections],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.
