@@ -504,6 +504,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await fit(exampleSheet,'Type III retirement');
       await close(exampleSheet);
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Plan to retrofit or retire');
+      const alarmTitle='What the room alarm means';
+      await click(alarmTitle,lesson);
+      const alarm=view(alarmTitle);
+      await alarm.getByRole('region',{name:'Worked chiller alarm example'}).getByText(/A1; R-123 is B1/).waitFor();
+      await click('Enter because the purge log is normal',alarm);
+      await alarm.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('Stay out and follow the alarm procedure',alarm);
+      await alarm.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(alarm,'Type III room alarm');
+      await close(alarm);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='What the room alarm means');
       await close(lesson,'Close Universal lessons');
     }
 
