@@ -84,7 +84,7 @@
         background: var(--kelvin-launch-surface);
       }
       .kelvin-boot-top span:nth-child(2) { margin-inline: auto; width: min(45%, 152px); }
-      .kelvin-boot-dock span { width: 152px; height: 52px; }
+      .kelvin-boot-dock span { width: min(100%, clamp(192px, 68vw, 272px)); height: 56px; }
       .kelvin-boot-path .kelvin-boot-sidebar { display: none; }
       @media (width >= 48rem) {
         .kelvin-boot-path :is(.kelvin-boot-top, .kelvin-boot-track, .kelvin-boot-dock) { display: none; }

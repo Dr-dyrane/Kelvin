@@ -7,13 +7,15 @@
   .kelvin-mobile-dock { justify-items: center; }
   .kelvin-dock-expanded {
     --kelvin-switch-inset: 4px;
-    inline-size: max-content;
+    inline-size: min(100%, clamp(192px, 68vw, 272px));
     padding: var(--kelvin-switch-inset);
     border-radius: 9999px;
-    grid-template-columns: repeat(var(--kelvin-switch-count), var(--kelvin-dock-orb-size));
+    grid-template-columns: repeat(var(--kelvin-switch-count), minmax(0, 1fr));
     pointer-events: auto;
   }
-  .kelvin-dock-tab { min-block-size: var(--kelvin-chrome-target); }
+  .kelvin-dock-tab { min-block-size: 48px; color: var(--kelvin-secondary); }
+  .kelvin-dock-tab[aria-current="page"] { color: var(--kelvin-ink); }
+  .kelvin-dock-tab > svg { flex: none; }
 }
 
 @media (width < 48rem) {

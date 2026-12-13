@@ -261,10 +261,9 @@
     [data-kelvin-destination="path"] .kelvin-mobile-header {
       z-index: calc(var(--kelvin-z-chrome) + 1);
     }
-    /* One sticky slot, with stable layout in either state. At the beginning
-       both rows are in view; on the trail only the direction-specific row is. */
-    [data-path-chrome="track"] .kelvin-mobile-header,
-    [data-path-chrome="controls"] .kelvin-path-start {
+    /* The track row stays reachable. When the main controls return, the
+       track row sits below them instead of hiding or intercepting a tap. */
+    [data-path-chrome="track"] .kelvin-mobile-header {
       visibility: hidden;
       pointer-events: none;
     }
@@ -280,6 +279,9 @@
       isolation: isolate;
       flex-wrap: nowrap;
     }
+    [data-path-chrome="controls"] .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-start {
+      inset-block-start: calc(var(--safe-top) + var(--kelvin-chrome-target) + 1.375rem);
+    }
     @media (width < 360px) {
       /* Keep the selected track legible when text is enlarged on small phones. */
       .kelvin-path-start .kelvin-turn-glyph .kelvin-identity-orb {
@@ -287,12 +289,12 @@
         block-size: 27px;
       }
       .kelvin-path-start .kelvin-track-progress > svg { display: none; }
-      .kelvin-path-start > .kelvin-study-tool {
-        flex: 0 0 44px;
-        justify-content: center;
-        padding-inline: 0;
+      .kelvin-path-start > button[aria-expanded] > span:nth-child(2) > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
-      .kelvin-path-start > .kelvin-study-tool > span { display: none; }
+      .kelvin-path-start .kelvin-path-lab { padding-inline: .5rem; }
     }
     .kelvin-page[data-kelvin-tab="path"] > .kelvin-path-hero-page {
       margin-block-start: var(--kelvin-gap-related);
@@ -513,6 +515,17 @@
    Only its leading edge takes glass; text never scrolls in a nested pane. */
 @layer components {
   .kelvin-path-sheet { min-inline-size: 0; }
+  .kelvin-path-lab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    flex: none;
+    padding-inline: .75rem;
+    min-block-size: var(--kelvin-chrome-target);
+    border-radius: 9999px;
+  }
+  .kelvin-path-lab svg { flex: none; }
   .kelvin-path-hero-actions { display: grid; gap: .5rem; }
   .kelvin-path-hero-actions > .kelvin-study-tools { justify-content: center; }
   .kelvin-path-hero-actions > .kelvin-study-tools .kelvin-study-tool { flex: 0 1 auto; padding-inline: 1rem; }

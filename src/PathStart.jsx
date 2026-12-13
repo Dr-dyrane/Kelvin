@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { FlaskConical } from 'lucide-react';
 import { StudyPicker } from './StudyControls.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
@@ -23,7 +24,7 @@ const TRACK_IDENTITIES = { core: 'storyHeat', type1: 'hfc', type2: 'cycle', type
 const TRACK_TOPICS = { core: 'Refrigeration foundations', type1: 'Small appliances',
   type2: 'Medium- and high-pressure equipment', type3: 'Low-pressure equipment' };
 
-export function PathStart({ T, tracks, active, onSelect }) {
+export function PathStart({ T, tracks, active, onSelect, onLab }) {
   const current = tracks.find(track => track.id === active);
   function switchTrack(value) {
     onSelect(value);
@@ -38,7 +39,10 @@ export function PathStart({ T, tracks, active, onSelect }) {
       fit identities={TRACK_IDENTITIES} previewDetails
       options={tracks.map(({ id, title, done, total }) => [id, title, TRACK_TOPICS[id], `${done}/${total}`])}
       indicator={current && <TrackProgress done={current.done} total={current.total} />} />
-
+    <button id="kelvin-path-lab" type="button" onClick={onLab}
+      className="kelvin-path-lab kelvin-type-label kelvin-choice-press kelvin-glass-clear kelvin-canvas-control">
+      <FlaskConical size={16} aria-hidden="true" /> Lab
+    </button>
   </div>;
 }
 

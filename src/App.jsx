@@ -5,7 +5,7 @@ import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Sparkles, Zap, Search, Check, ChevronRight,
-  Compass, Film, Table2, WifiOff
+  WifiOff
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
@@ -27,7 +27,7 @@ import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, se
 import { studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
-import MobileDock, { useCompactStudyChrome } from './MobileDock.jsx';
+import MobileDock, { StudyNavIcon, useCompactStudyChrome } from './MobileDock.jsx';
 import { GlassSelection, PageFrame, LensSwitch, beatCopy, StudyTool } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
 import { ChapterFigure } from './LearningVisual.jsx';
@@ -67,8 +67,6 @@ import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { StudyNotes, BoilingPointTable } from './StudyReference.jsx';
 import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
 
-const NAV_ICONS = { path: Compass, reel: Film, chart: Table2 };
-const NAV_ITEMS = STUDY_TABS.map((tab) => ({ ...tab, Icon: NAV_ICONS[tab.id] }));
 const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','gauges','ozone','safety','blend','recovery','vacuum','cylinders']);
 
 function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
@@ -239,8 +237,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const navFocus = useRef(null);
   useIso(() => {
     if (anyModal || !navFocus.current || navFocus.current.tab !== tab) return;
-    document.getElementById(navFocus.current.id)?.focus({ preventScroll: true });
-    navFocus.current = null;
+    const id = navFocus.current.id;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.focus({ preventScroll: true });
+      navFocus.current = null;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [anyModal, tab]);
 
   function openLab() {
@@ -735,12 +737,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               <Search className="w-4 h-4 shrink-0" /><span className="truncate">Search (⌘K)</span>
             </button>
             <nav aria-label="Kelvin sidebar" className="kelvin-glass-switch kelvin-glass-switch-vertical grid gap-1"
-              style={{ '--kelvin-switch-index': Math.max(0, NAV_ITEMS.findIndex(({ id }) => id === section)) }}>
+              style={{ '--kelvin-switch-index': Math.max(0, STUDY_TABS.findIndex(({ id }) => id === section)) }}>
               <GlassSelection />
-              {NAV_ITEMS.map(({ id, label, Icon }) => (
+              {STUDY_TABS.map(({ id, label }) => (
                 <button key={id} type="button" aria-current={!hubPage && section === id ? 'page' : undefined} onClick={() => navigateSection(id)}
                   className="kelvin-glass-button kelvin-type-label w-full h-11 rounded-full px-3.5 flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2">
-                  <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
+                  <StudyNavIcon id={id} size={17} /><span>{label}</span>
                 </button>
               ))}
             </nav>
@@ -807,7 +809,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} />
+            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} onLab={openLab} />
             <div className="kelvin-path-hero-page">
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
@@ -845,7 +847,6 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                 <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
                   units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
                   unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
-                  onLab={openLab}
                   onWalkthrough={!typeTrail ? event => openGuide('pages34', event.currentTarget) : undefined} />
               {typeTrail ? (
                 <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
@@ -887,7 +888,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           pair={comparePair} onPair={setComparePair} />}
 
         <span className="kelvin-home-edge-wash" aria-hidden="true" />
-        <MobileDock T={T} items={NAV_ITEMS} section={section} onNavigate={navigateSection} />
+        <MobileDock T={T} items={STUDY_TABS} section={section} onNavigate={navigateSection} />
         </div>
       </div>
 
@@ -1029,10 +1030,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 }
 
-function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onLab, onWalkthrough }) {
+function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onWalkthrough }) {
   return <header className="kelvin-path-trail-bar">
     <TrailIndex {...{ T, title, units, labels, unitLabels, mastery }} />
-    <StudyTool id="kelvin-path-lab" identity="pressure" onClick={onLab}>Lab</StudyTool>
     <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
     {onWalkthrough && <StudyTool identity="ptTable" aria-haspopup="dialog" onClick={onWalkthrough}>Cycle, chart &amp; gauges</StudyTool>}
   </header>;

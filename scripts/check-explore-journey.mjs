@@ -62,8 +62,14 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.deepEqual(await tabs.evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-label'),el.textContent.trim()])),
           [['Path',''],['Reel',''],['Chart','']]);
         const dock = await nav.boundingBox();
-        assert(Math.abs(dock.x + dock.width / 2 - width / 2) < 2 && dock.width < 180);
+        assert(Math.abs(dock.x + dock.width / 2 - width / 2) < 2 && dock.width >= width * .65 && dock.width <= width * .71);
         assert(await tabs.evaluateAll(nodes=>nodes.every(el=>el.offsetHeight >= 44 && el.offsetWidth >= 44)));
+        assert.deepEqual(await tabs.evaluateAll(nodes=>nodes.map(el=>el.querySelector('svg')?.dataset.navGlyph)),['path','reel','chart']);
+        const trackBar = page.locator('.kelvin-path-start');
+        const labAtTop = button('Lab',trackBar);
+        assert(await labAtTop.evaluate(el => {
+          const rect=el.getBoundingClientRect();return rect.top >= 0 && rect.bottom < innerHeight * .45 && rect.right <= innerWidth;
+        }), 'Lab should be visible near the top with no scrolling');
         const header = page.locator('.kelvin-mobile-header');
         const search = await button('Search Kelvin',header).boundingBox();
         const drills = await button('Drills & Proctor',header).boundingBox();
@@ -78,15 +84,17 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Ask Kelvin');
         assert(await trail.evaluate(el=>el.previousElementSibling?.matches('.kelvin-path-hero-page')));
         assert(parseFloat(await trail.evaluate(el=>getComputedStyle(el,'::before').borderTopLeftRadius)) > 0);
+        await page.waitForTimeout(320); // Allow the restored-scroll guard to expire.
         const first = await trail.boundingBox();
         await page.evaluate(()=>scrollBy({ top:95, behavior:'instant' }));
         const second = await trail.boundingBox();
         assert(first.y - second.y > 85, 'the trail rises with native document scroll');
         assert.equal(await hero.getByRole('button',{name:'Cycle, chart & gauges'}).count(),0);
         await button('Cycle, chart & gauges',trail).waitFor();
-        const opener = button('Lab',trail);
-        await opener.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-        await opener.focus({preventScroll:true});
+        await page.evaluate(()=>scrollBy({ top:115, behavior:'instant' }));
+        await page.locator('[data-path-chrome="track"]').waitFor();
+        const opener = labAtTop;
+        await opener.evaluate(el=>el.focus({preventScroll:true}));
         const from = await page.evaluate(()=>scrollY);
         assert(from > 0,'the return check starts away from the top of Path');
         await opener.press('Enter');
