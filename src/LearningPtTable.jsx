@@ -24,15 +24,19 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
   const practiceTarget = practice ? rows.find(([temp]) => temp === 50) : null;
   const correct = practice && picked === practiceTarget?.[0];
   const shownRows = assessment ? rows.filter(([temp]) => assessment.options.includes(temp)) : guide && !guide.full ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
+  const unframed = guide?.unframed;
   const opaque = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
     <figure aria-labelledby={id + '-title'} data-study-surface={surface}
-      className={'kelvin-reference-frame min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
+      className={unframed ? 'kelvin-study-flow max-w-full'
+        : 'kelvin-reference-frame min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
       <figcaption className="kelvin-copy-group">
-        <p className={"kelvin-type-small " + T.muted}>ESCO manual · Study table</p>
-        <h3 id={id + '-title'} className="kelvin-type-headline ">{title}</h3>
-        <p id={id + '-hint'} className={"kelvin-type-caption " + T.sub}>
+        <p className={`kelvin-type-small ${T.muted}`}>{unframed ? 'ESCO manual · Figure 2' : 'ESCO manual · Study table'}</p>
+        <h3 id={id + '-title'} className={unframed ? (practice ? 'sr-only' : 'kelvin-type-reading-title') : 'kelvin-type-headline'}>
+          {unframed && !practice ? (guide.full ? 'Saturation pressure' : 'Find the temperature') : title}
+        </h3>
+        <p id={id + '-hint'} className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-caption'} ${T.sub}`}>
           {guide
             ? assessment ? `Find ${assessment.pressure} psig under R‑32, then tap the temperature on the left.` : practice
               ? `You measure ${practiceTarget[3]} psig on an R‑32 system. Find that pressure in the R‑32 column, then tap the temperature on the left.`
@@ -102,7 +106,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </tbody>
         </table>
       </div>
-      {guide && !assessment && <p role="status" aria-live="polite" className="kelvin-type-label tabular-nums">
+      {guide && !assessment && <p role="status" aria-live="polite" className={`tabular-nums ${unframed ? 'kelvin-type-body' : 'kelvin-type-label'}`}>
         {practice
           ? picked === null ? 'Choose a temperature to check your reading.'
             : correct ? `That’s right. R‑32: ${practiceTarget[3]} psig → ${practiceTarget[0]}°F.`

@@ -19,6 +19,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(6000);
+    if (process.env.KELVIN_EXPLORE_CONTRAST === 'more')
+      await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
     await page.goto(origin);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     if (narrow) {
@@ -582,6 +584,57 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await tool(/^Study diagrams/);
         await pick('Choose a diagram',/manifold/i);
         await check(lab);
+      },
+      'Field diagrams': async () => {
+        await tab('Path');
+        const pt = button('P/T Chart');
+        await pt.tap();
+        const example = dialog('P/T Chart');
+        await check(example);
+        const practiceAction = button('Try a lookup',example);
+        const toolsAction = button('Chart tools',example);
+        assert.equal(await example.locator('footer').count(),0,'Example actions must follow the table');
+        await click('50 degrees Fahrenheit',example);
+        await example.getByRole('status').filter({hasText:'145.9 psig'}).waitFor();
+        await practiceAction.scrollIntoViewIfNeeded();
+        const scrollTop = () => example.locator('.kelvin-choice-sheet-body').evaluate(el=>el.scrollTop);
+        const offset = await scrollTop();
+        await practiceAction.tap();
+        const practice = dialog('Practice lookup');
+        await check(practice);
+        await click('45 degrees Fahrenheit',practice);
+        await practice.getByRole('status').filter({hasText:'Not quite'}).waitFor();
+        await click('50 degrees Fahrenheit',practice);
+        await practice.getByRole('status').filter({hasText:'That’s right'}).waitFor();
+        await click('Back to example',practice);
+        assert(await practiceAction.evaluate(el=>el===document.activeElement),'Back to the action after practice');
+        assert(Math.abs(offset - await scrollTop()) < 2,'Back restores the example’s reading position');
+        await example.getByRole('status').filter({hasText:'145.9 psig'}).waitFor();
+        await toolsAction.tap();
+        const tools = dialog('Chart tools');
+        await check(tools);
+        await click(/^Manual study table/,tools);
+        const full = dialog('Manual study table');
+        await check(full);
+        await full.getByRole('button',{name:'75 degrees Fahrenheit',exact:true}).waitFor();
+        await click('Back to chart tools',full);
+        assert(await button(/^Manual study table/,tools).evaluate(el=>el===document.activeElement),'Back to the tool that opened the table');
+        await click('Back to example',tools);
+        assert(await toolsAction.evaluate(el=>el===document.activeElement),'Back to Chart tools trigger');
+        await close(example);
+        assert(await pt.evaluate(el=>el===document.activeElement),'Close returns to Path lookup');
+        await click('Cooling Cycle');
+        const cycle = dialog('Cooling Cycle');
+        await check(cycle);
+        await button(/Condenser/,cycle).press('Enter');
+        await cycle.getByRole('heading',{name:'Dump heat outside',exact:true}).waitFor();
+        await close(cycle);
+        await click('Gauges');
+        const gauges = dialog('Gauges');
+        await check(gauges);
+        await click('Blue gauge: pressure (psig)',gauges);
+        await button('Blue gauge: vacuum (in. Hg)',gauges).waitFor();
+        await close(gauges);
       },
       'Reels class link': async () => {
         await page.evaluate(() => localStorage.setItem('kelvin_tab_v41',JSON.stringify('chart')));

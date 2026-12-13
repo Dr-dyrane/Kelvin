@@ -1,6 +1,6 @@
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Crosshair, Table2 } from 'lucide-react';
+import { Crosshair } from 'lucide-react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PtReferenceContent } from './PtReferenceBrowser.jsx';
 import UnitTwoWalkthrough from './UnitTwoWalkthrough.jsx';
@@ -109,11 +109,13 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
   const toolsAction = useRef(null);
   const practiceAction = useRef(null);
   const workedAction = useRef(null);
-  const readingOffset = useRef(0);
+  const referenceOffset = useRef(0);
+  const exampleOffset = useRef(0);
   useIso(() => {
     if (!nextFocus.current) return;
     const scroller = pane.current?.closest('[data-kelvin-sheet-scroll]');
-    if (referenceFirst && scroller) scroller.scrollTop = phase === 'reference' ? readingOffset.current : 0;
+    if (scroller) scroller.scrollTop = phase === 'reference' && referenceFirst ? referenceOffset.current
+      : phase === 'example' && ['practice', 'tools'].includes(nextFocus.current) ? exampleOffset.current : 0;
     const target = nextFocus.current === 'reference' ? workedAction.current
       : nextFocus.current === 'tools' ? toolsAction.current
       : nextFocus.current === 'practice' ? practiceAction.current
@@ -125,8 +127,9 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
 
   function go(target) {
     sfx.tap();
-    if (referenceFirst && phase === 'reference')
-      readingOffset.current = pane.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0;
+    const offset = pane.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0;
+    if (referenceFirst && phase === 'reference') referenceOffset.current = offset;
+    if (phase === 'example') exampleOffset.current = offset;
     nextFocus.current = referenceFirst && target === 'reference' ? 'reference' :
       target === 'example' && phase === 'reference' ? 'pane' :
       target === 'example' ? phase : target === 'tools' && phase !== 'example' ? 'view:' + phase : 'pane';
@@ -140,18 +143,6 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
     else go(phase === 'practice' || phase === 'tools' ? 'example' : 'tools');
   }
 
-  const actionBase = 'kelvin-choice-press min-w-0 min-h-[44px] flex items-center justify-center gap-2 rounded-full px-3 py-2 kelvin-type-caption';
-  const action = actionBase + ' kelvin-canvas-control kelvin-glass-clear';
-  const footer = phase === 'example' ? (
-    <div className="grid grid-cols-2 gap-2">
-      <button ref={practiceAction} type="button" className={`${actionBase} ${T.primary}`} onClick={() => go('practice')}>
-        <Crosshair size={15} className="shrink-0" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Try a lookup</span>
-      </button>
-      <button ref={toolsAction} type="button" className={action} onClick={() => go('tools')}>
-        <Table2 size={15} className="shrink-0" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Chart tools</span>
-      </button>
-    </div>
-  ) : null;
   const title = pickingGas ? 'Choose refrigerant' : ({ example: 'P/T Chart', practice: 'Practice lookup', tools: 'Chart tools',
     table: 'Manual study table', curve: 'Practice with math', reference: 'ESCO 2026 P/T reference' })[phase];
   const subpage = phase !== entry || pickingGas;
@@ -159,17 +150,17 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
     : phase === 'tools' || phase === 'practice' ? 'Back to example' : 'Back to chart tools';
 
   return (
-    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll studyHeight footer={footer} contentKey={referenceFirst ? undefined : phase}
+    <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll studyHeight contentKey={referenceFirst ? undefined : phase}
       onBack={subpage ? back : onBack} backLabel={subpage ? backLabel : 'Back to study diagrams'}
       onClose={onClose} onEscape={subpage ? back : undefined} returnFocusRef={returnFocusRef}>
-      <section ref={pane} tabIndex={-1} aria-label={title} className="min-w-0 space-y-2 focus:outline-none">
+      <section ref={pane} tabIndex={-1} aria-label={title} className="kelvin-study-flow focus:outline-none">
         {(referenceFirst || phase === 'reference') && <div hidden={phase !== 'reference'}>
           <PtReferenceContent T={T} initialMode="table" picker={pickingGas} setPicker={setPickingGas}
             afterRead={referenceFirst && <button ref={workedAction} type="button" onClick={() => go('example')}
               className="kelvin-choice-press min-h-11 px-2 kelvin-type-label underline underline-offset-4">Worked lookup example</button>} />
         </div>}
         {phase === 'tools' ? <>
-          <div className="kelvin-identity-group kelvin-sheet-directory">
+          <div className="kelvin-identity-group">
             {CHART_VIEWS.map(([id, identity, label, detail]) => (
               <IdentityRow key={id} T={T} identity={identity} title={label} detail={detail} compact actionId={id} onClick={() => go(id)} />
             ))}
@@ -178,8 +169,20 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
           : phase === 'curve' ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
           : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
               guide={phase === 'practice'
-                ? { row: practiceRow, onRow: setPracticeRow, practice: true }
-                : { row, onRow: setRow, full: phase === 'table' }} />}
+                ? { row: practiceRow, onRow: setPracticeRow, practice: true, unframed: true }
+                : { row, onRow: setRow, full: phase === 'table', unframed: true }} />}
+        {phase === 'example' && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button ref={practiceAction} type="button"
+            className={`kelvin-choice-press flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-4 py-2 kelvin-type-label ${T.primary}`}
+            onClick={() => go('practice')}>
+            <Crosshair size={16} className="shrink-0" aria-hidden="true" /><span>Try a lookup</span>
+          </button>
+          <button ref={toolsAction} type="button"
+            className="kelvin-choice-press flex min-h-11 min-w-0 items-center gap-1 rounded-full px-3 py-2 kelvin-type-label"
+            onClick={() => go('tools')}>
+            <span>Chart tools</span><NavigationGlyph direction="disclosure" size={15} />
+          </button>
+        </div>}
       </section>
     </ChoiceSheet>
   );
@@ -207,7 +210,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
   return (
     <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
       className={guideId === 'machines' ? 'kelvin-content-sheet' : ''} onBack={onBack} backLabel="Back to study diagrams">
-      {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide />
+      {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide surface="sheet" />
         : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />}
     </ChoiceSheet>
   );

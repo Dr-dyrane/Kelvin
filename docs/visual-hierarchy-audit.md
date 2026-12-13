@@ -122,3 +122,8 @@ For each affected view, record the visible response and user control, not the nu
 - The existing Cycle guide follows one running R-32 unit through heat direction, the low-side pressure lookup, and the suction-line clamp. Its 133.1 psig / 45°F / 55°F example stays tied to the manual study table, not the rounded exam reference.
 - The focused sheet keeps a quiet step marker, a medium reading heading, one main visual and the existing step shortcuts. Gauge readings sit directly on the sheet as labeled values instead of a nested gray card. Check yourself comes after the readings, leaving only the step shortcuts pinned; the answer summary also sits directly on the sheet.
 - A fresh explain-it prompt asks what to check before changing the charge. Both worked calculations, full table, vacuum units, prior recall items, scroll-edge treatment and all score/progress rules are retained.
+
+## Standalone P/T, Cycle and Gauges sheets (v318)
+- The worked pressure lookup puts the instruction and readout on the sheet itself, preserving the colored data table and amber straightedge. The lookup practice opens only after the example, with its own short prompt. Chart tools is a secondary link and the tools directory sits directly on the sheet.
+- Standalone Cycle and Gauges keep their interactive drawings in a single illustration well, with the selected explanation on the canvas under it. The main Cycle guide, Reels and Lab layouts are unchanged.
+- Back retains the example's reading position and selected row; reference Back retains the chosen refrigerant, row and directory position. Full study and exam tables, published values and assessment behavior are unchanged.

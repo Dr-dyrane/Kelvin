@@ -172,7 +172,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activa
   );
 }
 
-export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, sample }) {
+export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, sample, surface }) {
   const id = useId();
   const chapterView = chapter === 7 ? 'gauge' : 'loop';
   const [interactiveView, setView] = useState(chapterView);
@@ -205,8 +205,20 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const selectPart = (index) => session(() => { setPart(index); setActivation(n => n + 1); });
   const selectGauge = (index) => session(() => { setGauge(index); setGaugeActivation(n => n + 1); });
   const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
+  const unframed = guide && surface === 'sheet';
+  const note = (
+    <div aria-live="polite" className={unframed ? 'kelvin-copy-group' : 'px-3 pb-3 pt-1 space-y-1'}>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-label'}>{guideTitle}</h3>
+        {view === 'loop' && exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
+      </div>
+      <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-caption'} ${T.sub}`}>{guideNote}</p>
+      {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>}
+    </div>
+  );
   return (
-    <section aria-label="Live cycle and gauge manifold" className={`min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
+    <section aria-label="Live cycle and gauge manifold" className={unframed ? 'kelvin-study-flow w-full'
+      : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
       {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.'
         : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
@@ -232,15 +244,9 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         ) : (
           <Manifold id={id} P={P} selected={gauge} select={selectGauge} vacuum={vacuum} exam={exam} guide={guide} sample={sample} activation={gaugeActivation} />
         )}
-        <div aria-live="polite" className="px-3 pb-3 pt-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="kelvin-type-label">{guideTitle}</h3>
-            {view === 'loop' && exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
-          </div>
-          <p className={`kelvin-type-caption ${T.sub}`}>{guideNote}</p>
-          {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>}
-        </div>
+        {!unframed && note}
       </div>
+      {unframed && note}
       <div className="flex flex-wrap items-center gap-2">
         {view === 'loop' && !guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))}
           className={`${control} ${divided ? T.C.blue.solid : T.chip}`}>{exam ? 'Pressure dividing line' : 'Show high & low sides'}</button>}
