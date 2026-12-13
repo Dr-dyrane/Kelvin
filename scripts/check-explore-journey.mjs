@@ -597,26 +597,25 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
               style.boxShadow === 'none' && style.backdropFilter === 'none';
           });
           const dockIcon = document.querySelector('.kelvin-mobile-dock [data-nav-glyph="reel"]');
-          const dockStroke = Number(document.querySelector('.kelvin-mobile-dock [data-nav-glyph="path"] path').getAttribute('stroke-width'));
-          const smallerIcons = dockIcon.getAttribute('width') === '24' && shortcuts.every(el => {
+          const dockSizedIcons = dockIcon.getAttribute('width') === '24' && shortcuts.every(el => {
             const icon = el.querySelector('svg');
             const size = Number(icon.getAttribute('width'));
-            return size === 20 && Math.abs(Number(icon.getAttribute('stroke-width')) * size / 24 - dockStroke) < .01;
+            return size === 24 && Number(icon.getAttribute('height')) === 24 && Number(icon.getAttribute('stroke-width')) === 2;
           });
           const area = art.getBoundingClientRect();
           return {
             backdrop: getComputedStyle(card).backgroundColor,
             art: getComputedStyle(art).backgroundColor,
             lowCopy: art.getBoundingClientRect().bottom <= title.top && Math.abs(action.getBoundingClientRect().left - title.left) < 2,
-            measurements: [smallerIcons, area.toJSON(), actions.map(r=>[r.left,r.top,r.width,r.height])],
-            rail: bare && smallerIcons && actions.length === 4 && actions.every(rect => rect.left >= area.right - 49 && rect.right <= area.right &&
+            measurements: [dockSizedIcons, area.toJSON(), actions.map(r=>[r.left,r.top,r.width,r.height])],
+            rail: bare && dockSizedIcons && actions.length === 4 && actions.every(rect => rect.left >= area.right - 49 && rect.right <= area.right &&
               rect.top >= area.top && rect.bottom <= area.bottom && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
               actions.every((rect,i)=>Math.abs(rect.left-actions[0].left)<2 && (!i || rect.top-actions[i-1].bottom >= 7.5)),
           };
         });
         assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
         assert.notEqual(canvas.art, 'rgba(0, 0, 0, 0)', 'only artwork receives the matte plane');
-        assert(canvas.lowCopy && canvas.rail, 'details follow the artwork; smaller icons overlay its right edge without shrinking their 44px targets: ' + JSON.stringify(canvas));
+        assert(canvas.lowCopy && canvas.rail, 'details follow the artwork; dock-sized icons overlay its right edge without shrinking their 44px targets: ' + JSON.stringify(canvas));
         await check(next);
         const diagram = button(/^(Diagram|Details)$/, next);
         if (narrow) {

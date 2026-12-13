@@ -1,4 +1,4 @@
-import { REELS_LABEL, STUDY_NAV_ICON_STROKE } from './studyNavigation.js';
+import { REELS_LABEL, STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
@@ -60,7 +60,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
 function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ...props }) {
   return <button ref={buttonRef} type="button" aria-label={label} title={label} {...props}
     className={`kelvin-reel-shortcut kelvin-choice-press ${className}`}>
-    <Icon size={20} strokeWidth={STUDY_NAV_ICON_STROKE} absoluteStrokeWidth fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+    <Icon size={STUDY_NAV_ICON_SIZE} strokeWidth={2} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
   </button>;
 }
 
