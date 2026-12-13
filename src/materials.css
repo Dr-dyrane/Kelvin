@@ -11,9 +11,9 @@
   @media not (prefers-reduced-transparency: reduce) {
     /* Light dock keeps its existing optical edge. */
     :root:not([data-kelvin-appearance="contrast"]) .kelvin-mobile-dock {
-      --kelvin-glass: rgb(255 255 255 / 53%);
+      --kelvin-glass: rgb(255 255 255 / 44%);
       --kelvin-orb: rgb(255 255 255 / 57%);
-      --kelvin-dock-edge-light: rgb(255 255 255 / 30%);
+      --kelvin-dock-edge-light: rgb(255 255 255 / 21%);
       --kelvin-dock-edge-depth: rgb(146 92 138 / 5%);
       --kelvin-dock-shade: rgb(24 21 26 / 10%);
       --kelvin-dock-rim: rgb(255 255 255 / 84%);
@@ -135,7 +135,8 @@
   --kelvin-dark-exam: rgb(5 6 9 / 78%);
   --kelvin-dark-glint: rgb(232 237 255 / 12%);
   --kelvin-dark-glass-depth: rgb(0 0 0 / 38%);
-  --kelvin-dark-dock-filter: blur(28px) saturate(115%);
+  --kelvin-dark-dock-filter: blur(28px) saturate(132%);
+  --kelvin-dark-dock-fill: rgb(5 6 9 / 45%);
   --kelvin-reference-base: rgb(8 9 13 / 42%);
   --kelvin-reference-band: rgb(194 205 237 / 5%);
   --kelvin-reference-pin: #13151b;
@@ -144,8 +145,8 @@
 }
 
 :root[data-kelvin-appearance="dark"] .kelvin-mobile-dock {
-  --kelvin-glass: var(--kelvin-dark-chrome);
-  --kelvin-orb: var(--kelvin-dark-chrome);
+  --kelvin-glass: var(--kelvin-dark-dock-fill);
+  --kelvin-orb: var(--kelvin-dark-dock-fill);
   --kelvin-glass-selected: rgb(232 237 255 / 13%);
   --kelvin-glass-selected-ink: var(--kelvin-ink);
 }
@@ -220,24 +221,8 @@
     --kelvin-dark-exam: #0b0c0f;
     --kelvin-dark-glint: transparent;
     --kelvin-dark-dock-filter: none;
+    --kelvin-dark-dock-fill: #14151b;
     --kelvin-reference-base: #0d0e13;
     --kelvin-reference-band: #191b22;
-  }
-}
-
-@media (width < 48rem) {
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    @media not (prefers-reduced-transparency: reduce) {
-      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-sheet::before {
-        background: linear-gradient(to bottom, var(--kelvin-glass), transparent);
-        -webkit-backdrop-filter: blur(12px) saturate(115%);
-        backdrop-filter: blur(12px) saturate(115%);
-        mask-image: linear-gradient(to bottom, black, transparent);
-      }
-      :root[data-kelvin-appearance="dark"] .kelvin-path-sheet::before {
-        background: linear-gradient(to bottom, var(--kelvin-dark-chrome), transparent);
-        box-shadow: inset 0 1px 0 var(--kelvin-dark-glint);
-      }
-    }
   }
 }

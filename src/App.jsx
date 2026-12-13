@@ -51,6 +51,7 @@ import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPract
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail, { TrailIndex } from './PathTrail.jsx';
 import { PathStart } from './PathStart.jsx';
+import PathHeroStack from './PathHeroStack.jsx';
 import UnitFieldGuide from './UnitFieldGuide.jsx';
 import UnitTopicsSheet from './UnitTopicsSheet.jsx';
 import { BASICS_ENTRY, BASICS_PROGRESS_KEY, EMPTY_BASICS_PROGRESS, advanceBasics, basicsRecallId, basicsIsPrimary, isBasicsEntry, restoreBasicsProgress, stripBasicsEntry } from './refrigerationBasics.js';
@@ -810,7 +811,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {tab === 'path' && (
           <PageFrame tab="path">
             <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} onLab={openLab} />
-            <div className="kelvin-path-hero-page">
+            <PathHeroStack hero={<>
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
                   actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
@@ -842,8 +843,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                 </button>}
 
               </>}
-            </div>
-            <section className="kelvin-path-sheet" aria-label="Learning trail">
+            </>}>
                 <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
                   units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
                   unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
@@ -857,7 +857,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                 onGuide={openGuide} onTopics={openUnitTopics}
                 onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
               )}
-            </section>
+            </PathHeroStack>
           </PageFrame>
         )}
 

@@ -82,13 +82,25 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await check(guide);
         await close(guide);
         await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Ask Kelvin');
-        assert(await trail.evaluate(el=>el.previousElementSibling?.matches('.kelvin-path-hero-page')));
+        assert(await trail.evaluate(el=>el.previousElementSibling?.matches('.kelvin-path-hero-stage')));
         assert(parseFloat(await trail.evaluate(el=>getComputedStyle(el,'::before').borderTopLeftRadius)) > 0);
         await page.waitForTimeout(320); // Allow the restored-scroll guard to expire.
-        const first = await trail.boundingBox();
+        const first = await trail.boundingBox(), heroBefore = await hero.boundingBox();
         await page.evaluate(()=>scrollBy({ top:95, behavior:'instant' }));
-        const second = await trail.boundingBox();
+        const second = await trail.boundingBox(), heroAfter = await hero.boundingBox();
         assert(first.y - second.y > 85, 'the trail rises with native document scroll');
+        if (narrow) assert(heroBefore.y - heroAfter.y > 85, 'Reduce Motion keeps normal document flow');
+        else {
+          assert(Math.abs(heroBefore.y-heroAfter.y)<5, 'the hero stays anchored as the trail moves');
+          assert(second.y < heroAfter.y + heroAfter.height - 30, 'trail overlaps the pinned hero');
+          const paint = await trail.evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
+          assert(!paint.includes('rgba(') || paint.endsWith(', 1)'), 'trail must cover, not ghost, the hero');
+          await page.evaluate(()=>scrollBy({top:710,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('.kelvin-path-hero-page').inert);
+          await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+          await page.waitForFunction(()=>!document.querySelector('.kelvin-path-hero-page').inert);
+          await page.waitForTimeout(320);
+        }
         assert.equal(await hero.getByRole('button',{name:'Cycle, chart & gauges'}).count(),0);
         await button('Cycle, chart & gauges',trail).waitFor();
         await page.evaluate(()=>scrollBy({ top:115, behavior:'instant' }));
