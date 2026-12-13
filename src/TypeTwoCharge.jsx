@@ -63,6 +63,14 @@ export default function TypeTwoCharge({ item, picked, revealed, T, lens, onPick,
       </p>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Exam wording' : 'How full charge is determined'}>
         <p className="kelvin-type-callout">{item.exam}</p>
+        <figure aria-label="Example rooftop equipment nameplate" className={`rounded-2xl p-3 kelvin-copy-group ${T.well}`}>
+          <p className="kelvin-type-label">Packaged rooftop unit</p>
+          <dl className="kelvin-type-caption min-w-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 tabular-nums">
+            <dt>Refrigerant</dt><dd>R-32</dd>
+            <dt>Factory charge</dt><dd>8 lb</dd>
+          </dl>
+          <figcaption className={`kelvin-type-caption ${T.sub}`}>Illustrative label. Read both fields. On a field-piped system, document any charge required for the piping and added components; the outdoor unit’s factory charge alone may not be the full charge.</figcaption>
+        </figure>
         <ul className="kelvin-type-caption list-disc ps-5 space-y-1">
           <li>Manufacturer’s determination</li>
           <li>System calculations from the piping and components</li>

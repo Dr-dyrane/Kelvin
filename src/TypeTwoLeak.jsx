@@ -1,6 +1,7 @@
 import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
+import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
 import { TYPE_II_ALARM_EXAMPLE, TYPE_II_LEAK_TEST_EXAMPLE } from './typeTwoSafety.js';
@@ -73,6 +74,18 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
         <h3 className="kelvin-type-headline">Compare the annual rate, not one refill</h3>
         <p className={`kelvin-type-callout ${T.sub}`}>A covered retail rack holds 80 lb of ozone-depleting refrigerant. Its calculated annual leak rate is 25%. That exceeds the 20% threshold for commercial refrigeration under Section 608. The amount added once is not the annual rate.</p>
       </div>
+      <StudyDisclosure T={T} label="Which job sets the threshold?">
+        <div className="kelvin-copy-group">
+          <h3 className="kelvin-type-headline">One system, two jobs</h3>
+          <p className={`kelvin-type-callout ${T.sub}`}>A plant system uses 60% of its operating capacity to cool a manufacturing line and 40% to cool offices. It counts as industrial process refrigeration. Under Section 608, the cutoff is at least 50% of capacity used for the process, not how many rooms or people the system cools.</p>
+        </div>
+        <LessonTransferCheck T={T}
+          prompt="A different covered system splits its capacity exactly in half between cooling a production line and cooling offices. Which annual leak-rate threshold applies under Section 608?"
+          options={[[false,'10% · Comfort cooling'],[true,'30% · Industrial process refrigeration']]}
+          explanation="Exactly 50% meets the industrial process refrigeration definition. For this covered Section 608 appliance, that category uses 30%." />
+        <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
+          className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA definitions</a>
+      </StudyDisclosure>
       <TypeTwoSafetyExample T={T} example={TYPE_II_LEAK_TEST_EXAMPLE} />
       <TypeTwoSafetyExample T={T} example={TYPE_II_ALARM_EXAMPLE} />
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 thresholds' : 'When the rule applies'}>

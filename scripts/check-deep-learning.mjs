@@ -360,6 +360,33 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoClassification(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type II ·/,lesson);
+      await click(/^A top-up isn’t a fix/,lesson);
+      await click('Investigate for a leak',lesson);
+      const opener=button('Which job sets the threshold?',lesson);
+      await opener.focus();await opener.press('Enter');
+      const mixed=view('Which job sets the threshold?');
+      await mixed.getByText(/60% of its operating capacity/).waitFor();
+      await click('10% · Comfort cooling',mixed);
+      await mixed.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('30% · Industrial process refrigeration',mixed);
+      await mixed.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(mixed,'Type II mixed-use threshold');await close(mixed);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Which job sets the threshold?');
+      await click('Back to section',lesson);
+      await click(/^Know what full means/,lesson);
+      await click(/^Documented full charge/,lesson);
+      await click('How full charge is determined',lesson);
+      const charge=view('How full charge is determined');
+      await charge.getByRole('figure',{name:'Example rooftop equipment nameplate'}).getByText('R-32').waitFor();
+      await charge.getByText(/factory charge alone may not be the full charge/).waitFor();
+      await fit(charge,'Type II equipment nameplate');await close(charge);
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -395,6 +422,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Universal correction',review],
       ['Type I equipment',typeOneRecovery],
       ['Type I warning label',typeOneNameplate],
+      ['Type II classification',typeTwoClassification],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.
