@@ -127,3 +127,8 @@ For each affected view, record the visible response and user control, not the nu
 - The worked pressure lookup puts the instruction and readout on the sheet itself, preserving the colored data table and amber straightedge. The lookup practice opens only after the example, with its own short prompt. Chart tools is a secondary link and the tools directory sits directly on the sheet.
 - Standalone Cycle and Gauges keep their interactive drawings in a single illustration well, with the selected explanation on the canvas under it. The main Cycle guide, Reels and Lab layouts are unchanged.
 - Back retains the example's reading position and selected row; reference Back retains the chosen refrigerant, row and directory position. Full study and exam tables, published values and assessment behavior are unchanged.
+
+## Lesson diagrams and Core figure sheets (v319)
+- The first refrigeration lesson’s live diagram and Lab’s cycle share the flatter Cycle/Gauges treatment: the illustration has a single background and the explanation has room directly below it. Lesson diagrams scroll behind the same soft edge used in the field guides.
+- Standalone figures and manual figures opened from the lesson diagram panel share the figure layout. Ozone and Safety classes keep their illustration, selectors and all teaching steps without another reading card. Bubble & dew keeps the colored table and current reading.
+- The chart data, drawings, diagram interactions, and assessments are unchanged. Switching from the live lesson diagram to the manual figure and back retains the live selection.

@@ -167,10 +167,10 @@ function PressureGuide({ T, sfx, lens, chapter, onClose, returnFocusRef, onBack,
           </div>
         </> : phase === 'reference' ? null
           : phase === 'curve' ? <InteractiveStage kind="pt" chapter={chapter} T={T} sfx={sfx} lens={lens} />
-          : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet"
+          : <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface="sheet" unframed
               guide={phase === 'practice'
-                ? { row: practiceRow, onRow: setPracticeRow, practice: true, unframed: true }
-                : { row, onRow: setRow, full: phase === 'table', unframed: true }} />}
+                ? { row: practiceRow, onRow: setPracticeRow, practice: true }
+                : { row, onRow: setRow, full: phase === 'table' }} />}
         {phase === 'example' && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button ref={practiceAction} type="button"
             className={`kelvin-choice-press flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-4 py-2 kelvin-type-label ${T.primary}`}
@@ -211,7 +211,7 @@ export default function UnitFieldGuide({ guideId, T, sfx, lens, onClose, returnF
     <ChoiceSheet T={T} fadeEdges label={title} side="right" roomy containPageScroll onClose={onClose} returnFocusRef={returnFocusRef}
       className={guideId === 'machines' ? 'kelvin-content-sheet' : ''} onBack={onBack} backLabel="Back to study diagrams">
       {stage ? <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} guide surface="sheet" />
-        : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />}
+        : <ChapterFigure chapter={chapter} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure unframed />}
     </ChoiceSheet>
   );
 }

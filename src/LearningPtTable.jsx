@@ -7,7 +7,7 @@ const blendPoints = [
   { name: 'Dew', use: 'Vapor · superheat', pairing: 'vapor', tone: PT_SERIES_TONE.Dew },
 ];
 
-export default function LearningPtTable({ rows, variant, T, lens, surface = 'page', guide = false }) {
+export default function LearningPtTable({ rows, variant, T, lens, surface = 'page', guide = false, unframed = false }) {
   const id = useId();
   const [localRow, setLocalRow] = useState(null);
   const picked = guide ? guide.row : localRow;
@@ -24,7 +24,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
   const practiceTarget = practice ? rows.find(([temp]) => temp === 50) : null;
   const correct = practice && picked === practiceTarget?.[0];
   const shownRows = assessment ? rows.filter(([temp]) => assessment.options.includes(temp)) : guide && !guide.full ? rows.filter(([temp]) => (temp >= 40 && temp <= 50) || temp === picked) : rows;
-  const unframed = guide?.unframed;
+  const workedLookup = unframed && guide;
   const opaque = surface === 'sheet' ? T.flatSheet : T.flatCard;
 
   return (
@@ -32,9 +32,10 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
       className={unframed ? 'kelvin-study-flow max-w-full'
         : 'kelvin-reference-frame min-w-0 max-w-full rounded-[24px] p-3 space-y-3 ' + (surface === 'sheet' ? T.sheetCard : T.card)}>
       <figcaption className="kelvin-copy-group">
-        <p className={`kelvin-type-small ${T.muted}`}>{unframed ? 'ESCO manual · Figure 2' : 'ESCO manual · Study table'}</p>
+        <p className={`kelvin-type-small ${T.muted}`}>{unframed ? `ESCO manual · Figure ${blend ? '6' : '2'}` : 'ESCO manual · Study table'}</p>
         <h3 id={id + '-title'} className={unframed ? (practice ? 'sr-only' : 'kelvin-type-reading-title') : 'kelvin-type-headline'}>
-          {unframed && !practice ? (guide.full ? 'Saturation pressure' : 'Find the temperature') : title}
+          {workedLookup && !practice ? (guide.full ? 'Saturation pressure' : 'Find the temperature')
+            : unframed ? (blend ? 'Read R-454B' : 'Saturation pressure') : title}
         </h3>
         <p id={id + '-hint'} className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-caption'} ${T.sub}`}>
           {guide
@@ -46,7 +47,7 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
             : 'Tap a temperature. Follow the yellow row across to read the pressure for each column.'}
         </p>
       </figcaption>
-      {!guide && <div role="status" aria-live="polite" aria-atomic="true" className={'min-w-0 rounded-2xl p-2.5 space-y-2 ' + T.well}>
+      {!guide && !unframed && <div role="status" aria-live="polite" aria-atomic="true" className={'min-w-0 rounded-2xl p-2.5 space-y-2 ' + T.well}>
         <div className="flex flex-wrap items-center gap-2">
           <span className={"kelvin-type-label rounded-full px-2.5 py-1 tabular-nums " + T.C.amber.solid}>→ {selected[0]}°F</span>
           <span className="kelvin-type-caption">Selected temperature</span>
@@ -106,6 +107,10 @@ export default function LearningPtTable({ rows, variant, T, lens, surface = 'pag
           </tbody>
         </table>
       </div>
+      {!guide && unframed && <p role="status" aria-live="polite" aria-atomic="true" className={`kelvin-type-caption tabular-nums ${T.sub}`}>
+        <span className="kelvin-weight-medium">{selected[0]}°F:</span>{' '}
+        {columns.map(({ name }, index) => `${name} ${selected[index + 1]} psig`).join(' · ')}
+      </p>}
       {guide && !assessment && <p role="status" aria-live="polite" className={`tabular-nums ${unframed ? 'kelvin-type-body' : 'kelvin-type-label'}`}>
         {practice
           ? picked === null ? 'Choose a temperature to check your reading.'

@@ -124,8 +124,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
             {!revealed ? <button type="button" onClick={reveal} className={`kelvin-type-label min-h-11 w-full rounded-full ${T.chip}`}>{benchCue?.action ?? 'Reveal the clue'}</button>
               : <p ref={clueFeedback} tabIndex={benchCue ? -1 : undefined} role="status" className={`kelvin-type-body kelvin-mission-reveal rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? mission.exam : mission.clue}</p>}
             {revealed && toolLabel && <div className="kelvin-course-supplement">
-              <StudyDisclosure T={T} label={toolLabel}>
-                <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} useFigure={false} />
+              <StudyDisclosure T={T} label={toolLabel} fadeEdges>
+                <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} surface="sheet" useFigure={false} />
               </StudyDisclosure>
             </div>}
           </section>}

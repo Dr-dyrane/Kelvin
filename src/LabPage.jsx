@@ -36,7 +36,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
 
         {tool === 'compare' ? <SmartCompareCard pair={pair} setPair={onPair} T={T} sfx={sfx} lens={lens} />
           : tool === 'figures' ? null
-          : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused />}
+          : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused surface="canvas" />}
       </PhasePane>
     </PageFrame>
   );

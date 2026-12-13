@@ -16,26 +16,26 @@ export { TP_ROWS, FIG6_ROWS } from './studyPtRows.js';
 export const FIGURE_CHAPTERS = [[5, 'Cycle'], [6, 'P/T chart'], [7, 'Manifold'], [9, 'Ozone'], [10, 'Safety classes'],
   [11, 'Bubble & dew'], [13, 'Certification'], [14, 'Recovery'], [15, 'Vacuum & safety'], [16, 'Cylinders & shipping']];
 
-export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide = false, oneFigure = false }) {
+export function ChapterFigure({ chapter, T, lens, sfx, surface = 'page', guide = false, oneFigure = false, unframed = false }) {
   if (chapter === 13) return <CredentialFigure T={T} surface={surface} />;
   if (chapter === 6 || chapter === 11) {
     return <LearningPtTable rows={chapter === 11 ? FIG6_ROWS : TP_ROWS}
-      variant={chapter === 11 ? 'blend' : 'saturation'} T={T} lens={lens} surface={surface} guide={guide} />;
+      variant={chapter === 11 ? 'blend' : 'saturation'} T={T} lens={lens} surface={surface} guide={guide} unframed={unframed} />;
   }
-  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} oneFigure={oneFigure} />;
+  return <StudyFigures chapter={chapter} dark={T.dark} theme={T} lens={lens} onTap={sfx.tap} surface={surface} oneFigure={oneFigure} unframed={unframed} />;
 }
 
-export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure, focused = false }) {
+export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure, focused = false, surface }) {
   const [mode, setMode] = useState('live');
-  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} />;
+  if (!useFigure) return <InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} surface={surface} />;
   const choose = (m) => { sfx.tap(); setMode(m); };
   return (
     <section className="min-w-0 space-y-2" aria-label="Lesson visual">
-      <SegmentedSwitch T={T} label="How to explore the diagram" options={[[ 'live', 'Try it' ], [ 'reference', 'Study diagram' ]]}
+      <SegmentedSwitch T={T} label="How to explore the diagram" options={[[ 'live', 'Try it' ], [ 'reference', surface === 'sheet' ? 'Diagram' : 'Study diagram' ]]}
         active={mode} onChange={choose} surface="wide" />
       <PhasePane phase={mode}>
-        <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} /></div>
-        {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} />}
+        <div hidden={mode !== 'live'}><InteractiveStage kind={stage} chapter={chapter} T={T} sfx={sfx} lens={lens} focused={focused} surface={surface} /></div>
+        {mode === 'reference' && <ChapterFigure chapter={chapter} T={T} lens={lens} sfx={sfx} surface={surface} unframed={surface === 'sheet'} />}
       </PhasePane>
     </section>
   );

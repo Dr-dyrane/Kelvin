@@ -204,8 +204,9 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => { setPart(index); setActivation(n => n + 1); });
   const selectGauge = (index) => session(() => { setGauge(index); setGaugeActivation(n => n + 1); });
-  const control = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
-  const unframed = guide && surface === 'sheet';
+  const baseControl = "min-w-0 min-h-11 px-3 py-2 rounded-full text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.97]";
+  const unframed = surface === 'sheet' || surface === 'canvas';
+  const control = unframed ? 'kelvin-choice-press min-w-0 min-h-11 justify-center rounded-full px-2 py-2 kelvin-type-label' : baseControl;
   const note = (
     <div aria-live="polite" className={unframed ? 'kelvin-copy-group' : 'px-3 pb-3 pt-1 space-y-1'}>
       <div className="flex flex-wrap items-center gap-2">
@@ -220,20 +221,20 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
     <section aria-label="Live cycle and gauge manifold" className={unframed ? 'kelvin-study-flow w-full'
       : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
       {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
-        ? 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.'
-        : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.'}</p>}
-      {!guide && <div className="flex flex-wrap gap-2">
+        ? (unframed ? 'Cooling carries room heat outside.' : 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.')
+        : (unframed ? 'Dials read pressure. Clips read pipe temperature.' : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.')}</p>}
+      {!guide && <div className={unframed ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
         <button type="button" aria-pressed={view === 'loop'} onClick={() => {
           if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => { setActivation(0); setView('loop'); }); }
         }} className={`${control} inline-flex items-center gap-1.5 ${view === 'loop' ? T.C.blue.solid : T.chip}`}>
           <span ref={fanTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Fan size={15} /></span>
-          <span>{exam ? 'Refrigerant loop' : 'Follow the heat'}</span>
+          <span>{unframed ? (exam ? 'Loop' : 'Heat flow') : (exam ? 'Refrigerant loop' : 'Follow the heat')}</span>
         </button>
         <button type="button" aria-pressed={view === 'gauge'} onClick={() => {
           if (view !== 'gauge') { fanTurn.cancel(); gaugeTurn.play(); session(() => { setGaugeActivation(0); setView('gauge'); }); }
         }} className={`${control} inline-flex items-center gap-1.5 ${view === 'gauge' ? T.C.blue.solid : T.chip}`}>
           <span ref={gaugeTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Gauge size={15} /></span>
-          <span>{exam ? 'Gauge manifold' : 'Read the gauges'}</span>
+          <span>{unframed ? (exam ? 'Manifold' : 'Gauges') : (exam ? 'Gauge manifold' : 'Read the gauges')}</span>
         </button>
       </div>}
       <div data-illustration-light={view === 'loop' && part < 2 || view === 'gauge' && gauge === 1 ? 'warm' : 'cool'}

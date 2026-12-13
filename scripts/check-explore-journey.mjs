@@ -21,6 +21,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     page.setDefaultTimeout(6000);
     if (process.env.KELVIN_EXPLORE_CONTRAST === 'more')
       await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
+    if (only === 'Lesson diagrams') await page.addInitScript(() => {
+      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
+        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0}}));
+    });
     await page.goto(origin);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     if (narrow) {
@@ -509,7 +513,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await close(math);
         assert.equal(await temperature.getAttribute('aria-valuetext'),gaugeBeforeMath,'closing the sheet retains the curve reading');
         await tool(/^How cooling works/);
-        await click('Read the gauges',lab);
+        await click('Gauges',lab);
         await lab.getByRole('group',{name:/manifold/i}).first().waitFor();
         const dials = lab.getByRole('group',{name:/Illustrative manifold/});
         const firstNeedle = dials.locator('[data-cycle-needle="89"]');
@@ -635,6 +639,39 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Blue gauge: pressure (psig)',gauges);
         await button('Blue gauge: vacuum (in. Hg)',gauges).waitFor();
         await close(gauges);
+      },
+      'Lesson diagrams': async () => {
+        await tab('Path');
+        for (const [title,pick] of [['Ozone','Repeat'],['Safety classes','A2L'],['Bubble & dew','0 degrees Fahrenheit']]) {
+          const trigger = button(title);
+          await trigger.tap();
+          const sheet = dialog(title);
+          await check(sheet);
+          const option = button(pick,sheet);
+          await option.tap();
+          assert.equal(await option.getAttribute('aria-pressed'),'true',title+' selection');
+          assert.equal(await sheet.locator('.kelvin-reference-frame').count(),0);
+          await close(sheet);
+          assert(await trigger.evaluate(el=>el===document.activeElement),title+' returns focus');
+        }
+        await click(/^Chapter 5:/);
+        await click(/^(Open|Continue|Review) lesson$/,all().last());
+        const trigger = button('Explore the diagram');
+        await trigger.tap();
+        const sheet = dialog('Explore the diagram');
+        await check(sheet);
+        assert.equal(await sheet.getAttribute('data-fade-edges'),'true');
+        const condenser = button(/Condenser/,sheet);
+        await condenser.press('Enter');
+        assert.equal(await condenser.getAttribute('aria-pressed'),'true');
+        await click('Diagram',sheet);
+        await check(sheet);
+        await click('Reject heat',sheet);
+        assert.equal(await button('Reject heat',sheet).getAttribute('aria-pressed'),'true');
+        await click('Try it',sheet);
+        assert.equal(await condenser.getAttribute('aria-pressed'),'true','Returning to the live diagram retains the selected part');
+        await close(sheet);
+        assert(await trigger.evaluate(el=>el===document.activeElement),'Close returns to the lesson’s diagram button');
       },
       'Reels class link': async () => {
         await page.evaluate(() => localStorage.setItem('kelvin_tab_v41',JSON.stringify('chart')));

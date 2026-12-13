@@ -412,7 +412,7 @@ export function ShippingMarkDiagram({ T }) {
     label="Three distinct clues: a cylinder stripe, a contents label, and a DOT hazard label." />;
 }
 
-function Figure({ figure, dark, theme, lens, onTap, surface }) {
+function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const [step, setStep] = useState(0);
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
@@ -432,11 +432,11 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
     shipping: 'The cylinder color can catch your eye, but what actually identifies its contents?',
   };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
-  return <div data-study-surface={surface} className={'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
-    <div>
+  return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
+    <div className={unframed ? 'kelvin-copy-group' : undefined}>
       <p className={"kelvin-type-small " + secondary}>{formatStudyReference(figure.source)} · Study illustration</p>
-      <h3 className="kelvin-type-headline ">{figure.title}</h3>
-      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={"kelvin-type-callout mt-1 " + secondary}>{humanPrompts[figure.kind]}</p>}
+      <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-headline'}>{figure.title}</h3>
+      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
     </div>
     <div data-figure-canvas className={'rounded-2xl p-1 ' + well}>
       <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />
@@ -445,13 +445,13 @@ function Figure({ figure, dark, theme, lens, onTap, surface }) {
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={"kelvin-type-caption min-h-11 rounded-full px-3 focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
     </div>
-    <p id={detailsId} aria-live="polite" className={"kelvin-type-callout " + secondary}>{description}</p>
+    <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
   </div>;
 }
 
-export default function StudyFigures({ chapter, dark, theme, lens, onTap, surface = 'page', oneFigure = false }) {
+export default function StudyFigures({ chapter, dark, theme, lens, onTap, surface = 'page', oneFigure = false, unframed = false }) {
   if (!figures[chapter]) return null;
-  return <div className="space-y-3">
-    {(oneFigure ? figures[chapter].slice(0, 1) : figures[chapter]).map(figure => <Figure key={figure.kind} figure={figure} dark={dark} theme={theme} lens={lens} onTap={onTap} surface={surface} />)}
+  return <div className={unframed ? 'kelvin-study-flow' : 'space-y-3'}>
+    {(oneFigure ? figures[chapter].slice(0, 1) : figures[chapter]).map(figure => <Figure key={figure.kind} figure={figure} dark={dark} theme={theme} lens={lens} onTap={onTap} surface={surface} unframed={unframed} />)}
   </div>;
 }
