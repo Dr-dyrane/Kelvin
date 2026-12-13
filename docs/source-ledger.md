@@ -50,3 +50,7 @@ The Chapter 9 introductory vignette depicts the standard chlorine/atomic-oxygen 
 ## Printed high-pressure chart vs. online reference
 
 ESCO 608PM10 (083126), printed page 28 / PDF page 31, has the same 40 temperatures and 14 pressure columns as side 2 of ESCO's separately linked online reference (TP Chart 091026). They are **not interchangeable**: all 80 R-441A bubble/dew cells differ (including some unit and availability differences); the other 480 pressure cells match Kelvin’s transcription of the online chart. At 104°F, for example, the bound R-441A pair is 203/192 psig versus 151.2/97.2 psig online. The comparison used column coordinates, the actual blue numeral color for in. Hg, and the bold 104°F row as a separate check. The app’s study view labels the source; closed-book behavior and data remain unchanged.
+
+## Printed low- and medium-pressure reverse vs. online reference
+
+The unnumbered reverse is PDF page 32, the final physical page of the supplied ESCO 608PM10 (083126) file. Across 40 temperatures and 10 pressure columns, 399 pressure cells matched the online reference transcription in Kelvin, including availability markers. The bound R-124 cell at −25°F is 11.8 in. Hg vacuum; ESCO's online TP Chart 091026 displays 17.8 in. Hg vacuum. The check used cell positions, both printed temperature columns, and the actual blue numeral color for inches of mercury. Values are kept source-specific. The Kelvin note is study-only and appears for R-124.

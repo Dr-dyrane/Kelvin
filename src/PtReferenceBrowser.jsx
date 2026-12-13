@@ -128,6 +128,7 @@ export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker
               : <ReferenceTable T={T} rows={rows} gas={gas} index={Math.min(index, rows.length - 1)} onIndex={setIndex} />}
           </> : <p className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>{gas} is listed in the manual’s refrigerant directory, but the 2026 P/T chart has no pressure–temperature values for it.</p>}
           {gas === 'R-441A' && <p className={`kelvin-type-caption ${T.sub}`}>The printed manual and ESCO’s online chart give different readings for R-441A. This view uses the online chart. Use the chart supplied with your question.</p>}
+          {gas === 'R-124' && <p className={`kelvin-type-caption ${T.sub}`}>At −25°F, the printed manual shows 11.8 in. Hg for R-124; ESCO’s online chart shows 17.8 in. Hg. This view uses the online chart. Use the chart supplied with your question.</p>}
           <a className={`inline-flex items-center min-h-11 kelvin-type-caption underline ${T.sub}`} href={ESCO_PT_URL} target="_blank" rel="noopener noreferrer">Source: ESCO 2026 chart ↗</a>
         </section>}
       </PhasePane>

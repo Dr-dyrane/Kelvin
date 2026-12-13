@@ -37,13 +37,21 @@ try {
       await button(ref, "Table").tap();
       const row = ref.getByRole('row').filter({ has: button(page, '45 degrees Fahrenheit') });
       assert.deepEqual(await row.getByRole('cell').allTextContents(), ['59.5 psig', '27.2 psig']);
+      await button(ref, 'Refrigerant · R-441A').tap();
+      await picker.getByRole('searchbox', { name:'Find a refrigerant' }).fill('124');
+      await button(picker, /^R-124\b/).tap();
+      await ref.getByText(/printed manual shows 11.8 in. Hg for R-124/).waitFor();
+      assert.equal(await note.count(), 0, 'only show the note for the selected refrigerant');
+      await button(ref, 'Table').tap();
+      const vacuumRow = ref.getByRole('row').filter({ has: button(page, '-25 degrees Fahrenheit') });
+      assert.deepEqual(await vacuumRow.getByRole('cell').allTextContents(), ['17.8 in Hg vacuum']);
       assert.ok(await ref.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
       await button(ref, 'Back to chart tools').tap();
       await button(dialog('Chart tools'), 'Back to example').tap();
       await button(dialog('P/T Chart'), /^Close/).tap();
       await dialog('P/T Chart').waitFor({ state:'hidden' });
       await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Read the P/T chart');
-      console.log(`PASS ${width}px: selected R-441A caveat, unchanged readings, Back and return focus`);
+      console.log(`PASS ${width}px: selected R-441A and R-124 caveats, unchanged readings, Back and return focus`);
     } finally { await context.close(); }
   }
 } finally { await browser.close(); }
