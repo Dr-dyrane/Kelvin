@@ -55,7 +55,7 @@
     align-self: center;
     min-block-size: calc(4 * 44px + 3 * var(--kelvin-reel-rail-gap) + 12px);
     padding-block: .375rem;
-    padding-inline: .5rem 50px;
+    padding-inline: .5rem;
   }
   .kelvin-reel-copy {
     display: grid;
@@ -86,7 +86,7 @@
     .kelvin-reel-shortcut > svg { filter: none; }
   }
   /* The buttons overlap the artwork plane, not the caption or answers.
-     Keep the drawing's labels and details outside the icon hit areas. */
+     The artwork is centered across both columns; the rail takes no width from it. */
   :is(.kelvin-reel-reading, .kelvin-reel-equipment) {
     display: grid;
     --kelvin-reel-rail-gap: clamp(8px, 1.5dvh, 14px);

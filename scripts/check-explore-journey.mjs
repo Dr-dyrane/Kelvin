@@ -475,6 +475,16 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Browse all reels');
         const feed = page.getByRole('region',{name:'Reels'});
         const first = feed.locator('article').first();
+        const checkCenteredArtwork = async reel => {
+          assert(await reel.locator('.kelvin-reel-visual').evaluate(plane => {
+            const middle = ({left, right}) => (left + right) / 2;
+            const center = middle(plane.getBoundingClientRect());
+            const drawing = plane.querySelector('svg');
+            return drawing && Math.abs(center - middle(drawing.getBoundingClientRect())) < 1 &&
+              Math.abs(center - middle(plane.closest('article').getBoundingClientRect())) < 1;
+          }), 'Illustrations must use the full card center, independently of the overlay rail');
+        };
+        await checkCenteredArtwork(first);
         if (!narrow) {
           // Measure the card in screen space, not just scrollTop. An older
           // layout jumped ~118px with no scroll when its controls collapsed.
@@ -568,6 +578,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.keyboard.press('Enter');
         const next = feed.locator('article').nth(1);
         await next.locator('.kelvin-type-reading-title').waitFor();
+        await checkCenteredArtwork(next);
         const reelType = await next.evaluate(el => {
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const read = selector => {
