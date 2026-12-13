@@ -65,6 +65,33 @@ try {
     await release();
     await sheet.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Study options');
+
+    const cycle = page.getByRole('button',{name:'Cycle, chart & gauges',exact:true});
+    await cycle.tap();
+    sheet = page.getByRole('dialog',{name:'From loop to gauges'});
+    await sheet.waitFor();
+    assert.equal(await sheet.getAttribute('data-glide'), 'true', 'Cycle guide opts into the same swipe');
+    await sheet.getByRole('button',{name:'P/T',exact:true}).tap();
+    await sheet.getByRole('button',{name:'Open full P/T table',exact:true}).tap();
+    sheet = page.getByRole('dialog',{name:'Full P/T table',exact:true});
+    handle = sheet.locator('.kelvin-choice-sheet-handle');
+    await sheet.evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+    const pageScroll = await page.evaluate(() => window.scrollY);
+    y=await start(); await move(y+18);
+    assert.ok(Math.abs(await offset()-18)<3,'Cycle guide tracks the finger without nudging the page');
+    assert.equal(await sheet.getAttribute('data-glide-taken'), 'true');
+    await release();
+    await sheet.evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+    assert.equal(await offset(), 0);
+    await sheet.getByRole('button',{name:'Back to worked example',exact:true}).tap();
+    sheet = page.getByRole('dialog',{name:'From loop to gauges'});
+    await sheet.getByRole('button',{name:'Open full P/T table',exact:true}).waitFor();
+    assert.equal(await page.evaluate(() => window.scrollY), pageScroll, 'chart and swipe do not move the page');
+    handle = sheet.locator('.kelvin-choice-sheet-handle');
+    y=await start(); await move(y+355); await release();
+    await sheet.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Cycle, chart & gauges');
+    console.log(`PASS ${width}px Cycle guide: P/T table, short pull, Back, swipe close and return focus`);
     await context.close();
     console.log(`PASS ${width}px Path and Study options sheet finger tracking, settle, dismissal, focus and jump`);
   }
@@ -77,6 +104,12 @@ try {
   assert.equal(await sheet.evaluate(el=>el.getAnimations().length),0,'no entrance animation in Reduce Motion');
   await sheet.getByRole('button',{name:/Close/}).tap();
   await sheet.waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Cycle, chart & gauges',exact:true}).tap();
+  const cycle=page.getByRole('dialog',{name:'From loop to gauges'});
+  assert.equal(await cycle.getAttribute('data-glide'), 'true');
+  assert.equal(await cycle.evaluate(el=>el.getAnimations().length),0,'Cycle guide has no entrance animation in Reduce Motion');
+  await cycle.getByRole('button',{name:/Close/}).tap();
+  await cycle.waitFor({state:'hidden'});
   console.log('PASS Reduce Motion and visible close');
   await context.close();
 } finally { await browser.close(); }
