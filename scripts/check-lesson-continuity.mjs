@@ -165,7 +165,10 @@ try {
           }
           if (lesson.id === 'type2-exceptions') await button(type, 'Fan motor or condenser?').waitFor();
           if (lesson.id === 'small-safety') await button(type, 'Try a nameplate').waitFor();
-          if (lesson.id === 'type3-recover') await button(type, 'Which rule fits this job?').waitFor();
+          if (lesson.id === 'type3-recover') {
+            await button(type, 'Which rule fits this job?').waitFor();
+            await button(type, 'Read the R-123 chart').waitFor();
+          }
 
 
           if (lesson.id === 'type2-recover') await type.getByText(/does not mean skip recovery/).waitFor();
@@ -198,6 +201,15 @@ try {
               await tap(button(worked,'0 psig'));
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked,'25 mm Hg absolute'));
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'Read the R-123 chart') {
+              const worked = child.getByRole('region', {name:'Worked chiller chart example'});
+              await worked.getByRole('row', {name:/80°F 1.2 Hg/}).waitFor();
+              await worked.getByText(/not a recovery target/).waitFor();
+              await tap(button(worked,'0.9 in Hg vacuum'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked,'0.9 psig'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'Try a nameplate') {

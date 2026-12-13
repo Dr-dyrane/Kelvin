@@ -5,6 +5,7 @@ import { CHILLER_CHARGE_EXAMPLE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, 
 import TypeThreeArt from './TypeThreeArt.jsx';
 import ChillerAlarmExample from './ChillerAlarmExample.jsx';
 import ChillerRecoveryExample from './ChillerRecoveryExample.jsx';
+import ChillerPtExample from './ChillerPtExample.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
 export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
@@ -45,6 +46,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
       </div>
       {item.id === 'type3-recover' && <ChillerRecoveryExample T={T} />}
+      {item.id === 'type3-recover' && <ChillerPtExample T={T} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
       {item.id === 'type3-freeze' && <StudyDisclosure T={T} label={CHILLER_CHARGE_EXAMPLE.title}>
