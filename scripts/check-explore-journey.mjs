@@ -575,13 +575,13 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             return [parseFloat(style.fontSize) / rem, Number(style.fontWeight)];
           };
           return {
-            title: read('.kelvin-type-reading-title'), body: read('.kelvin-reel-copy > .kelvin-type-body'),
+            title: read('.kelvin-type-reading-title'), body: read('.kelvin-reel-copy > .kelvin-reel-takeaway'),
             meta: read('.kelvin-reel-context'), action: read('.kelvin-reel-primary'),
             actionHeight: el.querySelector('.kelvin-reel-primary').getBoundingClientRect().height,
           };
         });
         assert.deepEqual(reelType.title, [1.25, 500]);
-        assert.deepEqual(reelType.body, [1.0625, 400]);
+        assert.deepEqual(reelType.body, [.9375, 400]);
         assert.deepEqual(reelType.meta, [.8125, 400]);
         assert.deepEqual(reelType.action, [.9375, 500]);
         assert(reelType.actionHeight >= 44);
@@ -597,19 +597,21 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
               style.boxShadow === 'none' && style.backdropFilter === 'none';
           });
           const dockIcon = document.querySelector('.kelvin-mobile-dock [data-nav-glyph="reel"]');
-          const matchingIcons = shortcuts.every(el=>el.querySelector('svg').getAttribute('width') === dockIcon.getAttribute('width'));
+          const smallerIcons = dockIcon.getAttribute('width') === '24' && shortcuts.every(el=>el.querySelector('svg').getAttribute('width') === '20');
+          const area = art.getBoundingClientRect();
           return {
             backdrop: getComputedStyle(card).backgroundColor,
             art: getComputedStyle(art).backgroundColor,
             lowCopy: art.getBoundingClientRect().bottom <= title.top && Math.abs(action.getBoundingClientRect().left - title.left) < 2,
-            measurements: [matchingIcons, title.right, actions.map(r=>[r.left,r.top,r.width,r.height])],
-            rail: bare && matchingIcons && actions.length === 4 && actions.every(rect => rect.left >= title.right - 1 && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
+            measurements: [smallerIcons, area.toJSON(), actions.map(r=>[r.left,r.top,r.width,r.height])],
+            rail: bare && smallerIcons && actions.length === 4 && actions.every(rect => rect.left >= area.right - 49 && rect.right <= area.right &&
+              rect.top >= area.top && rect.bottom <= area.bottom && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1) &&
               actions.every((rect,i)=>Math.abs(rect.left-actions[0].left)<2 && (!i || rect.top-actions[i-1].bottom >= 7.5)),
           };
         });
         assert.equal(canvas.backdrop, 'rgba(0, 0, 0, 0)', 'Reel copy sits directly on the canvas, not on a full-height card');
         assert.notEqual(canvas.art, 'rgba(0, 0, 0, 0)', 'only artwork receives the matte plane');
-        assert(canvas.lowCopy && canvas.rail, 'details follow the art at left, with a separate 44px action rail at right: ' + JSON.stringify(canvas));
+        assert(canvas.lowCopy && canvas.rail, 'details follow the artwork; smaller icons overlay its right edge without shrinking their 44px targets: ' + JSON.stringify(canvas));
         await check(next);
         const diagram = button(/^(Diagram|Details)$/, next);
         if (narrow) {

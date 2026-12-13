@@ -186,8 +186,8 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail, caption }) {
 
   return (
     <section aria-labelledby={titleId} className="kelvin-reel-equipment min-w-0">
-      <div className="kelvin-reel-visual">
-        <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-equipment-art kelvin-canvas-art kelvin-scroll-anchor">
+      <div data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'} className="kelvin-reel-visual kelvin-canvas-art">
+        <div className="kelvin-reel-equipment-art kelvin-scroll-anchor">
           <Artwork item={item} highlighted={answer !== null} featured />
         </div>
       </div>
@@ -197,7 +197,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail, caption }) {
           <h2 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-reading-title">
             {item.label}: Which Type covers it?
           </h2>
-          <p className={`kelvin-type-body ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
+          <p className={`kelvin-reel-takeaway ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
           {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
         </div>
         {rail}

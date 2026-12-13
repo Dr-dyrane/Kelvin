@@ -1,4 +1,4 @@
-import { REELS_LABEL, STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
+import { REELS_LABEL } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
@@ -60,7 +60,7 @@ function ReelGate({ entry, T, lens, sfx, selected, onChoose }) {
 function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ...props }) {
   return <button ref={buttonRef} type="button" aria-label={label} title={label} {...props}
     className={`kelvin-reel-shortcut kelvin-choice-press ${className}`}>
-    <Icon size={STUDY_NAV_ICON_SIZE} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+    <Icon size={20} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
   </button>;
 }
 
@@ -121,14 +121,14 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
           onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-reel-reading">
-      <div className="kelvin-reel-visual">
-        <div className="kelvin-reel-art kelvin-canvas-art"><StudyIllustration id={beat.id} /></div>
+      <div className="kelvin-reel-visual kelvin-canvas-art">
+        <div className="kelvin-reel-art"><StudyIllustration id={beat.id} /></div>
       </div>
       <div className="kelvin-reel-footer">
         <div className="kelvin-reel-copy">
           <p className={`kelvin-reel-context kelvin-type-caption ${T.sub}`}>Chapter {beat.num} · {reference}</p>
           <h2 className="kelvin-type-reading-title">{title}</h2>
-          {takeaway !== title && <p className={`kelvin-type-body ${T.sub}`}>{takeaway}</p>}
+          {takeaway !== title && <p className={`kelvin-reel-takeaway ${T.sub}`}>{takeaway}</p>}
           {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
           <button ref={quizControl} type="button" className={`${pill} kelvin-choice-press inline-flex items-center justify-center gap-2 ${T.primary}`} onClick={() => openQuiz(true)}>
             <Zap size={16} aria-hidden="true" /> Check yourself
