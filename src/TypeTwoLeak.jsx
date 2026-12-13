@@ -3,7 +3,7 @@ import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
-import { TYPE_II_LEAK_TEST_EXAMPLE } from './typeTwoSafety.js';
+import { TYPE_II_ALARM_EXAMPLE, TYPE_II_LEAK_TEST_EXAMPLE } from './typeTwoSafety.js';
 import { LEAK_CHOICES, ROOM_ALARM_EXAMPLE, SECTION_608_LEAK_RATES } from './typeTwoLeak.js';
 
 function LeakHistory({ revealed, T }) {
@@ -74,6 +74,7 @@ export default function TypeTwoLeak({ item, picked, revealed, lens, T, onPick, o
         <p className={`kelvin-type-callout ${T.sub}`}>A covered retail rack holds 80 lb of ozone-depleting refrigerant. Its calculated annual leak rate is 25%. That exceeds the 20% threshold for commercial refrigeration under Section 608. The amount added once is not the annual rate.</p>
       </div>
       <TypeTwoSafetyExample T={T} example={TYPE_II_LEAK_TEST_EXAMPLE} />
+      <TypeTwoSafetyExample T={T} example={TYPE_II_ALARM_EXAMPLE} />
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 thresholds' : 'When the rule applies'}>
         <p className="kelvin-type-callout">{item.exam}</p>
         <dl className="kelvin-identity-group kelvin-sheet-directory">

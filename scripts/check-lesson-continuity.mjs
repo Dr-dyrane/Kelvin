@@ -153,6 +153,7 @@ try {
             await button(type, 'Purge log or annual leak rate?').waitFor();
             await button(type, 'What the room alarm means').waitFor();
           }
+          if (lesson.id === 'type2-leak') await button(type, 'When the room alarm sounds').waitFor();
           if (lesson.id === 'type2-exceptions') await type.getByText(/never above 0 psig/).waitFor();
           if (lesson.id === TYPE_II_PT) {
             await type.getByText(/12°F superheat/).waitFor();
@@ -247,6 +248,14 @@ try {
               await worked.getByRole('status').getByText(/^not quite/i).waitFor();
               await tap(button(worked, '92.2 psia'));
               assert.equal(await button(worked,'92.2 psia').getAttribute('data-answer-outcome'),'correct');
+              await worked.getByRole('status').getByText(/^right/i).waitFor();
+            }
+            if (openerLabel === 'When the room alarm sounds') {
+              const worked = child.getByRole('region', { name: 'Worked machinery-room alarm example' });
+              await worked.getByText(/notify the designated site contact/).waitFor();
+              await tap(button(worked, 'Go in because the fan is running'));
+              await worked.getByRole('status').getByText(/^not quite/i).waitFor();
+              await tap(button(worked, 'Stay out and follow the posted procedure'));
               await worked.getByRole('status').getByText(/^right/i).waitFor();
             }
             if (openerLabel === 'When a repair part is late') {
