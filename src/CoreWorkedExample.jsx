@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { ServiceMarkDiagram } from './StudyFigures.jsx';
 import CoreBenchArt from './CoreBenchArt.jsx';
 import BlendWorkedExample from './BlendWorkedExample.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
@@ -93,6 +94,27 @@ const EXAMPLES = {
 };
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
+
+function ServiceMarkExample({ T, lens }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">Read the red marking</h3>
+    <ServiceMarkDiagram T={T} />
+    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
+      ? 'In manual Figure 12, the red marking on the process tube extends at least one inch in each direction from the service connection. It warns of flammable refrigerant.'
+      : 'The red paint says the refrigerant can catch fire. In this drawing it reaches at least one inch to the left and one inch to the right of the service connection.'}</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>A red mark warns you, but it doesn’t identify the refrigerant or its safety class. Read the equipment nameplate to identify what’s inside. Marking requirements in the field depend on the equipment and refrigerant.</p>
+  </section>;
+}
+
+export function ServiceMarkRecall({ T }) {
+  return <section aria-label="Recall what the red service marking tells you" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">Two units have red at their service connections. One nameplate says R-454B and the other says R-290. Does the matching red color mean the refrigerants have the same safety class?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your marking answer">
+      <p className="kelvin-type-body">No. Both markings warn of flammability, but R-454B is A2L and R-290 is A3. The red mark doesn’t distinguish them.</p>
+    </StudyDisclosure>
+  </section>;
+}
 
 function LeakLocationExample({ T, lens }) {
   const id = useId();
@@ -256,6 +278,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
   {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
+  {chapterId === 'ch15' && <ServiceMarkExample T={T} lens={lens} />}
   {chapterId === 'ch15' && <LeakLocationExample T={T} lens={lens} />}
   </>;
 }

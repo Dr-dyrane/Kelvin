@@ -397,9 +397,14 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <title id={id}>{label}</title>
     <defs><marker id={`${id}-arrow`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill={sub} /></marker></defs>
     {art}
-    {regions?.map(([x, y, width, height], i) => <rect key={i} aria-hidden="true" data-diagram-part={i}
+    {onSelect && regions?.map(([x, y, width, height], i) => <rect key={i} aria-hidden="true" data-diagram-part={i}
       x={x} y={y} width={width} height={height} fill="transparent" className="cursor-pointer" onClick={() => onSelect(i)} />)}
   </svg>;
+}
+
+export function ServiceMarkDiagram({ T }) {
+  return <Artwork kind="mark" step={1} dark={T.dark} contrast={T.contrast}
+    label="A service connection with a red marking extending at least one inch on each side in the manual example." />;
 }
 
 function Figure({ figure, dark, theme, lens, onTap, surface }) {

@@ -143,6 +143,11 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===15){
         await lesson.getByRole('region',{name:'A clue isn’t a location'}).getByText(/bubbles at one fitting show the leak’s location/).waitFor();
         assert.equal(await button('Check your leak answer',lesson).count(),0);
+        const marking=lesson.getByRole('region',{name:'Read the red marking'});
+        await marking.getByRole('img',{name:/one inch on each side/}).waitFor();
+        await marking.getByText(/Read the equipment nameplate/).waitFor();
+        assert.equal(await marking.locator('[data-diagram-part]').count(),0);
+        assert.equal(await button('Check your marking answer',lesson).count(),0);
       }
       if(n===15||n===16){
         const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});
@@ -229,6 +234,13 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await fit(solution,'Leak location recall');
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your leak answer');
+        const marking=button('Check your marking answer',lesson);
+        await marking.focus();await marking.press('Enter');
+        const markingAnswer=view('Check your marking answer');
+        await markingAnswer.getByText(/R-454B is A2L and R-290 is A3/).waitFor();
+        await fit(markingAnswer,'Service marking recall');
+        await close(markingAnswer);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your marking answer');
       }
       if(n===6||n===9||n===10||n===11||n===12||n===13||n===14||n===15){
         await close(lesson,'Save and close');

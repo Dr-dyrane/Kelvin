@@ -17,7 +17,7 @@ import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BlendCompositionRecall } from './BlendWorkedExample.jsx';
-import CoreWorkedExample, { hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, RecoveryLabelRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, RecoveryLabelRecall, ServiceMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -147,6 +147,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
             {chapter.id === 'ch13' && pick !== null && <VentingExceptionRecall T={T} />}
             {chapter.id === 'ch14' && pick !== null && <RecoveryLabelRecall T={T} />}
             {chapter.id === 'ch15' && pick !== null && <LeakLocationRecall T={T} />}
+            {chapter.id === 'ch15' && pick !== null && <ServiceMarkRecall T={T} />}
           </section>}
           </>}
           </PhasePane>
