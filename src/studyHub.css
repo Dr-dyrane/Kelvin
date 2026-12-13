@@ -37,6 +37,25 @@
     block-size: fit-content;
   }
 
+  /* On phones this menu needs one glass plane, not a card inside a sheet. */
+  @media (width < 48rem) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet.kelvin-study-menu {
+      --kelvin-lucent-sheet: rgb(5 6 9 / 57%);
+      --kelvin-lucent-shine: transparent;
+      box-shadow: inset 0 1px 1px rgb(232 237 255 / 15%), 0 1rem 4rem rgb(0 0 0 / 35%);
+      -webkit-backdrop-filter: blur(16px) saturate(115%);
+      backdrop-filter: blur(16px) saturate(115%);
+    }
+    :root[data-kelvin-appearance="dark"] .kelvin-choice-sheet.kelvin-study-menu::backdrop {
+      background: rgb(3 4 6 / 44%);
+      -webkit-backdrop-filter: blur(8px) saturate(105%);
+      backdrop-filter: blur(8px) saturate(105%);
+    }
+    :root[data-kelvin-appearance="dark"] .kelvin-study-menu .kelvin-sheet-directory {
+      background: transparent;
+    }
+  }
+
   .kelvin-appearance-previews {
     --kelvin-radius-selection-tile: .625rem;
     --kelvin-selection-radius: var(--kelvin-radius-selection-tile);
