@@ -103,6 +103,12 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await button('Vapor line',worked).getAttribute('aria-pressed'),'true');
         await fit(lesson,'Blend worked example');
       }
+      if(n===12){
+        const example=lesson.getByRole('region',{name:'Gauge shortcut, exact rule'});
+        await example.getByText(/30.2 psig plus 14.7 psi/).waitFor();
+        await example.getByText(/absolute reading must be below 45 psia/).waitFor();
+        assert.equal(await button('Check the pressure cutoff',lesson).count(),0);
+      }
       if(n>=12&&n<=14){
         const [clue, count] = {
           12: ['The open bottle can absorb water from humid air', 1],
@@ -175,7 +181,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await close(solution);
         await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check your blend answer');
       }
-      if(n===6||n===9||n===10||n===11){
+      if(n===12){
+        const opener=button('Check the pressure cutoff',lesson);
+        await opener.focus();await opener.press('Enter');
+        const solution=view('Check the pressure cutoff');
+        await solution.getByText(/Exactly 45 is not below the cutoff/).waitFor();
+        await fit(solution,'Pressure cutoff recall');
+        await close(solution);
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Check the pressure cutoff');
+      }
+      if(n===6||n===9||n===10||n===11||n===12){
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         assert.equal(await button(choice,lesson).getAttribute('aria-pressed'),'true');

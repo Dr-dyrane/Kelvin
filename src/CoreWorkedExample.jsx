@@ -109,6 +109,29 @@ function DisposalRecordExample({ T }) {
   </section>;
 }
 
+function PressureGroupExample({ T, lens }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h3 id={id} className="kelvin-type-headline">Gauge shortcut, exact rule</h3>
+    <p className={`kelvin-type-callout ${T.sub}`}>The manual groups refrigerants using gauge pressure at 104°F. Around 30 psig is a study shortcut, not the federal cutoff.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
+      ? 'Under 40 CFR 82.152, a low-pressure appliance uses a refrigerant whose liquid-phase saturation pressure is below 45 psia at 104°F.'
+      : 'For the federal low-pressure group, check the refrigerant’s liquid saturation pressure at 104°F. The absolute reading must be below 45 psia.'}</p>
+    <p className={`kelvin-type-callout tabular-nums ${T.sub}`}>Example at 104°F: 30.2 psig plus 14.7 psi of local air pressure gives 44.9 psia. That is below 45, so it meets the pressure definition even though the gauge number is above 30.</p>
+    <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
+      className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Federal appliance definitions</a>
+  </section>;
+}
+
+export function PressureGroupRecall({ T }) {
+  return <section aria-label="Recall the pressure cutoff" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">At 104°F, the liquid saturation pressure is exactly 45 psia. Does it meet the federal low-pressure definition?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check the pressure cutoff">
+      <p className="kelvin-type-body">No. The definition says below 45 psia. Exactly 45 is not below the cutoff.</p>
+    </StudyDisclosure>
+  </section>;
+}
+
 function OzoneReactionExample({ T, lens }) {
   const id = useId();
   const exam = lens === 'exam';
@@ -164,6 +187,7 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
     </section>}
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
+  {chapterId === 'ch12' && <PressureGroupExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   </>;
 }
