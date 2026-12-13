@@ -23,6 +23,21 @@ try {
         const box = el.getBoundingClientRect();
         return lines.length === 1 && lines[0].left >= box.left - 1 && lines[0].right <= box.right + 1;
       });
+      const headline = page.getByRole('heading', { name: 'Refrigeration basics', exact: true });
+      await headline.waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const titleWord = await headline.evaluate(el => {
+        const word = el.textContent.split(' ')[0];
+        const textNode = el.firstChild;
+        const range = document.createRange();
+        range.setStart(textNode, 0);
+        range.setEnd(textNode, word.length);
+        const lines = [...range.getClientRects()];
+        return { lines: lines.length, left: lines[0].left, right: lines[0].right, size: getComputedStyle(el).fontSize };
+      });
+      assert.equal(titleWord.lines, 1, 'Refrigeration is not split across lines');
+      assert.ok(titleWord.left >= 0 && titleWord.right <= width);
+      if (zoom === 200) assert.ok(Number.parseFloat(titleWord.size) >= 52, 'large-text heading was not shrunk');
       const core = track.locator('.kelvin-picker-copy > span').last();
       assert.equal(await core.textContent(), 'Core');
       assert.ok(await clip(core), 'Core must stay intact and uncut');

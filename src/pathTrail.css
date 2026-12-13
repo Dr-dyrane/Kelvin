@@ -299,7 +299,8 @@
       align-content: center;
       gap: var(--kelvin-gap-block);
       min-block-size: 15rem;
-      padding: clamp(.875rem, 5vw, 1.5rem);
+      --kelvin-path-hero-pad: clamp(.875rem, 5vw, 1.5rem);
+      padding: var(--kelvin-path-hero-pad);
     }
     .kelvin-path-hero-page .kelvin-path-story-art { margin-inline: auto; }
     .kelvin-path-hero-page .kelvin-heat-preview {
@@ -316,6 +317,17 @@
       .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading > .kelvin-identity-orb { display: none; }
       .kelvin-path-hero-page .kelvin-heat-preview { margin-block: 0; }
       .kelvin-path-hero-page .kelvin-heat-preview[data-expanded] svg { block-size: clamp(4.75rem, 14svh, 6.5rem); }
+    }
+    @container (inline-size < 10rem) {
+      /* The compact heading already puts the orb aside. Let the headline
+         use the safe-area width before resorting to word breaks. */
+      .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading {
+        margin-left: min(0px, calc(6px + var(--safe-left) - var(--kelvin-rail-left) - var(--kelvin-path-hero-pad)));
+        margin-right: min(0px, calc(6px + var(--safe-right) - var(--kelvin-rail-right) - var(--kelvin-path-hero-pad)));
+        text-align: center;
+      }
+      .kelvin-path-hero-page .kelvin-next-up .kelvin-type-hero { text-wrap: wrap; }
+      .kelvin-path-hero-page .kelvin-next-up__sub { margin-inline: auto; }
     }
     .kelvin-path-trail[data-paged] { padding-block-start: 0; }
     .kelvin-path-trail[data-paged] .kelvin-trail-track > ol,
