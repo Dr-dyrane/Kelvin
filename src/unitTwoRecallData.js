@@ -1,6 +1,6 @@
 export const WALKTHROUGH_CHECKS = [
   {
-    stem: 'Refrigerant just left the condenser. Which part drops its pressure before it enters the indoor coil?',
+    stem: 'Which part drops the pressure before the indoor coil?',
     choices: ['The evaporator', 'The metering device', 'The compressor'],
     answer: 1,
     clue: 'The metering device is where the high side gives way to the low side. The evaporator absorbs heat after that pressure drop.',
@@ -22,5 +22,11 @@ export const WALKTHROUGH_CHECKS = [
     prompt: 'Start at the indoor coil. Name the next three parts and where pressure rises and falls. Think it through, say it, or jot it down.',
     model: 'Indoor coil → compressor (pressure rises) → outdoor coil → metering device (pressure drops) → back to the indoor coil.',
     clue: 'In cooling mode, the indoor coil picks up heat and the outdoor coil releases it. The compressor and metering device are the points where the pressure changes between sides.',
+  },
+  {
+    stem: 'What would you check next?',
+    prompt: 'Another room stays warm. The chart says 42°F and the suction-line clamp reads 54°F. Explain what that difference tells you and what you would check before adding refrigerant.',
+    model: '54°F − 42°F = 12°F of superheat. Check that air is moving freely across the indoor coil before deciding what the readings mean.',
+    clue: 'One superheat reading does not prove the system is low on refrigerant. Airflow affects the reading. Use the equipment’s specified test conditions and charging procedure.',
   },
 ];

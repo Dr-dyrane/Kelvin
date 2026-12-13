@@ -111,6 +111,9 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await button('Cycle, chart & gauges').press('Enter');
     await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
     await layout(title);
+    await guide.getByText('Cooling check · 1 of 3',{exact:true}).waitFor();
+    const caseTitle=guide.getByRole('heading',{name:'Where does the heat go?'});
+    assert.equal(await caseTitle.evaluate(el=>getComputedStyle(el).fontWeight),'500');
     assert.equal(await guide.getByRole('group',{name:/Vapor-compression loop/}).getByRole('button').count(),4);
     const rootScroll=await page.evaluate(()=>scrollY);
     const part=button(/Metering device/,guide);
@@ -146,6 +149,13 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     }));
     await click('Gauges',guide);
     await guide.getByText(/of superheat/).first().waitFor();
+    await guide.getByText('Cooling check · 3 of 3',{exact:true}).waitFor();
+    const readings = guide.getByLabel('Readings from the same R-32 unit');
+    for (const value of [`${BASICS_CASE.pressure} psig`, `${BASICS_CASE.saturation}°F`, `${BASICS_CASE.pipe}°F`]) {
+      await readings.getByText(value,{exact:true}).waitFor();
+    }
+    assert.equal(await guide.locator('footer').getByRole('button',{name:'Check yourself'}).count(),0);
+    assert.equal(await guide.locator('.kelvin-choice-sheet-body').getByRole('button',{name:'Check yourself'}).count(),1);
     await guide.getByText(/8°F subcooling/).waitFor();
     await guide.getByText(/Use microns/).waitFor();
     const dials = guide.getByRole('group',{name:/Illustrative manifold/});
@@ -184,6 +194,11 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await click('Previous check',recall);
     await recall.getByRole('status').filter({hasText:/11°F of subcooling/}).waitFor();
     await click('Next example',recall);
+    await click('Next example',recall);
+    await recall.getByRole('heading',{name:'What would you check next?'}).waitFor();
+    assert.equal(await recall.getByText(/Check that air is moving freely/).count(),0);
+    await click('Show explanation',recall);
+    await recall.getByRole('status').filter({hasText:/12°F of superheat.*Check that air is moving freely/}).waitFor();
     await click('Compare answers',recall);
     const key=view('Your answer guide');
     await layout('Your answer guide');

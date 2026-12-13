@@ -10,16 +10,15 @@ export default function UnitTwoRecall({ T, heading, index, picked, onPick, compa
   const feedback = useStudyFeedback(picked !== null && !compare, index, picked);
   return <section className="kelvin-study-flow" aria-labelledby="walkthrough-recall-heading">
     <header className="kelvin-copy-group">
-      <h3 ref={heading} tabIndex={-1} id="walkthrough-recall-heading" className="kelvin-type-headline focus:outline-none">
+      <h3 ref={heading} tabIndex={-1} id="walkthrough-recall-heading" className="kelvin-type-question focus:outline-none">
         {compare ? 'Compare with the examples' : item.stem}
       </h3>
-      <p className={`kelvin-type-caption ${T.sub}`}>
-        {compare ? 'Look for where pressure changes and which tool measures which value.'
-          : item.prompt ?? 'Answer without the diagram, or think it through and reveal the explanation.'}
-      </p>
+      {(compare || item.prompt) && <p className={`kelvin-type-caption ${T.sub}`}>
+        {compare ? 'Look for where pressure changes and which tool measures which value.' : item.prompt}
+      </p>}
     </header>
-    {compare ? <ol className="space-y-2">
-      {WALKTHROUGH_CHECKS.map(question => <li key={question.stem} className={`space-y-1 rounded-2xl p-3 ${T.well}`}>
+    {compare ? <ol className="kelvin-study-flow">
+      {WALKTHROUGH_CHECKS.map(question => <li key={question.stem} className="kelvin-copy-group">
         <p className="kelvin-type-label">{question.model ?? question.choices[question.answer]}</p>
         <p className={`kelvin-type-callout ${T.sub}`}>{question.clue}</p>
       </li>)}

@@ -117,3 +117,8 @@ For each affected view, record the visible response and user control, not the nu
 ## Reels library (v315)
 - Added 14 original, illustrated Core reinforcement cards and four quick gates. The first 30 cards, filters, dock, toolbar and gestures are unchanged. New reels use a distinct Learn/Exam explanation, a separate recall prompt, and stable Save IDs.
 - New illustrations reuse Kelvin’s own related figures. Until matching recordings exist, new cards have no Read aloud action; narration on the original 30 cards remains available. This feed does not write scores or add questions to the certification practice bank.
+
+## Pages 3–4: one cooling check (v317)
+- The existing Cycle guide follows one running R-32 unit through heat direction, the low-side pressure lookup, and the suction-line clamp. Its 133.1 psig / 45°F / 55°F example stays tied to the manual study table, not the rounded exam reference.
+- The focused sheet keeps a quiet step marker, a medium reading heading, one main visual and the existing step shortcuts. Gauge readings sit directly on the sheet as labeled values instead of a nested gray card. Check yourself comes after the readings, leaving only the step shortcuts pinned; the answer summary also sits directly on the sheet.
+- A fresh explain-it prompt asks what to check before changing the charge. Both worked calculations, full table, vacuum units, prior recall items, scroll-edge treatment and all score/progress rules are retained.
