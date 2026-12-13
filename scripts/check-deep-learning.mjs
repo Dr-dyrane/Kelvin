@@ -460,6 +460,26 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoSightGlass(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type II ·/,lesson);
+      await click(/^Two tanks, two jobs/,lesson);
+      await click(/Condenser → metering device/,lesson);
+      const title='What do the bubbles mean?';
+      const opener=button(title,lesson);
+      await opener.focus();await opener.press('Enter');
+      const sheet=view(title);
+      await sheet.getByRole('region',{name:'Worked sight glass example'}).getByText(/amount of refrigerant hasn’t changed/).waitFor();
+      await click('Yes. Dry bubbles mean a low charge.',sheet);
+      await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('No. Find what is causing the bubbles.',sheet);
+      await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(sheet,'Type II sight glass');await close(sheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='What do the bubbles mean?');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function review(){
       const pools=[EXAM_BANK,...Object.values(ALL_TYPE_PRACTICE)].map((bank,i)=>{
         const priority=i===3 ? bank.filter(q=>q.dom.includes('Purge')&&!q.dom.includes('records')) : [];
@@ -499,6 +519,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II leak inspections',typeTwoInspections],
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
+      ['Type II sight glass',typeTwoSightGlass],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

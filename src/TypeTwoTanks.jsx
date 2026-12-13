@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
+import TypeTwoSightGlassExample from './TypeTwoSightGlassExample.jsx';
 import { TANK_LOCATIONS } from './typeTwoTanks.js';
 
 function VesselCutaway({ suction, revealed }) {
@@ -65,6 +66,7 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset 
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
         If liquid is returning from the evaporator, look for the accumulator. If liquid just left the condenser, the receiver is the storage vessel.
       </p>
+      <TypeTwoSightGlassExample T={T} />
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Circuit reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
       </StudyDisclosure>
