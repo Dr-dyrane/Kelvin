@@ -13,7 +13,7 @@ try {
 for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [320, 390]) {
   const narrow = width === 320;
   const context = await browser.newContext({ viewport: { width, height: narrow ? 640 : 830 },
-    isMobile: true, hasTouch: true, reducedMotion: narrow ? 'reduce' : 'no-preference', colorScheme: narrow ? 'light' : 'dark' });
+    isMobile: true, hasTouch: true, reducedMotion: narrow ? 'reduce' : 'no-preference', colorScheme: narrow ? 'light' : 'dark', contrast:process.env.KELVIN_EXPLORE_CONTRAST ?? 'no-preference' });
   try {
     const page = await context.newPage();
     const errors = [];
@@ -449,7 +449,28 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       },
       Reel: async () => {
         await tab('Reel');
+        const reelHeader = page.locator('.kelvin-reel-layout > header');
+        const filters = button('Reel filters',reelHeader);
+        const nextControl = button('Next reel',reelHeader);
+        await reelHeader.getByRole('heading',{name:'Reel',exact:true}).waitFor();
+        await check(page.getByRole('region',{name:'Reel feed'}));
+        const firstHeader = await reelHeader.evaluate(el => {
+          const title = el.querySelector('h1').getBoundingClientRect();
+          const filter = el.querySelector('[aria-label="Reel filters"]').getBoundingClientRect();
+          const next = el.querySelector('[aria-label="Next reel"]');
+          return { height:el.offsetHeight, width:filter.width, gap:filter.left-title.right,
+            aligned: title.top >= filter.top && title.bottom <= filter.bottom,
+            inside: filter.left >= 0 && filter.right <= innerWidth,
+            nextHidden:getComputedStyle(next).clipPath === 'inset(50%)',
+            hint:el.textContent.includes('Swipe up for more') };
+        });
+        assert(firstHeader.height <= 45 && firstHeader.width >= 44 && firstHeader.gap >= 0 &&
+          firstHeader.aligned && firstHeader.inside && firstHeader.nextHidden && !firstHeader.hint,
+          'Only a title and icon-only filter should compete for attention in the opening row: ' + JSON.stringify(firstHeader));
+        assert.equal(await filters.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent), 'All reels');
         await pick('Reel filters',/^Saved/);
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Reel filters');
+        assert.match(await filters.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent), /^Saved/);
         await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
         await click('Browse all reels');
         const feed = page.getByRole('region',{name:'Reel feed'});
@@ -494,6 +515,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             'changing the toolbar must not move the feed independently of the swipe');
           assert(frames.every((row,i)=>i === 0 || row.scroll >= frames[i-1].scroll - 2),
             'releasing a short swipe must not reverse the feed');
+          const compactFilter = await filters.boundingBox();
+          const compactNext = await nextControl.boundingBox();
+          assert(compactFilter.x < width / 4 && compactNext.x > 3 * width / 4, 'Compact scroll controls put Filter at left and Next at right');
+          await nextControl.tap();
+          await page.waitForFunction(() => document.activeElement === document.querySelectorAll('.kelvin-reel-scroll > article')[2]);
           await feed.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
           await page.waitForFunction(()=>document.querySelector('[data-kelvin-destination="reel"]').dataset.studyChrome === 'full');
         }
@@ -519,7 +545,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.getByRole('heading',{name:'No saved reels yet'}).waitFor();
         assert(await button('Browse all reels').evaluate(el => el === document.activeElement), 'Removing the last saved reel should focus the empty-state action');
         await pick('Reel filters',/^All reels/);
-        await click('Next reel');
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Reel filters');
+        await page.keyboard.press('Tab');
+        assert(await nextControl.evaluate(el => el === document.activeElement && getComputedStyle(el).clipPath === 'none'),
+          'The keyboard can reveal Next without adding permanent header chrome');
+        await page.keyboard.press('Enter');
         const next = feed.locator('article').nth(1);
         await next.locator('.kelvin-type-reading-title').waitFor();
         const reelType = await next.evaluate(el => {

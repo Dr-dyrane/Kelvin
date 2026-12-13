@@ -3,6 +3,7 @@
     container-type: inline-size;
     --kelvin-reel-chrome-gain: 0px;
     --kelvin-reel-underlap: 0px;
+    --kelvin-reel-peek: var(--kelvin-page-peek);
     block-size: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 9.5rem + var(--kelvin-reel-chrome-gain) + var(--kelvin-reel-underlap));
     min-block-size: calc(min(16rem, 54dvh) + var(--kelvin-reel-chrome-gain) + var(--kelvin-reel-underlap));
     display: flex;
@@ -89,7 +90,7 @@
 
   /* A small glimpse of the next card hints at the feed without fake depth. */
   @media (min-height: 700px) {
-    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-page-peek) - var(--kelvin-reel-chrome-gain) - var(--kelvin-reel-underlap)); }
+    .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) { min-block-size: calc(100% - var(--kelvin-reel-peek) - var(--kelvin-reel-chrome-gain) - var(--kelvin-reel-underlap)); }
   }
   @media (width >= 48rem) {
     .kelvin-reel-layout { block-size: calc(100dvh - 5rem); }
@@ -115,7 +116,11 @@
 
 @media (width < 48rem) {
   .kelvin-mobile-shell main[data-kelvin-tab="reel"] { padding-block-end: 0; }
-  .kelvin-reel-layout { --kelvin-reel-underlap: calc(9.5rem - var(--kelvin-top-controls-size) + var(--safe-bottom)); }
+  .kelvin-reel-layout {
+    --kelvin-reel-underlap: calc(9.5rem - var(--kelvin-top-controls-size) + var(--safe-bottom));
+    /* Keep a real preview above the dock, rather than an instruction in the header. */
+    --kelvin-reel-peek: calc(var(--kelvin-page-peek) + .875rem);
+  }
   /* The next card continues under the dock's existing edge wash. A tail
      the size of the underlap brings the last card's controls above it. */
   .kelvin-reel-scroll::after {
@@ -178,15 +183,6 @@
 }
 @keyframes kelvin-reel-travel { to { stroke-dashoffset: 0; } }
 
-/* At large text sizes preserve the filter's label before decorative chrome. */
-@container (width < 12rem) {
-  .kelvin-reel-filter > button {
-    min-block-size: 44px;
-    padding: 6px 14px;
-  }
-  .kelvin-reel-filter > button > :is(svg, [aria-hidden="true"]) { display: none; }
-}
-
 @layer components {
   @media (width < 48rem) {
     [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout {
@@ -196,6 +192,9 @@
       margin-block-start: calc(0px - var(--kelvin-reel-chrome-gain));
     }
     .kelvin-reel-layout > .kelvin-study-page-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      min-block-size: 44px;
       position: relative;
       z-index: var(--kelvin-z-local-actions);
       pointer-events: none;
@@ -207,6 +206,18 @@
     [data-kelvin-tab="reel"] .kelvin-study-page-actions > :is(button, .kelvin-reel-filter) { pointer-events: auto; }
     .kelvin-reel-next { inline-size: 44px; flex: 0 0 44px; justify-content: center; padding-inline: 0; }
     .kelvin-reel-next-label { display: none; }
+    /* Next is secondary at the top. Keep it in the keyboard sequence, and
+       reveal it on focus without moving the heading, filter or snap line. */
+    [data-kelvin-destination="reel"][data-study-chrome="full"] .kelvin-reel-next {
+      position: absolute;
+      inset-inline-end: 52px;
+      inset-block-start: 50%;
+      translate: 0 -50%;
+    }
+    [data-kelvin-destination="reel"][data-study-chrome="full"] .kelvin-reel-next:not(:focus) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
     .kelvin-reel-scroll {
       /* Paint up to the screen edge while leaving the reading and snap line
          exactly where it was. Only the artwork passing above that line fades. */
@@ -222,7 +233,7 @@
       -webkit-mask-image: var(--kelvin-reel-overlap-mask);
       mask-image: var(--kelvin-reel-overlap-mask);
     }
-    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header > .kelvin-block-heading {
+    [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-layout > .kelvin-study-page-header > :first-child {
       position: absolute;
       opacity: 0;
       pointer-events: none;
@@ -237,7 +248,7 @@
     }
     @media (min-height: 700px) {
       [data-kelvin-destination="reel"][data-study-chrome="compact"] .kelvin-reel-scroll[data-has-more] > .kelvin-reel-card:not(:last-child) {
-        min-block-size: calc(var(--kelvin-reel-reading-height, calc(100% - var(--kelvin-reel-chrome-gain))) - var(--kelvin-page-peek) - var(--kelvin-reel-underlap));
+        min-block-size: calc(var(--kelvin-reel-reading-height, calc(100% - var(--kelvin-reel-chrome-gain))) - var(--kelvin-reel-peek) - var(--kelvin-reel-underlap));
       }
     }
   }

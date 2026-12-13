@@ -227,9 +227,9 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
   }
   const hasMore = feed.length > 1;
   return <section className="kelvin-reel-layout min-w-0">
-    <StudyPageHeader title="Reel" T={T} identity="reelCollection" note={hasMore ? 'Swipe up for more' : undefined}>
+    <StudyPageHeader title="Reel">
         <div className="kelvin-reel-filter min-w-0">
-          <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise identities={REEL_FILTER_IDENTITIES}
+          <StudyPicker T={T} label="Reel filters" value={filter} onChange={onFilter} concise iconOnly side="left" identities={REEL_FILTER_IDENTITIES}
             options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
