@@ -224,3 +224,20 @@
     --kelvin-reference-band: #191b22;
   }
 }
+
+@media (width < 48rem) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not (prefers-reduced-transparency: reduce) {
+      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-sheet::before {
+        background: linear-gradient(to bottom, var(--kelvin-glass), transparent);
+        -webkit-backdrop-filter: blur(12px) saturate(115%);
+        backdrop-filter: blur(12px) saturate(115%);
+        mask-image: linear-gradient(to bottom, black, transparent);
+      }
+      :root[data-kelvin-appearance="dark"] .kelvin-path-sheet::before {
+        background: linear-gradient(to bottom, var(--kelvin-dark-chrome), transparent);
+        box-shadow: inset 0 1px 0 var(--kelvin-dark-glint);
+      }
+    }
+  }
+}

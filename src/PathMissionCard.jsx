@@ -2,22 +2,26 @@ import { HeatFlowPreview, PathChapterArt } from './PathStart.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { practiceGoalLabel } from './dailyPractice.js';
 import { formatStudyReference } from './studyCopy.js';
-import { RotateCcw } from 'lucide-react';
+import { MessageCircle, RotateCcw } from 'lucide-react';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import { BASICS_TITLE } from './refrigerationBasics.js';
 import { StudyBlockHeading, StudyTool, StudyTools } from './learningUI.jsx';
 import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
 
-function MissionFrame({ children, onBasics, onWalkthrough, label = 'Next up' }) {
+function MissionHelp({ onGuide }) {
+  return onGuide && <StudyTools label="Lesson help">
+    <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" aria-haspopup="dialog" onClick={onGuide}>
+      <MessageCircle size={16} aria-hidden="true" /> Ask Kelvin
+    </button>
+  </StudyTools>;
+}
+
+function MissionFrame({ children, onGuide, label = 'Next up' }) {
   return <section className="kelvin-next-up kelvin-path-canvas-copy" aria-label={label}>
     {children}
-    {(onBasics || onWalkthrough) && <StudyTools label="Help getting started">
-      {onBasics && <StudyTool identity="cycle" aria-haspopup="dialog" onClick={onBasics}>{BASICS_TITLE}</StudyTool>}
-      {onWalkthrough && <StudyTool identity="ptTable" aria-haspopup="dialog" onClick={onWalkthrough}>Cycle, chart &amp; gauges</StudyTool>}
-    </StudyTools>}
+    <MissionHelp onGuide={onGuide} />
   </section>;
 }
 
@@ -28,10 +32,10 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onMemoryCheck, remembered, paged = false }) {
+export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered, paged = false }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
-  return <MissionFrame label={`${track.section} study`}>
+  return <MissionFrame label={`${track.section} study`} onGuide={onGuide}>
     {lesson && <p className={`kelvin-type-caption ${T.muted}`}>{progress.resuming ? 'In progress' : 'Next lesson'}</p>}
     <StudyBlockHeading T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} heading="h1"
       title={lesson ? lesson.title : `${track.section} lessons finished`} titleClass="kelvin-type-hero">
@@ -48,7 +52,7 @@ export function TypePathMissionCard({ T, track, progress, human, handoff, action
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onBasics, onWalkthrough, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -57,16 +61,19 @@ export default function PathMissionCard({ T, focus, label, resumed, step, action
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
-  if (basicsPrimary) return <MissionFrame onWalkthrough={onWalkthrough}>
+  if (basicsPrimary) return <MissionFrame>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
-      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat through an AC, then try a quick check.</p>
+      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes.</p>
     </StudyBlockHeading>
     <HeatFlowPreview expanded={paged} />
-    <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>{basicsActionLabel}</MissionAction>
+    <div className="kelvin-path-hero-actions">
+      <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>{basicsActionLabel}</MissionAction>
+      <MissionHelp onGuide={onGuide} />
+    </div>
   </MissionFrame>;
 
   return (
-    <MissionFrame onBasics={onBasics} onWalkthrough={onWalkthrough}>
+    <MissionFrame onGuide={onGuide}>
       {!resumed && !complete && <p className={`kelvin-type-caption ${T.muted}`}>
         {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : course ? 'Next mission' : 'Next lesson'}
       </p>}

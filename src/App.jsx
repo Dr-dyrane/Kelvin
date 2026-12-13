@@ -807,12 +807,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 1: PATH */}
         {tab === 'path' && (
           <PageFrame tab="path">
-            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail}
-              onGuide={openKelvinGuide} meet={!typeTrail && basicsPrimary && basicsProgress.phase === 'overview'} />
+            <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} />
             <div className="kelvin-path-hero-page">
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
-                  actionRef={pathAction} onOpen={openTypeMission}
+                  actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
                   onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
               ) : <>
                 <PathMissionCard T={T} paged={!wide} focus={focus} label={missionLabel}
@@ -821,8 +820,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                   onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
                   onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
                   remembered={recalledId ? recallTitle(recalledId) : undefined}
-                  onBasics={event => openGuide(BASICS_ENTRY, event.currentTarget)}
-                  onWalkthrough={event => openGuide('pages34', event.currentTarget)}
+                  onGuide={openKelvinGuide}
                   basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
                   result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
                   recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
@@ -842,20 +840,23 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                 </button>}
 
               </>}
-              <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
-                units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
-                unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
-                onStart={!typeTrail && basicsPrimary ? openCoreMission : undefined} onLab={openLab} />
             </div>
-            {typeTrail ? (
-              <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
-                nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
-            ) : (
-            <PathTrail key="core" paged={!wide} T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
-              mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
-              onGuide={openGuide} onTopics={openUnitTopics}
-              onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
-            )}
+            <section className="kelvin-path-sheet" aria-label="Learning trail">
+                <TrailTools T={T} title={typeTrail ? typeTrail.section + ' trail' : 'Core trail'} onOpen={openStudyOptions}
+                  units={typeTrail?.units ?? STUDY_UNITS} labels={!typeTrail && human ? HUMAN_CHAPTERS : undefined}
+                  unitLabels={!typeTrail && human ? HUMAN_UNITS : undefined} mastery={typeTrail ? trailProgress.mastery : mastery}
+                  onLab={openLab}
+                  onWalkthrough={!typeTrail ? event => openGuide('pages34', event.currentTarget) : undefined} />
+              {typeTrail ? (
+                <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
+                  nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
+              ) : (
+              <PathTrail key="core" paged={!wide} T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
+                mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
+                onGuide={openGuide} onTopics={openUnitTopics}
+                onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
+              )}
+            </section>
           </PageFrame>
         )}
 
@@ -1028,12 +1029,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   );
 }
 
-function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onStart, onLab }) {
+function TrailTools({ T, title, units, labels, unitLabels, mastery, onOpen, onLab, onWalkthrough }) {
   return <header className="kelvin-path-trail-bar">
     <TrailIndex {...{ T, title, units, labels, unitLabels, mastery }} />
-    {onStart && <StudyTool identity="chapter" aria-label="Start Core lessons" aria-haspopup="dialog" onClick={onStart}>Start Core</StudyTool>}
     <StudyTool id="kelvin-path-lab" identity="pressure" onClick={onLab}>Lab</StudyTool>
     <StudyTool identity="exam" aria-haspopup="dialog" aria-label="Study options" onClick={onOpen}>Study tools</StudyTool>
+    {onWalkthrough && <StudyTool identity="ptTable" aria-haspopup="dialog" onClick={onWalkthrough}>Cycle, chart &amp; gauges</StudyTool>}
   </header>;
 }
 

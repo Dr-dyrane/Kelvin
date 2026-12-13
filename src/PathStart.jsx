@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import { StudyPicker } from './StudyControls.jsx';
-import { StudyTool } from './learningUI.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
@@ -24,7 +23,7 @@ const TRACK_IDENTITIES = { core: 'storyHeat', type1: 'hfc', type2: 'cycle', type
 const TRACK_TOPICS = { core: 'Refrigeration foundations', type1: 'Small appliances',
   type2: 'Medium- and high-pressure equipment', type3: 'Low-pressure equipment' };
 
-export function PathStart({ T, tracks, active, onSelect, onGuide, meet }) {
+export function PathStart({ T, tracks, active, onSelect }) {
   const current = tracks.find(track => track.id === active);
   function switchTrack(value) {
     onSelect(value);
@@ -39,10 +38,7 @@ export function PathStart({ T, tracks, active, onSelect, onGuide, meet }) {
       fit identities={TRACK_IDENTITIES} previewDetails
       options={tracks.map(({ id, title, done, total }) => [id, title, TRACK_TOPICS[id], `${done}/${total}`])}
       indicator={current && <TrackProgress done={current.done} total={current.total} />} />
-    {onGuide && <StudyTool identity="guide" aria-haspopup="dialog" aria-label="Open Kelvin Guide" onClick={onGuide}>
-      <span className="md:hidden">Guide</span>
-      <span className="hidden md:inline">{meet ? 'Meet Kelvin' : 'Guide'}</span>
-    </StudyTool>}
+
   </div>;
 }
 
