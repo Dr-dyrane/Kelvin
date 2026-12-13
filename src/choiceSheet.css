@@ -169,3 +169,12 @@
     .kelvin-choice-sheet.kelvin-content-sheet[data-side]:not([data-study-height]) { block-size: fit-content; }
   }
 }
+
+
+/* Path pilot: only opted-in sheets use a full mobile rise and a
+   gesture-owned offset. Reading scroll, desktop, and Proctor are unchanged. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .kelvin-choice-sheet[open][data-glide][data-side] { --choice-y: 100%; }
+  .kelvin-choice-sheet[open][data-glide][data-glide-taken]:not([data-closing]) { animation: none; }
+  .kelvin-choice-sheet[open][data-glide] { transition: none; }
+}

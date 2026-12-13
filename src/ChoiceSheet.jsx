@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SheetHeader } from './SheetNavigation.jsx';
 import { useIso } from './appHooks.js';
+import useSheetGlide from './useSheetGlide.js';
 
 // A fallback for interrupted animations or engines that omit animationend.
 const EXIT_FALLBACK = 190;
@@ -20,7 +21,7 @@ function canScrollVertically(target, region, delta) {
 export default function ChoiceSheet({
   T, open = true, onClose, onEscape, onDismiss, onShortcut, label, side = 'right',
   children, roomy = false, icon: Icon, header, footer, contentKey, onBack, backLabel, subtitle, titleRef, closeLabel,
-  studyHeight = false, fadeEdges = false, containPageScroll = true, className = '', material, viewportStyle, initialFocusRef, returnFocusRef,
+  studyHeight = false, fadeEdges = false, containPageScroll = true, className = '', material, viewportStyle, initialFocusRef, returnFocusRef, glide = false,
 }) {
   const dialog = useRef(null);
   const scrollBody = useRef(null);
@@ -32,6 +33,7 @@ export default function ChoiceSheet({
   const drag = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const gliding = useSheetGlide(dialog, closeRef);
 
   function finishDismiss() {
     if (closeTimer.current === null) return;
@@ -43,6 +45,7 @@ export default function ChoiceSheet({
   function dismiss() {
     if (closeTimer.current !== null) return;
     if (onDismiss) { onDismiss(); return; }
+    if (glide) gliding.freeze();
     if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       closeRef.current();
       return;
@@ -77,7 +80,9 @@ export default function ChoiceSheet({
     opener.current = returnFocusRef?.current ?? document.activeElement;
     el.showModal();
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stopIfReduced = event => { if (event.matches) finishDismiss(); };
+    const stopIfReduced = event => {
+      if (event.matches) { gliding.reduce(); finishDismiss(); }
+    };
     preference.addEventListener?.('change', stopIfReduced);
     // At the ends (or when the panel fits), never hand the gesture to the
     // document. Keep horizontal swipes and two-finger zoom inside the body.
@@ -130,6 +135,9 @@ export default function ChoiceSheet({
       window.clearTimeout(closeTimer.current);
       closeTimer.current = null;
       drag.current = null;
+      gliding.stop();
+      el.style.removeProperty('--choice-drag');
+      delete el.dataset.glideTaken;
       if (el.open) el.close();
       const previous = opener.current;
       if (previous instanceof HTMLElement && previous.isConnected) {
@@ -140,7 +148,7 @@ export default function ChoiceSheet({
         });
       }
     };
-  }, [open, initialFocusRef, returnFocusRef, containPageScroll, fadeEdges]);
+  }, [open, initialFocusRef, returnFocusRef, glide = false, containPageScroll, fadeEdges]);
 
   if (!open || typeof document === 'undefined') return null;
   const custom = typeof header === 'function';
@@ -148,7 +156,7 @@ export default function ChoiceSheet({
   const footerContent = typeof footer === 'function' ? footer(dismiss) : footer;
   return createPortal(
     <dialog ref={dialog} aria-label={custom ? label : undefined} aria-labelledby={custom ? undefined : id} data-side={side} data-material={material} data-roomy={roomy || undefined} data-closing={closing || undefined}
-      data-fade-edges={fadeEdges && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footerContent) || undefined} style={viewportStyle}
+      data-fade-edges={fadeEdges && !custom || undefined} data-contain-page-scroll={containPageScroll || undefined} data-glide={glide || undefined} data-study-height={studyHeight || undefined} data-has-footer={Boolean(footerContent) || undefined} style={viewportStyle}
       className={`kelvin-choice-sheet kelvin-lucent-shell ${T.sheetShell} ${className}`}
       onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); escape(); } }}
       onAnimationEnd={event => {
@@ -184,18 +192,20 @@ export default function ChoiceSheet({
       <div aria-hidden="true" className="kelvin-choice-sheet-handle"
         onPointerDown={event => {
           if (closing || !event.isPrimary) return;
+          if (glide) { gliding.start(event); return; }
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = { id: event.pointerId, y: event.clientY, offset: 0 };
           dialog.current.dataset.dragging = 'true';
         }}
         onPointerMove={event => {
+          if (glide) { gliding.move(event); return; }
           if (!drag.current || drag.current.id !== event.pointerId) return;
           drag.current.offset = Math.max(0, event.clientY - drag.current.y);
           dialog.current.style.setProperty('--choice-drag', drag.current.offset + 'px');
         }}
-        onPointerUp={event => finishDrag(event)}
-        onPointerCancel={event => finishDrag(event, true)}
-        onLostPointerCapture={event => finishDrag(event, true)}>
+        onPointerUp={event => glide ? gliding.finish(event) : finishDrag(event)}
+        onPointerCancel={event => glide ? gliding.finish(event, true) : finishDrag(event, true)}
+        onLostPointerCapture={event => glide ? gliding.finish(event, true) : finishDrag(event, true)}>
         <span />
       </div>
       {custom ? headerContent && <header data-kelvin-sheet-scroll={studyHeight || undefined}

@@ -5,13 +5,13 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import { PhasePane } from './learningUI.jsx';
 
 const groupList = [
-  { id: 'core', label: 'Core practice', hint: 'Quick rounds, drills, and the Core test', identity: 'round',
+  { id: 'core', label: 'Core practice', hint: 'Drills and practice test', identity: 'round',
     items: [['round', 'Quick round · 3 questions'], ['drills', 'Core drills'], ['proctor', 'Core practice test']] },
-  { id: 'types', label: 'Types I–III and Universal', hint: 'Equipment lessons, practice questions, and the full test', identity: 'specialties',
+  { id: 'types', label: 'Types I–III and Universal', hint: 'Lessons and practice exams', identity: 'specialties',
     items: [['typeLessons', 'Types I–III lessons'], ['typeDrills', 'Type I–III practice'], ['universal', 'Universal practice exam'], ['badges', 'Practice badges']] },
-  { id: 'start', label: 'Getting started', hint: 'A warm-up and what to expect on test day', identity: 'chapter',
+  { id: 'start', label: 'Getting started', hint: 'First lesson and exam info', identity: 'chapter',
     items: [['about', 'About the ESCO Exam & Certification'], ['warmup', 'Fridge warm-up']] },
-  { id: 'reference', label: 'Diagrams and stories', hint: 'Browse visual references and short stories', identity: 'diagrams',
+  { id: 'reference', label: 'Diagrams and stories', identity: 'diagrams',
     items: [['diagrams', 'Study diagrams'], ['stories', 'All stories']] },
 ];
 
@@ -45,11 +45,11 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
       choose('start');
     } else choose(null);
   };
-  return <ChoiceSheet material="clear" T={T} open side="left" label={about ? "About the ESCO Exam & Certification" : section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
+  return <ChoiceSheet glide fadeEdges material="clear" T={T} open side="left" label={about ? "About the ESCO Exam & Certification" : section?.label ?? "Study options"} icon={GraduationCap} containPageScroll returnFocusRef={returnFocusRef} onClose={onClose}
     onBack={section || about ? goBack : undefined} onEscape={section || about ? goBack : undefined} backLabel={about ? "Back to getting started" : "Back to study options"}>
     <PhasePane phase={active ?? 'overview'} depth={about ? 2 : section ? 1 : 0}>
-      <div hidden={Boolean(section || about)} className="min-w-0 space-y-2">
-        <div className={`kelvin-identity-group ${T.well}`}>
+      <div hidden={Boolean(section || about)} className="kelvin-study-flow min-w-0">
+        <div className="kelvin-identity-group kelvin-sheet-directory">
           <IdentityRow T={T} identity="round" title="Start a Quick Round" onClick={() => onSelect('round')} />
         </div>
         <div className="kelvin-identity-group kelvin-sheet-directory">
