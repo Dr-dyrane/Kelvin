@@ -7,7 +7,7 @@
     min-block-size: calc(min(16rem, 54dvh) + var(--kelvin-reel-chrome-gain) + var(--kelvin-reel-underlap));
     display: flex;
     flex-direction: column;
-    gap: min(.75rem, 16px);
+    gap: var(--kelvin-space-action);
   }
   .kelvin-reel-scroll {
     flex: 1 1 auto;
@@ -51,7 +51,7 @@
     overflow-wrap: anywhere;
   }
   /* Make the topic lead, not the chapter tag or the action. */
-  .kelvin-reel-copy { display: grid; gap: .375rem; min-inline-size: 0; }
+  .kelvin-reel-copy { display: grid; gap: var(--kelvin-gap-copy); min-inline-size: 0; }
   .kelvin-reel-primary {
     font-size: var(--kelvin-size-row-title);
     font-weight: var(--kelvin-weight-medium);
@@ -82,7 +82,7 @@
 }
 
 @media (width < 48rem) and (height <= 700px) {
-  .kelvin-reel-layout { gap: var(--kelvin-gap-context); }
+  .kelvin-reel-layout { gap: var(--kelvin-gap-related); }
   .kelvin-reel-card-header { gap: var(--kelvin-gap-context); }
   .kelvin-reel-card .kelvin-reel-diagram { inline-size: 44px; padding-inline: 0; justify-content: center; }
   .kelvin-reel-diagram-label { display: none; }

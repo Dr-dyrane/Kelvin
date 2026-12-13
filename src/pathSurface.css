@@ -2,7 +2,7 @@
    Keep the full-height trail and the shared dialog/scroll mechanics intact. */
 @layer components {
   .kelvin-next-up {
-    --kelvin-path-action-space: clamp(.625rem, 2svh, var(--kelvin-gap-section));
+    --kelvin-path-action-space: var(--kelvin-space-action);
   }
 
   .kelvin-next-up .kelvin-mission-primary {

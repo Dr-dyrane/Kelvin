@@ -16,7 +16,7 @@ export default function RefrigerantChart({ T, lens, rows, query, setQuery, filte
   const exam = lens === 'exam';
   const id = 'chart-directory-title';
   return (
-    <section aria-labelledby={id} className="kelvin-chart-directory min-w-0 space-y-2">
+    <section aria-labelledby={id} className="kelvin-chart-directory min-w-0">
       <StudyPageHeader id={id} title="Refrigerants" T={T} identity="refrigerantCollection" />
       <div className="kelvin-chart-lookup flex min-w-0 items-center gap-2">
         <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3 focus-within:outline-2 focus-within:outline-offset-2 kelvin-glass-clear kelvin-canvas-control">

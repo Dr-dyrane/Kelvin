@@ -68,6 +68,9 @@
   --kelvin-gap-related: .5rem;
   --kelvin-gap-block: .875rem;
   --kelvin-gap-section: 1.5rem;
+  /* Reading and controls use different amounts of breathing room. */
+  --kelvin-space-content: clamp(var(--kelvin-gap-block), 2svh, 1.125rem);
+  --kelvin-space-action: clamp(.625rem, 2svh, var(--kelvin-gap-section));
   --kelvin-section-gap: var(--kelvin-gap-block);
   --kelvin-action-fill: #291c2d;
   --kelvin-action-end: #39213a;

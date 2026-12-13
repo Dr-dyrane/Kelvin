@@ -160,7 +160,8 @@
     display: grid;
     min-inline-size: 0;
   }
-  .kelvin-study-flow { gap: var(--kelvin-gap-block); }
+  .kelvin-study-flow { gap: var(--kelvin-space-content); }
+  .kelvin-study-section.kelvin-study-flow { gap: var(--kelvin-gap-block); }
   .kelvin-feature-card {
     min-inline-size: 0;
     border-radius: var(--kelvin-radius-feature-card);
@@ -181,7 +182,7 @@
   .kelvin-copy-heading { gap: var(--kelvin-gap-context); }
   .kelvin-study-flow > *, .kelvin-copy-group > * { min-inline-size: 0; }
   .kelvin-study-flow > .kelvin-study-section + .kelvin-study-section {
-    margin-block-start: calc(var(--kelvin-gap-section) - var(--kelvin-gap-block));
+    margin-block-start: max(0px, calc(var(--kelvin-gap-section) - var(--kelvin-space-content)));
   }
 }
 
@@ -202,6 +203,17 @@
   .kelvin-balanced-sheet-body > * { flex: none; min-inline-size: 0; }
   .kelvin-study-page-actions { flex-wrap: wrap; }
   .kelvin-study-page-actions > * { min-inline-size: 0; max-inline-size: 100%; }
+  .kelvin-page[data-kelvin-tab="lab"] > .kelvin-study-page-header + * {
+    margin-block-start: var(--kelvin-space-action);
+  }
+  .kelvin-chart-directory { display: grid; gap: var(--kelvin-gap-related); }
+  .kelvin-chart-directory > .kelvin-study-page-header + .kelvin-chart-lookup {
+    margin-block-start: var(--kelvin-gap-context);
+  }
+  .kelvin-search-sheet > .kelvin-choice-sheet-body,
+  .kelvin-study-menu > .kelvin-choice-sheet-body {
+    padding-block-start: var(--kelvin-space-action);
+  }
 }
 
 /* A heading, one activity, and a quiet row for optional destinations. */
@@ -294,7 +306,7 @@
   .kelvin-practice-question {
     display: grid;
     min-inline-size: 0;
-    gap: 12px;
+    gap: var(--kelvin-space-content);
     padding: clamp(12px, 4vw, 20px);
   }
 }
@@ -488,7 +500,7 @@
     gap: clamp(.75rem, 1.8vh, 1.25rem);
     padding: .25rem .25rem .375rem;
   }
-  .kelvin-reading-beat .kelvin-copy-group { gap: clamp(.5rem, 1vh, .875rem); }
+  .kelvin-reading-beat .kelvin-copy-group { gap: var(--kelvin-gap-related); }
   .kelvin-reading-figure {
     border-radius: 1.25rem;
     background-color: var(--kelvin-canvas-inset-tint);
