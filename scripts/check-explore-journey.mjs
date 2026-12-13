@@ -583,6 +583,25 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await pick('Choose a diagram',/manifold/i);
         await check(lab);
       },
+      'Reels class link': async () => {
+        await page.evaluate(() => localStorage.setItem('kelvin_tab_v41',JSON.stringify('chart')));
+        await page.goto(origin+'/?reels=1&src=class');
+        await page.locator('main[data-kelvin-tab="reel"]').waitFor();
+        const feed = page.getByRole('region',{name:'Reels'});
+        await feed.locator('article').first().waitFor();
+        assert.equal(await feed.locator('article').count(),55);
+        assert.equal(await feed.evaluate(el=>el.scrollTop),0,'Share entry starts at the first reel');
+        assert.equal(new URL(page.url()).search,'?src=class');
+        assert.equal(await all().count(),0);
+        await check(feed);
+        await tab('Path');
+        await page.reload();
+        await page.locator('main[data-kelvin-tab="path"]').waitFor();
+        await page.goto(origin+'/?quick=1&reels=1');
+        await dialog('Quick round').waitFor();
+        await close(dialog('Quick round'),'Close Quick round');
+        await page.locator('main[data-kelvin-tab="path"]').waitFor();
+      },
       'Reel library': async () => {
         await tab('Reels');
         const feed = page.getByRole('region',{name:'Reels'});

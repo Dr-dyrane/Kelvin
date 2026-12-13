@@ -11,3 +11,13 @@ export const STUDY_TABS = [
 export function studySection(destination) {
   return destination === 'lab' ? 'path' : destination;
 }
+
+export function isReelsEntry(search) {
+  return new URLSearchParams(search).get('reels') === '1';
+}
+
+export function stripReelsEntry(url) {
+  const cleaned = new URL(url);
+  cleaned.searchParams.delete('reels');
+  return cleaned.pathname + cleaned.search + cleaned.hash;
+}

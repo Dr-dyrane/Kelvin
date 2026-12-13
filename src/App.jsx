@@ -24,7 +24,7 @@ import { CompareGasSheet } from './SmartCompareCard.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
 import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, selectStudyProgress, STUDY_UNITS } from './studySelectors.js';
-import { studySection, STUDY_TABS } from './studyNavigation.js';
+import { isReelsEntry, stripReelsEntry, studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import useHeaderSpace from './useHeaderSpace.js';
@@ -222,16 +222,19 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     });
     return () => cancelAnimationFrame(frame);
   }, [detailRef]);
-  // An incoming class link opens one sheet over Path, not a new navigation
-  // state that reappears every time the learner hits Back or reloads.
+  // Class links are one-shot entry points. Once opened, the dock and
+  // ordinary reload behavior control where a learner goes.
   useIso(() => {
-    if (!quickEntry.current && !basicsEntry.current) return;
+    const reels = isReelsEntry(window.location.search);
+    const startOnPath = quickEntry.current || basicsEntry.current;
+    if (!startOnPath && !reels) return;
     let url = window.location.href;
     if (quickEntry.current) url = new URL(stripQuickEntry(url), url).href;
     if (basicsEntry.current) url = new URL(stripBasicsEntry(url), url).href;
+    if (reels) url = new URL(stripReelsEntry(url), url).href;
     basicsEntry.current = false;
     quickEntry.current = false;
-    navigateTab('path', { top: true });
+    if (startOnPath || !incomingReview) navigateTab(startOnPath ? 'path' : 'reel', { top: true });
     window.history.replaceState(window.history.state, '', url);
   });
 
