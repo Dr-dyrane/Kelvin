@@ -60,7 +60,7 @@ try {
         assert(await hero.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         await continueAction.tap();
         const lesson=page.getByRole('dialog',{name:'Types I–III lessons'});
-        await lesson.getByRole('heading',{name:stage==='check'?'Make the call':lessons[1].title,exact:true}).waitFor();
+        await lesson.getByRole('heading',{name:lessons[1].title,exact:true}).waitFor();
         await button('Close Universal lessons',lesson).tap();
         await lesson.waitFor({state:'hidden'});
         assert(await continueAction.evaluate(el=>el===document.activeElement));

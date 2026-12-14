@@ -192,3 +192,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Readable lesson outlines at larger text (v334)
 - At 320 px and 150% text, the Core Topics sheet previously left so little room beside “Reading now” that the title and chapter number broke in the middle of words. The shared outline row now puts text status below the title, next to its existing context; numeric step markers, completion marks, and disclosure chevrons keep their roles.
 - Type I–III outlines lead with the track, completion, and Continue before the lesson rows. The longer equipment examples are still available beneath the list instead of pushing the first selectable lesson out of view. Selecting a named row still opens its explanation, and a direct Continue still resumes the saved step. Questions and progress behavior were unchanged.
+
+## Saved Type quick-check identity (v335)
+- A saved Type quick check used to open under “Make the call,” losing the lesson name shown on Path. Both phases now keep the same compact lesson heading and combine Type and step in one line below. The question remains the most prominent text in the reading area; the progress indicator, Back and Close controls retain their roles.
+- Applies only to Type I–III study lessons. Named outline rows still start on the explanation; direct resume still restores the saved check and answer. Stems, choice order, grading and closed-book Proctor are unchanged.

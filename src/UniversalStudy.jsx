@@ -161,11 +161,11 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   return (
     <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
       label="Types I–III lessons" contentKey={item ? item.id + stage : finishedItem ? finishedItem.id + ':complete' : section ?? 'types'}
-      header={<><SheetHeader title={item ? (stage === 'check' ? 'Make the call' : item.title) : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
+      header={<><SheetHeader title={item ? item.title : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
-        subtitle={item ? section : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
+        className={item ? "kelvin-type-lesson-header" : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
         onBack={section ? back : undefined} backLabel={item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
-        {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} centered />}
+        {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} context={section} centered />}
       </>}
       footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={stage === 'check' ? 'done' : 'next'}
         disabled={stage === 'check' ? !correct : guided && !active}

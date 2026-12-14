@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 const { chromium }=await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath ? {executablePath,args:['--no-sandbox']} : {});
@@ -43,7 +44,18 @@ await btn(name,page.getByRole('dialog',{name:'Study track',exact:true})).tap();
 await btn('Continue lesson').tap();
 await type.getByRole('progressbar',{name:'Lesson steps'}).waitFor();
 assert.equal(await type.getByRole('progressbar',{name:'Lesson steps'}).getAttribute('aria-valuenow'),'2');
+const current = UNIVERSAL_LESSONS[name].lessons.find(item => item.id === ids[sections.indexOf(name)]);
+const checkHeading = type.getByRole('heading', { name: current.title, exact: true });
+assert(await checkHeading.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && document.activeElement === el),
+  'The saved check should preserve the readable, focused lesson heading');
+assert.match(await type.getByRole('progressbar', { name: 'Lesson steps' }).textContent(), new RegExp(name + ' · Step 2 of 2'));
+await page.evaluate(() => document.fonts.ready);
 await save(name+' check');
+assert(await type.getByRole('heading', {name: current.prompt, exact: true}).evaluate(el => {
+ const pane = el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect();
+ const prompt = el.getBoundingClientRect();
+ return prompt.top >= pane.top - 1 && prompt.bottom <= pane.bottom;
+}), 'The full question must be visible on entry');
 await btn('Back to the explanation',type).tap();
 await btn('Back to section',type).tap();
 const list=type.getByRole('list',{name:name+' lessons'});
