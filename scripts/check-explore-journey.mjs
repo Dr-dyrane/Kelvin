@@ -923,8 +923,14 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await condenser.getAttribute('aria-pressed'),'true');
         await click('Diagram',sheet);
         await check(sheet);
-        await click('Reject heat',sheet);
+        const drawing = sheet.locator('[data-figure-canvas] svg');
+        assert.equal(await drawing.locator('[data-diagram-part]').count(), 4);
+        await drawing.locator('[data-diagram-part="1"]').tap();
         assert.equal(await button('Reject heat',sheet).getAttribute('aria-pressed'),'true');
+        await button('Absorb heat',sheet).press('Enter');
+        assert.equal(await button('Absorb heat',sheet).getAttribute('aria-pressed'),'true');
+        assert.equal(await drawing.locator('[data-study-cycle-active]').count(), 1);
+        await click('Reject heat',sheet);
         await click('Try it',sheet);
         assert.equal(await condenser.getAttribute('aria-pressed'),'true','Returning to the live diagram retains the selected part');
         await close(sheet);

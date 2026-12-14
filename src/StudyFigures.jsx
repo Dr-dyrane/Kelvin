@@ -1,5 +1,6 @@
 import { formatStudyReference } from './studyCopy.js';
 import React, { useId, useState } from 'react';
+import CycleStudyArtwork from './CycleStudyArtwork.jsx';
 
 const FIGURE_PALETTES = {
   dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
@@ -84,7 +85,6 @@ const figures = {
 // Hit regions use the same coordinate system as the drawings. The step
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
-  cycle: [[145, 38, 90, 51], [240, 72, 130, 78], [145, 148, 90, 51], [8, 77, 130, 78]],
   manifold: [[83, 14, 78, 86], [219, 14, 78, 86], [161, 103, 59, 84]],
   ozone: [[76, 64, 92, 88], [212, 64, 92, 88], [77, 154, 226, 44]],
   classes: [[130, 143, 102, 31], [247, 143, 102, 31], [130, 106, 102, 31], [130, 32, 102, 31]],
@@ -214,7 +214,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <g>
       <path d={d} fill="none" stroke={color} strokeWidth={highlighted ? 5 : 3} strokeOpacity={highlighted || contrast ? '1' : dark ? '.72' : '.88'}
         strokeLinecap="round" strokeLinejoin="round" markerEnd={arrow ? 'url(#' + id + '-arrow)' : undefined} />
-      {['cycle', 'vacuum', 'ozone'].includes(kind) && highlighted && arrow &&
+      {['vacuum', 'ozone'].includes(kind) && highlighted && arrow &&
         <path d={d} pathLength="100" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" className="kelvin-flow" />}
     </g>
   );
@@ -248,33 +248,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <circle cx="38" cy="46" r="3" fill={GREEN}/>
   </g>;
   let art;
-  if (kind === 'cycle') {
-    art = <>
-      <rect x="8" y="20" width="178" height="178" rx="16" fill={COLD} fillOpacity=".06" />
-      <rect x="194" y="20" width="178" height="178" rx="16" fill={WARM} fillOpacity=".06" />
-      <path d="M190 28 V197" fill="none" stroke={MUTED} strokeOpacity=".62" strokeDasharray="4 5" />
-      {note(79, 40, 'Low pressure')}
-      {note(300, 40, 'High pressure')}
-      {line('M231 67 H314 V78', WARM, step === 0, true)}
-      {line('M314 78 H340 Q359 78 359 89 Q359 100 340 100 H277 Q256 100 256 112 Q256 124 277 124 H331 Q344 124 344 137 Q344 150 331 150 V166 H224', WARM, step === 1, true)}
-      {line('M156 166 H49 V149 H40 Q22 149 22 136 Q22 123 40 123 H104 Q125 123 125 111 Q125 99 104 99 H46 Q30 99 30 88 Q30 77 46 77 H153', COLD, step === 3, true)}
-      {line('M154 166 H95', COLD, step === 2, true)}
-      <rect x="90" y="69" width="20" height="16" rx="5" fill={COLD} stroke={ink} strokeWidth="1" />
-      {note(99, 65, 'Accumulator')}
-      <rect x="267" y="156" width="18" height="21" rx="5" fill={WARM} stroke={ink} strokeWidth="1" />
-      <circle cx="246" cy="166" r="5.5" fill={ink} stroke={WARM} strokeWidth="2" />
-      {note(276, 191, 'Receiver')}
-      {note(252, 151, 'Sight glass')}
-      <ellipse cx="191" cy="67" rx="39" ry="18" {...shell(WARM, step === 0)} />
-      <path d="M156 61v13q0 12 35 12t35-12v-13M172 83v5m38-5v5" fill="none" stroke={WARM} strokeWidth="2" />
-      {note(191, 70, 'Compressor')}
-      {K(148, 151, 'Metering', COLD, step === 2, { w: 84, h: 41, detail: 'device', titleSize: 12, detailY: 31, labelY: 17 })}
-      {note(74, 140, 'Evaporator')}
-      {note(302, 116, 'Condenser')}
-      {note(74, 186, 'Heat in')}
-      {note(315, 57, 'Heat out')}
-    </>;
-  } else if (kind === 'manifold') {
+  if (kind === 'manifold') {
     art = step === 3 ? <>
       <path d="M157 24v-8h66v8" fill="none" stroke={ink} strokeWidth="3"/>
       <rect x="127" y="22" width="126" height="99" rx="13" {...shell(GREEN, true)} />
@@ -414,14 +388,15 @@ export function ShippingMarkDiagram({ T }) {
 
 function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const [step, setStep] = useState(0);
+  const [activation, setActivation] = useState(0);
+  const isCycle = figure.kind === 'cycle';
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
   const well = theme?.well ?? (dark ? 'bg-slate-900' : 'bg-slate-100');
   const secondary = theme?.sub ?? (dark ? 'text-slate-300' : 'text-slate-600');
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
-  const choose = (i) => { onTap?.(); setStep(i); };
+  const choose = (i) => { onTap?.(); setStep(i); if (isCycle) setActivation(n => n + 1); };
   const humanPrompts = {
-    cycle: 'Follow the refrigerant. Where does the heat go?',
     manifold: 'You walk up to a unit and see two dials. What is each one telling you?',
     ozone: 'One chlorine atom leaves the reaction free to do it again. Watch how.',
     classes: 'Two questions: how toxic is it, and how easily can it catch fire?',
@@ -433,19 +408,23 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
-    <div className={unframed ? 'kelvin-copy-group' : undefined}>
+    {!isCycle && <div className={unframed ? 'kelvin-copy-group' : undefined}>
       <p className={"kelvin-type-small " + secondary}>{formatStudyReference(figure.source)} · Study illustration</p>
       <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-headline'}>{figure.title}</h3>
       {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
-    </div>
-    <div data-figure-canvas className={'rounded-2xl p-1 ' + well}>
-      <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />
+    </div>}
+    {isCycle && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
+    <div data-figure-canvas data-study-art-light={isCycle || undefined} data-illustration-light={isCycle ? (step < 2 ? 'warm' : 'cool') : undefined}
+      style={isCycle ? { '--kelvin-light-x': step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
+      className={'rounded-2xl p-1 ' + well}>
+      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={"kelvin-type-caption min-h-11 rounded-full px-3 focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
     </div>
     <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
+    {isCycle && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}
   </div>;
 }
 
