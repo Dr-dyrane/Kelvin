@@ -218,9 +218,9 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
     </div>
   );
   return (
-    <section aria-label="Live cycle and gauge manifold" className={unframed ? 'kelvin-study-flow w-full'
+    <section aria-label="Live cycle and gauge manifold" className={unframed ? `kelvin-study-flow w-full ${surface === 'canvas' ? 'kelvin-lab-cycle' : ''}`
       : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
-      {!fixedView && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
+      {!fixedView && !exam && <p className={`kelvin-cycle-intro kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? (unframed ? 'Cooling carries room heat outside.' : 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.')
         : (unframed ? 'Dials read pressure. Clips read pipe temperature.' : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.')}</p>}
       {!fixedView && <div className={unframed ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>

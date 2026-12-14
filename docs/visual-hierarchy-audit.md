@@ -204,3 +204,7 @@ For each affected view, record the visible response and user control, not the nu
 ## First cooling lesson and Ask Kelvin (v337)
 - On a 320px viewport at 150% text, the decorative preview used to put both Start basics and Ask Kelvin below the initial screen. In that compact layout, the existing actions now come before the preview. Wider layouts and the illustration itself are unchanged.
 - Before: “Where does heat go?” pointed beginners straight to Chapter 5, away from their Refrigeration Basics walkthrough. When Basics is the recommended start, the existing Guide now gives one plain-language explanation and opens or resumes Basics. Explicit chapter requests and the usual Guide behavior after Basics are unchanged. No new character, narration, or autoplay.
+
+## Read the whole cooling loop on a narrow phone (v338)
+- At 320px with 150% text, the Lab’s introductory paragraph and wide gaps pushed the lower half of the cooling loop behind the dock. At narrow widths, the existing Heat flow/Gauges switch now leads into the unchanged drawing, with the existing explanation below it. Wider Lab views, the walkthrough figures, and the lesson sheet layouts are unchanged.
+- The Lab chooser still remembers its selected tool on return. Back to Path restores the Lab trigger and preserves the learner’s saved Basics step.

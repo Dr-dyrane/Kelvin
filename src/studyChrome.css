@@ -699,3 +699,13 @@
     display: flex;
   }
 }
+
+
+@layer components {
+  /* On short, narrow Lab layouts, show the controls and the complete
+     schematic before the existing explanation. Do not shrink the drawing. */
+  @media (width <= 360px) {
+    .kelvin-lab-cycle { gap: var(--kelvin-gap-related); }
+    .kelvin-lab-cycle .kelvin-cycle-intro { grid-row: 3; }
+  }
+}
