@@ -957,7 +957,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.locator('main[data-kelvin-tab="reel"]').waitFor();
         const feed = page.getByRole('region',{name:'Reels'});
         await feed.locator('article').first().waitFor();
-        assert.equal(await feed.locator('article').count(),55);
+        assert.equal(await feed.locator('article').count(),56);
         assert.equal(await feed.evaluate(el=>el.scrollTop),0,'Share entry starts at the first reel');
         assert.equal(new URL(page.url()).search,'?src=class');
         assert.equal(await all().count(),0);
@@ -969,6 +969,33 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await dialog('Quick round').waitFor();
         await close(dialog('Quick round'),'Close Quick round');
         await page.locator('main[data-kelvin-tab="path"]').waitFor();
+      },
+      'Zero subcooling reel': async () => {
+        await page.goto(origin+'/?reels=1');
+        if (narrow) await page.addStyleTag({content:'html:root{--safe-top:47px;--safe-bottom:34px;font-size:150% !important;}'});
+        const feed = page.getByRole('region', { name: 'Reels', exact:true });
+        const heading = page.getByRole('heading', { name:'When the numbers match', exact:true });
+        await heading.waitFor();
+        const card = feed.locator('article').filter({ has:heading });
+        await card.scrollIntoViewIfNeeded();
+        await card.getByText(/the liquid has no measured cooling margin/).waitFor();
+        const storage = await page.evaluate(() => Object.keys(localStorage).filter(k => /score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+        await click('Check yourself',card);
+        const quiz = feed.locator('article').filter({ has:page.getByRole('heading',{ name:/^A blend’s bubble point is 94/ }) });
+        await click('5°F of subcooling',quiz);
+        await quiz.getByRole('status').getByText(/Use the liquid/).waitFor();
+        await click('0°F of subcooling; charge is not proven',quiz);
+        await quiz.getByRole('status').getByText(/That’s right/).waitFor();
+        assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => /score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)])),storage);
+        await click('Back to reel',quiz);
+        await button('Check yourself',card).waitFor();
+        assert.equal(await card.getByRole('button',{name:'Read aloud'}).count(),0);
+        if (process.env.KELVIN_REEL_SCREENSHOT) await page.screenshot({path:`/tmp/k-reel-zero-${width}.png`});
+        await click('Save reel',card);
+        await button('Unsave reel',card).waitFor();
+        await page.evaluate(() => localStorage.setItem('kelvin_lens_v41',JSON.stringify('exam')));
+        await page.reload();
+        await feed.getByRole('heading',{name:'Interpret zero subcooling',exact:true}).waitFor();
       },
       'Reel library': async () => {
         await tab('Reels');

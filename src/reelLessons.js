@@ -73,6 +73,12 @@ const lessons = [
     'Recovery cylinder expansion space', 'Do not overfill a recovery cylinder. Space above the liquid allows for thermal expansion; monitor fill with the proper method, not pump sound.',
     'Why should a recovery cylinder never be filled to the brim with liquid?', ['The liquid needs room to expand when it warms','The recovery pump needs louder feedback','A full cylinder gets colder in storage'],
     'Warming liquid needs more room. Monitoring fill protects that expansion space; pump sound does not measure it.'],
+  ['zero-subcooling',7,'c7_2',
+    'When the numbers match', 'If the liquid chart says 99°F and the pipe also reads 99°F, the liquid has no measured cooling margin. That doesn’t tell you the charge.',
+    'Interpret zero subcooling', 'A 99°F liquid saturation reading and a 99°F liquid line give 0°F of subcooling. Use bubble point for a blend; this reading alone does not establish charge.',
+    'A blend’s bubble point is 94°F, its dew point is 99°F, and the liquid line reads 94°F. What can you conclude?',
+    ['0°F of subcooling; charge is not proven','5°F of subcooling','The system is definitely low on refrigerant'],
+    'Use the liquid (bubble) point: 94 − 94 = 0°F of subcooling, which by itself does not diagnose the charge.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
