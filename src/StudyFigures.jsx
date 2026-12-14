@@ -3,6 +3,7 @@ import React, { useId, useState } from 'react';
 import CycleStudyArtwork from './CycleStudyArtwork.jsx';
 import ManifoldStudyArtwork from './ManifoldStudyArtwork.jsx';
 import OzoneStudyArtwork from './OzoneStudyArtwork.jsx';
+import SafetyStudyMatrix from './SafetyStudyMatrix.jsx';
 
 const FIGURE_PALETTES = {
   dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
@@ -37,12 +38,16 @@ const figures = {
     ],
   }],
   10: [{
-    title: 'Decode the safety class', source: 'ASHRAE chart · p. 6', kind: 'classes',
+    title: 'Safety classes', source: 'ASHRAE chart · p. 6', kind: 'classes',
     steps: [
       ['A1', 'Lower toxicity and no flame propagation in the classification test. R-410A is an example.'],
       ['B1', 'Higher toxicity and no flame propagation in the classification test. R-123 is an example.'],
       ['A2L', 'Lower toxicity and lower burning velocity within class 2. R-32 and R-454B are examples.'],
       ['A3', 'Lower toxicity and higher flammability. R-290 (propane) is an example.'],
+      ['B2L', 'Higher toxicity and lower burning velocity within class 2.'],
+      ['A2', 'Lower toxicity and class 2 flammability.'],
+      ['B2', 'Higher toxicity and class 2 flammability.'],
+      ['B3', 'Higher toxicity and higher flammability.'],
     ],
   }],
   14: [{
@@ -87,7 +92,6 @@ const figures = {
 // Hit regions use the same coordinate system as the drawings. The step
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
-  classes: [[130, 143, 102, 31], [247, 143, 102, 31], [130, 106, 102, 31], [130, 32, 102, 31]],
   recovery: [[45, 30, 179, 53], [95, 84, 50, 80], [259, 24, 95, 147]],
   vacuum: [[124, 19, 134, 63], [24, 111, 124, 80], [248, 104, 92, 86]],
   mark: [[111, 25, 158, 57], [86, 92, 209, 67]],
@@ -240,20 +244,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <circle cx="38" cy="46" r="3" fill={GREEN}/>
   </g>;
   let art;
-  if (kind === 'classes') {
-    art = <>
-      {note(181, 24, 'A · Lower toxicity')}{note(298, 24, 'B · Higher toxicity')}
-      {['3', '2', '2L', '1'].map((row, i) => <g key={row}>
-        {note(45, 51 + i * 37, row)}
-        {['A', 'B'].map((col, j) => {
-          const value = col + row;
-          return <Card key={value} x={130 + 117 * j} y={32 + i * 37} w={102} h={31} label={value} ink={ink}
-            color={[RED, WARM, YELLOW, GREEN][i]} active={value === ['A1', 'B1', 'A2L', 'A3'][step]} />;
-        })}
-      </g>)}
-      {note(54, 183, 'Flammability')}
-    </>;
-  } else if (kind === 'recovery') {
+  if (kind === 'recovery') {
     art = <>
       {line('M219 118 C238 120 247 51 307 39', GREEN, step === 2)}
       <path d="M47 61l27-21h131l19 16v90H47Z" {...shell(COLD,step===0)} />
@@ -336,15 +327,15 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const isCycle = figure.kind === 'cycle';
   const isManifold = figure.kind === 'manifold';
   const isOzone = figure.kind === 'ozone';
-  const diagramFirst = isCycle || isManifold || isOzone;
+  const isClasses = figure.kind === 'classes';
+  const diagramFirst = isCycle || isManifold || isOzone || isClasses;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
   const well = theme?.well ?? (dark ? 'bg-slate-900' : 'bg-slate-100');
   const secondary = theme?.sub ?? (dark ? 'text-slate-300' : 'text-slate-600');
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
-  const choose = (i) => { onTap?.(); setStep(i); if (diagramFirst) setActivation(n => n + 1); };
+  const choose = (i) => { onTap?.(); setStep(i); if (isCycle || isManifold || isOzone) setActivation(n => n + 1); };
   const humanPrompts = {
-    classes: 'Two questions: how toxic is it, and how easily can it catch fire?',
     recovery: 'Before trusting the machine, find the label that tells you what it was tested for.',
     vacuum: 'A pump can pull a vacuum at its own inlet while the system reading is still different.',
     mark: 'You spot red paint by the service connection. What is it telling you?',
@@ -359,7 +350,10 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
       {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
     </div>}
     {diagramFirst && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
-    <div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool') : undefined}
+    {isClasses ? <div data-figure-canvas data-study-art-light data-illustration-light="warm" className={'min-w-0 rounded-2xl p-1.5 ' + well}>
+      <SafetyStudyMatrix code={figure.steps[step][0]} detailsId={detailsId} theme={theme}
+        onSelect={code => choose(figure.steps.findIndex(([label]) => label === code))} />
+    </div> : <><div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool') : undefined}
       style={diagramFirst ? { '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
       className={'rounded-2xl p-1 ' + well}>
       {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
@@ -367,7 +361,7 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-label={isOzone ? name : undefined} aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={`kelvin-type-caption min-h-11 rounded-full focus-visible:underline ${isOzone ? 'px-2' : 'px-3'} ${step === i ? selected : well}`}>{isOzone ? ['Meet', 'Break', 'Repeat'][i] : name}</button>)}
-    </div>
+    </div></>}
     <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
     {diagramFirst && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}
   </div>;

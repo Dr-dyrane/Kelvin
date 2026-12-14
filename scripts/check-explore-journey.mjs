@@ -795,6 +795,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const free = button(/^Step 3:/,live);
         await free.press('Enter');
         await art.getByRole('img',{name:/same chlorine is free/}).waitFor();
+        if (!narrow) await art.locator("animateMotion").waitFor({state:"attached"});
         assert.equal(await art.locator('animateMotion').count(),narrow ? 0 : 1);
         await click('See the chemical reaction',live);
         const reaction = dialog('See the chemical reaction');
@@ -843,6 +844,25 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             await balanced(2);
             assert.equal(await reference.locator('[data-ozone-atom="Cl"][data-ozone-tracked]').count(),2,'Both views mark the same chlorine');
             if (narrow) assert.equal(await reference.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
+            await click('Try it',sheet);
+          } else {
+            await click('Diagram',sheet);
+            const study = sheet.getByRole('group',{name:'Refrigerant safety classes by flammability and toxicity'});
+            await study.waitFor();
+            assert.equal(await study.getByRole('button').count(),8);
+            assert.equal(await study.getByRole('group',{name:'A · Lower toxicity'}).getByRole('button').count(),4);
+            assert.equal(await study.getByRole('group',{name:'B · Higher toxicity'}).getByRole('button').count(),4);
+            assert.deepEqual(await study.getByRole('button').allTextContents(),['A1','A2L','A2','A3','B1','B2L','B2','B3']);
+            assert(await study.evaluate(el => el.getBoundingClientRect().bottom <= el.closest('dialog').getBoundingClientRect().bottom - 8),
+              'The two axes and all eight choices fit the first screen');
+            assert(await study.getByRole('button').evaluateAll(buttons=>buttons.every(el=>el.offsetHeight>=44 && el.offsetWidth>=44)),
+              'Each class has a 44px touch target');
+            await button('B2L',study).tap();
+            await sheet.getByText('Higher toxicity and lower burning velocity within class 2.',{exact:true}).waitFor();
+            assert.equal(await button('B2L',study).getAttribute('aria-pressed'),'true');
+            await button('A3',study).press('Enter');
+            assert.equal(await study.locator('button[aria-pressed="true"]').textContent(),'A3');
+            assert.match(await study.locator('[data-safety-flame-cue]').textContent(),/3 · Higher flammability/);
             await click('Try it',sheet);
           }
           const stage = sheet.getByRole('region',{name:'Ozone and refrigerant safety'});
