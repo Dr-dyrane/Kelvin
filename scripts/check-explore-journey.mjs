@@ -21,6 +21,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     page.setDefaultTimeout(6000);
     if (process.env.KELVIN_EXPLORE_CONTRAST === 'more')
       await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
+    if (only === 'Ozone and safety demos') await page.addInitScript(() => {
+      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
+        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch9:{kind:'classic',step:0},ch10:{kind:'classic',step:0}}));
+    });
     if (only === 'Cylinder simulators') await page.addInitScript(() => {
       if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
         localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch14:{kind:'classic',step:0},ch16:{kind:'classic',step:0}}));
@@ -650,6 +654,62 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Blue gauge: pressure (psig)',gauges);
         await button('Blue gauge: vacuum (in. Hg)',gauges).waitFor();
         await close(gauges);
+      },
+      'Ozone and safety demos': async () => {
+        await tab('Path');
+        await click('Lab');
+        await pick('Choose a lab',/^Earth’s shield/);
+        const live = page.getByRole('region',{name:'Ozone and refrigerant safety'});
+        const art = live.locator('[data-study-art-light]');
+        const picture = await art.boundingBox();
+        const dock = await page.getByRole('navigation',{name:'Kelvin tabs'}).boundingBox();
+        assert(picture && dock && picture.y + picture.height <= dock.y,'The ozone drawing fits above the dock on entry');
+        assert(await live.getByRole('button',{name:/^Step /}).evaluateAll(buttons=>buttons.every(el=>{
+          const label = el.firstElementChild;
+          return label.scrollWidth <= label.clientWidth + 1;
+        })),'Reaction labels fit their own buttons at larger text');
+        const free = button(/^Step 3:/,live);
+        await free.press('Enter');
+        await art.getByRole('img',{name:/same chlorine is free/}).waitFor();
+        assert.equal(await art.locator('animateMotion').count(),narrow ? 0 : 1);
+        await click('See the chemical reaction',live);
+        const reaction = dialog('See the chemical reaction');
+        await reaction.getByText('ClO + O → Cl + O₂',{exact:true}).waitFor();
+        await close(reaction);
+        await click('Read a safety label',live);
+        const matrix = live.getByRole('group',{name:'Eight refrigerant safety classifications'});
+        assert.equal(await matrix.getByRole('button').count(),8);
+        const ammonia = button(/^B2L,/,matrix);
+        await ammonia.press('Enter');
+        await live.getByText('R-717 (ammonia)',{exact:true}).waitFor();
+        assert.equal(await ammonia.getAttribute('aria-pressed'),'true');
+        await click('Why seals and oil matter',live);
+        const seals = dialog('Why seals and oil matter');
+        await check(seals);
+        await close(seals);
+        await click('Follow the leak',live);
+        assert.equal(await free.getAttribute('aria-pressed'),'true','Returning to ozone keeps the reaction step');
+        await click('Back to Path');
+        for (const ch of [9,10]) {
+          await click(new RegExp('^Chapter '+ch+':'));
+          await click(/^(Open|Continue|Review) lesson$/,all().last());
+          const opener = button('Explore the diagram');
+          await opener.tap();
+          const sheet = dialog('Explore the diagram');
+          await check(sheet);
+          const stage = sheet.getByRole('region',{name:'Ozone and refrigerant safety'});
+          const mode = button(ch === 9 ? 'Follow the leak' : 'Read a safety label',stage);
+          assert.equal(await mode.getAttribute('aria-pressed'),'true','Starts with the chapter’s stage');
+          assert.equal(await stage.locator('[data-study-art-light]').count(),1);
+          const target = ch === 9 ? button(/^Step 2:/,stage) : button(/^B1,/,stage);
+          await target.press('Enter');
+          await click('Diagram',sheet);
+          await click('Try it',sheet);
+          assert.equal(await target.getAttribute('aria-pressed'),'true','Switching to the reference retains the live selection');
+          await close(sheet);
+          assert(await opener.evaluate(el=>el===document.activeElement),'Close restores the lesson opener');
+          await click('Save and close');
+        }
       },
       'Cylinder simulators': async () => {
         await tab('Path');

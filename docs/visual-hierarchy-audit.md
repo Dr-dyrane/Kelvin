@@ -165,3 +165,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Cylinder simulator artwork (v327)
 - Lab → Fill a tank and Chapters 14 and 16 now show the relevant cylinder just below the two mode controls. The fill and thread drawing each have one locally lit illustration well, with the controls and reading text on the sheet rather than nested cards.
 - The 80% line, float action, scale reading, A1/A2L fitting details and cylinder safety explanations are unchanged. The thread demo honors Reduce Motion; switching to the lesson reference and back retains the live mode. No assessment changes.
+
+## Live ozone and safety diagrams (v328)
+- Lab → Earth’s shield and the Chapter 9–10 live diagrams open on the shared illustration immediately after the mode selector. The long introductory card no longer pushes the reaction or flame example below the fold; the existing steps, class buttons and explanatory notes remain.
+- The selected atom, reaction equations, all eight safety classes, examples and qualitative flame cue are retained. Switching to the study reference keeps the live selection. Standalone study figures, questions and progress were not changed.

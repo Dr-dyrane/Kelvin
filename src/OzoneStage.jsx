@@ -1,9 +1,8 @@
-import { StudyBlockHeading, StudySection } from './learningUI.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
 const STEPS = [
-  { short: 'Release', humanTitle: 'Sunlight frees chlorine', label: 'UV splits CFC', simple: 'High above us, strong sunlight breaks a bond in a CFC and releases chlorine.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
+  { short: 'Split', humanTitle: 'Sunlight frees chlorine', label: 'UV splits CFC', simple: 'High above us, strong sunlight breaks a bond in a CFC and releases chlorine.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
   { short: 'Take', humanTitle: 'Chlorine takes one oxygen', label: 'Chlorine hits ozone', simple: 'Ozone is three oxygen atoms. Chlorine takes one, leaving an ordinary oxygen pair.', exam: 'A chlorine radical reacts with ozone to form chlorine monoxide and molecular oxygen.', equation: 'Cl + O₃ → ClO + O₂' },
   { short: 'Free', humanTitle: 'Chlorine goes free again', label: 'Chlorine released', simple: 'A free oxygen atom takes that oxygen back, forming a pair and freeing chlorine.', exam: 'An oxygen atom reacts with chlorine monoxide, regenerating the chlorine radical.', equation: 'ClO + O → Cl + O₂' },
   { short: 'Repeat', humanTitle: 'One atom can keep going', label: 'Cycle repeats', simple: 'The same chlorine atom is free to take oxygen from another ozone molecule.', exam: 'Regenerated chlorine can react again. Net reaction: atomic oxygen plus ozone produces two oxygen molecules.', equation: 'O + O₃ → 2 O₂' },
@@ -22,7 +21,7 @@ const SAFETY = [
   ['B3', 'Higher toxicity', 'Higher flammability', 'R-1140 (vinyl chloride; historical example)', 3],
 ];
 
-const control = "min-w-0 min-h-11 rounded-full px-2 py-2 text-xs kelvin-weight-semibold motion-safe:transition-transform motion-safe:active:scale-[.97]";
+const control = "kelvin-choice-press min-w-0 min-h-11 justify-center rounded-full px-2 py-2 kelvin-type-label";
 const atomTone = {
   C: ['#0066CC', '#FFFFFF'],
   O: ['#DC2626', '#FFFFFF'],
@@ -33,7 +32,6 @@ const atomTone = {
 const oxygenTone = ['#B91C1C', '#FFFFFF'];
 const chlorineTone = ['#F59E0B', '#111827'];
 const transferInk = 'var(--kelvin-amber-soft-ink)';
-const panel = 'var(--kelvin-inset)';
 
 // Each frame maps the same marked atom across the reaction, not just the same element.
 const REACTION_FRAMES = [
@@ -79,7 +77,6 @@ function ChemistryCanvas({ step, moving, replay, exam }) {
     <svg key={step + ':' + Number(moving) + ':' + replay} viewBox="0 0 320 170" role="img"
       aria-labelledby={id} focusable="false" className="w-full min-w-0 h-auto block rounded-[22px]">
       <title id={id}>{frame.labels[0] + ' before; ' + frame.labels[1] + ' after. ' + frame.cue + '.'}</title>
-      <rect width="320" height="170" rx="22" fill={panel} />
       <rect x="8" y="8" width="141" height="125" rx="16" fill="var(--kelvin-blue-data)" opacity=".075" />
       <rect x="171" y="8" width="141" height="125" rx="16" fill="var(--kelvin-emerald-data)" opacity=".075" />
       <g fill="currentColor" fontSize="12" fontWeight="650" textAnchor="middle">
@@ -209,39 +206,34 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   function tap() { sfx?.tap?.(); }
 
   return (
-    <StudySection T={T} compact aria-label="Ozone and refrigerant safety">
-      {!exam && <StudyBlockHeading T={T} identity={mode === 'ozone' ? 'ozone' : 'safety'} compact heading="h3"
-        title={mode === 'ozone' ? 'A leak can reach the sky' : 'Read a safety label'}>
-        <p className={"kelvin-type-caption " + T.sub}>
-          {mode === 'ozone'
-            ? 'Imagine an old cooler leaks a CFC. Far above us, sunlight frees chlorine that can damage Earth’s UV shield again and again.'
-            : 'Two cylinders can look alike and carry different hazards. Read the letter for toxicity, then the number for how readily flame spreads.'}
-        </p>
-      </StudyBlockHeading>}
+    <section aria-label="Ozone and refrigerant safety" className="kelvin-study-flow">
       <div role="group" aria-label="Illustration mode" className="grid grid-cols-2 gap-1.5 min-w-0">
         <button type="button" aria-pressed={mode === 'ozone'} onClick={() => { tap(); setMode('ozone'); }}
-          className={control + ' ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
+          className={control + ' !text-[length:var(--kelvin-size-small)] ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
         <button type="button" aria-pressed={mode === 'safety'} onClick={() => { tap(); setVisible(false); setReplay(0); setMode('safety'); }}
-          className={control + ' ' + (mode === 'safety' ? T.C.blue.solid : T.chip)}>{exam ? 'ASHRAE 34' : 'Read a safety label'}</button>
+          className={control + ' !text-[length:var(--kelvin-size-small)] ' + (mode === 'safety' ? T.C.blue.solid : T.chip)}>{exam ? 'ASHRAE 34' : 'Read a safety label'}</button>
       </div>
       {mode === 'ozone' ? <>
-        <div ref={stage}><ChemistryCanvas {...{step,moving,replay,exam}} /></div>
-        <div className={'min-w-0 rounded-[20px] px-3 py-2 ' + T.well}>
-          <div className="kelvin-weight-medium text-sm ">{exam ? note.label : note.humanTitle}</div>
-          <div className="kelvin-weight-medium mt-0.5 text-xs leading-relaxed">{exam ? note.exam : note.simple}</div>
+        <div ref={stage} data-study-art-light data-illustration-light="cool" className={`min-w-0 rounded-[22px] ${T.well}`}>
+          <ChemistryCanvas {...{step,moving,replay,exam}} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
+          <div className="grid w-full min-w-0 grid-cols-4 gap-1.5">
+            {STEPS.map((beat, idx) => <button key={beat.label} type="button" aria-label={'Step ' + (idx + 1) + ': ' + (exam ? beat.label : beat.humanTitle)} aria-pressed={step === idx}
+              onClick={() => { tap(); setPlaying(false); setStep(idx); setReplay((previous) => previous + 1); }}
+              className={control + ' !px-0 !text-[length:var(--kelvin-size-small)] tabular-nums ' + (step === idx ? T.C.blue.solid : T.chip)}><span className="min-w-0 break-words">{exam ? idx + 1 : beat.short}</span></button>)}
+          </div>
+          {!reduced && <button type="button" onClick={() => { tap(); setReplay(0); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? (exam ? 'Pause' : 'Pause animation') : (exam ? 'Play' : 'Play animation')}</button>}
+        </div>
+        <div className="kelvin-copy-group">
+          <h3 className="kelvin-type-reading-title">{exam ? note.label : note.humanTitle}</h3>
+          <p className={`kelvin-type-body ${T.sub}`}>{exam ? note.exam : note.simple}</p>
+          {!exam && step === 0 && <p className={`kelvin-type-caption ${T.sub}`}>Chlorine from a CFC leak can reach the upper atmosphere and damage Earth’s UV shield again and again.</p>}
           {exam
-            ? <div className={"kelvin-weight-semibold mt-1 break-words text-xs tabular-nums " + T.sub}>{note.equation}</div>
+            ? <p className={`kelvin-type-label break-words tabular-nums ${T.sub}`}>{note.equation}</p>
             : <StudyDisclosure T={T} label="See the chemical reaction" side="center">
               <p className="kelvin-type-callout break-words pb-1 tabular-nums">{note.equation}</p>
             </StudyDisclosure>}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
-          <div className={exam ? 'flex flex-wrap gap-1' : 'grid w-full min-w-0 grid-cols-4 gap-1'}>
-            {STEPS.map((beat, idx) => <button key={beat.label} type="button" aria-label={'Step ' + (idx + 1) + ': ' + (exam ? beat.label : beat.humanTitle)} aria-pressed={step === idx}
-              onClick={() => { tap(); setPlaying(false); setStep(idx); setReplay((previous) => previous + 1); }}
-              className={control + (exam ? ' w-11 !px-1 tabular-nums ' : ' !px-0 text-[11px] ') + (step === idx ? T.C.blue.solid : T.chip)}>{exam ? idx + 1 : beat.short}</button>)}
-          </div>
-          {!reduced && <button type="button" onClick={() => { tap(); setReplay(0); setPlaying((value) => !value); }} className={control + ' px-3 ' + T.chip}>{playing ? (exam ? 'Pause' : 'Pause animation') : (exam ? 'Play' : 'Play animation')}</button>}
         </div>
         <StudyDisclosure T={T} label={exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}>
           <div className="kelvin-weight-medium space-y-2 pb-2 text-xs leading-relaxed">
@@ -251,9 +243,12 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           </div>
         </StudyDisclosure>
       </> : <>
+        <div data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-[22px] ${T.well}`}>
+          <FlameCanvas {...{level,T,reduced}} />
+        </div>
         <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications">
           {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">
-            <div className={"kelvin-weight-medium mb-1 text-[11px] " + T.sub}>{row}</div>
+            <div className={"kelvin-type-caption mb-1 " + T.sub}>{row}</div>
             <div className="grid grid-cols-4 gap-1">
               {SAFETY.slice(rowIdx * 4, rowIdx * 4 + 4).map(([label, tox, description], col) => {
                 const index = rowIdx * 4 + col;
@@ -263,16 +258,16 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
             </div>
           </div>)}
         </div>
-        <div aria-live="polite" className={'min-w-0 rounded-[22px] px-3 pb-2 ' + T.well}>
-          <FlameCanvas {...{level,T,reduced}} />
-          <div className="kelvin-weight-medium text-sm ">{code} · {exam ? flame : HUMAN_FIRE[level]}</div>
-          <p className="kelvin-type-caption mt-0.5 ">{examples}</p>
-          <p className={"kelvin-type-small mt-1 " + T.sub}>{exam
+        <div aria-live="polite" className="kelvin-copy-group">
+          <h3 className="kelvin-type-reading-title">{code} · {exam ? flame : HUMAN_FIRE[level]}</h3>
+          <p className={`kelvin-type-label ${T.sub}`}>{examples}</p>
+          <p className={"kelvin-type-body " + T.sub}>{exam
             ? toxicity + '. Flame illustration is qualitative; classifications use standardized tests.'
             : level === 0 ? 'The flame does not spread under the test conditions.' : level === 1 ? 'If it ignites, the flame spreads more slowly.' : 'The flame can spread. Higher classes mean greater flammability hazards.'}</p>
         </div>
+        {!exam && <p className={`kelvin-type-caption ${T.sub}`}>Two cylinders can look alike. The letter tells you the toxicity group; the number tells you how readily flame spreads.</p>}
         <ChemistryCues T={T} exam={exam} />
       </>}
-    </StudySection>
+    </section>
   );
 }
