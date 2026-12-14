@@ -248,7 +248,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
           </span>
         </button>}
     </StudyPageHeader>
-    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label={REELS_LABEL}
+    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label={filter === 'Saved' ? 'Saved reels' : REELS_LABEL}
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
       {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3`}>
         <Bookmark size={24} aria-hidden="true" className="mx-auto" />

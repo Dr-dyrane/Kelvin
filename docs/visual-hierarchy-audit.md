@@ -224,3 +224,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Due lesson reviews return to My Study (v342)
 - Closing or finishing a due lesson review now restores My Study and its parent. Focus returns to Lessons due if it remains available, or to the next study action if that was the last lesson.
 - The question, explanation, review schedule, and direct Path and Drills entry are unchanged.
+
+## Saved Reels shortcut hands off focus to the feed (v343)
+- The Saved shortcut in Study previously opened the right feed but put keyboard focus back on Study menu. Focus now lands on the Saved Reels region; when it is empty, the next Tab reaches Browse all reels.
+- The existing save and unsave interactions, empty state, and path back via Study menu remain the same.

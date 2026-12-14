@@ -136,6 +136,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [muted, setMuted] = useStore('kelvin_mute_v41', false);
 
   const reelScrollRef = useRef(null);
+  const savedReelsFocus = useRef(false);
   const pathAction = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
@@ -213,6 +214,15 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   // when a top-layer sheet closes.
   useGlobalScrollLock(Boolean(activeChId || universal === 'study'));
   const navigateTab = useTabScroll(tab, setTab, reelScrollRef, anyModal);
+  useIso(() => {
+    if (!savedReelsFocus.current || tab !== 'reel' || anyModal || hubPage) return;
+    // Let the closing Study sheet restore its opener first.
+    const frame = requestAnimationFrame(() => {
+      savedReelsFocus.current = false;
+      reelScrollRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [tab, anyModal, hubPage]);
   useIso(() => {
     // A native dialog keeps the directory inert until React removes it.
     if (detailRef || !detailFromSearch.current) return;
@@ -674,6 +684,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     if (wide && event?.currentTarget) hubOpener.current = event.currentTarget;
     if (page === 'saved') {
+      savedReelsFocus.current = true;
       closeHub();
       changeReelFilter('Saved');
       navigateTab('reel', { top: true });
