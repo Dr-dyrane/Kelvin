@@ -1,6 +1,7 @@
 import { formatStudyReference } from './studyCopy.js';
 import React, { useId, useState } from 'react';
 import CycleStudyArtwork from './CycleStudyArtwork.jsx';
+import ManifoldStudyArtwork from './ManifoldStudyArtwork.jsx';
 
 const FIGURE_PALETTES = {
   dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
@@ -85,7 +86,6 @@ const figures = {
 // Hit regions use the same coordinate system as the drawings. The step
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
-  manifold: [[83, 14, 78, 86], [219, 14, 78, 86], [161, 103, 59, 84]],
   ozone: [[76, 64, 92, 88], [212, 64, 92, 88], [77, 154, 226, 44]],
   classes: [[130, 143, 102, 31], [247, 143, 102, 31], [130, 106, 102, 31], [130, 32, 102, 31]],
   recovery: [[45, 30, 179, 53], [95, 84, 50, 80], [259, 24, 95, 147]],
@@ -227,14 +227,6 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <path d="M21 20V3h34v17M29 5v8h18V5" fill="none" stroke={top} strokeWidth="4" strokeLinejoin="round"/>
     <path d="M34 12V0h8v12M34 2h-8m16 0h8" fill="none" stroke={ink} strokeWidth="2.5"/>
   </g>;
-  const gauge = (x, color, active, name, angle) => <g>
-    <circle cx={x} cy="54" r="36" {...shell(color, active)} />
-    <circle cx={x} cy="54" r="29" fill={dark ? '#1e293b' : '#fff'} stroke={color} strokeWidth="2"/>
-    {[-117,-90,-63,-36,-9,18,45,72,99].map(n => <path key={n} d={`M ${x} 30 v 4`} stroke={ink} transform={`rotate(${n} ${x} 54)`} />)}
-    <path d={`M ${x-21} 58 a21 21 0 1 1 42 0`} fill="none" stroke={color} strokeWidth="1.5" strokeOpacity=".75" />
-    <path d={`M ${x} 58 l 0 -19`} stroke={ink} strokeWidth="3" strokeLinecap="round" transform={`rotate(${angle} ${x} 58)`} />
-    <circle cx={x} cy="58" r="3" fill={ink} />{note(x, 74, name)}
-  </g>;
   const pump = (x,y,active) => <g transform={`translate(${x} ${y})`}>
     <path d="M3 56h119v8H3zM15 49v-28q0-10 10-10h43v45H25q-10 0-10-7Z" {...shell(WARM,active)} />
     <path d="M65 20h33q15 0 15 15v8q0 13-15 13H65Z" {...shell(MUTED,active)} />
@@ -248,33 +240,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <circle cx="38" cy="46" r="3" fill={GREEN}/>
   </g>;
   let art;
-  if (kind === 'manifold') {
-    art = step === 3 ? <>
-      <path d="M157 24v-8h66v8" fill="none" stroke={ink} strokeWidth="3"/>
-      <rect x="127" y="22" width="126" height="99" rx="13" {...shell(GREEN, true)} />
-      <rect x="139" y="35" width="102" height="42" rx="4" fill={GREEN} fillOpacity=".24" stroke={GREEN} />
-      <path d="M190 42v27" stroke={GREEN} />
-      {note(165, 59, 'LOW')}{note(216, 59, 'HIGH')}
-      {[160,175,190,205,220].map(x => <circle key={x} cx={x} cy="94" r="3.5" fill={ink} fillOpacity=".66" />)}
-      <rect x="139" y="110" width="102" height="21" rx="6" {...shell(MUTED, true)}/>
-      <circle cx="138" cy="120" r="8" fill={COLD}/><circle cx="242" cy="120" r="8" fill={RED}/>
-      {line('M153 131 C150 166 72 120 72 159', COLD, true)}
-      {line('M227 131 C230 166 308 120 308 159', RED, true)}
-      {line('M190 131 V164', YELLOW, true)}
-      {note(72, 180, 'Low-side hose')}{note(191, 180, 'Service')}{note(308, 180, 'High-side hose')}
-    </> : <>
-      {gauge(122, COLD, step === 0, 'Low side', -46)}
-      {gauge(258, RED, step === 1, 'High side', 48)}
-      {line('M122 90 V104 M258 90 V104 M190 104 V92 Q190 80 199 83', MUTED, false)}
-      <rect x="108" y="102" width="164" height="23" rx="7" {...shell(MUTED, false)} />
-      <path d="M95 109h16v10H95zm174 0h16v10h-16z" fill={dark ? '#475569' : '#64748b'} />
-      <circle cx="104" cy="114" r="10" {...shell(COLD, step===0)} /><circle cx="276" cy="114" r="10" {...shell(RED, step===1)} />
-      {line('M122 125 C122 151 71 144 71 170', COLD, step === 0)}
-      {line('M258 125 C258 151 309 144 309 170', RED, step === 1)}
-      {line('M190 125 V170', YELLOW, step === 2)}
-      {note(190, 188, 'Center service port')}
-    </>;
-  } else if (kind === 'ozone') {
+  if (kind === 'ozone') {
     const atom = (x,y,name,active) => <g key={x + ':' + y} >
       <circle cx={x} cy={y} r="14" {...shell(name === 'Cl' ? GREEN : COLD, active)} />
       <circle cx={x-4} cy={y-5} r="3" fill={ink} fillOpacity=".25" />
@@ -366,7 +332,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
       {note(309, 94, 'DOT class')}{note(309, 110, 'Hazard label')}
     </>;
   }
-  const regions = kind === 'manifold' && step === 3 ? [] : hitRegions[kind];
+  const regions = hitRegions[kind];
   return <svg viewBox="-4 -4 388 208" role="img" aria-labelledby={id} className="block w-full">
     <title id={id}>{label}</title>
     <defs><marker id={`${id}-arrow`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill={sub} /></marker></defs>
@@ -390,14 +356,15 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const [step, setStep] = useState(0);
   const [activation, setActivation] = useState(0);
   const isCycle = figure.kind === 'cycle';
+  const isManifold = figure.kind === 'manifold';
+  const diagramFirst = isCycle || isManifold;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
   const well = theme?.well ?? (dark ? 'bg-slate-900' : 'bg-slate-100');
   const secondary = theme?.sub ?? (dark ? 'text-slate-300' : 'text-slate-600');
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
-  const choose = (i) => { onTap?.(); setStep(i); if (isCycle) setActivation(n => n + 1); };
+  const choose = (i) => { onTap?.(); setStep(i); if (diagramFirst) setActivation(n => n + 1); };
   const humanPrompts = {
-    manifold: 'You walk up to a unit and see two dials. What is each one telling you?',
     ozone: 'One chlorine atom leaves the reaction free to do it again. Watch how.',
     classes: 'Two questions: how toxic is it, and how easily can it catch fire?',
     recovery: 'Before trusting the machine, find the label that tells you what it was tested for.',
@@ -408,23 +375,23 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
-    {!isCycle && <div className={unframed ? 'kelvin-copy-group' : undefined}>
+    {!diagramFirst && <div className={unframed ? 'kelvin-copy-group' : undefined}>
       <p className={"kelvin-type-small " + secondary}>{formatStudyReference(figure.source)} · Study illustration</p>
       <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-headline'}>{figure.title}</h3>
       {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
     </div>}
-    {isCycle && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
-    <div data-figure-canvas data-study-art-light={isCycle || undefined} data-illustration-light={isCycle ? (step < 2 ? 'warm' : 'cool') : undefined}
-      style={isCycle ? { '--kelvin-light-x': step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
+    {diagramFirst && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
+    <div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : (step === 1 || step === 2 ? 'warm' : 'cool')) : undefined}
+      style={diagramFirst ? { '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
       className={'rounded-2xl p-1 ' + well}>
-      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
+      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={"kelvin-type-caption min-h-11 rounded-full px-3 focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
     </div>
     <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
-    {isCycle && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}
+    {diagramFirst && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}
   </div>;
 }
 
