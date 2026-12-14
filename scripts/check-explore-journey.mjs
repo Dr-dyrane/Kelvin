@@ -23,7 +23,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
     if (only === 'Lesson diagrams') await page.addInitScript(() => {
       if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
-        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0}}));
+        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0},ch15:{kind:'classic',step:0}}));
     });
     await page.goto(origin);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -531,6 +531,13 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await tool(/^Moisture or leak/);
         const valve = button('Close isolation valve',lab);
         const sampler = lab.getByRole('region',{name:'Standing vacuum simulator'});
+        const art = sampler.locator('[data-study-art-light]');
+        assert.equal(await art.getByRole('img').count(),2,'The valve and trace share one illustration surface');
+        assert(await valve.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const dock = document.querySelector('nav[aria-label="Kelvin tabs"]')?.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44 && box.bottom <= (dock?.top || innerHeight);
+        }), 'The valve is reachable on the first screen, including at larger text');
         const tracePoint = sampler.locator('[data-vacuum-trace-point]');
         const restingX = await tracePoint.getAttribute('cx');
         const dragValve = async (dx, dy) => {
@@ -672,6 +679,21 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await condenser.getAttribute('aria-pressed'),'true','Returning to the live diagram retains the selected part');
         await close(sheet);
         assert(await trigger.evaluate(el=>el===document.activeElement),'Close returns to the lesson’s diagram button');
+        await click('Save and close');
+        await click(/^Chapter 15:/);
+        await click(/^(Open|Continue|Review) lesson$/,all().last());
+        await trigger.tap();
+        await check(sheet);
+        const sampler = sheet.getByRole('region',{name:'Standing vacuum simulator'});
+        const art = sampler.locator('[data-study-art-light]');
+        assert.equal(await art.getByRole('img').count(),2,'The lesson shares the Lab valve and trace surface');
+        const valve = button('Close isolation valve',sampler);
+        await valve.press('Enter');
+        await click('Diagram',sheet);
+        await click('Try it',sheet);
+        await button('Open isolation valve and reset',sampler).waitFor();
+        await close(sheet);
+        assert(await trigger.evaluate(el=>el===document.activeElement),'Close restores focus after the live vacuum diagram');
       },
       'Reels class link': async () => {
         await page.evaluate(() => localStorage.setItem('kelvin_tab_v41',JSON.stringify('chart')));

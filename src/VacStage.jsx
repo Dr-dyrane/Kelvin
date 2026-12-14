@@ -89,98 +89,88 @@ export default function VacStage({ T, lens, sfx }) {
   const currentX = xAt(seconds);
   const currentY = yAt(microns);
   const area = trace + ' L' + currentX + ' 154 L51 154 Z';
-  const capsule = "min-w-0 min-h-11 rounded-full px-3 py-2 text-xs kelvin-weight-semibold kelvin-motion-control motion-safe:active:scale-[0.98]";
+  const capsule = "kelvin-choice-press min-w-0 min-h-11 rounded-full px-2 py-2 kelvin-type-label";
   const valveAngle = (closed ? 90 : 0) + (closed ? -drag : drag);
 
   return (
-    <section aria-label="Standing vacuum simulator" className={'min-w-0 space-y-3 rounded-[28px] p-3 sm:p-4 ' + T.card}>
-      <div>
-        <p className={"kelvin-type-small " + T.muted}>Standing vacuum</p>
-        <h3 className="kelvin-type-headline ">Close. Watch. Diagnose.</h3>
-        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Isolate the system and observe the absolute pressure rise on a remote micron gauge.' : 'Wet lines release vapor like a wet sponge drying; a leak keeps letting air in.'}</p>
-      </div>
-      <div className="space-y-1.5">
-        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Select a simulated system' : 'Try a mystery system'}</p>
-        <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
-        {['Sample A', 'Sample B', 'Sample C'].map((label, index) => (
-          <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
-        ))}
-        </div>
-      </div>
-      <div data-illustration-light="cool" style={{ '--kelvin-light-x': closed ? '80%' : '39%', '--kelvin-light-y': closed ? '34%' : '63%' }}
-        className={'relative min-w-0 rounded-[22px] ' + T.well}>
-        <svg viewBox="0 0 360 150" className="block h-auto w-full select-none" role="img" aria-labelledby={rigLabel} style={{ fontFamily: 'inherit' }}>
-          <title id={rigLabel}>The pump on the left draws through a short, wide hose and isolation valve. The micron gauge is on the far side of the system.</title>
-          <path d="M63 103H94 M114 103H171 M233 103H289.5V76" fill="none" stroke={steel} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M114 103H171 M233 103H289.5V76" fill="none" stroke={blue} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={closed ? '.65' : '.9'}/>
-          {!closed && <g data-vacuum-flow>
-            <path d="M171 103H65" pathLength="100" fill="none" stroke={T.dark ? '#BFDBFE' : '#DBEAFE'} strokeWidth="3.5" strokeLinecap="round" className="kelvin-flow motion-reduce:hidden"/>
-            <path d="m141 98-6 5 6 5m-55-10-6 5 6 5" fill="none" stroke={T.dark ? '#DBEAFE' : '#FFFFFF'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          </g>}
-          <rect x="63" y="95" width="12" height="16" rx="3" fill={ink}/>
-          <rect x="151" y="95" width="12" height="16" rx="3" fill={ink}/>
-          <rect x="23" y="85" width="40" height="32" rx="8" fill={closed ? steel : '#0066CC'}/>
-          <path d="M34 85v-8h16v8m-17 21h20m-20-7h20" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-          <rect x="166" y="79" width="70" height="44" rx="10" fill={steel}/>
-          {answer === null && <path d="M177 101h10l7-8 8 16 7-8h17" fill="none" stroke={surface} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
-          {answer !== null && sample === 0 && <path d="m191 101 6 6 13-13" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>}
-          {answer !== null && sample === 1 && <g fill="#FFFFFF"><path d="M194 88c-3 6-7 9-7 13a7 7 0 1 0 14 0c0-4-4-7-7-13Z"/><path d="M211 97c-2 5-5 7-5 10a5 5 0 1 0 10 0c0-3-3-5-5-10Z"/></g>}
-          {answer !== null && sample === 2 && <g fill="none" stroke={red} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M193 68l2-9m7 10 7-9m-8 14 4 8-5 8 5 8"/><path d="m200 95 5 4 4-4"/></g>}
-          <rect x="244" y="25" width="91" height="52" rx="13" fill={surface}/>
-          <text x="289.5" y="44" textAnchor="middle" fontSize="11" fontWeight="800" fill={muted}>MICRON GAUGE</text>
-          <text x="289.5" y="62" textAnchor="middle" fontSize="17" fontWeight="900" fill={ink} className="tabular-nums">{microns.toLocaleString('en-US')} µm</text>
-          <text x="43" y="136" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>Pump {closed ? 'off' : 'on'}</text>
-          <text x="201" y="139" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>System</text>
-          <text x="104" y="62" textAnchor="middle" fontSize="12.5" fontWeight="850" fill={muted}>{closed ? (exam ? 'Isolated' : 'Valve closed') : (exam ? 'Isolation valve' : 'Turn valve')}</text>
-        </svg>
-        <button type="button" aria-label={closed ? 'Open isolation valve and reset' : 'Close isolation valve'} aria-pressed={closed}
-          onClick={(event) => { if (event.detail === 0 || !moved.current) turnValve(); moved.current = false; }}
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return;
-            moved.current = false;
-            pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-          }}
-          onPointerMove={(event) => {
-            if (pointer.current?.id !== event.pointerId) return;
-            const x = Math.abs(event.clientX - pointer.current.x);
-            const y = Math.abs(event.clientY - pointer.current.y);
-            setDrag(x > y ? Math.min(90, x * 2) : 0);
-          }}
-          onPointerUp={(event) => {
-            if (pointer.current?.id !== event.pointerId) return;
-            const x = Math.abs(event.clientX - pointer.current.x);
-            const y = Math.abs(event.clientY - pointer.current.y);
-            pointer.current = null;
-            setDrag(0);
-            moved.current = Math.max(x, y) >= 12;
-            if (x >= 12 && x > y) turnValve();
-          }}
-          onLostPointerCapture={() => { pointer.current = null; setDrag(0); }}
-          onPointerCancel={() => { pointer.current = null; setDrag(0); moved.current = true; }}
-          className={'absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-pan-y touch-pinch-zoom place-items-center rounded-full shadow-md kelvin-motion-control motion-safe:active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}
-          style={{ left: VALVE.x / 3.6 + '%', top: VALVE.y / 1.5 + '%' }}>
-          <svg viewBox="0 0 32 32" aria-hidden="true" className={'h-7 w-7 ' + (drag === 0 ? 'kelvin-motion-mechanism' : '')}
-            style={{ transform: 'rotate(' + valveAngle + 'deg)' }}>
-            <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5"/>
-            <path d="M6.5 16h19" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-            <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+    <section aria-label="Standing vacuum simulator" className="kelvin-study-flow">
+      <p className={"kelvin-type-callout " + T.sub}>{exam ? 'Isolate the system and watch the micron gauge.' : 'Turn the valve. Then watch what the line does.'}</p>
+      <div data-study-art-light data-illustration-light="cool" style={{ '--kelvin-light-x': closed ? '80%' : '29%', '--kelvin-light-y': '21%' }}
+        className={'min-w-0 rounded-[22px] pb-2 ' + T.well}>
+        <div className="relative min-w-0">
+          <svg viewBox="0 0 360 150" className="block h-auto w-full select-none" role="img" aria-labelledby={rigLabel} style={{ fontFamily: 'inherit' }}>
+            <title id={rigLabel}>The pump on the left draws through a short, wide hose and isolation valve. The micron gauge is on the far side of the system.</title>
+            <path d="M63 103H94 M114 103H171 M233 103H289.5V76" fill="none" stroke={steel} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M114 103H171 M233 103H289.5V76" fill="none" stroke={blue} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={closed ? '.65' : '.9'}/>
+            {!closed && <g data-vacuum-flow>
+              <path d="M171 103H65" pathLength="100" fill="none" stroke={T.dark ? '#BFDBFE' : '#DBEAFE'} strokeWidth="3.5" strokeLinecap="round" className="kelvin-flow motion-reduce:hidden"/>
+              <path d="m141 98-6 5 6 5m-55-10-6 5 6 5" fill="none" stroke={T.dark ? '#DBEAFE' : '#FFFFFF'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </g>}
+            <rect x="63" y="95" width="12" height="16" rx="3" fill={ink}/>
+            <rect x="151" y="95" width="12" height="16" rx="3" fill={ink}/>
+            <rect x="23" y="85" width="40" height="32" rx="8" fill={closed ? steel : '#0066CC'}/>
+            <path d="M34 85v-8h16v8m-17 21h20m-20-7h20" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+            <rect x="166" y="79" width="70" height="44" rx="10" fill={steel}/>
+            {answer === null && <path d="M177 101h10l7-8 8 16 7-8h17" fill="none" stroke={surface} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
+            {answer !== null && sample === 0 && <path d="m191 101 6 6 13-13" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>}
+            {answer !== null && sample === 1 && <g fill="#FFFFFF"><path d="M194 88c-3 6-7 9-7 13a7 7 0 1 0 14 0c0-4-4-7-7-13Z"/><path d="M211 97c-2 5-5 7-5 10a5 5 0 1 0 10 0c0-3-3-5-5-10Z"/></g>}
+            {answer !== null && sample === 2 && <g fill="none" stroke={red} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M193 68l2-9m7 10 7-9m-8 14 4 8-5 8 5 8"/><path d="m200 95 5 4 4-4"/></g>}
+            <rect x="244" y="25" width="91" height="52" rx="13" fill={surface}/>
+            <text x="289.5" y="44" textAnchor="middle" fontSize="11" fontWeight="600" fill={muted}>MICRON GAUGE</text>
+            <text x="289.5" y="62" textAnchor="middle" fontSize="17" fontWeight="650" fill={ink} className="tabular-nums">{microns.toLocaleString('en-US')} µm</text>
+            <text x="43" y="136" textAnchor="middle" fontSize="12.5" fontWeight="550" fill={muted}>Pump {closed ? 'off' : 'on'}</text>
+            <text x="201" y="139" textAnchor="middle" fontSize="12.5" fontWeight="550" fill={muted}>System</text>
+            <text x="104" y="62" textAnchor="middle" fontSize="12.5" fontWeight="550" fill={muted}>{closed ? (exam ? 'Isolated' : 'Valve closed') : (exam ? 'Isolation valve' : 'Turn valve')}</text>
           </svg>
-        </button>
-      </div>
-      <div className={'min-w-0 rounded-[22px] px-1 pt-2 ' + T.well}>
-        <p role="status" className={'px-2 kelvin-type-caption ' + T.sub}>
+          <button type="button" aria-label={closed ? 'Open isolation valve and reset' : 'Close isolation valve'} aria-pressed={closed}
+            onClick={(event) => { if (event.detail === 0 || !moved.current) turnValve(); moved.current = false; }}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              moved.current = false;
+              pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+              event.currentTarget.setPointerCapture?.(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (pointer.current?.id !== event.pointerId) return;
+              const x = Math.abs(event.clientX - pointer.current.x);
+              const y = Math.abs(event.clientY - pointer.current.y);
+              setDrag(x > y ? Math.min(90, x * 2) : 0);
+            }}
+            onPointerUp={(event) => {
+              if (pointer.current?.id !== event.pointerId) return;
+              const x = Math.abs(event.clientX - pointer.current.x);
+              const y = Math.abs(event.clientY - pointer.current.y);
+              pointer.current = null;
+              setDrag(0);
+              moved.current = Math.max(x, y) >= 12;
+              if (x >= 12 && x > y) turnValve();
+            }}
+            onLostPointerCapture={() => { pointer.current = null; setDrag(0); }}
+            onPointerCancel={() => { pointer.current = null; setDrag(0); moved.current = true; }}
+            className="group absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-pan-y touch-pinch-zoom place-items-center rounded-full"
+            style={{ left: VALVE.x / 3.6 + '%', top: VALVE.y / 1.5 + '%' }}>
+            <span aria-hidden="true" className={'pointer-events-none grid size-[40px] place-items-center rounded-full shadow-md kelvin-motion-control motion-safe:group-active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}>
+              <svg viewBox="0 0 32 32" aria-hidden="true" className={'h-7 w-7 ' + (drag === 0 ? 'kelvin-motion-mechanism' : '')}
+                style={{ transform: 'rotate(' + valveAngle + 'deg)' }}>
+                <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5"/>
+                <path d="M6.5 16h19" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
+                <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+        <p role="status" className={'px-3 pt-2 kelvin-type-caption ' + T.sub}>
           {!closed ? 'Ready to trace' : completed ? 'Trace complete' : 'Valve closed · Watch the line'}
         </p>
         <svg viewBox="0 0 360 192" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
           <title id={chartLabel}>Simulated absolute pressure in microns over time, with a 500 micron reference and 1,300 micron moisture zone.</title>
           <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={blue} stopOpacity=".35"/><stop offset="1" stopColor={blue} stopOpacity=".04"/></linearGradient></defs>
-          <text x="12" y="17" fill={muted} fontSize="13.5" fontWeight="800">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
+          <text x="12" y="17" fill={muted} fontSize="13.5" fontWeight="600">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
           <path d="M51 26v128h282" stroke={muted} strokeOpacity=".65" strokeWidth="1.5" fill="none"/>
           <rect x="51" y={yAt(1470)} width="282" height={yAt(1150) - yAt(1470)} rx="4" fill={amber} fillOpacity=".14"/>
           <path d={'M51 ' + yAt(500) + 'H333'} stroke={blue} strokeWidth="1.7" strokeDasharray="5 4"/>
           <path d={'M51 ' + yAt(4000) + 'H333'} stroke={muted} strokeOpacity=".35" strokeWidth="1.4" strokeDasharray="2 6"/>
-          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + (p === 0 ? 6 : 2)} textAnchor="end" fill={color} fontSize="13.5" fontWeight="800" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
+          {[[0, muted], [500, blue], [1300, amber], [4000, muted]].map(([p, color]) => <text key={p} x="45" y={yAt(p) + (p === 0 ? 6 : 2)} textAnchor="end" fill={color} fontSize="13.5" fontWeight="600" className="tabular-nums">{p.toLocaleString('en-US')}</text>)}
           <path d={area} fill={'url(#' + fillId + ')'}/>
           <path d={trace} fill="none" stroke={blue} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
           {closed && <path d={'M' + currentX + ' ' + currentY + 'V154'} stroke={blue} strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="4 4"/>}
@@ -188,14 +178,14 @@ export default function VacStage({ T, lens, sfx }) {
             <circle className="kelvin-vacuum-trace-start" r="9" fill="none" stroke={blue} strokeWidth="1.5"/>
           </g>}
           <circle data-vacuum-trace-point cx={currentX} cy={currentY} r="5.5" fill={blue} stroke={surface} strokeWidth="2"/>
-          {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="13.5" fontWeight="800" className="tabular-nums">{sec}</text>)}
-          <text x="192" y="189" textAnchor="middle" fill={muted} fontSize="13" fontWeight="800">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
+          {[0, 2, 4, 6, 8].map((sec) => <text key={sec} x={xAt(sec)} y="171" textAnchor="middle" fill={muted} fontSize="13.5" fontWeight="600" className="tabular-nums">{sec}</text>)}
+          <text x="192" y="189" textAnchor="middle" fill={muted} fontSize="13" fontWeight="600">{exam ? 'Time since isolation (simulated seconds)' : 'Seconds after closing the valve (simulated)'}</text>
         </svg>
-        <ul aria-label="Vacuum plot legend" className={"kelvin-scroll-anchor flex flex-wrap items-center gap-x-3 gap-y-1.5 kelvin-type-caption px-3 pb-2.5 pt-1 tabular-nums " + T.sub}>
-          <li className="inline-flex items-center gap-1.5"><Gauge size={14} className="kelvin-scroll-ink shrink-0" aria-hidden="true" />{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</li>
-          <li className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: amber, opacity: '.66' }}/>{exam ? 'Example moisture zone' : 'Water vapor may level off here'}</li>
-        </ul>
       </div>
+      <ul aria-label="Vacuum plot legend" className={"kelvin-scroll-anchor flex flex-wrap items-center gap-x-3 gap-y-1.5 kelvin-type-caption tabular-nums " + T.sub}>
+        <li className="inline-flex items-center gap-1.5"><Gauge size={14} className="kelvin-scroll-ink shrink-0" aria-hidden="true" />{exam ? 'Target reference: 500 µm Hg absolute' : 'Blue dashed line: 500 µm target'}</li>
+        <li className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: amber, opacity: '.66' }}/>{exam ? 'Example moisture zone' : 'Water vapor may level off here'}</li>
+      </ul>
       {closed ? (
         <div className="space-y-2">
           {completed && <p className="kelvin-type-callout">What does the curve show?</p>}
@@ -207,8 +197,16 @@ export default function VacStage({ T, lens, sfx }) {
           {answer !== null && <p role="status" className={"kelvin-type-caption rounded-2xl p-3 " + answerFeedbackSurface(T, answer === sample)}>{answer === sample ? 'Correct. ' : 'Look again. '}{exam ? solution.why : solution.plain}</p>}
         </div>
       ) : (
-        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Tap or drag the blue valve to isolate the system and start the trace.' : 'Tap or drag the blue valve. The pump stops, then you watch what happens.'}</p>
+        <p className={"kelvin-type-body " + T.sub}>{exam ? 'Watch how absolute pressure changes after the system is isolated.' : 'Water left inside releases vapor, like a wet sponge drying. A leak keeps letting new air in.'}</p>
       )}
+      <div className="kelvin-copy-group">
+        <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Choose a simulated system' : 'Try a mystery system'}</p>
+        <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
+          {['Sample A', 'Sample B', 'Sample C'].map((label, index) => (
+            <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
+          ))}
+        </div>
+      </div>
       <StudyDisclosure T={T} label="Recovery vs. dehydration">
         <p className="kelvin-type-caption mt-2 "><b>Recovery:</b> read psig or inches of mercury vacuum. <b>Dehydration:</b> use microns of mercury (absolute pressure). Close the isolation valve before stopping the pump; keep the gauge far from the pump, using short, large-diameter vacuum hoses and low-loss fittings. The example moisture plateau is not a universal cutoff.</p>
         <p className="kelvin-type-caption mt-2 flex min-w-0 items-center gap-2 "><svg aria-hidden="true" viewBox="0 0 55 20" className="h-5 w-12 shrink-0"><rect x="1" y="5" width="52" height="10" rx="5" fill={steel}/><rect x="19" y="5" width="15" height="10" fill={red}/></svg><span>Flammable refrigerant: look for the red marking on process tubes (at least 1 inch).</span></p>
