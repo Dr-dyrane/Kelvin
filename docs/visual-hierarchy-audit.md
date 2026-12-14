@@ -248,3 +248,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type III charging point and order (v355)
 - Under **Cold enough to freeze → Where the charge goes**, the former opening was a continuous explanation; at 320px with 150% text the charging point and order were not visible together. The detail now opens with two labeled rows, **Where: Evaporator charging valve** and **Order: Vapor first**, followed by the existing freeze mechanism, training context, manufacturer caveat, and EPA study link.
 - The lesson art, prediction, quick check, and all pressure and recovery values are untouched. Tested the two cues above the lower edge together, plus closing back to the charging detail opener.
+
+## Type III prediction feedback and retry position (v358)
+- **Gas hides in oil**, 320px with 150% text: a tap or keyboard answer kept the scroll position from the previous question, with the trailing setup above the result and the key explanation fading under the footer. Keyboard retry focused a question that was almost entirely below that footer. The same result layout is shared by the Type III guided lessons.
+- After an explicit answer, the sheet now leads with a short action/result line, then the unchanged explanation, art, and technical notes. The existing scenario still appears before the prediction. A retry brings the prediction back into view; only keyboard actions move focus. Resuming an existing saved state does not force a scroll. Assessment content, pressure values, progress and the illustrations are unchanged.

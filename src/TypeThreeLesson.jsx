@@ -13,6 +13,14 @@ import ChillerPtExample from './ChillerPtExample.jsx';
 import ChillerChargeDetail from './ChillerChargeDetail.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
+const resultLead = {
+  'type3-purge': 'Air moves into the chiller.',
+  'type3-recover': 'Vapor still remains.',
+  'type3-freeze': 'Heat leaves the water.',
+  'type3-warm': 'Use the maker’s approved method.',
+  'type3-oil': 'Oil can release refrigerant.',
+};
+
 function ChillerStepArt({ T, lessonId, shown, pressure }) {
   const warm = ['type3-freeze', 'type3-warm', 'type3-oil'].includes(lessonId);
   return <div data-study-art-light data-illustration-light={warm ? 'warm' : 'cool'}
@@ -23,17 +31,30 @@ function ChillerStepArt({ T, lessonId, shown, pressure }) {
 
 export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset, onExampleMiss }) {
   const promptId = useId(), exampleId = useId();
-  const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
+  const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(null);
   const guide = TYPE_THREE_GUIDES[item.id];
   const showAnswer = revealed;
   const example = TYPE_THREE_EXAMPLES[item.id];
   useIso(() => {
-    if (!moveFocus.current) return;
-    moveFocus.current = false;
-    (showAnswer ? feedback.current : prompt.current)?.focus({ preventScroll: true });
+    if (moveFocus.current === null) return;
+    const keyboard = moveFocus.current;
+    moveFocus.current = null;
+    const target = showAnswer ? feedback.current : prompt.current;
+    const scroll = target?.closest('[data-kelvin-sheet-scroll]');
+    if (scroll) {
+      const readingInset = Math.max(16, parseFloat(getComputedStyle(scroll).scrollPaddingTop) || 0);
+      scroll.scrollTo({ top: showAnswer ? 0 : scroll.scrollTop + target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - readingInset, behavior: 'instant' });
+    }
+    if (keyboard) target?.focus({ preventScroll: true });
   }, [showAnswer]);
 
   return <>
+    {showAnswer && <div ref={feedback} tabIndex={-1} role="status" className="kelvin-copy-group outline-none">
+      <p className={`kelvin-type-row-title rounded-2xl px-3 py-2 ${answerFeedbackSurface(T, picked === guide.answer)}`}>
+        {picked === guide.answer ? 'Right. ' : 'Not quite. '}{resultLead[item.id]}
+      </p>
+      <p className="kelvin-type-body">{guide.reveal}</p>
+    </div>}
     {example && !showAnswer && <section aria-labelledby={exampleId} className="kelvin-study-flow">
       <h3 id={exampleId} className="kelvin-type-reading-title">{example.title}</h3>
       <ChillerStepArt T={T} lessonId={item.id} pressure={example.pressure} shown />
@@ -43,8 +64,8 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       </div>
     </section>}
     {(!example || showAnswer) && <ChillerStepArt T={T} lessonId={item.id} shown={showAnswer} />}
-    <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
     {!showAnswer ? <>
+      <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
       <p id={promptId} ref={prompt} tabIndex={-1} className="kelvin-type-body outline-none">{guide.prompt}</p>
       <div role="group" aria-labelledby={promptId} className="grid gap-2">
         {guide.choices.map(({ id, label }) => <button key={id} type="button"
@@ -52,10 +73,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
           onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
       </div>
     </> : <>
-      <div ref={feedback} tabIndex={-1} role="status" className={`space-y-1 rounded-2xl p-3 outline-none ${answerFeedbackSurface(T, picked === guide.answer)}`}>
-        <p className="kelvin-type-callout">{picked === guide.answer ? 'Right. ' : 'Here’s what happens. '}{guide.reveal}</p>
-        <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
-      </div>
+      <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
       {item.id === 'type3-recover' && <ChillerRecoveryExample T={T} />}
       {item.id === 'type3-recover' && <ChillerPtExample T={T} onExampleMiss={onExampleMiss} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"

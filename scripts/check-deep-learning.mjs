@@ -685,6 +685,51 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       assert.deepEqual(await scores(),startScores,'This recall leaves mastery and scores unchanged');
     }
 
+    async function typeThreeOilFeedback(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type III ·/,lesson);
+      await click(/^Gas hides in oil/,lesson);
+      const heading=lesson.getByRole('heading',{name:'The reading can climb again'});
+      await heading.waitFor();
+      await heading.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+      const withinSheet=node=>node.evaluate(el=>{
+        const scroller=el.closest('[data-kelvin-sheet-scroll]');
+        const r=el.getBoundingClientRect(), s=scroller.getBoundingClientRect();
+        return r.top>=s.top+8 && r.bottom<s.bottom-12;
+      });
+      const status=lesson.getByRole('status');
+      await click('Water flowing through the separate tubes',lesson);
+      const outcome=status.getByText('Not quite. Oil can release refrigerant.',{exact:true});
+      await outcome.waitFor();
+      assert(await withinSheet(outcome),'Touch answer puts the whole result cue above the footer');
+      assert.equal(await status.evaluate(el=>el.closest('[data-kelvin-sheet-scroll]').scrollTop),0);
+      assert(await status.evaluate(el=>{
+        const art=el.parentElement.querySelector('[data-study-art-light]');
+        return Boolean(el.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING);
+      }),'The same artwork follows the immediate feedback');
+      await status.getByText(/Recheck the endpoint before opening/).waitFor();
+      await lesson.getByText(/separate ceiling of 5 psig/).waitFor();
+      await button('Predict again',lesson).press('Enter');
+      const question=lesson.getByText('Where could that extra vapor be coming from?',{exact:true});
+      await question.waitFor();
+      assert(await question.evaluate(el=>el===document.activeElement),'Keyboard retry focuses the prompt');
+      assert(await withinSheet(question),'The retry prompt stays above the footer');
+      await button('Refrigerant that was dissolved in the oil',lesson).press('Enter');
+      const right=status.getByText('Right. Oil can release refrigerant.',{exact:true});
+      await right.waitFor();
+      assert(await status.evaluate(el=>el===document.activeElement),'The reveal hands off keyboard focus to the result');
+      assert(await withinSheet(right));
+      await fit(lesson,'Type III oil prediction feedback');
+      await click('Back to section',lesson);
+      await click(/^Cold enough to freeze/,lesson);
+      await click('From the tube water into the boiling refrigerant',lesson);
+      const freeze=status.getByText('Right. Heat leaves the water.',{exact:true});
+      await freeze.waitFor();
+      assert(await withinSheet(freeze),'The adjacent freeze lesson uses the same result position');
+      await close(lesson,'Close Universal lessons');
+    }
+
     async function typeThreeRecovery(){
       const lesson=view('Types I–III lessons');
       await launch('Types I–III and Universal','Types I–III lessons');
@@ -768,6 +813,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III recovery',typeThreeRecovery],
+      ['Type III oil feedback',typeThreeOilFeedback],
       ['Type III chart recall',typeThreeChartRecall],
     ]){
       if (only && !name.startsWith(only)) continue;
