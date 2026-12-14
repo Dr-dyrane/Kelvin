@@ -110,7 +110,7 @@ function Dial({ x, color, number, unit, angle, title, figures, selected, activat
       <path d="M0 5V-34" stroke="#FFF" strokeWidth="3.2" strokeLinecap="round" data-cycle-needle={x}
         style={{ transform: `rotate(${angle}deg)` }} className="motion-safe:transition-transform motion-safe:duration-[var(--kelvin-motion-mechanism)] motion-safe:ease-[var(--kelvin-ease-settle)]" />
       <circle r="5" fill="#FFF" />
-      <text textAnchor="middle" y="26" fill="#FFF" fontSize="12" fontWeight="900" className="tabular-nums">{number} {unit}</text>
+      <text textAnchor="middle" y="26" fill="#FFF" fontSize={String(number).length > 3 ? 11 : 12} fontWeight="900" className="tabular-nums">{number} {unit}</text>
       {selected && <path d="M-16 30H16" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".86" />}
       <text textAnchor="middle" y="43" fill="#FFF" fontSize="9.5" fontWeight="750">{title}</text>
     </g>
@@ -143,7 +143,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activa
         <text x="177" y="163.5" fill={P.ink} fontSize="11" fontWeight="800" textAnchor="middle">{exam ? 'Manifold' : 'Gauge set'}</text>
         <Dial x={89} color="#0066CC" angle={vacuum ? -96.5 : sampleNeedle} number={vacuum ? '15' : sample?.pressure ?? '118'} unit={vacuum ? 'in. Hg' : 'psig'} title={exam ? 'Blue compound' : 'Low side'}
           figures={[["30 Hg",-31,16],[0,-29,-13],[250,15,-24],[500,31,15]]} selected={selected === 0} activation={activation} />
-        <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title={guide ? 'High side' : '0–800 psig'}
+        <Dial x={266} color="#DC2626" angle={-26.24} number="318" unit="psig" title="0–800 psig"
           figures={[[0,-35,15],[200,-22,-22],[400,0,-31],[600,22,-22],[800,34,15]]} selected={selected === 1} activation={activation} />
         <rect x="139" y="190" width="77" height="25" rx="12.5" fill="#F59E0B" opacity={selected === 2 ? 1 : 0} />
         <text x="177" y="207" fill={selected === 2 ? '#111827' : P.liquid} textAnchor="middle" fontSize="11.5" fontWeight="850" paintOrder="stroke" stroke={selected === 2 ? 'none' : P.surface} strokeWidth="3.5">{exam ? 'Service hose' : 'Middle hose'}</text>
@@ -157,7 +157,7 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activa
         <rect x="57" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#0066CC' : P.surface} />
         <rect x="257" y="230" width="42" height="24" rx="10" fill={selected === 3 ? '#DC2626' : P.surface} />
         <path d="M67 240h22m-11-5v10m188-5h22m-11-5v10" stroke={selected === 3 ? '#FFF' : P.ink} strokeWidth="2.5" strokeLinecap="round" />
-        <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{sample ? `Pipe clamp · ${sample.pipe}°F` : exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
+        <text x="177" y="263" textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="850">{exam ? 'Clamp-on temperature probes' : 'Pipe temperature clips'}</text>
       </g>
       {keyTargets.map(([x, y, w, h], index) => <g key={GAUGE_TARGETS[index]} role="button" tabIndex="0"
         aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="group cursor-pointer outline-none"

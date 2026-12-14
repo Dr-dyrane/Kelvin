@@ -56,12 +56,16 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
   const pendingFocus = useRef(null);
   const tableTurn = useIconTurn();
   const current = STEPS[step];
+  const readingGauges = current.id === 'gauges';
+  const visual = <RefrigerationVisual topic={current.id} stageSurface="sheet" {...{ row, onRow: setRow, full, lens, T, sfx }} />;
   const exam = lens === 'exam';
   const checking = check !== null;
   const compare = check === WALKTHROUGH_CHECKS.length;
   useIso(() => {
+    const gaugeFocus = !checking && readingGauges
+      ? sheetTitle.current?.closest('dialog')?.querySelector('[data-study-art-light] [role="button"]') : null;
     const target = pendingFocus.current === 'detail' ? detailButton.current
-      : pendingFocus.current === 'heading' ? full ? sheetTitle.current : heading.current : null;
+      : pendingFocus.current === 'heading' ? full ? sheetTitle.current : gaugeFocus ?? heading.current : null;
     if (target) {
       if (pendingFocus.current === 'heading') target.closest('dialog')?.querySelector('.kelvin-choice-sheet-body')?.scrollTo(0, 0);
       else target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
@@ -117,6 +121,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
         </button>
       </div> :
         <section aria-label={full ? 'Full P/T table' : undefined} aria-labelledby={full ? undefined : 'unit-two-step-title'} className="kelvin-study-flow">
+          {readingGauges && visual}
           <header className="kelvin-copy-group px-1">
             <p className={`kelvin-type-caption ${T.muted}`}>
               {full ? 'ESCO study table · Figure 2' : `Cooling check · ${step + 1} of ${STEPS.length}${step === 1 ? ' · Figure 2' : ''}`}
@@ -126,7 +131,7 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
               {step === 1 && <p className={`kelvin-type-callout ${T.sub}`}>{WORKED_CASE_NOTES[exam ? 'exam' : 'simple'][step]}</p>}
             </>}
           </header>
-          <RefrigerationVisual topic={current.id} stageSurface="sheet" {...{ row, onRow: setRow, full, lens, T, sfx }} />
+          {!readingGauges && visual}
           {step !== 1 && <p className={`kelvin-type-callout px-1 ${T.sub}`}>{WORKED_CASE_NOTES[exam ? 'exam' : 'simple'][step]}</p>}
           {step === 0 && <p className={`kelvin-type-callout px-1 ${T.sub}`}>
             Pressure rises at the compressor and drops at the metering device, before the refrigerant reaches the indoor coil. That’s where we’ll check low-side pressure next.

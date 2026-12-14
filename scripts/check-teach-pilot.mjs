@@ -173,6 +173,18 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await guide.getByText(/Use microns/).waitFor();
     const dials = guide.getByRole('group',{name:/Illustrative manifold/});
     await checkArtSurface(guide);
+    const gaugeLayout = await dials.evaluate(art=>{
+      const stage=art.closest('section');
+      return {first: stage.parentElement.firstElementChild===stage, face: art.textContent,
+        artNearHeader: art.getBoundingClientRect().top < stage.closest('dialog').querySelector('footer').getBoundingClientRect().top};
+    });
+    assert(gaugeLayout.first && gaugeLayout.artNearHeader,'Lead the Gauges step with the instrument, as in Lab');
+    assert(await button(/Blue compound gauge/,dials).evaluate(el=>el===document.activeElement),
+      'Entering Gauges focuses the first part of the diagram, not the text below it');
+    assert.match(gaugeLayout.face,/0–800 psig/);
+    assert.match(gaugeLayout.face,/133\.1 psig/);
+    assert.match(gaugeLayout.face,/Pipe temperature clips|Clamp-on temperature probes/);
+    assert.equal(gaugeLayout.face.includes('55°F'),false,'The case thermometer value belongs in the reading, not on the manifold drawing');
     const clamp = button(/Clamp-on probes/,dials);
     await clamp.focus();
     await clamp.press('Enter');

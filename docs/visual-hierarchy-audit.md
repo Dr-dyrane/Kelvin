@@ -145,3 +145,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type II inspection, records and recovery sheets (v322)
 - Before/after phone renders show the inspection cadence and record owner first. Supporting schedules and records sit on the sheet itself, not in another panel, with the full conditions and original checks in their existing order.
 - The recovery example puts the 10 in. Hg target and the 8 in. Hg reading together after isolation. The corrected hierarchy makes the pressure rise visible before the supporting technique notes. The table, source links, answer feedback, navigation and assessment data are unchanged.
+
+## Walkthrough gauges follow Lab’s manifold (v323)
+- Gauges opens on the instrument instead of putting a lesson heading in front of it. The selected part, mode control, and case explanation follow the diagram. The existing Cycle / P/T / Gauges step selector stays pinned.
+- Lab and the walkthrough share the manifold’s face labels and probe legend. Only the sample reading and needle angle differ; the walkthrough keeps its 133.1 psig / 55°F example, and the temperature remains in the worked readings and clamp explanation. No chart or score changes.
