@@ -208,3 +208,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Read the whole cooling loop on a narrow phone (v338)
 - At 320px with 150% text, the Lab’s introductory paragraph and wide gaps pushed the lower half of the cooling loop behind the dock. At narrow widths, the existing Heat flow/Gauges switch now leads into the unchanged drawing, with the existing explanation below it. Wider Lab views, the walkthrough figures, and the lesson sheet layouts are unchanged.
 - The Lab chooser still remembers its selected tool on return. Back to Path restores the Lab trigger and preserves the learner’s saved Basics step.
+
+## Lab opens on the full pressure–temperature curve (v339)
+- At 320px and 150% text, the Lab introduction previously pushed most of the first curve and its temperature axis behind the dock. The compact Lab layout keeps the refrigerant selector, live readings and full-size curve together before the explanatory text. It tells learners they can drag the curve or use the slider.
+- The default R-32 reading remains 133.1 psig at 45.0°F. The blend range and labels, calculation, and the ESCO chart reference are unchanged. The chart directory and the P/T lesson sheets keep their existing layouts.

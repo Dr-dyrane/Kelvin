@@ -707,5 +707,7 @@
   @media (width <= 360px) {
     .kelvin-lab-cycle { gap: var(--kelvin-gap-related); }
     .kelvin-lab-cycle .kelvin-cycle-intro { grid-row: 3; }
+    .kelvin-lab-pt.kelvin-study-section { gap: var(--kelvin-gap-related); }
+    .kelvin-lab-pt > .kelvin-pt-first-read { order: -1; }
   }
 }

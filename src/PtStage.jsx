@@ -257,7 +257,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   </>;
 
   return (
-    <StudySection T={T} compact aria-label="Live PT and math" className="w-full max-w-full">
+    <StudySection T={T} compact aria-label="Live PT and math" className={`w-full max-w-full ${labLead ? 'kelvin-lab-pt' : ''}`}>
       {labLead ? <header className="kelvin-copy-heading">
         <h2 className="kelvin-type-reading-title">{lensExam ? 'Read the P/T curve' : 'Pressure and boiling'}</h2>
         <p className={`kelvin-type-caption ${T.sub}`}>
@@ -269,16 +269,16 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
       </StudyBlockHeading>}
-      {focused ? <StudyPicker T={T} concise label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
+      {focused ? <div className="kelvin-pt-first-read"><StudyPicker T={T} concise label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /></div> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
         {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
       </div>}
       {blend && (
-        <div role="group" aria-label="Chart range" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Chart range" className="kelvin-pt-first-read flex flex-wrap gap-1.5">
           <Choice T={T} selected={!cold} onClick={() => selectRange(false)}>0° to 75°F</Choice>
           <Choice T={T} selected={cold} onClick={() => selectRange(true)}>−25° to 8°F</Choice>
         </div>
       )}
-      <div className={'min-w-0 overflow-hidden rounded-[24px] p-2 sm:p-3 ' + T.well}>
+      <div className={'kelvin-pt-first-read min-w-0 overflow-hidden rounded-[24px] p-2 sm:p-3 ' + T.well}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           {blend
             ? (
@@ -293,7 +293,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           low={low} high={high} temp={sat} tempTicks={tempTicks} series={series}
           band={band} glide={counterpart} onScrub={scrubGraph} />
         <label htmlFor={key + '-pt-range'} className="kelvin-type-caption block pt-1">
-          {lensExam ? 'Drag the curve or scrub here' : 'Slide right. Watch both pressure and temperature rise.'}
+          {lensExam ? 'Drag the curve or scrub here' : labLead ? 'Drag the curve or use the slider.' : 'Slide right. Watch both pressure and temperature rise.'}
         </label>
         <input id={key + '-pt-range'} aria-valuetext={fixed(sat) + ' degrees Fahrenheit, ' + fixed(pressure) + ' psig'}
           type="range" min={first} max={last} step="0.1" value={round(sat)}
