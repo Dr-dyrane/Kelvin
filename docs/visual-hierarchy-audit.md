@@ -173,3 +173,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Saved mission on Path (v329)
 - The Core resume heading has a larger, heavier display role. The screenshot case, Chapter 12, no longer repeats the mission title underneath itself. Chapter and step sit directly below it; a distinct step name can still appear as quieter supporting text.
 - Chapter 2’s preview uses the quiet icon, regular type, and a softer ribbon while a different saved mission is the primary action. The chapter remains reachable; first-visit Path, resume destination, scoring and saved progress are unchanged.
+
+## Path resume preview restores its emphasis on scroll (v330)
+- Increased the saved-mission heading again. Its narrow layout still puts Continue above the dock at 150% text in the Chapter 12 case.
+- Chapter 2 only uses the quieter title, icon, and ribbon while peeking below the hero. Its normal emphasis returns as the trail reaches the upper half of the viewport. Scrolling back restores the preview treatment; there is no dependency on motion preference.

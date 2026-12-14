@@ -18,7 +18,7 @@
   --kelvin-weight-semibold: 600;
   --kelvin-weight-bold: 700;
   --kelvin-size-screen: clamp(1.625rem, 1.5rem + .5vw, 1.875rem);
-  --kelvin-size-resume-hero: clamp(1.875rem, 1.75rem + .9vw, 2.25rem);
+  --kelvin-size-resume-hero: clamp(2.125rem, 1.975rem + 1vw, 2.5rem);
   --kelvin-size-display: 1.5rem;
   --kelvin-size-sheet-title: 1.125rem;
   --kelvin-size-score: 1.625rem;

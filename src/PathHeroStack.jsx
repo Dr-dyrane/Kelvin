@@ -16,7 +16,10 @@ export default function PathHeroStack({ hero, children, compact = false }) {
 
     function checkCover() {
       frame = 0;
-      card.inert = motion.matches && panel.getBoundingClientRect().top <= card.getBoundingClientRect().top - 26;
+      const top = panel.getBoundingClientRect().top;
+      card.inert = motion.matches && top <= card.getBoundingClientRect().top - 26;
+      // Once the trail arrives in the upper half, it is a destination, not a preview.
+      panel.toggleAttribute('data-trail-peek', top > window.innerHeight * .45);
     }
     function queueCover() {
       if (!frame) frame = requestAnimationFrame(checkCover);
@@ -26,7 +29,7 @@ export default function PathHeroStack({ hero, children, compact = false }) {
       if (!motion.matches) {
         delete stage.dataset.pinned;
         card.inert = false;
-        frame = 0;
+        checkCover();
         return;
       }
       // Read after normal layout. A tall hero can still scroll until its
@@ -70,6 +73,6 @@ export default function PathHeroStack({ hero, children, compact = false }) {
     <div className="kelvin-path-hero-stage" data-compact={compact || undefined} ref={stageRef}>
       <div className="kelvin-path-hero-page" ref={heroRef}>{hero}</div>
     </div>
-    <section className="kelvin-path-sheet" aria-label="Learning trail" ref={sheetRef}>{children}</section>
+    <section className="kelvin-path-sheet" data-trail-peek aria-label="Learning trail" ref={sheetRef}>{children}</section>
   </>;
 }

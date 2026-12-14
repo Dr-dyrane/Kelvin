@@ -175,7 +175,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
                 data-path-stop={chapter.id} data-resume-preview={quietPreview || undefined} data-pattern={reverse ? 'right' : 'left'}>
                 <StoryRibbon reverse={reverse} />
                 <header className="kelvin-path-story-top kelvin-story-copy">
-                  <IdentityOrb T={T} identity={identity} compact quiet={quietPreview} featured={current && !done} />
+                  <IdentityOrb T={T} identity={identity} compact featured={current && !done} />
                   <div className="min-w-0">
                     <h3 className="kelvin-type-title kelvin-path-story-title">{label}</h3>
                     <p className={`kelvin-type-small ${T.sub}`}>{typeName ? `${typeName} · Lesson ${chapter.num}` : `Chapter ${chapter.num}`}</p>

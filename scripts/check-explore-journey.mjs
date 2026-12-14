@@ -205,7 +205,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           return { title: style(el.querySelector('h1')), step: style(step), meta: style(meta) };
         });
         assert.equal(type.title.weight, '700');
-        assert(type.title.size >= (narrow ? 1.6875 : 1.875) && type.title.size <= 2.25);
+        assert(type.title.size >= (narrow ? 1.75 : 2.125) && type.title.size <= 2.5);
         assert.deepEqual(type.step, { size: .8125, weight: '400' });
         assert.deepEqual(type.meta, { size: .75, weight: '400' });
         await check(resume);
@@ -233,7 +233,22 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const preview = page.locator('[data-resume-preview][data-path-stop="ch2"]');
         await preview.getByRole('heading',{name:'Which machine?'}).waitFor();
         assert(await preview.locator('.kelvin-path-story-title').evaluate(el=>getComputedStyle(el).fontWeight==='400'));
-        assert(await preview.locator('[data-orb-quiet]').count() > 0);
+        const trail = page.getByRole('region',{name:'Learning trail'});
+        const trailTitle = preview.locator('.kelvin-path-story-title');
+        const trailLook = () => trailTitle.evaluate(el => {
+          const {color,fontWeight} = getComputedStyle(el);
+          return {color,fontWeight};
+        });
+        const quietLook = await trailLook();
+        assert(await trail.evaluate(el=>el.hasAttribute('data-trail-peek')));
+        await preview.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+        await page.waitForFunction(()=>!document.querySelector('.kelvin-path-sheet').hasAttribute('data-trail-peek'));
+        const restoredLook = await trailLook();
+        assert.equal(restoredLook.fontWeight,'500','The preview becomes a regular checkpoint when scrolled into view');
+        assert.notEqual(restoredLook.color,quietLook.color,'The default ink returns in the trail');
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(()=>document.querySelector('.kelvin-path-sheet').hasAttribute('data-trail-peek'));
+        assert.deepEqual(await trailLook(),quietLook,'Returning to the hero quiets the next chapter again');
         const fits = await firstScreen(action);
         assert.equal(fits,true,'The resume action fits on the first screen: '+JSON.stringify(fits));
         await check(resume);
