@@ -121,8 +121,19 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
 
     await button('Cycle, chart & gauges').focus();
     await button('Cycle, chart & gauges').press('Enter');
-    await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
+    const loop = guide.getByRole('group',{name:/Vapor-compression loop/});
+    await loop.waitFor();
     await checkArtSurface(guide);
+    const readDrawing = svg=>svg.evaluate(el=>el.innerHTML.replace(/<title[^>]*>/,'<title>'));
+    const initialDrawing = await readDrawing(loop);
+    assert.equal(await loop.getByText('High side',{exact:true}).count(),0,'The pressure overlay is off initially, as in Lab');
+    const divide = button('Show high & low sides',guide);
+    await divide.tap();
+    await loop.getByText('High side',{exact:true}).waitFor();
+    await divide.tap();
+    assert.equal(await readDrawing(loop),initialDrawing,'The overlay switches off without changing the cycle');
+    assert(await loop.evaluate(art=>art.closest('section').parentElement.firstElementChild===art.closest('section')),
+      'The walkthrough leads with the diagram, like Lab');
     await layout(title);
     await guide.getByText('Cooling check · 1 of 3',{exact:true}).waitFor();
     const caseTitle=guide.getByRole('heading',{name:'Where does the heat go?'});
@@ -254,6 +265,12 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     assert(freshTop[1]>=0,'The opening title must be below the pinned header at rest');
     await click(/^Close/,basics);
     await basics.waitFor({state:'detached'});
+    await click('Lab');
+    await click('Choose a lab');
+    await click(/^How cooling works/,view('Choose a lab'));
+    const labLoop = page.locator('main[data-kelvin-tab="lab"]').getByRole('group',{name:/Vapor-compression loop/});
+    await labLoop.waitFor();
+    assert.equal(await readDrawing(labLoop),initialDrawing,'The Walkthrough and Lab use the same initial SVG in Learn');
     assert.deepEqual(errors,[]);
     console.log(`PASS ${width}px${contrast?' high contrast':''}: one-tap entry, loop, table, gauge example, recall and return focus`);
   } finally {await context.close();}

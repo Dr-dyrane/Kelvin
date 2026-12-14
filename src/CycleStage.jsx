@@ -172,13 +172,13 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activa
   );
 }
 
-export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, sample, surface }) {
+export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = false, fixedView = guide, sample, surface }) {
   const id = useId();
   const chapterView = chapter === 7 ? 'gauge' : 'loop';
   const [interactiveView, setView] = useState(chapterView);
   // A guided topic selects the visual. A previous interactive toggle must
   // never spill over into the text of a different topic.
-  const view = guide ? chapterView : interactiveView;
+  const view = fixedView ? chapterView : interactiveView;
   const [divided, setDivided] = useState(false);
   const [part, setPart] = useState(0);
   const [activation, setActivation] = useState(0);
@@ -220,10 +220,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   return (
     <section aria-label="Live cycle and gauge manifold" className={unframed ? 'kelvin-study-flow w-full'
       : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
-      {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
+      {!fixedView && !exam && <p className={`kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? (unframed ? 'Cooling carries room heat outside.' : 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.')
         : (unframed ? 'Dials read pressure. Clips read pipe temperature.' : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.')}</p>}
-      {!guide && <div className={unframed ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
+      {!fixedView && <div className={unframed ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
         <button type="button" aria-pressed={view === 'loop'} onClick={() => {
           if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => { setActivation(0); setView('loop'); }); }
         }} className={`${control} inline-flex items-center gap-1.5 ${view === 'loop' ? T.C.blue.solid : T.chip}`}>

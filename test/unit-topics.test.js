@@ -20,5 +20,5 @@ test('unit menus include every chapter in order, with the same destinations in b
 test('guided cycle and gauges cannot inherit the interactive toggle', () => {
   const cycle = readFileSync(new URL('../src/CycleStage.jsx', import.meta.url), 'utf8');
   assert.match(cycle, /chapter === 7 \? 'gauge' : 'loop'/);
-  assert.match(cycle, /const view = guide \? chapterView : interactiveView/);
+  assert.match(cycle, /const view = fixedView \? chapterView : interactiveView/);
 });

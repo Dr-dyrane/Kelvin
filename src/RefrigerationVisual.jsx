@@ -8,5 +8,5 @@ export default function RefrigerationVisual({ topic, lens, sfx, T, row, onRow, f
   if (topic === 'cycle' && cutaway) return <CoolingCutaway T={T} sfx={sfx} lens={lens} narrationFocus={narrationFocus} guided={guided} />;
   const manifold = topic === 'gauges' || topic === 'tools';
   return <InteractiveStage kind="cycle" chapter={manifold ? 7 : 5} lens={lens} T={T} sfx={sfx}
-    guide surface={stageSurface} sample={manifold ? CASE : undefined} />;
+    guide={stageSurface !== 'canvas'} fixedView surface={stageSurface} sample={manifold ? CASE : undefined} />;
 }
