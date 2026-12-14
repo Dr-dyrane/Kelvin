@@ -99,6 +99,7 @@
   }
   .kelvin-identity-row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
   .kelvin-identity-row-label { display: block; flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }
+  .kelvin-identity-inline-detail { display: block; }
   /* Secondary text is a preview, never the only source of information.
      Mouse and keyboard can peek; touch opens the row's actual destination. */
   .kelvin-identity-row[data-preview-detail] .kelvin-identity-detail {

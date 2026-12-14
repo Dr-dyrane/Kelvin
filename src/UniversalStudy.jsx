@@ -214,7 +214,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       </section>}
       {group && !item && !finishedItem && <section aria-labelledby={titleId} className="min-w-0 space-y-2">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-title outline-none">{group.label}</h3>
-        <p className={`kelvin-type-caption ${T.sub}`}>{group.example} · {finishedCount}/{group.lessons.length} finished</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>{finishedCount}/{group.lessons.length} finished</p>
         {next && <button type="button" onClick={() => openLesson(section, next)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${T.primary}`}>
           {resume?.id === next ? 'Continue lesson' : 'Start next lesson'}
@@ -225,6 +225,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             identity: TYPE_TRAILS[group.domain].units[0].chs.find(ch => ch.id === l.id)?.identity ?? 'chapter',
             completed: Boolean(completed[l.id]), value: !completed[l.id] && savedLessons.has(l.id) ? 'Saved' : undefined,
           }))} />
+        <p className={`kelvin-type-caption ${T.sub}`}>{group.example}</p>
         <button type="button" onClick={() => onPractice(section)}
           className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 kelvin-type-label ${next ? T.chip : T.primary}`}>
           Practice {section}

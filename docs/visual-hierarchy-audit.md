@@ -188,3 +188,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Saved Type lessons on Path (v333)
 - Types I–III now use the same headline and compact resume metadata as Core. The saved lesson and its exact step (Explanation or Quick check) sit above Continue; the long introductory copy remains for new lessons. On a 320 px viewport with 150% text, the Type II recovery resume button clears the dock.
 - When a different lesson is ready to resume, the first checkpoint starts quiet behind the hero. Its ink, scale, icon and ribbon ease into normal emphasis as the trail rises. Type titles keep a steady weight so longer checkpoint names never rewrap during the handoff. Reduce Motion skips the animation. Resume destinations, answers and Proctor were unchanged.
+
+## Readable lesson outlines at larger text (v334)
+- At 320 px and 150% text, the Core Topics sheet previously left so little room beside “Reading now” that the title and chapter number broke in the middle of words. The shared outline row now puts text status below the title, next to its existing context; numeric step markers, completion marks, and disclosure chevrons keep their roles.
+- Type I–III outlines lead with the track, completion, and Continue before the lesson rows. The longer equipment examples are still available beneath the list instead of pushing the first selectable lesson out of view. Selecting a named row still opens its explanation, and a direct Continue still resumes the saved step. Questions and progress behavior were unchanged.

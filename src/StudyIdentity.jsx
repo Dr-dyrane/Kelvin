@@ -36,9 +36,10 @@ export function IdentityNote({ T, identity, children, className = '', role }) {
 
 // One interactive target per row, with no competing nested controls.
 export function IdentityRow({ T, identity, icon, title, detail, value, valueNote, onClick,
-  label, current, className = '', affordance = true, compact = false, showCheck = false, previewDetail = false, actionId, rowId, currentPage, reviewId, describeValue = false, colorful = false, currentStep = false, completedStep = false }) {
+  label, current, className = '', affordance = true, compact = false, showCheck = false, previewDetail = false, actionId, rowId, currentPage, reviewId, describeValue = false, colorful = false, currentStep = false, completedStep = false, stackValue = false }) {
   const detailId = useId();
   const valueId = useId();
+  const inlineValue = stackValue && value != null && !valueNote;
   const description = label ? [detail && detailId, describeValue && (value != null || valueNote) && valueId].filter(Boolean).join(' ') : undefined;
   return <button type="button" id={rowId} onClick={onClick} aria-label={label} aria-pressed={current} aria-current={currentStep ? 'step' : currentPage ? 'page' : undefined}
     aria-describedby={description || undefined} data-compact={compact || undefined} data-preview-detail={previewDetail || undefined}
@@ -46,9 +47,12 @@ export function IdentityRow({ T, identity, icon, title, detail, value, valueNote
     <IdentityOrb identity={identity} icon={icon} T={T} compact={compact} quiet={!colorful && !current && !currentPage && !currentStep && !reviewId} />
     <span className="kelvin-identity-row-label">
       <span className="block kelvin-type-row-title">{title}</span>
-      {detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-row-detail block ${T.muted}`}>{detail}</span>}
+      {inlineValue ? <span className={`kelvin-identity-inline-detail kelvin-type-row-detail ${T.muted}`}>
+        {detail && <span id={detailId}>{detail}<span aria-hidden="true"> · </span></span>}
+        <span id={valueId}>{value}</span>
+      </span> : detail && <span id={detailId} className={`kelvin-identity-detail kelvin-type-row-detail block ${T.muted}`}>{detail}</span>}
     </span>
-    {(value != null || valueNote) && <span id={valueId} className="kelvin-identity-value">
+    {!inlineValue && (value != null || valueNote) && <span id={valueId} className="kelvin-identity-value">
       {value != null && <span className="kelvin-type-label kelvin-weight-medium block tabular-nums">{value}</span>}
       {valueNote && <span className={`kelvin-type-caption block ${T.muted}`}>{valueNote}</span>}
     </span>}
