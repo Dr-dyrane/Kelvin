@@ -68,14 +68,12 @@
   @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
     .kelvin-identity-orb:is([data-orb-role], .kelvin-tone--blue, [data-orb-featured]) { background-image: none; box-shadow: none; }
   }
-  .kelvin-identity-orb[data-orb-quiet],
-  .kelvin-path-sheet[data-trail-peek] [data-resume-preview] .kelvin-path-story-top .kelvin-identity-orb {
+  .kelvin-identity-orb[data-orb-quiet] {
     color: var(--kelvin-quiet-orb-ink);
     background: var(--kelvin-quiet-orb-fill);
     box-shadow: inset 0 1px 1px color-mix(in srgb, var(--kelvin-quiet-orb-ink) 16%, transparent);
   }
-  :root[data-kelvin-appearance="contrast"] .kelvin-identity-orb[data-orb-quiet],
-  :root[data-kelvin-appearance="contrast"] .kelvin-path-sheet[data-trail-peek] [data-resume-preview] .kelvin-path-story-top .kelvin-identity-orb { box-shadow: none; }
+  :root[data-kelvin-appearance="contrast"] .kelvin-identity-orb[data-orb-quiet] { box-shadow: none; }
   .kelvin-identity-orb svg { inline-size: 1.125rem; block-size: 1.125rem; }
   .kelvin-identity-orb--small { inline-size: 1.875rem; block-size: 1.875rem; }
   .kelvin-identity-orb--small svg { inline-size: 1rem; block-size: 1rem; }

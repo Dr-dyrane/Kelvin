@@ -240,15 +240,35 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           return {color,fontWeight};
         });
         const quietLook = await trailLook();
+        const metrics = () => preview.evaluate(el => {
+          const head = el.querySelector('.kelvin-path-story-top');
+          return {head:head.offsetHeight, card:el.offsetHeight,
+            title:getComputedStyle(head.querySelector('h3')).fontSize};
+        });
+        const quietMetrics = await metrics();
+        await preview.evaluate(el => {
+          window.pathPreviewTransitions = [];
+          el.addEventListener('transitionrun', event => {
+            if (event.target.matches('.kelvin-path-story-title, .kelvin-path-preview-orb__quiet, .kelvin-path-story-ribbon'))
+              window.pathPreviewTransitions.push(event.propertyName);
+          });
+        });
         assert(await trail.evaluate(el=>el.hasAttribute('data-trail-peek')));
         await preview.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
         await page.waitForFunction(()=>!document.querySelector('.kelvin-path-sheet').hasAttribute('data-trail-peek'));
+        if (!narrow) await page.waitForFunction(()=>['color','font-weight','scale','opacity'].every(name=>window.pathPreviewTransitions.includes(name)));
+        await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-resume-preview] .kelvin-path-story-title')).fontWeight==='500');
         const restoredLook = await trailLook();
+        assert.deepEqual(await metrics(),quietMetrics,'The preview heading and card retain the same layout while easing');
+        assert.equal(await preview.locator('.kelvin-path-preview-orb__quiet').evaluate(el=>getComputedStyle(el).opacity),'0');
         assert.equal(restoredLook.fontWeight,'500','The preview becomes a regular checkpoint when scrolled into view');
         assert.notEqual(restoredLook.color,quietLook.color,'The default ink returns in the trail');
         await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
         await page.waitForFunction(()=>document.querySelector('.kelvin-path-sheet').hasAttribute('data-trail-peek'));
+        await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-resume-preview] .kelvin-path-story-title')).fontWeight==='400');
         assert.deepEqual(await trailLook(),quietLook,'Returning to the hero quiets the next chapter again');
+        assert.deepEqual(await metrics(),quietMetrics);
+        if(narrow) assert.deepEqual(await page.evaluate(()=>window.pathPreviewTransitions),[],'Reduce Motion skips the transition');
         const fits = await firstScreen(action);
         assert.equal(fits,true,'The resume action fits on the first screen: '+JSON.stringify(fits));
         await check(resume);

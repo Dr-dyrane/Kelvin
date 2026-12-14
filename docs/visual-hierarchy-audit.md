@@ -177,3 +177,6 @@ For each affected view, record the visible response and user control, not the nu
 ## Path resume preview restores its emphasis on scroll (v330)
 - Increased the saved-mission heading again. Its narrow layout still puts Continue above the dock at 150% text in the Chapter 12 case.
 - Chapter 2 only uses the quieter title, icon, and ribbon while peeking below the hero. Its normal emphasis returns as the trail reaches the upper half of the viewport. Scrolling back restores the preview treatment; there is no dependency on motion preference.
+
+## Path preview settles without a layout jump (v331)
+- The Chapter 2 preview eases its title weight, size appearance and ink while the orb crossfades and ribbon brightens. Their layout boxes stay fixed, and scrolling back reverses the effect. Reduce Motion changes emphasis without animation.
