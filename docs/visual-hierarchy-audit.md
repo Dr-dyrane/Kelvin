@@ -180,3 +180,7 @@ For each affected view, record the visible response and user control, not the nu
 
 ## Path preview settles without a layout jump (v331)
 - The Chapter 2 preview eases its title weight, size appearance and ink while the orb crossfades and ribbon brightens. Their layout boxes stay fixed, and scrolling back reverses the effect. Reduce Motion changes emphasis without animation.
+
+## Equipment sorter (v332)
+- Lab → Which machine?, the Path equipment guide, and the live equipment diagram in Chapter 3 share a single locally lit equipment surface before the working notes. At 320 px and 150% text, the visible window-unit drawing on entry moves above the dock in Lab and above the lower sheet edge in the lesson. The Path guide keeps its worked classification visible without another card.
+- All four machines, the field-connected mini-split distinction, Universal coverage, and the passing-score explanation are unchanged. The Reels exercise and closed-book assessment were not edited.

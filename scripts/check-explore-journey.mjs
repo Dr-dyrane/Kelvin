@@ -29,6 +29,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
       if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
         localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch14:{kind:'classic',step:0},ch16:{kind:'classic',step:0}}));
     });
+    if (only === 'Equipment sorter') await page.addInitScript(() => {
+      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
+        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch3:{kind:'classic',step:0}}));
+    });
     if (only === 'Lesson diagrams') await page.addInitScript(() => {
       if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
         localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0},ch15:{kind:'classic',step:0}}));
@@ -668,6 +672,61 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await tool(/^Study diagrams/);
         await pick('Choose a diagram',/manifold/i);
         await check(lab);
+      },
+      'Equipment sorter': async () => {
+        await tab('Path');
+        const sorter = page.getByRole('region', {name:'Appliance certification sorter'});
+        const artWell = sorter.locator('[data-study-art-light]');
+        const windowDrawing = artWell.getByRole('img',{name:/Window unit in one cabinet/});
+        const guideButton = button(/Match machines to certification types/);
+        await guideButton.tap();
+        const guide = dialog('Match machines to certification types');
+        await check(guide);
+        await windowDrawing.waitFor();
+        assert.equal(await artWell.evaluate(el=>el===el.parentElement.firstElementChild), true);
+        await button('Next machine',sorter).press('Enter');
+        await sorter.getByRole('heading',{name:'Type II · Follow the lines'}).waitFor();
+        await close(guide);
+        assert(await guideButton.evaluate(el=>document.activeElement===el),'Closing the Path guide restores its trigger');
+        if (only === 'Equipment sorter') {
+          await click(/^Chapter 3:/);
+          await click(/^(Open|Continue|Review) lesson$/,all().last());
+          await click('Explore the diagram');
+          await check(dialog('Explore the diagram'));
+          await windowDrawing.waitFor();
+          await click('Next machine',sorter);
+          await click('Type II',sorter);
+          await sorter.getByText(/Correct: Type II/).waitFor();
+          await close();
+          await click('Save and close');
+        }
+        await click('Lab');
+        await pick('Choose a lab',/^Which machine/);
+        await windowDrawing.waitFor();
+        await check(page.locator('main[data-kelvin-tab=lab]'));
+        await page.waitForFunction(() => {
+          const drawing = document.querySelector('.kelvin-rules-sorter [data-study-art-light]');
+          const dock = document.querySelector('nav[aria-label="Kelvin tabs"]');
+          return drawing && dock && drawing.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top;
+        });
+        await click('Next machine',sorter);
+        await click('Type I',sorter);
+        await sorter.getByText(/Specific answer: Type II/).waitFor();
+        await click('Universal',sorter);
+        await sorter.getByText(/Universal covers this unit too/).waitFor();
+        const allTypes = button('Cover all types',sorter);
+        await allTypes.evaluate(el=>el.scrollIntoView({block:'center', behavior:'instant'}));
+        assert.equal(await firstScreen(allTypes),true,'Scrolling clears the floating dock before tapping the action');
+        await allTypes.tap();
+        await sorter.getByRole('heading',{name:'One credential, three Types'}).waitFor();
+        const scoreAction = button('What score do I need?',sorter);
+        await scoreAction.evaluate(el=>el.scrollIntoView({block:'center', behavior:'instant'}));
+        await scoreAction.tap();
+        const scores = dialog('What score do I need?');
+        await scores.getByText('Core + all three Types').waitFor();
+        await close(scores);
+        await click('Cover all types',sorter);
+        await sorter.getByRole('heading',{name:'Mini-split', exact:true}).waitFor();
       },
       'Field diagrams': async () => {
         await tab('Path');

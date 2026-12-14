@@ -104,21 +104,19 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
     setAnswer(null);
   }
   return (
-    <section aria-label="Appliance certification sorter" className={`kelvin-rules-sorter kelvin-study-flow ${guide ? "" : `rounded-[28px] p-3.5 sm:p-4 ${T.card}`}`}>
-      {!guide && <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className={`kelvin-type-small ${T.muted}`}>{exam ? 'Section 608 equipment types' : 'Match the machine'}</p>
-        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-3 text-xs ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>{exam ? 'Universal certification' : 'Cover all types'}</button>
-      </div>}
-      {!guide && !exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
+    <section aria-label="Appliance certification sorter" className="kelvin-rules-sorter kelvin-study-flow">
       {!universal && <>
-        <div className={`min-w-0 overflow-hidden rounded-[22px] px-2 py-1 ${T.well}`}>
+        <div data-study-art-light data-illustration-light={item.trap ? 'warm' : item.color === 'emerald' ? 'green' : 'cool'}
+          className={`min-w-0 rounded-[22px] ${T.well}`}>
           <Artwork item={item} highlighted={guide || answer !== null} />
-          <div aria-live="polite" aria-atomic="true" className="kelvin-copy-heading mx-auto max-w-sm px-2 text-center">
+        </div>
+        <div className="kelvin-copy-heading">
+          <div aria-live="polite" aria-atomic="true" className="kelvin-copy-heading mx-auto max-w-sm text-center">
             <h3 className="kelvin-type-headline">{item.label}</h3>
             <p className={`kelvin-type-caption break-words ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
             <span className="sr-only">Machine {selected + 1} of {EQUIPMENT.length}</span>
           </div>
-          <div role="group" aria-label="Browse machines" className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 p-2 text-center">
+          <div role="group" aria-label="Browse machines" className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 text-center">
             <NavigationButton direction="previous" label={exam ? 'Previous appliance' : 'Previous machine'}
               disabled={selected === 0} onClick={() => step(-1)} />
             <span className={`kelvin-type-small tabular-nums ${T.muted}`} aria-hidden="true">{selected + 1} of {EQUIPMENT.length}</span>
@@ -127,11 +125,12 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
           </div>
         </div>
         {guide ? (
-          <div className={`kelvin-copy-group rounded-[20px] p-3 ${T.well}`}>
+          <div className="kelvin-copy-group">
             <h3 className="kelvin-type-headline">{item.type} · {item.title}</h3>
             <p className={`kelvin-type-callout ${T.sub}`}>{exam ? item.exam : item.simple}</p>
           </div>
         ) : <>
+        {!exam && <p className={`kelvin-type-callout ${T.sub}`}>First, check if the whole cooling loop came sealed; if not, look at the pressure.</p>}
         <div role="group" aria-label="Which certificate covers this appliance?" className="kelvin-rules-answers min-w-0 gap-1.5">
           <p className="kelvin-type-callout col-span-full">{exam ? 'Which specific EPA certification Type applies?' : 'Which certification fits this machine?'}</p>
           {ANSWERS.map((type) =>
@@ -151,11 +150,17 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
         </div>
         </>}
       </>}
-      {universal && <div className={`space-y-1 rounded-[20px] p-3 ${T.well}`}>
+      {universal && <div className="kelvin-copy-group">
         <h3 className="kelvin-type-headline ">One credential, three Types</h3>
         <p className={`kelvin-type-caption ${T.sub}`}>{exam ? 'Pass Core and Types I, II, and III to earn Universal certification.' : 'Pass all four sections to cover every Section 608 equipment type.'}</p>
       </div>}
-      {!guide && <StudyDisclosure T={T} label="What score do I need?" side="center"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>}
+      {!guide && <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={universal} onClick={() => { sfx?.tap?.(); setUniversal((v) => !v); }}
+          className={`kelvin-type-label kelvin-choice-press min-h-11 rounded-full px-3 ${LINE} ${universal ? T.C.blue.solid : T.chip}`}>
+          {exam ? 'Universal certification' : 'Cover all types'}
+        </button>
+        <StudyDisclosure T={T} label="What score do I need?" side="center"><PassRing T={T} universal={universal} exam={exam}/></StudyDisclosure>
+      </div>}
     </section>
   );
 }
