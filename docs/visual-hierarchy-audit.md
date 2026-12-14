@@ -232,3 +232,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Core reading and live loop hierarchy (v344)
 - Compared Chapter 5 and its live diagram at 320px with 150% text in Light and 390px in Dark. The old reading put the source and a standalone audio row ahead of the title and pushed part of its drawing below the footer; the live sheet put a paragraph before the controls and cropped the opening loop at 320px.
 - Reading now leads with the full-width title, places its source and optional audio together, and shows the illustration before supporting copy. The Chapter 5/7 live sheet follows the compact Lab hierarchy: controls, full drawing, then the existing explanation. The reference diagram, selected part, voice, and lesson behavior are unchanged.
+
+## Core Manual notes and Topics (v346)
+- Manual notes duplicated the learning surface with a heavy source card and a framed figure; at 320px with 150% text the dense source paragraph filled the first screen. Notes now use one reading surface. The chapter title and quiet page cue lead; the compact cycle and manifold illustrations appear before the intact source paragraph, while longer tables and figure sets stay after the notes. The shop cue uses the same small icon-led structure as other study sections.
+- Removed the redundant unit-sheet subtitle. The moisture lesson uses a distinct droplet symbol rather than repeating the preceding dial. Topic destinations, progress and close-to-opener behavior are unchanged.

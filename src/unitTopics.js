@@ -3,7 +3,7 @@ import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 
 const identityByChapter = {
   2: 'equipment', 3: 'exam', 4: 'question', 5: 'cycle', 6: 'ptTable', 7: 'pressure',
-  8: 'vacuum', 9: 'ozone', 10: 'safety', 11: 'blend', 12: 'storyOil',
+  8: 'refrigerant', 9: 'ozone', 10: 'safety', 11: 'blend', 12: 'storyOil',
   13: 'chapter', 14: 'storyRecovery', 15: 'vacuum', 16: 'tank',
 };
 

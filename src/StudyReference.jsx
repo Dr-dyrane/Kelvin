@@ -45,12 +45,12 @@ export function StudyPtTable({ rows, variant, T, surface = 'page', columnLabels,
   );
 }
 
-export function StudyNotes({ notes, T, surface = 'page' }) {
+export function StudyNotes({ notes, T, surface = 'page', unframed = false }) {
   if (!notes?.length) return null;
   return (
-    <section data-study-surface={surface} className={'kelvin-reading-panel rounded-2xl p-4 ' + referenceCard(T, surface)}>
-      <h3 className="mb-2 kelvin-type-headline">Key study points</h3>
-      <ul className="kelvin-type-callout list-disc space-y-2 pl-5">{notes.map(note => <li key={note}>{formatStudyReference(note)}</li>)}</ul>
+    <section data-study-surface={surface} className={unframed ? 'kelvin-copy-group' : 'kelvin-reading-panel rounded-2xl p-4 ' + referenceCard(T, surface)}>
+      <h3 className={unframed ? 'kelvin-type-reading-title' : 'mb-2 kelvin-type-headline'}>Key study points</h3>
+      <ul className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} list-disc space-y-2 pl-5`}>{notes.map(note => <li key={note}>{formatStudyReference(note)}</li>)}</ul>
     </section>
   );
 }

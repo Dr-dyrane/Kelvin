@@ -31,7 +31,7 @@ import useHeaderSpace from './useHeaderSpace.js';
 import MobileDock, { StudyNavIcon, useCompactStudyChrome } from './MobileDock.jsx';
 import { GlassSelection, PageFrame, LensSwitch, beatCopy } from './learningUI.jsx';
 import RefrigerantChart from './RefrigerantChart.jsx';
-import { ChapterFigure } from './LearningVisual.jsx';
+import ManualNotesSheet from './ManualNotesSheet.jsx';
 import FirstVisit from './FirstVisit.jsx';
 import PathMissionCard, { TypePathMissionCard } from './PathMissionCard.jsx';
 import ReelFeed from './ReelFeed.jsx';
@@ -66,8 +66,8 @@ import { FIRST_MISSION, firstMissionFocus, finishFirstMission } from './firstMis
 import LabPage from './LabPage.jsx';
 import { finishLesson, reviewLesson, EQUIPMENT_REVIEW } from './lessonProgress.js';
 import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
-import { StudyNotes, BoilingPointTable } from './StudyReference.jsx';
-import { STUDY_NOTES, BOILING_POINT_REFERENCE } from './studySupplements.js';
+import { BoilingPointTable } from './StudyReference.jsx';
+import { BOILING_POINT_REFERENCE } from './studySupplements.js';
 
 const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','gauges','ozone','safety','blend','recovery','vacuum','cylinders']);
 
@@ -961,18 +961,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx} returnFocusRef={gasDetailOpener}
         onClose={() => setDetailRef(null)} />}
 
-      {verbatimCh && <ChoiceSheet T={T} side="right" roomy containPageScroll
-        label="Manual notes" onClose={() => setVerbatimCh(null)} returnFocusRef={manualOpener}>
-        <div className={`rounded-2xl p-4 space-y-2 ${T.sheetCard}`}>
-          <p className={`kelvin-type-caption ${T.muted}`}>Chapter {verbatimCh.num} · {formatStudyReference(verbatimCh.page)}</p>
-          <h3 className="kelvin-type-headline">{verbatimCh.label}</h3>
-          {verbatimCh.aimNote && <div className={`kelvin-type-caption rounded-xl p-2.5 ${T.C.amber.solid}`}>{verbatimCh.aimNote}</div>}
-          <p className="kelvin-type-callout">{formatStudyReference(verbatimCh.source)}</p>
-        </div>
-        <StudyNotes notes={STUDY_NOTES[verbatimCh.num]} T={T} surface="sheet" />
-        <ChapterFigure key={verbatimCh.num} chapter={verbatimCh.num} T={T} lens={lens} sfx={sfx} surface="sheet" />
-        <p className={`kelvin-type-callout rounded-2xl p-3.5 ${T.C.blue.soft}`}>{verbatimCh.bayCue}</p>
-      </ChoiceSheet>}
+      {verbatimCh && <ManualNotesSheet key={verbatimCh.num} chapter={verbatimCh} T={T} lens={lens} sfx={sfx}
+        opener={manualOpener} onClose={() => setVerbatimCh(null)} />}
 
       {storyCatalog && <StoryCatalog T={T} decks={allStories} returnFocusRef={storiesOpener} onClose={() => setStoryCatalog(null)}
         onChoose={deck => openStory(deck, storyCatalog)} />}
