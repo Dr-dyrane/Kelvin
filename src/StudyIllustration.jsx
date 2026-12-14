@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
+import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
@@ -171,6 +172,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   const cue = illustrationFor({ id, chapter });
   if (!cue) return null;
   const [, description, kind, tone] = cue;
+  if (kind === 'vacuumPosition') return <VacuumStudyArtwork step={2} vignette dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly dark={dark} contrast={contrast} decorative={decorative} />;
   return (
     <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"

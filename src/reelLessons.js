@@ -85,6 +85,12 @@ const lessons = [
     'A recovery machine is certified for low-pressure chillers. The worker has Type I only and is working alone. What is missing?',
     ['Technician certification that covers low-pressure chillers','A different machine label','Nothing. The machine’s certification covers the worker.'],
     'The machine is certified for the job, but Type I covers small appliances. Independent service on the low-pressure chiller requires Type III or Universal.'],
+  ['gauge-side',15,'c15_system_gauge',
+    'Which side are you reading?', 'A gauge only reads the space it’s still connected to.',
+    'System-side vacuum measurement', 'A micron gauge isolated with the pump and its hose cannot measure the appliance vacuum. It reads only the volume connected to it.',
+    'A valve separates the pump from the appliance. A micron gauge is still connected to the appliance. What is that gauge reading?',
+    ['The appliance side','Only the pump and its hose','An average of both sides'],
+    'A closed valve separates the two volumes. That gauge reads the side it is still connected to: the appliance. A reading alone does not prove the system is dry.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {

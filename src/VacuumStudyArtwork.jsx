@@ -12,12 +12,13 @@ const titleCopy = [
 const targets = [[121,23,108,104],[6,31,105,99],[255,15,98,113]];
 const label = { fill: ink, textAnchor: 'middle', fontSize: 15, fontWeight: 650 };
 
-export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, activation }) {
+export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, activation, vignette = false, decorative = false }) {
   const title = useId();
   const metal = title + '-metal';
   const tone = step === 1 ? amber : blue;
   const focusCenter = [176,59,301][step];
-  return <svg data-vacuum-study-step={step} viewBox="0 0 360 151" className="block h-auto w-full" role="img" aria-labelledby={title} focusable="false">
+  return <svg data-vacuum-study-step={step} viewBox="0 0 360 151" className={vignette ? 'kelvin-study-vignette block w-full' : 'block h-auto w-full'}
+    role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : title} aria-hidden={decorative || undefined} focusable="false">
     <title id={title}>{titleCopy[step]}</title>
     <defs>
       <linearGradient id={metal} x2=".9" y2="1">
@@ -64,7 +65,7 @@ export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, act
       <text x="57" y="136" {...label}>Vacuum pump</text>
       <text x="176" y="136" {...label}>System</text>
       <text x="301" y="136" {...label}>Micron gauge</text>
-      {targets.map(([x,y,width,height], i) => <rect key={i} {...{x,y,width,height}} fill="transparent" data-diagram-part={i}
+      {onSelect && targets.map(([x,y,width,height], i) => <rect key={i} {...{x,y,width,height}} fill="transparent" data-diagram-part={i}
         className="cursor-pointer" onClick={() => onSelect(i)} />)}
     </g>
   </svg>;

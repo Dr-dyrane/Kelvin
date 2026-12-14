@@ -37,6 +37,7 @@ export const ILLUSTRATIONS = {
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
   c14_recover: ['Collect before cleaning.', 'A hose leads from a fridge into a recovery cylinder.', 'recovery', green],
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
+  c15_system_gauge: ['Read the side you mean to measure.', 'A micron gauge is shown on the system side, away from the vacuum pump.', 'vacuumPosition', cool],
   c14_equipment_label: ['Check the machine’s label.', 'A recovery machine with a sample equipment label highlighted.', 'recoveryLabel', cool],
   c14_reclaim: ['Confirm purity.', 'A laboratory flask sits beside a verified purity check.', 'reclaim', green],
   c9_odp: ['Ozone reference.', 'A shield represents ozone protection; an R-11 reference tile is marked 1.', 'odp', cool],

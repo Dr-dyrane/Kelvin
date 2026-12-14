@@ -1036,7 +1036,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.locator('main[data-kelvin-tab="reel"]').waitFor();
         const feed = page.getByRole('region',{name:'Reels'});
         await feed.locator('article').first().waitFor();
-        assert.equal(await feed.locator('article').count(),57);
+        assert.equal(await feed.locator('article').count(),58);
         assert.equal(await feed.evaluate(el=>el.scrollTop),0,'Share entry starts at the first reel');
         assert.equal(new URL(page.url()).search,'?src=class');
         assert.equal(await all().count(),0);
@@ -1048,6 +1048,46 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await dialog('Quick round').waitFor();
         await close(dialog('Quick round'),'Close Quick round');
         await page.locator('main[data-kelvin-tab="path"]').waitFor();
+      },
+      'System-side gauge reel': async () => {
+        await page.goto(origin+'/?reels=1');
+        if (narrow) await page.addStyleTag({content:'html:root{--safe-top:47px;--safe-bottom:34px;font-size:150% !important;}'});
+        const feed=page.getByRole('region',{name:'Reels',exact:true});
+        const heading=page.getByRole('heading',{name:'Which side are you reading?',exact:true});
+        const card=feed.locator('article').filter({has:heading});
+        await heading.waitFor();
+        await card.scrollIntoViewIfNeeded();
+        const art=card.locator('svg[data-vacuum-study-step="2"]');
+        await art.getByText('Micron gauge',{exact:true}).waitFor();
+        assert.equal(await art.locator('[data-diagram-part]').count(),0,'The static Reel art does not take gesture input');
+        await card.getByText(/A gauge only reads the space/).waitFor();
+        await check(feed);
+        const open=button('Diagram',card);
+        await open.tap();
+        const details=dialog('Study diagram');
+        await details.getByRole('heading',{name:'Read the vacuum',exact:true}).waitFor();
+        await button('Gauge',details).press('Enter');
+        await details.getByText(/away from the pump to read the system/).waitFor();
+        await close(details);
+        assert(await open.evaluate(el=>el===document.activeElement));
+        const scores=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>/score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+        const before=await scores();
+        await click('Check yourself',card);
+        const quiz=feed.locator('article').filter({has:page.getByRole('heading',{name:/^A valve separates the pump from the appliance/})});
+        await click('Only the pump and its hose',quiz);
+        await quiz.getByRole('status').getByText(/Not quite.*two volumes/).waitFor();
+        await click('The appliance side',quiz);
+        await quiz.getByRole('status').getByText(/That’s right/).waitFor();
+        assert.deepEqual(await scores(),before);
+        await click('Back to reel',quiz);
+        await button('Check yourself',card).waitFor();
+        assert.equal(await card.getByRole('button',{name:'Read aloud'}).count(),0);
+        await click('Save reel',card);
+        await page.evaluate(()=>localStorage.setItem('kelvin_lens_v41',JSON.stringify('exam')));
+        await page.reload();
+        const examTitle=page.getByRole('heading',{name:'System-side vacuum measurement',exact:true});
+        await examTitle.waitFor();
+        await button('Unsave reel',feed.locator('article').filter({has:examTitle})).waitFor();
       },
       'Recovery certification reel': async () => {
         await page.goto(origin+'/?reels=1');
