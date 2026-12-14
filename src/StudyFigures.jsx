@@ -2,6 +2,7 @@ import { formatStudyReference } from './studyCopy.js';
 import React, { useId, useState } from 'react';
 import CycleStudyArtwork from './CycleStudyArtwork.jsx';
 import ManifoldStudyArtwork from './ManifoldStudyArtwork.jsx';
+import OzoneStudyArtwork from './OzoneStudyArtwork.jsx';
 
 const FIGURE_PALETTES = {
   dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
@@ -28,7 +29,7 @@ const figures = {
     ],
   }],
   9: [{
-    title: 'Why chlorine keeps reacting', source: 'Fig. 5 · p. 5', kind: 'ozone',
+    title: 'Follow the chlorine', source: 'Fig. 5 · p. 5', kind: 'ozone',
     steps: [
       ['Meet ozone', 'A free chlorine atom encounters ozone, a molecule made of three oxygen atoms.'],
       ['Break it apart', 'The first reaction produces chlorine monoxide (ClO) and oxygen (O₂).'],
@@ -86,7 +87,6 @@ const figures = {
 // Hit regions use the same coordinate system as the drawings. The step
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
-  ozone: [[76, 64, 92, 88], [212, 64, 92, 88], [77, 154, 226, 44]],
   classes: [[130, 143, 102, 31], [247, 143, 102, 31], [130, 106, 102, 31], [130, 32, 102, 31]],
   recovery: [[45, 30, 179, 53], [95, 84, 50, 80], [259, 24, 95, 147]],
   vacuum: [[124, 19, 134, 63], [24, 111, 124, 80], [248, 104, 92, 86]],
@@ -214,7 +214,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <g>
       <path d={d} fill="none" stroke={color} strokeWidth={highlighted ? 5 : 3} strokeOpacity={highlighted || contrast ? '1' : dark ? '.72' : '.88'}
         strokeLinecap="round" strokeLinejoin="round" markerEnd={arrow ? 'url(#' + id + '-arrow)' : undefined} />
-      {['vacuum', 'ozone'].includes(kind) && highlighted && arrow &&
+      {kind === 'vacuum' && highlighted && arrow &&
         <path d={d} pathLength="100" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" className="kelvin-flow" />}
     </g>
   );
@@ -240,29 +240,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <circle cx="38" cy="46" r="3" fill={GREEN}/>
   </g>;
   let art;
-  if (kind === 'ozone') {
-    const atom = (x,y,name,active) => <g key={x + ':' + y} >
-      <circle cx={x} cy={y} r="14" {...shell(name === 'Cl' ? GREEN : COLD, active)} />
-      <circle cx={x-4} cy={y-5} r="3" fill={ink} fillOpacity=".25" />
-      <text x={x} y={y+4} fill={ink} textAnchor="middle" fontSize="11" fontWeight="800">{name}</text>
-    </g>;
-    const rows = [
-      [[78,82,'Cl'],[142,82,'O'],[166,67,'O'],[166,96,'O']],
-      [[229,82,'Cl'],[253,82,'O'],[303,70,'O'],[303,95,'O']],
-      [[229,82,'Cl'],[291,82,'O'],[317,82,'O']]
-    ];
-    art = <>
-      {note(190, 32, ['Chlorine meets ozone', 'Chlorine takes an oxygen atom', 'Free chlorine can start over'][step])}
-      <path d="M50 82h280" stroke={MUTED} strokeOpacity=".17"/>
-      {(step === 2 ? [[63,82,'Cl'],[89,82,'O'],[143,82,'O']] : rows[0]).map(([x,y,n]) => atom(x,y,n,step===0))}
-      <text x="112" y="87" textAnchor="middle" fill={sub} fontSize="19">+</text>
-      {line('M184 82h22',MUTED, step > 0, true)}
-      {rows[step === 2 ? 2 : 1].map(([x,y,n],i) => atom(x,y,n,step>0 && (step===2 ? i===0 : i===1)))}
-      {note(113, 130, step === 2 ? 'ClO + O' : 'Cl + O₃')}
-      {note(281, 130, step === 2 ? 'Cl + O₂' : 'ClO + O₂')}
-      {note(190, 170, step === 2 ? 'Chlorine is free again' : 'Follow the oxygen atom')}
-    </>;
-  } else if (kind === 'classes') {
+  if (kind === 'classes') {
     art = <>
       {note(181, 24, 'A · Lower toxicity')}{note(298, 24, 'B · Higher toxicity')}
       {['3', '2', '2L', '1'].map((row, i) => <g key={row}>
@@ -357,7 +335,8 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const [activation, setActivation] = useState(0);
   const isCycle = figure.kind === 'cycle';
   const isManifold = figure.kind === 'manifold';
-  const diagramFirst = isCycle || isManifold;
+  const isOzone = figure.kind === 'ozone';
+  const diagramFirst = isCycle || isManifold || isOzone;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
   const well = theme?.well ?? (dark ? 'bg-slate-900' : 'bg-slate-100');
@@ -365,7 +344,6 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
   const choose = (i) => { onTap?.(); setStep(i); if (diagramFirst) setActivation(n => n + 1); };
   const humanPrompts = {
-    ozone: 'One chlorine atom leaves the reaction free to do it again. Watch how.',
     classes: 'Two questions: how toxic is it, and how easily can it catch fire?',
     recovery: 'Before trusting the machine, find the label that tells you what it was tested for.',
     vacuum: 'A pump can pull a vacuum at its own inlet while the system reading is still different.',
@@ -381,14 +359,14 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
       {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
     </div>}
     {diagramFirst && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
-    <div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : (step === 1 || step === 2 ? 'warm' : 'cool')) : undefined}
+    <div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool') : undefined}
       style={diagramFirst ? { '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
       className={'rounded-2xl p-1 ' + well}>
-      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
+      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className="flex flex-wrap gap-2">
-      {figure.steps.map(([name], i) => <button key={name} type="button" aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
-        className={"kelvin-type-caption min-h-11 rounded-full px-3 focus-visible:underline " + (step === i ? selected : well)}>{name}</button>)}
+      {figure.steps.map(([name], i) => <button key={name} type="button" aria-label={isOzone ? name : undefined} aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
+        className={`kelvin-type-caption min-h-11 rounded-full focus-visible:underline ${isOzone ? 'px-2' : 'px-3'} ${step === i ? selected : well}`}>{isOzone ? ['Meet', 'Break', 'Repeat'][i] : name}</button>)}
     </div>
     <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
     {diagramFirst && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}

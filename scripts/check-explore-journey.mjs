@@ -821,6 +821,30 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await opener.tap();
           const sheet = dialog('Explore the diagram');
           await check(sheet);
+          if (ch === 9) {
+            await click('Diagram',sheet);
+            const reference = sheet.locator('svg[data-ozone-study-step]');
+            await reference.waitFor();
+            assert.ok(await reference.evaluate(el => el.getBoundingClientRect().bottom <= el.closest('dialog').getBoundingClientRect().bottom - 8), 'Complete reaction fits the first screen');
+            const count = (side, atom) => reference.locator(`[data-ozone-side="${side}"] [data-ozone-atom="${atom}"]`).count();
+            const balanced = async oxygen => {
+              for (const side of ['before','after']) {
+                assert.equal(await count(side,'Cl'),1);
+                assert.equal(await count(side,'O'),oxygen);
+              }
+            };
+            await balanced(3);
+            const stages = await Promise.all(['Meet ozone','Break it apart','Repeat'].map(label=>button(label,sheet).boundingBox()));
+            assert(stages.every(box=>box && Math.abs(box.y-stages[0].y)<2), 'All three actions are visible in one row');
+            await reference.locator('[data-diagram-part="1"]').tap();
+            assert.equal(await button('Break it apart',sheet).getAttribute('aria-pressed'),'true');
+            await button('Repeat',sheet).press('Enter');
+            assert.match(await reference.textContent(), /ClO \+ O → Cl \+ O₂/);
+            await balanced(2);
+            assert.equal(await reference.locator('[data-ozone-atom="Cl"][data-ozone-tracked]').count(),2,'Both views mark the same chlorine');
+            if (narrow) assert.equal(await reference.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
+            await click('Try it',sheet);
+          }
           const stage = sheet.getByRole('region',{name:'Ozone and refrigerant safety'});
           const mode = button(ch === 9 ? 'Follow the leak' : 'Read a safety label',stage);
           assert.equal(await mode.getAttribute('aria-pressed'),'true','Starts with the chapter’s stage');
