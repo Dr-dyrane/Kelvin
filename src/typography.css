@@ -16,7 +16,9 @@
   --kelvin-weight-regular: 400;
   --kelvin-weight-medium: 500;
   --kelvin-weight-semibold: 600;
+  --kelvin-weight-bold: 700;
   --kelvin-size-screen: clamp(1.625rem, 1.5rem + .5vw, 1.875rem);
+  --kelvin-size-resume-hero: clamp(1.875rem, 1.75rem + .9vw, 2.25rem);
   --kelvin-size-display: 1.5rem;
   --kelvin-size-sheet-title: 1.125rem;
   --kelvin-size-score: 1.625rem;
@@ -48,6 +50,11 @@
     font-weight: var(--kelvin-weight-medium);
   }
   .kelvin-type-hero { font-weight: var(--kelvin-weight-semibold); }
+  .kelvin-type-hero.kelvin-type-resume-hero {
+    font-size: var(--kelvin-size-resume-hero);
+    font-weight: var(--kelvin-weight-bold);
+    line-height: 1.08;
+  }
   .kelvin-type-sheet-title {
     font-size: var(--kelvin-size-sheet-title);
     font-weight: var(--kelvin-weight-regular);

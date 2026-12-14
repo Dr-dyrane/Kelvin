@@ -109,7 +109,7 @@ function trackFor(positions) {
   return path + ` V ${positions.length * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName, paged }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName, paged, resumePreview }) {
   const heading = useId();
   const gradient = useId();
   const light = useId();
@@ -169,12 +169,13 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             if (paged) {
               const action = typeName ? 'Open lesson' : 'Preview lesson';
+              const quietPreview = resumePreview && chapter.id === 'ch2' && !current;
               const reverse = (chapter.num - (typeName ? 1 : 2)) % 2 !== 0;
               return <li key={chapter.id} id={checkpointId(chapter.id)} className="kelvin-path-story kelvin-path-canvas-copy"
-                data-path-stop={chapter.id} data-pattern={reverse ? 'right' : 'left'}>
+                data-path-stop={chapter.id} data-resume-preview={quietPreview || undefined} data-pattern={reverse ? 'right' : 'left'}>
                 <StoryRibbon reverse={reverse} />
                 <header className="kelvin-path-story-top kelvin-story-copy">
-                  <IdentityOrb T={T} identity={identity} compact featured={current && !done} />
+                  <IdentityOrb T={T} identity={identity} compact quiet={quietPreview} featured={current && !done} />
                   <div className="min-w-0">
                     <h3 className="kelvin-type-title kelvin-path-story-title">{label}</h3>
                     <p className={`kelvin-type-small ${T.sub}`}>{typeName ? `${typeName} · Lesson ${chapter.num}` : `Chapter ${chapter.num}`}</p>

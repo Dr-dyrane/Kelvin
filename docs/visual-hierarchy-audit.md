@@ -169,3 +169,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Live ozone and safety diagrams (v328)
 - Lab → Earth’s shield and the Chapter 9–10 live diagrams open on the shared illustration immediately after the mode selector. The long introductory card no longer pushes the reaction or flame example below the fold; the existing steps, class buttons and explanatory notes remain.
 - The selected atom, reaction equations, all eight safety classes, examples and qualitative flame cue are retained. Switching to the study reference keeps the live selection. Standalone study figures, questions and progress were not changed.
+
+## Saved mission on Path (v329)
+- The Core resume heading has a larger, heavier display role. The screenshot case, Chapter 12, no longer repeats the mission title underneath itself. Chapter and step sit directly below it; a distinct step name can still appear as quieter supporting text.
+- Chapter 2’s preview uses the quiet icon, regular type, and a softer ribbon while a different saved mission is the primary action. The chapter remains reachable; first-visit Path, resume destination, scoring and saved progress are unchanged.

@@ -859,7 +859,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                   nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
               ) : (
               <PathTrail key="core" paged={!wide} T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
-                mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id}
+                mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id} resumePreview={Boolean(resumed && !basicsPrimary && focus !== 'recall' && focus !== 'complete')}
                 onGuide={openGuide} onTopics={openUnitTopics}
                 onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
               )}

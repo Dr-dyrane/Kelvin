@@ -69,6 +69,16 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
     : pendingBeat?.kind === 'teach' ? beatCopy(pendingBeat, lens)[0]
     : pendingBeat?.kind === 'link' ? 'Quick match'
     : 'Practice check';
+  const title = recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label;
+  const subtitle = recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
+    : complete ? handoff.detail
+    : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
+    : resumed ? resumeTitle
+    : course ? course.hook
+    : first ? 'See what makes one AC a small appliance.'
+    : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`;
+  const compare = copy => copy?.trim().replace(/[.!?]+$/, '').toLowerCase();
+  const showSubtitle = subtitle && (!continuing || compare(subtitle) !== compare(title));
   if (basicsPrimary) return <MissionFrame>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes.</p>
@@ -92,18 +102,9 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
         {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
       </p>}
       <StudyBlockHeading T={T} heading="h1" identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
-        title={recall ? 'Does the rule still stick?' : complete ? 'Core lessons finished' : first ? FIRST_MISSION.title : label}
-        titleClass={continuing ? "kelvin-type-hero kelvin-weight-medium" : "kelvin-type-hero"}>
-        <p className={continuing ? `kelvin-type-callout ${T.sub}` : `kelvin-type-caption ${resumed && focus !== 'resume' ? T.muted : T.sub}`}>
-          {recall ? transferRecall ? 'One fresh example. See what you remember without looking it up.' : 'Check one topic without looking it up.'
-            : complete ? handoff.detail
-            : focus === 'resume' ? FIRST_MISSION.beats[step] ?? FIRST_MISSION.beats[0]
-            : resumed ? resumeTitle ?? `Step ${step + 1}`
-            : course ? course.hook
-            : first ? 'See what makes one AC a small appliance.'
-            : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`}
-        </p>
+        title={title} titleClass={continuing ? 'kelvin-type-hero kelvin-type-resume-hero' : 'kelvin-type-hero'}>
         {continuing && <p className={`kelvin-type-small ${T.muted}`}>Chapter {chapter.num} · Step {step + 1}</p>}
+        {showSubtitle && <p className={`kelvin-type-caption ${continuing ? T.muted : T.sub}`}>{subtitle}</p>}
       </StudyBlockHeading>
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}

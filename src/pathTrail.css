@@ -314,6 +314,17 @@
       .kelvin-path-hero-page .kelvin-next-up { min-block-size: 0; gap: var(--kelvin-gap-related); }
       .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading { grid-template-columns: minmax(0, 1fr); }
       .kelvin-path-hero-page .kelvin-next-up > .kelvin-block-heading > .kelvin-identity-orb { display: none; }
+      .kelvin-path-hero-page .kelvin-type-hero.kelvin-type-resume-hero {
+        font-size: 1.6875rem;
+        text-wrap: wrap;
+      }
+      .kelvin-path-hero-page .kelvin-next-up:has(.kelvin-type-resume-hero) {
+        padding-inline: var(--kelvin-gap-related);
+      }
+      .kelvin-path-hero-page .kelvin-next-up:has(.kelvin-type-resume-hero) .kelvin-mission-primary {
+        padding-inline: .625rem;
+        column-gap: .375rem;
+      }
       .kelvin-path-hero-page .kelvin-heat-preview { margin-block: 0; }
       .kelvin-path-hero-page .kelvin-heat-preview[data-expanded] svg { block-size: clamp(4.75rem, 14svh, 6.5rem); }
     }
@@ -454,6 +465,14 @@
     }
     .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: balance; }
     .kelvin-path-story-top .kelvin-type-small { margin-block-start: .2em; }
+    /* An earlier chapter is an index preview, not a second recommendation. */
+    .kelvin-path-story[data-resume-preview] .kelvin-path-story-title {
+      font-size: var(--kelvin-size-reading-title);
+      font-weight: var(--kelvin-weight-regular);
+      color: var(--kelvin-secondary);
+    }
+    .kelvin-path-story[data-resume-preview] .kelvin-path-story-ribbon { opacity: .45; }
+
     .kelvin-path-story-content { padding-block: clamp(.75rem, 3svh, 1.5rem); }
     .kelvin-path-story-content .kelvin-path-story-art {
       isolation: isolate;

@@ -201,12 +201,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             const css = getComputedStyle(node);
             return { size: parseFloat(css.fontSize) / root, weight: css.fontWeight };
           };
-          const [step, meta] = el.querySelectorAll('p');
+          const [meta, step] = el.querySelectorAll('p');
           return { title: style(el.querySelector('h1')), step: style(step), meta: style(meta) };
         });
-        assert.equal(type.title.weight, '500');
-        assert(type.title.size >= 1.5 && type.title.size <= 1.625);
-        assert.deepEqual(type.step, { size: .9375, weight: '400' });
+        assert.equal(type.title.weight, '700');
+        assert(type.title.size >= (narrow ? 1.6875 : 1.875) && type.title.size <= 2.25);
+        assert.deepEqual(type.step, { size: .8125, weight: '400' });
         assert.deepEqual(type.meta, { size: .75, weight: '400' });
         await check(resume);
         if(!narrow){
@@ -215,6 +215,36 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           const dock=await page.getByRole('navigation',{name:'Kelvin tabs'}).boundingBox();
           assert(checkpoint.y+44<dock.y,'the first lesson has a readable preview above the dock');
         }
+      },
+      'Path resume hierarchy': async () => {
+        await tab('Path');
+        assert.equal(await page.locator('[data-resume-preview]').count(),0,'Never mute the first lesson for a new learner');
+        await page.evaluate(()=>{
+          localStorage.setItem('kelvin_lesson_drafts_v41',JSON.stringify({ch12:{kind:'course-mission',step:0,updatedAt:Date.now()}}));
+          localStorage.setItem('kelvin_lens_v41',JSON.stringify('simple'));
+        });
+        await page.reload();
+        await page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
+        const resume = page.getByRole('region',{name:'Next up'});
+        const heading = resume.getByRole('heading',{level:1,name:'Keep moisture out of the oil'});
+        const action = button('Continue mission',resume);
+        await heading.waitFor();
+        assert.deepEqual(await heading.locator('xpath=../..').locator('p').allTextContents(),['Chapter 12 · Step 1'],'The chapter and step appear once, immediately below the title');
+        const preview = page.locator('[data-resume-preview][data-path-stop="ch2"]');
+        await preview.getByRole('heading',{name:'Which machine?'}).waitFor();
+        assert(await preview.locator('.kelvin-path-story-title').evaluate(el=>getComputedStyle(el).fontWeight==='400'));
+        assert(await preview.locator('[data-orb-quiet]').count() > 0);
+        const fits = await firstScreen(action);
+        assert.equal(fits,true,'The resume action fits on the first screen: '+JSON.stringify(fits));
+        await check(resume);
+        await action.tap();
+        await page.getByRole('dialog',{name:/^Chapter 12:/}).waitFor();
+        await click('Save and close');
+        await action.waitFor();
+        await button(/^Chapter 2:/).tap();
+        await all().last().getByRole('button',{name:/^(Open|Continue|Review) lesson$/}).waitFor();
+        await close();
+        await action.waitFor();
       },
       Search: async () => {
         await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
