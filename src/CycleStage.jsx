@@ -237,7 +237,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
           <span>{unframed ? (exam ? 'Manifold' : 'Gauges') : (exam ? 'Gauge manifold' : 'Read the gauges')}</span>
         </button>
       </div>}
-      <div data-illustration-light={view === 'loop' && part < 2 || view === 'gauge' && gauge === 1 ? 'warm' : 'cool'}
+      <div data-study-art-light={unframed || undefined} data-illustration-light={view === 'loop' && part < 2 || view === 'gauge' && gauge === 1 ? 'warm' : 'cool'}
         style={{ '--kelvin-light-x': focusX + '%', '--kelvin-light-y': focusY + '%' }}
         className={`min-w-0 rounded-[22px] overflow-hidden ${T.well}`}>
         {view === 'loop' ? (

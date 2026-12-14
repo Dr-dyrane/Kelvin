@@ -27,7 +27,8 @@
   }
 }
 @layer components {
-  :is([data-kelvin-tab="lab"], [data-kelvin-tab="reel"]) [data-illustration-light] {
+  :is([data-kelvin-tab="lab"], [data-kelvin-tab="reel"]) [data-illustration-light],
+  [data-study-art-light][data-illustration-light] {
     background-image: radial-gradient(
       ellipse var(--kelvin-light-width, 43%) var(--kelvin-light-height, 48%)
       at var(--kelvin-light-x, 50%) var(--kelvin-light-y, 53%),

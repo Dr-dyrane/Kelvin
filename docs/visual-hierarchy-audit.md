@@ -136,3 +136,8 @@ For each affected view, record the visible response and user control, not the nu
 ## Type I recovery and safety examples (v320)
 - Checked the pressure-mismatch, recovery-target and heat-safety sheets at narrow and regular phone widths. Worked explanations sit directly on the sheet. The solid data surface is reserved for the three settled cylinder readings, so chart and gauge values are easy to compare.
 - The new cylinder prompt comes after the complete worked example and is still unscored. Recovery targets use quiet, separated rows with a clear distinction between percentages and the vacuum alternative. The same soft sheet edges are used on the longer examples. Source links, numerical values and existing answer feedback remain intact.
+
+## Cooling walkthrough uses the Lab visual reference (v321)
+- Compared Lab → How cooling works with Path → Cycle, chart & gauges in Exam and Learn. The walkthrough had been rendering the shared stage in its older framed layout, without Lab’s local artwork light.
+- Cycle and Gauges now use the same single illustration surface, warm/cool light and reading hierarchy as Lab. The component explanation and R-32 context follow the figure, so the illustration appears sooner at large text sizes. The walkthrough keeps the pressure-side overlay, gauge readings, and pinned Cycle/P/T/Gauges steps. The light remains disabled at higher contrast and reduced transparency.
+- This changes presentation only. The R-32 worked example, chart, input and recall sequence, Lab controls, and progress behavior remain unchanged.

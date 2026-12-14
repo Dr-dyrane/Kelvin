@@ -123,10 +123,11 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
             </p>
             {!full && <>
               <h3 ref={heading} tabIndex={-1} id="unit-two-step-title" className="kelvin-type-reading-title focus:outline-none">{step === 2 ? exam ? 'Read the suction line' : 'Read the pipe' : current.title}</h3>
-              <p className={`kelvin-type-callout ${T.sub}`}>{WORKED_CASE_NOTES[exam ? 'exam' : 'simple'][step]}</p>
+              {step === 1 && <p className={`kelvin-type-callout ${T.sub}`}>{WORKED_CASE_NOTES[exam ? 'exam' : 'simple'][step]}</p>}
             </>}
           </header>
-          <RefrigerationVisual topic={current.id} {...{ row, onRow: setRow, full, lens, T, sfx }} />
+          <RefrigerationVisual topic={current.id} stageSurface="sheet" {...{ row, onRow: setRow, full, lens, T, sfx }} />
+          {step !== 1 && <p className={`kelvin-type-callout px-1 ${T.sub}`}>{WORKED_CASE_NOTES[exam ? 'exam' : 'simple'][step]}</p>}
           {step === 0 && <p className={`kelvin-type-callout px-1 ${T.sub}`}>
             Pressure rises at the compressor and drops at the metering device, before the refrigerant reaches the indoor coil. That’s where we’ll check low-side pressure next.
           </p>}

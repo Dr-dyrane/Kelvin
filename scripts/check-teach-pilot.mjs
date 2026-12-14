@@ -78,6 +78,18 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
           && edge.blur.includes('blur') && edge.footerOverlap>=19 && edge.footerBlur.includes('blur'), name + ' moving content fades under the pinned header ' + JSON.stringify(edge));
       }
     };
+    const checkArtSurface = async view => {
+      const surface = view.getByRole('region',{name:'Live cycle and gauge manifold'});
+      assert.deepEqual(await surface.evaluate(el=>{
+        const plane=el.querySelector('[data-study-art-light]');
+        const note=el.querySelector('[aria-live="polite"]');
+        return {plate: getComputedStyle(el).backgroundColor, artOnly: !!plane && !plane.contains(note),
+          readingUnderArt: plane?.nextElementSibling===note, lighting: getComputedStyle(plane).backgroundImage.includes('radial-gradient'),
+          clearContrast: document.documentElement.dataset.kelvinAppearance!=='contrast' ||
+            getComputedStyle(plane).getPropertyValue('--kelvin-illustration-strength').trim()==='0%'};
+      }), {plate:'rgba(0, 0, 0, 0)', artOnly:true, readingUnderArt:true, lighting:true, clearContrast:true},
+        'The shared Lab treatment lights only the figure and keeps reading off the plate');
+    };
     const title='From loop to gauges';
     const guide=view(title);
     await button('Start basics').waitFor();
@@ -110,6 +122,7 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await button('Cycle, chart & gauges').focus();
     await button('Cycle, chart & gauges').press('Enter');
     await guide.getByRole('group',{name:/Vapor-compression loop/}).waitFor();
+    await checkArtSurface(guide);
     await layout(title);
     await guide.getByText('Cooling check · 1 of 3',{exact:true}).waitFor();
     const caseTitle=guide.getByRole('heading',{name:'Where does the heat go?'});
@@ -159,6 +172,7 @@ for (const [width,contrast] of [[320,false],[390,false],[320,true]]) {
     await guide.getByText(/8°F subcooling/).waitFor();
     await guide.getByText(/Use microns/).waitFor();
     const dials = guide.getByRole('group',{name:/Illustrative manifold/});
+    await checkArtSurface(guide);
     const clamp = button(/Clamp-on probes/,dials);
     await clamp.focus();
     await clamp.press('Enter');
