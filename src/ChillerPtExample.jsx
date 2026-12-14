@@ -1,5 +1,6 @@
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
+import { CHILLER_CHART_REVIEW } from './chillerChartRecall.js';
 import { ESCO_PT_URL } from './escoPt2026.js';
 import { ptReferenceRows } from './ptReferenceSeries.js';
 
@@ -7,7 +8,7 @@ const R123 = ptReferenceRows('R-123');
 const examples = [80, 85].map(temp => R123.find(row => row.temp === temp));
 const [vacuum, positive] = examples.map(row => row.readings[0]);
 
-export default function ChillerPtExample({ T }) {
+export default function ChillerPtExample({ T, onExampleMiss }) {
   return <StudyDisclosure T={T} label="Read the R-123 chart">
     <section aria-label="Worked chiller chart example" className="kelvin-study-flow">
       <p className="kelvin-type-body">Find the temperature row, follow it to R-123, then check the unit before reading the number.</p>
@@ -20,7 +21,7 @@ export default function ChillerPtExample({ T }) {
         </tr>)}</tbody>
       </table>
       <p className={`kelvin-type-callout ${T.sub}`}>At 80°F, the chart shows {vacuum.raw}: {vacuum.reading.label}, below atmospheric pressure. Don’t read it as positive psig. This is a saturation reading, not a recovery target.</p>
-      <LessonTransferCheck T={T}
+      <LessonTransferCheck T={T} onMiss={onExampleMiss ? () => onExampleMiss(CHILLER_CHART_REVIEW.id) : undefined}
         prompt="Now find 85°F. What reading does the R-123 column give you?"
         options={[[false, positive.raw + ' in Hg vacuum'], [true, positive.reading.label]]}
         explanation={`At 85°F, the entry has no Hg marker, so it is ${positive.reading.label}, above atmospheric pressure.`} />

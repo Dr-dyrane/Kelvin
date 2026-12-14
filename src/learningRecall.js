@@ -2,6 +2,7 @@
 import { BASICS_ROUTE, basicsLookup, basicsRecallId } from './refrigerationBasics.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
+import { CHILLER_CHART_REVIEW } from './chillerChartRecall.js';
 
 const item = (prompt, right, wrong, why) => ({ prompt, right, wrong, why });
 const lookup = basicsLookup(55, [50, 55, 60]);
@@ -38,6 +39,7 @@ export const TYPE_DELAYED = {
 export const typeRecallId = id => 'type-lesson:' + id;
 export const learningRecallTopics = Object.freeze(Object.fromEntries([
   [typeRecallId(SIGHT_GLASS_REVIEW.id), { title: SIGHT_GLASS_REVIEW.title, section: 'Type II', item: SIGHT_GLASS_REVIEW.check }],
+  [typeRecallId(CHILLER_CHART_REVIEW.id), { title: CHILLER_CHART_REVIEW.title, section: 'Type III', item: CHILLER_CHART_REVIEW.check }],
   ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id] }]),
   ...Object.entries(UNIVERSAL_LESSONS).flatMap(([section, { lessons }]) => lessons.map(({ id, title }) =>
     [typeRecallId(id), { title, section, item: TYPE_DELAYED[id] }])),

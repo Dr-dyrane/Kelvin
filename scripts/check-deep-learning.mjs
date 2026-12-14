@@ -10,6 +10,7 @@ import { getUniversalReview } from '../src/universalReview.js';
 import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
 import { typeRecallId } from '../src/learningRecall.js';
 import { SIGHT_GLASS_REVIEW } from '../src/sightGlassRecall.js';
+import { CHILLER_CHART_REVIEW } from '../src/chillerChartRecall.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
@@ -625,6 +626,65 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeThreeChartRecall(){
+      const lesson=view('Types I–III lessons');
+      const {id: topic, title, check}=CHILLER_CHART_REVIEW;
+      const id=typeRecallId(topic), legacy=typeRecallId('type3-recover');
+      const recall=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),NEXT_DAY_RECALL_KEY);
+      const scores=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>/score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+      const startScores=await scores();
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type III ·/,lesson);
+      await click(/^Twenty-five on which scale/,lesson);
+      await click('Recover the remaining vapor to the target',lesson);
+      const chartTitle='Read the R-123 chart';
+      await button(chartTitle,lesson).press('Enter');
+      const sheet=view(chartTitle);
+      await sheet.getByRole('table').getByText('80°F',{exact:true}).waitFor();
+      await click('0.9 psig',sheet);
+      await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
+      assert.equal((await recall())[id],undefined);
+      await click('0.9 in Hg vacuum',sheet);
+      await page.waitForFunction(({key,id})=>Boolean(JSON.parse(localStorage.getItem(key)||'{}')[id]),{key:NEXT_DAY_RECALL_KEY,id});
+      const record=(await recall())[id];
+      assert.equal(record.used,0);
+      assert.equal((await recall())[legacy],undefined,'The chart miss does not replace the units review');
+      await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await fit(sheet,'Type III chart interpretation');
+      await close(sheet);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Read the R-123 chart');
+      await close(lesson,'Close Universal lessons');
+      const study=view('My Study');
+      const openStudy=async()=>{
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await click('Study menu');await click(/^My Study/,view('Study menu'));await study.waitFor();
+      };
+      await openStudy();
+      assert.equal(await button(/^Memory checks/,study).count(),0,'The new review is not due the same day');
+      await close(study);
+      await page.evaluate(({key,id,earlier})=>{
+        const data=JSON.parse(localStorage.getItem(key));data[id]=earlier;localStorage.setItem(key,JSON.stringify(data));
+      },{key:NEXT_DAY_RECALL_KEY,id,earlier:recordRecallMiss({},id,record.at-2*86400000)[id]});
+      await page.reload();await insets();
+      await openStudy();
+      await click(/^Memory checks/,study);
+      await click(title+' · Type III',view('Memory checks'));
+      const review=view('Memory check');
+      await review.getByRole('heading',{name:check.prompt,exact:true}).waitFor();
+      await click(check.wrong,review);
+      await review.getByRole('status').getByText(/25 mm Hg absolute/).waitFor();
+      await click('Review this topic',review);
+      const teaching=view('Review topic');
+      await teaching.getByRole('heading',{name:title,exact:true}).waitFor();
+      await teaching.getByText(/EPA evacuation table answers a different question/).waitFor();
+      await fit(teaching,'Chart or recovery rule teaching');
+      await click('Back to memory check result',teaching);
+      await click('Done',review);
+      await study.waitFor();
+      assert.equal((await recall())[id].used,1);
+      assert.deepEqual(await scores(),startScores,'This recall leaves mastery and scores unchanged');
+    }
+
     async function typeThreeRecovery(){
       const lesson=view('Types I–III lessons');
       await launch('Types I–III and Universal','Types I–III lessons');
@@ -700,6 +760,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III recovery',typeThreeRecovery],
+      ['Type III chart recall',typeThreeChartRecall],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

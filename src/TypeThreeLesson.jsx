@@ -20,7 +20,7 @@ function ChillerStepArt({ T, lessonId, shown, pressure }) {
   </div>;
 }
 
-export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
+export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset, onExampleMiss }) {
   const promptId = useId(), exampleId = useId();
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
   const guide = TYPE_THREE_GUIDES[item.id];
@@ -56,7 +56,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
       </div>
       {item.id === 'type3-recover' && <ChillerRecoveryExample T={T} />}
-      {item.id === 'type3-recover' && <ChillerPtExample T={T} />}
+      {item.id === 'type3-recover' && <ChillerPtExample T={T} onExampleMiss={onExampleMiss} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
       {item.id === 'type3-freeze' && <StudyDisclosure T={T} fadeEdges label={CHILLER_CHARGE_EXAMPLE.title}>
