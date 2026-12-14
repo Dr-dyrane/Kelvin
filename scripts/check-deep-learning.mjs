@@ -313,7 +313,15 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await launch('Types I–III and Universal','Types I–III lessons');
       await click(/^Type I ·/,lesson);
       await click(/^Where does the gas go/,lesson);
-      await click('Compare a working and stopped compressor',lesson);
+      await button('Compare a working and stopped compressor',lesson).press('Enter');
+      await page.waitForFunction(() => document.activeElement?.textContent === 'Compare targets');
+      const pair=lesson.getByRole('region',{name:'Compressor comparison'}).locator('dl');
+      assert.deepEqual(await pair.locator('dd').allTextContents(),['90%','80%']);
+      assert.ok(await pair.evaluate(el => {
+        const scroll=el.closest('[data-kelvin-sheet-scroll]');
+        const results = Array.from(el.querySelectorAll('dd'));
+        return results.every(result => result.getBoundingClientRect().top >= scroll.getBoundingClientRect().top && result.getBoundingClientRect().bottom <= scroll.getBoundingClientRect().bottom - 6);
+      }), 'Both worked outcomes should appear above the lesson footer before scrolling');
       const worked=lesson.getByRole('region',{name:'Worked recovery equipment example'});
       await worked.getByText(/evacuating air and moisture after recovery/).waitFor();
       await fit(lesson,'Type I equipment lesson');

@@ -101,28 +101,32 @@ function TypeOneWorkedCase({ T, example }) {
   </section>;
 }
 
-function RecoveryAccess({ T }) {
-  return <section aria-label="Compressor comparison" className="space-y-2">
-    <h3 className="kelvin-type-headline">Same recovery machine, different fridge</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>Suppose the certified recovery machine was made in 2020. To choose the percentage target, now check whether the fridge’s compressor works.</p>
-    <ul className="kelvin-identity-group kelvin-sheet-directory">
-      {TYPE_ONE_RECOVERY_CASES.map(({ id, label, ports, target, why }) => (
-        <li key={id} className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 px-2 py-2">
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 42 42" width="34" height="34" className="shrink-0">
-            <rect x="1" y="1" width="40" height="40" rx="20" fill="var(--kelvin-inset)" />
-            <path d="M12 15h18M12 27h18" stroke="currentColor" strokeOpacity=".34" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="27" cy="15" r="4" fill={amber} />
-            {ports.length === 2 && <circle cx="15" cy="27" r="4" fill={blue} className="kelvin-mission-reveal" />}
-          </svg>
-          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            <p className="kelvin-type-row-title">{label}</p>
-            <p className={`kelvin-type-caption ${T.sub}`}>{why}</p>
-          </div>
-          <span className="kelvin-type-label shrink-0 tabular-nums">{target}</span>
-        </li>
+function RecoveryAccess({ T, headingRef }) {
+  return <section aria-label="Compressor comparison" className="kelvin-study-flow">
+    <div className="kelvin-copy-heading">
+      <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-reading-title">Compare targets</h3>
+      <p className={`kelvin-type-caption ${T.sub}`}>Certified machine · 2020</p>
+    </div>
+    <dl aria-label="Recovery targets by compressor condition" className="kelvin-identity-group kelvin-sheet-directory">
+      {TYPE_ONE_RECOVERY_CASES.map(({ id, label, ports, target }) => (
+        <div key={id} className="kelvin-identity-fact min-h-0 px-1.5 py-2">
+          <dt className="flex flex-1 min-w-0 items-center gap-2 kelvin-type-caption kelvin-weight-medium">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 42 42" width="28" height="28" className="shrink-0">
+              <rect x="1" y="1" width="40" height="40" rx="20" fill="var(--kelvin-inset)" />
+              <path d="M12 15h18M12 27h18" stroke="currentColor" strokeOpacity=".34" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="27" cy="15" r="4" fill={amber} />
+              {ports.length === 2 && <circle cx="15" cy="27" r="4" fill={blue} className="kelvin-mission-reveal" />}
+            </svg>
+            <span className="min-w-0">{label}</span>
+          </dt>
+          <dd className="kelvin-identity-value kelvin-type-label tabular-nums">{target}</dd>
+        </div>
       ))}
-    </ul>
-    <p className={`kelvin-type-callout ${T.sub}`}>With a recovery machine made before Nov 15, 1993, the percentage target is 80% either way. The 4 in Hg vacuum alternative is a separate target, not another percentage.</p>
+    </dl>
+    <div className="kelvin-copy-group">
+      {TYPE_ONE_RECOVERY_CASES.map(({ id, why }) => <p key={id} className={`kelvin-type-body ${T.sub}`}>{why}</p>)}
+      <p className={`kelvin-type-body ${T.sub}`}>With a recovery machine made before Nov 15, 1993, the percentage target is 80% either way. The 4 in Hg vacuum alternative is a separate target, not another percentage.</p>
+    </div>
     <a href={TYPE_ONE_TECHNIQUE_SOURCE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">EPA study outline ↗</a>
   </section>;
 }
@@ -213,11 +217,12 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
     {!active ? <button type="button" ref={revealTrigger} onClick={toggle}
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-3 ${T.chip}`}>{cue.reveal}</button>
       : <>
-        <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>
+        {!recovery && <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>}
         {TYPE_ONE_CASES[item.id] && <TypeOneWorkedCase T={T} example={TYPE_ONE_CASES[item.id]} />}
         {nameplate && <RefrigerantNameplates T={T} />}
         {recovery && <>
-          <RecoveryAccess T={T} />
+          <RecoveryAccess T={T} headingRef={feedback} />
+          <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? item.exam : item.learn}</p>
           <TypeOneWorkedCase T={T} example={TYPE_ONE_TOOL_EXAMPLE} />
           <StudyDisclosure T={T} label="Check which tool to use">
             <LessonTransferCheck T={T}

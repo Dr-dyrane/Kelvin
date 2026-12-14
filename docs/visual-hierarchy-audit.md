@@ -236,3 +236,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Core Manual notes and Topics (v346)
 - Manual notes duplicated the learning surface with a heavy source card and a framed figure; at 320px with 150% text the dense source paragraph filled the first screen. Notes now use one reading surface. The chapter title and quiet page cue lead; the compact cycle and manifold illustrations appear before the intact source paragraph, while longer tables and figure sets stay after the notes. The shop cue uses the same small icon-led structure as other study sections.
 - Removed the redundant unit-sheet subtitle. The moisture lesson uses a distinct droplet symbol rather than repeating the preceding dial. Topic destinations, progress and close-to-opener behavior are unchanged.
+
+## Type I recovery comparison · chapter detail (v349)
+- At 320px/150%, tapping Compare opened on a full-height blue prose callout; neither recovery result appeared above the footer. Both existing cases now appear together first: working compressor 90%, stopped 80%, under the certified 2020 recovery-machine context. The shared comparison list keeps each result paired with its condition without burying it beside a long paragraph.
+- The explanations, older-equipment and vacuum alternative, reference link, equipment example and source wording all remain in the lesson. No answer, deadline, recovery value, artwork, or chapter behavior changed. Keyboard reveal focuses the comparison heading.
