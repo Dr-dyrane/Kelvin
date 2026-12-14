@@ -13,7 +13,7 @@ export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack, actio
   const [row, setRow] = useState(BASICS_CASE.saturation);
   const [active, setActive] = useState(false);
   const { kind, item, domain } = lesson;
-  const cue = domain ? TYPE_TRAILS[domain].units[0].chs.find(ch => ch.id === item.id)?.identity : null;
+  const cue = item.identity ?? (domain ? TYPE_TRAILS[domain].units[0].chs.find(ch => ch.id === item.id)?.identity : null);
   const title = kind === 'basics' ? item.short : item.title;
 
   return <section className="kelvin-study-flow" aria-label={title}>

@@ -233,7 +233,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       </section>}
       {item && <section aria-labelledby={titleId} className="min-w-0 space-y-3">
         {stage === 'learn' ? (GuidedTypeLesson
-          ? <GuidedTypeLesson item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T}
+          ? <GuidedTypeLesson item={item} picked={draft?.prediction} revealed={active} lens={lens} T={T} onExampleMiss={onMiss}
               onPick={prediction => { sfx.tap(); updateDraft({ prediction, active: true }); }}
               onReset={() => { sfx.tap(); updateDraft({ prediction: null, active: false }); }} />
           : cue

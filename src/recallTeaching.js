@@ -2,8 +2,10 @@ import { BASICS_ROUTE, basicsRecallId } from './refrigerationBasics.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { typeRecallId } from './learningRecall.js';
 import { QUICK_REVIEW } from './quickReview.js';
+import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
 
 const teachingById = Object.freeze(Object.fromEntries([
+  [typeRecallId(SIGHT_GLASS_REVIEW.id), { kind:'type', domain:'type2', item:SIGHT_GLASS_REVIEW }],
   ...BASICS_ROUTE.map(item => [basicsRecallId(item.id), { kind:'basics', item }]),
   ...Object.values(UNIVERSAL_LESSONS).flatMap(({ domain, lessons }) => lessons.map(item =>
     [typeRecallId(item.id), { kind:'type', domain, item }])),

@@ -1,8 +1,9 @@
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
+import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
 
-export default function TypeTwoSightGlassExample({ T }) {
+export default function TypeTwoSightGlassExample({ T, onExampleMiss }) {
   return <StudyDisclosure T={T} label="What do the bubbles mean?">
     <section aria-label="Worked sight glass example" className="kelvin-study-flow">
       <dl className="kelvin-identity-group kelvin-sheet-directory">
@@ -18,11 +19,11 @@ export default function TypeTwoSightGlassExample({ T }) {
         </div>
       </dl>
       <p className="kelvin-type-body">On a walk-in cooler, a restriction in the drier drops the pressure enough for some liquid to boil. Bubbles show up in the window even though the amount of refrigerant hasn’t changed.</p>
-      <LessonTransferCheck T={T}
+      <LessonTransferCheck T={T} onMiss={onExampleMiss ? () => onExampleMiss(SIGHT_GLASS_REVIEW.id) : undefined}
         prompt="On another cooler, the moisture indicator reads dry, but there are bubbles. Does that prove the charge is low?"
         options={[[false, 'Yes. Dry bubbles mean a low charge.'], [true, 'No. Find what is causing the bubbles.']]}
         explanation="The dry indicator is about moisture. Bubbles can still come from a pressure drop, too little subcooling, or a low charge. Don’t add refrigerant based on bubbles alone." />
-      <a href="https://www.danfoss.com/en-us/service-and-support/case-stories/dcs/walk-in-coolers-filter-driers-and-sight-glasses/"
+      <a href="https://www.danfoss.com/en/service-and-support/case-stories/dcs/filter-driers-and-sight-glasses/"
         target="_blank" rel="noreferrer" className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Danfoss guide to filter driers and sight glasses</a>
     </section>
   </StudyDisclosure>;

@@ -7,6 +7,9 @@ import { ALL_TYPE_PRACTICE } from '../src/allTypePractice.js';
 import { EXAM_BANK } from '../src/examBank.js';
 import { UNIVERSAL_KEY, questionKey } from '../src/universalExam.js';
 import { getUniversalReview } from '../src/universalReview.js';
+import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
+import { typeRecallId } from '../src/learningRecall.js';
+import { SIGHT_GLASS_REVIEW } from '../src/sightGlassRecall.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
@@ -506,6 +509,10 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
 
     async function typeTwoSightGlass(){
       const lesson=view('Types I–III lessons');
+      const id=typeRecallId(SIGHT_GLASS_REVIEW.id);
+      const recall=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),NEXT_DAY_RECALL_KEY);
+      const scores=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>/score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+      const startScores=await scores();
       await launch('Types I–III and Universal','Types I–III lessons');
       await click(/^Type II ·/,lesson);
       await click(/^Two tanks, two jobs/,lesson);
@@ -515,13 +522,49 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await opener.focus();await opener.press('Enter');
       const sheet=view(title);
       await sheet.getByRole('region',{name:'Worked sight glass example'}).getByText(/amount of refrigerant hasn’t changed/).waitFor();
+      assert.equal((await recall())[id],undefined);
+      await click('No. Find what is causing the bubbles.',sheet);
+      assert.equal((await recall())[id],undefined,'A correct example does not queue a miss');
       await click('Yes. Dry bubbles mean a low charge.',sheet);
+      await page.waitForFunction(({ key, id }) => Boolean(JSON.parse(localStorage.getItem(key)||'{}')[id]),{key:NEXT_DAY_RECALL_KEY,id});
+      const record=(await recall())[id];
+      assert.equal(record.used,0);
       await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
       await click('No. Find what is causing the bubbles.',sheet);
       await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
       await fit(sheet,'Type II sight glass');await close(sheet);
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='What do the bubbles mean?');
       await close(lesson,'Close Universal lessons');
+
+      const openStudy=async()=>{await click('Study menu');await click(/^My Study/,view('Study menu'));await view('My Study').waitFor();};
+      await openStudy();
+      const study=view('My Study');
+      assert.equal(await button(/^Memory checks/,study).count(),0,'The new review is not due on the same day');
+      await close(study);
+      const simulatedOlder=recordRecallMiss({},id,record.at-2*86400000)[id];
+      await page.evaluate(({ key, id, earlier })=>{
+        const data=JSON.parse(localStorage.getItem(key)); data[id]=earlier; localStorage.setItem(key,JSON.stringify(data));
+      },{key:NEXT_DAY_RECALL_KEY,id,earlier:simulatedOlder});
+      await page.reload();
+      await insets();
+      await openStudy();
+      await click(/^Memory checks/,study);
+      const list=view('Memory checks');
+      await click('Read both sight-glass clues · Type II',list);
+      const review=view('Memory check');
+      await review.getByRole('heading',{name:SIGHT_GLASS_REVIEW.check.prompt,exact:true}).waitFor();
+      await click(SIGHT_GLASS_REVIEW.check.wrong,review);
+      await review.getByRole('status').getByText(/bubble-free view/).waitFor();
+      await click('Review this topic',review);
+      const teaching=view('Review topic');
+      await teaching.getByRole('heading',{name:'Read both sight-glass clues',exact:true}).waitFor();
+      await teaching.getByText(/indicator against its own wet/).waitFor();
+      await fit(teaching,'Sight-glass targeted memory lesson');
+      await click('Back to memory check result',teaching);
+      await click('Done',review);
+      await study.waitFor();
+      assert.equal((await recall())[id].used,1,'The unseen item was consumed');
+      assert.deepEqual(await scores(),startScores,'Unscored review leaves mastery and assessment scores untouched');
     }
 
     async function typeThreePurge(){

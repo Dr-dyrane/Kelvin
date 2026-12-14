@@ -1,6 +1,7 @@
 // Original later-day checks; separate from all immediate and scored items.
 import { BASICS_ROUTE, basicsLookup, basicsRecallId } from './refrigerationBasics.js';
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
+import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
 
 const item = (prompt, right, wrong, why) => ({ prompt, right, wrong, why });
 const lookup = basicsLookup(55, [50, 55, 60]);
@@ -36,6 +37,7 @@ export const TYPE_DELAYED = {
 
 export const typeRecallId = id => 'type-lesson:' + id;
 export const learningRecallTopics = Object.freeze(Object.fromEntries([
+  [typeRecallId(SIGHT_GLASS_REVIEW.id), { title: SIGHT_GLASS_REVIEW.title, section: 'Type II', item: SIGHT_GLASS_REVIEW.check }],
   ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id] }]),
   ...Object.entries(UNIVERSAL_LESSONS).flatMap(([section, { lessons }]) => lessons.map(({ id, title }) =>
     [typeRecallId(id), { title, section, item: TYPE_DELAYED[id] }])),

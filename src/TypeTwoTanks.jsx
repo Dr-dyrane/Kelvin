@@ -33,7 +33,7 @@ function VesselCutaway({ suction, revealed }) {
   </svg>;
 }
 
-export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset }) {
+export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset, onExampleMiss }) {
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
   useIso(() => {
     if (!moveFocus.current) return;
@@ -66,7 +66,7 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset 
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
         If liquid is returning from the evaporator, look for the accumulator. If liquid just left the condenser, the receiver is the storage vessel.
       </p>
-      <TypeTwoSightGlassExample T={T} />
+      <TypeTwoSightGlassExample T={T} onExampleMiss={onExampleMiss} />
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Circuit reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
       </StudyDisclosure>
