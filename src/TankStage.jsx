@@ -2,7 +2,7 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useState } from 'react';
 
 const MOTION = 'kelvin-motion-mechanism';
-const BUTTON = `min-h-11 min-w-0 flex-1 rounded-full px-3 py-2 text-xs kelvin-weight-semibold ${MOTION}`;
+const BUTTON = 'kelvin-choice-press min-h-11 min-w-0 justify-center rounded-full px-3 py-2 kelvin-type-label';
 const TARE = 16;
 const DEMO_CAPACITY = 25;
 const CUTAWAY = 'M152 89H228V193Q215 206 195 206H152Z';
@@ -54,9 +54,9 @@ function RecoveryDrawing({ T, fill }) {
       <path d="M246 89V205" stroke={ink} strokeOpacity=".26" strokeWidth="5" strokeLinecap="round"/>
       {fill > 0 && <path d={`M246 205V${level}`} stroke={fluid} strokeWidth="5" strokeLinecap="round"/>}
       <path d={`M235 ${limitY}h20`} stroke={ink} strokeWidth="2" strokeDasharray="3 3"/>
-      <text x="260" y={limitY + 4} fill={ink} fontSize="14" fontWeight="800">80%</text>
+      <text x="260" y={limitY + 4} fill={ink} fontSize="14" fontWeight="650">80%</text>
       <path d="M137 47H108l-10 13H73" stroke={ink} strokeOpacity=".64" fill="none" strokeWidth="1.6"/>
-      <text x="69" y="59" textAnchor="end" fill={ink} fontSize="13" fontWeight="850">Inlet</text>
+      <text x="69" y="59" textAnchor="end" fill={ink} fontSize="13" fontWeight="600">Inlet</text>
       <text x="69" y="75" textAnchor="end" fill={ink} fontSize="12">{cutoff ? 'Closed' : 'Open'}</text>
       <rect x="102" y="210" width="116" height="10" rx="5" fill={housing}/>
       <rect x="131" y="212" width="58" height="6" rx="3" fill={cutoff ? '#DC2626' : '#15803D'}/>
@@ -88,21 +88,21 @@ function DisposableDrawing({ T, a2l, turning, animate }) {
       <rect x="193" y="46" width="27" height="12" rx="3" fill={accent}/>
       <path d={a2l ? 'M197 49l5 6m1-6 5 6m1-6 5 6' : 'M197 55l5-6m1 6 5-6m1 6 5-6'} fill="none" stroke="#FFF" strokeWidth="1.8" strokeLinecap="round"/>
       <g key={`fitting-${a2l}-${turning}`} transform={`translate(${turning ? -16 : 0} 0)`}>
-        {animate && turning > 0 && <animateTransform attributeName="transform" type="translate" values="0 0;-16 0" keyTimes="0;1" calcMode="spline" keySplines=".2 .7 .3 1" dur=".55s" fill="freeze"/>}
+        {animate && turning > 0 && <animateTransform attributeName="transform" type="translate" values="0 0;-16 0" keyTimes="0;1" calcMode="spline" keySplines=".2 .7 .3 1" dur=".42s" fill="freeze"/>}
         <path d="M230 45h18v15h-18l-4-4v-7Z" fill={accent} stroke={ink} strokeWidth="1.5"/>
         <path d="M232 48h12m-12 8h12" stroke="#FFF" strokeWidth="1.5" strokeLinecap="round"/>
       </g>
       <circle cx="268" cy="53" r="17" fill={accent}/>
       <g key={`direction-${a2l}-${turning}`}>
-        {animate && turning > 0 && <animateTransform attributeName="transform" type="rotate" from="0 268 53" to={`${a2l ? -360 : 360} 268 53`} dur=".55s" fill="freeze"/>}
+        {animate && turning > 0 && <animateTransform attributeName="transform" type="rotate" from="0 268 53" to={`${a2l ? -360 : 360} 268 53`} dur=".42s" fill="freeze"/>}
         <path d={a2l ? 'M265 61a8.5 8.5 0 1 0-4-12m-1-5 1 5 5-1' : 'M271 61a8.5 8.5 0 1 1 4-12m1-5-1 5-5-1'} fill="none" stroke="#FFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
       </g>
-      <text x="268" y="85" textAnchor="middle" fill={ink} fontSize="12" fontWeight="850">{a2l ? 'Left-hand' : 'Right-hand'}</text>
+      <text x="268" y="85" textAnchor="middle" fill={ink} fontSize="12" fontWeight="600">{a2l ? 'Left-hand' : 'Right-hand'}</text>
       <rect x="123" y="127" width="74" height="45" rx="16" fill={accent} className={MOTION}/>
-      <text x="160" y="157" textAnchor="middle" fill="white" fontSize="23" fontWeight="900">{a2l ? 'A2L' : 'A1'}</text>
+      <text x="160" y="157" textAnchor="middle" fill="white" fontSize="23" fontWeight="700">{a2l ? 'A2L' : 'A1'}</text>
       <path d="M111 47h24" stroke={ink} strokeWidth="2" strokeDasharray="3 4"/>
       <circle cx="85" cy="47" r="20" fill={T.dark ? '#111827' : '#F8FAFC'}/>
-      <text x="70" y="83" textAnchor="middle" fill={ink} fontSize="12" fontWeight="850">{a2l ? 'Relief spring' : 'Rupture disc'}</text>
+      <text x="58" y="83" textAnchor="middle" fill={ink} fontSize="12" fontWeight="600">{a2l ? 'Relief spring' : 'Rupture disc'}</text>
       {a2l ? <path d="M85 34v3l-7 3 14 4-14 4 14 4-7 3v5" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/> : <path d="M73 47h24M85 37v20" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round"/>}
     </svg>
   );
@@ -132,57 +132,55 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
   const status = fill > 80 ? (simple ? 'Too full' : 'Overfill demonstration') : fill === 80 ? (simple ? 'Flow stops' : 'Float shutoff') : (simple ? 'Room to spare' : 'Below limit');
   const labelId = useId();
   return (
-    <section aria-label="Cylinder simulator" className={`min-w-0 space-y-3 rounded-[26px] p-3 sm:p-4 ${T.card}`}>
-      <div role="group" aria-label="Choose a cylinder simulator" className={`flex min-w-0 gap-1 rounded-full p-1 ${T.well}`}>
-        <button type="button" aria-pressed={section === 'recovery'} onClick={() => selectSection('recovery')} className={`${BUTTON} ${section === 'recovery' ? T.chipOn : ''}`}>{simple ? 'Refillable tank' : 'Recovery tank'}</button>
-        <button type="button" aria-pressed={section === 'disposable'} onClick={() => selectSection('disposable')} className={`${BUTTON} ${section === 'disposable' ? T.chipOn : ''}`}>{simple ? 'Single-use tank' : 'Disposable'}</button>
+    <section aria-label="Cylinder simulator" className="kelvin-study-flow">
+      <div role="group" aria-label="Choose a cylinder simulator" className="grid min-w-0 grid-cols-2 gap-2">
+        <button type="button" aria-pressed={section === 'recovery'} onClick={() => selectSection('recovery')} className={`${BUTTON} ${section === 'recovery' ? T.C.blue.solid : T.chip}`}>{simple ? 'Refillable tank' : 'Recovery tank'}</button>
+        <button type="button" aria-pressed={section === 'disposable'} onClick={() => selectSection('disposable')} className={`${BUTTON} ${section === 'disposable' ? T.C.blue.solid : T.chip}`}>{simple ? 'Single-use tank' : 'Disposable'}</button>
       </div>
       {section === 'recovery' ? <>
-        <div className="space-y-1">
-          <h3 className="kelvin-type-headline ">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
-          <p className={`kelvin-type-callout ${T.sub}`}>{simple ? 'Like a toilet float, the yellow arm rises with the liquid and shuts off flow.' : 'The float can trigger shutoff at 80%; verify gross cylinder weight and never rely on recovery-machine pitch.'}</p>
-        </div>
-        <div data-illustration-light={fill > 80 ? 'warm' : 'cool'} className={`min-w-0 overflow-clip rounded-[22px] px-2 pt-2 ${T.well}`}>
+        <div data-study-art-light data-illustration-light={fill > 80 ? 'warm' : 'cool'} className={`min-w-0 rounded-[22px] ${T.well}`}>
           <RecoveryDrawing T={T} fill={fill}/>
-          <div className="relative px-3 pb-1">
-            <label htmlFor={labelId} className="kelvin-weight-semibold flex flex-wrap justify-between gap-1.5 text-sm ">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
-            <input id={labelId} type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-11 w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
+        </div>
+        <div className="kelvin-copy-group">
+          <label htmlFor={labelId} className="kelvin-type-label flex flex-wrap justify-between gap-1.5">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
+          <input id={labelId} type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-11 w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
+        </div>
+        <div className="kelvin-copy-group">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h3 className="kelvin-type-reading-title">{simple ? 'Leave room to expand' : 'Recovery cylinder fill'}</h3>
+            <span className={`kelvin-type-caption rounded-full px-3 py-1 ${(fill > 80 ? T.C.red : fill === 80 ? T.C.amber : T.C.emerald).solid}`}>{status}</span>
           </div>
+          <p className={`kelvin-type-body ${T.sub}`}>{simple ? (fill > 80 ? 'Red liquid shows what happens if the cutoff is ignored.' : fill === 80 ? 'The arm reaches the dashed line and the inlet shuts.' : 'The yellow arm rises with the liquid, like a toilet float. The inlet is still open.') : (fill > 80 ? 'Overfill is shown for training only.' : fill === 80 ? 'The mechanical float has reached the simulated shutoff point.' : 'The mechanical float is below the shutoff point. It can trigger shutoff at 80%.')}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="kelvin-weight-medium text-sm ">{simple ? 'What the arm does' : 'Float status'}</span>
-          <span className={`kelvin-weight-medium rounded-full px-3 py-1 text-xs ${(fill > 80 ? T.C.red : fill === 80 ? T.C.amber : T.C.emerald).solid}`}>{status}</span>
-        </div>
-        <p className={`kelvin-type-callout ${T.sub}`}>{simple ? (fill > 80 ? 'Red liquid shows what happens if the cutoff is ignored.' : fill === 80 ? 'The arm reaches the dashed line and the inlet shuts.' : 'The yellow arm rides on the liquid; the inlet is still open.') : (fill > 80 ? 'Overfill is shown for training only.' : fill === 80 ? 'The mechanical float has reached the simulated shutoff point.' : 'The mechanical float is below the shutoff point.')}</p>
-
-        <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[18px] px-3 py-2.5 ${T.well}`}>
-          <span className="kelvin-weight-medium text-xs ">{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</span>
-          <strong className="font-mono text-lg tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</strong>
-        </div>
-        <p className={`kelvin-type-caption ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant.</p>
+        <dl className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+          <dt className={`kelvin-type-label ${T.sub}`}>{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</dt>
+          <dd className="kelvin-type-reading-title tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</dd>
+        </dl>
+        <p className={`kelvin-type-caption ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant. Never rely on recovery-machine pitch.</p>
         <StudyDisclosure T={T} label="Cylinder testing and reuse">
           <p className={`kelvin-type-caption mb-2 mt-3 ${T.sub}`}><strong>ESCO cue: 5-year hydro (&gt;15 psig).</strong> For actual service, verify the cylinder’s DOT marking and requalification interval.</p>
-          <div role="group" aria-label="Choose a refrigerant reuse path" className="flex min-w-0 gap-1">
+          <div role="group" aria-label="Choose a refrigerant reuse path" className="grid min-w-0 grid-cols-2 gap-2">
             <button type="button" aria-pressed={route === 'recycle'} className={`${BUTTON} ${route === 'recycle' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('recycle'); }}>740 · Recycle</button>
             <button type="button" aria-pressed={route === 'reclaim'} className={`${BUTTON} ${route === 'reclaim' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('reclaim'); }}>700 · Reclaim</button>
           </div>
           <p aria-live="polite" className={`kelvin-type-callout mt-2 ${T.sub}`}>{route === 'recycle' ? 'Recover → recycle to clean → reuse for the same owner. AHRI 740 is the equipment standard.' : 'Recover → EPA-certified reclaimer → verify AHRI 700 purity before resale to a new owner.'}</p>
         </StudyDisclosure>
       </> : <>
-        <div className="space-y-1">
-          <h3 className="kelvin-type-headline ">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
-          <p className={`kelvin-type-callout ${T.sub}`}>{simple ? 'Think jar lids: the regular fitting tightens one way and the red-striped one turns backward.' : 'Compare a typical A1 rupture disc and right-hand fitting with A2L pressure relief and left-hand threads.'}</p>
+        <div data-study-art-light data-illustration-light={a2l ? 'warm' : 'cool'} className={`min-w-0 rounded-[22px] ${T.well}`}>
+          <DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/>
         </div>
-        <div role="group" aria-label="Choose disposable cylinder type" className="flex min-w-0 gap-1">
+        <div role="group" aria-label="Choose disposable cylinder type" className="grid min-w-0 grid-cols-2 gap-2">
           <button type="button" aria-pressed={!a2l} className={`${BUTTON} ${!a2l ? T.C.blue.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(false); setTurning(0); }}>{simple ? 'Regular (A1)' : 'A1'}</button>
           <button type="button" aria-pressed={a2l} className={`${BUTTON} ${a2l ? T.C.red.solid : T.chip}`} onClick={() => { sfx?.tap?.(); setA2l(true); setTurning(0); }}>{simple ? 'Red stripe (A2L)' : 'A2L'}</button>
         </div>
-        <div data-illustration-light={a2l ? 'warm' : 'cool'} className={`min-w-0 overflow-clip rounded-[22px] p-2 ${T.well}`}>
-          <DisposableDrawing T={T} a2l={a2l} turning={turning} animate={animate}/>
-          <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${a2l ? T.C.red.solid : T.C.blue.solid}`}>{a2l ? (simple ? 'Watch it tighten left' : 'Show counterclockwise tightening') : (simple ? 'Watch it tighten right' : 'Show clockwise tightening')}</button>
-          <p role="status" className={`kelvin-type-caption min-h-6 px-1 pt-1.5 text-center ${T.sub}`}>{turning ? (a2l ? 'Fitting seated · Counterclockwise' : 'Fitting seated · Clockwise') : ''}</p>
+        <div className="kelvin-copy-group">
+          <button type="button" onClick={() => { sfx?.tap?.(); setTurning(value => value + 1); }} className={`${BUTTON} w-full ${T.primary}`}>{a2l ? (simple ? 'Watch it tighten left' : 'Show counterclockwise tightening') : (simple ? 'Watch it tighten right' : 'Show clockwise tightening')}</button>
+          <p role="status" className={`kelvin-type-caption ${turning ? T.sub : 'sr-only'}`}>{turning ? (a2l ? 'Fitting seated · Counterclockwise' : 'Fitting seated · Clockwise') : ''}</p>
         </div>
-        <p className={`kelvin-type-callout ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'The disc can burst to relieve pressure; the fitting tightens to the right.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
+        <div className="kelvin-copy-group">
+          <h3 className="kelvin-type-reading-title">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
+          <p className={`kelvin-type-body ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'Like a jar lid, the regular fitting tightens to the right. The disc can burst to relieve pressure.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
+        </div>
 
         <p className={`kelvin-type-caption ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>
       </>}

@@ -21,6 +21,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     page.setDefaultTimeout(6000);
     if (process.env.KELVIN_EXPLORE_CONTRAST === 'more')
       await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
+    if (only === 'Cylinder simulators') await page.addInitScript(() => {
+      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
+        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch14:{kind:'classic',step:0},ch16:{kind:'classic',step:0}}));
+    });
     if (only === 'Lesson diagrams') await page.addInitScript(() => {
       if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
         localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0},ch15:{kind:'classic',step:0}}));
@@ -646,6 +650,57 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Blue gauge: pressure (psig)',gauges);
         await button('Blue gauge: vacuum (in. Hg)',gauges).waitFor();
         await close(gauges);
+      },
+      'Cylinder simulators': async () => {
+        await tab('Path');
+        await click('Lab');
+        await pick('Choose a lab',/^Fill a tank/);
+        const sim = page.getByRole('region',{name:'Cylinder simulator'});
+        const well = sim.locator('[data-study-art-light]');
+        const fill = sim.getByRole('slider');
+        assert.equal(await well.count(),1);
+        const tank = await well.getByRole('img').boundingBox();
+        const dock = await page.getByRole('navigation',{name:'Kelvin tabs'}).boundingBox();
+        assert(tank && dock && dock.y - tank.y >= tank.height * .55,'The cutaway is visible on entry');
+        await fill.fill('80');
+        assert.equal(await fill.getAttribute('aria-valuetext'),'80 percent, Flow stops');
+        await sim.getByText('36.0 lb').waitFor();
+        await fill.press('ArrowRight');
+        await sim.getByText('Too full').waitFor();
+        await click('Single-use tank',sim);
+        await click('Red stripe (A2L)',sim);
+        await click('Watch it tighten left',sim);
+        await sim.getByRole('status').filter({hasText:'Counterclockwise'}).waitFor();
+        assert.equal(await well.locator('animateTransform').count(),narrow ? 0 : 2,'Only animate the fitting when motion is allowed');
+        await click('Refillable tank',sim);
+        assert.equal(await fill.inputValue(),'81','Changing tanks keeps the fill reading');
+        await click('Cylinder testing and reuse',sim);
+        const rules = dialog('Cylinder testing and reuse');
+        await check(rules);
+        await click('700 · Reclaim',rules);
+        await rules.getByText(/verify AHRI 700 purity/).waitFor();
+        await close(rules);
+        await click('Back to Path');
+        for (const ch of [14,16]) {
+          await click(new RegExp('^Chapter '+ch+':'));
+          await click(/^(Open|Continue|Review) lesson$/,all().last());
+          const trigger = button('Explore the diagram');
+          await trigger.tap();
+          const live = dialog('Explore the diagram');
+          await check(live);
+          const diagram = live.getByRole('region',{name:'Cylinder simulator'});
+          await diagram.locator('[data-study-art-light]').getByRole('img',{
+            name: ch === 14 ? /^Recovery cylinder cutaway/ : /^Typical A1 disposable cylinder/
+          }).waitFor();
+          const name = ch === 14 ? 'Single-use tank' : 'Refillable tank';
+          await click(name,diagram);
+          await click('Diagram',live);
+          await click('Try it',live);
+          assert.equal(await button(name,diagram).getAttribute('aria-pressed'),'true','Switching to the reference retains the live selection');
+          await close(live);
+          assert(await trigger.evaluate(el=>el===document.activeElement),'Close restores the diagram opener');
+          await click('Save and close');
+        }
       },
       'Lesson diagrams': async () => {
         await tab('Path');

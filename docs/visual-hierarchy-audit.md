@@ -161,3 +161,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Vacuum simulator artwork (v326)
 - Lab → Moisture or leak? and Chapter 15 → Explore the diagram now open on one short instruction and the same full-width illustration. The valve and trace share a single lit surface so the learner can see what pressing the valve does. The first tap target stays clear of the pump drawing at larger text sizes.
 - Legend, sample choice, and the existing diagnosis remain available without surrounding the artwork with another card. The 500 µm line, moisture band, sample behavior, practice and recovery notes are unchanged. The lesson's Diagram switch retains the live selection; closing restores focus.
+
+## Cylinder simulator artwork (v327)
+- Lab → Fill a tank and Chapters 14 and 16 now show the relevant cylinder just below the two mode controls. The fill and thread drawing each have one locally lit illustration well, with the controls and reading text on the sheet rather than nested cards.
+- The 80% line, float action, scale reading, A1/A2L fitting details and cylinder safety explanations are unchanged. The thread demo honors Reduce Motion; switching to the lesson reference and back retains the live mode. No assessment changes.
