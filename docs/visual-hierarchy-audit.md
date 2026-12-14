@@ -196,3 +196,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Saved Type quick-check identity (v335)
 - A saved Type quick check used to open under “Make the call,” losing the lesson name shown on Path. Both phases now keep the same compact lesson heading and combine Type and step in one line below. The question remains the most prominent text in the reading area; the progress indicator, Back and Close controls retain their roles.
 - Applies only to Type I–III study lessons. Named outline rows still start on the explanation; direct resume still restores the saved check and answer. Stems, choice order, grading and closed-book Proctor are unchanged.
+
+## Search recovery above a short keyboard (v336)
+- At 320 px and 150% text with a short simulated keyboard viewport, Practice wrapped behind the results area and the no-results recovery action was below the first visible screen. The four categories now fit on one line at that tested size without shrinking their touch targets; the empty state leads with “No matches” and “Start over,” with the extra tip below.
+- Verified the short viewport, all four category targets, reset and refocus, keyboard dismissal and return to the original Search control in browser simulation. Search data and destination routing were unchanged. This is not a physical iPhone keyboard test.

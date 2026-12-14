@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationButton } from './SheetNavigation.jsx';
 import { Search, X } from 'lucide-react';
-import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
+import { PhasePane } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { searchIdentity } from './studyIdentity.js';
 
@@ -79,7 +79,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             <NavigationButton direction="close" label="Close search" className={focusStyle}
               onClick={() => { inputRef.current?.blur(); dismiss(); }} />
           </div>
-          <div role="group" aria-label="Search categories" className="flex min-w-0 flex-wrap gap-1">
+          <div role="group" aria-label="Search categories" className="kelvin-search-categories flex min-w-0 flex-wrap">
             {scopes.map((value) => (
               <button key={value} type="button" aria-pressed={scope === value}
                 onClick={() => { sfx.tap(); setScope(value); }}
@@ -103,12 +103,11 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             ))}
           </ul>
         ) : (
-          <div className="kelvin-copy-group px-1 py-3">
-            <StudyBlockHeading T={T} identity="search" compact quiet titleClass="kelvin-type-headline" title="No matches">
-              <p className={`kelvin-type-callout ${T.sub}`}>Try a shorter search or another category.</p>
-            </StudyBlockHeading>
+          <div className="kelvin-search-empty">
+            <h2 className="kelvin-type-headline">No matches</h2>
             <button type="button" onClick={resetLookup}
-              className={`kelvin-choice-press kelvin-type-label w-fit min-h-11 rounded-full px-3 ${T.chip}`}>Start a new search</button>
+              className={`kelvin-choice-press kelvin-type-label w-fit min-h-11 rounded-full px-2 ${T.chip}`}>Start over</button>
+            <p className={`kelvin-type-callout ${T.sub}`}>Try a shorter search or another category.</p>
           </div>
         )}
       </PhasePane>

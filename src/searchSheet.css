@@ -25,3 +25,27 @@
     overflow: hidden;
   }
 }
+
+@layer components {
+  .kelvin-search-categories { gap: .25rem; }
+  .kelvin-search-categories .kelvin-study-tool { min-inline-size: 44px; }
+  .kelvin-search-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kelvin-gap-context);
+    padding-inline: .25rem;
+  }
+  .kelvin-search-empty > p { flex-basis: 100%; }
+  /* Keep the keyboard-visible filter row compact without reducing hit areas.
+     It can still wrap when custom text sizing requires more space. */
+  @media (width <= 360px) {
+    .kelvin-search-sheet .kelvin-search-categories { gap: 2px; }
+    .kelvin-search-sheet .kelvin-search-categories .kelvin-study-tool {
+      flex: 1 0 auto;
+      padding-inline: .125rem;
+      font-size: var(--kelvin-size-caption);
+    }
+  }
+}

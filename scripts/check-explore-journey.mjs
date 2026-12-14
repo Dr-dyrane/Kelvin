@@ -298,7 +298,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await click('Gases', search);
         await field.fill('no-such-kelvin-topic');
         await search.getByText('No matches', {exact:true}).waitFor();
-        await click('Start a new search', search);
+        await click('Start over', search);
         await page.waitForFunction(() => document.activeElement?.getAttribute('type') === 'search');
         assert.equal(await button('All',search).getAttribute('aria-pressed'),'true');
         assert.equal(await field.inputValue(), '');
