@@ -217,12 +217,13 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
       {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>}
     </div>
   );
-  return (
-    <section aria-label="Live cycle and gauge manifold" className={unframed ? `kelvin-study-flow w-full ${surface === 'canvas' ? 'kelvin-lab-cycle' : ''}`
-      : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
-      {!fixedView && !exam && <p className={`kelvin-cycle-intro kelvin-type-callout ${T.sub}`}>{view === 'loop'
+  const intro = !fixedView && !exam && <p className={`kelvin-cycle-intro kelvin-type-callout ${T.sub}`}>{view === 'loop'
         ? (unframed ? 'Cooling carries room heat outside.' : 'Think of refrigerant as a heat shuttle: it picks up room heat and drops it outside.')
-        : (unframed ? 'Dials read pressure. Clips read pipe temperature.' : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.')}</p>}
+        : (unframed ? 'Dials read pressure. Clips read pipe temperature.' : 'The dials read pressure inside the pipes; the clips feel temperature on the outside.')}</p>;
+  return (
+    <section aria-label="Live cycle and gauge manifold" className={unframed ? `kelvin-study-flow w-full ${surface === 'canvas' ? 'kelvin-lab-cycle' : 'kelvin-lesson-cycle'}`
+      : `min-w-0 w-full space-y-3 rounded-[28px] p-3 sm:p-4 ${guide ? T.sheetCard : T.card}`}>
+      {surface !== 'sheet' && intro}
       {!fixedView && <div className={unframed ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
         <button type="button" aria-pressed={view === 'loop'} onClick={() => {
           if (view !== 'loop') { gaugeTurn.cancel(); fanTurn.play(-1, true); session(() => { setActivation(0); setView('loop'); }); }
@@ -247,6 +248,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
         )}
         {!unframed && note}
       </div>
+      {surface === 'sheet' && intro}
       {unframed && note}
       <div className="flex flex-wrap items-center gap-2">
         {view === 'loop' && !guide && <button type="button" aria-pressed={divided} onClick={() => session(() => setDivided(!divided))}

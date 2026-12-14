@@ -228,3 +228,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Saved Reels shortcut hands off focus to the feed (v343)
 - The Saved shortcut in Study previously opened the right feed but put keyboard focus back on Study menu. Focus now lands on the Saved Reels region; when it is empty, the next Tab reaches Browse all reels.
 - The existing save and unsave interactions, empty state, and path back via Study menu remain the same.
+
+## Core reading and live loop hierarchy (v344)
+- Compared Chapter 5 and its live diagram at 320px with 150% text in Light and 390px in Dark. The old reading put the source and a standalone audio row ahead of the title and pushed part of its drawing below the footer; the live sheet put a paragraph before the controls and cropped the opening loop at 320px.
+- Reading now leads with the full-width title, places its source and optional audio together, and shows the illustration before supporting copy. The Chapter 5/7 live sheet follows the compact Lab hierarchy: controls, full drawing, then the existing explanation. The reference diagram, selected part, voice, and lesson behavior are unchanged.

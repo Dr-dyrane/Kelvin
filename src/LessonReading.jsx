@@ -13,14 +13,16 @@ export function LessonReading({ chapter, beat, lens, T, visual = true }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <ReadingLead key={narration} title={title} hook={hook} chapter={chapter} narration={narration} T={T} />
-    {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
+    <ReadingLead key={narration} title={title} hook={hook} chapter={chapter} narration={narration} T={T}>
+      {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
+    </ReadingLead>
   </section>;
 }
 
-function ReadingLead({ title, hook, chapter, narration, T }) {
+function ReadingLead({ title, hook, chapter, narration, T, children }) {
   const [caption, setCaption] = useState(null);
   return <header className="kelvin-reading-lead kelvin-copy-group">
+    <h2 className="kelvin-type-title kelvin-weight-medium">{title}</h2>
     <div className="kelvin-reading-meta">
       <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
       <StudyNarration id={narration} T={T} label="Read aloud" onCaption={setCaption} control={({ active, text, toggle }) =>
@@ -30,7 +32,7 @@ function ReadingLead({ title, hook, chapter, narration, T }) {
         </button>
       } />
     </div>
-    <h2 className="kelvin-type-title kelvin-weight-medium">{title}</h2>
+    {children}
     <p className="kelvin-type-body">{hook}</p>
     {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
     {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}

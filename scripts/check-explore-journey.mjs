@@ -902,10 +902,21 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         }
         await click(/^Chapter 5:/);
         await click(/^(Open|Continue|Review) lesson$/,all().last());
+        const reading = page.locator('.kelvin-reading-lead');
+        assert.equal(await reading.locator(':scope > :first-child').evaluate(el => el.tagName), 'H2', 'Lesson title leads the reading');
+        assert(await reading.locator('.kelvin-reading-figure').evaluate(el =>
+          Boolean(el.compareDocumentPosition(el.parentElement.querySelector('.kelvin-type-body')) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        'The opening illustration is shown before the supporting paragraph');
         const trigger = button('Explore the diagram');
         await trigger.tap();
         const sheet = dialog('Explore the diagram');
         await check(sheet);
+        assert(await sheet.locator('[data-study-art-light]').first().evaluate(el => {
+          const intro = el.parentElement.querySelector('.kelvin-cycle-intro');
+          const drawing = el.querySelector('svg').getBoundingClientRect();
+          return Boolean(el.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING)
+            && drawing.bottom <= el.closest('dialog').getBoundingClientRect().bottom - 8;
+        }), 'The first screen fits the whole live loop before its supporting copy');
         assert.equal(await sheet.getAttribute('data-fade-edges'),'true');
         const condenser = button(/Condenser/,sheet);
         await condenser.press('Enter');
