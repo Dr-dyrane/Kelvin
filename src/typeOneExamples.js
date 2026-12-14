@@ -10,8 +10,13 @@ export const TYPE_ONE_STATIC_EXAMPLE = Object.freeze({
   title: 'Wait for the readings to settle',
   label: 'Worked pressure and temperature example',
   rows: [
-    ['Too soon to compare', 'A recovery cylinder marked R-134a has just come in from a hot truck. Its temperature and pressure are still changing. The chart can’t tell you much yet.'],
-    ['Compare like with like', `The cylinder contains one known refrigerant (${gas}), with both liquid and vapor present. Once it settles at ${temperature}°F and both readings are steady, the chart shows ${chartPressure} psig but the gauge reads ${measured} psig.`],
+    ['Too soon to compare', 'This recovery cylinder just came off a hot truck. Its temperature and pressure are still changing. Wait before using the chart.'],
+    ['Compare like with like', `Once both readings hold steady, use the chart for the known refrigerant: ${gas}. The cylinder contains both liquid and vapor.`],
+  ],
+  readings: [
+    ['Steady temperature', `${temperature}°F`],
+    ['Chart', `${chartPressure} psig`],
+    ['Gauge', `${measured} psig`],
   ],
   detail: 'The mismatch can be a clue that air or another contaminant is present, not proof of what’s inside. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
   source: `${ESCO_PT_URL}#page=1`,

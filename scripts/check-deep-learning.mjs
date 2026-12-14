@@ -25,11 +25,15 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try {
+    if (process.env.KELVIN_DEEP_CONTRAST) await page.addInitScript(()=>{
+      localStorage.setItem('kelvin_theme_v41','"tinted"');
+    });
     await page.goto(origin);
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     if(narrow){await context.setOffline(true);await page.reload();}
     const insets=()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow?'font-size:150% !important;':''}}`});
     await insets();
+    if (process.env.KELVIN_DEEP_CONTRAST) await page.waitForFunction(()=>document.documentElement.dataset.kelvinAppearance==='contrast');
     const view=name=>page.getByRole('dialog',{name,exact:typeof name==='string'});
     const native=()=>page.locator('dialog[open]').last();
     const button=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'});
@@ -325,13 +329,23 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const pressureOpener=button('When pressure doesn’t match',lesson);
       await pressureOpener.focus();await pressureOpener.press('Enter');
       const pressure=view('When pressure doesn’t match');
-      await pressure.getByText(/86\.7 psig/).waitFor();
+      const readings=pressure.locator('dl[aria-label="Stable cylinder readings"]');
+      await readings.waitFor();
+      assert.deepEqual(await readings.locator('dd').allTextContents(),['80°F','86.7 psig','101 psig']);
+      assert.equal(await pressure.getAttribute('data-fade-edges'),'true');
+      const check=pressure.getByRole('heading',{name:'Try a different cylinder'});
+      assert(await check.evaluate(el=>Boolean(el.compareDocumentPosition(el.closest('dialog').querySelector('dl[aria-label="Stable cylinder readings"]') ) & Node.DOCUMENT_POSITION_PRECEDING)),
+        'Show the settled comparison before the fresh check');
       await click('Yes. The pressure is already on the gauge.',pressure);
       await pressure.getByRole('status').filter({hasText:/Not quite/}).waitFor();
       await click('No. Wait for temperature and pressure to stabilize.',pressure);
       await pressure.getByRole('status').filter({hasText:/Right/}).waitFor();
       await fit(pressure,'Type I cylinder comparison');await close(pressure);
       await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'When pressure doesn’t match');
+      await click('Recovery targets',lesson);
+      const targets=view('Recovery targets');
+      assert.deepEqual(await targets.locator('dd').allTextContents(),['80%','90%','80%','4 in Hg vacuum']);
+      await fit(targets,'Type I recovery targets');await close(targets);
       await click('Back to section',lesson);
       await click(/^Where does the gas go/,lesson);
       await worked.waitFor();
@@ -357,6 +371,10 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await transfer.getByRole('status').filter({hasText:/Right/}).waitFor();
       await fit(transfer,'Type I refrigerant swap');await close(transfer);
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Check a refrigerant swap');
+      await click('Why heat still matters',lesson);
+      const heat=view('Why heat still matters');
+      await heat.getByRole('heading',{name:'Not flammable doesn’t mean safe to heat'}).waitFor();
+      await fit(heat,'Type I heat example');await close(heat);
       await close(lesson,'Close Universal lessons');
     }
 

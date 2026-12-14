@@ -132,3 +132,7 @@ For each affected view, record the visible response and user control, not the nu
 - The first refrigeration lesson’s live diagram and Lab’s cycle share the flatter Cycle/Gauges treatment: the illustration has a single background and the explanation has room directly below it. Lesson diagrams scroll behind the same soft edge used in the field guides.
 - Standalone figures and manual figures opened from the lesson diagram panel share the figure layout. Ozone and Safety classes keep their illustration, selectors and all teaching steps without another reading card. Bubble & dew keeps the colored table and current reading.
 - The chart data, drawings, diagram interactions, and assessments are unchanged. Switching from the live lesson diagram to the manual figure and back retains the live selection.
+
+## Type I recovery and safety examples (v320)
+- Checked the pressure-mismatch, recovery-target and heat-safety sheets at narrow and regular phone widths. Worked explanations sit directly on the sheet. The solid data surface is reserved for the three settled cylinder readings, so chart and gauge values are easy to compare.
+- The new cylinder prompt comes after the complete worked example and is still unscored. Recovery targets use quiet, separated rows with a clear distinction between percentages and the vacuum alternative. The same soft sheet edges are used on the longer examples. Source links, numerical values and existing answer feedback remain intact.

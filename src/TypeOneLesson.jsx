@@ -80,17 +80,24 @@ function TypeOneDiagram({ id, active }) {
 }
 
 function TypeOneWorkedCase({ T, example }) {
-  return <section aria-label={example.label} className={`kelvin-copy-group rounded-2xl p-3 ${T.well}`}>
-    <h3 className="kelvin-type-headline">{example.title}</h3>
-    <dl className="space-y-2 kelvin-type-callout">
-      {example.rows.map(([label, note]) => <div key={label}>
+  return <section aria-label={example.label} className="kelvin-study-flow">
+    <h3 className="kelvin-type-reading-title">{example.title}</h3>
+    <dl className="kelvin-study-flow">
+      {example.rows.map(([label, note]) => <div key={label} className="kelvin-copy-group">
         <dt className="kelvin-type-label">{label}</dt>
-        <dd className={T.sub}>{note}</dd>
+        <dd className={`kelvin-type-body ${T.sub}`}>{note}</dd>
       </div>)}
     </dl>
-    {example.detail && <p className={`kelvin-type-callout ${T.sub}`}>{example.detail}</p>}
+    {example.readings && <dl aria-label="Stable cylinder readings"
+      className={`kelvin-identity-group rounded-2xl p-1 ${T.well}`}>
+      {example.readings.map(([label, value]) => <div key={label} className="kelvin-identity-fact">
+        <dt className="kelvin-identity-row-label kelvin-type-label">{label}</dt>
+        <dd className="kelvin-identity-value kelvin-type-label tabular-nums">{value}</dd>
+      </div>)}
+    </dl>}
+    {example.detail && <p className={`kelvin-type-body ${T.sub}`}>{example.detail}</p>}
     {example.source && <a href={example.source} target="_blank" rel="noreferrer"
-      className="inline-flex min-h-11 items-center underline kelvin-type-caption">{example.sourceName}</a>}
+      className="inline-flex min-h-11 items-center underline underline-offset-4 kelvin-type-caption">{example.sourceName}</a>}
   </section>;
 }
 
@@ -165,7 +172,7 @@ function RefrigerantNameplates({ T }) {
           explanation="HFC-134a and R-134a name the same refrigerant. R-12 is CFC-12. A label identifies the specified refrigerant; it isn’t permission to swap one for another." />
       </section>
     </StudyDisclosure>
-    <StudyDisclosure T={T} label="Why heat still matters" shortcut="safety">
+    <StudyDisclosure T={T} fadeEdges label="Why heat still matters" shortcut="safety">
       <TypeOneWorkedCase T={T} example={TYPE_ONE_HEAT_EXAMPLE} />
     </StudyDisclosure>
     <a href={TYPE_ONE_NAMEPLATE_GUIDE} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline kelvin-type-caption">See EPA label examples ↗</a>
@@ -173,9 +180,9 @@ function RefrigerantNameplates({ T }) {
 }
 
 function RecoveryTargets({ T }) {
-  return <StudyDisclosure T={T} label="Recovery targets">
-    <p className={`kelvin-type-callout ${T.sub}`}>Use the manufacture date of the recovery machine, not the fridge.</p>
-    <dl className="kelvin-identity-group kelvin-sheet-directory">
+  return <StudyDisclosure T={T} fadeEdges label="Recovery targets">
+    <p className={`kelvin-type-body ${T.sub}`}>Use the manufacture date of the recovery machine, not the fridge.</p>
+    <dl className="kelvin-identity-group">
       {TYPE_ONE_RECOVERY.map(([date, condition, value]) => <div key={date + condition} className="kelvin-identity-fact">
         <dt className="kelvin-identity-row-label">
           <span className="block kelvin-type-row-title">{date}</span>
@@ -219,12 +226,15 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
               explanation="A vacuum pump removes air and moisture after recovery. Certified equipment captures the refrigerant before you open the circuit." />
           </StudyDisclosure>
           <RecoveryTargets T={T} />
-          <StudyDisclosure T={T} label="When pressure doesn’t match" shortcut="ptTable">
+          <StudyDisclosure T={T} fadeEdges label="When pressure doesn’t match" shortcut="ptTable">
             <TypeOneWorkedCase T={T} example={TYPE_ONE_STATIC_EXAMPLE} />
-            <LessonTransferCheck T={T}
-              prompt="A labeled recovery cylinder contains liquid and vapor. It just came out of cold storage, and the gauge is still climbing. Can you use the chart to decide whether the refrigerant is contaminated yet?"
-              options={[[false, 'Yes. The pressure is already on the gauge.'], [true, 'No. Wait for temperature and pressure to stabilize.']]}
-              explanation="The chart describes refrigerant at equilibrium. While the cylinder warms, the measured temperature can differ from the refrigerant temperature. Compare only once both readings are steady; a mismatch is a clue, not an identification." />
+            <section aria-label="Try a different cylinder" className="kelvin-study-section kelvin-study-flow">
+              <h3 className="kelvin-type-reading-title">Try a different cylinder</h3>
+              <LessonTransferCheck T={T}
+                prompt="A labeled recovery cylinder contains liquid and vapor. It just came out of cold storage, and the gauge is still climbing. Can you use the chart to decide whether the refrigerant is contaminated yet?"
+                options={[[false, 'Yes. The pressure is already on the gauge.'], [true, 'No. Wait for temperature and pressure to stabilize.']]}
+                explanation="The chart describes refrigerant at equilibrium. While the cylinder warms, the measured temperature can differ from the refrigerant temperature. Compare only once both readings are steady; a mismatch is a clue, not an identification." />
+            </section>
           </StudyDisclosure>
         </>}
         {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
