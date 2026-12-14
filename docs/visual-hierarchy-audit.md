@@ -220,3 +220,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Missed-question practice returns to My Study (v341)
 - Closing or finishing Retry missed questions from My Study now returns to the same study panel and keeps its parent navigation. If the retry is still available, focus returns to that row; if the last miss was cleared, it goes to the next study action.
 - The existing missed-only question selection, feedback, and answer persistence remain intact. Normal Drills and closed-book Proctor keep their existing exits and behavior.
+
+## Due lesson reviews return to My Study (v342)
+- Closing or finishing a due lesson review now restores My Study and its parent. Focus returns to Lessons due if it remains available, or to the next study action if that was the last lesson.
+- The question, explanation, review schedule, and direct Path and Drills entry are unchanged.

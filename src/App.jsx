@@ -114,6 +114,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [result, setResult] = useState(null);
   const [reviewId, setReviewId] = useState(null);
   const reviewOpener = useRef(null);
+  const reviewStudyReturn = useRef(null);
   const [reviewPick, setReviewPick] = useState(null);
   const [deferred, setDeferred] = useState([]);
   const [nowMs, setNowMs] = useState(Date.now);
@@ -383,10 +384,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     manualOpener.current = opener;
     setVerbatimCh(chapter);
   }
-  function openRecall(chapter, opener) {
+  function openRecall(chapter, opener, studyReturn = null) {
     if (!chapter) return;
     sfx.tap();
     reviewOpener.current = opener;
+    reviewStudyReturn.current = studyReturn;
     setReviewId(chapter.id);
     setReviewPick(null);
   }
@@ -409,6 +411,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (reviewPick === null && reviewId && !deferred.includes(reviewId)) setDeferred(prior => [...prior, reviewId]);
     setReviewId(null);
     setReviewPick(null);
+    const returnTo = reviewStudyReturn.current;
+    reviewStudyReturn.current = null;
+    if (returnTo) restoreStudyReturn(returnTo);
   }
   function openSearch(event) {
     searchLaunch.current = event?.currentTarget ?? document.activeElement;
@@ -725,9 +730,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (typeTrail) openTypeMission({ currentTarget: opener });
     else openMission({ currentTarget: opener });
   }
-  function reviewFromHub() {
+  function reviewFromHub(event) {
+    const chapter = reviewQueue.lessons[0];
+    if (!chapter) return;
+    const returnTo = captureStudyReturn(event, 'lessonsDue');
     closeHub();
-    openRecall(reviewQueue.lessons[0], hubOpener.current);
+    openRecall(chapter, null, returnTo);
   }
   function missedFromHub(event) {
     const returnTo = captureStudyReturn(event, 'missedQuestions');
