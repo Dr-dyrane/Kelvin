@@ -7,11 +7,14 @@ const RECORDS = [
 ];
 
 export default function TypeTwoRecordsExample({ T }) {
-  return <StudyDisclosure T={T} label="Who keeps the repair records?">
+  return <StudyDisclosure T={T} fadeEdges label="Who keeps the repair records?">
     <section aria-label="Worked leak records example" className="kelvin-study-flow">
-      <p className="kelvin-type-body">A contractor inspects and verifies repairs on a grocery rack with 90 lb of R-22. The contractor gives the documentation to the store’s owner or operator when each service ends. The owner or operator keeps the inspection and test records for at least three years, on paper or electronically.</p>
-      <dl className="kelvin-identity-group kelvin-sheet-directory">
-        {RECORDS.map(([label, detail]) => <div key={label} className="min-w-0 space-y-1 px-3 py-2">
+      <header className="kelvin-copy-group">
+        <h3 className="kelvin-type-reading-title">The owner or operator keeps them</h3>
+        <p className={`kelvin-type-body ${T.sub}`}>On a grocery rack with 90 lb of R-22, the contractor hands over the records when each service ends. The owner or operator keeps the inspection and test records for at least three years, on paper or electronically.</p>
+      </header>
+      <dl aria-label="Records to keep" className="kelvin-study-flow">
+        {RECORDS.map(([label, detail]) => <div key={label} className="kelvin-copy-group">
           <dt className="kelvin-type-label">{label}</dt>
           <dd className={`kelvin-type-caption ${T.sub}`}>{detail}</dd>
         </div>)}

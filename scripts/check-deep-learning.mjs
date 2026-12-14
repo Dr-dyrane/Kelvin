@@ -416,6 +416,9 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const opener=button(title,lesson);
       await opener.focus();await opener.press('Enter');
       const sheet=view(title);
+      await sheet.getByRole('heading',{name:'Every three months',exact:true}).waitFor();
+      assert.equal(await sheet.locator('dl[aria-label="Inspection schedules by appliance"] > div').count(),3);
+      assert.equal(await sheet.getAttribute('data-fade-edges'),'true');
       await sheet.getByText(/exactly 500 lb/).waitFor();
       await click('Every three months',sheet);
       await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
@@ -441,6 +444,8 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const opener=button(title,lesson);
       await opener.focus();await opener.press('Enter');
       const sheet=view(title);
+      await sheet.getByRole('heading',{name:'The owner or operator keeps them'}).waitFor();
+      assert.equal(await sheet.locator('dl[aria-label="Records to keep"] > div').count(),2);
       await sheet.getByRole('region',{name:'Worked leak records example'}).getByText(/when each service ends/).waitFor();
       await click('Yes. Three years have passed.',sheet);
       await sheet.getByRole('status').filter({hasText:/Not quite/}).waitFor();
@@ -456,6 +461,9 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if (await row.isVisible()) await row.tap();
       await rebound.tap();
       const recovery=view('When the needle moves back');
+      const gaugeReadings=recovery.locator('dl[aria-label="Gauge readings before and after isolation"]');
+      await gaugeReadings.waitFor();
+      assert.deepEqual(await gaugeReadings.locator('dd').allTextContents(),['10 in. Hg','8 in. Hg']);
       await recovery.getByText(/correct cylinder has enough capacity left/).waitFor();
       await fit(recovery,'Type II recovery preparation');await close(recovery);
       await close(lesson,'Close Universal lessons');

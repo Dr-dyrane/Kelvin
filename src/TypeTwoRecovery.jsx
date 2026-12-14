@@ -54,11 +54,22 @@ function RecoveryTableReference({ T }) {
 
 function RecoveryFinishExample({ T }) {
   return <section aria-label="Worked recovery example" className="kelvin-study-flow">
-    <h3 className="kelvin-type-headline">The needle moved back</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>In a classroom case, both liquid and vapor are present. With approved equipment that supports both, taking out the bulk liquid first saves time. Vapor still needs to come out.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>The target is 10 in. Hg vacuum. After the recovery machine is isolated, the gauge moves from 10 to 8 in. Hg vacuum. A smaller vacuum reading means pressure went up. Refrigerant still boiling out of liquid or oil is one possibility.</p>
-    <p className={`kelvin-type-caption ${T.sub}`}>A cooler receiving cylinder can have lower pressure, so the recovery machine has less pressure to push against. This is why cylinder temperature can affect speed. Follow equipment limits; this is not an instruction to heat or cool equipment in the field.</p>
+    <h3 className="kelvin-type-reading-title">Less vacuum means pressure rose</h3>
+    <dl aria-label="Gauge readings before and after isolation"
+      className={`kelvin-identity-group rounded-2xl p-1 ${T.well}`}>
+      <div className="kelvin-identity-fact">
+        <dt className="kelvin-identity-row-label kelvin-type-label">At the target</dt>
+        <dd className="kelvin-identity-value kelvin-type-label tabular-nums">10 in. Hg</dd>
+      </div>
+      <div className="kelvin-identity-fact">
+        <dt className="kelvin-identity-row-label kelvin-type-label">After isolation</dt>
+        <dd className="kelvin-identity-value kelvin-type-label tabular-nums">8 in. Hg</dd>
+      </div>
+    </dl>
+    <p className={`kelvin-type-body ${T.sub}`}>Both are vacuum readings. After the recovery machine is isolated, the reading falls from 10 to 8. Refrigerant still boiling out of liquid or oil is one possible reason.</p>
     <p className="kelvin-type-callout">Don’t open the circuit on the first reading. Verify the applicable target again using the approved procedure.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>In this classroom case, both liquid and vapor are present. With approved equipment that supports both, taking out the bulk liquid first saves time. Vapor still needs to come out.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>A cooler receiving cylinder can have lower pressure, so the recovery machine has less pressure to push against. This is why cylinder temperature can affect speed. Follow equipment limits; this is not an instruction to heat or cool equipment in the field.</p>
     <p className={`kelvin-type-caption ${T.sub}`}>Before recovery, check the refrigerant label and make sure the correct cylinder has enough capacity left for the charge. When changing refrigerants, use a separate cylinder and clear the recovery equipment as its manufacturer directs—even if one refrigerant is an ingredient in the other.</p>
     <a className="inline-flex min-h-11 items-center underline kelvin-type-caption"
       href="https://www.epa.gov/section608/test-topics#type2" target="_blank" rel="noreferrer">EPA recovery study topics ↗</a>
@@ -115,7 +126,7 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
         {picked && !correct ? 'For this case, use high pressure and under 200 lb. ' : ''}
         Zero means no vacuum below atmospheric pressure is required here. It does not mean skip recovery.
       </p>
-      <StudyDisclosure T={T} label="When the needle moves back">
+      <StudyDisclosure T={T} fadeEdges label="When the needle moves back">
         <RecoveryFinishExample T={T} />
       </StudyDisclosure>
       <TypeTwoSafetyExample T={T} example={PASSIVE_RECOVERY_EXAMPLE} />

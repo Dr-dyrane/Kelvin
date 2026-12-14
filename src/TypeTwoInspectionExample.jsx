@@ -8,11 +8,14 @@ const SCHEDULE = [
 ];
 
 export default function TypeTwoInspectionExample({ T }) {
-  return <StudyDisclosure T={T} label="Put the next inspection on the calendar">
+  return <StudyDisclosure T={T} fadeEdges label="Put the next inspection on the calendar">
     <section aria-label="Worked leak inspection example" className="kelvin-study-flow">
-      <p className="kelvin-type-body">A supermarket rack with exactly 500 lb of R-22 exceeded its Section 608 leak-rate limit. Its repaired leak passed both tests. That closes the repair check, not the inspection schedule: the rack is commercial and meets the 500 lb cutoff, so inspections are due every three months.</p>
-      <dl className="kelvin-identity-group kelvin-sheet-directory">
-        {SCHEDULE.map(([label, detail]) => <div key={label} className="min-w-0 space-y-1 px-3 py-2">
+      <header className="kelvin-copy-group">
+        <h3 className="kelvin-type-reading-title">Every three months</h3>
+        <p className={`kelvin-type-body ${T.sub}`}>A commercial supermarket rack with exactly 500 lb of R-22 exceeded its Section 608 leak-rate limit. Both repair tests passed, but the rack meets the cutoff for quarterly inspections.</p>
+      </header>
+      <dl aria-label="Inspection schedules by appliance" className="kelvin-study-flow">
+        {SCHEDULE.map(([label, detail]) => <div key={label} className="kelvin-copy-group">
           <dt className="kelvin-type-label">{label}</dt>
           <dd className={`kelvin-type-caption ${T.sub}`}>{detail}</dd>
         </div>)}

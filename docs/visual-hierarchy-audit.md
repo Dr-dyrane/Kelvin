@@ -141,3 +141,7 @@ For each affected view, record the visible response and user control, not the nu
 - Compared Lab → How cooling works with Path → Cycle, chart & gauges in Exam and Learn. The walkthrough had been rendering the shared stage in its older framed layout, without Lab’s local artwork light.
 - Cycle and Gauges now use the same single illustration surface, warm/cool light and reading hierarchy as Lab. The component explanation and R-32 context follow the figure, so the illustration appears sooner at large text sizes. The walkthrough keeps the pressure-side overlay, gauge readings, and pinned Cycle/P/T/Gauges steps. The light remains disabled at higher contrast and reduced transparency.
 - This changes presentation only. The R-32 worked example, chart, input and recall sequence, Lab controls, and progress behavior remain unchanged.
+
+## Type II inspection, records and recovery sheets (v322)
+- Before/after phone renders show the inspection cadence and record owner first. Supporting schedules and records sit on the sheet itself, not in another panel, with the full conditions and original checks in their existing order.
+- The recovery example puts the 10 in. Hg target and the 8 in. Hg reading together after isolation. The corrected hierarchy makes the pressure rise visible before the supporting technique notes. The table, source links, answer feedback, navigation and assessment data are unchanged.
