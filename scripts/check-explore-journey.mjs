@@ -923,6 +923,24 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           const name = ch === 14 ? 'Single-use tank' : 'Refillable tank';
           await click(name,diagram);
           await click('Diagram',live);
+          if (ch === 14) {
+            const reference=live.locator('svg[data-recovery-study-step]');
+            await reference.waitFor();
+            assert(await reference.evaluate(el=>el.getBoundingClientRect().bottom < el.closest('dialog').getBoundingClientRect().bottom - 20),
+              'The complete recovery illustration fits in the opening view');
+            assert.deepEqual(await reference.locator('[data-recovery-cylinder]').evaluateAll(nodes=>nodes.map(n=>n.dataset.recoveryCylinder)),['1','2']);
+            const controls=await Promise.all(['Machine','Certification label','Separate cylinders'].map(label=>button(label,live).boundingBox()));
+            assert(controls.every(box=>box && Math.abs(box.y-controls[0].y)<2), 'All focus targets fit on one row');
+            await reference.locator('[data-diagram-part="1"]').tap();
+            assert.equal(await button('Certification label',live).getAttribute('aria-pressed'),'true');
+            await reference.getByText('LABEL',{exact:true}).waitFor();
+            await live.getByText(/This sample shows where to look/).waitFor();
+            await button('Separate cylinders',live).press('Enter');
+            assert.equal(await reference.getAttribute('data-recovery-study-step'),'2');
+            assert.equal(await button('Separate cylinders',live).getAttribute('aria-pressed'),'true');
+            await live.getByText(/Keep a known mixture separate too/).waitFor();
+            if(narrow) assert.equal(await reference.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
+          }
           await click('Try it',live);
           assert.equal(await button(name,diagram).getAttribute('aria-pressed'),'true','Switching to the reference retains the live selection');
           await close(live);
