@@ -184,3 +184,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Equipment sorter (v332)
 - Lab → Which machine?, the Path equipment guide, and the live equipment diagram in Chapter 3 share a single locally lit equipment surface before the working notes. At 320 px and 150% text, the visible window-unit drawing on entry moves above the dock in Lab and above the lower sheet edge in the lesson. The Path guide keeps its worked classification visible without another card.
 - All four machines, the field-connected mini-split distinction, Universal coverage, and the passing-score explanation are unchanged. The Reels exercise and closed-book assessment were not edited.
+
+## Saved Type lessons on Path (v333)
+- Types I–III now use the same headline and compact resume metadata as Core. The saved lesson and its exact step (Explanation or Quick check) sit above Continue; the long introductory copy remains for new lessons. On a 320 px viewport with 150% text, the Type II recovery resume button clears the dock.
+- When a different lesson is ready to resume, the first checkpoint starts quiet behind the hero. Its ink, scale, icon and ribbon ease into normal emphasis as the trail rises. Type titles keep a steady weight so longer checkpoint names never rewrap during the handoff. Reduce Motion skips the animation. Resume destinations, answers and Proctor were unchanged.

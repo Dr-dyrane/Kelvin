@@ -819,7 +819,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             <PathStart T={T} tracks={tracks} active={activeTrail} onSelect={selectTrail} onLab={openLab} />
             <PathHeroStack compact={typeTrail ? Boolean(trailProgress.resuming) : Boolean(resumed && !basicsPrimary)} hero={<>
               {typeTrail ? (
-                <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} human={human} handoff={handoff}
+                <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} draft={typeDraft} human={human} handoff={handoff}
                   actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
                   onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
               ) : <>
@@ -856,10 +856,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
                   onWalkthrough={!typeTrail ? event => openGuide('pages34', event.currentTarget) : undefined} />
               {typeTrail ? (
                 <PathTrail key={trailView} paged={!wide} T={T} units={typeTrail.units} human={false} typeName={typeTrail.section} mastery={trailProgress.mastery}
-                  nowMs={nowMs} missionId={trailProgress.next} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
+                  nowMs={nowMs} missionId={trailProgress.next}
+                  resumePreviewId={trailProgress.resuming ? typeTrail.units[0]?.chs[0]?.id : undefined} onChapter={(chapter, opener) => openTypeTrail(chapter.id, opener)} />
               ) : (
               <PathTrail key="core" paged={!wide} T={T} units={STUDY_UNITS} human={human} labels={HUMAN_CHAPTERS} unitLabels={HUMAN_UNITS}
-                mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id} resumePreview={Boolean(resumed && !basicsPrimary && focus !== 'recall' && focus !== 'complete')}
+                mastery={mastery} nowMs={nowMs} missionId={basicsPrimary ? undefined : missionTarget.id} resumePreviewId={resumed && !basicsPrimary && focus !== 'recall' && focus !== 'complete' ? 'ch2' : undefined}
                 onGuide={openGuide} onTopics={openUnitTopics}
                 onChapter={(chapter, opener) => { sfx.tap(); trailOpener.current = opener; setTrailChapter(chapter); }} />
               )}

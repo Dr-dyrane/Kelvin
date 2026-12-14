@@ -480,6 +480,10 @@
       --kelvin-preview-orb-quiet: 1;
       --kelvin-preview-ribbon-opacity: .45;
     }
+    /* Longer Type titles keep the same glyph widths through the handoff. */
+    .kelvin-path-sheet[data-trail-peek] [data-type-trail] .kelvin-path-story[data-resume-preview] {
+      --kelvin-preview-title-weight: var(--kelvin-weight-medium);
+    }
     .kelvin-path-story[data-resume-preview] .kelvin-path-story-title {
       color: var(--kelvin-preview-title-color);
       font-weight: var(--kelvin-preview-title-weight);

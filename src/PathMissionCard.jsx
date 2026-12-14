@@ -33,17 +33,28 @@ function MissionAction({ T, actionRef, onClick, identity, children }) {
   </button>;
 }
 
-export function TypePathMissionCard({ T, track, progress, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered, paged = false }) {
+// Core and Type lessons share the same title, resume metadata, and supporting line.
+function MissionHeading({ T, identity, title, location, detail }) {
+  const compare = copy => copy?.trim().replace(/[.!?]+$/, '').toLowerCase();
+  return <StudyBlockHeading T={T} heading="h1" identity={identity} title={title}
+    titleClass={location ? 'kelvin-type-hero kelvin-type-resume-hero' : 'kelvin-type-hero'}>
+    {location && <p className={`kelvin-type-small ${T.muted}`}>{location}</p>}
+    {detail && (!location || compare(detail) !== compare(title)) &&
+      <p className={`kelvin-type-caption min-w-0 ${location ? T.muted : T.sub}`}>{detail}</p>}
+  </StudyBlockHeading>;
+}
+
+export function TypePathMissionCard({ T, track, progress, draft, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered, paged = false }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
+  const saved = Boolean(lesson && progress.resuming && checkpoint);
+  const checking = draft?.stage === 'check';
   return <MissionFrame label={`${track.section} study`} onGuide={onGuide}>
-    {lesson && <p className={`kelvin-type-caption ${T.muted}`}>{progress.resuming ? 'In progress' : 'Next lesson'}</p>}
-    <StudyBlockHeading T={T} identity={checkpoint?.identity ?? 'lessonRemembered'} heading="h1"
-      title={lesson ? lesson.title : `${track.section} lessons finished`} titleClass="kelvin-type-hero">
-      <p className={`kelvin-type-caption min-w-0 ${T.sub}`}>
-        {lesson ? human ? lesson.learn : lesson.exam : handoff.detail}
-      </p>
-    </StudyBlockHeading>
+    {lesson && !saved && <p className={`kelvin-type-caption ${T.muted}`}>Next lesson</p>}
+    <MissionHeading T={T} identity={checkpoint?.identity ?? 'lessonRemembered'}
+      title={lesson?.title ?? `${track.section} lessons finished`}
+      location={saved ? `${track.section} · Lesson ${checkpoint.num} · Step ${checking ? 2 : 1}` : undefined}
+      detail={saved ? checking ? 'Quick check' : 'Explanation' : lesson ? human ? lesson.learn : lesson.exam : handoff.detail} />
     {paged && !progress.resuming && checkpoint && <PathChapterArt T={T} chapter={checkpoint} type />}
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
@@ -77,8 +88,6 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
     : course ? course.hook
     : first ? 'See what makes one AC a small appliance.'
     : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`;
-  const compare = copy => copy?.trim().replace(/[.!?]+$/, '').toLowerCase();
-  const showSubtitle = subtitle && (!continuing || compare(subtitle) !== compare(title));
   if (basicsPrimary) return <MissionFrame>
     <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
       <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes.</p>
@@ -101,11 +110,8 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
       {completedCourse && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
         {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
       </p>}
-      <StudyBlockHeading T={T} heading="h1" identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
-        title={title} titleClass={continuing ? 'kelvin-type-hero kelvin-type-resume-hero' : 'kelvin-type-hero'}>
-        {continuing && <p className={`kelvin-type-small ${T.muted}`}>Chapter {chapter.num} · Step {step + 1}</p>}
-        {showSubtitle && <p className={`kelvin-type-caption ${continuing ? T.muted : T.sub}`}>{subtitle}</p>}
-      </StudyBlockHeading>
+      <MissionHeading T={T} identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
+        title={title} location={continuing ? `Chapter ${chapter.num} · Step ${step + 1}` : undefined} detail={subtitle} />
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
       {practiceAction && <MissionAction T={T} onClick={practiceAction} identity={onMemoryCheck ? "lessonReview" : "round"}>

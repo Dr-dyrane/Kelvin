@@ -109,7 +109,7 @@ function trackFor(positions) {
   return path + ` V ${positions.length * STEP}`;
 }
 
-function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName, paged, resumePreview }) {
+function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionId, onChapter, onGuide, onTopics, projector, typeName, paged, resumePreviewId }) {
   const heading = useId();
   const gradient = useId();
   const light = useId();
@@ -169,7 +169,7 @@ function PathUnit({ T, unit, human, labels, unitLabels, mastery, nowMs, missionI
               : state === 'practice' ? 'Practice again' : state === 'finished' ? 'Finished' : current ? 'Up next' : '';
             if (paged) {
               const action = typeName ? 'Open lesson' : 'Preview lesson';
-              const quietPreview = resumePreview && chapter.id === 'ch2' && !current;
+              const quietPreview = chapter.id === resumePreviewId && !current;
               const reverse = (chapter.num - (typeName ? 1 : 2)) % 2 !== 0;
               return <li key={chapter.id} id={checkpointId(chapter.id)} className="kelvin-path-story kelvin-path-canvas-copy"
                 data-path-stop={chapter.id} data-resume-preview={quietPreview || undefined} data-pattern={reverse ? 'right' : 'left'}>
@@ -252,7 +252,7 @@ export default function PathTrail(props) {
     return () => { live = false; motion.removeEventListener?.('change', start); load?.disconnect(); };
   }, [props.paged]);
   return (
-    <nav ref={nav} aria-label={`${props.typeName ?? 'Core'} lesson trail`} className="kelvin-path-trail" data-paged={props.paged || undefined}>
+    <nav ref={nav} aria-label={`${props.typeName ?? 'Core'} lesson trail`} className="kelvin-path-trail" data-type-trail={props.typeName ? true : undefined} data-paged={props.paged || undefined}>
       {props.units.map(unit => <PathUnit key={unit.uId} {...props} unit={unit} projector={props.paged ? null : projector} />)}
       <p className="kelvin-path-finish kelvin-type-caption"><Flag size={15} aria-hidden="true" /> {`End of ${props.typeName ?? 'Core'} trail`}</p>
     </nav>
