@@ -1008,6 +1008,23 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const valve = button('Close isolation valve',sampler);
         await valve.press('Enter');
         await click('Diagram',sheet);
+        const vacuum=sheet.locator('svg[data-vacuum-study-step]');
+        await vacuum.waitFor();
+        assert(await vacuum.evaluate(el=>el.getBoundingClientRect().bottom < el.closest('dialog').getBoundingClientRect().bottom - 20),
+          'The entire vacuum schematic fits on entry');
+        const placements=await Promise.all(['pump','system','gauge'].map(name=>vacuum.locator('[data-vacuum-study-instrument="'+name+'"]').boundingBox()));
+        assert(placements.every(Boolean) && placements[0].x+placements[0].width<placements[1].x && placements[1].x+placements[1].width<placements[2].x,
+          'The system sits between the pump and the system-side gauge');
+        const controls=await Promise.all(['System','Pump','Gauge'].map(label=>button(label,sheet).boundingBox()));
+        assert(controls.every(box=>box && box.width>=44 && box.height>=44 && Math.abs(box.y-controls[0].y)<2),
+          'Each labeled 44px control fits on one line');
+        await vacuum.locator('[data-diagram-part="2"]').tap();
+        assert.equal(await button('Gauge',sheet).getAttribute('aria-pressed'),'true');
+        await sheet.getByText('Put the micron gauge away from the pump to read the system.',{exact:true}).waitFor();
+        await button('Pump',sheet).press('Enter');
+        assert.equal(await vacuum.getAttribute('data-vacuum-study-step'),'1');
+        assert.equal(await button('Pump',sheet).getAttribute('aria-pressed'),'true');
+        if(narrow) assert.equal(await vacuum.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
         await click('Try it',sheet);
         await button('Open isolation valve and reset',sampler).waitFor();
         await close(sheet);
