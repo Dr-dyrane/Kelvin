@@ -145,6 +145,15 @@ export function answerKelvinGuide(question, context = {}) {
   }
   if (byNumber || byTopic.score > option.score) {
     const ch = byNumber || byTopic.ch;
+    if (!byNumber && !wantsTool && ch.num === 5 && context.basicsPrimary) return {
+      kind: 'navigation',
+      title: 'Cooling moves heat outdoors',
+      body: context.basicsStarted
+        ? 'The system picks up heat indoors and releases it outdoors. Continue at your saved step, or use the lesson outline to revisit the loop.'
+        : 'The system picks up heat indoors and releases it outdoors. Follow the arrows in Refrigeration Basics to see how it happens.',
+      actions: [{ ...nav.basics, label: context.basicsStarted ? 'Continue Refrigeration Basics' : 'Open Refrigeration Basics' }],
+      related,
+    };
     return {kind:'lesson',title:HUMAN_CHAPTERS[ch.num-1],body:ch.beats[0].sHook,
       source:sourceFor(ch),actions:[ch.num===1?a('search','Find the introduction','chapter','Section 608'):goLesson(ch)],related};
   }

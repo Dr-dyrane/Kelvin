@@ -200,3 +200,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Search recovery above a short keyboard (v336)
 - At 320 px and 150% text with a short simulated keyboard viewport, Practice wrapped behind the results area and the no-results recovery action was below the first visible screen. The four categories now fit on one line at that tested size without shrinking their touch targets; the empty state leads with “No matches” and “Start over,” with the extra tip below.
 - Verified the short viewport, all four category targets, reset and refocus, keyboard dismissal and return to the original Search control in browser simulation. Search data and destination routing were unchanged. This is not a physical iPhone keyboard test.
+
+## First cooling lesson and Ask Kelvin (v337)
+- On a 320px viewport at 150% text, the decorative preview used to put both Start basics and Ask Kelvin below the initial screen. In that compact layout, the existing actions now come before the preview. Wider layouts and the illustration itself are unchanged.
+- Before: “Where does heat go?” pointed beginners straight to Chapter 5, away from their Refrigeration Basics walkthrough. When Basics is the recommended start, the existing Guide now gives one plain-language explanation and opens or resumes Basics. Explicit chapter requests and the usual Guide behavior after Basics are unchanged. No new character, narration, or autoplay.

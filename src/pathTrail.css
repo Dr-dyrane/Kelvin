@@ -325,7 +325,11 @@
         padding-inline: .625rem;
         column-gap: .375rem;
       }
-      .kelvin-path-hero-page .kelvin-heat-preview { margin-block: 0; }
+      /* This artwork is a preview, not a control. Keep both start actions
+         above it when larger text leaves little space on the first screen. */
+      .kelvin-path-hero-page .kelvin-heat-preview { order: 1; margin-block: 0; }
+      .kelvin-path-hero-page .kelvin-path-hero-actions { gap: .25rem; }
+      .kelvin-path-hero-page .kelvin-path-hero-actions > .kelvin-study-tools { margin-block-start: 0; }
       .kelvin-path-hero-page .kelvin-heat-preview[data-expanded] svg { block-size: clamp(4.75rem, 14svh, 6.5rem); }
     }
     @container (inline-size < 10rem) {

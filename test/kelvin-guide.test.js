@@ -41,3 +41,16 @@ test('exact refrigerant references use the chart; unrelated questions do not gue
   assert.equal(answerKelvinGuide('What is the weather in New York?').kind,'fallback');
   assert.equal(answerKelvinGuide('  '),null);
 });
+
+
+test('while Basics is next, a cooling question points to its diagram without overriding explicit chapters', () => {
+  const context = { basicsPrimary: true };
+  const intro = answerKelvinGuide('Where does heat go?', context);
+  assert.match(intro.body, /picks up heat indoors and releases it outdoors/);
+  assert.equal(intro.actions[0].label, 'Open Refrigeration Basics');
+  const resume = answerKelvinGuide('How does an AC work?', { ...context, basicsStarted: true });
+  assert.equal(resume.actions[0].label, 'Continue Refrigeration Basics');
+  assert.equal(resume.actions[0].value, intro.actions[0].value);
+  assert.equal(answerKelvinGuide('Chapter 5', context).actions[0].value, 'ch5');
+  assert.equal(answerKelvinGuide('Where does heat go?').actions[0].value, 'ch5');
+});
