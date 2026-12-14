@@ -244,3 +244,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type II repair ticket · chapter detail (v352)
 - At 320px/150%, the old introduction covered the first screen and the choices were offscreen. On answer, the ticket repeated before the feedback. The lesson now opens on the two completed ticket rows, the before-recharge context and both repair choices. After reply, a brief result leads the unchanged lesson explanation; the ticket then adds follow-up verification. The inspection distinction and detailed notes remain available on the same route.
 - Inspection, recordkeeping, and extension sheets keep their existing case wording and checks. No repair windows, assessment data, diagram assets, or scoring changed.
+
+## Type III charging point and order (v355)
+- Under **Cold enough to freeze → Where the charge goes**, the former opening was a continuous explanation; at 320px with 150% text the charging point and order were not visible together. The detail now opens with two labeled rows, **Where: Evaporator charging valve** and **Order: Vapor first**, followed by the existing freeze mechanism, training context, manufacturer caveat, and EPA study link.
+- The lesson art, prediction, quick check, and all pressure and recovery values are untouched. Tested the two cues above the lower edge together, plus closing back to the charging detail opener.

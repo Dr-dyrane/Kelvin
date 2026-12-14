@@ -2,7 +2,7 @@ import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { CHILLER_CHARGE_EXAMPLE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import ChillerLeakReportExample from './ChillerLeakReportExample.jsx';
 import ChillerRetirementExample from './ChillerRetirementExample.jsx';
@@ -10,6 +10,7 @@ import ChillerClassificationExample from './ChillerClassificationExample.jsx';
 import ChillerAlarmExample from './ChillerAlarmExample.jsx';
 import ChillerRecoveryExample from './ChillerRecoveryExample.jsx';
 import ChillerPtExample from './ChillerPtExample.jsx';
+import ChillerChargeDetail from './ChillerChargeDetail.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
 function ChillerStepArt({ T, lessonId, shown, pressure }) {
@@ -59,16 +60,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       {item.id === 'type3-recover' && <ChillerPtExample T={T} onExampleMiss={onExampleMiss} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
-      {item.id === 'type3-freeze' && <StudyDisclosure T={T} fadeEdges label={CHILLER_CHARGE_EXAMPLE.title}>
-        <section aria-label="Worked chiller charging example" className="kelvin-study-flow">
-          <h3 className="kelvin-type-reading-title">Vapor first</h3>
-          <p className="kelvin-type-body">{CHILLER_CHARGE_EXAMPLE.setup}</p>
-          <p className={`kelvin-type-callout ${T.sub}`}>{CHILLER_CHARGE_EXAMPLE.reason}</p>
-          <p className="kelvin-type-callout">{CHILLER_CHARGE_EXAMPLE.takeaway}</p>
-          <a href={CHILLER_CHARGE_EXAMPLE.source} target="_blank" rel="noreferrer"
-            className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA chiller study topics</a>
-        </section>
-      </StudyDisclosure>}
+      {item.id === 'type3-freeze' && <ChillerChargeDetail T={T} />}
       {item.id === 'type3-purge' && <ChillerClassificationExample T={T} />}
       {item.id === 'type3-purge' && <ChillerAlarmExample T={T} />}
       {item.id === 'type3-purge' && <ChillerLeakReportExample T={T} />}

@@ -79,6 +79,6 @@ export const CHILLER_CHARGE_EXAMPLE = Object.freeze({
   title: 'Where the charge goes',
   setup: 'On a training chiller diagram, the evaporator is the shell around the chilled-water tubes. The study outline identifies its charging valve as the place to introduce refrigerant in a centrifugal chiller.',
   reason: 'If liquid goes into a chiller under deep vacuum, some can boil right away and pull heat out of nearby water. Vapor first raises refrigerant pressure without that initial rush of boiling liquid, helping protect the tubes from freezing.',
-  takeaway: 'Evaporator charging valve tells you where. Vapor first tells you the order. A real machine’s ports, charge, and limits come from the manufacturer’s instructions.',
+  fieldNote: 'A real machine’s ports, charge, and limits come from the manufacturer’s instructions.',
   source: 'https://www.epa.gov/section608/test-topics#type3',
 });

@@ -712,10 +712,18 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click('From the tube water into the boiling refrigerant',lesson);
       await click('Where the charge goes',lesson);
       const charge=view('Where the charge goes');
-      await charge.getByRole('heading',{name:'Vapor first',exact:true}).waitFor();
-      await charge.getByText(/Evaporator charging valve tells you where/).waitFor();
+      const cues=charge.locator('dl[aria-label="Charging point and order"]');
+      await cues.waitFor();
+      assert.deepEqual(await cues.locator('dd').allTextContents(),['Evaporator charging valve','Vapor first']);
+      await charge.getByRole('heading',{name:'Why the order matters',exact:true}).waitFor();
+      assert(await cues.evaluate(el => {
+        const bottom=el.closest('dialog').getBoundingClientRect().bottom;
+        return Array.from(el.querySelectorAll('dd')).every(dd=>dd.getBoundingClientRect().bottom<bottom-20);
+      }), 'Both charging cues appear on the first screen');
       await fit(charge,'Type III charging example');
-      await close(charge);await close(lesson,'Close Universal lessons');
+      await close(charge);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Where the charge goes');
+      await close(lesson,'Close Universal lessons');
     }
 
     async function review(){
