@@ -1019,7 +1019,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.locator('main[data-kelvin-tab="reel"]').waitFor();
         const feed = page.getByRole('region',{name:'Reels'});
         await feed.locator('article').first().waitFor();
-        assert.equal(await feed.locator('article').count(),56);
+        assert.equal(await feed.locator('article').count(),57);
         assert.equal(await feed.evaluate(el=>el.scrollTop),0,'Share entry starts at the first reel');
         assert.equal(new URL(page.url()).search,'?src=class');
         assert.equal(await all().count(),0);
@@ -1031,6 +1031,55 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await dialog('Quick round').waitFor();
         await close(dialog('Quick round'),'Close Quick round');
         await page.locator('main[data-kelvin-tab="path"]').waitFor();
+      },
+      'Recovery certification reel': async () => {
+        await page.goto(origin+'/?reels=1');
+        if (narrow) await page.addStyleTag({content:'html:root{--safe-top:47px;--safe-bottom:34px;font-size:150% !important;}'});
+        const feed = page.getByRole('region',{name:'Reels',exact:true});
+        const heading = page.getByRole('heading',{name:'One label, one card',exact:true});
+        const card = feed.locator('article').filter({has:heading});
+        await heading.waitFor();
+        await card.evaluate(el=>{
+          const scroller=el.closest('.kelvin-reel-scroll');
+          const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop;
+          scroller.scrollTo({top:top-(parseFloat(getComputedStyle(scroller).scrollPaddingTop)||0),behavior:'instant'});
+        });
+        const art=card.getByRole('img',{name:/Sample equipment label on the machine/});
+        await art.waitFor();
+        assert.equal(await art.locator('[data-diagram-part]').count(),0,'Reel art does not capture swipes');
+        assert.equal(await art.locator('[data-recovery-cylinder]').count(),0,'Show the label without the unrelated cylinder pair');
+        await card.getByText(/Your 608 card is for you/).waitFor();
+        await check(feed);
+        if (process.env.KELVIN_REEL_SCREENSHOT) {
+          await page.waitForTimeout(280);
+          await page.screenshot({path:'/tmp/k-reel-recovery-'+width+'.png'});
+        }
+        const opener=button('Diagram',card);
+        await opener.tap();
+        const detail=dialog('Study diagram');
+        await detail.getByRole('heading',{name:'Recovery tools'}).waitFor();
+        await button('Certification label',detail).press('Enter');
+        await detail.getByText(/Check the machine’s actual certification label/).waitFor();
+        await close(detail);
+        assert(await opener.evaluate(el=>el===document.activeElement),'Closing the detailed diagram returns to its launcher');
+        const scores=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>/score|mastery/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+        const before=await scores();
+        await click('Check yourself',card);
+        const quiz=feed.locator('article').filter({has:page.getByRole('heading',{name:/worker has Type I only/})});
+        await click('A different machine label',quiz);
+        await quiz.getByRole('status').getByText(/requires Type III or Universal/).waitFor();
+        await click('Technician certification that covers low-pressure chillers',quiz);
+        await quiz.getByRole('status').getByText(/That’s right/).waitFor();
+        assert.deepEqual(await scores(),before);
+        await click('Back to reel',quiz);
+        await button('Check yourself',card).waitFor();
+        assert.equal(await card.getByRole('button',{name:'Read aloud'}).count(),0);
+        await click('Save reel',card);
+        await page.evaluate(() => localStorage.setItem('kelvin_lens_v41',JSON.stringify('exam')));
+        await page.reload();
+        const examTitle=page.getByRole('heading',{name:'Equipment vs. technician certification',exact:true});
+        await examTitle.waitFor();
+        await button('Unsave reel',feed.locator('article').filter({has:examTitle})).waitFor();
       },
       'Zero subcooling reel': async () => {
         await page.goto(origin+'/?reels=1');

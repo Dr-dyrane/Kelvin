@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
+import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
@@ -165,11 +166,12 @@ function Panel({ kind, tone, compact }) {
   }
 }
 
-export default function StudyIllustration({ id, chapter, compact = false, decorative = false }) {
+export default function StudyIllustration({ id, chapter, compact = false, decorative = false, dark, contrast }) {
   const titleId = useId();
   const cue = illustrationFor({ id, chapter });
   if (!cue) return null;
   const [, description, kind, tone] = cue;
+  if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly dark={dark} contrast={contrast} decorative={decorative} />;
   return (
     <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"
       role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}

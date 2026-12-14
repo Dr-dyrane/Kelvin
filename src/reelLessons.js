@@ -79,6 +79,12 @@ const lessons = [
     'A blend’s bubble point is 94°F, its dew point is 99°F, and the liquid line reads 94°F. What can you conclude?',
     ['0°F of subcooling; charge is not proven','5°F of subcooling','The system is definitely low on refrigerant'],
     'Use the liquid (bubble) point: 94 − 94 = 0°F of subcooling, which by itself does not diagnose the charge.'],
+  ['two-certifications',14,'c14_equipment_label',
+    'One label, one card', 'The label is for the recovery machine. Your 608 card is for you.',
+    'Equipment vs. technician certification', 'The equipment label identifies the appliance category the machine is certified for. An individual’s Section 608 credential is separate.',
+    'A recovery machine is certified for low-pressure chillers. The worker has Type I only and is working alone. What is missing?',
+    ['Technician certification that covers low-pressure chillers','A different machine label','Nothing. The machine’s certification covers the worker.'],
+    'The machine is certified for the job, but Type I covers small appliances. Independent service on the low-pressure chiller requires Type III or Universal.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {

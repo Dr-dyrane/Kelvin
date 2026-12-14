@@ -123,7 +123,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={beat.why ?? REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-reel-reading">
       <div className="kelvin-reel-visual kelvin-canvas-art">
-        <div className="kelvin-reel-art"><StudyIllustration id={beat.artId ?? beat.id} /></div>
+        <div className="kelvin-reel-art"><StudyIllustration id={beat.artId ?? beat.id} dark={T.dark} contrast={T.contrast} /></div>
       </div>
       <div className="kelvin-reel-footer">
         <div className="kelvin-reel-copy">
