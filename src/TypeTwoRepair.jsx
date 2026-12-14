@@ -15,39 +15,41 @@ const steps = [
 ];
 
 export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onReset }) {
-  const prompt = useRef(null), status = useRef(null), moveFocus = useRef(false);
+  const prompt = useRef(null), status = useRef(null), moveFocus = useRef(null);
   useIso(() => {
-    if (!moveFocus.current) return;
-    moveFocus.current = false;
-    (revealed ? status.current : prompt.current)?.focus({ preventScroll: true });
+    if (moveFocus.current === null) return;
+    const byKeyboard = moveFocus.current;
+    moveFocus.current = null;
+    const target = revealed ? status.current : prompt.current;
+    target?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
+    if (byKeyboard) target?.focus({ preventScroll: true });
   }, [revealed]);
 
   return <>
-    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">
-      For this covered retail rack, the initial test verifies the fix before refrigerant goes back in. The follow-up test checks that the repair held. Record both results.
-    </p>}
-    <section className="kelvin-mission-preview kelvin-core-bench rounded-[23px] p-3" aria-label="Service ticket">
-      <h4 className={`kelvin-type-caption ${T.sub}`}>Service ticket · Retail rack</h4>
-      <ol className="mt-2 kelvin-identity-group">
-        {steps.map(({ identity, label, detail }, i) => <li key={label}
-          className={`flex min-w-0 items-center gap-2 px-1 py-1.5 ${i === 2 && revealed ? 'kelvin-mission-reveal' : ''}`}>
-          <IdentityOrb T={T} identity={i === 2 && revealed ? 'exam' : identity} compact />
+    {revealed && <div ref={status} tabIndex={-1} role="status" className="kelvin-copy-group">
+      <p className={`kelvin-type-row-title rounded-2xl px-3 py-2 ${answerFeedbackSurface(T, picked === 'follow-up')}`}>{picked === 'follow-up' ? 'Right. Follow up.' : 'Keep the ticket open.'}</p>
+      <p className="kelvin-type-body">The first test checks the fix. The follow-up checks that it held. Give the owner or operator the results; they keep both records for at least three years.</p>
+    </div>}
+    <section className="kelvin-copy-group" aria-label="Service ticket">
+      <h4 ref={prompt} tabIndex={-1} className={`kelvin-type-caption ${T.sub}`}>Service ticket · Retail rack</h4>
+      <ol className="kelvin-identity-group kelvin-sheet-directory">
+        {(revealed ? steps : steps.slice(0, 2)).map(({ identity, label, detail }, i) => <li key={label}
+          className={`flex min-w-0 items-center gap-2 px-2 py-1 ${i === 2 ? 'kelvin-mission-reveal' : ''}`}>
+          <IdentityOrb T={T} identity={i === 2 ? 'exam' : identity} compact quiet={!revealed} className={!revealed ? '!size-[30px] [&>svg]:!size-[17px]' : ''} />
           <div className="min-w-0">
-            <p className="kelvin-type-label">{label}</p>
-            <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>
+            <p className={revealed ? "kelvin-type-row-title" : "kelvin-type-caption kelvin-weight-medium"}>{!revealed && i === 1 ? 'Test passed before recharge' : label}</p>
+            {revealed && <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>}
           </div>
         </li>)}
       </ol>
-      <p className={`mt-2 kelvin-type-caption ${T.sub}`}>Verification checks the repaired leak. A scheduled inspection looks for leaks across the appliance and can still be due after both tests pass.</p>
     </section>
-    {!revealed ? <div role="group" aria-label="Explore how to finish the job" className="grid gap-2">
-      {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button"
-        className={`kelvin-choice-press min-h-11 w-full rounded-full px-3 py-2 kelvin-type-label ${T.chip}`}
-        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{label}</button>)}
-    </div> : <>
-      <p ref={status} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${answerFeedbackSurface(T, picked === 'follow-up')}`}>
-        {picked === 'follow-up' ? 'Right. ' : ''}The first test checks the fix. The follow-up checks that it held. Give the owner or operator the results; they keep both records for at least three years.
-      </p>
+    {!revealed ? <div role="group" aria-label="Explore how to finish the job" className="grid gap-1.5 max-[360px]:grid-cols-2">
+      {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button" aria-label={label}
+        className={`kelvin-choice-press min-h-[44px] min-w-0 w-full rounded-full px-2 py-1 kelvin-type-label ${T.chip}`}
+        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{id === 'close' ? 'Close the ticket' : 'Follow up and record'}</button>)}
+    </div> : null}
+    <p className={`kelvin-type-body ${T.sub}`}>Verification checks the repaired leak. A scheduled inspection looks for leaks across the appliance and can still be due after both tests pass.</p>
+    {revealed && <>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 timing' : 'Two deadlines to know'}>
         <dl className="kelvin-identity-group kelvin-sheet-directory">
           <div className="kelvin-identity-fact flex-col items-start">

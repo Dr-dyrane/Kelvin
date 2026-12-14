@@ -422,7 +422,24 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click(/^Type II ·/,lesson);
       await click(/^Make the repair count/,lesson);
       await lesson.getByText(/Verification checks the repaired leak/).waitFor();
-      await click('Follow up and record the result',lesson);
+      const ticket=lesson.getByRole('region',{name:'Service ticket',exact:true});
+      const choices=lesson.getByRole('group',{name:'Explore how to finish the job'});
+      const firstScreen=await choices.evaluate(el=>{
+        const scroll=el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect();
+        return [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().bottom <= scroll.bottom);
+      });
+      assert.ok(firstScreen,'Both repair choices fit above the footer');
+      await click('Close the ticket after the first test',lesson);
+      const nudge=lesson.getByRole('status').filter({hasText:/Keep the ticket open/});
+      assert.ok(await nudge.getByText('Keep the ticket open.',{exact:true}).evaluate(el=>el.getBoundingClientRect().top < el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect().bottom), 'Touch reveal brings the answer cue into view');
+      await button('Try the ticket again',lesson).press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.textContent==='Service ticket · Retail rack');
+
+      await button('Follow up and record the result',lesson).press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('role')==='status');
+      const explanation=lesson.getByRole('status').filter({hasText:/Right. Follow up./});
+      assert.ok(await explanation.evaluate(el=>Boolean(el.compareDocumentPosition(el.closest('[data-kelvin-sheet-scroll]').querySelector('[aria-label="Service ticket"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      assert.equal(await ticket.getByText('Follow-up verification',{exact:true}).count(),1);
       const title='Put the next inspection on the calendar';
       const opener=button(title,lesson);
       await opener.focus();await opener.press('Enter');

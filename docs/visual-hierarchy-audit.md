@@ -240,3 +240,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type I recovery comparison · chapter detail (v349)
 - At 320px/150%, tapping Compare opened on a full-height blue prose callout; neither recovery result appeared above the footer. Both existing cases now appear together first: working compressor 90%, stopped 80%, under the certified 2020 recovery-machine context. The shared comparison list keeps each result paired with its condition without burying it beside a long paragraph.
 - The explanations, older-equipment and vacuum alternative, reference link, equipment example and source wording all remain in the lesson. No answer, deadline, recovery value, artwork, or chapter behavior changed. Keyboard reveal focuses the comparison heading.
+
+## Type II repair ticket · chapter detail (v352)
+- At 320px/150%, the old introduction covered the first screen and the choices were offscreen. On answer, the ticket repeated before the feedback. The lesson now opens on the two completed ticket rows, the before-recharge context and both repair choices. After reply, a brief result leads the unchanged lesson explanation; the ticket then adds follow-up verification. The inspection distinction and detailed notes remain available on the same route.
+- Inspection, recordkeeping, and extension sheets keep their existing case wording and checks. No repair windows, assessment data, diagram assets, or scoring changed.
