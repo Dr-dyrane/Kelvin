@@ -139,6 +139,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
   const assessmentLaunch = useRef(null);
+  const assessmentStudyReturn = useRef(null);
   const studyOptionsLaunch = useRef(null);
   const quickRoundLaunch = useRef(null);
   const [searchQ, setSearchQ] = useState('');
@@ -399,6 +400,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function openRecallFromDrills() {
     if (!dueList.length) return;
+    assessmentStudyReturn.current = null;
     setExamOpen(false);
     setInitialQuestionId(null);
     openRecall(dueList[0], assessmentLaunch.current);
@@ -413,7 +415,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     setSearchOpen(true);
   }
-  function openDrills(event, domain = null) {
+  function openDrills(event, domain = null, studyReturn = null) {
+    assessmentStudyReturn.current = studyReturn;
     assessmentLaunch.current = event.currentTarget;
     sfx.tap();
     setInitialQuestionId(null);
@@ -428,6 +431,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     openPathLesson(id, null, true);
   }
   function openTypePractice(section, questionId = null) {
+    assessmentStudyReturn.current = null;
     setExamResume(false);
     assessmentLaunch.current = (universal === 'study' ? (typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current) : null) ?? studyOptionsLaunch.current;
     setInitialQuestionId(questionId);
@@ -469,15 +473,22 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     setMemoryCheck({ item: dueMemory });
   }
+  function captureStudyReturn(event, action) {
+    const scroll = event?.currentTarget?.closest('[data-kelvin-sheet-scroll]');
+    return { page: 'study', parents: hubParents, action, top: scroll?.scrollTop, fallbackToPrimary: true };
+  }
+  function restoreStudyReturn(returnTo) {
+    hubReviewReturn.current = returnTo;
+    setHubParents(returnTo.parents);
+    setHubPage(returnTo.page);
+  }
   function openMemoryDirectory(source, event) {
     if (!memoryItems.length) return;
     const opener = event?.currentTarget;
-    const scroll = opener?.closest('[data-kelvin-sheet-scroll]');
-    const studyReturn = source === 'study'
-      ? { page: 'study', parents: hubParents, action: 'memoryChecks', top: scroll?.scrollTop, fallbackToPrimary: true }
-      : null;
+    const studyReturn = source === 'study' ? captureStudyReturn(event, 'memoryChecks') : null;
     memoryOpener.current = source === 'drills' ? assessmentLaunch.current : opener ?? hubOpener.current;
     if (source === 'drills') {
+      assessmentStudyReturn.current = null;
       setExamOpen(false);
       setInitialQuestionId(null);
     } else closeHub();
@@ -487,11 +498,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   function closeMemoryCheck() {
     setMemoryCheck(null);
     const returnTo = memoryCheck?.studyReturn;
-    if (returnTo) {
-      hubReviewReturn.current = returnTo;
-      setHubParents(returnTo.parents);
-      setHubPage(returnTo.page);
-    } else if (!memoryOpener.current?.isConnected) {
+    if (returnTo) restoreStudyReturn(returnTo);
+    else if (!memoryOpener.current?.isConnected) {
       requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
     }
   }
@@ -532,6 +540,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
 
   function openProctor(opener = studyOptionsLaunch.current) {
+    assessmentStudyReturn.current = null;
     assessmentLaunch.current = opener;
     setExamResume(false); setInitialQuestionId(null); sfx.tap(); setExamMode('proctor'); setExamOpen(true);
   }
@@ -720,9 +729,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     closeHub();
     openRecall(reviewQueue.lessons[0], hubOpener.current);
   }
-  function missedFromHub() {
+  function missedFromHub(event) {
+    const returnTo = captureStudyReturn(event, 'missedQuestions');
     closeHub();
-    openDrills({ currentTarget: hubOpener.current }, 'Focus');
+    openDrills(event, 'Focus', returnTo);
   }
   const tracks = [{ id: 'core', title: 'Core', done: doneCount, total: CORE_PATH.length },
     ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
@@ -923,7 +933,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
           else if (hit.kind === 'ref') { gasDetailOpener.current = null; detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
-          else { assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+          else { assessmentStudyReturn.current = null; assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
@@ -1040,7 +1050,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         dueMemoryCount={memoryItems.length} onMemoryDue={() => openMemoryDirectory("drills")}
         onClose={() => {
           setExamOpen(false);
-          if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');
+          const returnTo = assessmentStudyReturn.current;
+          assessmentStudyReturn.current = null;
+          if (returnTo) restoreStudyReturn(returnTo);
+          else if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');
           setInitialQuestionId(null);
         }} T={T} sfx={sfx}
         onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}

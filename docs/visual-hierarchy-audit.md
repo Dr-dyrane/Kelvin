@@ -216,3 +216,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Memory checks return to My Study (v340)
 - Entering Memory checks from My Study used to drop the learner back on Path when they closed the list or selected Done. Both exits now restore My Study and its parent navigation. Focus returns to Memory checks if it is still available; when the last item has been used, focus goes to the next study action instead.
 - Memory questions, feedback, score records, and scheduling are unchanged. The correction’s Back button still returns to the result, and Path and Drills entry behavior is unchanged.
+
+## Missed-question practice returns to My Study (v341)
+- Closing or finishing Retry missed questions from My Study now returns to the same study panel and keeps its parent navigation. If the retry is still available, focus returns to that row; if the last miss was cleared, it goes to the next study action.
+- The existing missed-only question selection, feedback, and answer persistence remain intact. Normal Drills and closed-book Proctor keep their existing exits and behavior.
