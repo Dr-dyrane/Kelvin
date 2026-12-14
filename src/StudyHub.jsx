@@ -147,12 +147,12 @@ function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, pri
       </StudyBlockHeading>
       {targetReview && <p className={`kelvin-type-callout wrap-anywhere ${T.sub}`}>{targetReview.item.title}</p>}
       <button type="button" className={`${layout} ${T.primary} w-full justify-center`}
-        data-identity-action={targetReview ? 'targetedReview' : undefined}
+        data-identity-action={targetReview ? 'targetedReview' : undefined} data-study-primary
         onClick={targetReview ? event => onTargetReview(targetReview, event) : onContinue}>{targetReview ? 'Review this topic' : primaryLabel}</button>
       {targetReview && <button type="button" className={`${layout} ${T.chip} w-full justify-center`} onClick={onContinue}>{primaryLabel}</button>}
     </section>
     {review.total > 0 && <section className="kelvin-identity-group" aria-label="Ready to review">
-      {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" value={review.memory.length} onClick={onMemory} />}
+      {review.memory?.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Memory checks" actionId="memoryChecks" value={review.memory.length} onClick={onMemory} />}
       {review.lessons.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Lessons due" value={review.lessons.length} onClick={onReview} />}
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" value={review.questions.length} onClick={onMissed} />}
     </section>}
@@ -299,7 +299,7 @@ function StudyBackup({ T, backup, setBackup }) {
 }
 
 
-export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
+export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
   const [backup, setBackup] = useState(null);
   const [focusedReview, setFocusedReview] = useState(null);
@@ -324,16 +324,20 @@ export function StudyHub({ T, page, wide, opener, onClose, onChange, onBack, bac
   const title = titles[page] ?? 'Settings';
   useEffect(() => {
     const el = body.current;
-    const origin = pendingReturn.current;
+    const external = returnTo?.current?.page === page ? returnTo.current : null;
+    const origin = pendingReturn.current ?? external;
     pendingReturn.current = null;
+    if (external) returnTo.current = null;
     const target = origin?.page === page
       ? Array.from(el?.querySelectorAll('[data-identity-action]') ?? []).find(row => row.dataset.identityAction === origin.action)
       : null;
     el?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, target ? origin.top ?? 0 : 0);
     if (target) target.focus();
-    else if (wide) el?.querySelector('h1')?.focus({ preventScroll: true });
+    else if (origin?.fallbackToPrimary && el?.querySelector('[data-study-primary]')) {
+      el.querySelector('[data-study-primary]').focus({ preventScroll: true });
+    } else if (wide) el?.querySelector('h1')?.focus({ preventScroll: true });
     else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
-  }, [page, wide]);
+  }, [page, wide, returnTo]);
   const content = <div ref={body} className="space-y-3 min-w-0">
     {wide && <SheetHeader title={title} heading="h1" onBack={back} backLabel={activeBackLabel}
       onClose={onClose} closeLabel="Close study panel" />}

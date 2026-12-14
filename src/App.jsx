@@ -91,6 +91,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     return () => navigator.serviceWorker?.removeEventListener('message', accept);
   }, []);
   const hubOpener = useRef(null);
+  const hubReviewReturn = useRef(null);
   const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 48rem)').matches);
   useEffect(() => {
     const query = matchMedia('(min-width: 48rem)');
@@ -468,19 +469,31 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     setMemoryCheck({ item: dueMemory });
   }
-  function openMemoryDirectory(source) {
+  function openMemoryDirectory(source, event) {
     if (!memoryItems.length) return;
-    memoryOpener.current = source === 'drills' ? assessmentLaunch.current : hubOpener.current;
+    const opener = event?.currentTarget;
+    const scroll = opener?.closest('[data-kelvin-sheet-scroll]');
+    const studyReturn = source === 'study'
+      ? { page: 'study', parents: hubParents, action: 'memoryChecks', top: scroll?.scrollTop, fallbackToPrimary: true }
+      : null;
+    memoryOpener.current = source === 'drills' ? assessmentLaunch.current : opener ?? hubOpener.current;
     if (source === 'drills') {
       setExamOpen(false);
       setInitialQuestionId(null);
     } else closeHub();
     sfx.tap();
-    setMemoryCheck({ item: null });
+    setMemoryCheck({ item: null, studyReturn });
   }
   function closeMemoryCheck() {
     setMemoryCheck(null);
-    if (!memoryOpener.current?.isConnected) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
+    const returnTo = memoryCheck?.studyReturn;
+    if (returnTo) {
+      hubReviewReturn.current = returnTo;
+      setHubParents(returnTo.parents);
+      setHubPage(returnTo.page);
+    } else if (!memoryOpener.current?.isConnected) {
+      requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
+    }
   }
   function answerMemoryCheck(item, correct) {
     const at = Date.now();
@@ -800,7 +813,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             </div>
         </header>
 
-        {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener}
+        {(hubPage || (studyMenuOpen && !wide)) && <StudyHub T={T} page={hubPage ?? 'menu'} wide={wide} opener={hubOpener} returnTo={hubReviewReturn}
           onClose={() => { setStudyMenuOpen(false); closeHub(true); }} onChange={goDeeperInHub} onChoose={chooseHub}
           onBack={hubParent ? goBackInHub : undefined} backLabel={`Back to ${({ menu: 'Study menu', study: 'My Study', settings: 'Settings', progressSettings: 'Study progress', resetProgress: 'Reset study progress', guide: 'Kelvin Guide' })[hubParent] ?? 'study'}`}
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
@@ -810,7 +823,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, basicsPrimary, basicsStarted: basicsProgress.phase !== 'overview', online,
             nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
-          onFeedback={sfx.tap} onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={() => openMemoryDirectory("study")} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
+          onFeedback={sfx.tap} onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={event => openMemoryDirectory("study", event)} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
         {/* TAB 1: PATH */}
