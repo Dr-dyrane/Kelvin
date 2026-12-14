@@ -523,6 +523,8 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click(/^Type III lesson 1:/);
       const lesson=view('Types I–III lessons');
       const example=lesson.getByRole('region',{name:'When the room pushes in'});
+      await example.locator('[data-study-art-light]').waitFor();
+      assert(await example.locator('[data-study-art-light]').evaluate(el=>el.previousElementSibling?.tagName==='H3'),'Chiller art follows the lead directly');
       await example.getByText(/refrigerant turns back into liquid, while air stays a gas/).waitFor();
       await example.getByText(/sends the separated liquid back into the chiller/).waitFor();
       assert(await button('Try a quick check',lesson).isDisabled());
@@ -543,6 +545,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const alarmTitle='What the room alarm means';
       await click(alarmTitle,lesson);
       const alarm=view(alarmTitle);
+      await alarm.getByRole('heading',{name:'The room alarm takes priority'}).waitFor();
       await alarm.getByRole('region',{name:'Worked chiller alarm example'}).getByText(/A1; R-123 is B1/).waitFor();
       await click('Enter because the purge log is normal',alarm);
       await alarm.getByRole('status').filter({hasText:/Not quite/}).waitFor();
@@ -552,6 +555,39 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(alarm);
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='What the room alarm means');
       await close(lesson,'Close Universal lessons');
+    }
+
+    async function typeThreeRecovery(){
+      const lesson=view('Types I–III lessons');
+      await launch('Types I–III and Universal','Types I–III lessons');
+      await click(/^Type III ·/,lesson);
+      await click(/^Twenty-five on which scale/,lesson);
+      const example=lesson.getByRole('region',{name:'Read the absolute scale'});
+      await example.locator('[data-study-art-light]').waitFor();
+      await example.getByText(/35 is above the 25 mm Hg absolute target/).waitFor();
+      await click('Recover the remaining vapor to the target',lesson);
+      const openRecovery=button('Which rule fits this job?',lesson);
+      await openRecovery.press('Enter');
+      const recovery=view('Which rule fits this job?');
+      const meters=recovery.locator('dl[aria-label="Readings for the two chiller jobs"]');
+      assert.deepEqual(await meters.locator('dd .tabular-nums').allTextContents(),['25 mm Hg absolute','0 psig ceiling']);
+      await click('0 psig',recovery);
+      await recovery.getByRole('status').filter({hasText:/Not quite/}).waitFor();
+      await click('25 mm Hg absolute',recovery);
+      await recovery.getByRole('status').filter({hasText:/Right/}).waitFor();
+      await fit(recovery,'Type III recovery target distinction');await close(recovery);
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Which rule fits this job?');
+      await click('Back to section',lesson);
+      await click(/^Cold enough to freeze/,lesson);
+      const freeze=lesson.getByRole('region',{name:'Where the cold comes from'});
+      await freeze.locator('[data-study-art-light]').waitFor();
+      await click('From the tube water into the boiling refrigerant',lesson);
+      await click('Where the charge goes',lesson);
+      const charge=view('Where the charge goes');
+      await charge.getByRole('heading',{name:'Vapor first',exact:true}).waitFor();
+      await charge.getByText(/Evaporator charging valve tells you where/).waitFor();
+      await fit(charge,'Type III charging example');
+      await close(charge);await close(lesson,'Close Universal lessons');
     }
 
     async function review(){
@@ -595,6 +631,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II compressor',typeTwoCompressor],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
+      ['Type III recovery',typeThreeRecovery],
     ]){
       if (only && !name.startsWith(only)) continue;
       // Maintain isolated route state across failures while keeping real saves.

@@ -153,3 +153,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Walkthrough Cycle uses Lab’s Heat flow artwork (v324)
 - Path → Cycle, chart & gauges → Cycle now opens on the same default loop and Learn labels as Lab → How cooling works → Heat flow. The pressure-side overlay is on demand in both. Step navigation stays on the walkthrough; the Lab mode switch is not duplicated.
 - Tap a component for the same focused explanation, then read the walkthrough’s R-32 case setup. Gauges, the P/T table and worked calculations, recall and progress were not changed. The browser test compares the rendered initial SVG across both real entry points.
+
+## Type III chiller illustrations and deeper examples (v325)
+- Before/after phone renders show the Type III worked illustrations closer to their headings. The purge, recovery and freeze diagrams use a single locally lit illustration well; their explanations follow it on the sheet. The visible arrows and the original prediction/check sequence are unchanged.
+- The recovery comparison brings the standard 25 mm Hg absolute target and the qualifying 0 psig ceiling into separate labeled readings. Charging and alarm sheets lead with the key idea, then the existing conditions and source or practice. No regulatory numbers or scored assessments changed.

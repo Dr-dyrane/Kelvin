@@ -12,6 +12,14 @@ import ChillerRecoveryExample from './ChillerRecoveryExample.jsx';
 import ChillerPtExample from './ChillerPtExample.jsx';
 import PtReferenceBrowser from './PtReferenceBrowser.jsx';
 
+function ChillerStepArt({ T, lessonId, shown, pressure }) {
+  const warm = ['type3-freeze', 'type3-warm', 'type3-oil'].includes(lessonId);
+  return <div data-study-art-light data-illustration-light={warm ? 'warm' : 'cool'}
+    className={`min-w-0 rounded-[20px] p-2 ${T.well}`}>
+    <TypeThreeArt {...{ lessonId, shown, pressure }} />
+  </div>;
+}
+
 export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPick, onReset }) {
   const promptId = useId(), exampleId = useId();
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
@@ -25,18 +33,16 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
   }, [showAnswer]);
 
   return <>
-    {example && !showAnswer && <section aria-labelledby={exampleId} className="min-w-0 space-y-2">
-      <h3 id={exampleId} className="kelvin-type-label">{example.title}</h3>
-      <p className="kelvin-type-body">{example.explanation}</p>
-      <div className={`rounded-[20px] p-2 ${T.well}`}>
-        <TypeThreeArt lessonId={item.id} pressure={example.pressure} shown />
+    {example && !showAnswer && <section aria-labelledby={exampleId} className="kelvin-study-flow">
+      <h3 id={exampleId} className="kelvin-type-reading-title">{example.title}</h3>
+      <ChillerStepArt T={T} lessonId={item.id} pressure={example.pressure} shown />
+      <div className="kelvin-copy-group">
+        <p className="kelvin-type-body">{example.explanation}</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>{example.takeaway}</p>
       </div>
-      <p className={`kelvin-type-caption ${T.sub}`}>{example.takeaway}</p>
     </section>}
+    {(!example || showAnswer) && <ChillerStepArt T={T} lessonId={item.id} shown={showAnswer} />}
     <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
-    {(!example || showAnswer) && <div className={`rounded-[20px] p-2 ${T.well}`}>
-      <TypeThreeArt lessonId={item.id} shown={showAnswer} />
-    </div>}
     {!showAnswer ? <>
       <p id={promptId} ref={prompt} tabIndex={-1} className="kelvin-type-body outline-none">{guide.prompt}</p>
       <div role="group" aria-labelledby={promptId} className="grid gap-2">
@@ -53,8 +59,9 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       {item.id === 'type3-recover' && <ChillerPtExample T={T} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
-      {item.id === 'type3-freeze' && <StudyDisclosure T={T} label={CHILLER_CHARGE_EXAMPLE.title}>
+      {item.id === 'type3-freeze' && <StudyDisclosure T={T} fadeEdges label={CHILLER_CHARGE_EXAMPLE.title}>
         <section aria-label="Worked chiller charging example" className="kelvin-study-flow">
+          <h3 className="kelvin-type-reading-title">Vapor first</h3>
           <p className="kelvin-type-body">{CHILLER_CHARGE_EXAMPLE.setup}</p>
           <p className={`kelvin-type-callout ${T.sub}`}>{CHILLER_CHARGE_EXAMPLE.reason}</p>
           <p className="kelvin-type-callout">{CHILLER_CHARGE_EXAMPLE.takeaway}</p>

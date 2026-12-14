@@ -5,6 +5,7 @@ export const CHILLER_ALARM_TITLE = 'What the room alarm means';
 
 function ChillerAlarmCase({ T }) {
   return <section aria-label="Worked chiller alarm example" className="kelvin-study-flow">
+    <h3 className="kelvin-type-reading-title">The room alarm takes priority</h3>
     <p className="kelvin-type-body">On an R-1233zd(E) chiller job, the room detector sounds. A teammate points out that the refrigerant is A1. The crew still stays outside and follows the site’s alarm procedure.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>R-1233zd(E) is A1; R-123 is B1. The letter describes relative toxicity; the 1 means no flame propagation in the standard test. Neither label tells you the room air is safe: a large release can displace oxygen.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>A busy purge is different: it can mean air is getting into the chiller. It doesn’t tell you the room is safe to enter.</p>
@@ -18,5 +19,5 @@ function ChillerAlarmCase({ T }) {
 }
 
 export default function ChillerAlarmExample({ T }) {
-  return <StudyDisclosure T={T} label={CHILLER_ALARM_TITLE}><ChillerAlarmCase T={T}/></StudyDisclosure>;
+  return <StudyDisclosure T={T} fadeEdges label={CHILLER_ALARM_TITLE}><ChillerAlarmCase T={T}/></StudyDisclosure>;
 }

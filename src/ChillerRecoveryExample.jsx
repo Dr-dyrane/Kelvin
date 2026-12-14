@@ -2,17 +2,20 @@ import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 
 const SERVICE_CASES = [
-  ['Replacing the evaporator', 'Removing this coil is major work. For a covered chiller with no applicable exception, use the standard 25 mm Hg absolute recovery target. The same standard applies to disposal in this case.'],
-  ['A qualifying non-major repair', 'This job will not be followed by evacuation to the atmosphere. The special rule for a low-pressure appliance sets a ceiling of 0 psig before opening. That is not the same scale or reading as 25 mm Hg absolute.'],
+  ['Replacing the evaporator', '25 mm Hg absolute', 'Removing this coil is major work. For a covered chiller with no applicable exception, use the standard recovery target. That target also applies to disposal in this case.'],
+  ['A qualifying non-major repair', '0 psig ceiling', 'This job will not be followed by evacuation to the atmosphere. The special rule for a low-pressure appliance sets this ceiling before opening. It is not the same scale or reading as the standard recovery target.'],
 ];
 
 export default function ChillerRecoveryExample({ T }) {
-  return <StudyDisclosure T={T} label="Which rule fits this job?">
+  return <StudyDisclosure T={T} fadeEdges label="Which rule fits this job?">
     <section aria-label="Worked chiller service examples" className="kelvin-study-flow">
-      <dl className="kelvin-identity-group kelvin-sheet-directory">
-        {SERVICE_CASES.map(([title, copy]) => <div key={title} className="min-w-0 space-y-1 px-3 py-2">
+      <dl aria-label="Readings for the two chiller jobs" className="kelvin-study-flow">
+        {SERVICE_CASES.map(([title, reading, copy]) => <div key={title} className="kelvin-copy-group">
           <dt className="kelvin-type-label">{title}</dt>
-          <dd className={`kelvin-type-callout ${T.sub}`}>{copy}</dd>
+          <dd className="kelvin-copy-group">
+            <p className="kelvin-type-reading-title tabular-nums">{reading}</p>
+            <p className={`kelvin-type-body ${T.sub}`}>{copy}</p>
+          </dd>
         </div>)}
       </dl>
       <p className={`kelvin-type-callout ${T.sub}`}>For that narrow non-major exception, a refrigerant boiling at 82°F at standard atmospheric pressure is on the 85°F-or-below side of the rule. A pressurization method that requires purging afterward isn’t allowed in that case.</p>
