@@ -9,6 +9,7 @@ const SOURCES = {
   definitions: [CFR + 'section-82.152', '40 CFR § 82.152 · Definitions'],
   venting: [EPA + 'stationary-refrigeration-prohibition-venting-refrigerants', 'EPA venting rules'],
   reclaim: [EPA + 'recovering-recycling-and-reclaiming-refrigerants', 'EPA: Recover, recycle, reclaim'],
+  resale: [EPA + 'stationary-refrigeration-refrigerant-reclamation-requirements', 'EPA: Refrigerant reclamation requirements'],
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
@@ -182,6 +183,10 @@ const cases = [
   item(6, 'PT & Math', 'An R-22 classroom worksheet gives 45°F saturation at the evaporator outlet. The clamp at that point reads 61°F, while a supply-air thermometer reads 54°F. Which difference is the superheat?',
     ['16°F.', '9°F.', '7°F.', '45°F.'],
     'Use the refrigerant pipe temperature, not supply-air temperature: 61°F − 45°F = 16°F. The air thermometer answers a different question.', 'classroomPt', 'The clamp at that point reads 61°F'),
+
+  item(14, 'Rules & Certs', 'A shop recovered R-22 from a stationary unit. It wants to sell the used refrigerant to a different owner for use as refrigerant. Does filtering it in the shop meet the requirement for that sale?',
+    ['No. The used refrigerant must be reclaimed by an EPA-certified reclaimer before resale for reuse.', 'Yes, if the filter has just been replaced.', 'Yes, if the refrigerant type on the label is correct.', 'Yes, if the seller used a certified recovery machine.'],
+    'Recovery collects the refrigerant; recycling cleans it for reuse but is not reclamation. For this sale to a different owner for reuse, use an EPA-certified reclaimer.', 'resale', 'sell the used refrigerant to a different owner'),
 
 ];
 

@@ -88,4 +88,21 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['No. Temperature helps explain release from the oil; pressure is a separate check.', 'Yes. Oil temperature automatically establishes the required pressure.', 'Yes, as long as the oil looks clear.', 'No, because warming always keeps refrigerant dissolved.'],
     'The two conditions answer different questions. Warming can help refrigerant leave the oil. The applicable pressure limit is still a separate requirement; follow the equipment procedure.', recovery),
 
+  typeCase('i-vacuum-alternative', 'Type I', 'small-recover', 'Recovery alternatives', 'verified 4 inches of mercury vacuum',
+    'For a qualifying small appliance, a certified recovery machine has reached a verified 4 inches of mercury vacuum. The technician is using the allowed vacuum method, not the percentage method. Is a separate 80% or 90% calculation also necessary to meet this recovery requirement?',
+    ['No. The verified vacuum endpoint is an alternative.', 'Yes. The vacuum reading only chooses which percentage to use.', 'Yes. The percentage method is mandatory in addition to the vacuum endpoint.', 'No, because having a certified machine is enough without checking any recovery endpoint.'],
+    'The vacuum and percentage methods are alternative ways to meet this requirement. The clue is that the permitted vacuum endpoint was verified, not just that recovery equipment was connected.', recovery),
+  typeCase('ii-leak-two-sections', 'Type II', 'type2-exceptions', 'Leaking-component exception', 'can isolate the leaking section',
+    'An active leak makes the normal recovery target unattainable in one section. The technician can isolate the leaking section from a sound section. Both sections will be opened. How should the sound section be handled?',
+    ['Recover it to its ordinary table target.', 'Use the leaking-section exception for both sections.', 'Leave its refrigerant in place because only the other section leaks.', 'Use the small-appliance percentage method on that section.'],
+    'Isolate the leaking section where possible. Only the leaking section uses the exception: reach the lowest pressure possible without substantial contamination, and no higher than 0 psig. The sound section being opened still uses its ordinary table target.', recovery),
+  typeCase('ii-permanent-pump-out', 'Type II', 'type2-recover', 'Recovery equipment exception', 'permanently attached as a pump-out unit',
+    'Two otherwise eligible recovery devices rely on the appliance and would be used on a system with a verified 18 lb full charge. One is portable. The other is permanently attached as a pump-out unit. Which is not barred by the system-dependent equipment charge limit alone?',
+    ['Only the permanently attached pump-out unit.', 'Only the portable device.', 'Both devices, if less than 15 lb remains today.', 'Neither, because the charge limit has no pump-out exception.'],
+    'The rule uses full charge and bars portable system-dependent recovery above 15 lb. It makes an exception for a pump-out unit permanently attached to the appliance. Other applicable requirements still matter.', recovery),
+  typeCase('iii-oil-isolated-receiver', 'Type III', 'type3-oil', 'Oil service pressure', 'oil drained into the system receiver',
+    'On a low-pressure chiller exercise, the oil drained into the system receiver. The chiller gauge reads 4 psig; the isolated receiver holding the oil reads 7 psig. For the receiver method, which reading controls whether the oil can be changed?',
+    ['The receiver reading; it must be no higher than 5 psig.', 'The chiller reading; 4 psig is sufficient even with 7 psig in the receiver.', 'The receiver reading; 7 psig satisfies the limit.', 'Either reading; only oil temperature matters after draining.'],
+    'When using the receiver method, verify the pressure in the receiver holding the oil. A qualifying number elsewhere on the chiller cannot substitute for that measurement.', recovery),
+
 ]);

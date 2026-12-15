@@ -20,3 +20,9 @@ Keep the clue in the response after an answer, with an explanation and a route b
 - Five Type II items: separate airflow/feed clues, off-cycle refrigerant migration, subcooling margin, evaporator airflow, and limits of a bubbling sight-glass diagnosis.
 - Three Type III items: what a refrigerant return path does in a purge, how noncondensables affect condensing pressure, and why oil temperature does not replace the pressure check.
 - All 12 are original and retain the existing practice feedback/source/lesson pattern. No protected source stems, answer keys, new scoring rules, or Proctor/Universal inputs are imported. The 567-row intake remains a topic index, not a statement of rights, accuracy, uniqueness, or app coverage.
+
+## Kelvin-only study (v458)
+
+Use the outside prompts to spot missing decisions, not to assign outside work. Start with the relevant Path explanation, then practice a fresh case inside Drills (or Search → Practice). Feedback identifies the deciding phrase after the answer and links back to the teaching view. External resources remain optional. In-app drills work offline once Kelvin is installed/cached. Assessments are not changed.
+
+This batch covers five distinct decisions: resale for reuse (Core, Chapter 14); verifying an alternative recovery endpoint (Type I); isolating sound portions and recognizing the permanently attached pump-out exception (Type II); checking pressure in the receiver that actually holds the oil (Type III). The [EPA outline](https://www.epa.gov/section608/test-topics) is the coverage checklist, not a claim that Kelvin has already covered every listed decision or every reference prompt.

@@ -27,6 +27,6 @@ export default function PracticeResources({ T, section }) {
         </li>
       ))}
     </ul>
-    <p className={`kelvin-type-caption ${T.sub}`}>External practice results aren’t saved in Kelvin.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>These are optional. Kelvin drills work offline and save your progress here; results from outside sites aren’t saved.</p>
   </section>;
 }

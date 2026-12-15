@@ -7,11 +7,17 @@ const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args: ['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const second = process.env.KELVIN_REFERENCE_BATCH === '2';
-const cases = second
+const third = process.env.KELVIN_REFERENCE_BATCH === '3';
+const cases = third
+  ? [CORE_CASES.find(q => q.id === 'core-case-51'), ...['i-vacuum-alternative', 'ii-leak-two-sections', 'ii-permanent-pump-out', 'iii-oil-isolated-receiver']
+    .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
+  : second
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = second
+const phrases = third
+  ? ['sell the used refrigerant', 'has reached a verified', 'can isolate the leaking section', 'permanently attached as a pump-out unit', 'oil drained into the system receiver']
+  : second
   ? ['an r-22 classroom', 'a training cylinder is labeled', 'two walk-ins show low suction', 'a low-pressure chiller purge design']
   : ['a loop diagram', 'a sealed compact freezer', 'the crew used 0', 'a trainee writes'];
 try {
