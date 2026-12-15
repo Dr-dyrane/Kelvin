@@ -489,6 +489,35 @@ function RecoveryFlowPreview() {
   </g>;
 }
 
+function VentingMixPreview() {
+  return <g aria-hidden="true" data-venting-mix-preview="">
+    <rect x="15" y="21" width="99" height="51" rx="11" fill={cool} fillOpacity=".12" stroke={cool} strokeWidth="1.2" strokeOpacity=".58" />
+    <rect x="125" y="21" width="99" height="51" rx="11" fill={purple} fillOpacity=".12" stroke={purple} strokeWidth="1.2" strokeOpacity=".58" />
+    <g fill={cool} stroke="none">
+      {[54, 64, 74, 153, 163, 173].map(x => <circle key={x} cx={x} cy="60" r="2.8" />)}
+    </g>
+    <g fill={gold} stroke="none">
+      <rect x="181" y="57" width="6" height="6" rx="1" />
+      <rect x="191" y="57" width="6" height="6" rx="1" />
+    </g>
+    <rect x="35" y="77" width="169" height="22" rx="11" fill={warm} fillOpacity=".14" stroke="none" />
+    <circle cx="54" cy="88" r="5.5" stroke={warm} strokeWidth="1.4" />
+    <path d="m50 92 8-8" stroke={warm} strokeWidth="1.4" />
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="119.5" y="15" fontSize="11.5" fontWeight="650">Adding nitrogen</text>
+      <g fontSize="10.6" fontWeight="650">
+        <text x="64.5" y="35">Before</text>
+        <text x="174.5" y="35">After</text>
+      </g>
+      <g fontSize="9.8">
+        <text x="64.5" y="50">Refrigerant</text>
+        <text x="174.5" y="50">Refrigerant + N₂</text>
+      </g>
+      <text x="132" y="92" fontSize="11" fontWeight="650">Venting ban still applies</text>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -522,7 +551,7 @@ function Panel({ kind, tone, compact }) {
     case 'compareSaturation': return <SameTempPressurePreview />;
     case 'oil': return <OilMoisturePreview />;
     case 'recovery': return <RecoveryFlowPreview />;
-    case 'vent': return <><path d="M34 25h55l38 25h48M34 75h55l38-25" stroke={cool}/><Arrow x={175} y={50} color={cool}/><circle cx="205" cy="50" r="23" stroke={warm}/><path d="m189 67 33-34" stroke={warm}/></>;
+    case 'vent': return <VentingMixPreview />;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
     case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
     case 'reclaim': return <><path d="M76 15h34m-25 0v25l-24 36q-4 7 6 7h56q10 0 6-7l-25-36V15Z" stroke={cool}/><path d="M70 68h47l10 14H62Z" fill={cool} fillOpacity=".18" stroke="none"/><path d="M73 66h45" stroke={cool}/><circle cx="181" cy="49" r="25" stroke={green}/><path d="m168 50 9 8 15-18" stroke={green}/></>;

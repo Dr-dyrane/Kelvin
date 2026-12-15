@@ -242,3 +242,14 @@ path conceptually, not connection points, operating steps or a purity
 test. [EPA’s definitions](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants)
 distinguish collection from recycling and reclamation. Existing lesson
 content, audio and scoring are unchanged.
+
+## Mixing does not remove the covered refrigerant (v420)
+
+Chapter 13’s shared picture compares a regulated refrigerant charge before
+and after nitrogen is added. The original refrigerant marks remain and
+nitrogen has distinct square marks; the warning is also written out.
+This is a conceptual counterexample, not instructions to add nitrogen
+or an assertion about otherwise exempt refrigerants. The chapter’s separate
+trace-release and exempt-use examples remain. See [EPA’s venting rule and
+exceptions](https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants).
+Narration, questions and scoring are unchanged.

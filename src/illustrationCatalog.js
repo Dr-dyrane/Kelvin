@@ -40,7 +40,7 @@ export const ILLUSTRATIONS = {
   c12_1: ['Same temperature doesn’t mean same pressure.', `At ${SATURATION_COMPARISON_F}°F, the ESCO chart lists different saturation pressures: ${SATURATION_COMPARISON.map(({ gas, label }) => gas + ' is ' + label).join('; ')}.`, 'compareSaturation', purple],
   c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Same POE oil in two bottles: the open bottle can absorb moisture from humid air without any spill. A cap limits exposure.', 'oil', gold],
   c13_1: ['Collect the gas before the appliance is scrapped.', recoveryFlow, 'recovery', green],
-  c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
+  c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Adding nitrogen leaves regulated refrigerant in the mixture. Mixing alone does not make intentional venting legal.', 'vent', warm],
   c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],
   c14_2: ['Recover. Recycle. Reclaim.', 'Gas moves from collection to cleaning to a purity check.', 'three', green],
   c15_1: ['Moisture: pressure can level off. A leak keeps climbing.', 'As time moves right, the solid line rises and levels off; the dashed line keeps climbing.', 'vacuum', cool],

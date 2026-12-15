@@ -166,6 +166,10 @@ try {
       }
       assert(await recovery.count() > 0);
       if (process.env.ART_CAPTURE) await recovery.first().screenshot({ path: `/tmp/kelvin-recovery-flow-${width}-${contrast}.png` });
+      const vent = feed.getByRole('img', { name: /Adding nitrogen leaves regulated refrigerant/ });
+      await checkArt(vent, ['Adding nitrogen', 'Before', 'After', 'Refrigerant', 'Refrigerant + N₂', 'Venting ban still applies']);
+      assert.equal(await vent.locator('[data-venting-mix-preview]').count(), 1);
+      if (process.env.ART_CAPTURE) await vent.screenshot({ path: `/tmp/kelvin-venting-mix-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {
