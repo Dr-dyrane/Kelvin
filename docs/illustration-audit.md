@@ -289,3 +289,7 @@ and gauge StudyFigure, narration, and assessments are unchanged.
 ## Chapter 3 independent section scores (v438)
 - The shared preview now names Core and Types I–III and prints 18/25 on each card, instead of four bare 18s. The label specifies the closed-book cutoff; it does not imply every learner must take all four sections.
 - [ESCO’s manual explanation](https://www.escogroup.org/documents/608pm/files/assets/basic-html/page4.html) describes the 18-of-25 threshold for each closed-book Universal section. The art uses Kelvin’s existing section names, question count and pass mark without changing any exam logic, answer key or results.
+
+## Chapter 2 same weight, different equipment (v441)
+- The shared preview now reuses the existing window-unit and split-system cutaways. The illustrated units each hold four pounds; the visible distinction is a factory-sealed loop versus lines connected on site, not cabinet size.
+- [40 CFR §82.152](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152) combines factory manufacture, charging, hermetic sealing and a charge of five pounds or less. This schematic compares two examples; it does not assign a certification from appearance or show an installation procedure. No change to the live equipment sorter or question rules.

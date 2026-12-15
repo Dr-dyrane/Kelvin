@@ -81,6 +81,17 @@ try {
       await insets();
       const feed = page.getByRole('region', { name: 'Reels', exact: true });
       await checkArt(feed.getByRole('img', { name: description }).first());
+      const units = feed.getByRole('img',{name:/Two example air conditioners each hold four pounds/});
+      await checkArt(units,['4 lb in each example','Window AC','Split AC','Factory sealed','Connected on site']);
+      assert.equal(await units.locator('[data-certification-preview] > svg').count(),2);
+      assert(await units.evaluate(svg => [...svg.querySelectorAll('text')].every(text => {
+        const b = text.getBoundingClientRect();
+        return [...svg.closest('article').querySelectorAll('.kelvin-reel-card-actions button svg')].every(icon => {
+          const a = icon.getBoundingClientRect();
+          return b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom;
+        });
+      })));
+      if (process.env.ART_CAPTURE) await units.screenshot({ path: `/tmp/kelvin-equipment-cue-${width}-${contrast}.png` });
       const sections = feed.getByRole('img',{name:/Four separate closed-book sections/});
       await checkArt(sections,['Pass each section','Core','Type I','Type II','Type III','Closed-book cutoff']);
       assert.deepEqual(await sections.locator('[data-score-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scoreSection)),

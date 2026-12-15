@@ -7,6 +7,7 @@ import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import { ManifoldPressurePreview } from './ManifoldStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
 import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
+import EquipmentCutaway from './EquipmentCutaway.jsx';
 import { CYLINDER_BODY, CYLINDER_COLLAR } from './recoveryCylinderGeometry.js';
 
 const cool = 'var(--kelvin-blue-data)';
@@ -663,6 +664,18 @@ function CoilWaterPreview() {
   </g>;
 }
 
+function EquipmentCertificationPreview() {
+  return <g data-certification-preview="" aria-hidden="true">
+    <VignetteLabel x={128} y={14} small>4 lb in each example</VignetteLabel>
+    <EquipmentCutaway closeup revealed className="" viewport={{ x: 21, y: 16, width: 100, height: 55 }} />
+    <EquipmentCutaway closeup revealed split className="" viewport={{ x: 124, y: 16, width: 100, height: 55 }} />
+    <VignetteLabel x={71} y={78}>Window AC</VignetteLabel>
+    <VignetteLabel x={174} y={78}>Split AC</VignetteLabel>
+    <VignetteLabel x={71} y={96} small>Factory sealed</VignetteLabel>
+    <VignetteLabel x={174} y={96} small>Connected on site</VignetteLabel>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -715,7 +728,7 @@ function Panel({ kind, tone, compact }) {
     case 'vacuum': return <StandingVacuumPreview />;
     case 'tank': return <CylinderExpansionPreview />;
     case 'threads': return <><path d="M63 51h49v17H63Zm83 0h49v17h-49Z" opacity=".6"/><path d="M75 51v17m11-17v17m11-17v17m60-17v17m11-17v17m11-17v17"/><path d="M64 38q23-31 48 0" stroke={cool}/><Arrow x={112} y={38} turn={42} color={cool}/><path d="M195 38q-23-31-48 0" stroke={warm}/><Arrow x={147} y={38} turn={138} color={warm}/><path d="M183 52.5h10v14h-10Z" fill={warm} stroke="none"/></>;
-    case 'equipment': return <><rect x="46" y="16" width="44" height="67" rx="8" stroke={cool}/><path d="M46 41h44m-34-9v-7m0 24v9" stroke={cool}/><rect x="141" y="34" width="70" height="49" rx="11" stroke={purple}/><circle cx="164" cy="59" r="13" stroke={purple}/><path d="M164 51v16m-8-8h16m11-16v32m10-32v32m10-29v26" stroke={purple}/></>;
+    case 'equipment': return <EquipmentCertificationPreview />;
     case 'scores': return <SectionScorePreview tone={tone} />;
     case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;
     case 'pack': return <><Card x={28} y={27} color={cool}/><rect x="108" y="17" width="45" height="65" rx="9" stroke={cool}/><path d="M118 28h25v12h-25Zm0 22h3m8 0h3m8 0h3m-25 10h3m8 0h3m8 0h3" stroke={cool}/><rect x="180" y="15" width="34" height="67" rx="8" opacity=".65"/><path d="m188 64 18-31" stroke={warm}/></>;
