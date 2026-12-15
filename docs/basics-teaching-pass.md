@@ -233,3 +233,14 @@ the phase-change amount. [OpenStax §14.3](https://openstax.org/books/college-ph
 separates temperature changes from phase changes on the heating curve.
 Search for “a lab ice sample weighs.” Reels, earlier drills, Quick Round,
 the exam bank and Proctor stay unchanged.
+
+### Core Chapter 14: three recovery examples (v393)
+
+The guided sheet now separates recover/recycle/reclaim, the equipment label,
+and the disposal record. Same-owner reuse is distinct from resale; an
+electrical mark or personal certification is not equipment coverage; and the
+disposal record uses the unit's full charge, not the recovered weight. Each
+page opens on the distinction, with a fixed action to keep moving. EPA links
+and the same-owner example remain. Back and close/resume preserve the exact
+example and the original practice answers. Classic, narration and scoring
+are unchanged.

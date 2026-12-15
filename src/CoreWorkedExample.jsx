@@ -29,19 +29,6 @@ const EXAMPLES = {
     source: 'https://handbook.ashrae.org/handbooks/F25/SI/f25_ch29/f25_ch29_si.aspx',
     sourceName: 'ASHRAE refrigerant safety groups',
   },
-  ch14: {
-    title: 'What happens to the refrigerant?',
-    labels: ['Example'],
-    examLabels: ['Example'],
-    rows: [
-      ['Recover · Collect it', 'Move the refrigerant out of the appliance and into a container. Collection alone does not clean or verify it.'],
-      ['Recycle · Clean it', 'A shop cleans covered refrigerant for another unit at a different site owned by the same company. That is still same-owner reuse, not resale. The rule does not require reclamation for that reuse.'],
-      ['Reclaim · Restore and verify', 'If the shop sells that same batch to a different owner, the batch must first be reclaimed by an EPA-certified reclaimer. The reclaimer processes it to the required purity and verifies it.'],
-    ],
-    takeaway: 'Reusing cleaned refrigerant for the same owner and reselling it to someone else are different cases.',
-    source: 'https://www.epa.gov/section608/stationary-refrigeration-refrigerant-reclamation-requirements',
-    sourceName: 'EPA · Reuse and resale',
-  },
   ch15: {
     title: 'Watch what the line does next',
     illustration: true,
@@ -149,12 +136,31 @@ export function LeakLocationRecall({ T }) {
   </section>;
 }
 
+export function FocusedRecoveryExample({ T, page }) {
+  if (page === 2) return <RecoveryLabelExample T={T} />;
+  if (page === 3) return <DisposalRecordExample T={T} />;
+  return <section aria-label="Recover, recycle, reclaim" className="kelvin-study-flow min-w-0">
+    <h2 className="kelvin-type-title kelvin-weight-medium">Recover, recycle, reclaim</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Recycle for the same owner. Reclaim before resale.</p>
+    <dl className="kelvin-copy-group kelvin-type-callout">
+      <div><dt className="kelvin-weight-medium">Recover</dt><dd className={T.sub}>Collect it. This alone doesn’t clean it.</dd></div>
+      <div><dt className="kelvin-weight-medium">Recycle</dt><dd className={T.sub}>Clean it for the same owner’s equipment, even at another site.</dd></div>
+      <div><dt className="kelvin-weight-medium">Reclaim</dt><dd className={T.sub}>Before resale, an EPA-certified reclaimer restores and verifies purity.</dd></div>
+    </dl>
+    <StudyDisclosure T={T} side="bottom" label="See the different-owner example">
+      <p className="kelvin-type-body">The same shop services two buildings with different owners. It can’t sell used covered refrigerant to the second owner without having it reclaimed first.</p>
+    </StudyDisclosure>
+    <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+      href="https://www.epa.gov/section608/stationary-refrigeration-refrigerant-reclamation-requirements" target="_blank" rel="noreferrer">EPA · Reuse and resale</a>
+  </section>;
+}
+
 function RecoveryLabelExample({ T }) {
-  const id = useId();
-  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">Read past the logo</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>Two newer recovery machines are on the bench. One shows an electrical safety mark. The other has a certification label from AHRI or UL that explicitly names EPA recovery requirements and the appliance category. Only the second label tells you what recovery work the machine was certified for.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>Match the category on the machine’s label to the appliance. The logo alone, or your own Section 608 card, doesn’t establish that match.</p>
+  return <section aria-label="Read past the logo" className="kelvin-study-flow min-w-0">
+    <h2 className="kelvin-type-title kelvin-weight-medium">Read past the logo</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>The certification label must cover the appliance category.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>Two recovery machines are on the bench. One has only an electrical safety mark. The other has an AHRI or UL label naming EPA recovery requirements and the appliance category.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>The logo alone doesn’t prove coverage. Neither does your Section 608 card.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification" target="_blank" rel="noreferrer">EPA recovery equipment labels</a>
   </section>;
@@ -170,14 +176,14 @@ export function RecoveryLabelRecall({ T }) {
 }
 
 function DisposalRecordExample({ T }) {
-  const id = useId();
-  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">What goes in the disposal record?</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>A technician disposes of a unit with a 12 lb full charge, recovers 8 lb of covered R-22, then sends it to a reclaimer. Keep this disposal record for three years. The rule covers full charges over 5 lb and under 50 lb; use the full charge, not the amount recovered.</p>
+  return <section aria-label="What goes in the disposal record?" className="kelvin-study-flow min-w-0">
+    <h2 className="kelvin-type-title kelvin-weight-medium">What goes in the disposal record?</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Use the full charge: over 5 lb and under 50 lb. Keep the record for 3 years.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>A unit holds 12 lb when full. You recover 8 lb of R-22 before disposal.</p>
     <dl className="kelvin-type-callout space-y-2">
-      <div><dt className="kelvin-type-label">At the job</dt><dd className={T.sub}>Company, unit location, recovery date and refrigerant type.</dd></div>
-      <div><dt className="kelvin-type-label">At month end</dt><dd className={T.sub}>Include those 8 lb in the monthly total for R-22 from disposed units.</dd></div>
-      <div><dt className="kelvin-type-label">At transfer</dt><dd className={T.sub}>Record type and amount sent, who received it, and when.</dd></div>
+      <div><dt className="kelvin-weight-medium">At the job</dt><dd className={T.sub}>Company, unit location, recovery date and refrigerant type.</dd></div>
+      <div><dt className="kelvin-weight-medium">At month end</dt><dd className={T.sub}>Include the recovered 8 lb in that month’s R-22 total.</dd></div>
+      <div><dt className="kelvin-weight-medium">At transfer</dt><dd className={T.sub}>Record type and amount sent, who received it, and when.</dd></div>
     </dl>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)" target="_blank" rel="noreferrer">EPA disposal record rule</a>
@@ -345,16 +351,8 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
     <p className={`kelvin-type-callout ${T.sub}`}>{example.takeaway}</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
-    {chapterId === 'ch14' && <section aria-label="Try a different job" className="kelvin-copy-group min-w-0">
-      <p className="kelvin-type-callout">The service company is the same at both sites, but the buildings have different owners. Can the shop sell the cleaned batch to the second owner without reclamation?</p>
-      <StudyDisclosure T={T} side="bottom" label="See the answer">
-        <p className="kelvin-type-body">No. The equipment owner changed even though the service company did not. Used covered refrigerant for resale to the second owner must be reclaimed first.</p>
-      </StudyDisclosure>
-    </section>}
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
-  {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
-  {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   {chapterId === 'ch15' && <ServiceMarkExample T={T} lens={lens} />}
   {chapterId === 'ch15' && <LeakLocationExample T={T} lens={lens} />}
   {chapterId === 'ch16' && <ShippingMarkExample T={T} />}

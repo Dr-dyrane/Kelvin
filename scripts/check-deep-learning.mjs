@@ -235,27 +235,34 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await exempt.waitFor();
       }
       if(n===14){
-        const [clue, count] = {
-          14: ['The reclaimer processes it to the required purity', 3],
-        }[n];
-        const comparison=lesson.getByRole('list',{name:'Worked comparison'});
-        await comparison.getByText(clue,{exact:false}).waitFor();
-        assert.equal(await comparison.getByRole('listitem').count(),count);
-        await fit(lesson,id+' worked example');
-        if(n===14){
-          const label=lesson.getByRole('region',{name:'Read past the logo'});
-          await label.getByText(/explicitly names EPA recovery requirements and the appliance category/).waitFor();
-          assert.equal(await button('Check your equipment answer',lesson).count(),0);
-          const records=lesson.getByRole('region',{name:'What goes in the disposal record?'});
-          await records.getByText(/full charges over 5 lb and under 50 lb/).waitFor();
-          await records.getByText(/monthly total for R-22/).waitFor();
-          await lesson.getByRole('region',{name:'Try a different job'}).getByText(/buildings have different owners/).waitFor();
-          await click('See the answer',lesson);
-          await native().getByText(/equipment owner changed/).waitFor();
-          await fit(native(),'Chapter 14 different-owner case');
-          await close(native());
-        }
-
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        await click('Compare the jobs',lesson);
+        const reuse=lesson.getByText('Recycle for the same owner. Reclaim before resale.');
+        await reuse.waitFor();
+        assert(await aboveLessonFold(reuse),'The reuse rule is visible before scrolling');
+        await click('See the different-owner example',lesson);
+        await native().getByText(/second owner without having it reclaimed/).waitFor();
+        await fit(native(),'Chapter 14 different-owner case');
+        await close(native());
+        await click('Equipment label',lesson);
+        const label=lesson.getByText('The certification label must cover the appliance category.');
+        await label.waitFor();
+        assert(await aboveLessonFold(label),'The label clue is visible before scrolling');
+        await click('Disposal record',lesson);
+        const rule=lesson.getByText(/over 5 lb and under 50 lb/);
+        await rule.waitFor();
+        assert(await aboveLessonFold(rule),'The disposal rule is visible before scrolling');
+        await lesson.getByText(/month’s R-22 total/).waitFor();
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 4 of 7');
+        assert.equal(await button('Check your equipment answer',lesson).count(),0);
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await rule.waitFor();
+        await click('Previous example',lesson);
+        await label.waitFor();
+        await click('Disposal record',lesson);
+        await rule.waitFor();
       }
       if(n===15){
         await lesson.getByRole('region',{name:'A clue isn’t a location'}).getByText(/bubbles at one fitting show the leak’s location/).waitFor();
