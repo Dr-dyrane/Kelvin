@@ -4,16 +4,16 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 33 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 33);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 33);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 33);
+test('new Core practice has 34 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 34);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 34);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 34);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
     assert.equal(new Set(item.opts).size, 4);
     assert.equal(shuffleDet(item.opts, item.id).find(x => x.ok).item, item.opts[0]);
-    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov'].includes(new URL(item.source.url).hostname));
+    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www.nist.gov'].includes(new URL(item.source.url).hostname));
   }
 });
 
@@ -23,6 +23,7 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
   assert.equal(selectSearchHits('Exam Qs', 'each absorbs 60 BTU', true)[0]?.id, 'core-case-31');
   assert.equal(selectSearchHits('Exam Qs', 'sunlight warms a concrete floor', true)[0]?.id, 'core-case-32');
   assert.equal(selectSearchHits('Exam Qs', 'a freezer turns 3 lb', true)[0]?.id, 'core-case-33');
+  assert.equal(selectSearchHits('Exam Qs', 'suction pipe measures 12', true)[0]?.id, 'core-case-34');
   assert.equal(EXAM_BANK.some(q => q.id.startsWith('core-case-')), false);
   assert.equal(selectSearchHits('Exam Qs', 'laboratory absolute-pressure sensor', true)[0]?.title, CORE_CASES[6].stem);
 });

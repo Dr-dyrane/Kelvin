@@ -170,3 +170,15 @@ at that example's pressure. Save and close resumes the exact example; Back
 returns to the prior calculation and preserves answers. The supporting
 manufacturer references remain in the lesson. No change to the existing
 practice, scoring, audio, or Classic chapter.
+
+### Temperature readings versus temperature differences (v386)
+
+Class notes pp. 2–3 teach temperature scales; Kelvin already explains
+temperature differences in the Heat reference and practices superheat with
+readings already in Fahrenheit. The new original Core drill (core-case-34)
+starts with a Celsius clamp reading and chart reference, then converts the
+difference to Fahrenheit. [NIST distinguishes individual temperatures from
+temperature intervals](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9).
+In a difference the 32-degree offset cancels, leaving only the factor of 1.8.
+Search for “suction pipe measures 12.” All values are hypothetical; no chart
+cells, existing questions, Quick Round, exam bank or Proctor change.

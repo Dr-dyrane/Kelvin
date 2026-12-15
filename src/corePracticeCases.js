@@ -12,6 +12,7 @@ const SOURCES = {
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
+  intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
@@ -119,6 +120,9 @@ const cases = [
   item(5, 'PT & Math', 'At standard atmospheric pressure, a freezer turns 3 lb of pure water at 32°F into ice at 32°F. Using 144 BTU per pound, how much heat moves, and in which direction?',
     ['About 432 BTU leaves the water.', 'About 432 BTU enters the water.', 'About 144 BTU leaves the water.', 'No heat moves because the temperature stays at 32°F.'],
     'Freezing releases latent heat of fusion. The freezer removes about 3 × 144 = 432 BTU while the temperature stays at 32°F. Melting the same mass reverses the heat flow.', 'heat'),
+  item(6, 'PT & Math', 'A suction pipe measures 12°C and the chart shows a saturation temperature of 7°C. What is the superheat in Fahrenheit degrees?',
+    ['9°F of superheat.', '41°F of superheat.', '5°F of superheat.', '2.8°F of superheat.'],
+    'The temperature difference is 12 − 7 = 5°C. For a difference, multiply by 1.8 without adding 32: 5 × 1.8 = 9°F. The 32-degree offset applies only when converting an individual reading, not the gap between two readings.', 'intervals'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

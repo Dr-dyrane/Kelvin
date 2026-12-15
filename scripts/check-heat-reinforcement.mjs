@@ -44,6 +44,7 @@ try {
         ['core-case-31', 'each absorbs 60 BTU', /60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F/],
         ['core-case-32', 'sunlight warms a concrete floor', /buoyant flow carries heat upward by natural convection/],
         ['core-case-33', 'a freezer turns 3 lb', /3 × 144 = 432 BTU.*Melting the same mass reverses the heat flow/],
+        ['core-case-34', 'suction pipe measures 12', /5 × 1.8 = 9°F.*offset applies only when converting an individual reading/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();
