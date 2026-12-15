@@ -11,7 +11,7 @@ export const ILLUSTRATIONS = {
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
   c4_1: ['ID and calculator. Phone away.', 'A photo ID and a simple calculator sit beside a crossed-out phone.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
-  c5_1: ['An AC carries heat from indoors to outdoors.', 'The cool indoor coil takes in heat. A closed loop carries it to the warm outdoor coil, where it leaves.', 'cycle', warm],
+  c5_1: ['An AC carries heat from indoors to outdoors.', 'Clockwise refrigerant loop: compressor, condenser, metering device, evaporator, then back to the compressor. Heat enters at the evaporator and leaves at the condenser.', 'cycle', warm],
   c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
   c5_heating: ['Added heat can melt ice without making it warmer.', 'As heat is added, the ice warms to 32°F, then the temperature line stays flat while the ice melts.', 'heatPlot', cool],
   c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],

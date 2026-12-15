@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const path = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const labels = ['Compressor', 'Condenser', 'Metering device', 'Evaporator', 'Heat in', 'Heat out'];
+const description = /Clockwise refrigerant loop/;
+
+try {
+  for (const [width, height, colorScheme, contrast] of [[320, 640, 'light', false], [390, 830, 'dark', false], [320, 640, 'dark', true]]) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme,
+      reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(9000);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      if (contrast) await page.addInitScript(() => localStorage.setItem('kelvin_theme_v41', '"tinted"'));
+      await page.goto(origin);
+      const button = (scope, name) => scope.getByRole('button', { name, exact: typeof name === 'string' });
+      const insets = async () => {
+        await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;${width === 320 ? 'font-size:150% !important' : ''}}` });
+        await page.evaluate(() => document.fonts.ready);
+      };
+      await insets();
+      if (contrast) await page.waitForFunction(() => document.documentElement.dataset.kelvinAppearance === 'contrast');
+      const checkArt = async svg => {
+        await svg.scrollIntoViewIfNeeded();
+        for (const name of labels) assert.equal(await svg.getByText(name, { exact: true }).count(), 1);
+        const geometry = await svg.evaluate(el => {
+          const box = el.viewBox.baseVal;
+          const nodes = [...el.querySelectorAll('text')].map(t => {
+            const { x, y, width, height } = t.getBBox();
+            return { name: t.textContent, left: x, top: y, right: x + width, bottom: y + height };
+          });
+          const inside = nodes.every(n => n.left >= box.x && n.right <= box.x + box.width
+            && n.top >= box.y && n.bottom <= box.y + box.height);
+          const clear = nodes.every((n, i) => nodes.slice(i + 1).every(m =>
+            n.right < m.left || m.right < n.left || n.bottom < m.top || m.bottom < n.top));
+          return { inside, clear, nodes };
+        });
+        assert(geometry.inside && geometry.clear, JSON.stringify(geometry));
+      };
+      // The home entry uses the same artwork, but it is decorative beside its title.
+      const preview = page.locator('.kelvin-next-up svg:has([data-cooling-loop-preview])');
+      if (await preview.count()) {
+        assert.equal(await preview.getAttribute('aria-hidden'), 'true');
+        for (const name of labels) assert.equal(await preview.getByText(name, { exact: true }).count(), 1);
+      }
+      await button(page, /^Chapter 5:/).first().tap();
+      await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+      const lesson = page.getByRole('dialog', { name: /^Chapter 5:/ });
+      await checkArt(lesson.getByRole('img', { name: description }));
+      if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-cycle-core-${width}-${contrast}.png` });
+      await button(lesson, 'See the example').tap();
+      await lesson.getByRole('heading', { name: 'Follow heat through a fridge' }).waitFor();
+      await button(lesson, 'Save and close').tap();
+      await lesson.waitFor({ state: 'hidden' });
+      await page.goto(origin + '/?reels=1');
+      await insets();
+      const feed = page.getByRole('region', { name: 'Reels', exact: true });
+      await checkArt(feed.getByRole('img', { name: description }).first());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      assert.deepEqual(errors, []);
+      console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }

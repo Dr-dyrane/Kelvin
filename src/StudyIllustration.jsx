@@ -81,18 +81,51 @@ function PressureLookup({ compact }) {
   </>;
 }
 
+// A readable thumbnail of the same clockwise circuit used by the Core
+// reference. Keep the viewing geometry so Reels and Path don't reflow.
+function CoolingLoopPreview() {
+  const lines = [
+    ['M67 30H188', 'M141 26l5 4-5 4', warm],
+    ['M203 42V59', 'M199 48l4 5 4-5', gold],
+    ['M188 70H67', 'M115 66l-5 4 5 4', green, '3 4'],
+    ['M52 58V42', 'M48 53l4-5 4 5', cool],
+  ];
+  return <g aria-hidden="true" data-cooling-loop-preview="">
+    {lines.map(([d, arrow, color, dash]) => <g key={d} stroke={color}>
+      <path d={d} strokeWidth="6" strokeOpacity=".17" />
+      <path d={d} strokeWidth="1.9" strokeDasharray={dash} />
+      <path d={arrow} strokeWidth="2.5" />
+    </g>)}
+    <g className="kelvin-cycle-preview-heat" strokeWidth="1.7">
+      <path d="M10 70h25m-4-4 4 4-4 4" stroke={cool} />
+      <path d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
+    </g>
+    <g textAnchor="middle" fill={neutral} stroke="none" fontSize="10.7" fontWeight="600">
+      <text x="20" y="57">Heat in</text>
+      <text x="233" y="49">Heat out</text>
+    </g>
+    <g strokeWidth="1.7">
+      <rect x="37" y="18" width="30" height="24" rx="7" fill={warm} fillOpacity=".12" stroke={warm} />
+      <path d="M45 36v-6a7 7 0 0 1 14 0v6Zm4-5h6" stroke={warm} />
+      <rect x="188" y="18" width="30" height="24" rx="7" fill={gold} fillOpacity=".16" stroke={gold} />
+      <path d="M195 24h14a2 2 0 0 1 0 4h-11a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4h-14m6-13v14m5-14v14" stroke={gold} />
+      <rect x="188" y="58" width="30" height="24" rx="7" fill={green} fillOpacity=".12" stroke={green} />
+      <path d="M197 65v10l12-10v10Z" stroke={green} />
+      <rect x="37" y="58" width="30" height="24" rx="7" fill={cool} fillOpacity=".12" stroke={cool} />
+      <path d="M44 64h14a2 2 0 0 1 0 4H47a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4H44m6-13v14m5-14v14" stroke={cool} />
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12" fontWeight="650">
+      <text x="52" y="13">Compressor</text>
+      <text x="203" y="13">Condenser</text>
+      <text x="193" y="93">Metering device</text>
+      <text x="58" y="93">Evaporator</text>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
-    case 'cycle': return <>
-      <rect x="27" y="17" width="84" height="65" rx="13" fill={cool} fillOpacity=".095" stroke="none"/>
-      <rect x="145" y="17" width="84" height="65" rx="13" fill={warm} fillOpacity=".095" stroke="none"/>
-      <path d="M96 18H164M164 78H96" stroke={neutral} opacity=".42"/>
-      <Arrow x={145} y={18} color={warm}/><Arrow x={111} y={78} turn={180} color={cool}/>
-      <path d="M96 18H56v10h26v10H56v10h26v10H56v20h40" stroke={cool}/>
-      <path d="M164 18h36v10h-26v10h26v10h-26v10h26v20h-36" stroke={warm}/>
-      <path d="M14 48h33m166 0h29" stroke={warm} strokeDasharray="3 5"/>
-      <Arrow x={47} y={48} color={warm}/><Arrow x={242} y={48} color={warm}/>
-    </>;
+    case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <><path d="M35 38h68l30 7 24-7h61v22h-61l-24-7-30 7H35Z" stroke={cool} fill={cool} fillOpacity=".11"/><Arrow x={90} y={49} color={cool}/><circle cx="167" cy="48" r="4" stroke={tone}/><circle cx="185" cy="49" r="6" stroke={tone}/><circle cx="204" cy="47" r="3" stroke={tone}/><path d="M129 15v18m0 30v17" stroke={warm}/><Arrow x={129} y={32} turn={90} color={warm}/></>;
     case 'pressure': return <><Dial x={83} color={tone}/><path d="M169 27a8 8 0 0 1 16 0v32a15 15 0 1 1-16 0Z" stroke={tone}/><path d="M177 36v34m14-11h9m-9-12h9m-9-12h9" stroke={warm}/><Arrow x={129} y={46} color={tone}/></>;
     case 'table': return <PressureLookup compact={compact} />;

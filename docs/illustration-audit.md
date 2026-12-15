@@ -52,3 +52,34 @@ Use Lab → How cooling works as the design reference. A complete first view mus
 ## Basics first cooling walkthrough (v370)
 - Starting at Path on a narrow phone at 150% text put the entire first drawing below the pinned question footer. The first lesson now uses a taller, bottom-attached sheet and puts the existing model and its controls before supporting copy, optional narration and the route menu.
 - The static and animated scene share the same heat cue: **Heat in** on the indoor side while learning about the first coil and **Heat out** outdoors after the learner predicts. The drawing and first action fit before the quiet question footer at 320 and 390. The existing trace, prediction, narration, saved progress and assessment content are unchanged.
+
+## Shared artwork inventory and Core cooling thumbnail (v376)
+
+The catalog now resolves **37 entries to 36 drawing keys**. This supersedes
+the earlier 34/33 snapshot; two entries share the recovery drawing. Keys are
+not screens or a grand total. The 19 supplemental Reel lessons reference 15
+existing catalog IDs; count those illustrations in the catalog, not again as
+Reel variants. Include the standalone equipment Reel in the equipment family
+because it uses the Rules stage and existing equipment artwork.
+
+| Family | Scope / deduplication queue |
+| --- | --- |
+| Core vignette catalog | One key at a time; review across Path, reading, Reels, and any Quick Round or review that uses the same key. The heat plot, recovery-label and remote-micron-gauge keys already delegate to shared components rather than drawing copies. |
+| Core scenario art | 11 data-driven bench scenes plus the cooling scene; inspect the pressure mission separately. Compare against static Core vignettes without equating an illustration with a multi-state scenario. |
+| Live Lab and Basics | Six stage dispatchers (cycle, pressure/temperature, evacuation, ozone/safety, cylinders, rules/equipment); assess their internal views separately. Basics and Lab share the cooling cutaway. Live sketches, calibrated charts and learner controls have a distinct meaning from small reference thumbnails. |
+| Equipment Types | The generic Type visual has six variants; Type III has five specialist chiller scenes. Audit Type I diagram/recovery/nameplate and Type II individual equipment, valve, charging, service-ticket and sight-glass views separately. The Type II sight-glass artwork shipped in v366; the shared EquipmentCutaway is one family, not one per lesson or Reel. |
+| Reference diagrams | Nine StudyFigures families shipped already. Count the separate pressure/temperature tables and credential illustration independently. Only revisit a shipped figure if a specific defect is found. |
+
+The old shared cooling thumbnail showed two unlabeled coils, no metering
+device or compressor, and arrows that could read as refrigerant going straight
+between coils. It now names all four stations and traces one clockwise circuit:
+compressor → condenser → metering device → evaporator → compressor. The two
+separate heat arrows show heat entering at the evaporator and leaving at the
+condenser. The short mixed-state connection is dashed, like the live loop;
+the direction and component labels do not depend on color or motion.
+
+Followed [Trane’s vapor-compression description and Figure 5](https://www.trane.com/content/dam/Trane/Commercial/global/north-america/en/documents/TRG-TRC016-EN_01292021.pdf#page=11).
+This is conceptual, not a service connection drawing. The shared key updates
+the Basics entry preview, Core Chapter 5, Reels and corresponding review art;
+the live cutaway, separately verified Study Figure and assessment behavior
+do not change. Next: the separate metering-device detail (flash vignette).
