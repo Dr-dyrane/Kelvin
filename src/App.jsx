@@ -350,6 +350,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const remembered = pathNoticeHidden('remembered') ? undefined : recallTitle(recalledId);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
   const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start basics' : 'Continue basics';
+  const canContinueBasics = Boolean(resumed) || doneCount < CORE_PATH.length;
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
     : (usesCourseMission(missionTarget.id, drafts[missionTarget.id]) ? getCourseMission(missionTarget.id).title : null)
       ?? (human ? HUMAN_CHAPTERS[missionTarget.num - 1] : missionTarget.label);
@@ -396,7 +397,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (typeTrail) setTrailView('core');
     const backTo = pathAction.current;
     closeGuide();
-    if (doneCount < CORE_PATH.length || resumed) {
+    if (canContinueBasics) {
       sfx.tap();
       openPathLesson(missionTarget.id, backTo);
     }
@@ -1044,7 +1045,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onBack={guideId !== 'index' && guideFromDirectory.current ? () => { sfx.tap(); guideReturn.current = guideId; setGuideId('index'); } : undefined}
         restoreGuide={guideReturn.current} returnFocusRef={guideOpener} onClose={closeGuide}
         basicsProgress={basicsReplay ?? basicsProgress} onBasicsProgress={basicsReplay ? setBasicsReplay : setBasicsProgress} onFinishBasics={finishBasics}
-        onContinueBasics={basicsReplay ? undefined : continueBasics} onBasicsMiss={basicsReplay ? undefined : id => queueLearningMiss(basicsRecallId(id))} />}
+        onContinueBasics={basicsReplay || !canContinueBasics ? undefined : continueBasics} onBasicsMiss={basicsReplay ? undefined : id => queueLearningMiss(basicsRecallId(id))} />}
       {trailChapter && <ChoiceSheet material="clear" T={T} side="center" containPageScroll returnFocusRef={trailOpener} label={human ? HUMAN_CHAPTERS[trailChapter.num - 1] : trailChapter.label}
         subtitle={`Chapter ${trailChapter.num} · ${formatStudyReference(trailChapter.page)}`} className="kelvin-content-sheet"
         onClose={() => setTrailChapter(null)}

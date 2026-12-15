@@ -403,3 +403,11 @@ does not measure the liquid amount. [DOE Fundamentals Handbook](https://www.navs
 distinguishes saturation conditions from the liquid/vapor proportions.
 Search “two sealed lab vessels.” This is a hypothetical comparison,
 not a charging test. No changes to prior practice, Reels, or Proctor.
+
+### End Basics with a real destination (v422)
+
+If all Core lessons are finished and no draft is open, Basics results
+offer Back to Path instead of a Continue to Core action that just
+dismissed the results. If a saved Core lesson is in progress, Continue
+still opens the exact saved example and returns focus to Path on close.
+No changes to assessment, mastery, routes, or existing review choices.

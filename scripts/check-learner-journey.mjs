@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { CORE_COOLING_EXAMPLES } from '../src/courseMissions.js';
 import { HEAT_LEARNING } from '../src/heatLearning.js';
-import { BASICS_FOCUS, BASICS_ROUTE } from '../src/refrigerationBasics.js';
+import { BASICS_FOCUS, BASICS_PROGRESS_KEY, BASICS_ROUTE } from '../src/refrigerationBasics.js';
+
+import { CORE_PATH } from '../src/syllabus.js';
 
 const playwright = process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright';
 const { chromium } = await import(playwright);
@@ -267,6 +269,41 @@ try {
       }
       assert.deepEqual(errors, []);
       console.log(`PASS ${viewport.width}px: six Basics steps and four guided Core examples with Back, resume, and feedback${narrow ? '; offline at 150% text with Reduce Motion' : ''}.`);
+    } finally { await context.close(); }
+  }
+  for (const hasDraft of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true,
+      colorScheme: 'dark', reducedMotion: 'reduce' });
+    try {
+      const page = await context.newPage();
+      const at = Date.now();
+      await page.addInitScript(fixture => {
+        for (const [key, value] of Object.entries(fixture)) localStorage.setItem(key, JSON.stringify(value));
+      }, {
+        [BASICS_PROGRESS_KEY]: { phase: 'result', completed: true, answers: Object.fromEntries(BASICS_ROUTE.map(({id}) => [id, true])) },
+        kelvin_mastery_v41: Object.fromEntries(CORE_PATH.map(({id}) => [id, { ts: at }])),
+        kelvin_lesson_drafts_v41: hasDraft ? { ch5: { kind: 'course-mission', step: 0, examplePage: 1, updatedAt: at } } : {},
+      });
+      await page.goto(origin + '/?basics=1');
+      await page.addStyleTag({ content: 'html:root{--safe-top:47px;--safe-bottom:34px;font-size:150% !important;}' });
+      const basics = page.getByRole('dialog', { name: 'Refrigeration basics', exact: true });
+      const go = basics.getByRole('button', { name: 'Continue to Core', exact: true });
+      await basics.getByRole('heading', { name: 'What you learned' }).waitFor();
+      if (hasDraft) {
+        await go.press('Enter');
+        const lesson = page.getByRole('dialog', { name: /^Chapter 5:/ });
+        await lesson.getByRole('heading', { name: 'Follow heat through a fridge' }).waitFor();
+        await lesson.getByRole('button', { name: 'Save and close' }).press('Enter');
+        await lesson.waitFor({ state: 'hidden' });
+        await page.waitForFunction(() => document.activeElement?.classList.contains('kelvin-mission-primary'));
+      } else {
+        assert.equal(await go.count(), 0, 'Completed Core does not offer a dead-end Continue action');
+        await basics.getByRole('button', { name: 'Back to Path', exact: true }).press('Enter');
+        await basics.waitFor({ state: 'hidden' });
+        assert.equal(await page.getByRole('dialog', { name: /^Chapter / }).count(), 0);
+        await page.locator('.kelvin-next-up').getByRole('heading', { level: 1, name: /Core lessons finished/ }).waitFor();
+      }
+      console.log('PASS Basics → Core with', hasDraft ? 'a saved example' : 'no remaining lessons');
     } finally { await context.close(); }
   }
 } finally { await browser.close(); }
