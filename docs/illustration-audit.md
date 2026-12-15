@@ -157,3 +157,15 @@ minimizes release; it does not promise zero release or replace recovery.
 The drawing shows no connection instructions and does not change study
 text, live Lab, questions, or scoring. Next: review the static climate thumbnail
 for a clearer ozone-versus-warming distinction.
+
+## Ozone and warming thumbnail (v395)
+
+Chapter 9's shared thumbnail used one stack of unlabeled arcs, suggesting
+that the same shield stopped UV and held heat. The redraw separates incoming
+UV and outgoing infrared radiation. Arrows show that some radiation still
+passes; the labels carry the meaning without color or interaction. The
+arrows are qualitative, not proportions. [EPA's ozone resource](https://www.epa.gov/ozone-layer-protection/ozone-depleting-substances)
+and [NASA's energy-budget explanation](https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/)
+support the distinction. Reels, the story, and the Core preview reuse the
+same asset; the reaction diagram, live Lab and questions are unchanged.
+Next: audit Chapter 10's static safety-class and source-gas thumbnails.

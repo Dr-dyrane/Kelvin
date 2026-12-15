@@ -246,6 +246,29 @@ function LowLossFittingPreview() {
   </g>;
 }
 
+function ClimateEffectsPreview() {
+  return <g aria-hidden="true" data-climate-effects-preview="">
+    <path d="M126 14v74" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <path d="M24 63q40-25 80 0v3H24Zm121 0q40-25 80 0v3h-80Z" fill={cool} fillOpacity=".19" stroke="none" />
+    <path d="M24 63q40-25 80 0m41 0q40-25 80 0" stroke={cool} strokeWidth="1.8" opacity=".78" />
+    <path d="M28 40q36-14 72 0" stroke={purple} strokeWidth="4" opacity=".55" />
+    <path d="M46 14v16m-4-5 4 5 4-5m28-11v12m-4-5 4 5 4-5" stroke={gold} strokeWidth="1.8"/>
+    <path d="M88 20v23m-3-4 3 4 3-4" stroke={gold} strokeDasharray="3 3" strokeWidth="1.5" opacity=".77" />
+    <path d="M149 39q36-14 72 0" stroke={warm} strokeWidth="3.5" strokeDasharray="2 5" opacity=".6" />
+    <path d="M168 50V16m-4 5 4-5 4 5m14 29V38m-3 4 3-4 3 4m17-5v13m-4-5 4 5 4-5" stroke={warm} strokeWidth="1.8" />
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <g fontSize="11.5" fontWeight="650">
+        <text x="64" y="77">Ozone layer</text>
+        <text x="174" y="77" fontSize="10.5">Greenhouse gases</text>
+      </g>
+      <g fontSize="10.3" opacity=".88">
+        <text x="64" y="92">Filters UV</text>
+        <text x="174" y="92">Slow heat loss</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -270,7 +293,7 @@ function Panel({ kind, tone, compact }) {
       <VignetteLabel x={64} y={42}>{label[0]}</VignetteLabel>
       <VignetteLabel x={192} y={42}>{label[1]}</VignetteLabel>
     </g>);
-    case 'climate': return <><path d="M48 86a82 82 0 0 1 160 0" stroke={green}/><path d="M30 73a103 103 0 0 1 196 0" stroke={cool} opacity=".7"/><path d="M103 8v14m24-15v10m25-9v14" stroke={gold}/><Arrow x={103} y={22} turn={90} color={gold}/><Arrow x={152} y={22} turn={90} color={gold}/>{kind === 'climate' && <><path d="M103 73q0-34 26-34 29 0 29 29" stroke={warm}/><Arrow x={158} y={68} turn={90} color={warm}/></>}</>;
+    case 'climate': return <ClimateEffectsPreview />;
     case 'hazards': return <><path d="M65 23 91 12l26 11v22c0 19-26 34-26 34S65 64 65 45Z" fill={cool} fillOpacity=".1" stroke={cool}/><path d="M91 27v31m-12-13h24" stroke={cool}/><Flame x={171} y={45}/></>;
     case 'grill': return <><Bottle x={70} y={58} color={warm}/><path d="m63 62 14-16" stroke={warm}/><Bottle x={176} y={58} color={green}/><path d="m169 55 5 5 9-11" stroke={green}/></>;
     case 'blend': return <><path d="M38 59h180m-180-8v16m180-16v16" opacity=".35"/><path d="M83 59h88" stroke={tone} strokeWidth="6"/><circle cx="83" cy="59" r="8" fill={tone} stroke="none"/><circle cx="171" cy="59" r="8" fill={tone} stroke="none"/><circle cx="83" cy="29" r="6" stroke={cool}/><Drop x={171} y={26} size={.62} color={warm}/></>;

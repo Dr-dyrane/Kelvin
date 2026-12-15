@@ -106,6 +106,10 @@ try {
         assert.equal(await svg.getByText('µm Hg', { exact: true }).count(), 1);
         if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-vacuum-gauges-${width}-${contrast}.png` });
       }
+      const climate = feed.getByRole('img', { name: /The ozone layer filters incoming ultraviolet light/ });
+      await checkArt(climate, ['Ozone layer', 'Filters UV', 'Greenhouse gases', 'Slow heat loss']);
+      assert.equal(await climate.locator('[data-climate-effects-preview]').count(), 1);
+      if (process.env.ART_CAPTURE) await climate.screenshot({ path: `/tmp/kelvin-climate-${width}-${contrast}.png` });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);

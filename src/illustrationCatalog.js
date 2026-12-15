@@ -21,7 +21,7 @@ export const ILLUSTRATIONS = {
   c8_1: ['A closed fitting limits what escapes.', 'An open hose end can release gas. A low-loss fitting closes at the disconnected end to limit what escapes.', 'fitting', purple],
   c8_2: ['Use a micron gauge to measure deep vacuum.', 'The compound gauge shows vacuum relative to the surrounding air in inches of mercury. The digital micron gauge reads deep vacuum as absolute pressure in microns of mercury.', 'fine', cool],
   c9_1: ['Chlorine breaks down ozone and can do it again.', 'First, Cl reacts with O₃, forming ClO and O₂. Next, ClO reacts with an oxygen atom, regenerating Cl and forming another O₂ molecule.', 'chlorineLoop', cool],
-  c9_2: ['Blocking UV isn’t the same as trapping heat.', 'Ultraviolet rays stop at a shield, while heat loops back below it.', 'climate', gold],
+  c9_2: ['Blocking UV isn’t the same as trapping heat.', 'The ozone layer filters incoming ultraviolet light. Greenhouse gases slow heat loss as some outgoing infrared energy returns toward Earth.', 'climate', gold],
   c10_1: ['Read toxicity and flammability separately.', 'A shield and a flame show two different safety ratings.', 'hazards', warm],
   c10_2: ['Use the refrigerant on the label, not grill fuel.', 'A grill fuel cylinder is crossed out; a labeled refrigerant cylinder is checked.', 'grill', warm],
   c11_1: ['A blend can start and finish boiling at different temperatures.', 'A blend has two temperature markers, one at the start and one at the end.', 'blend', purple],
