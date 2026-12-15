@@ -949,6 +949,33 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             await live.getByText(/Keep a known mixture separate too/).waitFor();
             if(narrow) assert.equal(await reference.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
           }
+          if (ch === 16) {
+            const reference=live.locator('svg[data-cylinder-study="cylinder"]');
+            await reference.waitFor();
+            assert(await reference.evaluate(el=>el.getBoundingClientRect().bottom < el.closest('dialog').getBoundingClientRect().bottom - 16),
+              'The cylinder comparison fits in the opening view');
+            const controls=live.getByRole('group',{name:'Explore recognize cylinder types'}).getByRole('button');
+            const bounds=await controls.evaluateAll(nodes=>nodes.map(n=>({height:n.getBoundingClientRect().height, y:n.getBoundingClientRect().y})));
+            assert.equal(bounds.length,3);
+            assert(bounds.every(b=>b.height>=44 && Math.abs(b.y-bounds[0].y)<2));
+            await reference.locator('[data-diagram-part="1"]').tap();
+            await reference.getByText('Rupture disc',{exact:true}).waitFor();
+            await button('A2L example',live).press('Enter');
+            await reference.getByText('Spring-loaded relief',{exact:true}).waitFor();
+            if(narrow) assert.equal(await reference.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
+            const shipping=live.locator('svg[data-cylinder-study="shipping"]');
+            await shipping.scrollIntoViewIfNeeded();
+            await shipping.locator('[data-diagram-part="1"]').tap();
+            assert.equal(await button('Contents label',live).getAttribute('aria-pressed'),'true');
+            await button('DOT label',live).press('Enter');
+            assert.equal(await shipping.getAttribute('data-cylinder-study-step'),'2');
+            assert.deepEqual(await shipping.locator('[data-cylinder-mark]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cylinderMark)),['stripe','contents','hazard']);
+            await shipping.locator('[data-sample-only]').getByText('SAMPLE',{exact:true}).waitFor();
+            if (process.env.KELVIN_CYLINDER_CAPTURE_DIR) {
+              await reference.screenshot({path:`${process.env.KELVIN_CYLINDER_CAPTURE_DIR}/cylinders-${width}-${process.env.KELVIN_EXPLORE_CONTRAST ?? 'standard'}.png`});
+              await shipping.screenshot({path:`${process.env.KELVIN_CYLINDER_CAPTURE_DIR}/shipping-${width}-${process.env.KELVIN_EXPLORE_CONTRAST ?? 'standard'}.png`});
+            }
+          }
           await click('Try it',live);
           assert.equal(await button(name,diagram).getAttribute('aria-pressed'),'true','Switching to the reference retains the live selection');
           await close(live);

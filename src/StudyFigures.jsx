@@ -1,5 +1,5 @@
 import { formatStudyReference } from './studyCopy.js';
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import CycleStudyArtwork from './CycleStudyArtwork.jsx';
 import ManifoldStudyArtwork from './ManifoldStudyArtwork.jsx';
 import OzoneStudyArtwork from './OzoneStudyArtwork.jsx';
@@ -8,10 +8,7 @@ import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
 import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
 
-const FIGURE_PALETTES = {
-  dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
-  light: { cold: '#0369A1', warm: '#9A3412', green: '#047857', yellow: '#854D0E', red: '#BE123C', muted: '#475569' },
-};
+import CylinderStudyArtwork from './CylinderStudyArtwork.jsx';
 
 const figures = {
   5: [{
@@ -90,13 +87,6 @@ const figures = {
       ['DOT label', 'The transport class label serves a different purpose: it communicates the applicable shipping hazard. Always check the actual classification.'],
     ],
   }],
-};
-
-// Hit regions use the same coordinate system as the drawings. The step
-// buttons below are the keyboard and screen-reader equivalents.
-const hitRegions = {
-  cylinder: [[12, 22, 96, 147], [142, 22, 96, 147], [272, 22, 96, 147]],
-  shipping: [[15, 20, 92, 149], [125, 56, 120, 74], [252, 40, 116, 108]],
 };
 
 const simpleNotes = {
@@ -199,67 +189,12 @@ const examNotes = {
   ],
 };
 
-function Card({ x, y, w = 112, h = 48, label, detail, color = '#64748B', active, ink, titleSize = 14, labelY, detailY = 36 }) {
-  return <g>
-    <rect x={x} y={y} width={w} height={h} rx="12" fill={color} fillOpacity={active ? '.23' : '.09'} stroke={color} strokeWidth={active ? '2.5' : '1'} />
-    <text x={x + w / 2} y={y + (labelY ?? (detail ? 21 : h / 2 + 5))} textAnchor="middle" fill={ink} fontSize={titleSize} fontWeight="700">{label}</text>
-    {detail && <text x={x + w / 2} y={y + detailY} textAnchor="middle" fill={ink} fontSize="11">{detail}</text>}
-    {active && <circle cx={x + w - 10} cy={y + 10} r="4" fill={color}  />}
-  </g>;
-}
-
-function Artwork({ kind, step, dark, label, onSelect }) {
-  const id = useId();
-  const ink = 'var(--kelvin-ink)';
-  const sub = 'var(--kelvin-secondary)';
-  const { cold: COLD, yellow: YELLOW, red: RED, muted: MUTED } = FIGURE_PALETTES[dark ? 'dark' : 'light'];
-  const K = (x, y, label, color, active, extra = {}) => <Card x={x} y={y} label={label} color={color} active={active} ink={ink} {...extra} />;
-  const note = (x, y, label) => <text x={x} y={y} fill={sub} textAnchor="middle" fontSize="12" fontWeight="500">{label}</text>;
-  const shell = (color, active) => ({ fill: color, fillOpacity: active ? '.31' : '.14', stroke: color, strokeWidth: active ? 2.8 : 1.5 });
-  const tank = (x, y, top, active) => <g transform={`translate(${x} ${y})`}>
-    <path d="M1 38c0-17 14-25 37-25s37 8 37 25v66q0 10-11 10H12Q1 114 1 104Z" {...shell(MUTED, active)} stroke={active ? top : MUTED} />
-    <path d="M2 38C2 22 16 14 38 14s36 8 36 24Z" fill={top} fillOpacity=".78"/>
-    <path d="M8 104h60M12 42v48" fill="none" stroke={ink} strokeOpacity=".23" strokeWidth="2"/>
-    <path d="M21 20V3h34v17M29 5v8h18V5" fill="none" stroke={top} strokeWidth="4" strokeLinejoin="round"/>
-    <path d="M34 12V0h8v12M34 2h-8m16 0h8" fill="none" stroke={ink} strokeWidth="2.5"/>
-  </g>;
-  let art;
-  if (kind === 'cylinder') {
-    art = <>
-      {tank(22, 29, YELLOW, step === 0)}
-      {tank(152, 29, MUTED, step === 1)}
-      {tank(282, 29, RED, step === 2)}
-      {step === 1 && <path d="M180 31 h19" stroke={ink} strokeWidth="3" />}
-      {step === 2 && <path d="M308 31 l4-4 4 4 4-4 4 4 4-4 4 4" stroke={ink} strokeWidth="2" fill="none" />}
-      {note(60, 164, 'Recovery')}{note(190, 164, 'A1 disposable')}{note(320, 164, 'A2L disposable')}
-      {note(190, 183, 'Schematic examples · not to scale')}
-    </>;
-  } else {
-    art = <>
-      {tank(24, 21, RED, step === 0)}
-      <path d="M24 75 h75" stroke={RED} strokeWidth={step === 0 ? '10' : '7'} />
-      {note(62, 159, 'Red stripe')}
-      {K(129, 62, 'Contents', COLD, step === 1, { w: 113, h: 65, detail: 'Refrigerant ID' })}
-      <polygon points="309,46 363,96 309,146 255,96" fill={YELLOW} fillOpacity={step === 2 ? '.26' : '.11'} stroke={YELLOW} strokeWidth={step === 2 ? 3 : 1.5} />
-      {note(309, 94, 'DOT class')}{note(309, 110, 'Hazard label')}
-    </>;
-  }
-  const regions = hitRegions[kind];
-  return <svg viewBox="-4 -4 388 208" role="img" aria-labelledby={id} className="block w-full">
-    <title id={id}>{label}</title>
-    {art}
-    {onSelect && regions?.map(([x, y, width, height], i) => <rect key={i} aria-hidden="true" data-diagram-part={i}
-      x={x} y={y} width={width} height={height} fill="transparent" className="cursor-pointer" onClick={() => onSelect(i)} />)}
-  </svg>;
-}
-
 export function ServiceMarkDiagram({ T }) {
   return <ServiceMarkArtwork dark={T.dark} contrast={T.contrast} />;
 }
 
 export function ShippingMarkDiagram({ T }) {
-  return <Artwork kind="shipping" step={2} dark={T.dark} contrast={T.contrast}
-    label="Three distinct clues: a cylinder stripe, a contents label, and a DOT hazard label." />;
+  return <CylinderStudyArtwork kind="shipping" step={2} dark={T.dark} />;
 }
 
 function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
@@ -272,41 +207,33 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const isRecovery = figure.kind === 'recovery';
   const isVacuum = figure.kind === 'vacuum';
   const isMark = figure.kind === 'mark';
-  const compactSteps = isRecovery || isVacuum || isMark;
-  const shortControls = isOzone ? ['Meet', 'Break', 'Repeat'] : isRecovery ? ['Machine', 'Label', 'Cylinders'] : isMark ? ['Service point', 'Length'] : null;
-  const diagramFirst = isCycle || isManifold || isOzone || isClasses || compactSteps;
+  const isCylinder = figure.kind === 'cylinder';
+  const isShipping = figure.kind === 'shipping';
+  const compactSteps = isRecovery || isVacuum || isMark || isCylinder || isShipping;
+  const shortControls = isOzone ? ['Meet', 'Break', 'Repeat'] : isRecovery ? ['Machine', 'Label', 'Cylinders'] : isMark ? ['Service point', 'Length'] : isCylinder ? ['Recovery', 'A1', 'A2L'] : isShipping ? ['Stripe', 'Contents', 'DOT'] : null;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
   const well = theme?.well ?? (dark ? 'bg-slate-900' : 'bg-slate-100');
   const secondary = theme?.sub ?? (dark ? 'text-slate-300' : 'text-slate-600');
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
-  const choose = (i) => { onTap?.(); setStep(i); if (diagramFirst && !isClasses) setActivation(n => n + 1); };
-  const humanPrompts = {
-    cylinder: 'Three cylinders, different jobs. Look at the hardware before making assumptions.',
-    shipping: 'The cylinder color can catch your eye, but what actually identifies its contents?',
-  };
+  const choose = (i) => { onTap?.(); setStep(i); if (!isClasses) setActivation(n => n + 1); };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
   return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
-    {!diagramFirst && <div className={unframed ? 'kelvin-copy-group' : undefined}>
-      <p className={"kelvin-type-small " + secondary}>{formatStudyReference(figure.source)} · Study illustration</p>
-      <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-headline'}>{figure.title}</h3>
-      {lens !== 'exam' && humanPrompts[figure.kind] && <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout mt-1'} ${secondary}`}>{humanPrompts[figure.kind]}</p>}
-    </div>}
-    {diagramFirst && <h3 className="kelvin-type-reading-title">{figure.title}</h3>}
+    <h3 className="kelvin-type-reading-title">{figure.title}</h3>
     {isClasses ? <div data-figure-canvas data-study-art-light data-illustration-light="warm" className={'min-w-0 rounded-2xl p-1.5 ' + well}>
       <SafetyStudyMatrix code={figure.steps[step][0]} detailsId={detailsId} theme={theme}
         onSelect={code => choose(figure.steps.findIndex(([label]) => label === code))} />
-    </div> : <><div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool') : undefined}
-      style={diagramFirst ? { '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
+    </div> : <><div data-figure-canvas data-study-art-light data-illustration-light={isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool'}
+      style={{ '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' }}
       className={'rounded-2xl p-1 ' + well}>
-      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : isRecovery ? <RecoveryStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isVacuum ? <VacuumStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isMark ? <ServiceMarkArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
+      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : isRecovery ? <RecoveryStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isVacuum ? <VacuumStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isMark ? <ServiceMarkArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <CylinderStudyArtwork kind={figure.kind} step={step} dark={dark} onSelect={choose} activation={activation} />}
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className={isMark ? 'grid grid-cols-2 gap-1.5' : compactSteps ? 'grid grid-cols-3 gap-1.5' : 'flex flex-wrap gap-2'}>
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-label={shortControls ? name : undefined} aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={`kelvin-type-caption rounded-full focus-visible:underline ${compactSteps ? 'min-h-[44px] min-w-0 px-0.5' : shortControls ? 'min-h-11 px-2' : 'min-h-11 px-3'} ${step === i ? selected : well}`}>{shortControls?.[i] ?? name}</button>)}
     </div></>}
     <p id={detailsId} aria-live="polite" className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-callout'} ${secondary}`}>{description}</p>
-    {diagramFirst && <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>}
+    <p className={`kelvin-type-small ${secondary}`}>{formatStudyReference(figure.source)} · Study illustration</p>
   </div>;
 }
 

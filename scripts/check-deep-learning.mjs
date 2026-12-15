@@ -152,14 +152,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await lesson.getByRole('region',{name:'A clue isn’t a location'}).getByText(/bubbles at one fitting show the leak’s location/).waitFor();
         assert.equal(await button('Check your leak answer',lesson).count(),0);
         const marking=lesson.getByRole('region',{name:'Read the red marking'});
-        await marking.getByRole('img',{name:/one inch on each side/}).waitFor();
+        await marking.getByRole('img',{name:/one inch in each direction/}).waitFor();
         await marking.getByText(/Read the equipment nameplate/).waitFor();
         assert.equal(await marking.locator('[data-diagram-part]').count(),0);
         assert.equal(await button('Check your marking answer',lesson).count(),0);
       }
       if(n===16){
         const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
-        await shipping.getByRole('img',{name:/contents label, and a DOT hazard label/}).waitFor();
+        await shipping.getByRole('img',{name:/contents label, and a sample DOT hazard label/}).waitFor();
+        assert.equal(await shipping.locator('[data-cylinder-mark]').count(),3);
+        assert.equal(await shipping.locator('[data-diagram-part]').count(),0);
         await shipping.getByText(/Division 2.2 means nonflammable gas/).waitFor();
         assert.equal(await button('Check your cylinder answer',lesson).count(),0);
       }
