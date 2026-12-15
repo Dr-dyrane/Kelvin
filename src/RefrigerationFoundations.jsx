@@ -1,41 +1,44 @@
 import { useId, useState } from 'react';
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { SegmentedSwitch, PhasePane } from './learningUI.jsx';
+import { StudyDisclosure } from './StudyControls.jsx';
 
 const heatOptions = [['warm', 'Warm the ice'], ['melt', 'Melt the ice']];
 
-export function HeatAndRefrigeration({ T, sfx }) {
+export function HeatAndRefrigeration({ T, sfx, heading = true }) {
   const id = useId();
   const [phase, setPhase] = useState('warm');
   const melting = phase === 'melt';
-  return <section aria-labelledby={id} className="kelvin-study-flow min-w-0">
-    <header className="kelvin-copy-group">
-      <h3 id={id} className="kelvin-type-headline">Heat can change two things</h3>
-      <p className={`kelvin-type-callout ${T.sub}`}>Temperature tells you how hot or cold something is. BTUs tell you how much energy moved. A mug and a full bucket can be at the same temperature, but the bucket takes more energy to warm by one degree.</p>
-    </header>
-    <div className={`m-0 min-w-0 rounded-2xl p-3 space-y-2 ${T.well}`}>
-      <div className={`kelvin-type-caption ${T.sub}`}>Temperature ↑</div>
-      <RefrigerationHeatPlot phase={phase} className="h-auto w-full" aria-hidden="true" />
-      <SegmentedSwitch T={T} label="Choose what the heat does" options={heatOptions} active={phase} surface="inset"
-        onChange={value => { sfx?.tap(); setPhase(value); }} />
+  return <section aria-labelledby={heading ? id : undefined} aria-label={heading ? undefined : 'Compare warming and melting'} className="kelvin-study-flow min-w-0">
+    {heading && <h3 id={id} className="kelvin-type-headline">Heat can change two things</h3>}
+    <div className="min-w-0 space-y-2">
+      <div className="kelvin-heat-choice">
+        <SegmentedSwitch T={T} label="Choose what the heat does" options={heatOptions} active={phase} surface="wide"
+          onChange={value => { sfx?.tap(); setPhase(value); }} />
+      </div>
+      <div className={`rounded-2xl px-2 py-1 ${T.well}`}>
+        <RefrigerationHeatPlot phase={phase} className="block h-auto max-h-[min(94px,13dvh)] w-full" aria-hidden="true" />
+      </div>
       <PhasePane phase={phase} fadeOnly>
         <div className="kelvin-copy-group" role="status" aria-atomic="true">
           <p className="kelvin-type-label">{melting ? 'Latent heat · State changes' : 'Sensible heat · Temperature changes'}</p>
           <p className={`kelvin-type-caption ${T.sub}`}>{melting
-            ? 'At normal atmospheric pressure, 1 lb of ice at 32°F takes about 144 BTU to melt. The ice and water stay at 32°F while the ice melts. A similar plateau occurs as pure water boils at 212°F at that pressure.'
-            : 'Ice warming from 22°F to 32°F stays solid. For 1 lb of ice: 1 × 0.5 BTU/(lb·°F) × 10°F ≈ 5 BTU.'}</p>
+            ? 'At normal atmospheric pressure, 1 lb of ice at 32°F takes about 144 BTU to melt. The temperature stays at 32°F while the ice melts.'
+            : 'Ice warming from 22°F to 32°F stays solid. It takes about 5 BTU to warm 1 lb of ice by those 10 degrees.'}</p>
         </div>
       </PhasePane>
     </div>
-    <p className={`kelvin-type-callout ${T.sub}`}>Same idea in the AC: refrigerant absorbs heat as it boils in the indoor coil and releases heat as it condenses in the outdoor coil. Warming the vapor further is sensible heat, not boiling.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>In an AC, boiling refrigerant absorbs heat indoors. Condensing refrigerant gives that heat back outdoors.</p>
   </section>;
 }
 
 const foundation = {
   transfer: ['How heat gets through', 'Warm room air moves past the coil (convection). Heat passes through the metal (conduction). Sunlight warms the room by radiation, which doesn’t need air to travel.'],
-  temperature: ['What the temperature scale tells you', 'A thermometer reads temperature, not heat. At standard atmospheric pressure, pure water freezes at 32°F (0°C) and boils at 212°F (100°C). To convert Celsius to Fahrenheit: multiply by 1.8, then add 32. Kelvin and Rankine start at absolute zero: 0 K or 0 °R, equal to −459.67°F.'],
+  temperature: ['What the temperature scale tells you', 'A thermometer reads temperature, not heat. At standard atmospheric pressure, pure water freezes at 32°F (0°C) and boils at 212°F (100°C). To convert Celsius to Fahrenheit: multiply by 1.8, then add 32. Kelvin and Rankine start at absolute zero: 0 K or 0 °R, equal to −273.15°C or −459.67°F.'],
   capacity: ['Cooling capacity is a rate', 'At normal atmospheric pressure, melting 1 lb of ice at 32°F takes about 144 BTU. Spread the heat needed to melt 2,000 lb across 24 hours: 2,000 × 144 ÷ 24 = 12,000 BTU/h. That’s one ton of cooling capacity, not the weight of the unit.'],
-  calculation: ['Choose the right heat calculation', 'Changing temperature? Multiply pounds × specific heat × degrees changed. Changing phase? Multiply pounds × latent heat per pound. Specific heat depends on the material and its state; liquid water is about 1 BTU/(lb·°F). That’s why warming 2 lb of water by 10°F takes about 20 BTU.'],
+  matter: ['Heat, matter, and sources', 'Heat is energy moving because of a temperature difference. Atoms make up matter; many are bonded into molecules. Matter can be solid, liquid, or gas. Sunlight, burning fuel, electrical resistance, and friction are familiar ways objects gain thermal energy. Energy is transferred or converted, not created or destroyed.'],
+  changes: ['Ice, water, and steam', 'At standard pressure, pure water melts at 32°F and boils at 212°F. Melting or boiling absorbs energy. Freezing or condensing releases it. During those changes the temperature stays steady for pure water at fixed pressure.'],
+  numbers: ['Temperature and pressure conversions', 'From °F to °C, subtract 32 and divide by 1.8; reverse the steps to go back. A change of 18°F is a change of 10°C. PSIA equals PSIG plus local atmospheric pressure. An inch of mercury measures pressure, not length in the system; 1,000 microns of mercury equals 1 mm Hg.'],
   pressure: ['Why pressure changes the boiling point', 'Water in a pressure cooker boils at a higher temperature than in an open pot. The same pressure–boiling relationship lets the low-side refrigerant boil at a lower temperature than it condenses on the high side.'],
   gas: ['A smaller space, a higher pressure', 'Squeeze the same amount of gas into half the volume while keeping its temperature steady, and its absolute pressure roughly doubles for an ideal gas. That’s Boyle’s law. An AC compressor does not hold temperature steady: its discharge vapor is hotter as well as higher-pressure.'],
   scales: ['What zero on the gauge means', 'A gauge reading (psig) compares pressure to the surrounding air. Absolute pressure (psia) starts at a perfect vacuum. At standard atmospheric pressure, 0 psig is about 14.7 psia, not zero pressure.'],
@@ -54,11 +57,47 @@ export function RefrigerationFoundation({ T, topic }) {
 }
 
 export function CoreRefrigerationBridge({ beatId, T }) {
-  if (beatId === 'c5_1') return <>
+  if (beatId === 'c5_1') return <StudyDisclosure T={T} side="bottom" fadeEdges label="Explore warming and melting">
     <HeatAndRefrigeration T={T} />
-    <RefrigerationFoundation T={T} topic="transfer" />
-    <RefrigerationFoundation T={T} topic="calculation" />
-  </>;
+  </StudyDisclosure>;
   const topic = { c5_2: 'capacity', c6_1: 'pressure', c6_2: 'gas', c7_1: 'scales', c8_2: 'vacuum' }[beatId];
   return topic ? <RefrigerationFoundation T={T} topic={topic} /> : null;
+}
+
+export function HeatWorkedExample({ T }) {
+  return <section aria-label="Worked heat example" className="kelvin-study-flow min-w-0">
+    <p className={`kelvin-type-callout ${T.sub}`}>A thermometer shows temperature. BTUs measure energy moved. A full bucket takes more BTUs to warm than a mug of water.</p>
+    <div className={`rounded-2xl px-3 py-3 kelvin-copy-group ${T.well}`}>
+      <p className="kelvin-type-label">Warm 2 lb of water by 10°F</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>Pounds × specific heat × temperature change</p>
+      <p className="kelvin-type-headline tabular-nums">2 × 1 × 10 ≈ 20 BTU</p>
+    </div>
+    <p className={`kelvin-type-caption ${T.sub}`}>Liquid water takes about 1 BTU per pound per degree Fahrenheit. If the substance changes state instead, multiply pounds by latent heat per pound.</p>
+  </section>;
+}
+
+export function CoolingCapacityExample({ T }) {
+  return <section aria-label="Worked cooling capacity example" className="kelvin-study-flow min-w-0">
+    <p className={`kelvin-type-callout ${T.sub}`}>Tonnage measures how fast the unit removes heat, not what it weighs.</p>
+    <div className={`rounded-2xl px-3 py-3 kelvin-copy-group ${T.well}`}>
+      <p className="kelvin-type-label">1 ton of cooling</p>
+      <p className="kelvin-type-headline tabular-nums">12,000 BTU per hour</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>Melting 2,000 lb of ice over 24 hours: 2,000 × 144 BTU/lb ÷ 24 h.</p>
+    </div>
+    <p className={`kelvin-type-caption ${T.sub}`}>A 2-ton unit is rated for 24,000 BTU per hour.</p>
+  </section>;
+}
+
+export function HeatClassReference({ T }) {
+  const [topic, setTopic] = useState('matter');
+  const options = [['matter', 'Heat & matter'], ['changes', 'Ice to steam'], ['temperature', 'Temperature'], ['numbers', 'Conversions']];
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-study-flow min-w-0">
+    <h3 id={id} className="sr-only">Heat reference topics</h3>
+    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Heat reference topics">
+      {options.map(([value, label]) => <button type="button" key={value} aria-pressed={topic === value}
+        onClick={() => setTopic(value)} className={`kelvin-choice-press kelvin-type-caption min-h-11 rounded-xl px-2 ${topic === value ? T.chipOn : T.chip}`}>{label}</button>)}
+    </div>
+    <PhasePane phase={topic} fadeOnly><div role="status"><RefrigerationFoundation T={T} topic={topic} /></div></PhasePane>
+  </section>;
 }

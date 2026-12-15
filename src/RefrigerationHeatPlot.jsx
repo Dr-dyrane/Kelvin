@@ -7,6 +7,7 @@ export default function RefrigerationHeatPlot({ phase, className = '', ...props 
     <path d="M20 65 102 28h180" fill="none" stroke="currentColor" strokeOpacity=".36" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     <path d={melting ? 'M102 28h180' : 'M20 65 102 28'} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
     <circle cx={melting ? '282' : '102'} cy="28" r="5" fill="currentColor" />
+    <text x="15" y="13" fontSize="13" fill="currentColor">Temperature ↑</text>
     <text x="193" y="19" fontSize="14" textAnchor="middle" fill="currentColor">32°F</text>
     <text x="286" y="90" fontSize="14" textAnchor="end" fill="currentColor">Heat added →</text>
   </svg>;

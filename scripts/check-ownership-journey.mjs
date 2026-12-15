@@ -94,7 +94,9 @@ for (const width of only ? [320] : [320,390]) {
     await tap('Study progress',d('Settings'));
     await tap(/^Replay first visit/,d('Study progress'));
     await tap('Start learning',d('Refrigeration basics'));
-    await tap('Try one question',d('Refrigeration basics'));
+    for (const label of ['Next: What heat changes', 'Next: Work out the heat', 'Next: Cooling capacity', 'Try one question']) {
+      await tap(label, d('Refrigeration basics'));
+    }
     await close('Refrigeration basics');
     assert.deepEqual(await read(BASICS_PROGRESS_KEY),initial,'Replay must not change real Basics progress');
     assert.deepEqual(await read(master),fixture);

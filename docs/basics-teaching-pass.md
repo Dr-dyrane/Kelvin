@@ -51,3 +51,17 @@ melting, forced convection vs. conduction, tonnage, Boyle's law, and
 gauge-to-absolute pressure. The 25-question closed-book Proctor draw,
 official sources and chart data, scoring rules, and existing item IDs are
 unchanged.
+
+### v372: one idea in view
+
+The six Basics checkpoints retain their IDs and scored behavior. “Follow the
+heat” now teaches four focused pages in its existing bottom sheet: the cooling
+loop and three transfer modes; warming versus melting; a worked BTU example;
+and cooling capacity. The left caret returns one page, closing resumes at
+the same page, and the same check follows the last example. Heat, matter,
+state changes, temperature scales, and conversions from the class scan can
+be revisited through the Heat reference in the worked example. The Basics
+pressure and gauge pages lead with their tools and explain the supporting
+ideas underneath. Core 5 keeps one diagram first and offers the matching
+heat comparison in a sheet instead of stacking it with that explanation.
+Reels and the practice banks carry the same terminology and are unchanged.

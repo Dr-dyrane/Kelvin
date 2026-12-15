@@ -109,3 +109,21 @@ test('jumping during review preserves both the retry and the original pick', () 
   assert.deepEqual(p.answers, { ...before.answers, gauges: true });
   assert.equal(p.completed, true);
 });
+
+test('the four heat pages resume inside the same saved topic without changing a score', () => {
+  let p = send(fresh, 'start');
+  for (const page of [1, 2, 3]) {
+    p = restore(send(p, 'heat', { page }));
+    assert.equal(p.heatPage, page);
+    assert.equal(p.index, 0);
+    assert.deepEqual(p.answers, {});
+  }
+  assert.equal(send(p, 'heat', { page: 4 }), p);
+  assert.equal(send(p, 'back').heatPage, 2);
+  const old = restore({ phase: 'check', index: 0, attempt: 1, answers: { cycle: false } });
+  assert.equal(old.heatPage, 3);
+  assert.equal(old.attempt, 1);
+  assert.deepEqual(old.answers, { cycle: false });
+  assert.equal(send(old, 'back').heatPage, 3);
+  assert.equal(send(old, 'jump', { id: 'cycle' }).heatPage, 0);
+});

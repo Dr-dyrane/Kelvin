@@ -3,13 +3,14 @@ import { SuccessMark } from './StudySuccess.jsx';
 import { useRef, useState } from 'react';
 import StudyNarration from './StudyNarration.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
-import { NavigationGlyph } from './SheetNavigation.jsx';
+import { NavigationButton, NavigationGlyph } from './SheetNavigation.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import LearningStepList from './LearningStepList.jsx';
 import { useIso } from './appHooks.js';
-import { HeatAndRefrigeration, RefrigerationFoundation } from './RefrigerationFoundations.jsx';
+import { CoolingCapacityExample, HeatAndRefrigeration, HeatClassReference, HeatWorkedExample, RefrigerationFoundation } from './RefrigerationFoundations.jsx';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
+import { HEAT_LEARNING, lastHeatPage, restoreHeatPage } from './heatLearning.js';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
@@ -35,9 +36,9 @@ export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway
     <RefrigerationFoundation T={T} topic="vacuum" />
   </>;
   return <>
+    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
     {topic.id === 'tools' && <GaugeOrClamp T={T} lens={lens} />}
-    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'chart' && <>
       <RefrigerationFoundation T={T} topic="pressure" />
       <ChartSourceCue T={T} />
@@ -58,19 +59,23 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const heading = useRef(null);
   const fullButton = useRef(null);
   const routeButton = useRef(null);
+  const referenceButton = useRef(null);
   const answerFeedback = useRef(null);
   const revealFeedback = useRef(false);
   const intendedFocus = useRef(null);
   const immediate = useRef(progress);
   immediate.current = progress;
   const page = view ?? phase;
-  const key = `${page}:${index}:${review}`;
+  const heatPage = restoreHeatPage(progress.heatPage);
+  const heat = page === 'learn' && topic.id === 'cycle';
+  const heatSection = HEAT_LEARNING[heatPage];
+  const key = `${page}:${index}:${review}:${heat ? heatPage : ''}`;
   const [narrationFocus, setNarrationFocus] = useState(null);
-  const voice = (page === 'overview' || (page === 'learn' && (topic.id !== 'cycle' || review))) && (
+  const voice = (page === 'overview' || (page === 'learn' && (topic.id !== 'cycle' || (review && heatPage === 0)))) && (
     <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} onFocus={setNarrationFocus} />
   );
   const compact = ['overview', 'outline', 'result'].includes(page);
-  const showCoolingModel = page === 'learn' && topic.id === 'cycle';
+  const showCoolingModel = heat && heatPage === 0;
   const routeTools = <div className="kelvin-basics-tools">
     <button type="button" ref={routeButton} className={`${secondary} inline-flex items-center gap-1.5`} onClick={() => openView('outline')} aria-label="See the full learning route">
       {review ? `Review · ${topic.short}` : `Step ${index + 1} of ${ROUTE.length}`}
@@ -79,7 +84,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
     {voice}
   </div>;
   useIso(() => {
-    const target = intendedFocus.current === 'table' ? fullButton.current : intendedFocus.current === 'outline' ? routeButton.current : heading.current;
+    const target = intendedFocus.current === 'table' ? fullButton.current : intendedFocus.current === 'outline' ? routeButton.current : intendedFocus.current === 'reference' ? referenceButton.current : heading.current;
     if (intendedFocus.current && target) {
       target.closest('dialog')?.querySelector('.kelvin-choice-sheet-body')?.scrollTo(0, 0);
       target.focus({ preventScroll: true });
@@ -123,28 +128,35 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   }
   const back = view ? () => openView(null)
     : phase === 'check' || phase === 'learn' ? () => dispatch({ type: 'back' }) : undefined;
-  const label = view === 'table' ? 'P/T practice table' : view === 'outline' ? 'Your learning route' : BASICS_TITLE;
+  const label = view === 'table' ? 'P/T practice table' : view === 'outline' ? 'Your learning route'
+    : view === 'reference' ? 'Heat reference' : BASICS_TITLE;
   const correctCount = ROUTE.filter(({ id }) => answers[id] === true).length;
   const primary = (text, onClick, disabled = false, quiet = false) => <button type="button" onClick={onClick} disabled={disabled}
     className={`${button} ${quiet ? T.chip : T.primary} disabled:opacity-60`}>{text}</button>;
   const missed = firstBasicsMiss(answers);
   const nextIndex = nextBasicsIndex(progress);
   const jump = id => dispatch({ type: 'jump', id });
+  const heatFooter = heat && <div className="kelvin-lesson-footer-pair">
+    <NavigationButton direction="previous" label={heatPage ? 'Previous heat step' : review ? 'Back to results' : 'Back to the overview'}
+      onClick={() => dispatch({ type: 'back' })} />
+    {heatPage < lastHeatPage ? primary(heatSection.next, () => dispatch({ type: 'heat', page: heatPage + 1 }), false, showCoolingModel)
+      : primary('Try one question', () => dispatch({ type: 'try' }))}
+  </div>;
   const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
     : page === 'outline' ? primary('Back to the lesson', () => openView(null))
     : page === 'result' ? missed ? primary('Retry: ' + missed.short, () => dispatch({ type: 'review', id: missed.id }))
       : onContinue ? primary('Continue to Core', onContinue) : primary('Back to Path', onFinish)
-    : page === 'learn' ? primary('Try one question', () => dispatch({ type: 'try' }), false, showCoolingModel)
+    : page === 'learn' ? (heatFooter || primary('Try one question', () => dispatch({ type: 'try' })))
     : page === 'check' ? primary(review ? 'Back to results' : nextIndex === null ? 'See what you learned' : `Next: ${ROUTE[nextIndex].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
-  return <ChoiceSheet T={T} fadeEdges label={label} side="right" roomy containPageScroll studyHeight={!compact} className={`kelvin-path-study-sheet${compact ? " kelvin-content-sheet" : showCoolingModel ? " kelvin-basics-cycle-sheet" : ""}`} contentKey={key} footer={footer}
-    onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={back}
+  return <ChoiceSheet T={T} fadeEdges label={label} side="right" roomy containPageScroll studyHeight={!compact} className={`kelvin-path-study-sheet${compact ? " kelvin-content-sheet" : heat ? " kelvin-basics-cycle-sheet" : ""}`} contentKey={key} footer={footer}
+    onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={heat ? undefined : back}
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation'
       : review ? 'Back to results' : index > 0 ? 'Previous step' : 'Back to the overview'}
     onEscape={view ? back : undefined}>
     <PhasePane phase={key} fadeOnly>
-      <section className={`kelvin-study-flow${showCoolingModel ? " kelvin-basics-cycle-opening" : ""}`}>
+      <section className={`kelvin-study-flow${heat ? " kelvin-basics-cycle-opening" : ""}`}>
         {page === 'overview' ? <>
           <StudyBlockHeading T={T} identity="cycle" heading="h3" leadingRef={heading}
             title={introTitle} titleClass="kelvin-type-title focus:outline-none">
@@ -165,27 +177,34 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {missed && onContinue && <button type="button" className={secondary} onClick={onContinue}>Continue to Core</button>}
             <button type="button" className={secondary} onClick={onFinish}>Back to Path</button>
           </div>}
+        </> : page === 'reference' ? <>
+          <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Choose a term or conversion from class.</p>
+          <HeatClassReference T={T} />
         </> : page === 'table' ? <>
           <p ref={heading} tabIndex={-1} className={`kelvin-type-caption focus:outline-none ${T.sub}`}>Find R‑32 first, then read across the row.</p>
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
           <ChartSourceCue T={T} />
         </> : <>
-          {!showCoolingModel && routeTools}
+          {!heat && routeTools}
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
-            title={page === 'learn' ? topic.title : question.stem} titleClass="kelvin-type-title focus:outline-none">
-            {page === 'learn' && !showCoolingModel && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
+            title={page === 'learn' ? (heat ? heatSection.title : topic.title) : question.stem} titleClass={`${heat && heatPage > 0 ? "kelvin-type-headline" : "kelvin-type-title"} focus:outline-none`}>
+            {heat && heatPage > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Heat · {heatPage + 1} of {HEAT_LEARNING.length}</p>}
+            {page === 'learn' && !heat && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            <BasicsTeachingVisual guided={!review && topic.id === 'cycle'} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />
+            {(!heat || showCoolingModel) && <BasicsTeachingVisual guided={!review && showCoolingModel} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />}
             {showCoolingModel && <>
               <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>
-              {routeTools}
-              <HeatAndRefrigeration T={T} sfx={sfx} />
               <RefrigerationFoundation T={T} topic="transfer" />
-              <RefrigerationFoundation T={T} topic="calculation" />
-              <RefrigerationFoundation T={T} topic="capacity" />
-              <RefrigerationFoundation T={T} topic="temperature" />
             </>}
+            {heat && heatSection.id === 'change' && <HeatAndRefrigeration T={T} sfx={sfx} heading={false} />}
+            {heat && heatSection.id === 'math' && <HeatWorkedExample T={T} />}
+            {heat && heatSection.id === 'capacity' && <CoolingCapacityExample T={T} />}
+            {heat && <div className="flex flex-wrap items-center gap-x-2">
+              {routeTools}
+              {heatSection.id === 'math' && <button ref={referenceButton} type="button" className={secondary}
+                onClick={() => openView('reference')}>Heat reference</button>}
+            </div>}
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>More practice rows</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}

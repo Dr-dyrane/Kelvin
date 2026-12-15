@@ -102,7 +102,7 @@
   }
 }
 
-/* The hands-on opening uses a taller detent; other Basics sheets stay unchanged. */
+/* The heat sequence holds one detent as the visual and example change. */
 .kelvin-path-study-sheet.kelvin-basics-cycle-sheet .kelvin-basics-cycle-opening { gap: .5rem; }
 .kelvin-basics-cycle-opening .kelvin-cutaway-sides { padding-block: 0 .35rem; }
 .kelvin-cutaway [data-cutaway-heat-caption] { color: var(--kelvin-ink); font-weight: 600; }
@@ -126,3 +126,6 @@
   }
   .kelvin-basics-cycle-opening .kelvin-cutaway-controls > button:nth-child(2) > svg { display: none; }
 }
+
+/* Keep the graph switch visually compact without shrinking its tap targets. */
+.kelvin-heat-choice .kelvin-glass-button { min-block-size: 44px; }

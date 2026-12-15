@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { HEAT_LEARNING } from '../src/heatLearning.js';
 import { BASICS_ROUTE } from '../src/refrigerationBasics.js';
 
 const playwright = process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright';
@@ -52,16 +53,48 @@ try {
         return svg.getBoundingClientRect().bottom <= footer.top - 8 && controls.bottom <= footer.top + 1;
       }), 'Basics opens with the whole cooling picture and Follow the loop above the footer');
       await dialog.getByText(/Heat in/).waitFor();
-      const heat = dialog.getByRole('region', { name: 'Heat can change two things' });
+      const enterHeat = async () => {
+        await button(dialog, HEAT_LEARNING[0].next).tap();
+        await dialog.getByRole('heading', { name: HEAT_LEARNING[1].title, exact: true }).waitFor();
+      };
+      const finishHeat = async () => {
+        await button(dialog, HEAT_LEARNING[1].next).tap();
+        await dialog.getByText(/2 × 1 × 10 ≈ 20 BTU/).waitFor();
+        await button(dialog, HEAT_LEARNING[2].next).tap();
+        await dialog.getByText(/12,000 BTU per hour/).waitFor();
+      };
+      const finishHeatFromLoop = async () => { await enterHeat(); await finishHeat(); };
+      await enterHeat();
+      assert.equal(await cutaway.count(), 0);
+      const heat = dialog.getByRole('region', { name: 'Compare warming and melting' });
       await heat.getByText('Sensible heat · Temperature changes').waitFor();
       const melt = button(heat, 'Melt the ice');
+      if (process.env.TAG) await page.screenshot({ path: `/tmp/kelvin372-heat-${viewport.width}.png` });
+      const heatGeometry = await melt.evaluate(el => {
+        const footer = el.closest('dialog').querySelector('footer').getBoundingClientRect();
+        return { target: el.getBoundingClientRect().height, controlBottom: el.getBoundingClientRect().bottom, graphBottom: el.closest('section[aria-label]').querySelector('svg').getBoundingClientRect().bottom, footerTop: footer.top };
+      });
+      assert(heatGeometry.target >= 44);
+      assert(Math.max(heatGeometry.controlBottom, heatGeometry.graphBottom) <= heatGeometry.footerTop + 1,
+        'Heat controls should fit above the footer at initial paint: ' + JSON.stringify(heatGeometry));
       await melt.tap();
       assert.equal(await melt.getAttribute('aria-pressed'), 'true');
       await heat.getByRole('status').getByText(/144 BTU/).waitFor();
       const warm = button(heat, 'Warm the ice');
-      await warm.focus();
       await warm.press('Enter');
-      await heat.getByRole('status').getByText(/≈ 5 BTU/).waitFor();
+      await heat.getByRole('status').getByText(/about 5 BTU/).waitFor();
+      await button(dialog, HEAT_LEARNING[1].next).tap();
+      await close();
+      await open('Continue basics');
+      await dialog.getByRole('heading', { name: HEAT_LEARNING[2].title, exact: true }).waitFor();
+      await button(dialog, 'Heat reference').tap();
+      const reference = page.getByRole('dialog', { name: 'Heat reference', exact: true });
+      await button(reference, 'Conversions').tap();
+      await reference.getByText(/1,000 microns of mercury/).waitFor();
+      await button(reference, 'Back to the lesson').tap();
+      assert(await button(dialog, 'Heat reference').evaluate(el => el === document.activeElement));
+      await button(dialog, 'Previous heat step').tap();
+      await button(dialog, 'Previous heat step').tap();
       await button(dialog, 'Back to the overview').tap();
       const outline = dialog.getByRole('list', { name: 'Learning steps', exact: true });
       await button(outline, /^Read the chart/).tap();
@@ -73,6 +106,7 @@ try {
       for (const [i, topic] of BASICS_ROUTE.entries()) {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
+        if (topic.id === 'cycle') await finishHeatFromLoop();
         if (topic.id === 'gauges') await dialog.getByText(/8°F subcooling/).waitFor();
         if (topic.id === 'tools') await dialog.getByText(/0 psig is about 14.7 psia/).waitFor();
         if (topic.id === 'units') await dialog.getByText(/Lower microns mean lower/).waitFor();
@@ -93,10 +127,11 @@ try {
           await button(dialog, 'See the full learning route').tap();
           await button(route, /^Follow the heat.*Completed/).tap();
           await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
+          await finishHeatFromLoop();
           await button(dialog, 'Try one question').tap();
           await dialog.getByText('Here’s the clue', { exact: true }).waitFor();
           await button(dialog, 'Back to the explanation').tap();
-          await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
+          await dialog.getByRole('heading', { name: HEAT_LEARNING[3].title, exact: true }).waitFor();
           await button(dialog, 'Try one question').tap();
           await dialog.getByText('Here’s the clue', { exact: true }).waitFor();
         }
@@ -105,6 +140,7 @@ try {
       await dialog.getByRole('heading', { name: 'What you learned', exact: true }).waitFor();
       await dialog.getByText('5 of 6 right.', { exact: false }).waitFor();
       await button(dialog, 'Retry: ' + BASICS_ROUTE[0].short).tap();
+      await finishHeatFromLoop();
       await button(dialog, 'Try one question').tap();
       const retry = BASICS_ROUTE[0].retry;
       await button(dialog, retry.choices[retry.answer]).tap();
@@ -121,10 +157,13 @@ try {
       await chapterButton.tap();
       await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
       const cooling = page.getByRole('dialog', { name: /^Chapter 5:/ });
-      const coreHeat = cooling.getByRole('region', { name: 'Heat can change two things' });
+      await button(cooling, 'Explore warming and melting').tap();
+      const coreSheet = page.getByRole('dialog', { name: 'Explore warming and melting', exact: true });
+      const coreHeat = coreSheet.getByRole('region', { name: 'Heat can change two things' });
       await button(coreHeat, 'Melt the ice').tap();
       await coreHeat.getByRole('status').getByText(/144 BTU/).waitFor();
-      await cooling.getByText(/Heat passes through the metal/).waitFor();
+      await button(coreSheet, 'Close Explore warming and melting').tap();
+      await coreSheet.waitFor({ state: 'hidden' });
       assert(await cooling.locator('.kelvin-lesson-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       await button(cooling, 'Save and close').tap();
       await cooling.waitFor({ state: 'hidden' });

@@ -21,11 +21,11 @@ try {
  await b(lab,'Back to Path').tap();await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
  // Start and save the first learning step, then re-enter Lab from resumed Path.
  await capture('before-basics');await b(page,'Start basics').press('Enter');const basics=page.getByRole('dialog',{name:'Refrigeration basics',exact:true});
- await b(basics,'Try one question').waitFor();await b(basics,/^Close/).tap();
+ await b(basics,'Next: What heat changes').waitFor();await b(basics,/^Close/).tap();
  await b(page,'Continue basics').waitFor();await open.tap();await b(cycle,'Heat flow').waitFor();
  assert.equal(await b(cycle,'Heat flow').getAttribute('aria-pressed'),'true');
  await b(lab,'Back to Path').tap();await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
- await b(page,'Continue basics').press('Enter');await b(basics,'Try one question').waitFor();
+ await b(page,'Continue basics').press('Enter');await b(basics,'Next: What heat changes').waitFor();
  console.log('PASS',width,'first and resumed Lab entry, Path focus and saved lesson');
  await context.close();
  }
