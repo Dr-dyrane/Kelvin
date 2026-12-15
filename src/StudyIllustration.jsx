@@ -393,8 +393,8 @@ function BlendColumnPreview() {
         <text x="185" y="49">Dew</text>
       </g>
       <g fontSize="11.5" fontWeight="650">
-        <text x="65" y="80">Liquid line</text>
-        <text x="174" y="80">Vapor line</text>
+        <text x="65" y="77">Liquid line</text>
+        <text x="174" y="77">Vapor line</text>
       </g>
       <g fontSize="10.2" opacity=".88">
         <text x="65" y="94">For subcooling</text>

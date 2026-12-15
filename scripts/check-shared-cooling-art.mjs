@@ -118,10 +118,28 @@ try {
       }
       if (process.env.ART_CAPTURE) await glide.first().screenshot({ path: `/tmp/kelvin-blend-glide-${width}-${contrast}.png` });
       const columns = feed.getByRole('img', { name: /Blend P\/T chart: use the bubble-point value/ });
-      assert.equal(await columns.count(), 1);
-      await checkArt(columns, ['Blend P/T chart', 'Bubble', 'Dew', 'Liquid line', 'Vapor line', 'For subcooling', 'For superheat']);
-      assert.equal(await columns.locator('[data-blend-column-preview]').count(), 1);
-      if (process.env.ART_CAPTURE) await columns.screenshot({ path: '/tmp/kelvin-blend-columns-' + width + '-' + contrast + '.png' });
+      assert.equal(await columns.count(), 2);
+      const columnLabels = ['Blend P/T chart', 'Bubble', 'Dew', 'Liquid line', 'Vapor line', 'For subcooling', 'For superheat'];
+      for (const svg of await columns.all()) {
+        await checkArt(svg, columnLabels);
+        assert.equal(await svg.locator('[data-blend-column-preview]').count(), 1);
+      }
+      if (process.env.ART_CAPTURE) await columns.first().screenshot({ path: '/tmp/kelvin-blend-columns-' + width + '-' + contrast + '.png' });
+      const dewReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Which number goes with vapor?', exact: true }) });
+      await dewReel.getByText(/superheat is 9°F/).waitFor();
+      await button(dewReel, 'Diagram').tap();
+      const dewSheet = page.getByRole('dialog', { name: 'Study diagram' });
+      await checkArt(dewSheet.getByRole('img', { name: /Blend P\/T chart/ }), columnLabels);
+      await dewSheet.getByRole('button', { name: /close/i }).tap();
+      await dewSheet.waitFor({ state: 'hidden' });
+      await button(dewReel, 'Check yourself').tap();
+      const dewCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /bubble is 35°F and dew is 40°F/ }) });
+      await button(dewCheck, '11°F').tap();
+      await dewCheck.getByText('Not quite.').waitFor();
+      await button(dewCheck, '6°F').tap();
+      await dewCheck.getByText('That’s right.').waitFor();
+      await button(dewCheck, 'Back to reel').tap();
+      await dewReel.getByRole('heading', { name: 'Which number goes with vapor?' }).waitFor();
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

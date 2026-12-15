@@ -109,6 +109,12 @@ const lessons = [
     'A blower pushes room air through an electric heater. How is the moving air carrying heat?',
     ['Forced convection','Natural convection','Conduction alone'],
     'The blower drives the airflow. That makes it forced convection. Without a blower, warm air can still rise by natural convection.'],
+  ['dew-for-superheat',11,'c11_2',
+    'Which number goes with vapor?', 'Start with dew for the vapor pipe. If dew is 38°F and the pipe reads 47°F, superheat is 9°F.',
+    'Use dew to calculate blend superheat', 'At the measured suction pressure, use the blend’s vapor (dew) temperature. Subtract it from the pipe temperature: 47 − 38 = 9°F.',
+    'At the measured suction pressure, bubble is 35°F and dew is 40°F. The vapor pipe reads 46°F. What is the superheat?',
+    ['6°F','11°F','5°F'],
+    'Use the vapor (dew) value: 46 − 40 = 6°F. Subtracting the liquid (bubble) value gives 11°F, but that is the wrong column.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {

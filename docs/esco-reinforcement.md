@@ -196,3 +196,7 @@ Chapter 15 introduces verifying the exact unit’s documented low-side limit whe
 ### Type II supplemental cases · first 25 (v367)
 
 The combined Type II practice lane now has 52 questions, up from 27. The 25 newly written cases cover seven evacuation decisions, six leak rules or records, five recovery choices, four refrigeration or chart clues, and three safety/scope choices. Stable IDs sit in a separate study-only module, with source, explanation and an existing Type II lesson destination for each question. The question feedback links back to the relevant explanation and its Close/Back returns to the same answered question. The existing 27-item input to Universal Proctor, Core Proctor, and assessment scoring did not change. No protected-bank questions are included.
+
+### Core Reel · choose dew for superheat (v408)
+
+Chapter 11 → Reels → **Which number goes with vapor?** pairs the reviewed bubble/dew artwork with a single worked choice. Chapter 7’s vapor Reel supplies the saturation temperature; this Reel asks learners to select it from the two blend columns. The cue is the pipe phase: choose dew for vapor, then subtract 38°F from 47°F. A fresh unscored check uses 46°F on the pipe and 40°F dew; taking the 35°F bubble value instead gives 11°F without introducing a made-up equipment target or an entry in the P/T tables. [Schneider Electric’s P/T guidance](https://www.se.com/us/en/faqs/FA168444/) confirms the column choice. No new feed gate, assessment item, or score change.
