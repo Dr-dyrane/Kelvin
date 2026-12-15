@@ -158,3 +158,15 @@ than another melting recognition item. [OpenStax §14.3](https://openstax.org/bo
 explains why the energy removed to freeze is the same magnitude as the energy
 added to melt. Search for “a freezer turns 3 lb.” The graph, Quick Round,
 Reels, exam bank, and Proctor are unchanged.
+
+### Core Chapter 11: one worked blend problem at a time (v384)
+
+The former guided lesson stacked composition, a two-position calculation
+panel and then practice below the introductory reading. The shared lesson
+footer now moves through composition, a bubble-point liquid example, and a
+dew-point vapor example in separate views. Each calculation uses its existing
+R-454B chart and pipe readings, labels the correct point, and names the glide
+at that example's pressure. Save and close resumes the exact example; Back
+returns to the prior calculation and preserves answers. The supporting
+manufacturer references remain in the lesson. No change to the existing
+practice, scoring, audio, or Classic chapter.

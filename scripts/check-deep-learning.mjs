@@ -156,16 +156,32 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await lesson.getByRole('region',{name:'Recall the chlorine cycle'}).count(),0);
       }
       if(n===11){
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        assert.equal(await lesson.getByRole('region',{name:'Why the mix can change'}).count(),0);
+        await click('Why mixes change',lesson);
         const blend=lesson.getByRole('region',{name:'Why the mix can change'});
-        await blend.getByText(/removing only vapor can change the mix left behind/).waitFor();
+        await blend.getByText(/removing only vapor can change the mix left behind/i).waitFor();
         await blend.getByText(/normally drawn from the cylinder as liquid/).waitFor();
         assert.equal(await button('Check your blend answer',lesson).count(),0);
-        const worked=lesson.getByRole('region',{name:'One pressure, two temperatures'});
-        await worked.getByText('Use this chart value',{exact:false}).waitFor();
-        await worked.getByText('80°F − 73°F = 7°F of subcooling.').waitFor();
-        await click('Vapor line',worked);
-        await worked.getByText('70°F − 62°F = 8°F of superheat.').waitFor();
-        assert.equal(await button('Vapor line',worked).getAttribute('aria-pressed'),'true');
+        await click('Bubble point',lesson);
+        const liquid=lesson.getByRole('region',{name:'Bubble point',exact:true});
+        const liquidMath=liquid.getByText('80°F − 73°F = 7°F of subcooling.');
+        await liquidMath.waitFor();
+        assert(await aboveLessonFold(liquidMath),'Liquid example is readable before scrolling');
+        await click('Dew point',lesson);
+        const vapor=lesson.getByRole('region',{name:'Dew point',exact:true});
+        const vaporMath=vapor.getByText('70°F − 62°F = 8°F of superheat.');
+        await vaporMath.waitFor();
+        assert(await aboveLessonFold(vaporMath),'Vapor example is readable before scrolling');
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 4 of 7');
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await vaporMath.waitFor();
+        await click('Previous example',lesson);
+        await liquidMath.waitFor();
+        await click('Dew point',lesson);
+        await vaporMath.waitFor();
         await fit(lesson,'Blend worked example');
       }
       if(n===12){

@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { ServiceMarkDiagram, ShippingMarkDiagram } from './StudyFigures.jsx';
 import CoreBenchArt from './CoreBenchArt.jsx';
-import BlendWorkedExample from './BlendWorkedExample.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 
 const EXAMPLES = {
@@ -323,7 +322,6 @@ export function OzoneReactionRecall({ T }) {
 export default function CoreWorkedExample({ chapterId, lens, T }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
-  if (chapterId === 'ch11') return <BlendWorkedExample T={T} lens={lens} />;
   if (!example) return null;
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <>
