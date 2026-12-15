@@ -198,7 +198,7 @@ function DisposalRecordExample({ T }) {
     <dl className="kelvin-type-callout space-y-2">
       <div><dt className="kelvin-weight-medium">At the job</dt><dd className={T.sub}>Company, unit location, recovery date and refrigerant type.</dd></div>
       <div><dt className="kelvin-weight-medium">At month end</dt><dd className={T.sub}>Include the recovered 8 lb in that month’s R-22 total.</dd></div>
-      <div><dt className="kelvin-weight-medium">At transfer</dt><dd className={T.sub}>Record type and amount sent, who received it, and when.</dd></div>
+      <div><dt className="kelvin-weight-medium">At transfer</dt><dd className={T.sub}>For reclamation or destruction, record type and amount sent, who received it, and when.</dd></div>
     </dl>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)" target="_blank" rel="noreferrer">EPA disposal record rule</a>

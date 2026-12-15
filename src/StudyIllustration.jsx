@@ -606,6 +606,24 @@ function CylinderExpansionPreview() {
   </g>;
 }
 
+function DisposalRecordPreview() {
+  const entries = [
+    ['Each job', 'Place, date, gas', 'M-5-7h10v14H-5Zm2 5h6m-6 4h4'],
+    ['Monthly totals', 'Recovered by gas', 'M-7-5h14v12H-7Zm0 4h14M-3-8v5m6-5v5'],
+    ['Transfers', 'Who, when, amount', 'M-7 0H7M3-4l4 4-4 4'],
+  ];
+  return <g data-disposal-record-preview="">
+    <rect x="23" y="0" width="186" height="98" rx="13" fill={green} fillOpacity=".09" stroke="none"/>
+    {entries.map(([title, detail, icon], i) => <g key={title} transform={`translate(0 ${i * 32})`}>
+      <rect x="32" y="10" width="22" height="21" rx="5" fill={green} fillOpacity=".16" stroke="none"/>
+      <path d={icon} transform="translate(43 20.5)" stroke={green} strokeWidth="1.5"/>
+      <VignetteLabel x={64} y={14} align="start" small>{title}</VignetteLabel>
+      <VignetteLabel x={64} y={29} align="start" small>{detail}</VignetteLabel>
+      {i < entries.length - 1 && <path d="M65 33h129" stroke={green} strokeOpacity=".28" strokeWidth=".7"/>}
+    </g>)}
+  </g>;
+}
+
 function ThreadDirectionPreview() {
   return [false, true].map(leftHand => {
     const x = leftHand ? 169 : 65;
@@ -733,6 +751,7 @@ function Panel({ kind, tone, compact }) {
     case 'oil': return <OilMoisturePreview />;
     case 'recovery': return <RecoveryFlowPreview />;
     case 'vent': return <VentingMixPreview />;
+    case 'disposalRecord': return <DisposalRecordPreview />;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
     case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
     case 'reclaim': return <><path d="M76 15h34m-25 0v25l-24 36q-4 7 6 7h56q10 0 6-7l-25-36V15Z" stroke={cool}/><path d="M70 68h47l10 14H62Z" fill={cool} fillOpacity=".18" stroke="none"/><path d="M73 66h45" stroke={cool}/><circle cx="181" cy="49" r="25" stroke={green}/><path d="m168 50 9 8 15-18" stroke={green}/></>;

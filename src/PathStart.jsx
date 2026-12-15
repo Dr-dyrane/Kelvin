@@ -6,9 +6,9 @@ import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
 const TYPE_PREVIEW_ART = {
-  small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_1', 'small-access': 'c7_1',
+  small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_paperwork', 'small-access': 'c7_1',
   'type2-class': 'c2_2', 'type2-recover': 'c14_recover',
-  'type2-paper': 'c14_1', 'type2-components': 'c5_1', 'type2-pt': 'c7_2',
+  'type2-paper': 'c14_paperwork', 'type2-components': 'c5_1', 'type2-pt': 'c7_2',
   'type2-tanks': 'c16_1', 'type3-recover': 'c14_recover', 'type3-oil': 'c12_2',
 };
 

@@ -524,3 +524,6 @@ Chapter 16’s shared “Left can be tight” preview compares right- and left-h
 
 ### v444: When the cooling coil also dries the air
 After the ice example and “Why the cold coil drips” Reel, original Core Drill 44 asks students to interpret equal air-temperature drops with and without condensation. The Reel tests *when* droplets form; the Drill tests *what kind of heat was removed*. Search “coil dehumidification” to reach it. [U.S. Department of Energy, Residential Mechanical Precooling, printed p. 3](https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/residential-mechanical-precooling.pdf#page=12) distinguishes temperature reduction from moisture removal. No service targets, question-bank transcription, or Proctor changes.
+
+### v445: The three parts of a disposal record
+Chapter 14’s disposal-record preview now distinguishes the recovery job, the monthly totals by refrigerant, and transfers for reclamation or destruction rather than showing a generic receipt. The illustration is a memory aid, not a required form; the worked 12 lb appliance example still gives the exact requirements. Type I and Type II paperwork previews retain their neutral icon so this particular disposal rule isn’t implied for them. Source: [40 CFR §82.156(a)(3)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)).
