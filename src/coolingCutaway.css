@@ -101,3 +101,28 @@
     gap: 0 var(--kelvin-gap-related);
   }
 }
+
+/* The hands-on opening uses a taller detent; other Basics sheets stay unchanged. */
+.kelvin-path-study-sheet.kelvin-basics-cycle-sheet .kelvin-basics-cycle-opening { gap: .5rem; }
+.kelvin-basics-cycle-opening .kelvin-cutaway-sides { padding-block: 0 .35rem; }
+.kelvin-cutaway [data-cutaway-heat-caption] { color: var(--kelvin-ink); font-weight: 600; }
+
+@media (width < 48rem) {
+  .kelvin-choice-sheet.kelvin-basics-cycle-sheet[data-side] {
+    --kelvin-phone-sheet-max: min(90dvh, calc(100dvh - var(--safe-top, 0px)));
+  }
+}
+@media (width < 24rem) {
+  .kelvin-choice-sheet.kelvin-basics-cycle-sheet[data-side] {
+    --kelvin-phone-sheet-max: calc(100dvh - var(--safe-top, 0px));
+  }
+  .kelvin-basics-cycle-opening .kelvin-cutaway-controls > button[aria-label^="Turn"] {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .kelvin-basics-cycle-opening .kelvin-cutaway-controls > button:nth-child(2) {
+    min-block-size: 44px;
+    padding-block: .25rem;
+  }
+  .kelvin-basics-cycle-opening .kelvin-cutaway-controls > button:nth-child(2) > svg { display: none; }
+}

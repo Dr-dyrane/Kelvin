@@ -139,15 +139,6 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
   const guidedLabel = !coach.started ? 'Follow the loop' : current.id === 'meter' ? 'Finish walkthrough' : 'Next part';
   return <div className="kelvin-cutaway min-w-0 space-y-2">
     {guided && <audio ref={coach.player} preload="none" />}
-    {coach.active && !tracing && <div className="kelvin-walkthrough-tools">
-      <p id={coachNote} className={`kelvin-type-caption ${T.sub}`}>
-        {!coach.started ? 'Start at the indoor coil.' : predicting ? 'Your turn: make a prediction.' : `Part ${stop + 1} of ${CUTAWAY_STOPS.length}`}
-      </p>
-      <button type="button" aria-pressed={coach.voice} className="kelvin-study-tool kelvin-choice-press kelvin-type-caption"
-        onClick={() => coach.toggleVoice(coach.started && !predicting ? current.id : null)}>
-        {coach.voice ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />} Listen as I go
-      </button>
-    </div>}
     {tracing && <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
       <h4 ref={traceTitle} id={tracePrompt} tabIndex={-1} className="kelvin-type-label">{traced ? 'Loop complete' : 'Trace the cooling loop'}</h4>
       <span className={`kelvin-type-caption tabular-nums ${T.sub}`}>{trace.count} of {TRACE_LENGTH}</span>
@@ -155,7 +146,7 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
     {tracing && !traced && <p className={`kelvin-type-callout ${T.sub}`}>
       {trace.count === 0 ? 'Tap the dot where the refrigerant picks up room heat.' : 'Tap the next part the refrigerant reaches.'}
     </p>}
-    <figure className={`kelvin-cutaway-stage ${T.well}`}>
+    <figure data-study-art-light data-illustration-light={current.tone === 'cool' ? 'cool' : 'warm'} className={`kelvin-cutaway-stage ${T.well}`}>
       <div className={tracing ? 'kelvin-cutaway-trace-map' : undefined}>
       <svg role="img" aria-label={tracing ? 'Cooling loop with four selectable parts' : revealing
           ? 'Heat leaves the outdoor coil while refrigerant stays inside the pipes'
@@ -193,7 +184,8 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
       })}
       </div>
       <figcaption className={`kelvin-cutaway-sides kelvin-type-caption ${T.sub}`}>
-        <span>Inside</span><span>Outside</span>
+        <span>Inside{!tracing && stop === 0 && <strong data-cutaway-heat-caption> · Heat in</strong>}</span>
+        <span>Outside{!tracing && revealing && <strong data-cutaway-heat-caption> · Heat out</strong>}</span>
       </figcaption>
     </figure>
     <div className="kelvin-cutaway-controls" role="group" aria-label="Cooling model controls">
@@ -209,6 +201,15 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
       <button type="button" className={`${turnButton} ${T.chip}`} aria-label="Turn right" disabled={angle >= TURN_LIMIT}
         onClick={() => turn(22)}><RotateCw size={17} aria-hidden="true" /></button>
     </div>
+    {coach.active && !tracing && <div className="kelvin-walkthrough-tools">
+      <p id={coachNote} className={`kelvin-type-caption ${T.sub}`}>
+        {!coach.started ? 'Start at the indoor coil.' : predicting ? 'Your turn: make a prediction.' : `Part ${stop + 1} of ${CUTAWAY_STOPS.length}`}
+      </p>
+      <button type="button" aria-pressed={coach.voice} className="kelvin-study-tool kelvin-choice-press kelvin-type-caption"
+        onClick={() => coach.toggleVoice(coach.started && !predicting ? current.id : null)}>
+        {coach.voice ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />} Listen as I go
+      </button>
+    </div>}
     {!tracing && stop > 0 && <button type="button" onClick={previousPart}
       className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" aria-label="Previous part">
       <NavigationGlyph direction="previous" size={15} />Previous part

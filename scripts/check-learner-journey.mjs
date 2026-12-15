@@ -43,6 +43,15 @@ try {
         };
       });
       await open('Start basics');
+      const cutaway = dialog.locator('.kelvin-cutaway-svg');
+      await cutaway.waitFor();
+      assert(await cutaway.evaluate(svg => {
+        const sheet = svg.closest('dialog');
+        const footer = sheet.querySelector('footer').getBoundingClientRect();
+        const controls = sheet.querySelector('.kelvin-cutaway-controls').getBoundingClientRect();
+        return svg.getBoundingClientRect().bottom <= footer.top - 8 && controls.bottom <= footer.top + 1;
+      }), 'Basics opens with the whole cooling picture and Follow the loop above the footer');
+      await dialog.getByText(/Heat in/).waitFor();
       await button(dialog, 'Back to the overview').tap();
       const outline = dialog.getByRole('list', { name: 'Learning steps', exact: true });
       await button(outline, /^Read the chart/).tap();

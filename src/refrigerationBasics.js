@@ -14,7 +14,7 @@ export const BASICS_CASE = Object.freeze({
 export const BASICS_STEPS = [
   {
     id: 'cycle', short: 'Cycle', title: 'Where does the heat go?',
-    note: 'The indoor coil picks up room heat. The outdoor coil releases it. Tap a part to follow the loop.',
+    note: 'The indoor coil picks up room heat. The outdoor coil releases it. Follow the loop to see each part.',
     stem: 'The outdoor coil is giving off heat. Where did the refrigerant pick up heat from the room?',
     choices: ['At the indoor coil', 'At the compressor', 'At the metering device'], answer: 0,
     clue: 'The indoor coil is the evaporator. It absorbs room heat as the refrigerant boils. The outdoor coil, the condenser, releases heat.',

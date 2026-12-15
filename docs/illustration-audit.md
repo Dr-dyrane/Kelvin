@@ -48,3 +48,7 @@ Use Lab → How cooling works as the design reference. A complete first view mus
 ## Type II sight glass · Two tanks worked example (v366)
 - Replaced the text-only opening with an original sight-glass schematic: liquid and bubbles in the window, and a separately labeled wet/dry indicator. The learner can change either clue without changing the other, including clear liquid with a wet indicator.
 - The wet/dry wording, not the example color alone, carries the meaning. [Danfoss's sight-glass data sheet](https://assets.danfoss.com/documents/latest/86183/AI212386434669en-001001.pdf#page=1) distinguishes liquid-line observation from moisture indication on models equipped with it. Existing example, unscored check, next-day recall, and assessment behavior are unchanged.
+
+## Basics first cooling walkthrough (v370)
+- Starting at Path on a narrow phone at 150% text put the entire first drawing below the pinned question footer. The first lesson now uses a taller, bottom-attached sheet and puts the existing model and its controls before supporting copy, optional narration and the route menu.
+- The static and animated scene share the same heat cue: **Heat in** on the indoor side while learning about the first coil and **Heat out** outdoors after the learner predicts. The drawing and first action fit before the quiet question footer at 320 and 390. The existing trace, prediction, narration, saved progress and assessment content are unchanged.
