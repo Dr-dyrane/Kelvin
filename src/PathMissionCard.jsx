@@ -6,7 +6,7 @@ import { RotateCcw } from 'lucide-react';
 import KelvinCoachGlyph from './KelvinCoachGlyph.jsx';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
-import { CORE_COOLING_EXAMPLES, courseMissionDisplayStep, getCourseMission, resumesCoursePractice, usesCourseMission } from './courseMissions.js';
+import { courseTeachingTitle, courseMissionDisplayStep, getCourseMission, resumesCoursePractice, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { StudyBlockHeading, StudyTools, beatCopy } from './learningUI.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
@@ -79,7 +79,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
   const displayStep = course ? courseMissionDisplayStep(chapter.id, step, practiceResume, draft?.examplePage) : step;
   const pendingBeat = chapter.beats?.[step];
   const resumeTitle = draft?.kind === 'course-mission'
-    ? (step === 2 ? 'Try a new example' : step === 1 ? 'Read the explanation' : (draft.examplePage === 1 && !practiceResume ? CORE_COOLING_EXAMPLES[chapter.id]?.title : null) ?? course?.title)
+    ? (step === 2 ? 'Try a new example' : step === 1 ? 'Read the explanation' : (!practiceResume ? courseTeachingTitle(chapter.id, draft.examplePage) : null) ?? course?.title)
     : pendingBeat?.kind === 'teach' ? beatCopy(pendingBeat, lens)[0]
     : pendingBeat?.kind === 'link' ? 'Quick match'
     : 'Practice check';

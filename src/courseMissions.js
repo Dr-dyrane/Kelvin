@@ -141,10 +141,17 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   },
 });
 
-export const coreCoolingExamplePage = (id, page) => CORE_COOLING_EXAMPLES[id] && page === 1 ? 1 : 0;
+export const courseTeachingStages = id => id === 'ch9' ? 3 : CORE_COOLING_EXAMPLES[id] ? 2 : 0;
+
+export const courseTeachingPage = (id, page) =>
+  Number.isInteger(page) && page > 0 && page < courseTeachingStages(id) ? page : 0;
+
+export const courseTeachingTitle = (id, page) =>
+  page === 1 ? (id === 'ch9' ? 'Ozone vs. warming' : CORE_COOLING_EXAMPLES[id]?.title)
+    : page === 2 && id === 'ch9' ? 'Why chlorine can act again' : undefined;
 
 export const courseMissionDisplayStep = (id, step, practiceOpen, examplePage) =>
-  CORE_COOLING_EXAMPLES[id] ? (practiceOpen || step > 0 ? step + 2 : coreCoolingExamplePage(id, examplePage)) : step;
+  practiceOpen || step > 0 ? step + courseTeachingStages(id) : courseTeachingPage(id, examplePage);
 
 export const getCourseMission = (id) => COURSE_MISSIONS[id];
 // Older drafts predate the explicit practice flag. A saved answer or later

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CORE_COOLING_EXAMPLES, coreCoolingExamplePage, courseMissionDisplayStep, resumesCoursePractice } from '../src/courseMissions.js';
+import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseMissionDisplayStep, resumesCoursePractice } from '../src/courseMissions.js';
 import { makeStudyBackup, inspectStudyBackup } from '../src/studyHubData.js';
 
 test('a course mission can resume practice before the first answer without invalidating old drafts', () => {
@@ -21,17 +21,18 @@ test('explicit return to a mission explanation survives a saved prediction', () 
 
 test('focused example pages survive backup without changing assessment step IDs', () => {
   assert.deepEqual(Object.keys(CORE_COOLING_EXAMPLES), ['ch5', 'ch6', 'ch7', 'ch8']);
-  assert.equal(coreCoolingExamplePage('ch5', undefined), 0);
-  assert.equal(coreCoolingExamplePage('ch5', 2), 0);
-  assert.equal(coreCoolingExamplePage('ch9', 1), 0);
+  assert.equal(courseTeachingPage('ch5', undefined), 0);
+  assert.equal(courseTeachingPage('ch5', 2), 0);
+  assert.equal(courseTeachingPage('ch9', 2), 2);
+  assert.equal(courseTeachingPage('ch9', 3), 0);
   assert.equal(courseMissionDisplayStep('ch5', 0, false, 1), 1);
   assert.equal(courseMissionDisplayStep('ch5', 0, true), 2);
   assert.equal(courseMissionDisplayStep('ch5', 2, true), 4);
-  assert.equal(courseMissionDisplayStep('ch9', 2, true), 2);
+  assert.equal(courseMissionDisplayStep('ch9', 2, true), 5);
   const draft = { kind: 'course-mission', step: 0, examplePage: 1, practiceOpen: false, prediction: 0 };
   const storage = { getItem: key => key === 'kelvin_lesson_drafts_v41' ? JSON.stringify({ ch5: draft }) : null };
   const restored = inspectStudyBackup(makeStudyBackup(storage)).kelvin_lesson_drafts_v41.ch5;
   assert.deepEqual(restored, draft);
-  assert.equal(coreCoolingExamplePage('ch5', restored.examplePage), 1);
+  assert.equal(courseTeachingPage('ch5', restored.examplePage), 1);
   assert.equal(resumesCoursePractice(restored), false);
 });

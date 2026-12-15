@@ -52,6 +52,10 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       });
       assert(result.every(n=>n<=1),id+' overflows: '+result.join(','));
     };
+    const aboveLessonFold = element => element.evaluate(el => {
+      const port = el.closest('.kelvin-lesson-scroll').getBoundingClientRect();
+      return el.getBoundingClientRect().bottom <= port.bottom + 1;
+    });
     async function chapter(n,entry=/^(Open|Continue|Review) lesson$/) {
       await click(new RegExp('^Chapter '+n+':'));
       await click(entry,native());
@@ -88,6 +92,21 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     async function mission(id, data) {
       const n=Number(id.slice(2));
       let lesson=await chapter(n);
+      if(n===9){
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
+        assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
+        await click('Compare two gases',lesson);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 6');
+        assert.equal(await lesson.getByRole('region',{name:'Why chlorine can act again'}).count(),0);
+        const cta=button('Chlorine cycle',lesson);
+        await cta.evaluate(el=>Promise.all(el.closest('.kelvin-lesson').getAnimations().map(a=>a.finished.catch(()=>{}))));
+        assert(await cta.evaluate(el=>{
+          const box=el.getBoundingClientRect();
+          return box.height>=43.5&&box.top>=0&&box.bottom<=innerHeight+1
+            && el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+        }),'Comparison action is tappable without scrolling');
+      }
       if(n===9||n===10){
         const comparison=lesson.getByRole('list',{name:'Worked comparison'});
         assert.equal(await comparison.getByRole('listitem').count(),n===10?3:2);
@@ -97,12 +116,26 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
           await legacy.getByText('1: no flame spread in the test',{exact:true}).waitFor();
           await comparison.getByRole('listitem').filter({hasText:'R-134a · A1'}).getByText('1: no flame spread in the test',{exact:true}).waitFor();
         }
-        await comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true}).waitFor();
+        const keyFact=comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true});
+        await keyFact.waitFor();
+        if(n===9) assert(await aboveLessonFold(keyFact),'Both gases can be read before scrolling');
         await fit(lesson,id+' worked comparison');
       }
       if(n===9){
+        await click('Chlorine cycle',lesson);
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 3 of 6');
+        assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await lesson.getByRole('heading',{name:'Why chlorine can act again'}).waitFor();
+        await click('Previous example',lesson);
+        await lesson.getByRole('heading',{name:'Ozone vs. warming'}).waitFor();
+        await click('Chlorine cycle',lesson);
         const worked=lesson.getByRole('region',{name:'Why chlorine can act again'});
-        await worked.getByText(/same chlorine is free to react again/).waitFor();
+        const repeated=worked.getByText(/frees the chlorine to react again/);
+        await repeated.waitFor();
+        assert(await aboveLessonFold(repeated),'Both reactions fit before the practice action');
         assert.equal(await lesson.getByRole('region',{name:'Recall the chlorine cycle'}).count(),0);
       }
       if(n===11){
@@ -180,7 +213,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await fit(lesson,id+' worked visual');
       }
       if(n>=5&&n<=8) await click('See the example',lesson);
-      await click(n===9?'Try an ozone question':'Try it',lesson);
+      await click(n===9?'Try a question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');
       if(n===6) await click('It goes up.',lesson);

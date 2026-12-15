@@ -108,3 +108,14 @@ water masses and equal BTU input. It applies [OpenStax §14.2](https://openstax.
 without requiring a new formula or any field procedure. Search for “each
 absorbs 60 BTU” to open the drill. The original exam bank, Proctor, Quick
 Round and earlier IDs are unchanged.
+
+### Core Chapter 9: ozone and warming (v378)
+
+On a 320px view with 150% text, the practice CTA was about two viewport heights
+below the opening fold. The guided lesson now opens on the existing illustrated
+reading, follows with a comparison of R-12 and R-134a, then shows the chlorine
+cycle before starting the original prediction and practice. One persistent
+footer action advances each view. The UV-B reference and EPA comparison link
+are still available; Learn/Exam wording, narration, and assessment keys are
+unchanged. A saved reaction page resumes on the reaction, not on the question.
+The Classic chapter and other guided missions remain as they were.

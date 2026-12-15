@@ -17,10 +17,10 @@ import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BlendCompositionRecall } from './BlendWorkedExample.jsx';
-import CoreWorkedExample, { hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { FocusedOzoneComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
-import { CORE_COOLING_EXAMPLES, coreCoolingExamplePage, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
+import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseTeachingStages, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
 
 const missionTools = {
   ch5: 'Cooling loop', ch7: 'Manifold', ch8: 'Vacuum gauge', ch9: 'Ozone demo',
@@ -30,6 +30,8 @@ const missionTools = {
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, readFirst, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim, onTopics }) {
   const mission = getCourseMission(chapter.id);
   const coolingExample = CORE_COOLING_EXAMPLES[chapter.id];
+  const isOzone = chapter.id === 'ch9';
+  const teachingStages = courseTeachingStages(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
   const visualMission = pressurePilot || Boolean(benchCue);
@@ -37,8 +39,12 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
   const [step, setStep] = useState(readFirst ? 0 : draft?.step ?? 0);
   const [practiceOpen, setPracticeOpen] = useState(() => !readFirst && resumesCoursePractice(draft));
   const teaching = step === 0 && !practiceOpen;
-  const [examplePage, setExamplePage] = useState(() => readFirst ? 0 : coreCoolingExamplePage(chapter.id, draft?.examplePage));
-  const showingExample = teaching && examplePage === 1;
+  const [examplePage, setExamplePage] = useState(() => readFirst ? 0 : courseTeachingPage(chapter.id, draft?.examplePage));
+  const showingExample = teaching && examplePage > 0;
+  const finalExample = examplePage === teachingStages - 1;
+  const teachingAction = isOzone
+    ? ['Compare two gases', 'Chlorine cycle', 'Try a question'][examplePage]
+    : showingExample ? 'Try it' : 'See the example';
   const displayedStep = courseMissionDisplayStep(chapter.id, step, practiceOpen, examplePage);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
   const [revealed, setRevealed] = useState(draft?.revealed ?? false);
@@ -52,8 +58,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
   const focusClue = useRef(false);
   useLegacyOverlay(true, overlay, onClose);
   const titleId = useId();
-  useIso(() => onSave(chapter.id, { kind: 'course-mission', step, practiceOpen, prediction, revealed, pick, ...(coolingExample ? { examplePage } : {}) }),
-    [chapter.id, step, practiceOpen, prediction, revealed, pick, coolingExample, examplePage, onSave]);
+  useIso(() => onSave(chapter.id, { kind: 'course-mission', step, practiceOpen, prediction, revealed, pick, ...(teachingStages ? { examplePage } : {}) }),
+    [chapter.id, step, practiceOpen, prediction, revealed, pick, teachingStages, examplePage, onSave]);
   useEffect(() => { scroller.current?.scrollTo(0, 0); scroller.current?.focus({ preventScroll: true }); }, [step, teaching, examplePage]);
 
   const canAdvance = step === 0 ? prediction !== null : step === 1 ? revealed : pick !== null;
@@ -97,7 +103,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
     setVisit(value => value + 1);
     if (step > 0) setStep(step - 1);
     else {
-      if (coolingExample) setExamplePage(1);
+      if (teachingStages) setExamplePage(teachingStages - 1);
       setPracticeOpen(false);
     }
   };
@@ -108,12 +114,14 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
         <LensSwitch T={T} lens={lens} setLens={setLens} sfx={sfx} surface="lesson" />
         <button type="button" onClick={event => onShowVerbatim(chapter, event.currentTarget)} aria-label="Manual notes" className={`grid size-[44px] place-items-center rounded-full ${T.orb}`}><BookOpen size={17} aria-hidden="true" /></button>
       </header>
-      <LessonContext T={T} step={displayedStep} total={coolingExample ? 5 : 3} onTopics={onTopics} />
+      <LessonContext T={T} step={displayedStep} total={teachingStages + 3} onTopics={onTopics} />
       <div ref={scroller} tabIndex={-1} className="kelvin-lesson-scroll kelvin-lesson-scroll-contained flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain">
         <div className="mx-auto max-w-xl space-y-3">
-          {teaching && coolingExample ? <PhasePane phase={examplePage} fadeOnly>
+          {teaching && teachingStages ? <PhasePane phase={examplePage} fadeOnly>
             {showingExample
-              ? <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
+              ? isOzone ? <div className="kelvin-course-intro kelvin-reading-beat">
+                {examplePage === 1 ? <FocusedOzoneComparison T={T} lens={lens} /> : <OzoneReactionExample T={T} lens={lens} focused />}
+              </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
                   <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{coolingExample.title}</h2>
                   <p className={`kelvin-type-callout ${T.sub}`}>{coolingExample.setup}</p>
@@ -123,15 +131,14 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
               </section>
               : <div className="kelvin-course-intro">
                 <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} bridge={chapter.id === 'ch5'} />
+                {isOzone && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
+                  <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
+                </StudyDisclosure>}
               </div>}
           </PhasePane> : teaching ? <div className="kelvin-study-flow kelvin-course-intro">
             <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!hasWorkedVisual(chapter.id)} />
             <CoreWorkedExample chapterId={chapter.id} lens={lens} T={T} />
-            <LessonPracticeAction T={T} label={chapter.id === 'ch9' ? 'Try an ozone question' : undefined}
-              onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
-            {chapter.id === 'ch9' && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
-              <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
-            </StudyDisclosure>}
+            <LessonPracticeAction T={T} onClick={() => { sfx.tap(); setPracticeOpen(true); }} />
           </div> : <LessonCardStack step={step}>
           <PhasePane phase={teaching ? 'teach' : 'try'}>
           {pressurePilot ? <PressureMissionBeat T={T} lens={lens} step={step} prediction={prediction} revealed={revealed}
@@ -174,16 +181,16 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
           </>}
           </PhasePane>
           </LessonCardStack>}
-          {step === 0 && (!teaching || !coolingExample || showingExample) && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
+          {step === 0 && (!teaching || !teachingStages || finalExample) && <button type="button" onClick={readFullChapter} className={`kelvin-type-label kelvin-motion-touch min-h-11 rounded-full px-4 ${visualMission ? T.sub : T.chip}`}>Read the full chapter instead</button>}
         </div>
       </div>
-      {teaching && coolingExample && <LessonFooter T={T}
-        onBack={showingExample ? () => { sfx.tap(); setExamplePage(0); } : undefined} backLabel="Back to the explanation"
-        onClick={() => { sfx.tap(); if (showingExample) setPracticeOpen(true); else setExamplePage(1); }}>
-        {showingExample ? 'Try it' : 'See the example'}
+      {teaching && teachingStages > 0 && <LessonFooter T={T}
+        onBack={showingExample ? () => { sfx.tap(); setExamplePage(examplePage - 1); } : undefined} backLabel={examplePage === 1 ? "Back to the explanation" : "Previous example"}
+        onClick={() => { sfx.tap(); if (finalExample) setPracticeOpen(true); else setExamplePage(examplePage + 1); }}>
+        {teachingAction}
         <NavigationGlyph direction="next" size={16} />
       </LessonFooter>}
-      {!teaching && <LessonFooter T={T} onBack={back} backLabel={step === 0 ? (coolingExample ? 'Back to the example' : 'Back to the explanation') : 'Previous step'} disabled={!canAdvance} onClick={advance}>
+      {!teaching && <LessonFooter T={T} onBack={back} backLabel={step === 0 ? (teachingStages ? 'Back to the example' : 'Back to the explanation') : 'Previous step'} disabled={!canAdvance} onClick={advance}>
         {step === 0 ? 'Spot the clue' : step === 1 ? 'Try a new example' : correct ? 'Finish mission' : 'Finish for now'}
         <span ref={nextTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><NavigationGlyph direction={step === 2 ? "done" : "next"} size={16} /></span>
       </LessonFooter>}
