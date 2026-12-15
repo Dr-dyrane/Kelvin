@@ -95,3 +95,16 @@ the same example, with original assessment step IDs and answers intact.
 The topic list still opens an explanation first. Manual notes, the full
 chapter option, the Chapter 5 heat graph, narration and closed-book Proctor
 are unchanged. This pass does not convert Classic lessons or other chapters.
+
+### Sensible heat transfer drill (v377)
+
+Class notes pp. 3 and 6–7 distinguish temperature from the amount of heat
+transferred. Basics demonstrates a known temperature change and asks how much
+heat moved; the existing Reels and Drills already cover phase changes,
+transfer methods, cooling capacity, and pressure. The missing practice was
+the reverse: hold heat input constant and predict how changing the mass
+changes the temperature rise. Original drill `core-case-31` uses unequal
+water masses and equal BTU input. It applies [OpenStax §14.2](https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity)
+without requiring a new formula or any field procedure. Search for “each
+absorbs 60 BTU” to open the drill. The original exam bank, Proctor, Quick
+Round and earlier IDs are unchanged.

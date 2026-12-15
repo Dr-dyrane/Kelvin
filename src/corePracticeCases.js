@@ -12,6 +12,7 @@ const SOURCES = {
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
+  sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
@@ -109,6 +110,9 @@ const cases = [
   item(7, 'Cycle & Gauges', 'A gauge reads 5 psig at a shop where the local barometer reads 12 psia. What is the same system pressure on an absolute scale?',
     ['17 psia.', '19.7 psia.', '7 psia.', '5 psia.'],
     'Absolute pressure equals gauge pressure plus local atmospheric pressure. Here: 5 + 12 = 17 psia. Use the measured atmosphere instead of assuming 14.7.', 'cooling'),
+  item(5, 'PT & Math', 'Two tanks hold 3 lb and 6 lb of water at 60°F. Each absorbs 60 BTU with no heat loss. How much does the temperature rise in each tank?',
+    ['20°F in the 3-lb tank; 10°F in the 6-lb tank.', '10°F in the 3-lb tank; 20°F in the 6-lb tank.', '20°F in both tanks.', '10°F in both tanks.'],
+    'Liquid water needs about 1 BTU per pound for each degree Fahrenheit it warms. Divide 60 BTU by the pounds of water: 60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F. Equal heat input does not mean equal temperature rise.', 'sensible'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

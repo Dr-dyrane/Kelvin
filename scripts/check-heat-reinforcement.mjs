@@ -36,7 +36,7 @@ try {
       await button(reel, 'Back to reel').tap();
       await button(page.locator('.kelvin-mobile-dock'), 'Path').tap();
       await page.getByRole('heading', { name: 'Heat & cooling' }).waitFor();
-      const q = CORE_CASES.at(-1);
+      const q = CORE_CASES.find(item => item.id === 'core-case-30');
       await button(page, 'Search Kelvin').tap();
       const search = dialog('Search Kelvin');
       const field = search.getByRole('searchbox');
@@ -47,6 +47,16 @@ try {
       await drills.getByRole('heading', { name: q.stem, exact: true }).waitFor();
       await button(drills, '17 psia.').tap();
       await drills.getByText(/5 \+ 12 = 17 psia/).waitFor();
+      const water = CORE_CASES.find(item => item.id === 'core-case-31');
+      await button(drills, /Close/).first().tap();
+      await drills.waitFor({ state: 'hidden' });
+      await button(page, 'Search Kelvin').tap();
+      await field.fill('each absorbs 60 BTU');
+      await field.press('Enter');
+      await button(search, /each absorbs 60 BTU/i).tap();
+      await drills.getByRole('heading', { name: water.stem, exact: true }).waitFor();
+      await button(drills, water.opts[0]).tap();
+      await drills.getByText(/60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F/).waitFor();
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px: Path, focused Reels, live diagram, Reel check and exact-match Core Drill`);
