@@ -16,9 +16,9 @@ import PracticeResources from './PracticeResources.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { TYPE_OPTIONS } from './typePracticeBank.js';
 
-import { ALL_TYPE_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
+import { ALL_TYPE_PRACTICE, TYPE_STUDY_PRACTICE, exactTypePracticeIndex, nextExpandedTypeQuestion } from './allTypePractice.js';
 
-export default function ExamSheet({ open, resumePractice, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onNextType, onTypeMiss, onComplete, returnFocusRef }) {
+export default function ExamSheet({ open, resumePractice, initialMode, initialDomain, initialQuestionId, dueLessonCount = 0, onRecallDue, dueMemoryCount = 0, onMemoryDue, onClose, T, sfx, missedIds, setMissedIds, bestProctor, setBestProctor, onJumpCh, onJumpType, onNextType, onTypeMiss, onComplete, returnFocusRef }) {
   const [mode, setMode] = useState(initialMode || 'practice');
   const [dom, setDom] = useState(initialDomain || 'All');
   const [practiceIdx, setPracticeIdx] = useState(0);
@@ -72,7 +72,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
     }
     setMissingQuestion(false);
     setAttemptReview(null);
-    if (initialMode === 'practice' && initialQuestionId != null && Object.hasOwn(ALL_TYPE_PRACTICE, initialDomain)) {
+    if (initialMode === 'practice' && initialQuestionId != null && Object.hasOwn(TYPE_STUDY_PRACTICE, initialDomain)) {
       const index = exactTypePracticeIndex(initialDomain, initialQuestionId);
       setMode('practice');
       setDom(initialDomain);
@@ -122,7 +122,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
 
   const domains = ['All', 'New Core cases', ...TYPE_OPTIONS, ...((attemptReview ?? missedIds).length ? ['Focus'] : []), 'PT & Math', 'Rules & Certs', 'Cycle & Gauges', 'Ozone & ASHRAE', 'Blends & Oils', 'Law & 3 R’s', 'Vacuum & Safety', 'Tanks & DOT'];
 
-  const typeBank = mode === 'practice' && Object.hasOwn(ALL_TYPE_PRACTICE, dom) ? ALL_TYPE_PRACTICE[dom] : null;
+  const typeBank = mode === 'practice' && Object.hasOwn(TYPE_STUDY_PRACTICE, dom) ? TYPE_STUDY_PRACTICE[dom] : null;
   const pool = useMemo(() => {
     if (mode === 'proctor') return shuffleDet(EXAM_BANK, `proc_${seed}`).slice(0, 25).map((x) => x.item);
     return typeBank ?? corePracticePool(dom, attemptReview ?? missedIds);
@@ -259,8 +259,8 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
 
   function viewChapter() {
     drillReturn.current = { id: q.id, top: chapterLink.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0 };
-    sfx.tap();
-    onJumpCh(`ch${q.chNum}`);
+    if (q.lesson) onJumpType(dom, q.lesson);
+    else { sfx.tap(); onJumpCh(`ch${q.chNum}`); }
   }
 
   const referenceTitle = tool === 'pt' ? 'Pressure–temperature chart' : tool === 'calc' ? 'Calculator' : showingResources ? 'Practice resources' : 'Questions';
@@ -467,6 +467,13 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
                 <span>{q.dom}</span>
                 <span><span className="sr-only">Question </span>{idx + 1}<span aria-hidden="true"> / </span><span className="sr-only"> of </span>{pool.length}</span>
                 {typeBank && <span>{typedCount}/{typeBank.length} answered</span>}
+                {typeBank && dom === 'Type II' && idx < ALL_TYPE_PRACTICE['Type II'].length &&
+                  <button type="button" onClick={() => {
+                    const start = ALL_TYPE_PRACTICE['Type II'].length;
+                    const next = typeBank.findIndex((item, i) => i >= start && !Number.isInteger(typeAnswers[item.id]));
+                    sfx.tap(); setIdx(next >= 0 ? next : start);
+                    requestAnimationFrame(() => questionHeading.current?.focus({ preventScroll: true }));
+                  }} className={`kelvin-choice-press min-h-11 px-3 rounded-full ${T.chip}`}>New Type II cases</button>}
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -530,7 +537,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"
                     className="kelvin-type-small inline-flex min-h-11 items-center underline underline-offset-4">{q.source.label} ↗</a>}
-                  {q.chNum && <button type="button" ref={chapterLink} onClick={viewChapter} className={`min-h-11 px-3.5 rounded-full kelvin-type-small kelvin-choice-press ${T.chip}`}>Open Chapter {q.chNum}</button>}
+                  {((q.lesson && onJumpType) || q.chNum) && <button type="button" ref={chapterLink} onClick={viewChapter} className={`min-h-11 px-3.5 rounded-full kelvin-type-small kelvin-choice-press ${T.chip}`}>{q.lesson ? 'Review this lesson' : `Open Chapter ${q.chNum}`}</button>}
                 </div>
               </div>
             )}

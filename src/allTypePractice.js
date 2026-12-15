@@ -1,19 +1,26 @@
 import { TYPE_OPTIONS, TYPE_PRACTICE } from './typePracticeBank.js';
 import { UNIVERSAL_SCENARIOS } from './universalScenarios.js';
+import { TYPE_TWO_STUDY_CASES } from './typeTwoStudyCases.js';
 
 export const ALL_TYPE_PRACTICE = Object.freeze(Object.fromEntries(TYPE_OPTIONS.map(section => [
   section, Object.freeze([...TYPE_PRACTICE[section], ...UNIVERSAL_SCENARIOS[section]]),
 ])));
 
+// Keep ALL_TYPE_PRACTICE frozen as the legacy 27-item-per-section exam input.
+export const TYPE_STUDY_PRACTICE = Object.freeze({
+  ...ALL_TYPE_PRACTICE,
+  'Type II': Object.freeze([...ALL_TYPE_PRACTICE['Type II'], ...TYPE_TWO_STUDY_CASES]),
+});
+
 export function nextExpandedTypeQuestion(section, answers) {
-  if (!Object.hasOwn(ALL_TYPE_PRACTICE, section)) return 0;
-  const i = ALL_TYPE_PRACTICE[section].findIndex(({ id }) => !Number.isInteger(answers[id]));
+  if (!Object.hasOwn(TYPE_STUDY_PRACTICE, section)) return 0;
+  const i = TYPE_STUDY_PRACTICE[section].findIndex(({ id }) => !Number.isInteger(answers[id]));
   return Math.max(0, i);
 }
 
 
 export function exactTypePracticeIndex(section, questionId) {
-  return Object.hasOwn(ALL_TYPE_PRACTICE, section)
-    ? ALL_TYPE_PRACTICE[section].findIndex(({ id }) => id === questionId)
+  return Object.hasOwn(TYPE_STUDY_PRACTICE, section)
+    ? TYPE_STUDY_PRACTICE[section].findIndex(({ id }) => id === questionId)
     : -1;
 }

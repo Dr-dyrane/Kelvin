@@ -182,6 +182,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [typeStudyLesson, setTypeStudyLesson] = useState(null);
   const [typeEntryFromHandoff, setTypeEntryFromHandoff] = useState(false);
   const typeTrailLaunch = useRef(null);
+  const returnToTypeDrill = useRef(false);
   const resumableTypeDraft = section => listTypeLessonDrafts(section).find(draft => !typeCompleted[draft.lessonId]);
   const typeDraft = typeTrail ? resumableTypeDraft(typeTrail.section) : null;
   const trailProgress = typeTrailStatus(typeTrail, typeCompleted, typeDraft);
@@ -445,7 +446,23 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setExamOpen(false);
     openPathLesson(id, null, true);
   }
+  function openTypeReviewFromDrills(section, lessonId) {
+    returnToTypeDrill.current = true;
+    setExamOpen(false);
+    openTypeTrail(lessonId, null, section);
+  }
+  function closeTypeStudy() {
+    setUniversal(null);
+    setTypeStudyEntry(null);
+    setTypeStudyLesson(null);
+    if (returnToTypeDrill.current) {
+      returnToTypeDrill.current = false;
+      setExamResume(true);
+      setExamOpen(true);
+    }
+  }
   function openTypePractice(section, questionId = null) {
+    returnToTypeDrill.current = false;
     assessmentStudyReturn.current = null;
     setExamResume(false);
     assessmentLaunch.current = (universal === 'study' ? (typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current) : null) ?? studyOptionsLaunch.current;
@@ -455,6 +472,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which, opener) {
+    returnToTypeDrill.current = false;
     if (which === 'exam') assessmentLaunch.current = opener ?? studyOptionsLaunch.current ?? assessmentLaunch.current;
     setTypeStudyEntry(null);
     setTypeStudyLesson(null);
@@ -1045,9 +1063,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           if (restorePath) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
         }}
         onResult={logQuickAnswer} />}
-      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson}
+      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson} readFirst={returnToTypeDrill.current}
         completed={typeCompleted} setCompleted={setTypeCompleted} onMiss={id => queueLearningMiss(typeRecallId(id))} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
-        onClose={() => { setUniversal(null); setTypeStudyEntry(null); setTypeStudyLesson(null); }} onPractice={openTypePractice}
+        onClose={closeTypeStudy} onPractice={openTypePractice}
         onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
       {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE} onComplete={(id, score) => logScore('universal', id, score)}
@@ -1067,7 +1085,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         }} T={T} sfx={sfx}
         onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onTypeMiss={id => { const target = typeReviewTarget(id); if (target) queueLearningMiss(target); }}
-        onJumpCh={openDrillChapter} onNextType={() => openUniversal('study')} />
+        onJumpCh={openDrillChapter} onJumpType={openTypeReviewFromDrills} onNextType={() => openUniversal('study')} />
     </div>
   );
 }

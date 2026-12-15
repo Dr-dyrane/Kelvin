@@ -51,12 +51,14 @@ const TYPE_VIEWS = {
   [TYPE_II_ISOLATION]: TypeTwoIsolation,
 };
 
-export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, returnFocusRef, completed, setCompleted, onMiss }) {
+export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, readFirst = false, returnFocusRef, completed, setCompleted, onMiss }) {
   const [draft, setDraft] = useState(() => {
     const saved = initialLesson ? readTypeLessonDraft(initialSection, initialLesson) : readTypeTrailDraft(initialSection);
-    return initialLesson ? openTypeLessonDraft(saved, initialSection, initialLesson) : saved;
+    if (!initialLesson) return saved;
+    const existing = openTypeLessonDraft(saved, initialSection, initialLesson);
+    return readFirst && existing?.stage === 'check' ? typeLessonStep(existing, 'learn') : existing;
   });
-  const initialDraft = useRef(initialLesson ? draft : null);
+  const initialDraft = useRef(initialLesson && !readFirst ? draft : null);
   useIso(() => {
     if (initialDraft.current) writeTypeTrailDraft(initialDraft.current.section, initialDraft.current);
   }, []);
@@ -113,7 +115,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
 
   function saveDraft(value) {
     // Persist in the interaction so closing the sheet immediately cannot drop the last step.
-    writeTypeTrailDraft(value.section, value);
+    if (!readFirst) writeTypeTrailDraft(value.section, value);
     setDraft(value);
   }
   function openLesson(which, id, fromOutline = false) {
@@ -164,19 +166,20 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
       header={<><SheetHeader title={item ? item.title : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
         className={item ? "kelvin-type-lesson-header" : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
-        onBack={section ? back : undefined} backLabel={item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
+        onBack={readFirst ? onClose : section ? back : undefined} backLabel={readFirst ? 'Back to practice' : item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
         {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} context={section} centered />}
       </>}
-      footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={stage === 'check' ? 'done' : 'next'}
-        disabled={stage === 'check' ? !correct : guided && !active}
+      footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={readFirst || stage === 'check' ? 'done' : 'next'}
+        disabled={!readFirst && (stage === 'check' ? !correct : guided && !active)}
         onClick={() => {
           sfx.tap();
+          if (readFirst) { onClose(); return; }
           if (stage === 'learn') { saveDraft(typeLessonStep(draft, 'check')); return; }
           setCompleted(p => ({ ...p, [item.id]: true }));
           finishTypeLessonDraft(section, item.id);
           setDraft(readTypeTrailDraft(section));
           setLessonId(null); setFinishedLesson(item.id);
-        }}>{stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>}>
+        }}>{readFirst ? 'Back to practice' : stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">Pick your equipment</h3>
         <p className={`kelvin-type-body ${T.sub}`}>Start with what you’ll work on. For Universal, study all three and Core.</p>

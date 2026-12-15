@@ -192,3 +192,7 @@ Deferred another cylinder-label exercise: Chapter 16 already teaches contents vs
 ### Core recall · unreadable pressure limit (v365)
 
 Chapter 15 introduces verifying the exact unit’s documented low-side limit when its equipment label is unreadable. After the existing mission check, an optional, unscored scenario asks what to do when a neighboring unit looks identical. The existing Core Drill asks which value controls; this follow-up tests what evidence to seek when that number is missing. [Trane’s model-specific installation manual, p. 14](https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/ductless/Single-Zone/C%20Series/Concealed%20Ducted%20IDU%20MS-SVX040A-EN.pdf#page=14) anchors the equipment-specific limit, not a universal value. No pressure values, test procedure, questions in scored banks, or scheduling changes.
+
+### Type II supplemental cases · first 25 (v367)
+
+The combined Type II practice lane now has 52 questions, up from 27. The 25 newly written cases cover seven evacuation decisions, six leak rules or records, five recovery choices, four refrigeration or chart clues, and three safety/scope choices. Stable IDs sit in a separate study-only module, with source, explanation and an existing Type II lesson destination for each question. The question feedback links back to the relevant explanation and its Close/Back returns to the same answered question. The existing 27-item input to Universal Proctor, Core Proctor, and assessment scoring did not change. No protected-bank questions are included.

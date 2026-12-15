@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { CORE_DRILLS, searchCoreDrills } from '../src/coreDrills.js';
 import { QUICK_ROUND_KEY } from '../src/quickRound.js';
 import { PRACTICE_DAYS_KEY } from '../src/dailyPractice.js';
-import { ALL_TYPE_PRACTICE } from '../src/allTypePractice.js';
+import { ALL_TYPE_PRACTICE, TYPE_STUDY_PRACTICE } from '../src/allTypePractice.js';
 import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
 import { recallCasesFor, recallTitle } from '../src/recallCases.js';
 
@@ -61,6 +61,28 @@ for (const width of only ? [320] : [320,390]) {
     };
     const drills = view('Practice drills');
     const flows = {
+      'New Type II cases': async () => {
+        await tap('Drills & Proctor');
+        await tap('Practice topic',drills);
+        await tap('Type II',view('Practice topic'));
+        await tap('New Type II cases',drills);
+        const q = TYPE_STUDY_PRACTICE['Type II'][27];
+        const heading = drills.getByRole('heading',{name:q.stem,exact:true});
+        await heading.waitFor();
+        await fit(drills,'New Type II question');
+        await tap(q.opts[1],drills);
+        await visibleFeedback(drills,/Here’s the clue/);
+        await tap('Review this lesson',drills);
+        const lesson = view('Types I–III lessons');
+        await lesson.getByRole('heading',{name:'Find the right row',exact:true}).waitFor();
+        const back = lesson.getByRole('button',{name:'Back to practice',exact:true}).last();
+        await back.tap();
+        await heading.waitFor();
+        assert.equal(await button(q.opts[1],drills).getAttribute('aria-pressed'),'true');
+        await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        await tap('Next',drills);
+        await drills.getByRole('heading',{name:TYPE_STUDY_PRACTICE['Type II'][28].stem,exact:true}).waitFor();
+      },
       Drills: async () => {
         await tap('Drills & Proctor');
         await fit(drills,'Practice');
