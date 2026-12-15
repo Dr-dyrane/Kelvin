@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { HEAT_LEARNING } from '../src/heatLearning.js';
-import { BASICS_ROUTE } from '../src/refrigerationBasics.js';
+import { BASICS_FOCUS, BASICS_ROUTE } from '../src/refrigerationBasics.js';
 
 const playwright = process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright';
 const { chromium } = await import(playwright);
@@ -107,9 +107,41 @@ try {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
         if (topic.id === 'cycle') await finishHeatFromLoop();
-        if (topic.id === 'gauges') await dialog.getByText(/8°F subcooling/).waitFor();
-        if (topic.id === 'tools') await dialog.getByText(/0 psig is about 14.7 psia/).waitFor();
-        if (topic.id === 'units') await dialog.getByText(/Lower microns mean lower/).waitFor();
+        else {
+          const detail = BASICS_FOCUS[topic.id];
+          assert.equal(await button(dialog, 'Try one question').count(), 0, 'Teach both pages before moving to the check');
+          if (topic.id === 'chart') {
+            await button(dialog, '50 degrees Fahrenheit').tap();
+            await button(dialog, 'More practice rows').tap();
+            const full = page.getByRole('dialog', { name: 'P/T practice table', exact: true });
+            assert.equal(await button(full, '50 degrees Fahrenheit').getAttribute('aria-pressed'), 'true');
+            await button(full, 'Back to the lesson').tap();
+            assert.equal(await button(dialog, '50 degrees Fahrenheit').getAttribute('aria-pressed'), 'true');
+            assert(await button(dialog, 'More practice rows').evaluate(el => el === document.activeElement));
+          }
+          if (topic.id === 'gauges') {
+            await dialog.getByText(/10°F superheat/).waitFor();
+            assert.equal(await dialog.getByText(/8°F subcooling/).count(), 0);
+          }
+          await button(dialog, detail.next).tap();
+          const detailHeading = dialog.getByRole('heading', { name: detail.title, exact: true });
+          await detailHeading.waitFor();
+          assert.equal(await dialog.getByRole('heading', { name: topic.title, exact: true }).count(), 0);
+          if (topic.id === 'gauges') {
+            await dialog.getByText(/8°F subcooling/).waitFor();
+            assert.equal(await dialog.getByText(/10°F superheat/).count(), 0);
+            await close();
+            await open('Continue basics');
+            await detailHeading.waitFor();
+            await button(dialog, 'Back to the example').tap();
+            await dialog.getByText(/10°F superheat/).waitFor();
+            await button(dialog, detail.next).tap();
+            await detailHeading.waitFor();
+          }
+          if (topic.id === 'tools') await dialog.getByText(/0 psig is about 14.7 psia/).waitFor();
+          if (topic.id === 'units') await dialog.getByText(/Lower microns mean lower/).waitFor();
+          assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id + ' focused explanation');
+        }
         await button(dialog, 'Try one question').tap();
         await dialog.getByRole('heading', { name: topic.stem, exact: true }).waitFor();
         const miss = i === 0;

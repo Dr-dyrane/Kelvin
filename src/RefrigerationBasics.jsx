@@ -11,7 +11,7 @@ import { CoolingCapacityExample, HeatAndRefrigeration, HeatClassReference, HeatW
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { HEAT_LEARNING, lastHeatPage, restoreHeatPage } from './heatLearning.js';
-import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
+import { advanceBasics, BASICS_CASE as CASE, BASICS_FOCUS, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
 const introTitle = 'Heat & refrigeration basics';
@@ -26,27 +26,25 @@ function RouteOutline({ T, answers, index, onSelect, results = false }) {
     }))} />;
 }
 
-export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false }) {
-  if (topic.id === 'gauges') return <>
-    <WorkedSuperheat T={T} />
-    <WorkedSubcooling T={T} />
+function BasicsFocusDetail({ topic, T, lens }) {
+  if (topic.id === 'gauges') return <WorkedSubcooling T={T} />;
+  return <>
+    <RefrigerationFoundation T={T} topic={BASICS_FOCUS[topic.id]?.subject} heading={false} />
+    {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
+    {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Choose gauges and hoses rated for the refrigerant. Low-loss fittings limit releases when connecting or disconnecting.</p>}
   </>;
-  if (topic.id === 'units') return <>
-    <RecoveryOrDrying T={T} />
-    <RefrigerationFoundation T={T} topic="vacuum" />
-  </>;
+}
+
+export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false, focused = false }) {
+  const detail = !focused && BASICS_FOCUS[topic.id] ? <BasicsFocusDetail {...{ topic, T, lens }} /> : null;
+  if (topic.id === 'gauges') return <><WorkedSuperheat T={T} />{detail}</>;
+  if (topic.id === 'units') return <><RecoveryOrDrying T={T} />{detail}</>;
   return <>
     <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
-    {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
     {topic.id === 'tools' && <GaugeOrClamp T={T} lens={lens} />}
-    {topic.id === 'chart' && <>
-      <RefrigerationFoundation T={T} topic="pressure" />
-      <ChartSourceCue T={T} />
-    </>}
-    {topic.id === 'sides' && <RefrigerationFoundation T={T} topic="gas" />}
-    {topic.id === 'tools' && <RefrigerationFoundation T={T} topic="scales" />}
-    {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
-    {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
+    {topic.id === 'chart' && <ChartSourceCue T={T} />}
+    {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>In this example, vapor leaves the evaporator superheated, and liquid leaves the condenser subcooled.</p>}
+    {detail}
   </>;
 }
 
@@ -69,9 +67,16 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const heatPage = restoreHeatPage(progress.heatPage);
   const heat = page === 'learn' && topic.id === 'cycle';
   const heatSection = HEAT_LEARNING[heatPage];
-  const key = `${page}:${index}:${review}:${heat ? heatPage : ''}`;
+  const teaching = page === 'learn';
+  const focus = teaching ? BASICS_FOCUS[topic.id] : null;
+  const onFocusPage = Boolean(focus && progress.focusPage === 1);
+  const stageBack = heat || Boolean(focus);
+  const previousLabel = heat && heatPage > 0 ? 'Previous heat step'
+    : onFocusPage ? 'Back to the example' : review ? 'Back to results'
+    : index > 0 ? 'Previous topic' : 'Back to the overview';
+  const key = `${page}:${index}:${review}:${heat ? heatPage : onFocusPage ? 'detail' : ''}`;
   const [narrationFocus, setNarrationFocus] = useState(null);
-  const voice = (page === 'overview' || (page === 'learn' && (topic.id !== 'cycle' || (review && heatPage === 0)))) && (
+  const voice = (page === 'overview' || (teaching && !onFocusPage && (topic.id !== 'cycle' || (review && heatPage === 0)))) && (
     <StudyNarration key={key} id={page === 'overview' ? 'overview' : topic.id} T={T} onFocus={setNarrationFocus} />
   );
   const compact = ['overview', 'outline', 'result'].includes(page);
@@ -123,7 +128,6 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   function openView(name) {
     sfx.tap();
     intendedFocus.current = name ? 'heading' : view;
-    if (name === 'table' || view === 'table') setRow(CASE.saturation);
     setView(name);
   }
   const back = view ? () => openView(null)
@@ -136,27 +140,27 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
   const missed = firstBasicsMiss(answers);
   const nextIndex = nextBasicsIndex(progress);
   const jump = id => dispatch({ type: 'jump', id });
-  const heatFooter = heat && <div className="kelvin-lesson-footer-pair">
-    <NavigationButton direction="previous" label={heatPage ? 'Previous heat step' : review ? 'Back to results' : 'Back to the overview'}
-      onClick={() => dispatch({ type: 'back' })} />
-    {heatPage < lastHeatPage ? primary(heatSection.next, () => dispatch({ type: 'heat', page: heatPage + 1 }), false, showCoolingModel)
+  const teachFooter = stageBack && <div className="kelvin-lesson-footer-pair">
+    <NavigationButton direction="previous" label={previousLabel} onClick={() => dispatch({ type: 'back' })} />
+    {heat && heatPage < lastHeatPage ? primary(heatSection.next, () => dispatch({ type: 'heat', page: heatPage + 1 }), false, showCoolingModel)
+      : focus && !onFocusPage ? primary(focus.next, () => dispatch({ type: 'focus' }))
       : primary('Try one question', () => dispatch({ type: 'try' }))}
   </div>;
   const footer = page === 'overview' ? primary('Start learning', () => dispatch({ type: 'start' }))
     : page === 'outline' ? primary('Back to the lesson', () => openView(null))
     : page === 'result' ? missed ? primary('Retry: ' + missed.short, () => dispatch({ type: 'review', id: missed.id }))
       : onContinue ? primary('Continue to Core', onContinue) : primary('Back to Path', onFinish)
-    : page === 'learn' ? (heatFooter || primary('Try one question', () => dispatch({ type: 'try' })))
+    : page === 'learn' ? (teachFooter || primary('Try one question', () => dispatch({ type: 'try' })))
     : page === 'check' ? primary(review ? 'Back to results' : nextIndex === null ? 'See what you learned' : `Next: ${ROUTE[nextIndex].short}`,
         () => dispatch({ type: 'next' }), attempt === null) : undefined;
 
-  return <ChoiceSheet T={T} fadeEdges label={label} side="right" roomy containPageScroll studyHeight={!compact} className={`kelvin-path-study-sheet${compact ? " kelvin-content-sheet" : heat ? " kelvin-basics-cycle-sheet" : ""}`} contentKey={key} footer={footer}
-    onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={heat ? undefined : back}
+  return <ChoiceSheet T={T} fadeEdges label={label} side="right" roomy containPageScroll studyHeight={!compact} className={`kelvin-path-study-sheet${compact ? " kelvin-content-sheet" : stageBack ? " kelvin-basics-cycle-sheet" : ""}`} contentKey={key} footer={footer}
+    onClose={onClose} initialFocusRef={heading} returnFocusRef={returnFocusRef} onBack={stageBack ? undefined : back}
     backLabel={view ? 'Back to the lesson' : phase === 'check' ? 'Back to the explanation'
       : review ? 'Back to results' : index > 0 ? 'Previous step' : 'Back to the overview'}
     onEscape={view ? back : undefined}>
     <PhasePane phase={key} fadeOnly>
-      <section className={`kelvin-study-flow${heat ? " kelvin-basics-cycle-opening" : ""}`}>
+      <section className={`kelvin-study-flow${stageBack ? " kelvin-basics-cycle-opening" : ""}`}>
         {page === 'overview' ? <>
           <StudyBlockHeading T={T} identity="cycle" heading="h3" leadingRef={heading}
             title={introTitle} titleClass="kelvin-type-title focus:outline-none">
@@ -185,14 +189,16 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
           <RefrigerationVisual topic="chart" full {...{ row, onRow: setRow, lens, T, sfx }} />
           <ChartSourceCue T={T} />
         </> : <>
-          {!heat && routeTools}
+          {!teaching && routeTools}
           <StudyBlockHeading T={T} identity={topic.identity} heading="h3" leadingRef={heading}
-            title={page === 'learn' ? (heat ? heatSection.title : topic.title) : question.stem} titleClass={`${heat && heatPage > 0 ? "kelvin-type-headline" : "kelvin-type-title"} focus:outline-none`}>
+            title={teaching ? (heat ? heatSection.title : onFocusPage ? focus.title : topic.title) : question.stem} titleClass={`${(heat && heatPage > 0) || focus ? "kelvin-type-headline" : "kelvin-type-title"} focus:outline-none`}>
             {heat && heatPage > 0 && <p className={`kelvin-type-caption ${T.sub}`}>Heat · {heatPage + 1} of {HEAT_LEARNING.length}</p>}
-            {page === 'learn' && !heat && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
+            {focus && <p className={`kelvin-type-caption ${T.sub}`}>Part {onFocusPage ? 2 : 1} of 2</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            {(!heat || showCoolingModel) && <BasicsTeachingVisual guided={!review && showCoolingModel} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />}
+            {(!heat || showCoolingModel) && !onFocusPage && <BasicsTeachingVisual focused guided={!review && showCoolingModel} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />}
+            {onFocusPage && <BasicsFocusDetail {...{ topic, T, lens }} />}
+            {focus && !onFocusPage && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
             {showCoolingModel && <>
               <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>
               <RefrigerationFoundation T={T} topic="transfer" />
@@ -200,12 +206,13 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {heat && heatSection.id === 'change' && <HeatAndRefrigeration T={T} sfx={sfx} heading={false} />}
             {heat && heatSection.id === 'math' && <HeatWorkedExample T={T} />}
             {heat && heatSection.id === 'capacity' && <CoolingCapacityExample T={T} />}
-            {heat && <div className="flex flex-wrap items-center gap-x-2">
+            {teaching && <div className="flex flex-wrap items-center gap-x-2">
               {routeTools}
-              {heatSection.id === 'math' && <button ref={referenceButton} type="button" className={secondary}
+              {heat && heatSection.id === 'math' && <button ref={referenceButton} type="button" className={secondary}
                 onClick={() => openView('reference')}>Heat reference</button>}
+              {topic.id === 'chart' && !onFocusPage && <button ref={fullButton} type="button" className={secondary}
+                onClick={() => openView('table')}>More practice rows</button>}
             </div>}
-            {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>More practice rows</button>}
           </> : <>
             {question.lookup ? <RefrigerationVisual topic="chart" T={T} lens={lens} sfx={sfx}
               assessment={question.lookup} row={attempt === null ? null : question.lookup.options[attempt]}

@@ -45,13 +45,13 @@ const foundation = {
   vacuum: ['Why the two gauges aren’t interchangeable', 'A compound gauge can show a vacuum below atmospheric pressure in inches of mercury. A micron gauge measures the much smaller absolute pressures used to check deep evacuation. Lower microns mean lower remaining absolute pressure.'],
 };
 
-export function RefrigerationFoundation({ T, topic }) {
+export function RefrigerationFoundation({ T, topic, heading = true }) {
   const id = useId();
   const entry = foundation[topic];
   if (!entry) return null;
   const [title, explanation] = entry;
-  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-label">{title}</h3>
+  return <section aria-labelledby={heading ? id : undefined} className="kelvin-copy-group min-w-0">
+    {heading && <h3 id={id} className="kelvin-type-label">{title}</h3>}
     <p className={`kelvin-type-callout ${T.sub}`}>{explanation}</p>
   </section>;
 }

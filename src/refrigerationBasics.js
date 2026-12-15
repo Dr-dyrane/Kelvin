@@ -116,7 +116,16 @@ export const BASICS_ROUTE = Object.freeze([
   },
 ]);
 
-export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
+// Each topic still owns one check. These are consecutive teaching pages, not scored steps.
+export const BASICS_FOCUS = Object.freeze({
+  sides: { title: 'Why pressure rises', next: 'Next: Why pressure rises', subject: 'gas' },
+  chart: { title: 'Why the boiling point moves', next: 'Next: Why it boils sooner', subject: 'pressure' },
+  tools: { title: 'What does zero on a gauge mean?', next: 'Next: What gauge zero means', subject: 'scales' },
+  gauges: { title: 'How much cooler is the liquid?', next: 'Next: Work out subcooling' },
+  units: { title: 'Which gauge reads deep vacuum?', next: 'Next: Read deep vacuum', subject: 'vacuum' },
+});
+
+export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, focusPage: 0, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
 
 export function restoreBasicsProgress(raw) {
   if (!raw || typeof raw !== 'object') return EMPTY_BASICS_PROGRESS;
@@ -136,7 +145,9 @@ export function restoreBasicsProgress(raw) {
     Number.isInteger(raw.reviewPicks?.[id]) && retry.choices[raw.reviewPicks[id]] != null ? [[id, raw.reviewPicks[id]]] : [])) : {};
   if (review && attempt !== null) reviewPicks[BASICS_ROUTE[index].id] = attempt;
   const heatPage = raw.heatPage === undefined && phase === 'check' && index === 0 ? lastHeatPage : restoreHeatPage(raw.heatPage);
-  return { phase, index, heatPage, answers, picks, reviewPicks, review, attempt, completed };
+  const focusPage = BASICS_FOCUS[BASICS_ROUTE[index].id] &&
+    (raw.focusPage === 1 || (raw.focusPage === undefined && phase === 'check')) ? 1 : 0;
+  return { phase, index, heatPage, focusPage, answers, picks, reviewPicks, review, attempt, completed };
 }
 
 export function basicsIsPrimary(progress, doneCount, resumed) {
@@ -157,17 +168,20 @@ export function advanceBasics(progress, action) {
   const heatPage = restoreHeatPage(progress.heatPage);
   if (action.type === 'heat' && phase === 'learn' && topic.id === 'cycle' && Number.isInteger(action.page)
       && action.page >= 0 && action.page <= lastHeatPage && action.page !== heatPage) return { ...progress, heatPage: action.page };
+  if (action.type === 'focus' && phase === 'learn' && BASICS_FOCUS[topic.id] && progress.focusPage !== 1) {
+    return { ...progress, focusPage: 1 };
+  }
   if (action.type === 'start' && phase === 'overview') return { ...progress, phase: 'learn', attempt: progress.picks?.[topic.id] ?? null };
   if (action.type === 'jump' && ['overview', 'learn', 'check'].includes(phase)) {
     const destination = BASICS_ROUTE.findIndex(({ id }) => id === action.id);
     if (destination < 0) return progress;
     const picks = review ? progress.reviewPicks : progress.picks;
-    return { ...progress, phase: 'learn', index: destination, heatPage: destination === 0 ? 0 : heatPage, attempt: picks?.[action.id] ?? null };
+    return { ...progress, phase: 'learn', index: destination, focusPage: 0, heatPage: destination === 0 ? 0 : heatPage, attempt: picks?.[action.id] ?? null };
   }
   if (action.type === 'review' && phase === 'result' && Object.hasOwn(answers, action.id)) {
-    return { ...progress, phase: 'learn', index: BASICS_ROUTE.findIndex(step => step.id === action.id), heatPage: 0, review: true, reviewPicks: {}, attempt: null };
+    return { ...progress, phase: 'learn', index: BASICS_ROUTE.findIndex(step => step.id === action.id), heatPage: 0, focusPage: 0, review: true, reviewPicks: {}, attempt: null };
   }
-  if (action.type === 'try' && phase === 'learn') return { ...progress, phase: 'check' };
+  if (action.type === 'try' && phase === 'learn') return { ...progress, phase: 'check', focusPage: BASICS_FOCUS[topic.id] ? 1 : 0 };
   if (action.type === 'pick' && phase === 'check' && attempt === null && Number.isInteger(action.index) && item.choices[action.index] != null) {
     return { ...progress, attempt: action.index,
       reviewPicks: review ? { ...progress.reviewPicks, [topic.id]: action.index } : progress.reviewPicks,
@@ -176,15 +190,16 @@ export function advanceBasics(progress, action) {
   }
   if (action.type === 'next' && phase === 'check' && attempt !== null) {
     const next = nextBasicsIndex(progress);
-    if (next === null) return { ...progress, phase: 'result', completed: true, review: false, reviewPicks: {}, attempt: null };
-    return { ...progress, phase: 'learn', index: next, attempt: progress.picks?.[BASICS_ROUTE[next].id] ?? null };
+    if (next === null) return { ...progress, phase: 'result', focusPage: 0, completed: true, review: false, reviewPicks: {}, attempt: null };
+    return { ...progress, phase: 'learn', index: next, focusPage: 0, attempt: progress.picks?.[BASICS_ROUTE[next].id] ?? null };
   }
   if (action.type === 'back') {
     if (phase === 'check') return { ...progress, phase: 'learn' };
     if (phase === 'learn' && topic.id === 'cycle' && heatPage > 0) return { ...progress, heatPage: heatPage - 1 };
+    if (phase === 'learn' && BASICS_FOCUS[topic.id] && progress.focusPage === 1) return { ...progress, focusPage: 0 };
     if (phase === 'learn' && review) return { ...progress, phase: 'result', review: false, reviewPicks: {}, attempt: null };
     if (phase === 'learn' && index > 0) {
-      return { ...progress, index: index - 1, attempt: progress.picks?.[BASICS_ROUTE[index - 1].id] ?? null };
+      return { ...progress, index: index - 1, focusPage: 0, attempt: progress.picks?.[BASICS_ROUTE[index - 1].id] ?? null };
     }
     if (phase === 'learn') return { ...progress, phase: 'overview', attempt: null };
   }

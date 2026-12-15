@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceBasics as act, basicsIsPrimary, BASICS_ROUTE as route, EMPTY_BASICS_PROGRESS as fresh, restoreBasicsProgress as restore } from '../src/refrigerationBasics.js';
+import { advanceBasics as act, basicsIsPrimary, BASICS_FOCUS, BASICS_ROUTE as route, EMPTY_BASICS_PROGRESS as fresh, restoreBasicsProgress as restore } from '../src/refrigerationBasics.js';
 
 const send = (progress, type, extra = {}) => act(progress, { type, ...extra });
 function finishRoute() {
@@ -126,4 +126,22 @@ test('the four heat pages resume inside the same saved topic without changing a 
   assert.deepEqual(old.answers, { cycle: false });
   assert.equal(send(old, 'back').heatPage, 3);
   assert.equal(send(old, 'jump', { id: 'cycle' }).heatPage, 0);
+});
+
+test('every tool topic resumes its own explanation without treating it as a new question', () => {
+  for (const id of Object.keys(BASICS_FOCUS)) {
+    const first = send(fresh, 'jump', { id });
+    const detail = restore(send(first, 'focus'));
+    assert.equal(detail.index, first.index);
+    assert.equal(detail.focusPage, 1);
+    assert.deepEqual(detail.answers, {});
+    assert.equal(send(detail, 'back').focusPage, 0);
+    assert.equal(send(detail, 'jump', { id: 'cycle' }).focusPage, 0);
+    const old = restore({ phase: 'check', index: detail.index, attempt: route[detail.index].answer,
+      answers: { [id]: true } });
+    assert.equal(old.focusPage, 1);
+    assert.equal(old.attempt, route[detail.index].answer);
+    assert.deepEqual(old.answers, { [id]: true });
+    assert.equal(send(old, 'back').focusPage, 1);
+  }
 });

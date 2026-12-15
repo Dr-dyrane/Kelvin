@@ -65,3 +65,20 @@ pressure and gauge pages lead with their tools and explain the supporting
 ideas underneath. Core 5 keeps one diagram first and offers the matching
 heat comparison in a sheet instead of stacking it with that explanation.
 Reels and the practice banks carry the same terminology and are unchanged.
+
+### v374: the same focus for tools and pressure
+
+The remaining five Basics topics use the same sheet, with their own
+explanation page rather than a long stack:
+
+- High and low: locate the pressure boundaries, then explain compression.
+- P/T: use the worked chart row, then learn why the boiling point moves.
+- Gauges: inspect the manifold and clamp, then explain gauge zero.
+- Pipe math: work superheat, then work subcooling on its own.
+- Recovery and drying: compare the two jobs, then pick the right vacuum gauge.
+
+The six existing checks, source chart, and answer state are unchanged.
+A left caret goes back within the topic before moving to the previous topic;
+the existing route list still jumps to the first explanation. Closing and
+reopening resumes the current explanation, including offline. The fuller
+P/T table returns to the lesson without resetting the selected row.
