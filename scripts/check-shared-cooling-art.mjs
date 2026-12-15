@@ -85,13 +85,22 @@ try {
       await checkArt(pressureReel.getByRole('img', { name: saturation }), axes);
       const meteringName = /High-pressure liquid enters the metering device/;
       const meterLabels = ['Metering device', 'Liquid', 'Liquid + vapor', 'High pressure', 'Low pressure'];
-      for (const title of ['A drop in pressure', 'Where pressure falls']) {
+      for (const title of ['A drop in pressure', 'Where pressure falls', 'Why bubbles appear before the coil']) {
         const card = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
         const svg = card.getByRole('img', { name: meteringName });
         await checkArt(svg, meterLabels);
         assert.equal(await svg.locator('[data-vapor-bubbles] circle').count(), 4);
         if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-meter-${width}-${contrast}.png` });
       }
+      const flashReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Why bubbles appear before the coil', exact: true }) });
+      await flashReel.getByText(/liquid and vapor, not just vapor/).waitFor();
+      await button(flashReel, 'Check yourself').tap();
+      const flashCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /Assume no heat enters through the metering device/ }) });
+      await button(flashCheck, 'The refrigerant itself').tap();
+      await flashCheck.getByText('That’s right.').waitFor();
+      await flashCheck.getByText(/takes energy from the remaining liquid/).waitFor();
+      await button(flashCheck, 'Back to reel').tap();
+      await feed.getByRole('heading', { name: 'What can the remaining liquid do inside the indoor coil?' }).waitFor();
       const instrumentLabels = ['Gauge', 'Pressure', 'Pipe clamp', 'Pipe temperature'];
       for (const title of ['Clip on a thermometer', 'Why the pipe reads warmer']) {
         const card = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });

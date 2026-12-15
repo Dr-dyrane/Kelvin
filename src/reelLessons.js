@@ -115,6 +115,12 @@ const lessons = [
     'At the measured suction pressure, bubble is 35°F and dew is 40°F. The vapor pipe reads 46°F. What is the superheat?',
     ['6°F','11°F','5°F'],
     'Use the vapor (dew) value: 46 − 40 = 6°F. Subtracting the liquid (bubble) value gives 11°F, but that is the wrong column.'],
+  ['first-bubbles-after-metering',5,'c5_2',
+    'Why bubbles appear before the coil', 'The pressure drop makes some liquid boil. That cools the liquid that remains. The indoor coil gets liquid and vapor, not just vapor.',
+    'Flash gas and the remaining liquid', 'When liquid refrigerant drops to the lower evaporator pressure, part of it flashes to vapor. That change cools the remaining liquid.',
+    'Assume no heat enters through the metering device. What supplies the energy for the first bubbles after the pressure drops?',
+    ['The refrigerant itself','Room air at the indoor coil','The metal valve creates energy'],
+    'Some refrigerant boils as the pressure drops. It takes energy from the remaining liquid and cools it. That liquid can then boil as it absorbs room heat in the coil.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
@@ -140,6 +146,9 @@ export const REEL_REINFORCEMENT_GATES = [
   [['Warm water without boiling it: what changes?', 'Temperature', 'State'],
    ['Which process is sensible heating?', 'Raising liquid water temperature', 'Boiling water at constant pressure'],
    'Sensible heat changes temperature without changing phase.'],
+  [['What can the remaining liquid do inside the indoor coil?', 'Absorb room heat as it boils', 'Release heat as it condenses'],
+   ['After flashing, what can the remaining liquid do inside the evaporator?', 'Absorb heat as it vaporizes', 'Reject heat as it condenses'],
+   'Flash gas and liquid enter the evaporator together. The remaining liquid can evaporate as it absorbs heat from the room.'],
 ];
 
 const HEAT_SPOTLIGHT_IDS = ['reel-melting-plateau', 'reel-cooling-rate', 'reel-what-moves-the-air'];

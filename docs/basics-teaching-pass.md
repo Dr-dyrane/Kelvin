@@ -369,3 +369,14 @@ already answered check on the way to the summary. Tested by finishing
 the vacuum topic first and still getting five correct out of six after
 the deliberate miss on heat. The review remains explicit and Back,
 original answers, retries, summaries and Proctor are unchanged.
+
+### Why bubbles appear before the coil (v418)
+
+The cycle lesson and earlier Reels locate the pressure drop, but their
+checks do not ask why the remaining liquid cools. This Reel reuses the
+visible metering-device cross-section, explains energy for the first
+bubbles in the idealized model, then asks a fresh question. The next
+four-Reel check keeps the existing cadence and asks what happens to
+the remaining liquid in the indoor coil. [Copeland’s fundamentals, p. 31](https://media.copeland.com/6c9290aa-5a33-4c40-9e64-b16d00375bf1/AE101-Fundamentals%20of%20Refrigeration.pdf#page=31)
+supports the explanation. No steady-state target, field procedure,
+assessment item or changes to existing gate IDs.
