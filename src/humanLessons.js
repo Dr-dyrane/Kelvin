@@ -61,7 +61,7 @@ export const HUMAN_BEATS = {
   ],
   16: [
     ["Leave room in the tank", "A full bottle leaves nowhere for liquid to expand; trust the scale, not the sound."],
-    ["Left can be tight", "Some red-striped tanks tighten left instead of right; look at the fitting before turning."],
+    ["Left can be tight", "A left-hand fitting tightens the opposite way from a jar lid. Read the cylinder label to identify the refrigerant."],
   ],
 };
 

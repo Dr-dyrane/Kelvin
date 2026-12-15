@@ -49,7 +49,7 @@ export const ILLUSTRATIONS = {
   c15_1: ['A climbing reading and a plateau are clues, not proof.', 'Standing vacuum trend in microns over time. A continuing rise can suggest a leak. A rise that levels off can suggest moisture. The trend alone does not confirm the cause.', 'vacuum', cool],
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A red service mark warns of flammability. The separate equipment nameplate identifies the refrigerant.', 'stripe', warm],
   c16_1: ['Leave expansion room. Check with a scale.', 'The same amount of refrigerant takes up more room when warmer, leaving less space above the liquid in the recovery cylinder.', 'tank', cool],
-  c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
+  c16_2: ['Left-hand threads tighten in the opposite direction.', 'Looking into the fittings: right-hand threads tighten clockwise; left-hand threads tighten counterclockwise. Check the cylinder label for its contents.', 'threads', warm],
   c14_recover: ['Collect before cleaning.', recoveryFlow, 'recovery', green],
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
   c15_system_gauge: ['Read the side you mean to measure.', 'A micron gauge is shown on the system side, away from the vacuum pump.', 'vacuumPosition', cool],

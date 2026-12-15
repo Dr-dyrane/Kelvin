@@ -606,6 +606,26 @@ function CylinderExpansionPreview() {
   </g>;
 }
 
+function ThreadDirectionPreview() {
+  return [false, true].map(leftHand => {
+    const x = leftHand ? 169 : 65;
+    const color = leftHand ? warm : cool;
+    return <g key={x} data-thread-side={leftHand ? 'left' : 'right'}>
+      <rect x={x - 48} y="3" width="96" height="91" rx="16" fill={color} fillOpacity=".075" stroke="none"/>
+      <g transform={`translate(${x} 33)`}>
+        <path d="M-9-12h18l7 12-7 12H-9l-7-12Z" stroke={color} fill={color} fillOpacity=".16"/>
+        <circle r="5.5" stroke={color} strokeWidth="1.7"/>
+        <g transform={leftHand ? 'scale(-1 1)' : undefined} stroke={color}>
+          <path d="M-22 3a22 22 0 1 1 42 8"/>
+          <path d="m18 4 2 7 7-2"/>
+        </g>
+      </g>
+      <VignetteLabel x={x} y={69}>{leftHand ? 'Left-hand' : 'Right-hand'}</VignetteLabel>
+      <VignetteLabel x={x} y={90} small>{leftHand ? 'Counterclockwise' : 'Clockwise'}</VignetteLabel>
+    </g>;
+  });
+}
+
 function FixedVolumePreview() {
   return <g data-fixed-volume-preview="" aria-hidden="true">
     <VignetteLabel x={128} y={13} small>Same gas amount and volume</VignetteLabel>
@@ -727,7 +747,7 @@ function Panel({ kind, tone, compact }) {
     case 'three': return <ThreeRefrigerantJobsPreview />;
     case 'vacuum': return <StandingVacuumPreview />;
     case 'tank': return <CylinderExpansionPreview />;
-    case 'threads': return <><path d="M63 51h49v17H63Zm83 0h49v17h-49Z" opacity=".6"/><path d="M75 51v17m11-17v17m11-17v17m60-17v17m11-17v17m11-17v17"/><path d="M64 38q23-31 48 0" stroke={cool}/><Arrow x={112} y={38} turn={42} color={cool}/><path d="M195 38q-23-31-48 0" stroke={warm}/><Arrow x={147} y={38} turn={138} color={warm}/><path d="M183 52.5h10v14h-10Z" fill={warm} stroke="none"/></>;
+    case 'threads': return <ThreadDirectionPreview />;
     case 'equipment': return <EquipmentCertificationPreview />;
     case 'scores': return <SectionScorePreview tone={tone} />;
     case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;

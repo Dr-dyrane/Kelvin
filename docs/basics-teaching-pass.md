@@ -518,3 +518,6 @@ return focus to the opener. That remains true if a touch activates the
 control without focusing it first. Reopening the original lesson still
 uses its own saved example and answers. No changes to sheet navigation,
 reference values, timing, questions or scoring.
+
+### v443: Cylinder fitting rotation
+Chapter 16’s shared “Left can be tight” preview compares right- and left-hand thread rotation with labeled, mirrored arrows. It does not depict the red band as part of a fitting, or use paint or thread direction to identify a refrigerant. This visual illustrates handedness only; the full cylinder comparison and practice scoring are unchanged. Sources: [AHRI Guideline K-2024, valve outlet connections](https://www.ahrinet.org/system/files/2024-04/AHRI%20Guideline%20K-2024%20%28I-P%29.pdf#page=8) (recovery cylinders), [Chemours A2L cylinder guide](https://www.chemours.com/en/-/media/files/opteon/case-studies/o-mwa2ls-moving-into-2024-with-a2ls-article.pdf#page=3) (disposable examples).
