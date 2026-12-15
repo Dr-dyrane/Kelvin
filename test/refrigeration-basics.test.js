@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceBasics, BASICS_CASE, BASICS_STEPS, EMPTY_BASICS_PROGRESS, restoreBasicsProgress, isBasicsEntry, stripBasicsEntry } from '../src/refrigerationBasics.js';
+import { advanceBasics, BASICS_CASE, BASICS_STEPS, EMPTY_BASICS_PROGRESS, nextBasicsIndex, restoreBasicsProgress, isBasicsEntry, stripBasicsEntry } from '../src/refrigerationBasics.js';
 import { answerKelvinGuide } from '../src/kelvinGuide.js';
 
 test('basics check follows the three visuals with an answer and explanation for each', () => {
@@ -36,4 +36,11 @@ test('Basics remembers a valid practice chart row without altering a scored pick
   assert.equal(advanceBasics(check, { type: 'chartRow', temp: 55 }), check);
   assert.equal(check.attempt, null);
   assert.deepEqual(check.answers, {});
+});
+
+test('after an out-of-order Basics check, Next finds unfinished topics and wraps once', () => {
+  assert.equal(nextBasicsIndex({ index: 1, answers: { cycle: true, sides: true, chart: true } }), 3);
+  assert.equal(nextBasicsIndex({ index: 5, answers: { cycle: false, units: true } }), 1);
+  assert.equal(nextBasicsIndex({ index: 3, answers: { cycle: false, sides: true, chart: true, tools: true, gauges: true, units: true } }), null);
+  assert.equal(nextBasicsIndex({ index: 1, answers: {}, review: true }), null);
 });

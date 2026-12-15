@@ -359,3 +359,13 @@ This checks why a negative gauge reading is not negative absolute
 pressure, not a target for servicing a system. [OpenStax §11.6](https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement)
 explains the reference offset. Search “a training vessel stays at 13.”
 Prior practice, Reels, assessment banks and Proctor are unchanged.
+
+### Continue to the next unfinished Basics topic (v416)
+
+Named steps remain freely tappable. If a learner finishes a late topic
+first, Next finds the first unanswered topic ahead, or wraps to the
+earlier unanswered topic when necessary. It no longer points to an
+already answered check on the way to the summary. Tested by finishing
+the vacuum topic first and still getting five correct out of six after
+the deliberate miss on heat. The review remains explicit and Back,
+original answers, retries, summaries and Proctor are unchanged.

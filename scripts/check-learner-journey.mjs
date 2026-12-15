@@ -104,8 +104,20 @@ try {
       await button(dialog, 'See the full learning route').tap();
       const route = page.getByRole('dialog', { name: 'Your learning route' });
       assert.equal(await button(route, /^Read the chart/).getAttribute('aria-current'), 'step');
+      const units = BASICS_ROUTE.at(-1);
+      await button(route, /^Use the right units/).tap();
+      await dialog.getByRole('heading', { name: units.title, exact: true }).waitFor();
+      await button(dialog, BASICS_FOCUS.units.next).tap();
+      await dialog.getByText(/Lower microns mean lower/).waitFor();
+      await button(dialog, 'Try one question').tap();
+      await button(dialog, units.choices[units.answer]).tap();
+      await dialog.getByText('That’s right', { exact: true }).waitFor();
+      await button(dialog, 'Next: Follow the heat').waitFor();
+      await button(dialog, 'See the full learning route').tap();
+      await button(route, /^Use the right units.*Completed/).waitFor();
+
       await button(route, /^Follow the heat/).tap();
-      for (const [i, topic] of BASICS_ROUTE.entries()) {
+      for (const [i, topic] of BASICS_ROUTE.slice(0, -1).entries()) {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
         if (topic.id === 'cycle') await finishHeatFromLoop();
@@ -145,7 +157,6 @@ try {
             await detailHeading.waitFor();
           }
           if (topic.id === 'tools') await dialog.getByText(/0 psig is about 14.7 psia/).waitFor();
-          if (topic.id === 'units') await dialog.getByText(/Lower microns mean lower/).waitFor();
           assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id + ' focused explanation');
         }
         await button(dialog, 'Try one question').tap();
@@ -173,7 +184,7 @@ try {
           await button(dialog, 'Try one question').tap();
           await dialog.getByText('Here’s the clue', { exact: true }).waitFor();
         }
-        await button(dialog, i + 1 === BASICS_ROUTE.length ? 'See what you learned' : /^Next:/).tap();
+        await button(dialog, i + 2 === BASICS_ROUTE.length ? 'See what you learned' : /^Next:/).tap();
       }
       await dialog.getByRole('heading', { name: 'What you learned', exact: true }).waitFor();
       await dialog.getByText('5 of 6 right.', { exact: false }).waitFor();

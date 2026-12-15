@@ -158,9 +158,11 @@ export function basicsIsPrimary(progress, doneCount, resumed) {
 
 export function nextBasicsIndex({ index, answers, review }) {
   if (review) return null;
-  const pending = BASICS_ROUTE.findIndex(({ id }, i) => i !== index && !Object.hasOwn(answers, id));
-  if (pending < 0) return null;
-  return index + 1 < BASICS_ROUTE.length ? index + 1 : pending;
+  for (let offset = 1; offset < BASICS_ROUTE.length; offset++) {
+    const next = (index + offset) % BASICS_ROUTE.length;
+    if (!Object.hasOwn(answers, BASICS_ROUTE[next].id)) return next;
+  }
+  return null;
 }
 
 export function advanceBasics(progress, action) {
