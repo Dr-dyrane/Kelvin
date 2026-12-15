@@ -33,6 +33,7 @@ const CORE_SEARCH_TOPICS = {
   'core-case-40': ['heat rejection', 'condenser heat', 'compressor work'],
   'core-case-41': ['gauge zero', 'negative gauge pressure', 'psia to psig'],
   'core-case-42': ['saturation pressure', 'amount of liquid', 'liquid vapor equilibrium'],
+  'core-case-43': ['gas law', 'fixed volume', 'constant volume', 'absolute temperature', 'pressure law'],
 };
 
 export function searchCoreDrills(query) {

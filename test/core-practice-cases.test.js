@@ -4,10 +4,10 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 42 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 42);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 42);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 42);
+test('new Core practice has 43 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 43);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 43);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 43);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
@@ -32,6 +32,7 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
   assert.equal(selectSearchHits('Exam Qs', 'the indoor coil absorbs heat', true)[0]?.id, 'core-case-40');
   assert.equal(selectSearchHits('Exam Qs', 'a training vessel stays at 13', true)[0]?.id, 'core-case-41');
   assert.equal(selectSearchHits('Exam Qs', 'two sealed lab vessels', true)[0]?.id, 'core-case-42');
+  assert.equal(selectSearchHits('Exam Qs', 'sealed dry air warms', true)[0]?.id, 'core-case-43');
   assert.equal(EXAM_BANK.some(q => q.id.startsWith('core-case-')), false);
   assert.equal(selectSearchHits('Exam Qs', 'laboratory absolute-pressure sensor', true)[0]?.title, CORE_CASES[6].stem);
 });
@@ -44,8 +45,16 @@ test('lesson topic terms find original practice without the question wording', (
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-31', 'core-case-39']],
     ['temperature difference', ['core-case-34']],
+    ['absolute temperature', ['core-case-43']],
   ]);
   for (const [topic, ids] of topics) {
     assert.deepEqual(selectSearchHits('Exam Qs', topic, true).map(({id}) => id), ids);
   }
+});
+
+test('fixed-volume gas practice uses absolute temperature and pressure', () => {
+  const q = CORE_CASES.find(({ id }) => id === 'core-case-43');
+  const answer = Math.round(100 * (40 + 273.15) / (20 + 273.15));
+  assert.equal(q.opts[0], `About ${answer} kPa.`);
+  assert.match(q.trap, /temperature in kelvins, not °C/);
 });

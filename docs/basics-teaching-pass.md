@@ -440,3 +440,15 @@ inputs differ. The explanation reuses the cooling loop and the
 [refrigerator energy balance](https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps).
 Correcting it clears only the matching question from the retry queue.
 The original drill, scoring and Proctor are unchanged.
+
+### Raising gas pressure without shrinking its volume (v430)
+
+Page 14 of the class notes connects pressure, volume, and temperature.
+Boyle’s law practice already holds temperature steady. Drill 43 instead
+holds volume and gas amount steady in an ideal-gas simulation. It tests
+why a change from 20°C to 40°C doesn’t double absolute pressure: use the
+ratio of the temperatures in kelvins. This is a single-phase gas example,
+not a refrigerant saturation chart or equipment procedure. See
+[OpenStax §13.3](https://openstax.org/books/college-physics/pages/13-3-the-ideal-gas-law).
+Search “absolute temperature” under Practice. Existing questions and the
+closed-book Proctor bank are unchanged.

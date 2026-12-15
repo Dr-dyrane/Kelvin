@@ -17,6 +17,7 @@ const SOURCES = {
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
+  gasLaw: ['https://openstax.org/books/college-physics/pages/13-3-the-ideal-gas-law', 'OpenStax: The ideal gas law'],
   phaseAmount: ['https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Thermo/doe_htff_v1.pdf#page=60', 'DOE: Saturation and vapor quality'],
   gaugeZero: ['https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement', 'OpenStax: Gauge and absolute pressure'],
   heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
@@ -152,6 +153,9 @@ const cases = [
   item(6, 'PT & Math', 'Two sealed lab vessels contain the same pure refrigerant at the same steady temperature. Both have liquid and vapor, but one has less liquid. Can their vapor-pressure readings be the same?',
     ['Yes. With both phases present, saturation pressure does not measure liquid amount.', 'No. The vessel with more liquid must have higher vapor pressure.', 'No. Any liquid makes the vapor pressure zero.', 'Yes, but only if the amount of liquid is the same.'],
     'At equilibrium, the same pure refrigerant at the same temperature has the same saturation pressure while liquid and vapor coexist. One pressure reading cannot tell how much liquid is there.', 'phaseAmount'),
+  item(6, 'PT & Math', 'In an ideal-gas simulation, sealed dry air warms from 20°C to 40°C without changing volume. It starts at 100 kPa absolute. What is its new absolute pressure?',
+    ['About 107 kPa.', 'About 200 kPa.', 'About 100 kPa.', 'About 94 kPa.'],
+    'With the same gas amount and volume, absolute pressure follows temperature in kelvins, not °C. The temperatures are about 293 K and 313 K, so 100 × 313 ÷ 293 ≈ 107 kPa. Doubling the Celsius number doesn’t double absolute temperature.', 'gasLaw'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({
