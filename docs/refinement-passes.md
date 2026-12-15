@@ -481,3 +481,18 @@ The compact Chapter 9 illustration shows the two reactions using atoms as well a
 - Reel chrome: keep the content inset steady when the toolbar folds away.
   Its snap destination can move with the visible controls without shifting
   the outgoing card under a finger; the edge bleed still follows the toolbar.
+
+### Path at larger text and a reference for Ask Kelvin
+
+The first-visit Path headline and supporting line are shorter so Start basics
+and the secondary Ask Kelvin action remain reachable above the dock at
+320 px / 150% text. The full Heat & Refrigeration Basics title remains in
+the lesson. The artwork still follows the actions when space is tight;
+the change does not shrink type or targets.
+
+[Alinea Invest's Allie screenshot](https://www.alinea-invest.com/press/top-mobile-investing-apps-in-2026)
+and [Apple's editorial screenshots](https://apps.apple.com/us/iphone/story/id1821559513)
+are references for aided UI, not a palette change: a short answer, one
+relevant visual, and one clear next action. For Kelvin, that means a brief
+answer, a diagram when it clarifies the topic, and a direct lesson action.
+The existing offline guide, palette, and navigation remain unchanged.

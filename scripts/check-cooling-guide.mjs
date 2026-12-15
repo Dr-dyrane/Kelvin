@@ -11,11 +11,14 @@ for(const width of [320,390]){
  const ask=b(page,'Ask Kelvin'), guide=dlg('Kelvin Guide'), basics=dlg('Refrigeration basics');
  await page.evaluate(()=>document.fonts.ready);
  for (const action of [b(page, 'Start basics'), ask]) {
-  assert(await action.evaluate(el => {
+  const geometry = await action.evaluate(el => {
    const r = el.getBoundingClientRect();
    const dock = document.querySelector('.kelvin-mobile-dock').getBoundingClientRect();
-   return r.top >= 0 && r.height >= 44 && r.bottom <= dock.top + 1;
-  }), 'Both first-visit actions should be above the dock without scrolling');
+   return { label: el.textContent.trim(), top: r.top, height: r.height, bottom: r.bottom, dockTop: dock.top,
+    hittable: el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) };
+  });
+  assert(geometry.top >= 0 && geometry.height >= 44 && geometry.bottom <= geometry.dockTop + 1 && geometry.hittable,
+   'Both first-visit actions should be reachable above the dock: ' + JSON.stringify(geometry));
  }
  if (process.env.TAG) await page.screenshot({path:`/tmp/kelvin-coach-path-${width}-${process.env.TAG||'base'}.png`});
  await ask.tap();const input=guide.getByRole('textbox',{name:'Ask Kelvin'});

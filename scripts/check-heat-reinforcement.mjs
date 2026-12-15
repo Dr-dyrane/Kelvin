@@ -35,7 +35,7 @@ try {
       await reel.getByText(/Latent heat changes phase/).waitFor();
       await button(reel, 'Back to reel').tap();
       await button(page.locator('.kelvin-mobile-dock'), 'Path').tap();
-      await page.getByRole('heading', { name: 'Heat & refrigeration basics' }).waitFor();
+      await page.getByRole('heading', { name: 'Heat & cooling' }).waitFor();
       const q = CORE_CASES.at(-1);
       await button(page, 'Search Kelvin').tap();
       const search = dialog('Search Kelvin');
