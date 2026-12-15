@@ -12,6 +12,8 @@ export const SATURATION_COMPARISON = ['R-134a', 'R-22'].map(gas => ({
   label: ptReferenceRows(gas).find(row => row.temp === SATURATION_COMPARISON_F).readings[0].reading.label,
 }));
 
+const recoveryFlow = 'Recovery flow: refrigerant leaves the appliance, moves through recovery equipment, and is collected in an external reusable recovery cylinder.';
+
 // Captions bridge the picture to the idea, without replacing exam wording.
 export const ILLUSTRATIONS = {
   c2_2: ['Different machines, different certifications.', 'A small fridge next to a larger cooling unit.', 'equipment', cool],
@@ -37,7 +39,7 @@ export const ILLUSTRATIONS = {
   c11_2: ['Match your pipe to the right column.', 'Blend P/T chart: use the bubble-point value for liquid-line subcooling and the dew-point value for vapor-line superheat.', 'states', cool],
   c12_1: ['Same temperature doesn’t mean same pressure.', `At ${SATURATION_COMPARISON_F}°F, the ESCO chart lists different saturation pressures: ${SATURATION_COMPARISON.map(({ gas, label }) => gas + ' is ' + label).join('; ')}.`, 'compareSaturation', purple],
   c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Same POE oil in two bottles: the open bottle can absorb moisture from humid air without any spill. A cap limits exposure.', 'oil', gold],
-  c13_1: ['Collect the gas before the appliance is scrapped.', 'An old fridge feeds a recovery cylinder through a hose.', 'recovery', green],
+  c13_1: ['Collect the gas before the appliance is scrapped.', recoveryFlow, 'recovery', green],
   c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
   c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],
   c14_2: ['Recover. Recycle. Reclaim.', 'Gas moves from collection to cleaning to a purity check.', 'three', green],
@@ -45,7 +47,7 @@ export const ILLUSTRATIONS = {
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A thick red stripe on a short tube beside a warning flame.', 'stripe', warm],
   c16_1: ['Leave expansion room. Check with a scale.', 'A cutaway cylinder leaves space above the liquid. Its weight is read on a scale.', 'tank', cool],
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
-  c14_recover: ['Collect before cleaning.', 'A hose leads from a fridge into a recovery cylinder.', 'recovery', green],
+  c14_recover: ['Collect before cleaning.', recoveryFlow, 'recovery', green],
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
   c15_system_gauge: ['Read the side you mean to measure.', 'A micron gauge is shown on the system side, away from the vacuum pump.', 'vacuumPosition', cool],
   c14_equipment_label: ['Check the machine’s label.', 'A recovery machine with a sample equipment label highlighted.', 'recoveryLabel', cool],

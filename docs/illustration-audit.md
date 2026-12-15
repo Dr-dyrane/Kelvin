@@ -230,3 +230,15 @@ art no longer suggests there must be a spill or that dryness can be
 judged by sight. [Copeland’s application guide](https://media.copeland.com/0256c76b-d827-416f-a2c7-b16b0103bbaf/C060227_0515_0716_E_AGL_RefScroll_Summit_FULL_1.pdf#page=30)
 describes POE’s moisture absorption on exposure to ambient air. The
 worked example, narration, assessments and charts are unchanged.
+
+## Recovery moves refrigerant into external storage (v417)
+
+The shared short recovery drawing now separates the appliance, recovery
+machine and reusable recovery cylinder, rather than showing what looked
+like a direct hose from an unlabeled box. The same concept picture serves
+Chapter 13 and the Chapter 14 recovery example without duplicating the
+existing machine-label or cylinder simulator. It depicts one recovery
+path conceptually, not connection points, operating steps or a purity
+test. [EPA’s definitions](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants)
+distinguish collection from recycling and reclamation. Existing lesson
+content, audio and scoring are unchanged.

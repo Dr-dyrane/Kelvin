@@ -150,6 +150,13 @@ try {
       assert.equal(await oil.locator('[data-open-oil] path').count(), 2);
       assert.equal(await oil.locator('[data-capped-oil] path').count(), 3);
       if (process.env.ART_CAPTURE) await oil.screenshot({ path: `/tmp/kelvin-oil-moisture-${width}-${contrast}.png` });
+      const recovery = feed.getByRole('img', { name: /Recovery flow: refrigerant leaves the appliance/ });
+      for (const art of await recovery.all()) {
+        await checkArt(art, ['Recover the refrigerant', 'Appliance', 'Recovery', 'Reusable', 'Refrigerant inside', 'machine', 'cylinder']);
+        for (const part of ['source', 'transfer', 'storage']) assert.equal(await art.locator(`[data-recovery-${part}]`).count(), 1);
+      }
+      assert(await recovery.count() > 0);
+      if (process.env.ART_CAPTURE) await recovery.first().screenshot({ path: `/tmp/kelvin-recovery-flow-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

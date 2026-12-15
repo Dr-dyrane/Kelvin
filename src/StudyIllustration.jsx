@@ -455,6 +455,40 @@ function OilMoisturePreview() {
   </g>;
 }
 
+function RecoveryFlowPreview() {
+  return <g aria-hidden="true" data-recovery-flow-preview="">
+    <g data-recovery-source="" stroke={cool} strokeWidth="1.6">
+      <rect x="28" y="26" width="35" height="41" rx="7" fill={cool} fillOpacity=".13" />
+      <path d="M28 41h35m-26-8v4m0 10v8" />
+    </g>
+    <g data-recovery-transfer="" stroke={cool} strokeWidth="1.6">
+      <path d="M108 38v-6q0-4 4-4h13q4 0 4 4v6" />
+      <rect x="95" y="38" width="47" height="29" rx="6" fill={cool} fillOpacity=".16" />
+      <path d="M102 46h13m-13 5h13m-13 5h13m-13 5h13" />
+      <circle cx="130" cy="52" r="4" />
+    </g>
+    <g data-recovery-storage="" stroke={gold} strokeWidth="1.6">
+      <path d="M173 39v-9h18v9m-9-5v-7" />
+      <path d="M168 49c0-7 6-12 14-12s14 5 14 12v15q0 4-4 4h-20q-4 0-4-4Z" fill={gold} fillOpacity=".18" />
+      <rect x="176" y="49" width="12" height="10" rx="2" fill={gold} fillOpacity=".24" />
+    </g>
+    <path d="M68 51h17m-5-4 5 4-5 4m67-4h15m-5-4 5 4-5 4" stroke={green} strokeWidth="1.9" />
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="119" y="15" fontSize="11.5" fontWeight="650">Recover the refrigerant</text>
+      <g fontSize="11.2" fontWeight="650">
+        <text x="46" y="80">Appliance</text>
+        <text x="118.5" y="80">Recovery</text>
+        <text x="182" y="80">Reusable</text>
+      </g>
+      <g fontSize="9.9" opacity=".88">
+        <text x="46" y="94">Refrigerant inside</text>
+        <text x="118.5" y="94">machine</text>
+        <text x="182" y="94">cylinder</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -487,7 +521,7 @@ function Panel({ kind, tone, compact }) {
     case 'states': return <BlendColumnPreview />;
     case 'compareSaturation': return <SameTempPressurePreview />;
     case 'oil': return <OilMoisturePreview />;
-    case 'recovery': return <><rect x="31" y="18" width="66" height="62" rx="10" stroke={cool}/><path d="M31 40h66m-50-7v-8m0 25v16" stroke={cool}/><path d="M97 58h48q20 0 20-20h16" stroke={green}/><Arrow x={181} y={38} color={green}/><Bottle x={207} y={57} color={green} size={.8} tank/></>;
+    case 'recovery': return <RecoveryFlowPreview />;
     case 'vent': return <><path d="M34 25h55l38 25h48M34 75h55l38-25" stroke={cool}/><Arrow x={175} y={50} color={cool}/><circle cx="205" cy="50" r="23" stroke={warm}/><path d="m189 67 33-34" stroke={warm}/></>;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
     case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
