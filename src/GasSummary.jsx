@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import SmartCompareCard from './SmartCompareCard.jsx';
+import { PtReferenceContent } from './PtReferenceBrowser.jsx';
+import { PT_REFERENCE } from './ptReferenceSeries.js';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
 import { PRESSURE_BANDS, refrigerantIdentity, safetyClass } from './studyIdentity.js';
 
@@ -22,7 +24,7 @@ function Fact({ T, identity, label, value, note, meter }) {
 }
 
 const PHASES = { safety: 'Safety & pressure', impact: 'Environmental impact',
-  makeup: 'What it’s made of', compare: 'Compare gases' };
+  makeup: 'What it’s made of', compare: 'Compare gases', pt: 'P/T readings' };
 
 export default function GasSummary({ gas, T, lens, sfx, onClose, returnFocusRef }) {
   const [phase, setPhase] = useState('overview');
@@ -30,11 +32,13 @@ export default function GasSummary({ gas, T, lens, sfx, onClose, returnFocusRef 
   const [visited, setVisited] = useState(false);
   const body = useRef(null);
   const previousRow = useRef(null);
+  const pressureOffset = useRef(null);
   const overview = phase === 'overview';
   const exam = lens === 'exam';
   const safe = safetyClass(gas.ashrae);
   function move(next, event) {
     if (overview) previousRow.current = event?.currentTarget?.dataset.identityAction;
+    if (next === 'pt') pressureOffset.current = body.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0;
     sfx.tap();
     setVisited(true);
     setPhase(next);
@@ -42,17 +46,20 @@ export default function GasSummary({ gas, T, lens, sfx, onClose, returnFocusRef 
   useLayoutEffect(() => {
     if (!visited || !body.current) return;
     const content = body.current.closest('.kelvin-choice-sheet-body');
-    if (content) content.scrollTop = 0;
-    const target = overview && previousRow.current && content
-      ? Array.from(content.querySelectorAll('[data-identity-action]')).find(el => el.dataset.identityAction === previousRow.current)
+    const returningToPressure = phase === 'safety' && pressureOffset.current !== null;
+    if (content) content.scrollTop = returningToPressure ? pressureOffset.current : 0;
+    if (returningToPressure) pressureOffset.current = null;
+    const action = returningToPressure ? 'pt' : overview ? previousRow.current : null;
+    const target = action && content
+      ? Array.from(content.querySelectorAll('[data-identity-action]')).find(el => el.dataset.identityAction === action)
       : null;
     (target || body.current.closest('dialog')?.querySelector('header h2'))?.focus({ preventScroll: true });
   }, [phase, visited, overview]);
 
-  const back = overview ? undefined : () => move('overview');
+  const back = overview ? undefined : () => move(phase === 'pt' ? 'safety' : 'overview');
   const title = overview ? gas.ref : phase === 'makeup' && exam ? 'Composition' : PHASES[phase];
   return <ChoiceSheet material="clear" T={T} className="kelvin-content-sheet" label={title} subtitle={!overview ? gas.ref : undefined} onClose={onClose}
-    containPageScroll returnFocusRef={returnFocusRef} onBack={back} onEscape={back} backLabel={`Back to ${gas.ref} overview`}>
+    containPageScroll returnFocusRef={returnFocusRef} onBack={back} onEscape={back} backLabel={phase === 'pt' ? 'Back to safety and pressure' : `Back to ${gas.ref} overview`}>
     <PhasePane phase={phase} depth={overview ? 0 : 1}>
       {overview ? <div ref={body} className="space-y-3">
         <div className="kelvin-identity-fact py-0">
@@ -76,12 +83,17 @@ export default function GasSummary({ gas, T, lens, sfx, onClose, returnFocusRef 
             <Fact T={T} identity="pressure" label={exam ? 'Pressure group at 104°F' : 'Pressure group'}
               value={gas.pressure} meter={PRESSURE_BANDS[gas.pressure]} />
           </dl>
+          {Object.hasOwn(PT_REFERENCE, gas.ref) && <div className="kelvin-identity-group kelvin-sheet-directory">
+            <IdentityRow T={T} identity="ptTable" actionId="pt" title={PHASES.pt}
+              detail="Saturation readings by temperature" onClick={e => move('pt', e)} />
+          </div>}
           <StudySection T={T} compact>
             <StudyBlockHeading T={T} identity="shopNotes" title="Service note" heading="h3" compact quiet>
               <p className={`kelvin-type-caption ${T.sub}`}>{gas.rule}</p>
             </StudyBlockHeading>
           </StudySection>
         </>}
+        {phase === 'pt' && <PtReferenceContent T={T} initialMode="table" initialGas={gas.ref} fixedGas />}
         {phase === 'impact' && <dl className="kelvin-identity-group kelvin-sheet-directory">
           <Fact T={T} identity="warming" label={exam ? '100-year GWP' : 'Warming compared with CO₂'}
             value={gas.gwp} note={exam ? 'CO₂ is the baseline (1).' : 'Compares the warming from the same amount of gas over 100 years.'} />

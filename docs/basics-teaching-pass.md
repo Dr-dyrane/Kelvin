@@ -492,3 +492,11 @@ refrigerant. The [DOE thermodynamics handbook](https://www.navsea.navy.mil/Porta
 supports the saturation distinction. The weighing example is hypothetical,
 not a charging method or fill target. Only a correct follow-up clears
 the exact miss; no score, Proctor or existing question changes.
+
+### Carry the selected refrigerant into its P/T readings (v437)
+
+Chart → refrigerant → Safety & pressure offers the existing ESCO reference
+for that gas when published readings are available. Table and Curve share
+the same source. Back returns to the actual safety row and closing returns
+to the filtered directory; there is no second gas picker or nested sheet.
+The general Chart reference and Proctor chart are unchanged.

@@ -89,7 +89,7 @@ function ReferenceTable({ T, rows, gas, index, onIndex }) {
   </div>;
 }
 
-export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker, setPicker, afterRead }) {
+export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker, setPicker, afterRead, fixedGas = false }) {
   const [gas, setGas] = useState(() => Object.hasOwn(PT_REFERENCE, initialGas) ? initialGas : 'R-32');
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState(initialMode);
@@ -125,10 +125,10 @@ export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker
               detail={PT_REFERENCE[ref] ? undefined : 'Not in the 2026 P/T chart'} compact onClick={() => choose(ref)} /></li>)}
           </ul>
         </section> : <section className="space-y-3">
-          <button ref={chooser} type="button" onClick={() => show(true)}
+          {!fixedGas && <button ref={chooser} type="button" onClick={() => show(true)}
             className={`kelvin-choice-press kelvin-type-label flex min-h-11 items-center justify-between gap-2 w-full rounded-full px-3 kelvin-canvas-control kelvin-glass-clear`}>
             <Table2 size={16} aria-hidden="true" className="shrink-0" /><span className="flex-1 text-start">Refrigerant · {gas}</span><NavigationGlyph direction="picker" size={16} />
-          </button>
+          </button>}
           {rows.length ? <>
             <SegmentedSwitch T={T} label="View pressure and temperature" options={[[ 'curve', 'Curve' ], [ 'table', 'Table' ]]} active={mode} onChange={setMode} surface="compact" />
             {mode === 'curve' ? <ReferenceCurve T={T} rows={rows} gas={gas} index={Math.min(index, rows.length - 1)} onIndex={setIndex} />

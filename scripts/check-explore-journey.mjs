@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { HUMAN_CHAPTERS } from '../src/humanPractice.js';
 import { selectReelFeed } from '../src/studySelectors.js';
-import { PT_REFERENCE_GASES, PT_REFERENCE } from '../src/ptReferenceSeries.js';
+import { PT_REFERENCE_GASES, PT_REFERENCE, ptReferenceRows } from '../src/ptReferenceSeries.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
@@ -455,6 +455,26 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await click(new RegExp('^'+name),dialog('R-454B'));
           await check(all().last());
           if (name === 'Safety & pressure') {
+            const safety = dialog('Safety & pressure');
+            const lookup = button(/^P\/T readings/,safety);
+            await lookup.scrollIntoViewIfNeeded();
+            const readSafetyOffset = () => safety.locator('[data-kelvin-sheet-scroll]').evaluate(el => el.scrollTop);
+            const offset = await readSafetyOffset();
+            await lookup.tap();
+            const readings = dialog('P/T readings');
+            await check(readings);
+            assert.equal(await all().count(),1,'Gas lookup stays in the same sheet');
+            const expected = ptReferenceRows('R-454B').find(({temp}) => temp === 45).readings
+              .map(({reading}) => reading.label);
+            const row = readings.getByRole('row').filter({has:button('45 degrees Fahrenheit')});
+            await row.waitFor();
+            assert.deepEqual(await row.getByRole('cell').allTextContents(),expected);
+            assert.equal(await button(/^Refrigerant ·/,readings).count(),0,'No redundant gas picker inside gas details');
+            await click('Curve',readings);
+            await readings.getByRole('img',{name:/^R-454B saturation curve/}).waitFor();
+            await click('Back to safety and pressure',readings);
+            await page.waitForFunction(() => document.activeElement?.dataset.identityAction === 'pt');
+            assert(Math.abs(await readSafetyOffset() - offset) <= 2,'Back restores the safety reading position');
             await page.keyboard.press('Escape');
             await dialog('R-454B').waitFor();
             assert(await button(/^Safety & pressure/,dialog('R-454B')).evaluate(el => el === document.activeElement));
