@@ -380,3 +380,13 @@ four-Reel check keeps the existing cadence and asks what happens to
 the remaining liquid in the indoor coil. [Copeland’s fundamentals, p. 31](https://media.copeland.com/6c9290aa-5a33-4c40-9e64-b16d00375bf1/AE101-Fundamentals%20of%20Refrigeration.pdf#page=31)
 supports the explanation. No steady-state target, field procedure,
 assessment item or changes to existing gate IDs.
+
+### Ask Kelvin opens the lesson in one tap (v419)
+
+A learner who asks where an AC sends heat and chooses the recommendation
+now lands directly on the existing cooling-loop explanation, like
+the Path button, rather than seeing a second Start learning prompt.
+The recommendation resumes an in-progress lesson on its exact step;
+closing restores the Ask Kelvin trigger. Shared class links and
+the settings replay still have their orientation page. Questions,
+narration and saved results are unchanged.

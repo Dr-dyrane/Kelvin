@@ -592,11 +592,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setLessonReadFirst(readFirst);
     setActiveChId(id);
   }
+  function startBasicsLesson(opener) {
+    // Explicit lesson launches open the explanation; shared links and replay can still show the overview.
+    setBasicsProgress(saved => advanceBasics(restoreBasicsProgress(saved), { type: 'start' }));
+    openGuide(BASICS_ENTRY, opener);
+  }
   function openMission(event) {
     if (basicsPrimary) {
-      // An explicit Start should open the lesson, not ask the learner to start again.
-      setBasicsProgress(saved => advanceBasics(restoreBasicsProgress(saved), { type: 'start' }));
-      openGuide(BASICS_ENTRY, event?.currentTarget ?? pathAction.current);
+      startBasicsLesson(event?.currentTarget ?? pathAction.current);
       return;
     }
     openCoreMission(event);
@@ -755,7 +758,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         if (!CORE_PATH.some(ch => ch.id === value)) return;
         sfx.tap(); closeHub(); openPathLesson(value, currentTarget); return;
       case 'diagram':
-        closeHub(); openGuide((value === BASICS_ENTRY || ASSISTANT_DIAGRAMS.has(value)) ? value : 'index', currentTarget); return;
+        closeHub();
+        if (value === BASICS_ENTRY) startBasicsLesson(currentTarget);
+        else openGuide(ASSISTANT_DIAGRAMS.has(value) ? value : 'index', currentTarget);
+        return;
       case 'search':
         closeHub(); setSearchScope('All'); setSearchQ(typeof value === 'string' ? value.slice(0, 100) : ''); openSearch({ currentTarget }); return;
       case 'drills':

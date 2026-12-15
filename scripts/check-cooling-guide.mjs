@@ -28,13 +28,18 @@ for(const width of [320,390]){
  await page.waitForFunction(()=>document.activeElement?.textContent==='Cooling moves heat outdoors');
  if (process.env.TAG) await page.screenshot({path:`/tmp/kelvin-coach-${width}-${process.env.TAG||'base'}.png`});
  {
-  await b(guide,'Open Refrigeration Basics').tap();await b(basics,'Start learning').tap();
-  await b(basics,'Next: What heat changes').waitFor();await b(basics,/^Close/).tap();await basics.waitFor({state:'detached'});
+  await b(guide,'Open Refrigeration Basics').tap();
+  await b(basics,'Next: What heat changes').waitFor();
+  assert.equal(await b(basics,'Start learning').count(),0);
+  await b(basics,'Next: What heat changes').tap();
+  const savedStep = b(basics,'Next: Work out the heat');
+  await savedStep.waitFor();
+  await b(basics,/^Close/).tap();await basics.waitFor({state:'detached'});
   await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Ask Kelvin');
   await ask.tap();await guide.getByRole('heading',{name:'Welcome back'}).waitFor();
   await input.fill('How does an AC work?');await input.press('Enter');
   await b(guide,'Continue Refrigeration Basics').tap();
-  await b(basics,'Next: What heat changes').waitFor();assert.equal(await b(basics,'Start learning').count(),0);
+  await savedStep.waitFor();assert.equal(await b(basics,'Start learning').count(),0);
   console.log('PASS', width, 'Path → Ask Kelvin → cooling diagram → saved step');
  }
  await context.close();
