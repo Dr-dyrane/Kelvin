@@ -92,6 +92,25 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     async function mission(id, data) {
       const n=Number(id.slice(2));
       let lesson=await chapter(n);
+      if(n===3){
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        const result=lesson.getByText('Type II passes. Core doesn’t.',{exact:true});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 5');
+        assert.equal(await result.count(),0);
+        await click('See the example',lesson);
+        await result.waitFor();
+        assert(await aboveLessonFold(result),'The separate-section result is visible before scrolling');
+        await lesson.getByText(/needs to pass Core before earning Type II/).waitFor();
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 5');
+        await fit(lesson,'Chapter 3 worked scores');
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await result.waitFor();
+        await click('Back to the explanation',lesson);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 5');
+        await click('See the example',lesson);
+        await result.waitFor();
+      }
       if(n===9){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');

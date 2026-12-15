@@ -20,7 +20,7 @@ import { BlendCompositionExample, BlendTemperatureExample, BlendCompositionRecal
 import CoreWorkedExample, { FocusedVentingExample, FocusedRecoveryExample, FocusedServiceExample, FocusedCylinderExample, FocusedOilExample, PressureGroupExample, FocusedOzoneComparison, FocusedSafetyComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
-import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseTeachingStages, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
+import { coreWorkedExample, courseTeachingPage, courseTeachingStages, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
 
 const missionTools = {
   ch5: 'Cooling loop', ch7: 'Manifold', ch8: 'Vacuum gauge', ch9: 'Ozone demo',
@@ -29,7 +29,7 @@ const missionTools = {
 };
 export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, readFirst, attempt = 0, onSave, onFinish, onClose, depth, onClassic, onShowVerbatim, onTopics }) {
   const mission = getCourseMission(chapter.id);
-  const coolingExample = CORE_COOLING_EXAMPLES[chapter.id];
+  const workedExample = coreWorkedExample(chapter.id);
   const isOzone = chapter.id === 'ch9';
   const isSafety = chapter.id === 'ch10';
   const isBlend = chapter.id === 'ch11';
@@ -151,11 +151,11 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                 <FocusedCylinderExample T={T} lens={lens} page={examplePage} />
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
-                  <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{coolingExample.title}</h2>
-                  <p className={`kelvin-type-callout ${T.sub}`}>{coolingExample.setup}</p>
+                  <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{workedExample.title}</h2>
+                  <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.setup}</p>
                 </header>
-                <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{coolingExample.result}</p>
-                <p className={`kelvin-type-callout ${T.sub}`}>{coolingExample.why}</p>
+                <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>
+                <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
               </section>
               : <div className="kelvin-course-intro">
                 <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'} />

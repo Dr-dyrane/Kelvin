@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseMissionDisplayStep, resumesCoursePractice } from '../src/courseMissions.js';
+import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseTeachingTitle, courseMissionDisplayStep, resumesCoursePractice } from '../src/courseMissions.js';
 import { makeStudyBackup, inspectStudyBackup } from '../src/studyHubData.js';
 
 test('a course mission can resume practice before the first answer without invalidating old drafts', () => {
@@ -21,6 +21,9 @@ test('explicit return to a mission explanation survives a saved prediction', () 
 
 test('focused example pages survive backup without changing assessment step IDs', () => {
   assert.deepEqual(Object.keys(CORE_COOLING_EXAMPLES), ['ch5', 'ch6', 'ch7', 'ch8']);
+  assert.equal(courseTeachingPage('ch3', 1), 1);
+  assert.equal(courseTeachingTitle('ch3', 1), 'Read the scores separately');
+  assert.equal(courseMissionDisplayStep('ch3', 0, true), 2);
   assert.equal(courseTeachingPage('ch5', undefined), 0);
   assert.equal(courseTeachingPage('ch5', 2), 0);
   assert.equal(courseTeachingPage('ch9', 2), 2);
