@@ -193,3 +193,20 @@ is still identified as a shortcut. [40 CFR §82.152](https://www.ecfr.gov/curren
 is the definitions source. The example is not a typical operating pressure.
 Close/resume and Back preserve the exact teaching page, the prediction and
 the later practice. Narration, Classic, tools and scoring are unchanged.
+
+### Notes-to-practice coverage check (v389)
+
+| Notes | Current application, not just a definition |
+| --- | --- |
+| pp. 1–4: temperature, transferred energy, and mechanisms | Heat worked example; equal input with unequal masses (Core drill 31); radiation and buoyant air (32); temperature differences for superheat (34). Absolute zero and scale names stay reference material. |
+| pp. 5–7: phase and energy | Warming/melting graph and Reel; recognize latent fusion (26); calculate energy removed during freezing (33). |
+| pp. 8–9, 15–16: subcooling, the cooling loop, capacity | Worked chart/clamp readings, loop views, outdoor heat rejection and capacity Reel; Core Drills on the indoor coil (5), superheat (6), and capacity (28). |
+| pp. 10–13: gauge/absolute pressure and deep vacuum | Worked gauge zero and micron examples; choose the gauge (8); use local atmosphere (30). New Core drill 35 converts between mm Hg absolute and microns, rather than repeating instrument selection. |
+| p. 14: compression and boiling point | Pressure/temperature preview, pressure-cooker example and the isothermal Boyle's-law drill (29). The isothermal simplification isn't presented as compressor behavior. |
+
+Core drill 35 uses a hypothetical training chamber, not an EPA recovery
+target or a manufacturer evacuation instruction. [Fieldpiece's vacuum gauge
+manual](https://resources.fieldpiece.com/wp-content/uploads/2020/12/Opman-SVG3-v26.pdf#page=1)
+shows equivalent mm Hg and micron display units. Search for “training
+chamber’s vacuum log.” Original assessment items, Reels, Quick Round and
+Proctor are unchanged.

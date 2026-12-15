@@ -12,6 +12,7 @@ const SOURCES = {
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
+  vacuumUnits: ['https://resources.fieldpiece.com/wp-content/uploads/2020/12/Opman-SVG3-v26.pdf#page=1', 'Fieldpiece: Vacuum gauge units'],
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
@@ -123,6 +124,9 @@ const cases = [
   item(6, 'PT & Math', 'A suction pipe measures 12°C and the chart shows a saturation temperature of 7°C. What is the superheat in Fahrenheit degrees?',
     ['9°F of superheat.', '41°F of superheat.', '5°F of superheat.', '2.8°F of superheat.'],
     'The temperature difference is 12 − 7 = 5°C. For a difference, multiply by 1.8 without adding 32: 5 × 1.8 = 9°F. The 32-degree offset applies only when converting an individual reading, not the gap between two readings.', 'intervals'),
+  item(8, 'Vacuum & Safety', 'A training chamber’s vacuum log shows 0.75 mm Hg absolute. A second display uses microns of mercury. What would it show at the same pressure?',
+    ['750 microns absolute.', '75 microns absolute.', '7,500 microns absolute.', '0.75 microns absolute.'],
+    'One millimeter is 1,000 microns, so 0.75 × 1,000 = 750 microns. Both readings are absolute pressure and describe the same vacuum. The example is not an evacuation target.', 'vacuumUnits'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({
