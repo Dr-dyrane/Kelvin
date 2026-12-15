@@ -1,14 +1,14 @@
 import { Search } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { REFRIGERANTS } from './refrigerants.js';
+import { matchesRefrigerantQuery, normalizeRefrigerantQuery, REFRIGERANTS } from './refrigerants.js';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { refrigerantIdentity } from './studyIdentity.js';
 
 export default function CompareGasPicker({ T, selected, onChoose, focusSheetTitle }) {
   const [query, setQuery] = useState('');
   const heading = useRef(null);
-  const key = query.trim().toLowerCase();
-  const results = REFRIGERANTS.filter(gas => !key || `${gas.ref} ${gas.family} ${gas.name} ${gas.ashrae} ${gas.use}`.toLowerCase().includes(key));
+  const key = normalizeRefrigerantQuery(query);
+  const results = REFRIGERANTS.filter(gas => matchesRefrigerantQuery(key, gas.ref, gas.family, gas.name, gas.ashrae, gas.use));
   useLayoutEffect(() => {
     if (!focusSheetTitle || !heading.current) return;
     const scroller = heading.current.closest('.kelvin-choice-sheet-body');

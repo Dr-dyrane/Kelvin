@@ -312,12 +312,14 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await field.inputValue(), 'ozone');
         assert.equal(await button('Chapters',search).getAttribute('aria-pressed'),'true');
         await click('Gases', search);
-        await field.fill('R-32');
-        await click(/^R-32(?:\s|$)/, search);
-        const gas = dialog('R-32');
+        await field.fill('CO2');
+        await button(/^R-744(?:\s|$)/, search).waitFor();
+        await field.fill('r22');
+        await click(/^R-22(?:\s|$)/, search);
+        const gas = dialog('R-22');
         await check(gas);
         await close(gas);
-        await page.waitForFunction(() => document.activeElement?.id === 'chart-gas-R-32').catch(() => assert.fail('Closing a search-opened gas should focus its directory row'));
+        await page.waitForFunction(() => document.activeElement?.id === 'chart-gas-R-22').catch(() => assert.fail('Closing a search-opened gas should focus its directory row'));
       },
       Guide: async () => {
         await click('Study menu');
@@ -424,6 +426,10 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await chart.getByRole('list', {name:'Refrigerant results'}).waitFor();
         const directory = chart.getByRole('list', {name:'Refrigerant results'});
         assert.equal(await directory.getByRole('listitem').count(),26);
+        await find.fill('co2');
+        await button(/^Details for R-744,/).waitFor();
+        await find.fill('r22');
+        await button(/^Details for R-22,/).waitFor();
         for (const [gas, fact] of [['R-422D', '65.1%'], ['R-441A', '54.8%']]) {
           await find.fill(gas);
           await click(new RegExp('^Details for '+gas+','));
@@ -465,7 +471,9 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         const compareInput = picker.getByRole('searchbox');
         await compareInput.fill('does-not-exist');
         await picker.getByText(/^No matches/).waitFor();
-        await compareInput.fill('R-32');
+        await compareInput.fill('CO2');
+        await button('R-744',picker).waitFor();
+        await compareInput.fill('r32');
         await click('R-32',picker);
         const changed = button('Gas A: R-32',compare);
         await changed.waitFor();

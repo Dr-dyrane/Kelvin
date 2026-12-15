@@ -1,3 +1,16 @@
+function normalizeSearchText(value) {
+  return value.normalize('NFKC').toLowerCase();
+}
+
+// Accept keyboard-friendly designations and formulas; keep the displayed labels.
+export function normalizeRefrigerantQuery(value) {
+  return normalizeSearchText(value).trim().replace(/^r\s*[-‐‑‒–—−]?\s*(?=\d+[a-z]*(?:\([a-z]+\)?)?$)/u, 'r-');
+}
+
+export function matchesRefrigerantQuery(query, ...fields) {
+  return !query || normalizeSearchText(fields.join(' ')).includes(query);
+}
+
 export const REFRIGERANTS = [
   ['R-11','CFC','Trichlorofluoromethane','1 (Base)','4750',4750,'Low','A1','Centrifugal Chillers','Low-pressure CFC (≤30 psig @ 104°F); ODP baseline = 1.0.'],
   ['R-12','CFC','Dichlorodifluoromethane','1','10900',10900,'Medium','A1','Auto & Domestic/Comm. Refrig.','Phased-out CFC; service only with recovered/reclaimed supply.'],

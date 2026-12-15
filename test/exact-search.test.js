@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shuffleDet } from '../src/examBank.js';
-import { selectSearchHits } from '../src/studySelectors.js';
+import { selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { answeredIncorrectCoreIds, CORE_DRILLS, corePracticePool, findCoreDrillLaunch } from '../src/coreDrills.js';
 
 test('Core question search shows stems without hints and launches the matching question, not the first topic item', () => {
@@ -36,4 +36,37 @@ test('post-Core review identifies answered mistakes only, excluding skipped and 
   const review = answeredIncorrectCoreIds([wrong, right, skipped], answers, seed);
   assert.deepEqual(review, [wrong.id]);
   assert.deepEqual(corePracticePool('Focus', review), [wrong]);
+});
+
+test('search and Chart accept refrigerant designations without a hyphen', () => {
+  for (const [canonical, variants] of [
+    ['R-22', ['r22', ' R22 ', 'R 22', 'R‑22', 'R – 22']],
+    ['R-454B', ['r454b', 'R 454B']],
+    ['R-1234ze(E)', ['r1234ze(e)', 'R 1234ze(E)']],
+  ]) {
+    for (const query of variants) {
+      for (const human of [true, false]) {
+        for (const scope of ['All', 'Gases']) {
+          const hits = selectSearchHits(scope, query, human).filter(({ kind }) => kind === 'ref');
+          assert.deepEqual(hits, selectSearchHits(scope, canonical, human).filter(({ kind }) => kind === 'ref'), query);
+          assert.ok(hits.some(({ kind, ref }) => kind === 'ref' && ref.ref === canonical), query);
+        }
+      }
+      const chart = selectRefrigerants('All', query);
+      assert.deepEqual(chart, selectRefrigerants('All', canonical), query);
+      assert.ok(chart.some(({ ref }) => ref === canonical), query);
+    }
+  }
+  assert.equal(selectRefrigerants('A2L', 'r22').some(({ ref }) => ref === 'R-22'), false);
+  assert.deepEqual(selectSearchHits('Gases', 'not-a-refrigerant', true), []);
+  assert.equal(selectRefrigerants('All', 'ammonia')[0]?.ref, 'R-717');
+});
+
+test('refrigerant formula lookup accepts keyboard digits and chemical subscripts', () => {
+  for (const [ref, variants] of [['R-744', ['CO2', 'co₂']], ['R-717', ['NH3', 'nh₃']]]) {
+    for (const query of variants) {
+      assert.deepEqual(selectSearchHits('Gases', query, true).map(({ title }) => title), [ref]);
+      assert.deepEqual(selectRefrigerants('All', query).map(gas => gas.ref), [ref]);
+    }
+  }
 });

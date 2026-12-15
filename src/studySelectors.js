@@ -4,7 +4,7 @@ import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './sy
 import { EXAM_BANK } from './examBank.js';
 import { getStoryCollections } from './storyCollections.js';
 import { searchCoreDrills } from './coreDrills.js';
-import { REFRIGERANTS } from './refrigerants.js';
+import { matchesRefrigerantQuery, normalizeRefrigerantQuery, REFRIGERANTS } from './refrigerants.js';
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS } from './humanPractice.js';
 import { STUDY_NOTES } from './studySupplements.js';
@@ -63,21 +63,22 @@ export function selectReelFeed(reelFilter, savedBeats) {
 }
 
 export function selectRefrigerants(chartFilter, chartQ) {
-  const q = chartQ.trim().toLowerCase();
+  const q = normalizeRefrigerantQuery(chartQ);
   return REFRIGERANTS.filter((r) => {
     const ok = chartFilter === 'All' || (chartFilter === 'A2L' && r.ashrae.includes('2L')) || (chartFilter === 'A3' && r.ashrae === 'A3')
       || (chartFilter === 'HFO' && r.family.includes('HFO')) || (chartFilter === 'HFC' && r.family === 'HFC')
       || (chartFilter === 'CFC/HCFC' && r.family.includes('CFC')) || (chartFilter === 'Natural' && (r.family === 'HC' || r.family === 'Inorganic'));
-    return ok && (!q || `${r.ref} ${r.name} ${r.family} ${r.ashrae} ${r.use}`.toLowerCase().includes(q));
+    return ok && matchesRefrigerantQuery(q, r.ref, r.name, r.family, r.ashrae, r.use);
   });
 }
 
 export function selectSearchHits(searchScope, searchQ, human) {
   const q = searchQ.trim().toLowerCase();
+  const gasQuery = normalizeRefrigerantQuery(searchQ);
   const chs = (searchScope === 'All' || searchScope === 'Chapters')
     ? CHAPTERS.filter((c) => (!q ? c.num !== 1 : `${c.label} ${c.source} ${c.bayCue} ${HUMAN_CHAPTERS[c.num - 1]} ${LESSON_WORDS[c.num].flat().join(' ')} ${(STUDY_NOTES[c.num] ?? []).join(' ')}`.toLowerCase().includes(q))).map((c) => ({ kind: 'ch', id: c.id, badge: `Chapter ${c.num}`, title: `${human ? HUMAN_CHAPTERS[c.num - 1] : c.label} (${formatStudyReference(c.page)})`, sub: human ? c.beats[0].sHook : c.trap })) : [];
   const gases = (searchScope === 'All' || searchScope === 'Gases')
-    ? REFRIGERANTS.filter((r) => !q || `${r.ref} ${r.name} ${r.ashrae} ${r.use}`.toLowerCase().includes(q)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
+    ? REFRIGERANTS.filter((r) => matchesRefrigerantQuery(gasQuery, r.ref, r.name, r.ashrae, r.use)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
     ? searchCoreDrills(q) : [];
   return [...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6)];
