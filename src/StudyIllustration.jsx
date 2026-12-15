@@ -294,6 +294,33 @@ function SafetyCodePreview() {
   </g>;
 }
 
+function RefrigerantSourcePreview() {
+  return <g aria-hidden="true" data-refrigerant-source-preview="">
+    <path d="M124 15v52" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <g data-grill-silhouette="" stroke={warm} strokeWidth="1.7">
+      <path d="M36 42a29 23 0 0 1 58 0Z" fill={warm} fillOpacity=".14" />
+      <path d="M58 16h14m-7 0v3M36 48h58a29 12 0 0 1-58 0Z" fill={warm} fillOpacity=".12" />
+      <path d="m55 58-5 10m25-10 5 10" />
+    </g>
+    <g data-refrigerant-cylinder="" stroke={cool} strokeWidth="1.7">
+      <path d="M154 58V31q0-8 11-10v-8h18v8q11 2 11 10v27q0 8-8 8h-24q-8 0-8-8Z" fill={cool} fillOpacity=".15" />
+      <path d="M170 13V8h8v5" />
+      <rect x="159" y="34" width="30" height="16" rx="3" fill={cool} fillOpacity=".09" strokeOpacity=".65" />
+    </g>
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="174" y="45" fontSize="8.5" fontWeight="700">R-290</text>
+      <g fontSize="11.7" fontWeight="650">
+        <text x="65" y="81">Grill fuel</text>
+        <text x="174" y="81">Refrigerant</text>
+      </g>
+      <g fontSize="10.2" opacity=".88">
+        <text x="65" y="95">Not refrigerant-grade</text>
+        <text x="174" y="95">Match nameplate</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -320,7 +347,7 @@ function Panel({ kind, tone, compact }) {
     </g>);
     case 'climate': return <ClimateEffectsPreview />;
     case 'hazards': return <SafetyCodePreview />;
-    case 'grill': return <><Bottle x={70} y={58} color={warm}/><path d="m63 62 14-16" stroke={warm}/><Bottle x={176} y={58} color={green}/><path d="m169 55 5 5 9-11" stroke={green}/></>;
+    case 'grill': return <RefrigerantSourcePreview />;
     case 'blend': return <><path d="M38 59h180m-180-8v16m180-16v16" opacity=".35"/><path d="M83 59h88" stroke={tone} strokeWidth="6"/><circle cx="83" cy="59" r="8" fill={tone} stroke="none"/><circle cx="171" cy="59" r="8" fill={tone} stroke="none"/><circle cx="83" cy="29" r="6" stroke={cool}/><Drop x={171} y={26} size={.62} color={warm}/></>;
     case 'states': return <><path d="M42 34v42h63V34m47 0v42h63V34" opacity=".5"/><path d="M42 61q14-7 31 0t32 0" stroke={cool}/><circle cx="73" cy="47" r="6" stroke={cool}/><Drop x={183} y={43} size={.7} color={tone}/></>;
     case 'shelf': return <><Bottle x={72} y={54} color={tone} size={.83}/><Bottle x={184} y={54} color={tone} size={.83}/><Dial x={104} y={43} angle={-52} color={cool} size={.58}/><Dial x={152} y={43} angle={65} color={warm} size={.58}/><path d="M38 77h180" stroke={neutral} opacity=".5"/></>;

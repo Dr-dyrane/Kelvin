@@ -180,3 +180,14 @@ claim the refrigerant is harmless or suitable for any equipment. The
 supports reading the two classification axes separately. The existing matrix,
 live simulator, questions and chapter copy are unchanged. Next: audit the
 separate source-gas thumbnail (Chapter 10's grill-fuel comparison).
+
+## Grill fuel versus equipment refrigerant (v401)
+
+Chapter 10's source-gas thumbnail now contrasts a grill silhouette with a
+cylinder labeled R-290. Text, not the accent colors, distinguishes fuel
+from refrigerant grade and points the learner back to the unit nameplate.
+This is an identification example, not permission to retrofit or a charging
+instruction. [True's refrigerant-grade guidance](https://www.truemfg.com/wp-content/uploads/2025/12/R290_R600a-Service-Manual_EN.pdf#page=5)
+and [Copeland's note on R-290](https://e360blog.copeland.com/long-awaited-r-290-charge-increase-opens-new-refrigeration-opportunities/)
+support the grade and equipment-design distinction. The shared artwork
+changes; chapter copy, audio, live Lab, questions and scoring do not.

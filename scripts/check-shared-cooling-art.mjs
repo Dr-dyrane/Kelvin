@@ -118,6 +118,24 @@ try {
         assert.equal(await art.locator('[data-safety-code-preview]').count(), 1);
         if (process.env.ART_CAPTURE) await art.screenshot({ path: `/tmp/kelvin-safety-${width}-${contrast}-${i}.png` });
       }
+      const source = feed.getByRole('img', { name: /Grill fuel is not refrigerant-grade/ });
+      assert(await source.count() > 0);
+      for (const art of await source.all()) {
+        await checkArt(art, ['R-290', 'Grill fuel', 'Refrigerant', 'Not refrigerant-grade', 'Match nameplate']);
+        assert.equal(await art.locator('[data-grill-silhouette]').count(), 1);
+        assert.equal(await art.locator('[data-refrigerant-cylinder]').count(), 1);
+        const inRail = await art.evaluate(svg => {
+          const rail = svg.closest('article')?.querySelector('.kelvin-reel-card-actions');
+          if (!rail) return false;
+          const {left, right, top, bottom} = rail.getBoundingClientRect();
+          return [...svg.querySelectorAll('text')].some(node => {
+            const b = node.getBoundingClientRect();
+            return b.right > left && b.left < right && b.bottom > top && b.top < bottom;
+          });
+        });
+        assert.equal(inRail, false, 'Reel controls do not cover the labels');
+      }
+      if (process.env.ART_CAPTURE) await source.first().screenshot({ path: `/tmp/kelvin-source-gas-${width}-${contrast}.png` });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);

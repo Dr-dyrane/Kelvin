@@ -23,7 +23,7 @@ export const ILLUSTRATIONS = {
   c9_1: ['Chlorine breaks down ozone and can do it again.', 'First, Cl reacts with O₃, forming ClO and O₂. Next, ClO reacts with an oxygen atom, regenerating Cl and forming another O₂ molecule.', 'chlorineLoop', cool],
   c9_2: ['Blocking UV isn’t the same as trapping heat.', 'The ozone layer filters incoming ultraviolet light. Greenhouse gases slow heat loss as some outgoing infrared energy returns toward Earth.', 'climate', gold],
   c10_1: ['Read toxicity and flammability separately.', 'Reading A2L: A is the lower-toxicity group. 2L is the flammability class with slow flame spread in standard tests.', 'hazards', warm],
-  c10_2: ['Use the refrigerant on the label, not grill fuel.', 'A grill fuel cylinder is crossed out; a labeled refrigerant cylinder is checked.', 'grill', warm],
+  c10_2: ['Use the refrigerant on the label, not grill fuel.', 'Grill fuel is not refrigerant-grade. A cylinder marked R-290 represents refrigerant-grade propane. Use it only in equipment designed and labeled for R-290.', 'grill', warm],
   c11_1: ['A blend can start and finish boiling at different temperatures.', 'A blend has two temperature markers, one at the start and one at the end.', 'blend', purple],
   c11_2: ['First bubble: liquid. First drop: vapor.', 'A bubble rises from liquid and a drop forms in vapor.', 'states', cool],
   c12_1: ['Same temperature doesn’t mean same pressure.', 'Two bottles on one shelf show different gauge readings.', 'shelf', purple],
