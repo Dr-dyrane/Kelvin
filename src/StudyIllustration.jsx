@@ -88,11 +88,13 @@ function PressureLookup({ compact }) {
 
 // A readable thumbnail of the same clockwise circuit used by the Core
 // reference. Keep the viewing geometry so Reels and Path don't reflow.
-function CoolingLoopPreview() {
+function CoolingLoopPreview({ reel }) {
+  const offset = reel ? 40 : 0;
+  const right = 203 - offset;
   const lines = [
-    ['M67 30H188', 'M141 26l5 4-5 4', warm],
-    ['M203 42V59', 'M199 48l4 5 4-5', gold],
-    ['M188 70H67', 'M115 66l-5 4 5 4', green, '3 4'],
+    [`M67 30H${right - 15}`, 'M141 26l5 4-5 4', warm],
+    [`M${right} 42V59`, `M${right - 4} 48l4 5 4-5`, gold],
+    [`M${right - 15} 70H67`, 'M115 66l-5 4 5 4', green, '3 4'],
     ['M52 58V42', 'M48 53l4-5 4 5', cool],
   ];
   return <g aria-hidden="true" data-cooling-loop-preview="">
@@ -103,26 +105,28 @@ function CoolingLoopPreview() {
     </g>)}
     <g className="kelvin-cycle-preview-heat" strokeWidth="1.7">
       <path d="M10 70h25m-4-4 4 4-4 4" stroke={cool} />
-      <path d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
+      <path transform={`translate(${-offset} 0)`} d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
     </g>
     <g textAnchor="middle" fill={neutral} stroke="none" fontSize="10.7" fontWeight="600">
       <text x="20" y="57">Heat in</text>
-      <text x="233" y="49">Heat out</text>
+      <text x={reel ? 190 : 233} y="49">Heat out</text>
     </g>
     <g strokeWidth="1.7">
       <rect x="37" y="18" width="30" height="24" rx="7" fill={warm} fillOpacity=".12" stroke={warm} />
       <path d="M45 36v-6a7 7 0 0 1 14 0v6Zm4-5h6" stroke={warm} />
-      <rect x="188" y="18" width="30" height="24" rx="7" fill={gold} fillOpacity=".16" stroke={gold} />
-      <path d="M195 24h14a2 2 0 0 1 0 4h-11a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4h-14m6-13v14m5-14v14" stroke={gold} />
-      <rect x="188" y="58" width="30" height="24" rx="7" fill={green} fillOpacity=".12" stroke={green} />
-      <path d="M197 65v10l12-10v10Z" stroke={green} />
+      <g transform={`translate(${-offset} 0)`}>
+        <rect x="188" y="18" width="30" height="24" rx="7" fill={gold} fillOpacity=".16" stroke={gold} />
+        <path d="M195 24h14a2 2 0 0 1 0 4h-11a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4h-14m6-13v14m5-14v14" stroke={gold} />
+        <rect x="188" y="58" width="30" height="24" rx="7" fill={green} fillOpacity=".12" stroke={green} />
+        <path d="M197 65v10l12-10v10Z" stroke={green} />
+      </g>
       <rect x="37" y="58" width="30" height="24" rx="7" fill={cool} fillOpacity=".12" stroke={cool} />
       <path d="M44 64h14a2 2 0 0 1 0 4H47a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4H44m6-13v14m5-14v14" stroke={cool} />
     </g>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12" fontWeight="650">
       <text x="52" y="13">Compressor</text>
-      <text x="203" y="13">Condenser</text>
-      <text x="193" y="93">Metering device</text>
+      <text x={right} y="13">Condenser</text>
+      <text x={right - 10} y="93">Metering device</text>
       <text x="58" y="93">Evaporator</text>
     </g>
   </g>;
@@ -741,11 +745,11 @@ function EquipmentCertificationPreview() {
   </g>;
 }
 
-function Panel({ kind, tone, compact }) {
+function Panel({ kind, tone, compact, reel }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
     case 'coilWater': return <CoilWaterPreview />;
-    case 'cycle': return <CoolingLoopPreview />;
+    case 'cycle': return <CoolingLoopPreview reel={reel} />;
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;
     case 'fixedVolume': return <FixedVolumePreview />;
@@ -803,7 +807,7 @@ function Panel({ kind, tone, compact }) {
   }
 }
 
-export default function StudyIllustration({ id, chapter, compact = false, decorative = false, dark, contrast }) {
+export default function StudyIllustration({ id, chapter, compact = false, decorative = false, dark, contrast, reel = false }) {
   const titleId = useId();
   const cue = illustrationFor({ id, chapter });
   if (!cue) return null;
@@ -824,7 +828,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
         <stop offset="1" stopColor={tone} stopOpacity="0" />
       </radialGradient></defs>
       <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/>
-      <Panel kind={kind} tone={tone} compact={compact} />
+      <Panel kind={kind} tone={tone} compact={compact} reel={reel} />
     </svg>
   );
 }
