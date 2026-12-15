@@ -68,6 +68,15 @@ try {
       await pressure.getByText('55°F − 45°F = 10°F of superheat').waitFor();
       await button(pressure, 'Save and close').tap();
       await pressure.waitFor({ state: 'hidden' });
+      await button(page, /^Chapter 8:/).first().tap();
+      await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+      const fittingLesson = page.getByRole('dialog', { name: /^Chapter 8:/ });
+      const fitting = fittingLesson.getByRole('img', { name: /An open hose end can release gas/ });
+      await checkArt(fitting, ['Open hose end', 'Gas can escape', 'Low-loss fitting', 'Valve closed']);
+      assert.equal(await fitting.locator('[data-closed-valve]').count(), 1);
+      if (process.env.ART_CAPTURE) await fitting.screenshot({ path: `/tmp/kelvin-fitting-${width}-${contrast}.png` });
+      await button(fittingLesson, 'Save and close').tap();
+      await fittingLesson.waitFor({ state: 'hidden' });
       await page.goto(origin + '/?reels=1');
       await insets();
       const feed = page.getByRole('region', { name: 'Reels', exact: true });

@@ -18,7 +18,7 @@ export const ILLUSTRATIONS = {
   c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A gauge reads pressure. A separate clamp grips the refrigerant pipe and reads its actual line temperature.', 'clamp', cool],
-  c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],
+  c8_1: ['A closed fitting limits what escapes.', 'An open hose end can release gas. A low-loss fitting closes at the disconnected end to limit what escapes.', 'fitting', purple],
   c8_2: ['Use a micron gauge to measure deep vacuum.', 'The compound gauge shows vacuum relative to the surrounding air in inches of mercury. The digital micron gauge reads deep vacuum as absolute pressure in microns of mercury.', 'fine', cool],
   c9_1: ['Chlorine breaks down ozone and can do it again.', 'First, Cl reacts with O₃, forming ClO and O₂. Next, ClO reacts with an oxygen atom, regenerating Cl and forming another O₂ molecule.', 'chlorineLoop', cool],
   c9_2: ['Blocking UV isn’t the same as trapping heat.', 'Ultraviolet rays stop at a shield, while heat loops back below it.', 'climate', gold],

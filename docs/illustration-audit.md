@@ -145,3 +145,15 @@ support the roles and units. The same drawing serves the existing Chapter 8
 Reels and Quick Round reference. The separate Study figure, live vacuum
 simulator, calibration, questions and scoring stay as they were. Next: the
 Chapter 8 static low-loss fitting drawing, without adding hookup directions.
+
+## Low-loss fitting thumbnail (v391)
+
+Chapter 8 now compares an open hose end with a disconnected low-loss fitting
+in its closed state. The visible valve and labels explain the difference
+without relying on color. The older capped shapes and floating puff did not
+show what closes. Per [40 CFR 82.152](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152),
+a low-loss fitting can be designed to close automatically or manually and
+minimizes release; it does not promise zero release or replace recovery.
+The drawing shows no connection instructions and does not change study
+text, live Lab, questions, or scoring. Next: review the static climate thumbnail
+for a clearer ozone-versus-warming distinction.

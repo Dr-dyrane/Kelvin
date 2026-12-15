@@ -215,6 +215,37 @@ function VacuumGaugePreview() {
   </g>;
 }
 
+function FittingEnd({ x, closed }) {
+  return <g transform={`translate(${x} 0)`}>
+    <path d="M-38 57v-5q0-11 11-11h12" stroke={cool} strokeWidth="6" />
+    <path d="M-38 53v-1q0-11 11-11h12" stroke={neutral} strokeWidth="1" opacity=".32" />
+    <rect x="-17" y="31" width="31" height="20" rx="5" fill="var(--kelvin-inset)" stroke={cool} strokeWidth="1.8" />
+    <path d="M14 34h9l5 4v6l-5 4h-9" fill={cool} fillOpacity=".16" stroke={cool} strokeWidth="1.8" />
+    <path d="M-11 36v10m5-10v10" stroke={cool} strokeWidth="1.5" opacity=".67" />
+    {closed
+      ? <path d="M28 35v12" stroke={green} strokeWidth="4.5" data-closed-valve="" />
+      : <path d="M30 41h15m-6-5 6 5-6 5" stroke={warm} strokeWidth="1.8" />}
+  </g>;
+}
+
+function LowLossFittingPreview() {
+  return <g aria-hidden="true" data-low-loss-fitting-preview="">
+    <path d="M126 19v65" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <FittingEnd x={64} closed={false} />
+    <FittingEnd x={181} closed />
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <g fontSize="12.5" fontWeight="650">
+        <text x="64" y="72">Open hose end</text>
+        <text x="181" y="72">Low-loss fitting</text>
+      </g>
+      <g fontSize="10.8" opacity=".88">
+        <text x="64" y="89">Gas can escape</text>
+        <text x="181" y="89">Valve closed</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -223,7 +254,7 @@ function Panel({ kind, tone, compact }) {
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
     case 'clamp': return <GaugeAndClampPreview />;
-    case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
+    case 'fitting': return <LowLossFittingPreview />;
     case 'fine': return <VacuumGaugePreview />;
     case 'chlorineLoop': return [
       { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
