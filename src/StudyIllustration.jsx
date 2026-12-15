@@ -151,11 +151,29 @@ function MeteringPreview() {
   </g>;
 }
 
+// Qualitative only: the real lookup depends on the refrigerant and uses
+// a calibrated chart. These points intentionally have no tick values.
+function SaturationTrendPreview() {
+  return <g aria-hidden="true" data-saturation-preview="">
+    <path d="M54 22v57h161m-5-4 5 4-5 4M50 27l4-5 4 5" stroke={neutral} strokeWidth="1.6" strokeOpacity=".65" />
+    <path d="M54 61h64v18M54 36h124v43" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 4" strokeOpacity=".53" />
+    <path d="M65 69Q91 66 118 61Q153 54 178 36Q195 24 204 19" stroke={warm} strokeWidth="7" strokeOpacity=".2" />
+    <path d="M65 69Q91 66 118 61Q153 54 178 36Q195 24 204 19" stroke={warm} strokeWidth="2.8" />
+    <circle cx="118" cy="61" r="3.7" fill={warm} stroke="none" />
+    <circle cx="178" cy="36" r="3.7" fill={warm} stroke="none" />
+    <g fill={neutral} stroke="none" fontSize="12.5" fontWeight="650">
+      <text x="54" y="15" textAnchor="middle">Pressure</text>
+      <text x="134" y="94" textAnchor="middle">Boiling temperature</text>
+    </g>
+    <text x="153" y="14" textAnchor="middle" fill={neutral} opacity=".85" stroke="none" fontSize="10.5">Same refrigerant</text>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <MeteringPreview />;
-    case 'pressure': return <><Dial x={83} color={tone}/><path d="M169 27a8 8 0 0 1 16 0v32a15 15 0 1 1-16 0Z" stroke={tone}/><path d="M177 36v34m14-11h9m-9-12h9m-9-12h9" stroke={warm}/><Arrow x={129} y={46} color={tone}/></>;
+    case 'pressure': return <SaturationTrendPreview />;
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
     case 'clamp': return <><Dial x={69} y={47} color={cool}/><path d="M149 32h9m47 0h19m-75 30h10m41 0h24" opacity=".56"/><path d="M174 24c-14 5-19 18-14 32a22 22 0 0 0 42-6" stroke={warm}/><rect x="178" y="16" width="12" height="19" rx="3" stroke={warm}/><Arrow x={129} y={47} color={cool}/></>;

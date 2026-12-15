@@ -99,3 +99,18 @@ The same vignette updates “A little liquid boils” in Stories and Chapter 5�
 “A drop in pressure” and “Where pressure falls” Reels without altering the live Lab loop, Study Figure,
 questions, and saved state. Next audit the independent pressure-rise
 thumbnail rather than redrawing the calibrated P/T plot.
+
+## Qualitative saturation preview (v382)
+
+The old Chapter 6 vignette linked a pressure gauge directly to a thermometer.
+It could read as a claim that pressure tells you the actual pipe temperature.
+The replacement names the horizontal axis **Boiling temperature**, labels the
+vertical pressure axis and fixes the refrigerant. Two guide lines let a learner
+compare the two points without needing color, numbers, a tap or animation.
+The drawing is qualitative, not a lookup or a superheat measurement.
+
+The direction is consistent with the [manufacturer’s R-134a saturation table](https://www.chemours.com/en/-/media/files/freon/freon-134a-eng-thermodynamic-properties.pdf?rev=6b9c908e8f4141fb95274666e05dfb5f#page=5).
+The same preview is used in the existing Chapter 6 reading and “Think
+pressure cooker” Reel; existing worked readings, Study Figure 2, calibrated
+P/T plot, questions, narration and progress remain unchanged. Next audit the
+static Chapter 7 gauge and clamp comparison (not the live manifold).

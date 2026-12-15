@@ -57,10 +57,23 @@ try {
       await lesson.getByRole('heading', { name: 'Follow heat through a fridge' }).waitFor();
       await button(lesson, 'Save and close').tap();
       await lesson.waitFor({ state: 'hidden' });
+      const saturation = /same refrigerant’s saturation curve/;
+      const axes = ['Pressure', 'Boiling temperature', 'Same refrigerant'];
+      await button(page, /^Chapter 6:/).first().tap();
+      await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+      const pressure = page.getByRole('dialog', { name: /^Chapter 6:/ });
+      await checkArt(pressure.getByRole('img', { name: saturation }), axes);
+      if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-pressure-${width}-${contrast}.png` });
+      await button(pressure, 'See the example').tap();
+      await pressure.getByText('55°F − 45°F = 10°F of superheat').waitFor();
+      await button(pressure, 'Save and close').tap();
+      await pressure.waitFor({ state: 'hidden' });
       await page.goto(origin + '/?reels=1');
       await insets();
       const feed = page.getByRole('region', { name: 'Reels', exact: true });
       await checkArt(feed.getByRole('img', { name: description }).first());
+      const pressureReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Think pressure cooker', exact: true }) });
+      await checkArt(pressureReel.getByRole('img', { name: saturation }), axes);
       const meteringName = /High-pressure liquid enters the metering device/;
       const meterLabels = ['Metering device', 'Liquid', 'Liquid + vapor', 'High pressure', 'Low pressure'];
       for (const title of ['A drop in pressure', 'Where pressure falls']) {
