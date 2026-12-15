@@ -12,7 +12,7 @@ export const ILLUSTRATIONS = {
   c4_1: ['ID and calculator. Phone away.', 'A photo ID and a simple calculator sit beside a crossed-out phone.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
   c5_1: ['An AC carries heat from indoors to outdoors.', 'Clockwise refrigerant loop: compressor, condenser, metering device, evaporator, then back to the compressor. Heat enters at the evaporator and leaves at the condenser.', 'cycle', warm],
-  c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
+  c5_2: ['Drop the pressure and some liquid turns to vapor.', 'High-pressure liquid enters the metering device. Pressure falls; some liquid flashes to vapor, leaving a low-pressure mixture of liquid and vapor.', 'flash', cool],
   c5_heating: ['Added heat can melt ice without making it warmer.', 'As heat is added, the ice warms to 32°F, then the temperature line stays flat while the ice melts.', 'heatPlot', cool],
   c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],
   c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],

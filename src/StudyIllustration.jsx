@@ -123,10 +123,38 @@ function CoolingLoopPreview() {
   </g>;
 }
 
+// Conceptual cross-section. Bubbles appear only downstream, over a
+// continuous liquid band, so the outlet cannot read as all vapor.
+function MeteringPreview() {
+  return <g aria-hidden="true" data-metering-preview="">
+    <text x="128" y="17" textAnchor="middle" fill={neutral} stroke="none" fontSize="13" fontWeight="650">Metering device</text>
+    <path d="M128 23v11" stroke={neutral} strokeWidth="1.4" opacity=".7" />
+    <path d="M22 39h192v24H22z" fill={cool} fillOpacity=".08" stroke="none" />
+    <path d="M22 41h103v20H22z" fill={gold} fillOpacity=".27" stroke="none" />
+    <path d="M132 55h82v6H132z" fill={green} fillOpacity=".44" stroke="none" />
+    <path d="M22 39h192m0 24H22" stroke={neutral} strokeWidth="1.7" strokeOpacity=".6" />
+    <path d="M117 37v28l22-28v28z" fill="var(--kelvin-inset)" stroke={neutral} strokeWidth="2" />
+    <path d="M50 51h38m-6-5 6 5-6 5" stroke={gold} strokeWidth="2" />
+    <path d="M172 56h25m-6-5 6 5-6 5" stroke={green} strokeWidth="2" />
+    <g stroke={green} fill={green} fillOpacity=".13" strokeWidth="1.7" data-vapor-bubbles="">
+      <circle cx="154" cy="48" r="3.3" /><circle cx="172" cy="46" r="4.5" />
+      <circle cx="187" cy="45" r="3" /><circle cx="206" cy="49" r="5" />
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
+      <text x="66" y="79">Liquid</text>
+      <text x="178" y="79">Liquid + vapor</text>
+    </g>
+    <g fill={neutral} opacity=".85" stroke="none" textAnchor="middle" fontSize="10.8" fontWeight="500">
+      <text x="66" y="94">High pressure</text>
+      <text x="178" y="94">Low pressure</text>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
-    case 'flash': return <><path d="M35 38h68l30 7 24-7h61v22h-61l-24-7-30 7H35Z" stroke={cool} fill={cool} fillOpacity=".11"/><Arrow x={90} y={49} color={cool}/><circle cx="167" cy="48" r="4" stroke={tone}/><circle cx="185" cy="49" r="6" stroke={tone}/><circle cx="204" cy="47" r="3" stroke={tone}/><path d="M129 15v18m0 30v17" stroke={warm}/><Arrow x={129} y={32} turn={90} color={warm}/></>;
+    case 'flash': return <MeteringPreview />;
     case 'pressure': return <><Dial x={83} color={tone}/><path d="M169 27a8 8 0 0 1 16 0v32a15 15 0 1 1-16 0Z" stroke={tone}/><path d="M177 36v34m14-11h9m-9-12h9m-9-12h9" stroke={warm}/><Arrow x={129} y={46} color={tone}/></>;
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;

@@ -83,3 +83,19 @@ This is conceptual, not a service connection drawing. The shared key updates
 the Basics entry preview, Core Chapter 5, Reels and corresponding review art;
 the live cutaway, separately verified Study Figure and assessment behavior
 do not change. Next: the separate metering-device detail (flash vignette).
+
+## Metering-device thumbnail (v379)
+
+The shared Chapter 5 thumbnail used an unlabeled tube, bubbles, and a vertical
+arrow that could read as heat entering at the restriction. The redraw labels
+the metering device and uses two rightward flow cues. Solid liquid is shown
+upstream; downstream bubbles sit above a continuous liquid band. Visible labels
+identify high-pressure liquid entering and low-pressure liquid plus vapor
+leaving; the meaning holds without color or motion. This is a conceptual
+schematic, not a component cross-section for repair or hooking up equipment.
+
+Verified against [Trane's vapor-compression explanation](https://www.trane.com/content/dam/Trane/Commercial/global/north-america/en/documents/TRG-TRC016-EN_01292021.pdf#page=11).
+The same vignette updates “A little liquid boils” in Stories and Chapter 5’s
+“A drop in pressure” and “Where pressure falls” Reels without altering the live Lab loop, Study Figure,
+questions, and saved state. Next audit the independent pressure-rise
+thumbnail rather than redrawing the calibrated P/T plot.

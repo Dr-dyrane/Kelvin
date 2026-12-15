@@ -25,9 +25,9 @@ try {
       };
       await insets();
       if (contrast) await page.waitForFunction(() => document.documentElement.dataset.kelvinAppearance === 'contrast');
-      const checkArt = async svg => {
+      const checkArt = async (svg, expected = labels) => {
         await svg.scrollIntoViewIfNeeded();
-        for (const name of labels) assert.equal(await svg.getByText(name, { exact: true }).count(), 1);
+        for (const name of expected) assert.equal(await svg.getByText(name, { exact: true }).count(), 1);
         const geometry = await svg.evaluate(el => {
           const box = el.viewBox.baseVal;
           const nodes = [...el.querySelectorAll('text')].map(t => {
@@ -61,6 +61,15 @@ try {
       await insets();
       const feed = page.getByRole('region', { name: 'Reels', exact: true });
       await checkArt(feed.getByRole('img', { name: description }).first());
+      const meteringName = /High-pressure liquid enters the metering device/;
+      const meterLabels = ['Metering device', 'Liquid', 'Liquid + vapor', 'High pressure', 'Low pressure'];
+      for (const title of ['A drop in pressure', 'Where pressure falls']) {
+        const card = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+        const svg = card.getByRole('img', { name: meteringName });
+        await checkArt(svg, meterLabels);
+        assert.equal(await svg.locator('[data-vapor-bubbles] circle').count(), 4);
+        if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-meter-${width}-${contrast}.png` });
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);
