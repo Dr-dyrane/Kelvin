@@ -68,6 +68,32 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click('Study options');await click(new RegExp('^'+group),view('Study options'));
       await click(item,view(group));
     }
+    async function chapterOne(){
+      const about=view('About the ESCO Exam & Certification');
+      const read='Read Chapter 1 notes';
+      const lesson=view(/^Chapter 1:/);
+      const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+      await launch('Getting started','About the ESCO Exam & Certification');
+      await click(read,about);
+      await button('Save and close',lesson).waitFor();
+      assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 4');
+      await fit(lesson,'Chapter 1 reading');
+      await click('Continue',lesson);
+      assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 4');
+      await fit(lesson,'Chapter 1 second reading');
+      await close(lesson,'Save and close');
+      await about.waitFor();
+      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Read Chapter 1 notes');
+      await click(read,about);
+      assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 4');
+      await click('Previous step',lesson);
+      assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 4');
+      await close(lesson,'Save and close');
+      await about.waitFor();
+      await click('Back to getting started',about);
+      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'About the ESCO Exam & Certification');
+      await close(view('Getting started'));
+    }
     async function firstMission(){
       const lesson=await chapter(2);
       const transfer=EQUIPMENT_TRANSFERS[0];
@@ -981,6 +1007,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     }
 
     for (const [name,flow] of [
+      ['Chapter 1 orientation',chapterOne],
       ['First mission',firstMission],
       ...Object.entries(COURSE_MISSIONS).map(([id,data])=>[id,()=>mission(id,data)]),
       ['Classic match and keypad',classic],

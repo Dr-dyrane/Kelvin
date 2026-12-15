@@ -318,3 +318,12 @@ supported by the [DOE thermodynamics handbook](https://www.energy.gov/sites/defa
 The calculation follows [OpenStax §14.2](https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity)
 and involves no phase change. Search “a pound of dry air”. No changes to
 earlier questions, Reels, Quick Round, scoring, or Proctor.
+
+### Close Chapter 1 back to its source (v406)
+
+Study options → Getting started → About the ESCO Exam & Certification
+opens Chapter 1 notes. Save and close now returns to that same About
+sheet with focus on the notes row, rather than dismissing the whole
+journey. The row resumes the saved Classic step, and the sheet's back
+button returns to Getting started. Completing the lesson follows the
+existing result path. No changes to the Classic steps or assessments.

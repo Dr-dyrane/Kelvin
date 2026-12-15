@@ -15,8 +15,9 @@ const groupList = [
     items: [['diagrams', 'Study diagrams'], ['stories', 'All stories']] },
 ];
 
-export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFocusRef }) {
-  const [active, setActive] = useState(null);
+export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFocusRef, initialPage = null }) {
+  const [active, setActive] = useState(initialPage);
+  const restoreChapterRow = useRef(initialPage === 'about');
   const title = useRef(null);
   const lastGroup = useRef(null);
   const aboutOpener = useRef(null);
@@ -24,16 +25,20 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
   const about = active === 'about';
   const section = groupList.find(group => group.id === (about ? 'start' : active));
   useEffect(() => {
-    if (active === 'start' && returnToAboutRow.current) {
+    if (about && restoreChapterRow.current) {
+      restoreChapterRow.current = false;
+      title.current?.querySelector('[data-identity-action="chapter-notes"]')?.focus();
+    } else if (active === 'start' && returnToAboutRow.current) {
       returnToAboutRow.current = false;
       title.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
-      aboutOpener.current?.focus({ preventScroll: true });
+      const row = aboutOpener.current ?? title.current?.querySelector('[data-identity-action="about-exam"]');
+      row?.focus({ preventScroll: true });
     } else if (active) {
       title.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTo(0, 0);
       title.current?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
     }
     else lastGroup.current?.focus({ preventScroll: true });
-  }, [active]);
+  }, [active, about]);
   const choose = (id, event) => {
     if (event) lastGroup.current = event.currentTarget;
     sfx.tap();
@@ -60,7 +65,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
       {section && <section ref={about ? undefined : title} hidden={about} className="min-w-0 space-y-3">
         <div className="kelvin-identity-group kelvin-sheet-directory">
           {section.items.map(([id, label]) => <IdentityRow key={id} T={T} identity={ITEM_IDENTITIES[id]}
-            title={label} onClick={event => {
+            title={label} actionId={id === 'about' ? 'about-exam' : undefined} onClick={event => {
               if (id === 'about') { aboutOpener.current = event.currentTarget; choose('about'); }
               else onSelect(id);
             }} />)}
@@ -84,7 +89,7 @@ export default function StudyOptionsSheet({ T, sfx, onClose, onSelect, returnFoc
           <a className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4" href="https://escogroup.org/training/epa608.aspx" target="_blank" rel="noreferrer">ESCO exam information</a>
           <a className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4" href="https://www.ecfr.gov/current/title-40/section-82.161" target="_blank" rel="noreferrer">EPA certification rule</a>
         </div>
-        <IdentityRow T={T} identity="chapter" title="Read Chapter 1 notes" onClick={() => onSelect('about')} />
+        <IdentityRow T={T} identity="chapter" title="Read Chapter 1 notes" actionId="chapter-notes" onClick={event => onSelect('about', event.currentTarget)} />
       </section>}
     </PhasePane>
   </ChoiceSheet>;

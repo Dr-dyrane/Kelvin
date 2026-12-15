@@ -163,9 +163,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [basicsReplay, setBasicsReplay] = useState(null);
   const basicsProgress = useMemo(() => restoreBasicsProgress(basicsSaved), [basicsSaved]);
   const returnToDrill = useRef(false);
+  const returnToStudyAbout = useRef(false);
   const dismissLesson = useCallback(() => {
     setLessonReadFirst(false);
     setActiveChId(null);
+    if (returnToStudyAbout.current) {
+      returnToStudyAbout.current = false;
+      setStudyOptions('about');
+    }
     if (returnToDrill.current) {
       returnToDrill.current = false;
       setExamResume(true);
@@ -653,6 +658,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setResult({ id, needsPractice, courseMission, applied: applied && !needsPractice && !mastery[id]?.appliedAt });
     if (!needsPractice) setMissedIds((all) => all.filter((qid) => qid !== `q_${id}`));
     navigateTab('path', { top: true });
+    returnToStudyAbout.current = false;
     dismissLesson();
   };
   const exitWarmup = (start) => {
@@ -1047,8 +1053,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             : beatCopy(trailChapter.beats[0], lens)[1]}</p>
         </div>
       </ChoiceSheet>}
-      {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} returnFocusRef={studyOptionsLaunch} onClose={() => setStudyOptions(false)}
-        onSelect={id => {
+      {studyOptions && <StudyOptionsSheet T={T} sfx={sfx} initialPage={studyOptions === 'about' ? 'about' : null} returnFocusRef={studyOptionsLaunch} onClose={() => setStudyOptions(false)}
+        onSelect={(id, opener) => {
           setStudyOptions(false);
           switch (id) {
             case 'round': openQuickRound(studyOptionsLaunch.current); break;
@@ -1058,7 +1064,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
             case 'typeDrills': openTypePractice('Type I'); break;
             case 'universal': openUniversal('exam'); break;
             case 'badges': openUniversal('badges'); break;
-            case 'about': sfx.tap(); setActiveChId('ch1'); break;
+            case 'about':
+              sfx.tap();
+              returnToStudyAbout.current = true;
+              openPathLesson('ch1', opener ?? studyOptionsLaunch.current);
+              break;
             case 'warmup': sfx.tap(); setShowWarmup(true); break;
             case 'diagrams': openGuide('index', studyOptionsLaunch.current); break;
             case 'stories': storiesOpener.current = studyOptionsLaunch.current; sfx.tap(); setStoryCatalog(studyOptionsLaunch.current); break;
