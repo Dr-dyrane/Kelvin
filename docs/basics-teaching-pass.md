@@ -536,3 +536,6 @@ The shared Chapter 4 illustration labels a photo ID, a four-function calculator,
 
 ### v449: Cooling rate is not the amount of heat removed
 The classroom notes end with 12,000 BTU/h per ton, and the existing Reel already covers the conversion. Original Core Drill 45 now carries the concept into time: a constant cooling rate of 24,000 BTU/h for half an hour removes the same total heat as 12,000 BTU/h for an hour. Search “cooling capacity over time.” This compares idealized heat-removal totals, not field performance or electrical energy use. [ASHRAE defines the ton of refrigeration as a cooling rate](https://terminology.ashrae.org/?entry=ton+of+refrigeration).
+
+### v451: Use a known cooling rate to work out time
+My Study now gives a missed cooling-capacity drill a short worked example and a separate retry. The original drill compares the total heat removed during two runs. The retry instead gives a heat amount and a constant rate and asks for the elapsed time. This is a classroom calculation, not a prediction of time for real equipment to cool a room. It uses the same [ASHRAE rate definition](https://terminology.ashrae.org/?entry=ton+of+refrigeration) as Core Drill 45 and does not add a scored question.

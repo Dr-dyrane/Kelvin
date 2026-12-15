@@ -91,6 +91,11 @@ export const QUICK_REVIEW = {
     'Water condenses outside the indoor coil while refrigerant boils inside. Which gives up heat as it changes phase?',
     ['Water vapor outside the coil', 'Refrigerant boiling inside the coil'], 0,
     'Condensing water gives up heat to the coil. Boiling refrigerant absorbs heat on the inside. The two phase changes go in opposite directions.'),
+  45: review('From cooling rate to run time', 'c5_1',
+    'BTU is heat removed; BTU/h is how fast. At a steady 12,000 BTU/h, removing 3,000 BTU takes a quarter of an hour, or 15 minutes.',
+    'An idealized unit removes heat at a steady 18,000 BTU/h. How long will it take to remove 6,000 BTU?',
+    ['20 minutes', '30 minutes'], 0,
+    'Divide the needed heat by the rate: 6,000 ÷ 18,000 = one-third of an hour, or 20 minutes. Multiplying the rate by that time gives 6,000 BTU.'),
 };
 
 export const quickReviewFor = id => QUICK_REVIEW[Number(id.slice('core-case-'.length))];

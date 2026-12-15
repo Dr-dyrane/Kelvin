@@ -7,7 +7,7 @@ const path = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
 const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 try {
-  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7'], [320,'core-case-40'], [390,'core-case-40'], [320,'core-case-42'], [390,'core-case-42'], [320,'core-case-44'], [390,'core-case-44']]) {
+  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7'], [320,'core-case-40'], [390,'core-case-40'], [320,'core-case-42'], [390,'core-case-42'], [320,'core-case-44'], [390,'core-case-44'], [320,'core-case-45'], [390,'core-case-45']]) {
     const example=selectTargetedReview([id]).item;
     const context = await browser.newContext({ viewport: { width, height: 680 }, hasTouch: true,
       isMobile: true, colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
@@ -18,7 +18,7 @@ try {
     await page.goto(url);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await page.evaluate(miss => {
-      localStorage.setItem('kelvin_missed_v41', JSON.stringify(['core-case-40','core-case-42','core-case-44'].includes(miss) ? ['q_ch6'] : [miss, 'q_ch6']));
+      localStorage.setItem('kelvin_missed_v41', JSON.stringify(['core-case-40','core-case-42','core-case-44','core-case-45'].includes(miss) ? ['q_ch6'] : [miss, 'q_ch6']));
       localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2: { ts: Date.now(), mastery: 1 } }));
     }, id);
     await context.setOffline(true);
@@ -28,12 +28,12 @@ try {
     const tap = (target, name) => target.getByRole('button', { name, exact: true }).tap();
     const misses = () => page.evaluate(() => JSON.parse(localStorage.getItem('kelvin_missed_v41')));
     const originalScores = await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1'));
-    if (['core-case-40','core-case-42','core-case-44'].includes(id)) {
+    if (['core-case-40','core-case-42','core-case-44','core-case-45'].includes(id)) {
       const drill = CORE_CASES.find(item => item.id === id);
       await tap(page, 'Search Kelvin');
       const search = dialog('Search Kelvin');
       const field = search.getByRole('searchbox');
-      await field.fill(({ 'core-case-42':'saturation pressure', 'core-case-44':'coil dehumidification' })[id] ?? 'heat rejection');
+      await field.fill(({ 'core-case-42':'saturation pressure', 'core-case-44':'coil dehumidification', 'core-case-45':'cooling capacity over time' })[id] ?? 'heat rejection');
       await field.press('Enter');
       await search.getByText(drill.stem, { exact: true }).tap();
       const practice = dialog('Practice drills');
@@ -56,6 +56,9 @@ try {
     }
     if (id === 'core-case-44') {
       await review.getByRole('img', {name:/refrigerant boils inside.*water vapor from room air condenses/}).waitFor();
+    }
+    if (id === 'core-case-45') {
+      await review.getByRole('img', {name:/Clockwise refrigerant loop/}).waitFor();
     }
     assert.equal(await review.getByRole('group', { name: 'Review answer choices' }).count(), 0);
     await tap(review, 'Try an example');

@@ -56,3 +56,12 @@ test('a coil cooling miss reviews opposite phase changes without repeating the d
   assert.equal(target.item.options[target.item.answer], 'Water vapor outside the coil');
   assert.match(target.item.why, /Condensing water gives up heat.*refrigerant absorbs heat/);
 });
+
+test('cooling-capacity review makes the learner solve for time rather than repeating the rated-total comparison', async () => {
+  const { CORE_CASES } = await import('../src/corePracticeCases.js');
+  const target = selectTargetedReview(['core-case-45']);
+  assert.equal(target.id, 'core-case-45');
+  assert.notEqual(target.item.prompt, CORE_CASES.find(q => q.id === target.id).stem);
+  assert.equal(target.item.options[target.item.answer], `${(6000 / 18000) * 60} minutes`);
+  assert.match(target.item.why, /one-third of an hour/);
+});
