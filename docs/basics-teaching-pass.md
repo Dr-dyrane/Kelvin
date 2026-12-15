@@ -390,3 +390,16 @@ The recommendation resumes an in-progress lesson on its exact step;
 closing restores the Ask Kelvin trigger. Shared class links and
 the settings replay still have their orientation page. Questions,
 narration and saved results are unchanged.
+
+### What saturation pressure cannot tell you (v421)
+
+The class notes introduce P/T gauges and the two-phase cooling loop.
+Existing checks identify a saturation temperature or compare it with
+a clamp reading. Core Drill 42 asks whether two sealed lab vessels
+with different amounts of liquid can have equal vapor pressure.
+It fixes the pure refrigerant and steady temperature, with liquid
+and vapor present in both. Under those conditions, the pressure
+does not measure the liquid amount. [DOE Fundamentals Handbook](https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Thermo/doe_htff_v1.pdf#page=60)
+distinguishes saturation conditions from the liquid/vapor proportions.
+Search “two sealed lab vessels.” This is a hypothetical comparison,
+not a charging test. No changes to prior practice, Reels, or Proctor.

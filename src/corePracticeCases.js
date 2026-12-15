@@ -17,6 +17,7 @@ const SOURCES = {
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
+  phaseAmount: ['https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Thermo/doe_htff_v1.pdf#page=60', 'DOE: Saturation and vapor quality'],
   gaugeZero: ['https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement', 'OpenStax: Gauge and absolute pressure'],
   heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
@@ -148,6 +149,9 @@ const cases = [
   item(7, 'Cycle & Gauges', 'A training vessel stays at 13 psia in two labs. Local air pressure is 14 psia in Lab A and 12 psia in Lab B. What do gauges that show signed psig read?',
     ['Lab A: −1 psig. Lab B: +1 psig.', 'Lab A: +1 psig. Lab B: −1 psig.', 'Both: 13 psig.', 'Both: 0 psig.'],
     'Gauge zero is the local air pressure. Subtract it from 13 psia: Lab A is 13 − 14 = −1 psig, and Lab B is 13 − 12 = +1 psig. A reading below gauge zero does not mean negative absolute pressure.', 'gaugeZero'),
+  item(6, 'PT & Math', 'Two sealed lab vessels contain the same pure refrigerant at the same steady temperature. Both have liquid and vapor, but one has less liquid. Can their vapor-pressure readings be the same?',
+    ['Yes. With both phases present, saturation pressure does not measure liquid amount.', 'No. The vessel with more liquid must have higher vapor pressure.', 'No. Any liquid makes the vapor pressure zero.', 'Yes, but only if the amount of liquid is the same.'],
+    'At equilibrium, the same pure refrigerant at the same temperature has the same saturation pressure while liquid and vapor coexist. One pressure reading cannot tell how much liquid is there.', 'phaseAmount'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

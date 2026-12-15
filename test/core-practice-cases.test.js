@@ -4,16 +4,16 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 41 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 41);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 41);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 41);
+test('new Core practice has 42 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 42);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 42);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 42);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
     assert.equal(new Set(item.opts).size, 4);
     assert.equal(shuffleDet(item.opts, item.id).find(x => x.ok).item, item.opts[0]);
-    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com'].includes(new URL(item.source.url).hostname));
+    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil'].includes(new URL(item.source.url).hostname));
   }
 });
 
@@ -31,6 +31,7 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
   assert.equal(selectSearchHits('Exam Qs', 'a pound of dry air', true)[0]?.id, 'core-case-39');
   assert.equal(selectSearchHits('Exam Qs', 'the indoor coil absorbs heat', true)[0]?.id, 'core-case-40');
   assert.equal(selectSearchHits('Exam Qs', 'a training vessel stays at 13', true)[0]?.id, 'core-case-41');
+  assert.equal(selectSearchHits('Exam Qs', 'two sealed lab vessels', true)[0]?.id, 'core-case-42');
   assert.equal(EXAM_BANK.some(q => q.id.startsWith('core-case-')), false);
   assert.equal(selectSearchHits('Exam Qs', 'laboratory absolute-pressure sensor', true)[0]?.title, CORE_CASES[6].stem);
 });
