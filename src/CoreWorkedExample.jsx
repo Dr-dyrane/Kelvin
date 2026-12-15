@@ -148,8 +148,18 @@ function LeakLocationExample({ T, lens }) {
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'Standing pressure or vacuum decay alone is not a leak inspection under Section 608. Use a location-capable method as specified by the equipment manufacturer.'
       : 'The gauge gives you a clue. A test that can find the exact spot gives you a location. Use only methods and detectors the equipment maker approves for that refrigerant, especially when it can catch fire.'}</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>Before a leak pressure test, verify this unit’s low-side limit. If it can’t be read, use the manufacturer’s instructions for the exact model before proceeding.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified" target="_blank" rel="noreferrer">EPA leak inspection guidance</a>
+  </section>;
+}
+
+export function PressureLimitRecall({ T }) {
+  return <section aria-label="Check what to do when the pressure limit is missing" className="kelvin-copy-group min-w-0">
+    <p className="kelvin-type-callout">The low-side test pressure is unreadable on the equipment label. A nearby unit looks identical. What should you do before continuing?</p>
+    <StudyDisclosure T={T} side="bottom" label="Check your pressure-limit answer">
+      <p className="kelvin-type-body">Pause and verify the limit in the manufacturer’s instructions for this exact model. A unit that looks the same can have a different limit.</p>
+    </StudyDisclosure>
   </section>;
 }
 
