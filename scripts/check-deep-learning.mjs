@@ -92,17 +92,18 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     async function mission(id, data) {
       const n=Number(id.slice(2));
       let lesson=await chapter(n);
-      if(n===3){
+      if(n===3 || n===4){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
-        const result=lesson.getByText('Type II passes. Core doesn’t.',{exact:true});
+        const resultText = n===3 ? 'Type II passes. Core doesn’t.' : 'The appointment isn’t proof of identity.';
+        const result=lesson.getByText(resultText,{exact:true});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 5');
         assert.equal(await result.count(),0);
         await click('See the example',lesson);
         await result.waitFor();
-        assert(await aboveLessonFold(result),'The separate-section result is visible before scrolling');
-        await lesson.getByText(/needs to pass Core before earning Type II/).waitFor();
+        assert(await aboveLessonFold(result),'The worked example result is visible before scrolling');
+        await lesson.getByText(n===3 ? /needs to pass Core before earning Type II/ : /photo ID your proctor accepts/).waitFor();
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 5');
-        await fit(lesson,'Chapter 3 worked scores');
+        await fit(lesson,id+' worked example');
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
         await result.waitFor();

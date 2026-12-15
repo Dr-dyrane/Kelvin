@@ -141,14 +141,22 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   },
 });
 
-export const coreWorkedExample = id => id === 'ch3' ? CERTIFICATION_SCORE_EXAMPLE : CORE_COOLING_EXAMPLES[id];
-
-const CERTIFICATION_SCORE_EXAMPLE = Object.freeze({
-  title: 'Read the scores separately',
-  setup: 'Jordan scores 17/25 on Core and 23/25 on Type II. The average is 80%.',
-  result: 'Type II passes. Core doesn’t.',
-  why: 'The cutoff applies to each section: 17/25 is 68%, below 70%. Jordan needs to pass Core before earning Type II certification. The higher Type II score doesn’t make up for Core.',
+const CORE_ENTRY_EXAMPLES = Object.freeze({
+  ch3: {
+    title: 'Read the scores separately',
+    setup: 'Jordan scores 17/25 on Core and 23/25 on Type II. The average is 80%.',
+    result: 'Type II passes. Core doesn’t.',
+    why: 'The cutoff applies to each section: 17/25 is 68%, below 70%. Jordan needs to pass Core before earning Type II certification. The higher Type II score doesn’t make up for Core.',
+  },
+  ch4: {
+    title: 'Pack for check-in',
+    setup: 'Alex has an approved calculator and a printed appointment confirmation, but left their photo ID at home.',
+    result: 'The appointment isn’t proof of identity.',
+    why: 'Bring the government-issued photo ID your proctor accepts. The calculator is for the exam; the ID is for check-in. Confirm the rules and supplied materials with your testing provider before the session.',
+  },
 });
+
+export const coreWorkedExample = id => CORE_ENTRY_EXAMPLES[id] ?? CORE_COOLING_EXAMPLES[id];
 
 export const courseTeachingStages = id => (id === 'ch11' || id === 'ch13' || id === 'ch14' || id === 'ch15') ? 4 : (id === 'ch9' || id === 'ch10' || id === 'ch12' || id === 'ch16') ? 3 : coreWorkedExample(id) ? 2 : 0;
 

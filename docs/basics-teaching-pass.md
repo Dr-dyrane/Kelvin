@@ -296,3 +296,14 @@ new reel uses a radiator and fan coil to show the reason air moves in each
 case; the original unscored check uses a different device. [OpenStax §14.6](https://openstax.org/books/college-physics-2e/pages/14-6-convection)
 supports buoyancy versus fan-driven flow. The diagram and text teach before
 the check. Existing clips, questions, Quick Round, and Proctor are unchanged.
+
+### Guided orientation in Core Chapters 3–4 (v400, v403)
+
+The guided score and check-in chapters now put each worked example on a
+separate page before the existing practice. Chapter 3 compares the Core and
+Type section scores, not their average. Chapter 4 distinguishes check-in ID
+from the approved tools for an existing closed-book example and sends the
+learner back to their testing provider for site-specific instructions. See
+[ESCO exam formats](https://www.escogroup.org/Training/Epa608.aspx).
+No new personal details are requested. The fixed lesson actions, saved
+example, original practice and Classic reading remain available.
