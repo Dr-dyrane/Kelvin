@@ -114,3 +114,19 @@ The same preview is used in the existing Chapter 6 reading and “Think
 pressure cooker” Reel; existing worked readings, Study Figure 2, calibrated
 P/T plot, questions, narration and progress remain unchanged. Next audit the
 static Chapter 7 gauge and clamp comparison (not the live manifold).
+
+## Gauge and pipe clamp thumbnail (v385)
+
+The former Chapter 7 thumbnail joined a dial and an unclear clamp outline
+with an arrow. The replacement separates the two measurements visually.
+The gauge has a distinct dial and reads pressure. The clamp jaws surround
+a visible pipe and read pipe surface temperature. No arrow implies a
+conversion between the two tools. The labels work without color, motion,
+or a tap; the drawing shows no readings, hookups, or service procedure.
+
+[Fieldpiece’s manifold manual](https://resources.fieldpiece.com/wp-content/uploads/2025/10/Opman-SM380V-v29.pdf)
+distinguishes measured pressures, pipe-clamp temperatures and calculated
+saturation values. The change applies to the shared Chapter 7 thumbnail,
+including “Clip on a thermometer” and “Why the pipe reads warmer.” The
+separately redrawn Study figure, live manifold, numbers and scoring are unchanged.
+Next: the static deep-vacuum gauge thumbnail, which still shows two dial faces.

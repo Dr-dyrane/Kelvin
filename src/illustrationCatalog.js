@@ -17,7 +17,7 @@ export const ILLUSTRATIONS = {
   c6_1: ['More pressure raises the boiling temperature.', 'On the same refrigerant’s saturation curve, the higher-pressure point has a higher boiling temperature. This is a trend, not a pressure or pipe-temperature reading.', 'pressure', warm],
   c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
-  c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A dial and a clamp-on thermometer provide different readings.', 'clamp', cool],
+  c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A gauge reads pressure. A separate clamp grips the refrigerant pipe and reads its actual line temperature.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'Two disconnected hose fittings with capped ends and a small remaining puff.', 'fitting', purple],
   c8_2: ['Use a finer gauge to check dryness.', 'A coarse scale beside the tighter marks on a fine pressure scale.', 'fine', cool],
   c9_1: ['Chlorine breaks down ozone and can do it again.', 'First, Cl reacts with O₃, forming ClO and O₂. Next, ClO reacts with an oxygen atom, regenerating Cl and forming another O₂ molecule.', 'chlorineLoop', cool],

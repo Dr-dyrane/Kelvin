@@ -169,6 +169,30 @@ function SaturationTrendPreview() {
   </g>;
 }
 
+// The gauge and clamp are separate observations, not a conversion arrow.
+function GaugeAndClampPreview() {
+  return <g aria-hidden="true" data-gauge-clamp-preview="">
+    <path d="M128 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <Dial x={64} y={37} color={cool} size={.78} />
+    <path d="M64 56v6" stroke={cool} strokeWidth="2" />
+    <rect x="146" y="41" width="70" height="13" rx="5" fill={gold} fillOpacity=".24" stroke={gold} strokeWidth="1.6" />
+    <path d="M151 45h60" stroke={gold} strokeWidth="1.2" strokeOpacity=".65" />
+    <g stroke={purple} strokeWidth="2.2">
+      <path d="M176 39V20q0-3 3-3h6q3 0 3 3v19" fill={purple} fillOpacity=".2" />
+      <path d="M176 38q-8 2-8 10 0 8 8 11h5m7-21q8 2 8 10 0 8-8 11h-5" fill="none" />
+      <circle cx="182" cy="40" r="2.4" fill={purple} stroke="none" />
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
+      <text x="64" y="78">Gauge</text>
+      <text x="182" y="78">Pipe clamp</text>
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="11.2" opacity=".88">
+      <text x="64" y="94">Pressure</text>
+      <text x="182" y="94">Pipe temperature</text>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -176,7 +200,7 @@ function Panel({ kind, tone, compact }) {
     case 'pressure': return <SaturationTrendPreview />;
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
-    case 'clamp': return <><Dial x={69} y={47} color={cool}/><path d="M149 32h9m47 0h19m-75 30h10m41 0h24" opacity=".56"/><path d="M174 24c-14 5-19 18-14 32a22 22 0 0 0 42-6" stroke={warm}/><rect x="178" y="16" width="12" height="19" rx="3" stroke={warm}/><Arrow x={129} y={47} color={cool}/></>;
+    case 'clamp': return <GaugeAndClampPreview />;
     case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
     case 'fine': return <><Dial x={77} angle={-32} color={neutral}/><Dial x={180} angle={-32} color={tone} detailed/><Arrow x={138} y={45} color={tone}/></>;
     case 'chlorineLoop': return [

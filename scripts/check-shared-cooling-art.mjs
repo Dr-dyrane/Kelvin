@@ -83,6 +83,12 @@ try {
         assert.equal(await svg.locator('[data-vapor-bubbles] circle').count(), 4);
         if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-meter-${width}-${contrast}.png` });
       }
+      const instrumentLabels = ['Gauge', 'Pressure', 'Pipe clamp', 'Pipe temperature'];
+      for (const title of ['Clip on a thermometer', 'Why the pipe reads warmer']) {
+        const card = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+        await checkArt(card.getByRole('img', { name: /A gauge reads pressure. A separate clamp grips/ }), instrumentLabels);
+        if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-gauge-clamp-${width}-${contrast}.png` });
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);
