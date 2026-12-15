@@ -208,13 +208,16 @@ try {
       await chapterButton.tap();
       await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
       const cooling = page.getByRole('dialog', { name: /^Chapter 5:/ });
-      await button(cooling, 'Explore warming and melting').tap();
+      const heatTrigger = button(cooling, 'Explore warming and melting');
+      await button(cooling, 'Save and close').focus();
+      await heatTrigger.evaluate(el => el.click()); // touch browsers may not focus the tapped button
       const coreSheet = page.getByRole('dialog', { name: 'Explore warming and melting', exact: true });
       const coreHeat = coreSheet.getByRole('region', { name: 'Heat can change two things' });
       await button(coreHeat, 'Melt the ice').tap();
       await coreHeat.getByRole('status').getByText(/144 BTU/).waitFor();
       await button(coreSheet, 'Close Explore warming and melting').tap();
       await coreSheet.waitFor({ state: 'hidden' });
+      assert(await heatTrigger.evaluate(el => el === document.activeElement));
       assert(await cooling.locator('.kelvin-lesson-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       await button(cooling, 'Save and close').tap();
       await cooling.waitFor({ state: 'hidden' });

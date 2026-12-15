@@ -510,3 +510,11 @@ both fluids separately, explains a worked 60°F versus 55°F comparison,
 and offers a new unscored check. The air’s dew point is not the blend dew
 column in a refrigerant chart. Source: [DOE HVAC report, PDF p. 181](https://www.energy.gov/sites/prod/files/2014/03/f12/Non-Vapor%20Compression%20HVAC%20Report.pdf#page=181).
 The temperatures are examples, not setpoints or diagnostic instructions.
+
+### Return to the action that opened a reference (v440)
+
+The shared study pickers, disclosures and P/T reference row explicitly
+return focus to the opener. That remains true if a touch activates the
+control without focusing it first. Reopening the original lesson still
+uses its own saved example and answers. No changes to sheet navigation,
+reference values, timing, questions or scoring.

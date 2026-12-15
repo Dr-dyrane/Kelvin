@@ -146,11 +146,12 @@ export function PtReferenceContent({ T, initialMode, initialGas = 'R-32', picker
 export default function PtReferenceBrowser({ T, initialMode = 'table', initialGas, title = 'All P/T refrigerants', showCount = true }) {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
+  const opener = useRef(null);
   return <>
     <IdentityRow T={T} identity="ptTable" title={title} value={showCount ? PT_REFERENCE_COUNT : undefined} compact
-      onClick={() => setOpen(true)} />
+      onClick={event => { opener.current = event.currentTarget; setOpen(true); }} />
     <ChoiceSheet material={picker ? "clear" : undefined} T={T} open={open} label={picker ? "Choose refrigerant" : "ESCO 2026 P/T reference"} studyHeight containPageScroll
-      onBack={picker ? () => setPicker(false) : undefined} backLabel="Back to reference"
+      onBack={picker ? () => setPicker(false) : undefined} backLabel="Back to reference" returnFocusRef={opener}
       onEscape={picker ? () => setPicker(false) : undefined} onClose={() => { setOpen(false); setPicker(false); }}>
       <PtReferenceContent T={T} initialMode={initialMode} initialGas={initialGas} picker={picker} setPicker={setPicker} />
     </ChoiceSheet>

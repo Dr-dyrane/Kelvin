@@ -54,6 +54,7 @@ function triggerIcon(label) {
 export function StudyPicker({ T, label, value, onChange, options, concise = false, side = 'right', identities, iconOnly = false, previewDetails = false, shortLabel, indicator, fit = false, highlighted = value !== 'All' }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const opener = useRef(null);
   const filtered = options.length >= 16 ? options.filter(([, title, hint]) => (title + ' ' + (hint ?? '')).toLowerCase().includes(query.trim().toLowerCase())) : options;
   const currentId = useId();
   const selected = options.find(([key]) => String(key) === String(value));
@@ -70,7 +71,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
   }, [value, options, currentIdentity, turn.play]);
   return (
     <>
-      <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
+      <button ref={opener} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-describedby={selected ? `${currentId}${indicator ? ` ${currentId}-progress` : ''}` : undefined} onClick={() => { setQuery(''); setOpen(true); }}
         className={`kelvin-choice-press min-h-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center ${highlighted ? T.chipOn : 'kelvin-glass-clear kelvin-canvas-control'}` : `flex ${fit ? 'w-fit max-w-full' : 'w-full'} min-w-0 items-center gap-2 px-3 text-left kelvin-glass-clear kelvin-canvas-control ${concise ? 'py-1' : 'py-2'}`}`}>
         <span ref={turn.ref} className="kelvin-turn-glyph" aria-hidden="true">
@@ -84,7 +85,7 @@ export function StudyPicker({ T, label, value, onChange, options, concise = fals
         {indicator && <span id={currentId + '-progress'} className="flex shrink-0 items-center">{indicator}</span>}
         {!iconOnly && <NavigationGlyph direction="picker" size={16} />}
       </button>
-      <ChoiceSheet material="clear" T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet">
+      <ChoiceSheet material="clear" T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} containPageScroll className="kelvin-content-sheet" returnFocusRef={opener}>
         {options.length >= 16 && <input type="search" inputMode="search" aria-label="Find an option" placeholder="Find an option"
           value={query} onChange={event => setQuery(event.target.value)}
           className={`kelvin-picker-search min-h-11 w-full min-w-0 rounded-full px-4 text-base ${T.well}`} />}
@@ -115,17 +116,23 @@ function disclosureIcon(label) {
 export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false, shortcut, shortcutLabel, fadeEdges = false }) {
   const [open, setOpen] = useState(false);
   const Icon = iconOnly ? CircleHelp : disclosureIcon(label);
+  const opener = useRef(null);
+  function reveal(event) {
+    // Touch activation does not always make the tapped action active.
+    opener.current = event.currentTarget;
+    setOpen(true);
+  }
   return (
     <>
       {shortcut ? <StudyTool identity={shortcut} aria-haspopup="dialog" aria-expanded={open}
-        aria-label={label} onClick={() => setOpen(true)}>{shortcutLabel ?? label}</StudyTool>
-        : <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+        aria-label={label} onClick={reveal}>{shortcutLabel ?? label}</StudyTool>
+        : <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={reveal}
         className={`kelvin-choice-press kelvin-type-label min-h-11 rounded-full ${scrollCue ? 'kelvin-scroll-anchor' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 ${iconOnly ? `grid size-11 shrink-0 place-items-center kelvin-glass-clear kelvin-canvas-control` : `flex w-full min-w-0 items-center gap-2.5 px-4 text-left kelvin-glass-clear kelvin-canvas-control`}`}>
         <Icon size={16} aria-hidden="true" className="kelvin-scroll-ink shrink-0" />
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <NavigationGlyph direction="disclosure" size={16} />}
       </button>}
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} fadeEdges={fadeEdges} containPageScroll className="kelvin-content-sheet">
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} fadeEdges={fadeEdges} containPageScroll className="kelvin-content-sheet" returnFocusRef={opener}>
         {open && <div className="min-w-0 space-y-3">{children}</div>}
       </ChoiceSheet>
     </>
