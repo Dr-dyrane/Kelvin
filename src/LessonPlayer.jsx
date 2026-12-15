@@ -2,7 +2,7 @@ import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
-import { LessonSurface } from './lessonDepth.jsx';
+import { LessonSurface, useLessonDraft } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useState, useEffect, useId, useMemo, useRef } from 'react';
@@ -163,10 +163,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
   }, [human, ch]);
   const pairs = human ? HUMAN_MATCHES[ch.num - 1] : ch.pairs;
   const quizOpts = useMemo(() => shuffleDet(ch.qOpts, ch.id), [ch]);
-  useIso(() => {
-    onSave(ch.id, { kind: 'classic', step, links, pendingMatch, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices,
+  useLessonDraft(ch.id, onSave, readFirst && Boolean(draft),
+    { kind: 'classic', step, links, pendingMatch, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices,
       ...(guided ? { missionVersion: 1, missionFirstPass: firstPass } : {}) });
-  }, [ch.id, step, links, pendingMatch, finalSub, numDone, conf, picked, missed, visualChoice, visualChoices, guided, firstPass, onSave]);
   const showingKeypad = !guided && beat.kind === 'final' && finalSub === 'num';
   const nextMatch = beat.kind === 'link' && pendingMatch && links < pairs.length;
   const canNext = beat.kind === 'teach' ? !guided || visualChoice !== null

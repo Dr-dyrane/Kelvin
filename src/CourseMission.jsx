@@ -2,7 +2,7 @@ import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
-import { LessonSurface } from './lessonDepth.jsx';
+import { LessonSurface, useLessonDraft } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { BookOpen, X } from 'lucide-react';
@@ -72,8 +72,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
   const focusClue = useRef(false);
   useLegacyOverlay(true, overlay, onClose);
   const titleId = useId();
-  useIso(() => onSave(chapter.id, { kind: 'course-mission', step, practiceOpen, prediction, revealed, pick, ...(teachingStages ? { examplePage } : {}) }),
-    [chapter.id, step, practiceOpen, prediction, revealed, pick, teachingStages, examplePage, onSave]);
+  useLessonDraft(chapter.id, onSave, readFirst && Boolean(draft),
+    { kind: 'course-mission', step, practiceOpen, prediction, revealed, pick, ...(teachingStages ? { examplePage } : {}) });
   useEffect(() => { scroller.current?.scrollTo(0, 0); scroller.current?.focus({ preventScroll: true }); }, [step, teaching, examplePage]);
 
   const canAdvance = step === 0 ? prediction !== null : step === 1 ? revealed : pick !== null;

@@ -86,6 +86,18 @@ export function useLessonDepth(activeId, dismiss, fallbackFocus) {
   return { liftFrom, close, motion, onAnimationEnd, surface };
 }
 
+// A deliberate jump from the outline shows the explanation without treating
+// a read-only visit as a newer saved place. Actual lesson changes still save.
+export function useLessonDraft(id, onSave, keepBookmark, snapshot) {
+  const last = useRef(null);
+  useIso(() => {
+    const previous = last.current;
+    if (previous && Object.keys(snapshot).every(key => Object.is(snapshot[key], previous[key]))) return;
+    last.current = snapshot;
+    if (previous || !keepBookmark) onSave(id, snapshot);
+  });
+}
+
 // One surface governs both guided missions and the longer lesson player.
 export const LessonSurface = forwardRef(function LessonSurface({ label, depth, children }, ref) {
   const surface = depth?.surface;
