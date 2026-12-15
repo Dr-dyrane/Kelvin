@@ -1030,6 +1030,54 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await close(sheet);
         assert(await trigger.evaluate(el=>el===document.activeElement),'Close restores focus after the live vacuum diagram');
       },
+      'Reel end direction': async () => {
+        await tab('Reels');
+        const feed=page.getByRole('region',{name:'Reels',exact:true});
+        await feed.locator('article').last().waitFor();
+        const client=await context.newCDPSession(page);
+        const read=()=>feed.evaluate(el=>{
+          const last=el.querySelector('article:last-of-type');
+          const cta=last.querySelector('.kelvin-reel-primary').getBoundingClientRect();
+          const inset=el.getBoundingClientRect().top+parseFloat(getComputedStyle(el).scrollPaddingTop);
+          const dock=document.querySelector('.kelvin-mobile-dock').getBoundingClientRect().top;
+          return { y:el.scrollTop, max:el.scrollHeight-el.clientHeight, inset, dock,
+            compact:el.closest('[data-study-chrome]').dataset.studyChrome==='compact',
+            top:cta.top, bottom:cta.bottom };
+        });
+        const swipe=async(delta)=>{
+          const start=await read(), x=Math.floor(width*.4), y=delta<0?start.dock-54:Math.max(80,start.inset+95);
+          await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+          const frames=[start.y];
+          for(let i=1;i<=8;i++){
+            await page.waitForTimeout(21);
+            await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+delta*i/8}]});
+            frames.push((await read()).y);
+          }
+          await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+          await page.waitForTimeout(660);
+          return {frames, result:await read()};
+        };
+        try {
+          // Seed the penultimate card. All subsequent motion is touch input.
+          await page.waitForTimeout(360);
+          await feed.evaluate(el=>{
+            const cards=el.querySelectorAll('article');
+            el.scrollTo({top:el.scrollTop+cards[cards.length-2].getBoundingClientRect().top-el.getBoundingClientRect().top-
+              parseFloat(getComputedStyle(el).scrollPaddingTop),behavior:'instant'});
+          });
+          await page.waitForTimeout(400);
+          let end=await read();
+          for (let i=0;i<6 && end.max-end.y>3;i++) {
+            ({result:end}=await swipe(-270));
+          }
+          assert(end.max-end.y<=3 && end.compact,'Touch must reach the compact feed end');
+          assert(end.top>=end.inset && end.bottom<end.dock-8,'The last Check yourself is fully above the dock');
+          const {frames,result}=await swipe(124);
+          assert(!result.compact,'The reverse swipe restores the toolbar');
+          assert(result.y<end.y-40 && result.y>end.y-330,'A short reverse swipe cannot jump multiple Reels');
+          assert(frames.every((y,i)=>i===0 || Math.abs(y-frames[i-1]) < 120),'The feed must not clamp to a shorter scroll range while the toolbar returns');
+        } finally { await client.detach(); }
+      },
       'Reels class link': async () => {
         await page.evaluate(() => localStorage.setItem('kelvin_tab_v41',JSON.stringify('chart')));
         await page.goto(origin+'/?reels=1&src=class');

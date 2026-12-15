@@ -252,3 +252,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Type III prediction feedback and retry position (v358)
 - **Gas hides in oil**, 320px with 150% text: a tap or keyboard answer kept the scroll position from the previous question, with the trailing setup above the result and the key explanation fading under the footer. Keyboard retry focused a question that was almost entirely below that footer. The same result layout is shared by the Type III guided lessons.
 - After an explicit answer, the sheet now leads with a short action/result line, then the unchanged explanation, art, and technical notes. The existing scenario still appears before the prediction. A retry brings the prediction back into view; only keyboard actions move focus. Resuming an existing saved state does not force a scroll. Assessment content, pressure values, progress and the illustrations are unchanged.
+
+## Reels reverse swipe at the end of the feed (v361)
+- A simulated 124px reverse touch at the bottom of the 390px Dark feed reopened the toolbar and jumped back roughly 3,800px. The 320px/150% Reduce Motion feed did not jump, and a full forward scroll could reach the final action above the dock on both sizes.
+- Keep the measured phone card height across both toolbar states. This prevents a temporary reduction in the scroll range from clamping the feed far above the current reel. Taller cards still grow and scroll normally, and the last card still clears the dock. No changes to titles, art, gestures, the dock, or progress storage.
