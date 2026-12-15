@@ -74,6 +74,7 @@ try {
         ['core-case-38', '144 BTU/h heater melts', /970 ÷ 144 ≈ 6.7 hours/],
         ['core-case-39', 'a pound of dry air', /Air: 1 × 0.24 × 10 = 2.4 BTU.*Water: 1 × 1.0 × 10 = 10 BTU/],
         ['core-case-40', 'the indoor coil absorbs heat', /9,600 \+ 2,400 = 12,000 BTU\/h.*cooling capacity is still 9,600 BTU\/h/],
+        ['core-case-41', 'a training vessel stays at 13', /13 − 14 = −1 psig.*13 − 12 = \+1 psig/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();

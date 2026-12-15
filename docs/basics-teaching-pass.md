@@ -348,3 +348,14 @@ practice row, including after offline use. The same choice is shared by
 the short view and the full practice table. Older saves still open at
 45°F and the practice row never sets a scored lookup answer. Chart values,
 question order, scoring, and audio are unchanged.
+
+### How a reading crosses gauge zero (v415)
+
+Class notes pp. 10–13 introduce the gauge and absolute scales. The prior
+Core Drill converts one positive gauge reading to absolute pressure.
+Drill 41 keeps the vessel at 13 psia and changes the local air reference
+(14 psia versus 12 psia), so one gauge reads −1 psig and the other +1.
+This checks why a negative gauge reading is not negative absolute
+pressure, not a target for servicing a system. [OpenStax §11.6](https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement)
+explains the reference offset. Search “a training vessel stays at 13.”
+Prior practice, Reels, assessment banks and Proctor are unchanged.

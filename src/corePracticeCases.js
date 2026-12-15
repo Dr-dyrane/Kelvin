@@ -17,6 +17,7 @@ const SOURCES = {
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
+  gaugeZero: ['https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement', 'OpenStax: Gauge and absolute pressure'],
   heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
@@ -144,6 +145,9 @@ const cases = [
   item(5, 'Cycle & Gauges', 'In a simplified cooling loop, the indoor coil absorbs heat at 9,600 BTU/h. The compressor adds another 2,400 BTU/h to the refrigerant. At steady operation, all heat leaves at the outdoor coil. How much heat does that coil release per hour?',
     ['12,000 BTU/h.', '9,600 BTU/h.', '7,200 BTU/h.', '2,400 BTU/h.'],
     'The outdoor coil releases the heat picked up indoors plus the energy the compressor adds to the refrigerant: 9,600 + 2,400 = 12,000 BTU/h. The cooling capacity is still 9,600 BTU/h, the indoor rate.', 'heatBalance'),
+  item(7, 'Cycle & Gauges', 'A training vessel stays at 13 psia in two labs. Local air pressure is 14 psia in Lab A and 12 psia in Lab B. What do gauges that show signed psig read?',
+    ['Lab A: −1 psig. Lab B: +1 psig.', 'Lab A: +1 psig. Lab B: −1 psig.', 'Both: 13 psig.', 'Both: 0 psig.'],
+    'Gauge zero is the local air pressure. Subtract it from 13 psia: Lab A is 13 − 14 = −1 psig, and Lab B is 13 − 12 = +1 psig. A reading below gauge zero does not mean negative absolute pressure.', 'gaugeZero'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({
