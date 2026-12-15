@@ -424,10 +424,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function openRecallFromDrills() {
     if (!dueList.length) return;
-    assessmentStudyReturn.current = null;
     setExamOpen(false);
-    setInitialQuestionId(null);
-    openRecall(dueList[0], assessmentLaunch.current);
+    openRecall(dueList[0], null, { drills: true });
   }
   function closeRecall() {
     if (reviewPick === null && reviewId && !deferred.includes(reviewId)) setDeferred(prior => [...prior, reviewId]);
@@ -435,7 +433,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setReviewPick(null);
     const returnTo = reviewStudyReturn.current;
     reviewStudyReturn.current = null;
-    if (returnTo) restoreStudyReturn(returnTo);
+    if (returnTo?.drills) resumeDrills();
+    else if (returnTo) restoreStudyReturn(returnTo);
+  }
+  function resumeDrills() {
+    setExamResume(true);
+    setExamOpen(true);
   }
   function openSearch(event) {
     searchLaunch.current = event?.currentTarget ?? document.activeElement;
@@ -530,19 +533,18 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (!memoryItems.length) return;
     const opener = event?.currentTarget;
     const studyReturn = source === 'study' ? captureStudyReturn(event, 'memoryChecks') : null;
-    memoryOpener.current = source === 'drills' ? assessmentLaunch.current : opener ?? hubOpener.current;
-    if (source === 'drills') {
-      assessmentStudyReturn.current = null;
-      setExamOpen(false);
-      setInitialQuestionId(null);
-    } else closeHub();
+    const fromDrills = source === 'drills';
+    memoryOpener.current = fromDrills ? null : opener ?? hubOpener.current;
+    if (fromDrills) setExamOpen(false);
+    else closeHub();
     sfx.tap();
-    setMemoryCheck({ item: null, studyReturn });
+    setMemoryCheck({ item: null, studyReturn, fromDrills });
   }
   function closeMemoryCheck() {
     setMemoryCheck(null);
     const returnTo = memoryCheck?.studyReturn;
-    if (returnTo) restoreStudyReturn(returnTo);
+    if (memoryCheck?.fromDrills) resumeDrills();
+    else if (returnTo) restoreStudyReturn(returnTo);
     else if (!memoryOpener.current?.isConnected) {
       requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
     }

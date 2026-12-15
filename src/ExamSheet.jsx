@@ -245,17 +245,24 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
   const feedback = useStudyFeedback(open && mode === 'practice' && !showingReference && !missingQuestion && picked !== undefined, q.id, picked);
   useIso(() => {
     if (!open || !resumePractice || mode !== 'practice' || drillReturn.current?.id !== q.id) return;
-    const { top } = drillReturn.current;
+    const { top, action } = drillReturn.current;
     const frame = requestAnimationFrame(() => {
-      const link = chapterLink.current;
-      const body = link?.closest('[data-kelvin-sheet-scroll]');
+      const heading = questionHeading.current;
+      const body = heading?.closest('[data-kelvin-sheet-scroll]');
       if (!body) return;
+      const link = action ? body.querySelector(`[data-identity-action="${action}"]`) : chapterLink.current;
       drillReturn.current = null;
       body.scrollTop = top;
-      link.focus({ preventScroll: true });
+      if (link) link.focus({ preventScroll: true });
+      else heading.focus();
     });
     return () => cancelAnimationFrame(frame);
   }, [open, resumePractice, mode, q.id]);
+
+  function openReviewShortcut(event, action, launch) {
+    drillReturn.current = { id: q.id, action, top: event.currentTarget.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0 };
+    launch();
+  }
 
   function viewChapter() {
     drillReturn.current = { id: q.id, top: chapterLink.current?.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0 };
@@ -392,10 +399,11 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
       ) : <>
         {showDue && <section aria-label="Ready to review" className="kelvin-identity-group kelvin-sheet-directory kelvin-practice-review">
           {dom === 'All' && dueMemoryCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Memory checks"
-            value={dueMemoryCount} label={`Memory checks · ${dueMemoryCount} ready`} onClick={onMemoryDue} />}
+            value={dueMemoryCount} label={`Memory checks · ${dueMemoryCount} ready`} actionId="drill-memory-checks"
+            onClick={event => openReviewShortcut(event, "drill-memory-checks", onMemoryDue)} />}
           {dom === 'All' && dueLessonCount > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Quick Memory Refresh"
             value={dueLessonCount} label={`Quick Memory Refresh · ${dueLessonCount} ${dueLessonCount === 1 ? 'lesson' : 'lessons'} due`}
-            onClick={onRecallDue} />}
+            actionId="drill-lesson-recall" onClick={event => openReviewShortcut(event, "drill-lesson-recall", onRecallDue)} />}
           {dom !== 'Focus' && missedIds.length > 0 && <IdentityRow T={T} compact identity="lessonReview" title="Retry missed questions"
             value={missedIds.length} label={`Retry missed questions · ${missedIds.length} to review`}
             onClick={openMissedReview} />}

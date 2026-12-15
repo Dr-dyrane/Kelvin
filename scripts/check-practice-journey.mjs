@@ -196,10 +196,12 @@ for (const width of only ? [320] : [320,390]) {
       'Path reminder dismissal': async () => {
         const now = Date.now();
         const key = 'kelvin_path_dismissals_v1';
-        await page.evaluate(({ key, now }) => {
+        await page.evaluate(({ key, now, days, recall }) => {
           localStorage.removeItem(key);
+          localStorage.removeItem(days);
+          localStorage.removeItem(recall);
           localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2:{ts:now-100_000_000,mastery:1} }));
-        },{key,now});
+        },{key,now,days:PRACTICE_DAYS_KEY,recall:NEXT_DAY_RECALL_KEY});
         await page.reload(); await applyInsets();
         const hero=page.getByRole('region',{name:'Next up'});
         const reminder=button('Dismiss reminder',hero);
@@ -228,6 +230,7 @@ for (const width of only ? [320] : [320,390]) {
       Daily: async () => {
         await page.evaluate(({round,days}) => {
           localStorage.removeItem(round);
+          localStorage.removeItem('kelvin_path_dismissals_v1');
           localStorage.removeItem(days);
           localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2:{ts:Date.now(),mastery:1} }));
           localStorage.removeItem('kelvin_next_day_recall_v1');
@@ -249,9 +252,31 @@ for (const width of only ? [320] : [320,390]) {
         const now = Date.now();
         await page.evaluate(({key, record})=>localStorage.setItem(key,JSON.stringify(record)),
           {key:NEXT_DAY_RECALL_KEY,record:recordRecallMiss({},recallId,now-2*86400000)});
+        await page.evaluate(() => localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ch2:{ts:Date.now()-100_000_000,mastery:1}})));
         await page.reload();await applyInsets();
-        await tap('Drills & Proctor');
-        await tap(/^Memory checks · 1 ready/,drills);
+        await tap(/^Drills & Proctor/);
+        await tap('Next',drills);
+        const prompt = drills.locator('h3.kelvin-type-question');
+        const stem = await prompt.textContent();
+        const refresh = button(/^Quick Memory Refresh · 1 lesson due/,drills);
+        await refresh.tap();
+        const lessonRecall = view(/^(Quick Memory Refresh|One fresh example)$/);
+        await tap('Not now',lessonRecall);
+        await prompt.waitFor();
+        assert.equal(await prompt.textContent(),stem);
+        await page.waitForFunction(()=>document.activeElement?.dataset.identityAction === 'drill-lesson-recall');
+        await refresh.tap();
+        await lessonRecall.getByRole('button',{name:/sealed and already filled/}).tap();
+        await tap('Done',lessonRecall);
+        await prompt.waitFor();
+        assert.equal(await refresh.count(),0);
+        await page.waitForFunction(()=>document.activeElement?.classList.contains('kelvin-type-question'));
+        assert.equal(await prompt.textContent(),stem);
+        const memory = button(/^Memory checks · 1 ready/,drills);
+        await memory.tap();
+        await close(view('Memory checks'));
+        await page.waitForFunction(()=>document.activeElement?.dataset.identityAction === 'drill-memory-checks');
+        await memory.tap();
         await tap(recallTitle(recallId)+' · Core',view('Memory checks'));
         const check = view('Memory check');
         await tap(recallCasesFor(recallId)[0].wrong,check);
@@ -263,6 +288,10 @@ for (const width of only ? [320] : [320,390]) {
         await tap('Done',check);
         const record = await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),NEXT_DAY_RECALL_KEY);
         assert.equal(record[recallId].used,1);
+        await prompt.waitFor();
+        assert.equal(await prompt.textContent(),stem);
+        await page.waitForFunction(()=>document.activeElement?.classList.contains('kelvin-type-question'));
+        await close(drills,'Close assessment');
       },
       Proctor: async () => {
         await tap('Drills & Proctor');
