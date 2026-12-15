@@ -12,3 +12,11 @@ The new uploads are third-party practice references, not official ESCO or former
 Use the [EPA exam outline](https://www.epa.gov/section608/test-topics) and [current recovery rules](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156) as technical sources, not the distractors in practice PDFs. Before expanding, inventory the remaining prompts by concept and decisive condition; merge overlaps with existing Kelvin items. Check dates, exceptions, and regulatory scope separately before turning a PDF rule into feedback. Verbatim inclusion remains pending publication rights.
 
 Keep the clue in the response after an answer, with an explanation and a route back to the relevant lesson. Keep all new material out of closed-book Proctor and the Universal exam pools.
+
+## Second batch (v457)
+
+- Two Core transfer questions: chilled-water versus condenser-water paths, and measured suction-line versus supply-air temperature in superheat.
+- Two Type I items: which equipment date selects the rule, and checking stable cylinder temperature before interpreting static pressure.
+- Five Type II items: separate airflow/feed clues, off-cycle refrigerant migration, subcooling margin, evaporator airflow, and limits of a bubbling sight-glass diagnosis.
+- Three Type III items: what a refrigerant return path does in a purge, how noncondensables affect condensing pressure, and why oil temperature does not replace the pressure check.
+- All 12 are original and retain the existing practice feedback/source/lesson pattern. No protected source stems, answer keys, new scoring rules, or Proctor/Universal inputs are imported. The 567-row intake remains a topic index, not a statement of rights, accuracy, uniqueness, or app coverage.

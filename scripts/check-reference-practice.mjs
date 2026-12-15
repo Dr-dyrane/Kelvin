@@ -6,8 +6,14 @@ const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playw
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args: ['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
-const cases = [CORE_CASES.at(-3), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = ['a loop diagram', 'a sealed compact freezer', 'the crew used 0', 'a trainee writes'];
+const second = process.env.KELVIN_REFERENCE_BATCH === '2';
+const cases = second
+  ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
+    .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
+  : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
+const phrases = second
+  ? ['an r-22 classroom', 'a training cylinder is labeled', 'two walk-ins show low suction', 'a low-pressure chiller purge design']
+  : ['a loop diagram', 'a sealed compact freezer', 'the crew used 0', 'a trainee writes'];
 try {
   for (const width of [320,390]) {
     const small = width === 320;

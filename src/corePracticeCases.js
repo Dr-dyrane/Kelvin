@@ -23,6 +23,8 @@ const SOURCES = {
   gaugeZero: ['https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement', 'OpenStax: Gauge and absolute pressure'],
   heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
   capacity: ['https://terminology.ashrae.org/?entry=ton+of+refrigeration', 'ASHRAE: Ton of refrigeration'],
+  waterChiller: ['https://www.trane.com/commercial/north-america/us/en/about-us/newsroom/glossary/chillers.html', 'Trane: How chillers move heat'],
+  classroomPt: ['https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf', 'Arkema: R-22 saturation chart'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
@@ -173,6 +175,13 @@ const cases = [
   item(14, 'Rules & Certs', 'A shop removes a refrigerant charge, then passes it through oil separation and a filter-drier so it can be reused in equipment owned by the same customer. What is the added cleanup step called?',
     ['Recycling.', 'Recovery only.', 'Reclamation.', 'Evacuation.'],
     'Removing and storing it is recovery. Cleaning it for reuse by the same owner is recycling; reclamation requires processing and verification against a purity standard.', 'reclaim', 'reused in equipment owned by the same customer'),
+
+  item(5, 'Cycle & Gauges', 'In a water-cooled chiller, two separate water loops are labeled: one serves the building coils and one goes to a cooling tower. Which loop carries heat away from the condenser?',
+    ['The loop going to the cooling tower.', 'The building chilled-water loop.', 'Both loops are the same refrigerant circuit.', 'Neither; only refrigerant can carry heat.'],
+    'The condenser rejects heat to the condenser-water loop. The chilled-water loop serves the building and gives up heat at the evaporator. The two water loops are separate from the refrigerant circuit.', 'waterChiller', 'goes to a cooling tower'),
+  item(6, 'PT & Math', 'An R-22 classroom worksheet gives 45°F saturation at the evaporator outlet. The clamp at that point reads 61°F, while a supply-air thermometer reads 54°F. Which difference is the superheat?',
+    ['16°F.', '9°F.', '7°F.', '45°F.'],
+    'Use the refrigerant pipe temperature, not supply-air temperature: 61°F − 45°F = 16°F. The air thermometer answers a different question.', 'classroomPt', 'The clamp at that point reads 61°F'),
 
 ];
 
