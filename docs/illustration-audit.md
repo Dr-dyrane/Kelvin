@@ -130,3 +130,18 @@ saturation values. The change applies to the shared Chapter 7 thumbnail,
 including “Clip on a thermometer” and “Why the pipe reads warmer.” The
 separately redrawn Study figure, live manifold, numbers and scoring are unchanged.
 Next: the static deep-vacuum gauge thumbnail, which still shows two dial faces.
+
+## Two vacuum gauges (v388)
+
+Chapter 8's old thumbnail used two nearly identical dials with different tick
+marks. A compound analog gauge now sits beside a separate digital micron gauge.
+Labels distinguish inches of mercury vacuum (relative to surrounding air)
+from microns of mercury absolute. The display shows units but no made-up
+reading, evacuation threshold, or evidence that equipment is dry.
+
+The independent [Fieldpiece vacuum gauge manual](https://resources.fieldpiece.com/wp-content/uploads/2021/05/Opman-MG44-v07.pdf)
+and [manifold specifications](https://resources.fieldpiece.com/wp-content/uploads/2025/10/Opman-SM480V-v26.pdf#page=20)
+support the roles and units. The same drawing serves the existing Chapter 8
+Reels and Quick Round reference. The separate Study figure, live vacuum
+simulator, calibration, questions and scoring stay as they were. Next: the
+Chapter 8 static low-loss fitting drawing, without adding hookup directions.

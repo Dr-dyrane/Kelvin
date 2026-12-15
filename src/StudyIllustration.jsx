@@ -16,11 +16,11 @@ function Arrow({ x = 0, y = 0, turn = 0, color = neutral }) {
   return <path d="M-13-7 0 0l-13 7" transform={`translate(${x} ${y}) rotate(${turn})`} stroke={color} />;
 }
 
-function Dial({ x, y = 46, angle = 44, color = cool, size = 1, detailed = false }) {
+function Dial({ x, y = 46, angle = 44, color = cool, size = 1 }) {
   return <g transform={`translate(${x} ${y}) scale(${size})`} stroke={color}>
     <circle r="24" fill={color} fillOpacity=".09"/>
     <path d="M-17 3a17 17 0 1 1 34 0" opacity=".6"/>
-    <path d={detailed ? 'M-12-2l2 1m0-6 2 1m2-5 1 2m5-3v2m5-1-1 2m5 2-2 1m5 4-2 1' : 'M-10-6l2 1m8-7v2m10 4-2 1'} opacity=".65"/>
+    <path d="M-10-6l2 1m8-7v2m10 4-2 1" opacity=".65"/>
     <path d="M0 0v-7" transform={`rotate(${angle})`}/>
     <circle r="2.8" fill={color} stroke="none"/>
   </g>;
@@ -193,6 +193,28 @@ function GaugeAndClampPreview() {
   </g>;
 }
 
+function VacuumGaugePreview() {
+  return <g aria-hidden="true" data-vacuum-gauge-preview="">
+    <path d="M128 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <Dial x={64} y={36} size={.84} angle={-32} color={cool} />
+    <path d="M64 57v6" stroke={cool} strokeWidth="2" />
+    <g stroke={green}>
+      <rect x="152" y="13" width="62" height="48" rx="11" fill={green} fillOpacity=".13" strokeWidth="1.8" />
+      <rect x="159" y="20" width="48" height="23" rx="5" fill="var(--kelvin-inset)" strokeWidth="1.2" />
+      <path d="M173 52h7m8 0h7" strokeWidth="2" opacity=".72" />
+    </g>
+    <text x="183" y="35" textAnchor="middle" fill={neutral} stroke="none" fontSize="11" fontWeight="650">µm Hg</text>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12.5" fontWeight="650">
+      <text x="64" y="78">Compound gauge</text>
+      <text x="182" y="78">Micron gauge</text>
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="10.8" opacity=".88">
+      <text x="64" y="94">in. Hg vacuum</text>
+      <text x="182" y="94">Microns, absolute</text>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -202,7 +224,7 @@ function Panel({ kind, tone, compact }) {
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
     case 'clamp': return <GaugeAndClampPreview />;
     case 'fitting': return <><path d="M48 33h60l12 12-12 12H48Zm160 0h-60l-12 12 12 12h60Z" stroke={tone} fill={tone} fillOpacity=".1"/><path d="M108 39v12m40-12v12M60 33v24m135-24v24" opacity=".6"/><circle cx="125" cy="29" r="3" stroke={cool}/><circle cx="135" cy="19" r="2" stroke={cool}/></>;
-    case 'fine': return <><Dial x={77} angle={-32} color={neutral}/><Dial x={180} angle={-32} color={tone} detailed/><Arrow x={138} y={45} color={tone}/></>;
+    case 'fine': return <VacuumGaugePreview />;
     case 'chlorineLoop': return [
       { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
       { before: [['Cl','O'], ['O']], after: [['Cl'], ['O','O']], label: ['ClO + O', 'Cl + O₂'] },

@@ -89,6 +89,14 @@ try {
         await checkArt(card.getByRole('img', { name: /A gauge reads pressure. A separate clamp grips/ }), instrumentLabels);
         if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-gauge-clamp-${width}-${contrast}.png` });
       }
+      const vacuumLabels = ['Compound gauge', 'in. Hg vacuum', 'Micron gauge', 'Microns, absolute'];
+      for (const title of ['See what’s left', 'Use the tiny-reading gauge']) {
+        const card = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+        const svg = card.getByRole('img', { name: /The compound gauge shows vacuum relative to the surrounding air/ });
+        await checkArt(svg, vacuumLabels);
+        assert.equal(await svg.getByText('µm Hg', { exact: true }).count(), 1);
+        if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-vacuum-gauges-${width}-${contrast}.png` });
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);
