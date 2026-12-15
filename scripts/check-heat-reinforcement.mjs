@@ -57,6 +57,16 @@ try {
       await drills.getByRole('heading', { name: water.stem, exact: true }).waitFor();
       await button(drills, water.opts[0]).tap();
       await drills.getByText(/60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F/).waitFor();
+      const radiation = CORE_CASES.find(item => item.id === 'core-case-32');
+      await button(drills, /Close/).first().tap();
+      await drills.waitFor({ state: 'hidden' });
+      await button(page, 'Search Kelvin').tap();
+      await field.fill('sunlight warms a concrete floor');
+      await field.press('Enter');
+      await button(search, /sunlight warms a concrete floor/i).tap();
+      await drills.getByRole('heading', { name: radiation.stem, exact: true }).waitFor();
+      await button(drills, radiation.opts[0]).tap();
+      await drills.getByText(/buoyant flow carries heat upward by natural convection/).waitFor();
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px: Path, focused Reels, live diagram, Reel check and exact-match Core Drill`);

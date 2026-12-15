@@ -113,6 +113,9 @@ const cases = [
   item(5, 'PT & Math', 'Two tanks hold 3 lb and 6 lb of water at 60°F. Each absorbs 60 BTU with no heat loss. How much does the temperature rise in each tank?',
     ['20°F in the 3-lb tank; 10°F in the 6-lb tank.', '10°F in the 3-lb tank; 20°F in the 6-lb tank.', '20°F in both tanks.', '10°F in both tanks.'],
     'Liquid water needs about 1 BTU per pound for each degree Fahrenheit it warms. Divide 60 BTU by the pounds of water: 60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F. Equal heat input does not mean equal temperature rise.', 'sensible'),
+  item(5, 'Cycle & Gauges', 'Sunlight warms a concrete floor through a closed window. Air next to the floor warms and rises without a fan. What carries heat from the Sun to the floor, then upward in the moving air?',
+    ['Radiation, then natural convection.', 'Natural convection, then radiation.', 'Conduction, then forced convection.', 'Radiation, then conduction.'],
+    'Sunlight carries energy by radiation. Heat passes from the floor into nearby air, and the resulting buoyant flow carries heat upward by natural convection. No fan forces that flow.', 'transfer'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

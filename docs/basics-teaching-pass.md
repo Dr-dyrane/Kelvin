@@ -119,3 +119,17 @@ footer action advances each view. The UV-B reference and EPA comparison link
 are still available; Learn/Exam wording, narration, and assessment keys are
 unchanged. A saved reaction page resumes on the reaction, not on the question.
 The Classic chapter and other guided missions remain as they were.
+
+### Radiation and natural convection drill (v380)
+
+Class notes p. 4 distinguishes radiation, natural convection, and forced
+convection. Core already checks fan-driven convection and conduction through
+a coil wall. It did not check radiation or buoyancy-driven air movement as
+correct application choices. A new original Core drill (`core-case-32`) follows
+sunlight to a floor and then heat moving upward with the nearby air. The
+explanation calls out the change of mechanism and the absence of a fan.
+References: [DOE heat transfer handbook](https://www.energy.gov/ehss/articles/doe-hdbk-10122-92),
+[OpenStax convection](https://openstax.org/books/college-physics-2e/pages/14-6-convection)
+and [OpenStax radiation](https://openstax.org/books/college-physics-2e/pages/14-7-radiation).
+Search for “sunlight warms a concrete floor.” No changes to the existing
+drills, Reels, Quick Round, exam bank or Proctor.
