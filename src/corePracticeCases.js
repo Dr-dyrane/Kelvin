@@ -15,6 +15,7 @@ const SOURCES = {
   measurementPoint: ['https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Miscellanous/Form-10-135_52013.pdf#page=5', 'Parker Sporlan: Superheat and pressure drop'],
   vacuumUnits: ['https://resources.fieldpiece.com/wp-content/uploads/2020/12/Opman-SVG3-v26.pdf#page=1', 'Fieldpiece: Vacuum gauge units'],
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
+  coilMoisture: ['https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/residential-mechanical-precooling.pdf#page=12', 'U.S. DOE: Sensible and latent cooling'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
   gasLaw: ['https://openstax.org/books/college-physics/pages/13-3-the-ideal-gas-law', 'OpenStax: The ideal gas law'],
@@ -156,6 +157,9 @@ const cases = [
   item(6, 'PT & Math', 'In an ideal-gas simulation, sealed dry air warms from 20°C to 40°C without changing volume. It starts at 100 kPa absolute. What is its new absolute pressure?',
     ['About 107 kPa.', 'About 200 kPa.', 'About 100 kPa.', 'About 94 kPa.'],
     'With the same gas amount and volume, absolute pressure follows temperature in kelvins, not °C. The temperatures are about 293 K and 313 K, so 100 × 313 ÷ 293 ≈ 107 kPa. Doubling the Celsius number doesn’t double absolute temperature.', 'gasLaw'),
+  item(5, 'Cycle & Gauges', 'In two test runs, a cooling coil lowers the air temperature by 10°F. Water from the air condenses on the coil only in Run 2. Which run shows both sensible and latent cooling?',
+    ['Run 2 only.', 'Run 1 only.', 'Both, because the air temperature drops by the same amount.', 'Neither, because the air stays above freezing.'],
+    'Both runs cool the air (sensible cooling). In Run 2, water vapor also changes to liquid and gives up heat to the coil (latent cooling). The same temperature drop doesn’t tell you how much moisture was removed.', 'coilMoisture'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

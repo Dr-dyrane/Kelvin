@@ -79,6 +79,7 @@ try {
         ['core-case-40', 'heat rejection', /9,600 \+ 2,400 = 12,000 BTU\/h/],
         ['core-case-42', 'saturation pressure', /same saturation pressure while liquid and vapor coexist/],
         ['core-case-43', 'absolute temperature', /100 × 313 ÷ 293 ≈ 107 kPa/],
+        ['core-case-44', 'coil dehumidification', /water vapor also changes to liquid and gives up heat/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();

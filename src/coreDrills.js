@@ -34,6 +34,7 @@ const CORE_SEARCH_TOPICS = {
   'core-case-41': ['gauge zero', 'negative gauge pressure', 'psia to psig'],
   'core-case-42': ['saturation pressure', 'amount of liquid', 'liquid vapor equilibrium'],
   'core-case-43': ['gas law', 'fixed volume', 'constant volume', 'absolute temperature', 'pressure law'],
+  'core-case-44': ['sensible and latent cooling', 'coil dehumidification', 'moisture removal'],
 };
 
 export function searchCoreDrills(query) {
