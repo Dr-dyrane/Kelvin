@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { HUMAN_CHAPTERS } from '../src/humanPractice.js';
+import { selectReelFeed } from '../src/studySelectors.js';
 import { PT_REFERENCE_GASES, PT_REFERENCE } from '../src/ptReferenceSeries.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
@@ -1136,7 +1137,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.locator('main[data-kelvin-tab="reel"]').waitFor();
         const feed = page.getByRole('region',{name:'Reels'});
         await feed.locator('article').first().waitFor();
-        assert.equal(await feed.locator('article').count(),58);
+        assert.equal(await feed.locator('article').count(), selectReelFeed('All', []).length);
         assert.equal(await feed.evaluate(el=>el.scrollTop),0,'Share entry starts at the first reel');
         assert.equal(new URL(page.url()).search,'?src=class');
         assert.equal(await all().count(),0);

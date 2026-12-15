@@ -473,3 +473,11 @@ to temperature divided by volume) gives no change when the factors cancel.
 supports both factors. The visual reuses the gauge glyph, not a saturation
 chart. These are simulation readings; the Reel does not change Proctor,
 the drill bank, scored lessons or existing Reel cadence.
+
+### Resume an unscored Reel check after looking something up (v434)
+
+Switching to Chart or another tab no longer closes the open Reel check or
+erases the learner’s selection and explanation. State is kept only for the
+current app session; choosing Back to reel and reopening the check starts
+a new attempt. Manual notes still return to their original Reel action.
+Questions, scoring, lesson progress and Proctor are unchanged.

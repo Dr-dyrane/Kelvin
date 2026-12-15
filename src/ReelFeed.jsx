@@ -66,9 +66,15 @@ function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ..
   </button>;
 }
 
-function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
-  const [quiz, setQuiz] = useState(false);
-  const [pick, setPick] = useState(null);
+function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
+  const [check, setCheck] = useState(() => checks.current.get(beat.id) ?? null);
+  const quiz = check !== null;
+  const pick = check?.pick ?? null;
+  function updateCheck(next) {
+    if (next === null) checks.current.delete(beat.id);
+    else checks.current.set(beat.id, next);
+    setCheck(next);
+  }
   const [caption, setCaption] = useState(null);
   const [diagram, setDiagram] = useState(false);
   const diagramOpener = useRef(null);
@@ -89,7 +95,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
   const options = quiz ? shuffleDet(beat.qOpts, beat.id) : [];
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' || beat.artId ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
-  const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); setPick(null); setQuiz(value); };
+  const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); updateCheck(value ? { pick: null } : null); };
   const rail = !quiz && <div className="kelvin-reel-card-actions" role="group" aria-label="Reel shortcuts">
     {isEquipment
       ? <ReelShortcut buttonRef={equipmentCheck} label="Try a chapter question" icon={Zap} onClick={() => openQuiz(true)} />
@@ -122,7 +128,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       {options.map((option, index) =>
         <AnswerChoice T={T} outcome={answerOutcome(pick !== null, option.ok, pick === index)} key={option.item} aria-pressed={pick === index}
           className={choice}
-          onClick={() => { setPick(index); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
+          onClick={() => { updateCheck({ pick: index }); option.ok ? sfx.ok() : sfx.err(); }}>{option.item}</AnswerChoice>)}
       <ReelFeedback T={T} answered={pick !== null} correct={options[pick]?.ok} why={beat.why ?? REEL_ANSWER_WHY[beat.num]} />
     </section> : isEquipment ? null : <section className="kelvin-view-enter kelvin-scroll-anchor kelvin-reel-reading">
       <div className="kelvin-reel-visual kelvin-canvas-art">
@@ -146,7 +152,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
 }
 
 export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
-  onSave, onManual, solvedGates, onSolve }) {
+  onSave, onManual, solvedGates, onSolve, checks }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
   const browseReels = useRef(null);
@@ -260,7 +266,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
       </div>}
       {feed.map(entry => entry.type === 'gate'
         ? <ReelGate key={entry.gateId} entry={entry} lens={lens} T={T} sfx={sfx} selected={solvedGates[entry.gateId]} onChoose={index => onSolve(entry.gateId, index)} />
-        : <ReelCard key={entry.beat.id} beat={entry.beat} T={T} lens={lens} sfx={sfx} saved={savedBeats.includes(entry.beat.id)}
+        : <ReelCard key={entry.beat.id} beat={entry.beat} checks={checks} T={T} lens={lens} sfx={sfx} saved={savedBeats.includes(entry.beat.id)}
           onSave={() => {
             if (filter === 'Saved') restoreReelFocus.current = true;
             onSave(entry.beat.id);

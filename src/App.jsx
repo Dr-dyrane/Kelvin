@@ -202,6 +202,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [examResume, setExamResume] = useState(false);
 
   const [reelFilter, setReelFilter] = useState('All');
+  // Unscored checks survive tab changes, but not a fresh app launch.
+  const reelChecks = useRef(new Map());
   const [solvedGates, setSolvedGates] = useState({});
   const [chartFilter, setChartFilter] = useState('All');
   const [chartQ, setChartQ] = useState('');
@@ -959,7 +961,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} filter={reelFilter} onFilter={changeReelFilter}
+            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
