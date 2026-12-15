@@ -645,9 +645,28 @@ function SectionScorePreview({ tone }) {
   </g>;
 }
 
+function CoilWaterPreview() {
+  const coil = 'M78 28h94a7 7 0 0 1 0 14H88a7 7 0 0 0 0 14h94';
+  return <g data-coil-water-preview="" aria-hidden="true">
+    <VignetteLabel x={127} y={14} small>Refrigerant boils inside</VignetteLabel>
+    <path d={coil} stroke={cool} strokeWidth="7.5" strokeOpacity=".42" />
+    <path d={coil} stroke={cool} strokeWidth="2.2" />
+    <path d="M34 41h27m-22 11h22" stroke={gold} />
+    <Arrow x={65} y={41} color={gold} />
+    <VignetteLabel x={45} y={70} small>Room air</VignetteLabel>
+    <g data-coil-condensate="">
+      <Drop x={108} y={69} size={.38} color={cool} />
+      <Drop x={137} y={76} size={.45} color={cool} />
+      <Drop x={167} y={67} size={.35} color={cool} />
+    </g>
+    <VignetteLabel x={137} y={95}>Water forms outside</VignetteLabel>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
+    case 'coilWater': return <CoilWaterPreview />;
     case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;

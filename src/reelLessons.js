@@ -127,6 +127,12 @@ const lessons = [
     'Now the same amount of ideal gas warms by 10% on the kelvin scale and its chamber expands by 10%. What happens to absolute pressure?',
     ['It stays the same','It rises by 10%','It drops by 10%'],
     'The warming would raise pressure in a rigid chamber, but here the volume also grows. With the same gas amount, the temperature and volume factors cancel: 1.10 ÷ 1.10 = 1.'],
+  ['water-on-the-cold-coil',5,'c5_coil_water',
+    'Why the cold coil drips', 'If room air has a dew point of 60°F, a 55°F coil can turn some of its water vapor into drops. That water came from the air. Refrigerant boils inside the coil.',
+    'Air-side condensation at the evaporator', 'A 55°F coil is below the room air’s 60°F dew point. Water vapor condenses outside the tubing and releases latent heat to the coil, while refrigerant absorbs heat and evaporates inside.',
+    'The room air’s dew point is 58°F. Two coil surfaces are at 54°F and 62°F. Which one is cool enough for moisture from that air to condense?',
+    ['The 54°F surface','The 62°F surface','Both surfaces'],
+    'The 54°F surface is below the air’s 58°F dew point. Water vapor can condense there; the warmer surface can cool the air without condensing its moisture. This is the air’s dew point, not a refrigerant chart reading.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {

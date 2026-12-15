@@ -500,3 +500,13 @@ for that gas when published readings are available. Table and Curve share
 the same source. Back returns to the actual safety row and closing returns
 to the filtered directory; there is no second gas picker or nested sheet.
 The general Chart reference and Proctor chart are unchanged.
+
+### Water outside, refrigerant inside (v439)
+
+The existing heat lessons teach that the refrigerant boils inside the
+indoor coil. A new Reel applies phase change to room air: moisture can
+condense on the outside of a coil below the air’s dew point. It shows
+both fluids separately, explains a worked 60°F versus 55°F comparison,
+and offers a new unscored check. The air’s dew point is not the blend dew
+column in a refrigerant chart. Source: [DOE HVAC report, PDF p. 181](https://www.energy.gov/sites/prod/files/2014/03/f12/Non-Vapor%20Compression%20HVAC%20Report.pdf#page=181).
+The temperatures are examples, not setpoints or diagnostic instructions.

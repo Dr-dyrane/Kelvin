@@ -278,6 +278,31 @@ try {
       await gasCheck.getByText('That’s right.').waitFor();
       assert.equal(await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1')),priorScore);
       await button(gasCheck,'Back to reel').tap();
+      const waterReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Why the cold coil drips', exact: true }) });
+      const waterName = /refrigerant boils inside the tubing while water vapor/;
+      const waterLabels = ['Refrigerant boils inside', 'Room air', 'Water forms outside'];
+      const waterArt = waterReel.getByRole('img', { name: waterName });
+      await checkArt(waterArt, waterLabels);
+      assert.equal(await waterArt.locator('[data-coil-condensate] path').count(),3);
+      assert(await waterArt.evaluate(svg => [...svg.querySelectorAll('text')].every(text => {
+        const b = text.getBoundingClientRect();
+        return [...svg.closest('article').querySelectorAll('.kelvin-reel-card-actions button svg')].every(icon => {
+          const a = icon.getBoundingClientRect();
+          return b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom;
+        });
+      })));
+      if (process.env.ART_CAPTURE) await waterArt.screenshot({ path: `/tmp/kelvin-coil-water-${width}-${contrast}.png` });
+      await button(waterReel,'Diagram').tap();
+      const waterSheet = page.getByRole('dialog',{name:'Study diagram',exact:true});
+      await checkArt(waterSheet.getByRole('img',{name:waterName}),waterLabels);
+      await button(waterSheet,'Close Study diagram').tap();
+      await button(waterReel,'Check yourself').tap();
+      const waterCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /^The room air’s dew point is 58/ }) });
+      await button(waterCheck,'The 62°F surface').tap();
+      await waterCheck.getByText(/This is the air’s dew point, not a refrigerant chart reading/).waitFor();
+      await button(waterCheck,'The 54°F surface').tap();
+      await waterCheck.getByText('That’s right.').waitFor();
+      await button(waterCheck,'Back to reel').tap();
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {
