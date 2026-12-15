@@ -70,3 +70,16 @@ test('refrigerant formula lookup accepts keyboard digits and chemical subscripts
     }
   }
 });
+
+test('All search finds the exact Reel in either vocabulary without inserting it in other categories', () => {
+  const id = 'reel-water-on-the-cold-coil';
+  for (const query of ['Why the cold coil drips', 'water on the cold coil', 'air dew point', 'Air-side condensation at the evaporator']) {
+    assert.equal(selectSearchHits('All', query, true).find(hit => hit.kind === 'reel')?.id, id);
+    assert.equal(selectSearchHits('All', query, false).find(hit => hit.kind === 'reel')?.title, 'Air-side condensation at the evaporator');
+    for (const scope of ['Gases', 'Chapters', 'Exam Qs']) {
+      assert.ok(!selectSearchHits(scope, query, true).some(hit => hit.kind === 'reel'));
+    }
+  }
+  assert.equal(selectSearchHits('All', 'why the cold coil drips?', true)[0].id, id);
+  assert.ok(!selectSearchHits('All', '', true).some(hit => hit.kind === 'reel'));
+});

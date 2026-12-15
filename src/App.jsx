@@ -138,6 +138,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const reelScrollRef = useRef(null);
   const savedReelsFocus = useRef(false);
+  const reelSearchJump = useRef(null);
   const pathAction = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
@@ -961,7 +962,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
+            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} searchJump={reelSearchJump} overlayOpen={anyModal} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
@@ -1000,7 +1001,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
           else if (hit.kind === 'ref') { gasDetailOpener.current = null; detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
-          else { assessmentStudyReturn.current = null; assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
+          else if (hit.kind === 'reel') {
+            reelSearchJump.current = hit.id;
+            if (!reelFeed.some(entry => entry.beat?.id === hit.id)) setReelFilter('All');
+            navigateTab('reel');
+          } else { assessmentStudyReturn.current = null; assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
       {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}

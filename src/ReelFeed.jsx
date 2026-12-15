@@ -107,7 +107,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
       control={({ active, text, toggle }) => <ReelShortcut label={text} icon={active ? Pause : Volume2} onClick={toggle} />} />}
     <ReelShortcut label={saved ? 'Unsave reel' : 'Save reel'} icon={Bookmark} filled={saved} onClick={onSave} />
   </div>;
-  return <article tabIndex={-1} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
+  return <article tabIndex={-1} data-reel-id={beat.id} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
     {quiz && <div className="kelvin-reel-card-header">
       <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />
       <span className={`kelvin-reel-context kelvin-type-caption flex-1 text-center ${T.sub}`}>Quick check</span>
@@ -151,7 +151,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
   </article>;
 }
 
-export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T, lens, sfx, savedBeats,
+export default function ReelFeed({ feed, compact, scrollRef, searchJump, overlayOpen, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve, checks }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
@@ -230,6 +230,20 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
     for (const card of el.children) resize.observe(card);
     return () => resize.disconnect();
   }, [feed, scrollRef, compact]);
+  useLayoutEffect(() => {
+    if (overlayOpen || !searchJump.current) return undefined;
+    // Land after closing the native search dialog and restoring its focus,
+    // then place the matched card using the same reading line as a swipe.
+    const frame = requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      const card = [...(el?.children ?? [])].find(node => node.dataset.reelId === searchJump.current);
+      searchJump.current = null;
+      if (!card) return;
+      el.scrollTo({ top: el.scrollTop + card.getBoundingClientRect().top - reelSnapStart(el), behavior: 'instant' });
+      card.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [feed, overlayOpen, scrollRef, searchJump]);
   function nextReel() {
     const el = scrollRef.current;
     if (!el) return;

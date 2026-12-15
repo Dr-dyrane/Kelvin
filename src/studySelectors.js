@@ -48,8 +48,10 @@ export function selectStories(dueList, missedIds, human) {
   })), ...collections];
 }
 
+const allReels = [...REEL_BEATS, ...REEL_REINFORCEMENT];
+
 export function selectReelFeed(reelFilter, savedBeats) {
-  const all = [...REEL_BEATS, ...REEL_REINFORCEMENT];
+  const all = allReels;
   const heat = reelFilter === 'Heat';
   const base = heat ? [...HEAT_SPOTLIGHT_REELS, ...all.filter(b => b.num >= 5 && b.num <= 8 && !HEAT_SPOTLIGHT_REELS.includes(b))]
     : reelFilter === 'Intro' ? all.filter((b) => b.num <= 8) : reelFilter === 'Core' ? all.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? all.filter((b) => savedBeats.includes(b.id)) : all;
@@ -75,6 +77,14 @@ export function selectRefrigerants(chartFilter, chartQ) {
   });
 }
 
+const REEL_SEARCH_ALIASES = {
+  'reel-water-on-the-cold-coil': ['water on the cold coil', 'air dew point'],
+};
+
+function normalizeReelPhrase(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 export function selectSearchHits(searchScope, searchQ, human) {
   const q = searchQ.trim().toLowerCase();
   const gasQuery = normalizeRefrigerantQuery(searchQ);
@@ -84,5 +94,15 @@ export function selectSearchHits(searchScope, searchQ, human) {
     ? REFRIGERANTS.filter((r) => matchesRefrigerantQuery(gasQuery, r.ref, r.name, r.ashrae, r.use)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
     ? searchCoreDrills(q) : [];
-  return [...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6)];
+  const reelPhrase = normalizeReelPhrase(q);
+  const reels = searchScope === 'All' && reelPhrase.length >= 3
+    ? allReels.flatMap(beat => {
+      const titles = [beat.sTitle, beat.eTitle].map(normalizeReelPhrase);
+      const exact = titles.includes(reelPhrase);
+      const aliases = REEL_SEARCH_ALIASES[beat.id] ?? [];
+      if (!exact && ![...titles, ...aliases].some(text => text.includes(reelPhrase))) return [];
+      return [{ exact, kind: 'reel', id: beat.id, title: human ? beat.sTitle : beat.eTitle, badge: 'Reel', sub: `Chapter ${beat.num}` }];
+    }).sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 4)
+    : [];
+  return [...reels.filter(hit => hit.exact), ...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6), ...reels.filter(hit => !hit.exact)];
 }
