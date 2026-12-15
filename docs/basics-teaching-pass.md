@@ -210,3 +210,15 @@ manual](https://resources.fieldpiece.com/wp-content/uploads/2020/12/Opman-SVG3-v
 shows equivalent mm Hg and micron display units. Search for “training
 chamber’s vacuum log.” Original assessment items, Reels, Quick Round and
 Proctor are unchanged.
+
+### Core Chapter 13: keep the venting cases separate (v390)
+
+The chapter now gives the nitrogen-mixture example, the small good-faith
+release example, and the use-specific substitute exemption separate views.
+The learner sees the governing distinction on each view before the original
+practice. [EPA's venting guidance](https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants)
+and [40 CFR §82.154(a)](https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a))
+remain the references. A small deliberate release is not the same as a trace
+incidental to compliant recovery. A listed substitute exemption is not a
+general safety clearance. Close/resume and Back preserve the exact example;
+the existing narration, Classic reading, questions and scoring are unchanged.

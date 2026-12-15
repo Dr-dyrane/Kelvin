@@ -29,17 +29,6 @@ const EXAMPLES = {
     source: 'https://handbook.ashrae.org/handbooks/F25/SI/f25_ch29/f25_ch29_si.aspx',
     sourceName: 'ASHRAE refrigerant safety groups',
   },
-  ch13: {
-    title: 'Follow what is still in the system',
-    labels: ['What changes', 'What stays'],
-    examLabels: ['Gas added', 'Existing refrigerant'],
-    rows: [
-      ['A system still contains covered refrigerant', 'Adding nitrogen changes the mixture.', 'The covered refrigerant is still there.'],
-    ],
-    takeaway: 'Calling it test gas does not create a venting exemption. Intentional release of covered refrigerant during service is generally prohibited.',
-    source: 'https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants',
-    sourceName: 'EPA · Venting rule and exceptions',
-  },
   ch14: {
     title: 'What happens to the refrigerant?',
     labels: ['Example'],
@@ -195,17 +184,24 @@ function DisposalRecordExample({ T }) {
   </section>;
 }
 
-function VentingExceptionExample({ T, lens }) {
+const ventingExamples = {
+  1: ['Nitrogen changes the mix', 'Adding nitrogen doesn’t remove the covered refrigerant.', 'Calling the mixture “test gas” doesn’t create a venting exemption. Intentionally releasing covered refrigerant during service is generally prohibited.'],
+  2: ['A trace is not a free pass', 'A trace at disconnect can qualify as de minimis during compliant, good-faith recovery.', 'Deliberately releasing a small amount of covered refrigerant is different. Finishing recovery does not create an exemption.'],
+  3: ['Some exemptions are specific', 'R-600a in a household fridge is one listed example.', 'Check the exact refrigerant and use. An environmental exemption is not a safety clearance.'],
+};
+
+export function FocusedVentingExample({ T, lens, page }) {
   const id = useId();
+  const [title, example, takeaway] = ventingExamples[page];
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">A trace is not a free pass</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>During an otherwise compliant, good-faith recovery, a trace escapes when a low-loss fitting is disconnected. That incidental release can qualify as de minimis.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>Deliberately releasing regulated refrigerant is different. A small amount is not an exemption, and the prohibition still applies after recovery.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
-      ? 'Exempt substitutes are a separate category under 40 CFR 82.154(a)(1). For example, R-600a is listed for household refrigerators and freezers. A listed exemption is not a general safety clearance.'
-      : 'EPA exempts some refrigerants in specific equipment. An exemption for R-600a in a household fridge isn’t a blanket exemption for every use, or a statement that it’s safe to release.'}</p>
-    <a href="https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a)" target="_blank" rel="noreferrer"
-      className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA venting rule and exceptions</a>
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">{title}</h2>
+    <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{example}</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>{takeaway}</p>
+    {page === 3 && <>
+      {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>Exempt substitutes: 40 CFR §82.154(a)(1).</p>}
+      <a href="https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a)" target="_blank" rel="noreferrer"
+        className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA venting rule and exceptions</a>
+    </>}
   </section>;
 }
 
@@ -357,7 +353,6 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
     </section>}
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
-  {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
   {chapterId === 'ch15' && <ServiceMarkExample T={T} lens={lens} />}

@@ -210,14 +210,32 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await exact.waitFor();
       }
       if(n===13){
-        const example=lesson.getByRole('region',{name:'A trace is not a free pass'});
-        await example.getByText(/incidental release can qualify as de minimis/).waitFor();
-        await example.getByText(/R-600a in a household fridge/).waitFor();
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        await click('Nitrogen mix',lesson);
+        const mix=lesson.getByText('Adding nitrogen doesn’t remove the covered refrigerant.');
+        await mix.waitFor();
+        assert(await aboveLessonFold(mix),'The mixture result is visible before scrolling');
+        await click('Trace release',lesson);
+        const trace=lesson.getByText(/trace at disconnect can qualify as de minimis/);
+        await trace.waitFor();
+        assert(await aboveLessonFold(trace),'The trace condition is visible before scrolling');
+        await click('Exempt uses',lesson);
+        const exempt=lesson.getByText(/R-600a in a household fridge/);
+        await exempt.waitFor();
+        assert(await aboveLessonFold(exempt),'The exemption example is visible before scrolling');
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 4 of 7');
         assert.equal(await button('Check your venting answer',lesson).count(),0);
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await exempt.waitFor();
+        await click('Previous example',lesson);
+        await trace.waitFor();
+        await click('Exempt uses',lesson);
+        await exempt.waitFor();
       }
-      if(n>=13&&n<=14){
+      if(n===14){
         const [clue, count] = {
-          13: ['The covered refrigerant is still there', 1],
           14: ['The reclaimer processes it to the required purity', 3],
         }[n];
         const comparison=lesson.getByRole('list',{name:'Worked comparison'});
