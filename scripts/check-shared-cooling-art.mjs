@@ -207,6 +207,32 @@ try {
       await button(markCheck,'Equipment nameplate').tap();
       await markCheck.getByText('That’s right.').waitFor();
       await button(markCheck,'Back to reel').tap();
+      const cylinderReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Why leave room in the tank?', exact: true }) });
+      const cylinderName = /same amount of refrigerant takes up more room when warmer/i;
+      const cylinderLabels = ['Same amount of refrigerant', 'Cooler', 'Warmer', 'Heat'];
+      const cylinder = cylinderReel.getByRole('img', { name: cylinderName });
+      await checkArt(cylinder, cylinderLabels);
+      assert(await cylinder.evaluate(svg => {
+        const levels = [...svg.querySelectorAll('[data-expansion-level]')];
+        const rail = svg.closest('article')?.querySelector('.kelvin-reel-card-actions')?.getBoundingClientRect();
+        const a = levels[0]?.getBoundingClientRect();
+        const b = levels[1]?.getBoundingClientRect();
+        return levels.length === 2 && b.top < a.top - 3 &&
+          [...svg.querySelectorAll('text')].every(node => {
+            const r = node.getBoundingClientRect();
+            return !rail || r.right <= rail.left || r.left >= rail.right || r.bottom <= rail.top || r.top >= rail.bottom;
+          });
+      }));
+      if (process.env.ART_CAPTURE) await cylinder.screenshot({ path: `/tmp/kelvin-expansion-${width}-${contrast}.png` });
+      await button(cylinderReel,'Diagram').tap();
+      const cylinderSheet = page.getByRole('dialog',{name:'Study diagram',exact:true});
+      await checkArt(cylinderSheet.getByRole('img',{name:cylinderName}),cylinderLabels);
+      await button(cylinderSheet,'Close Study diagram').tap();
+      await button(cylinderReel,'Check yourself').tap();
+      const tankCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /Why should a recovery cylinder never be filled to the brim/ }) });
+      await button(tankCheck,'The liquid needs room to expand when it warms').tap();
+      await tankCheck.getByText('That’s right.').waitFor();
+      await button(tankCheck,'Back to reel').tap();
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

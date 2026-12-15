@@ -45,7 +45,7 @@ export const ILLUSTRATIONS = {
   c14_2: ['Recover. Recycle. Reclaim.', 'Three different jobs: recovery collects refrigerant; recycling cleans it for equipment of the same owner; reclamation reprocesses it and verifies it meets the purity specification.', 'three', green],
   c15_1: ['A climbing reading and a plateau are clues, not proof.', 'Standing vacuum trend in microns over time. A continuing rise can suggest a leak. A rise that levels off can suggest moisture. The trend alone does not confirm the cause.', 'vacuum', cool],
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A red service mark warns of flammability. The separate equipment nameplate identifies the refrigerant.', 'stripe', warm],
-  c16_1: ['Leave expansion room. Check with a scale.', 'A cutaway cylinder leaves space above the liquid. Its weight is read on a scale.', 'tank', cool],
+  c16_1: ['Leave expansion room. Check with a scale.', 'The same amount of refrigerant takes up more room when warmer, leaving less space above the liquid in the recovery cylinder.', 'tank', cool],
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],
   c14_recover: ['Collect before cleaning.', recoveryFlow, 'recovery', green],
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],

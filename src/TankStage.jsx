@@ -1,5 +1,6 @@
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useState } from 'react';
+import { CYLINDER_BODY, CYLINDER_COLLAR } from './recoveryCylinderGeometry.js';
 
 const MOTION = 'kelvin-motion-mechanism';
 const BUTTON = 'kelvin-choice-press min-h-11 min-w-0 justify-center rounded-full px-3 py-2 kelvin-type-label';
@@ -7,7 +8,6 @@ const TARE = 16;
 const DEMO_CAPACITY = 25;
 const CUTAWAY = 'M152 89H228V193Q215 206 195 206H152Z';
 const fillHeight = percent => 205 - percent * 1.15;
-const CYLINDER = 'M130 60H190C214 60 231 79 231 101V175C231 197 213 210 196 210H124C107 210 89 197 89 175V101C89 79 106 60 130 60Z';
 
 function RecoveryDrawing({ T, fill }) {
   const id = useId().replace(/:/g, '');
@@ -25,17 +25,17 @@ function RecoveryDrawing({ T, fill }) {
   return (
     <svg viewBox="0 0 320 238" className="block h-auto w-full" role="img" aria-label={`Recovery cylinder cutaway: ${fill} percent full, float ${cutoff ? 'at shutoff' : 'below shutoff'}`}>
       <defs>
-        <clipPath id={`${id}-tank`}><path d={CYLINDER}/></clipPath>
+        <clipPath id={`${id}-tank`}><path d={CYLINDER_BODY}/></clipPath>
         <clipPath id={`${id}-cutaway`}><path d={CUTAWAY}/></clipPath>
         <linearGradient id={`${id}-steel`} x2="1" y2="0">
           <stop stopColor={T.dark ? '#64748B' : '#A7B3C2'}/><stop offset=".37" stopColor="#DCE2EA"/><stop offset=".72" stopColor="#CBD5E1"/><stop offset="1" stopColor="#94A3B8"/>
         </linearGradient>
       </defs>
       <ellipse cx="160" cy="218" rx="100" ry="10" fill="#000" opacity={T.dark ? '.36' : '.1'}/>
-      <path d="M120 60V38Q120 24 134 24H186Q200 24 200 38V60H184V40H136V60Z" fill="#FACC15"/>
+      <path d={CYLINDER_COLLAR} fill="#FACC15"/>
       <rect x="148" y="42" width="24" height="22" rx="5" fill={housing}/>
       <rect x="137" y="42" width="46" height="7" rx="3.5" fill={cutoff ? '#DC2626' : '#15803D'} className={MOTION}/>
-      <path d={CYLINDER} fill={`url(#${id}-steel)`}/>
+      <path d={CYLINDER_BODY} fill={`url(#${id}-steel)`}/>
       <g clipPath={`url(#${id}-tank)`}>
         <rect x="89" y="60" width="142" height="29" fill="#FACC15"/>
         <path d={CUTAWAY} fill={housing}/>
@@ -72,14 +72,14 @@ function DisposableDrawing({ T, a2l, turning, animate }) {
   return (
     <svg viewBox="0 0 320 238" className="block h-auto w-full" role="img" aria-label={a2l ? 'A2L disposable cylinder: red stripe, spring-loaded relief valve, typically quarter-inch left-hand threads' : 'Typical A1 disposable cylinder: rupture disc and right-hand threads'}>
       <defs>
-        <clipPath id={`${id}-body`}><path d={CYLINDER}/></clipPath>
+        <clipPath id={`${id}-body`}><path d={CYLINDER_BODY}/></clipPath>
         <linearGradient id={`${id}-metal`} x2="1" y2="0">
           <stop stopColor="#94A3B8"/><stop offset=".4" stopColor="#E5E7EB"/><stop offset=".8" stopColor="#CBD5E1"/><stop offset="1" stopColor="#94A3B8"/>
         </linearGradient>
       </defs>
       <path d="M128 60V36Q128 26 138 26H181Q191 26 191 36V60H179V39H140V60Z" fill={color}/>
       <ellipse cx="160" cy="218" rx="94" ry="10" fill="#000" opacity={T.dark ? '.36' : '.1'}/>
-      <path d={CYLINDER} fill={`url(#${id}-metal)`} className={MOTION}/>
+      <path d={CYLINDER_BODY} fill={`url(#${id}-metal)`} className={MOTION}/>
       <g clipPath={`url(#${id}-body)`}>
         <path d="M93 101Q159 113 228 101" fill="none" stroke={accent} strokeWidth={a2l ? 12 : 0} className={MOTION}/>
       </g>

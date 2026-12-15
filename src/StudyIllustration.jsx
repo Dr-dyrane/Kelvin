@@ -5,6 +5,7 @@ import { TP_ROWS } from './studyPtRows.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
 import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
+import { CYLINDER_BODY, CYLINDER_COLLAR } from './recoveryCylinderGeometry.js';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
@@ -578,6 +579,30 @@ function StandingVacuumPreview() {
   </g>;
 }
 
+function CylinderExpansionPreview() {
+  const id = useId();
+  return <g data-cylinder-expansion="" aria-hidden="true">
+    <defs><clipPath id={id}><path d={CYLINDER_BODY} /></clipPath></defs>
+    <VignetteLabel x={128} y={14} small>Same amount of refrigerant</VignetteLabel>
+    {[[71, 157, 'Cooler'], [185, 121, 'Warmer']].map(([x, level, label]) => <g key={label}>
+      <g transform={`translate(${x} 23) scale(.31) translate(-160 -24)`} strokeWidth="6">
+        <path d={CYLINDER_COLLAR} fill={gold} fillOpacity=".85" stroke="none" />
+        <rect x="149" y="40" width="22" height="21" rx="5" fill={neutral} stroke="none" />
+        <path d={CYLINDER_BODY} fill={neutral} fillOpacity=".1" stroke={neutral} strokeOpacity=".46" />
+        <g clipPath={`url(#${id})`}>
+          <rect data-expansion-level={label.toLowerCase()} x="89" y={level} width="142" height="100" fill={cool} fillOpacity=".4" stroke="none" />
+          <path d={`M89 ${level}H231`} stroke={cool} />
+          <path d="M89 68H231" stroke={gold} strokeWidth="13" strokeOpacity=".78" />
+        </g>
+      </g>
+      <VignetteLabel x={x} y={94}>{label}</VignetteLabel>
+    </g>)}
+    <path d="M104 52h45" stroke={gold} />
+    <Arrow x={150} y={52} color={gold} />
+    <VignetteLabel x={127} y={41} small>Heat</VignetteLabel>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -625,13 +650,7 @@ function Panel({ kind, tone, compact }) {
     </>;
     case 'three': return <ThreeRefrigerantJobsPreview />;
     case 'vacuum': return <StandingVacuumPreview />;
-    case 'tank': return <>
-      <Bottle x={120} y={50} color={tone} size={.9} tank/>
-      <path d="M111 53h18" stroke={gold} strokeDasharray="3 4"/>
-      <path d="M102 71H138l9 16H93Z" fill={neutral} fillOpacity=".08" stroke={neutral}/>
-      <rect x="109" y="77" width="22" height="7" rx="2" fill={green} fillOpacity=".24" stroke={green}/>
-      <path d="M151 34h18m-18 15h18m-9-15v15" stroke={gold}/>
-    </>;
+    case 'tank': return <CylinderExpansionPreview />;
     case 'threads': return <><path d="M63 51h49v17H63Zm83 0h49v17h-49Z" opacity=".6"/><path d="M75 51v17m11-17v17m11-17v17m60-17v17m11-17v17m11-17v17"/><path d="M64 38q23-31 48 0" stroke={cool}/><Arrow x={112} y={38} turn={42} color={cool}/><path d="M195 38q-23-31-48 0" stroke={warm}/><Arrow x={147} y={38} turn={138} color={warm}/><path d="M183 52.5h10v14h-10Z" fill={warm} stroke="none"/></>;
     case 'equipment': return <><rect x="46" y="16" width="44" height="67" rx="8" stroke={cool}/><path d="M46 41h44m-34-9v-7m0 24v9" stroke={cool}/><rect x="141" y="34" width="70" height="49" rx="11" stroke={purple}/><circle cx="164" cy="59" r="13" stroke={purple}/><path d="M164 51v16m-8-8h16m11-16v32m10-32v32m10-29v26" stroke={purple}/></>;
     case 'scores': return <>{[36, 83, 130, 177].map(x => <g key={x} transform={`translate(${x} 25)`} stroke={tone}><rect width="41" height="50" rx="8" fill={tone} fillOpacity=".08"/><text x="20.5" y="30" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">18</text></g>)}</>;
