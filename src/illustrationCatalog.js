@@ -36,7 +36,7 @@ export const ILLUSTRATIONS = {
   c11_1: ['A blend can start and finish boiling at different temperatures.', 'Temperature glide at the same pressure: the first vapor bubble forms at the bubble point; the last drop of liquid boils off at the dew point.', 'blend', purple],
   c11_2: ['Match your pipe to the right column.', 'Blend P/T chart: use the bubble-point value for liquid-line subcooling and the dew-point value for vapor-line superheat.', 'states', cool],
   c12_1: ['Same temperature doesn’t mean same pressure.', `At ${SATURATION_COMPARISON_F}°F, the ESCO chart lists different saturation pressures: ${SATURATION_COMPARISON.map(({ gas, label }) => gas + ' is ' + label).join('; ')}.`, 'compareSaturation', purple],
-  c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Moisture approaches an open oil bottle but cannot enter the capped bottle.', 'oil', gold],
+  c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Same POE oil in two bottles: the open bottle can absorb moisture from humid air without any spill. A cap limits exposure.', 'oil', gold],
   c13_1: ['Collect the gas before the appliance is scrapped.', 'An old fridge feeds a recovery cylinder through a hose.', 'recovery', green],
   c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
   c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],

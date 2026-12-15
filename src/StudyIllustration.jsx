@@ -425,6 +425,36 @@ function SameTempPressurePreview() {
   </g>;
 }
 
+function OilMoisturePreview() {
+  return <g aria-hidden="true" data-oil-moisture-preview="">
+    <g strokeWidth="1.4">
+      <rect x="15" y="21" width="100" height="78" rx="12" fill={cool} fillOpacity=".09" stroke={cool} strokeOpacity=".55" />
+      <rect x="124" y="21" width="100" height="78" rx="12" fill={gold} fillOpacity=".09" stroke={gold} strokeOpacity=".55" />
+      <g data-open-oil=""><Bottle x={65} y={52} color={gold} size={.68} capped={false} tank /></g>
+      <g data-capped-oil=""><Bottle x={174} y={52} color={gold} size={.68} tank /></g>
+      <g fill={cool} stroke="none">
+        <circle cx="45" cy="35" r="1.3" />
+        <circle cx="50" cy="31" r="1.4" />
+        <circle cx="55" cy="28" r="1.3" />
+        <circle cx="65" cy="40" r="1.2" />
+        <circle cx="64" cy="47" r="1.4" />
+        <circle cx="67" cy="53" r="1.3" />
+      </g>
+    </g>
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="119.5" y="15" fontSize="11.5" fontWeight="650">Same POE oil</text>
+      <g fontSize="11.5" fontWeight="650">
+        <text x="65" y="79">Open</text>
+        <text x="174" y="79">Capped</text>
+      </g>
+      <g fontSize="9.7" opacity=".88">
+        <text x="65" y="94">Absorbs moisture</text>
+        <text x="174" y="94">Limits exposure</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -456,7 +486,7 @@ function Panel({ kind, tone, compact }) {
     case 'blend': return <BlendGlidePreview />;
     case 'states': return <BlendColumnPreview />;
     case 'compareSaturation': return <SameTempPressurePreview />;
-    case 'oil': return <><Bottle x={77} y={62} color={gold} size={.76} capped={false} tank/><Bottle x={178} y={62} color={gold} size={.76} tank/><Drop x={77} y={19} size={.45}/><path d="M155 14h46" stroke={cool}/><Drop x={178} y={7} size={.36}/></>;
+    case 'oil': return <OilMoisturePreview />;
     case 'recovery': return <><rect x="31" y="18" width="66" height="62" rx="10" stroke={cool}/><path d="M31 40h66m-50-7v-8m0 25v16" stroke={cool}/><path d="M97 58h48q20 0 20-20h16" stroke={green}/><Arrow x={181} y={38} color={green}/><Bottle x={207} y={57} color={green} size={.8} tank/></>;
     case 'vent': return <><path d="M34 25h55l38 25h48M34 75h55l38-25" stroke={cool}/><Arrow x={175} y={50} color={cool}/><circle cx="205" cy="50" r="23" stroke={warm}/><path d="m189 67 33-34" stroke={warm}/></>;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;

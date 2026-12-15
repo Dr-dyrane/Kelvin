@@ -220,3 +220,13 @@ P/T reference](https://escostrapifiles.blob.core.windows.net/uploads/TP_Chart_09
 pipe readings, equipment limits or charging targets. The accessible
 description reads both values; chapter wording, audio, guided cutoff
 example and chart remain unchanged.
+
+## POE oil: open versus capped (v414)
+
+Chapter 12’s shared illustration compares the same POE oil in matching
+containers. The open bottle sees moisture in the air; a cap limits that
+exposure. Small humidity markers replace the large water drops so the
+art no longer suggests there must be a spill or that dryness can be
+judged by sight. [Copeland’s application guide](https://media.copeland.com/0256c76b-d827-416f-a2c7-b16b0103bbaf/C060227_0515_0716_E_AGL_RefScroll_Summit_FULL_1.pdf#page=30)
+describes POE’s moisture absorption on exposure to ambient air. The
+worked example, narration, assessments and charts are unchanged.

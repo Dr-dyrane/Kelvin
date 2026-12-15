@@ -145,6 +145,11 @@ try {
       await checkArt(shelf, shelfLabels);
       assert.equal(await shelf.locator('[data-same-temp-pressure-preview]').count(), 1);
       if (process.env.ART_CAPTURE) await shelf.screenshot({ path: `/tmp/kelvin-saturation-comparison-${width}-${contrast}.png` });
+      const oil = feed.getByRole('img', { name: /Same POE oil in two bottles/ });
+      await checkArt(oil, ['Same POE oil', 'Open', 'Capped', 'Absorbs moisture', 'Limits exposure']);
+      assert.equal(await oil.locator('[data-open-oil] path').count(), 2);
+      assert.equal(await oil.locator('[data-capped-oil] path').count(), 3);
+      if (process.env.ART_CAPTURE) await oil.screenshot({ path: `/tmp/kelvin-oil-moisture-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {
