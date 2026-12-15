@@ -233,6 +233,26 @@ try {
       await button(tankCheck,'The liquid needs room to expand when it warms').tap();
       await tankCheck.getByText('That’s right.').waitFor();
       await button(tankCheck,'Back to reel').tap();
+      const gasReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Warmer gas, same space', exact: true }) });
+      const gasName = /same amount of ideal gas takes up the same volume/i;
+      const fixedLabels = ['Same gas amount and volume', '300 K', '100 kPa', '330 K', '110 kPa'];
+      const gasArt = gasReel.getByRole('img', { name: gasName });
+      await checkArt(gasArt, fixedLabels);
+      await gasReel.getByText(/absolute pressure rises by 10%/).waitFor();
+      if (process.env.ART_CAPTURE) await gasArt.screenshot({ path: `/tmp/kelvin-fixed-volume-${width}-${contrast}.png` });
+      await button(gasReel,'Diagram').tap();
+      const gasSheet = page.getByRole('dialog',{name:'Study diagram',exact:true});
+      await checkArt(gasSheet.getByRole('img',{name:gasName}),fixedLabels);
+      await button(gasSheet,'Close Study diagram').tap();
+      const priorScore = await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1'));
+      await button(gasReel,'Check yourself').tap();
+      const gasCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /^Now the same amount of ideal gas/ }) });
+      await button(gasCheck,'It rises by 10%').tap();
+      await gasCheck.getByText(/temperature and volume factors cancel/).waitFor();
+      await button(gasCheck,'It stays the same').tap();
+      await gasCheck.getByText('That’s right.').waitFor();
+      assert.equal(await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1')),priorScore);
+      await button(gasCheck,'Back to reel').tap();
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

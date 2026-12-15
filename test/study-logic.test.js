@@ -51,7 +51,7 @@ test('Lab belongs to Path without adding a fourth primary tab', () => {
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {
   const feed = selectReelFeed('All', []);
   assert.equal(feed[0].beat.num, 2);
-  assert.equal(feed.filter((x) => x.type === 'beat').length, 52);
+  assert.equal(feed.filter((x) => x.type === 'beat').length, 53);
   assert.equal(feed.filter((x) => x.type === 'gate').length, 13);
   for (let i = 4; i < feed.length; i += 5) assert.equal(feed[i].type, 'gate');
   assert.equal(selectReelFeed('Saved', [feed[0].beat.id])[0].beat.id, feed[0].beat.id);

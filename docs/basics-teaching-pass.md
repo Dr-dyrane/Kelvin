@@ -461,3 +461,15 @@ Kelvin tab or Lab tool. The workspace is session-local; a fresh app launch,
 lesson example and Reel still begin with their own defaults. The ESCO
 reference, assessment chart, scoring and service-worker progress storage
 are unchanged.
+
+### Same gas, different boundary (v433)
+
+Drill 43 tests a rigid chamber. The new Chapter 6 Reel explains one worked
+example in that setting (300 K to 330 K, 100 to 110 kPa absolute), then
+asks what changes if the container grows by the same proportion as the
+absolute temperature. The fixed-amount ideal-gas ratio (pressure proportional
+to temperature divided by volume) gives no change when the factors cancel.
+[OpenStax Chemistry §9.2](https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law)
+supports both factors. The visual reuses the gauge glyph, not a saturation
+chart. These are simulation readings; the Reel does not change Proctor,
+the drill bank, scored lessons or existing Reel cadence.

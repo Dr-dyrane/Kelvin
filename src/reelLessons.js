@@ -121,6 +121,12 @@ const lessons = [
     'Assume no heat enters through the metering device. What supplies the energy for the first bubbles after the pressure drops?',
     ['The refrigerant itself','Room air at the indoor coil','The metal valve creates energy'],
     'Some refrigerant boils as the pressure drops. It takes energy from the remaining liquid and cools it. That liquid can then boil as it absorbs room heat in the coil.'],
+  ['warm-gas-fixed-volume',6,'c6_fixed_volume',
+    'Warmer gas, same space', 'The sealed chamber stays the same size. When its gas warms from 300 K to 330 K, absolute pressure rises by 10% too: 100 to 110 kPa.',
+    'Pressure at fixed volume', 'For a fixed amount of ideal gas in a rigid chamber, absolute pressure follows absolute temperature. At 300 K and 100 kPa absolute, warming to 330 K gives 100 × 330 ÷ 300 = 110 kPa absolute.',
+    'Now the same amount of ideal gas warms by 10% on the kelvin scale and its chamber expands by 10%. What happens to absolute pressure?',
+    ['It stays the same','It rises by 10%','It drops by 10%'],
+    'The warming would raise pressure in a rigid chamber, but here the volume also grows. With the same gas amount, the temperature and volume factors cancel: 1.10 ÷ 1.10 = 1.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {

@@ -603,12 +603,28 @@ function CylinderExpansionPreview() {
   </g>;
 }
 
+function FixedVolumePreview() {
+  return <g data-fixed-volume-preview="" aria-hidden="true">
+    <VignetteLabel x={128} y={13} small>Same gas amount and volume</VignetteLabel>
+    {[[64, '300 K', '100 kPa', -36], [191, '330 K', '110 kPa', 10]].map(([x, temp, pressure, angle]) =>
+      <g key={temp}>
+        <rect x={x - 37} y="24" width="74" height="51" rx="13" stroke={neutral} strokeOpacity=".4" fill={cool} fillOpacity=".08" />
+        <Dial x={x} y={45} angle={angle} color={cool} size={.53} />
+        <VignetteLabel x={x} y={69} small>{temp}</VignetteLabel>
+        <VignetteLabel x={x} y={92}>{pressure}</VignetteLabel>
+      </g>)}
+    <path d="M109 48h36" stroke={gold} />
+    <Arrow x={145} y={48} color={gold} />
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
     case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;
+    case 'fixedVolume': return <FixedVolumePreview />;
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
     case 'clamp': return <GaugeAndClampPreview />;
