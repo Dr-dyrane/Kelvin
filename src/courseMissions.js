@@ -1,3 +1,4 @@
+export const CHART_CLAMP_READINGS = Object.freeze({ chart: 45, clamp: 55 });
 // Original transfer and recall cases. A mission uses a different example to
 // teach, to check application, and to test recall. None is an exam-bank item.
 const caseOf = (prompt, options, answer, why) => ({ prompt, options, answer, why });
@@ -124,7 +125,7 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   ch6: {
     title: 'Chart vs. clamp',
     setup: 'R-32 chart: 45°F. Suction-line clamp: 55°F.',
-    result: '55°F − 45°F = 10°F of superheat',
+    result: `${CHART_CLAMP_READINGS.clamp}°F − ${CHART_CLAMP_READINGS.chart}°F = ${CHART_CLAMP_READINGS.clamp - CHART_CLAMP_READINGS.chart}°F of superheat`,
     why: 'The chart gives saturation temperature; the clamp gives the actual pipe temperature. Higher pressure raises the saturation temperature for the same refrigerant, like water in a pressure cooker.',
   },
   ch7: {

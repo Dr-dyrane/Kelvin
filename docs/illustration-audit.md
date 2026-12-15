@@ -293,3 +293,7 @@ and gauge StudyFigure, narration, and assessments are unchanged.
 ## Chapter 2 same weight, different equipment (v441)
 - The shared preview now reuses the existing window-unit and split-system cutaways. The illustrated units each hold four pounds; the visible distinction is a factory-sealed loop versus lines connected on site, not cabinet size.
 - [40 CFR §82.152](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152) combines factory manufacture, charging, hermetic sealing and a charge of five pounds or less. This schematic compares two examples; it does not assign a certification from appearance or show an installation procedure. No change to the live equipment sorter or question rules.
+
+## Chapter 6 · Chart vs. clamp (v455)
+- The worked example previously gave both temperatures as text. Learners can now select the chart reading or the clamp measurement and see its marker highlighted on the same comparison. The 10°F gap is visible without tapping; this is not a second P/T lookup or chart dataset.
+- The 45°F saturation example and 55°F suction-line measurement retain the existing worked answer. Selections do not write progress, and practice and static previews are unchanged.

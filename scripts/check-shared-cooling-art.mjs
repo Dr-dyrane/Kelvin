@@ -66,6 +66,21 @@ try {
       if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-pressure-${width}-${contrast}.png` });
       await button(pressure, 'See the example').tap();
       await pressure.getByText('55°F − 45°F = 10°F of superheat').waitFor();
+      const chartChoice = pressure.getByRole('button', { name: /R-32 chart.*45°F/ });
+      const clampChoice = pressure.getByRole('button', { name: /Pipe clamp.*55°F/ });
+      const widths = await Promise.all([chartChoice.boundingBox(), clampChoice.boundingBox()]);
+      assert(widths.every(box => box && box.height >= 44));
+      await chartChoice.press('Enter');
+      assert.equal(await chartChoice.getAttribute('aria-pressed'), 'true');
+      await pressure.getByText(/Look up that pressure for R-32/).waitFor();
+      await clampChoice.tap();
+      assert.equal(await chartChoice.getAttribute('aria-pressed'), 'false');
+      assert.equal(await clampChoice.getAttribute('aria-pressed'), 'true');
+      assert.equal(await pressure.locator('[data-reading-point="clamp"][data-active="true"]').count(), 1);
+      await pressure.getByText(/actual pipe temperature, not a value from the chart/).waitFor();
+      await pressure.getByText('55°F − 45°F = 10°F of superheat').waitFor();
+      assert(await pressure.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+
       await button(pressure, 'Save and close').tap();
       await pressure.waitFor({ state: 'hidden' });
       await button(page, /^Chapter 8:/).first().tap();

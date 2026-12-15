@@ -1,3 +1,4 @@
+import ChartClampExample from './ChartClampExample.jsx';
 import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
 import LessonContext from './LessonContext.jsx';
@@ -152,10 +153,12 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
                   <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{workedExample.title}</h2>
-                  <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.setup}</p>
+                  {chapter.id !== 'ch6' && <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.setup}</p>}
                 </header>
-                <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>
-                <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
+                {chapter.id === 'ch6' ? <ChartClampExample T={T} example={workedExample} /> : <>
+                  <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>
+                  <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
+                </>}
               </section>
               : <div className="kelvin-course-intro">
                 <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'} />
