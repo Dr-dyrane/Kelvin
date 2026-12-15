@@ -81,6 +81,19 @@ try {
       await insets();
       const feed = page.getByRole('region', { name: 'Reels', exact: true });
       await checkArt(feed.getByRole('img', { name: description }).first());
+      const sections = feed.getByRole('img',{name:/Four separate closed-book sections/});
+      await checkArt(sections,['Pass each section','Core','Type I','Type II','Type III','Closed-book cutoff']);
+      assert.deepEqual(await sections.locator('[data-score-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scoreSection)),
+        ['Core','Type I','Type II','Type III']);
+      assert.equal(await sections.getByText('18/25',{exact:true}).count(),4);
+      assert(await sections.evaluate(svg => [...svg.querySelectorAll('text')].every(text => {
+        const b = text.getBoundingClientRect();
+        return [...svg.closest('article').querySelectorAll('.kelvin-reel-card-actions button svg')].every(icon => {
+          const a = icon.getBoundingClientRect();
+          return b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom;
+        });
+      })));
+      if (process.env.ART_CAPTURE) await sections.screenshot({ path: `/tmp/kelvin-section-scores-${width}-${contrast}.png` });
       const pressureReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Think pressure cooker', exact: true }) });
       await checkArt(pressureReel.getByRole('img', { name: saturation }), axes);
       const manifoldReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Two dials, two jobs', exact: true }) });

@@ -2,6 +2,7 @@ import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION, SATURATION_COMPARISON, SATURATION_COMPARISON_F } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
+import { PASS_MARK, PER_SECTION, SECTIONS } from './universalExam.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import { ManifoldPressurePreview } from './ManifoldStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
@@ -632,6 +633,18 @@ function RefrigerantWeightPreview() {
   </g>;
 }
 
+function SectionScorePreview({ tone }) {
+  return <g data-section-score-preview="" aria-hidden="true">
+    <VignetteLabel x={128} y={18}>Pass each section</VignetteLabel>
+    {SECTIONS.map((name, i) => <g key={name} data-score-section={name}>
+      <rect x={39 + i * 45} y="31" width="43" height="48" rx="9" fill={tone} fillOpacity=".10" stroke={tone} strokeOpacity=".22" />
+      <VignetteLabel x={60.5 + i * 45} y={48} small>{name}</VignetteLabel>
+      <text x={60.5 + i * 45} y="69" textAnchor="middle" fill={neutral} stroke="none" fontSize="13.5" fontWeight="650">{PASS_MARK}/{PER_SECTION}</text>
+    </g>)}
+    <VignetteLabel x={128} y={95} small>Closed-book cutoff</VignetteLabel>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -684,7 +697,7 @@ function Panel({ kind, tone, compact }) {
     case 'tank': return <CylinderExpansionPreview />;
     case 'threads': return <><path d="M63 51h49v17H63Zm83 0h49v17h-49Z" opacity=".6"/><path d="M75 51v17m11-17v17m11-17v17m60-17v17m11-17v17m11-17v17"/><path d="M64 38q23-31 48 0" stroke={cool}/><Arrow x={112} y={38} turn={42} color={cool}/><path d="M195 38q-23-31-48 0" stroke={warm}/><Arrow x={147} y={38} turn={138} color={warm}/><path d="M183 52.5h10v14h-10Z" fill={warm} stroke="none"/></>;
     case 'equipment': return <><rect x="46" y="16" width="44" height="67" rx="8" stroke={cool}/><path d="M46 41h44m-34-9v-7m0 24v9" stroke={cool}/><rect x="141" y="34" width="70" height="49" rx="11" stroke={purple}/><circle cx="164" cy="59" r="13" stroke={purple}/><path d="M164 51v16m-8-8h16m11-16v32m10-32v32m10-29v26" stroke={purple}/></>;
-    case 'scores': return <>{[36, 83, 130, 177].map(x => <g key={x} transform={`translate(${x} 25)`} stroke={tone}><rect width="41" height="50" rx="8" fill={tone} fillOpacity=".08"/><text x="20.5" y="30" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">18</text></g>)}</>;
+    case 'scores': return <SectionScorePreview tone={tone} />;
     case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;
     case 'pack': return <><Card x={28} y={27} color={cool}/><rect x="108" y="17" width="45" height="65" rx="9" stroke={cool}/><path d="M118 28h25v12h-25Zm0 22h3m8 0h3m8 0h3m-25 10h3m8 0h3m8 0h3" stroke={cool}/><rect x="180" y="15" width="34" height="67" rx="8" opacity=".65"/><path d="m188 64 18-31" stroke={warm}/></>;
     case 'badge': return <><Card x={70} y={19} color={cool}/><circle cx="158" cy="61" r="19" stroke={green} fill={green} fillOpacity=".1"/><path d="m150 61 6 6 10-12" stroke={green}/></>;

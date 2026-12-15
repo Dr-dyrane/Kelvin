@@ -285,3 +285,7 @@ and gauge StudyFigure, narration, and assessments are unchanged.
 ## Chapter 7 manifold preview (v435)
 - The opening Chapter 7 visual labels Low side and High side. It reuses the same gauge faces as the interactive Figure 3, omitting the center service hose and small units from this compact orientation picture. Applied to existing Reels, the story and practice preview; no new measurements or hookup steps.
 - The [Yellow Jacket P51/YJACK reference](https://yellowjacket.com/wp-content/uploads/2022/05/YJACK-Manual-RevC-2022-5.pdf#page=15) corroborates the blue low/red high convention in its instrument example. The compact picture does not rely on color or imply the needles show a pressure setpoint. Figure 3 controls, table values, feedback and question keys are unchanged.
+
+## Chapter 3 independent section scores (v438)
+- The shared preview now names Core and Types I–III and prints 18/25 on each card, instead of four bare 18s. The label specifies the closed-book cutoff; it does not imply every learner must take all four sections.
+- [ESCO’s manual explanation](https://www.escogroup.org/documents/608pm/files/assets/basic-html/page4.html) describes the 18-of-25 threshold for each closed-book Universal section. The art uses Kelvin’s existing section names, question count and pass mark without changing any exam logic, answer key or results.
