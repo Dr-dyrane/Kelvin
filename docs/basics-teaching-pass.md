@@ -481,3 +481,14 @@ erases the learner’s selection and explanation. State is kept only for the
 current app session; choosing Back to reel and reopening the check starts
 a new attempt. Manual notes still return to their original Reel action.
 Questions, scoring, lesson progress and Proctor are unchanged.
+
+### Separate vapor pressure from refrigerant weight (v436)
+
+After a miss on Drill 42, My Study explains why two-phase equilibrium
+pressure does not measure the amount in a vessel. The worked example
+subtracts tare from gross weight; the optional transfer uses two vessels
+with different tare weights, one with higher gross weight but less
+refrigerant. The [DOE thermodynamics handbook](https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Thermo/doe_htff_v1.pdf#page=59)
+supports the saturation distinction. The weighing example is hypothetical,
+not a charging method or fill target. Only a correct follow-up clears
+the exact miss; no score, Proctor or existing question changes.

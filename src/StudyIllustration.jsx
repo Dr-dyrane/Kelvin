@@ -619,6 +619,19 @@ function FixedVolumePreview() {
   </g>;
 }
 
+function RefrigerantWeightPreview() {
+  return <g data-net-weight-preview="" aria-hidden="true">
+    <g transform="translate(56 13) scale(.32) translate(-160 -24)" strokeWidth="6">
+      <path d={CYLINDER_COLLAR} fill={gold} stroke="none" />
+      <path d={CYLINDER_BODY} fill={cool} fillOpacity=".18" stroke={cool} />
+    </g>
+    <rect x="26" y="74" width="60" height="14" rx="5" fill={neutral} fillOpacity=".12" stroke={neutral} strokeOpacity=".45" />
+    <path d="M47 81h18" stroke={cool} />
+    <text x="165" y="50" fill={neutral} stroke="none" fontSize="21" fontWeight="650" textAnchor="middle">12 − 8 = 4 lb</text>
+    <VignetteLabel x={165} y={72} small>Total − empty</VignetteLabel>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -626,6 +639,7 @@ function Panel({ kind, tone, compact }) {
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;
     case 'fixedVolume': return <FixedVolumePreview />;
+    case 'netWeight': return <RefrigerantWeightPreview />;
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;

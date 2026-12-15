@@ -81,6 +81,11 @@ export const QUICK_REVIEW = {
     'Two idealized units release the same heat outdoors. The compressor in Unit A adds less energy than the one in Unit B. Which unit must remove more heat from indoors?',
     ['Unit A','Unit B'], 0,
     'The outdoor totals match. If Unit A adds less compressor energy, more of the heat it releases outdoors came from indoors.'),
+  42: review('Pressure is not a refrigerant weight', 'c6_net_weight',
+    'At the same temperature, two vessels can have the same saturation pressure but hold different amounts. Subtract the empty vessel weight (tare) from the total: 12 lb − 8 lb = 4 lb of refrigerant.',
+    'Two sealed lab vessels hold the same pure refrigerant at the same steady temperature, with liquid and vapor in both. Vessel A weighs 16 lb total and 9 lb empty. Vessel B weighs 18 lb total and 12 lb empty. Which holds more refrigerant?',
+    ['Vessel A','Vessel B'], 0,
+    'Vessel A holds 16 − 9 = 7 lb. Vessel B holds 18 − 12 = 6 lb. The heavier vessel can hold less refrigerant, and the matching pressures cannot distinguish the amounts.'),
 };
 
 export const quickReviewFor = id => QUICK_REVIEW[Number(id.slice('core-case-'.length))];

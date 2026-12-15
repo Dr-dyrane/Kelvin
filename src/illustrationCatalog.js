@@ -28,6 +28,7 @@ export const ILLUSTRATIONS = {
   c6_1: ['More pressure raises the boiling temperature.', 'On the same refrigerant’s saturation curve, the higher-pressure point has a higher boiling temperature. This is a trend, not a pressure or pipe-temperature reading.', 'pressure', warm],
   c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],
   c6_fixed_volume: ['Warmer gas at fixed volume has higher pressure.', 'The same amount of ideal gas takes up the same volume. At 300 K its absolute pressure is 100 kPa. At 330 K it is 110 kPa.', 'fixedVolume', cool],
+  c6_net_weight: ['Subtract the empty vessel weight.', 'A lab vessel weighs 12 pounds total and 8 pounds empty. Subtract 8 from 12 to find 4 pounds of refrigerant.', 'netWeight', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Two pressure readings on an analog manifold: the blue gauge is labeled Low side and the red gauge is labeled High side.', 'manifold', cool],
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A gauge reads pressure. A separate clamp grips the refrigerant pipe and reads its actual line temperature.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'An open hose end can release gas. A low-loss fitting closes at the disconnected end to limit what escapes.', 'fitting', purple],

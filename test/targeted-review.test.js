@@ -38,3 +38,11 @@ test('a heat-rejection miss gets a new reverse comparison, not the drill again',
   assert.equal(review.item.options[review.item.answer], 'Unit A');
   assert.notEqual(review.item.prompt, CORE_CASES.find(item => item.id === id).stem);
 });
+
+test('saturation-pressure miss leads to an independent amount comparison', () => {
+  const example = selectTargetedReview(['core-case-42']).item;
+  assert.equal(example.art, 'c6_net_weight');
+  assert.equal(example.options[example.answer], 'Vessel A');
+  assert.match(example.why, /7 lb.*6 lb/);
+  assert.equal(selectTargetedReview([]), null);
+});
