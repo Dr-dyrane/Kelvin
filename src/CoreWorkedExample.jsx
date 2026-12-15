@@ -270,6 +270,31 @@ export function FocusedOzoneComparison({ T, lens }) {
   </section>;
 }
 
+export function FocusedSafetyComparison({ T, lens, page }) {
+  const id = useId();
+  const example = EXAMPLES.ch10;
+  const sameLetter = page === 1;
+  const rows = [example.rows[0], example.rows[sameLetter ? 1 : 2]];
+  return <section aria-labelledby={id} className="kelvin-study-flow">
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">{sameLetter ? 'A1 vs. A2L' : 'A1 vs. B1'}</h2>
+    <ul aria-label="Worked comparison" className={`grid gap-3 rounded-xl p-3 ${T.well}`}>
+      {rows.map(([gas, toxicity, flame]) => <li key={gas} className="kelvin-type-caption">
+        <span className="kelvin-weight-medium">{gas}</span>{' · '}
+        <span className={T.sub}>{sameLetter ? flame : toxicity}</span>
+      </li>)}
+    </ul>
+    <p className={`kelvin-type-caption ${T.sub}`}>{sameLetter
+      ? 'Same toxicity class. Different flammability.'
+      : 'Same flammability class. Different toxicity.'}</p>
+    {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>The letter is the toxicity class. The number or number-and-letter group is the flammability class.</p>}
+    {page === 2 && <>
+      <p className={`kelvin-type-caption ${T.sub}`}>Use the nameplate to identify which refrigerant the equipment takes.</p>
+      <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
+        href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
+    </>}
+  </section>;
+}
+
 export function OzoneReactionExample({ T, lens, focused = false }) {
   const id = useId();
   const exam = lens === 'exam';

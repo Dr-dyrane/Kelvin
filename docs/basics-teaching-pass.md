@@ -133,3 +133,15 @@ References: [DOE heat transfer handbook](https://www.energy.gov/ehss/articles/do
 and [OpenStax radiation](https://openstax.org/books/college-physics-2e/pages/14-7-radiation).
 Search for “sunlight warms a concrete floor.” No changes to the existing
 drills, Reels, Quick Round, exam bank or Proctor.
+
+### Core Chapter 10: read the two safety-code parts (v381)
+
+The long three-refrigerant comparison formerly preceded the practice CTA.
+After the illustrated explanation, two focused examples each hold one part
+of the code constant: A1 vs. A2L for different flammability, and A1 vs. B1
+for different toxicity. The examples use the existing R-134a, R-32 and R-123
+assignments. [ASHRAE Standard 34 safety classifications](https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations)
+describe relative toxicity and standardized flame testing, not compatibility.
+The existing source link, Explore tools, Learn/Exam, questions, scoring and
+saved answers are retained. A learner who closes during a comparison returns
+to that comparison; a preexisting practice draft still resumes in practice.

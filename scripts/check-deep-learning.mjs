@@ -107,19 +107,36 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
             && el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
         }),'Comparison action is tappable without scrolling');
       }
-      if(n===9||n===10){
+      if(n===9){
         const comparison=lesson.getByRole('list',{name:'Worked comparison'});
-        assert.equal(await comparison.getByRole('listitem').count(),n===10?3:2);
-        if(n===10){
-          const legacy= comparison.getByRole('listitem').filter({hasText:'R-123 · B1'});
-          await legacy.getByText('B: higher toxicity',{exact:true}).waitFor();
-          await legacy.getByText('1: no flame spread in the test',{exact:true}).waitFor();
-          await comparison.getByRole('listitem').filter({hasText:'R-134a · A1'}).getByText('1: no flame spread in the test',{exact:true}).waitFor();
-        }
-        const keyFact=comparison.getByText(n===9?'Still traps heat':'2L: flame can spread slowly',{exact:true});
+        assert.equal(await comparison.getByRole('listitem').count(),2);
+        const keyFact=comparison.getByText('Still traps heat',{exact:true});
         await keyFact.waitFor();
-        if(n===9) assert(await aboveLessonFold(keyFact),'Both gases can be read before scrolling');
+        assert(await aboveLessonFold(keyFact),'Both gases can be read before scrolling');
         await fit(lesson,id+' worked comparison');
+      }
+      if(n===10){
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
+        assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
+        await click('Compare codes',lesson);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 6');
+        const comparison=lesson.getByRole('list',{name:'Worked comparison'});
+        assert.equal(await comparison.getByRole('listitem').count(),2);
+        const low=comparison.getByText('2L: flame can spread slowly',{exact:true});
+        await low.waitFor();
+        assert(await aboveLessonFold(low),'Both flammability rows fit without scrolling');
+        await click('A vs. B',lesson);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 3 of 6');
+        const high=comparison.getByText('B: higher toxicity',{exact:true});
+        await high.waitFor();
+        assert(await aboveLessonFold(high),'Both toxicity rows fit without scrolling');
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await lesson.getByRole('heading',{name:'A1 vs. B1',exact:true}).waitFor();
+        await click('Previous example',lesson);
+        await lesson.getByRole('heading',{name:'A1 vs. A2L',exact:true}).waitFor();
+        await click('A vs. B',lesson);
       }
       if(n===9){
         await click('Chlorine cycle',lesson);

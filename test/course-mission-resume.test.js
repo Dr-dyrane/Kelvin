@@ -25,6 +25,8 @@ test('focused example pages survive backup without changing assessment step IDs'
   assert.equal(courseTeachingPage('ch5', 2), 0);
   assert.equal(courseTeachingPage('ch9', 2), 2);
   assert.equal(courseTeachingPage('ch9', 3), 0);
+  assert.equal(courseTeachingPage('ch10', 2), 2);
+  assert.equal(courseMissionDisplayStep('ch10', 2, true), 5);
   assert.equal(courseMissionDisplayStep('ch5', 0, false, 1), 1);
   assert.equal(courseMissionDisplayStep('ch5', 0, true), 2);
   assert.equal(courseMissionDisplayStep('ch5', 2, true), 4);
