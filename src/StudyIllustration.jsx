@@ -552,6 +552,31 @@ function ThreeRefrigerantJobsPreview() {
   </g>;
 }
 
+function StandingVacuumPreview() {
+  return <g aria-hidden="true" data-standing-vacuum-preview="">
+    <rect x="16" y="18" width="105" height="68" rx="10" fill={cool} fillOpacity=".07" stroke="none" />
+    <path d="M25 22v56h89" stroke={neutral} opacity=".48" strokeWidth="1.4" />
+    <path d="M25 36h89m-89 20h89" stroke={neutral} opacity=".12" strokeWidth="1" />
+    <path d="M30 73C52 63 63 59 78 59h31" stroke={cool} strokeWidth="2.9" />
+    <path d="M30 73C54 61 82 42 109 25" stroke={warm} strokeWidth="2.9" strokeDasharray="4.5 4" />
+    <path d="M131 23h11" stroke={warm} strokeWidth="2.5" strokeDasharray="3 2" />
+    <path d="M131 58h11" stroke={cool} strokeWidth="2.5" />
+    <g fill={neutral} stroke="none">
+      <text x="25" y="14" fontSize="10.5">Microns</text>
+      <text x="107" y="96" textAnchor="end" fontSize="10.5">Time</text>
+      <g fontSize="11.4" fontWeight="650">
+        <text x="148" y="27">Keeps rising</text>
+        <text x="148" y="62">Levels off</text>
+      </g>
+      <g fontSize="10" opacity=".88">
+        <text x="131" y="43">Possible leak</text>
+        <text x="131" y="78">Possible moisture</text>
+        <text x="131" y="96">Clues, not proof</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -598,21 +623,7 @@ function Panel({ kind, tone, compact }) {
       <text x="168" y="64" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">1</text>
     </>;
     case 'three': return <ThreeRefrigerantJobsPreview />;
-    case 'vacuum': return <>
-      <path d="M23 17v65h209" opacity=".45"/>
-      <path d="M23 37h209m-209 23h209" opacity=".12"/>
-      <path d="M33 75C62 66 86 56 115 56h107" stroke={cool} strokeWidth="3"/>
-      <path d="M47 69 208 17" stroke={warm} strokeDasharray="6 5" strokeWidth="3"/>
-      <circle cx="222" cy="56" r="3.5" fill={cool} stroke="none"/>
-      <Arrow x={208} y={17} turn={-18} color={warm}/>
-      <Arrow x={231} y={82} color={neutral}/>
-      {!compact && <>
-        <VignetteLabel x={31} y={14} align="start" small>Microns</VignetteLabel>
-        <VignetteLabel x={227} y={15} small>Leak</VignetteLabel>
-        <VignetteLabel x={225} y={70} align="end" small>Moisture</VignetteLabel>
-        <VignetteLabel x={218} y={96} small>Time</VignetteLabel>
-      </>}
-    </>;
+    case 'vacuum': return <StandingVacuumPreview />;
     case 'stripe': return <><path d="M34 35h146v26H34a13 13 0 1 1 0-26Z" opacity=".65"/><path d="M93 36.5h19v23H93Z" fill={warm} stroke="none"/><Flame x={207} y={44} size={.75}/></>;
     case 'tank': return <>
       <Bottle x={120} y={50} color={tone} size={.9} tank/>

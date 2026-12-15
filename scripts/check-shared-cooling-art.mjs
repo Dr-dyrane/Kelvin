@@ -174,6 +174,13 @@ try {
       await checkArt(jobs, ['Three different jobs', 'Recover', 'Recycle', 'Reclaim', 'Collect', 'Clean for reuse', 'Verify purity']);
       assert.equal(await jobs.locator('[data-job]').count(), 3);
       if (process.env.ART_CAPTURE) await jobs.screenshot({ path: `/tmp/kelvin-three-jobs-${width}-${contrast}.png` });
+      const trend = feed.getByRole('img', { name: /Standing vacuum trend in microns/ });
+      assert.equal(await trend.count(), 2);
+      for (const svg of await trend.all()) {
+        await checkArt(svg, ['Microns', 'Time', 'Keeps rising', 'Possible leak', 'Levels off', 'Possible moisture', 'Clues, not proof']);
+        assert.equal(await svg.locator('[data-standing-vacuum-preview]').count(), 1);
+      }
+      if (process.env.ART_CAPTURE) await trend.first().screenshot({ path: `/tmp/kelvin-standing-vacuum-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

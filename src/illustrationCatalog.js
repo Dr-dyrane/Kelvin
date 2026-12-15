@@ -43,7 +43,7 @@ export const ILLUSTRATIONS = {
   c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Adding nitrogen leaves regulated refrigerant in the mixture. Mixing alone does not make intentional venting legal.', 'vent', warm],
   c14_1: ['Record what you recovered and where it went.', 'A checked receipt shows the handoff from recovery to the next handler.', 'receipt', green],
   c14_2: ['Recover. Recycle. Reclaim.', 'Three different jobs: recovery collects refrigerant; recycling cleans it for equipment of the same owner; reclamation reprocesses it and verifies it meets the purity specification.', 'three', green],
-  c15_1: ['Moisture: pressure can level off. A leak keeps climbing.', 'As time moves right, the solid line rises and levels off; the dashed line keeps climbing.', 'vacuum', cool],
+  c15_1: ['A climbing reading and a plateau are clues, not proof.', 'Standing vacuum trend in microns over time. A continuing rise can suggest a leak. A rise that levels off can suggest moisture. The trend alone does not confirm the cause.', 'vacuum', cool],
   c15_2: ['A red service-tube stripe warns of flammable refrigerant.', 'A thick red stripe on a short tube beside a warning flame.', 'stripe', warm],
   c16_1: ['Leave expansion room. Check with a scale.', 'A cutaway cylinder leaves space above the liquid. Its weight is read on a scale.', 'tank', cool],
   c16_2: ['Some red-striped fittings tighten to the left.', 'Two threaded fittings with arrows that turn in opposite directions.', 'threads', warm],

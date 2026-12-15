@@ -263,3 +263,13 @@ recovery must go through every later job; the new comparison does not.
 Read alongside the existing same-owner example and the [EPA definitions](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants).
 The storage, equipment label and disposal examples retain their own art.
 Existing wording, narration, questions and scoring are unchanged.
+
+## Standing vacuum is a clue, not a diagnosis (v426)
+
+The shared Chapter 15 preview keeps the time and microns axes and
+pairs the solid leveling curve and dashed rising curve with plain
+labels. The labels say **possible** moisture and **possible** leak.
+No time, micron threshold, procedure, or leak location is inferred.
+[Fieldpiece’s vacuum-gauge guidance](https://www.fieldpiece.com/news-articles/want-to-pull-a-better-vacuum-start-by-learning-how-to-correctly-use-your-vacuum-gauge/)
+describes several causes of changing readings. The interactive pump
+and gauge StudyFigure, narration, and assessments are unchanged.
