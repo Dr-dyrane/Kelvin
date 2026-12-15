@@ -209,3 +209,14 @@ columns and line states, not just a bubble and a drop. It is a visual
 reference, not a table of pressures, a substitute for confirming the
 refrigerant, or a charging procedure. Compare the [Honeywell blend guide](https://www.honeywell-refrigerants.com/europe/wp-content/uploads/2014/06/Technology-Issues-Regarding-Refrigerant-Blends-April-2014.pdf#page=4).
 The separate temperature-glide image and all chart values stay unchanged.
+
+## The same temperature does not mean the same pressure (v410)
+
+Chapter 12’s “Same warm shelf” artwork replaces two unlabeled dials
+with matched chart cards. Both start at 70°F: R-134a is 71.1 psig and
+R-22 is 121 psig. Both values are read from the existing [ESCO 2026
+P/T reference](https://escostrapifiles.blob.core.windows.net/uploads/TP_Chart_091026_ce050d44c5.pdf)
+(pp. 1–2), not a second dataset. These are saturation pressures, not
+pipe readings, equipment limits or charging targets. The accessible
+description reads both values; chapter wording, audio, guided cutoff
+example and chart remain unchanged.

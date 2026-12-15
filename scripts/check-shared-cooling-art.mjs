@@ -140,6 +140,11 @@ try {
       await dewCheck.getByText('That’s right.').waitFor();
       await button(dewCheck, 'Back to reel').tap();
       await dewReel.getByRole('heading', { name: 'Which number goes with vapor?' }).waitFor();
+      const shelf = feed.getByRole('img', { name: /At 70°F, the ESCO chart lists different saturation pressures/ });
+      const shelfLabels = ['Both at 70°F', 'Saturation pressure', 'R-134a', 'R-22', '71.1 psig', '121 psig'];
+      await checkArt(shelf, shelfLabels);
+      assert.equal(await shelf.locator('[data-same-temp-pressure-preview]').count(), 1);
+      if (process.env.ART_CAPTURE) await shelf.screenshot({ path: `/tmp/kelvin-saturation-comparison-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

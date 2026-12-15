@@ -1,6 +1,6 @@
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { useId } from 'react';
-import { illustrationFor, MISSION_ILLUSTRATION } from './illustrationCatalog.js';
+import { illustrationFor, MISSION_ILLUSTRATION, SATURATION_COMPARISON, SATURATION_COMPARISON_F } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
@@ -404,6 +404,27 @@ function BlendColumnPreview() {
   </g>;
 }
 
+function SameTempPressurePreview() {
+  return <g aria-hidden="true" data-same-temp-pressure-preview="">
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="119.5" y="16" fontSize="12" fontWeight="650">Both at {SATURATION_COMPARISON_F}°F</text>
+      <text x="119.5" y="33" fontSize="10.5" opacity=".88">Saturation pressure</text>
+    </g>
+    {SATURATION_COMPARISON.map(({ gas, label }, i) => {
+      const x = i === 0 ? 65 : 174;
+      const tone = i === 0 ? cool : purple;
+      return <g key={gas}>
+        <rect x={x - 43} y="42" width="86" height="53" rx="12" fill={tone} fillOpacity=".12"
+          stroke={tone} strokeWidth="1.3" strokeOpacity=".58" />
+        <g textAnchor="middle" fill={neutral} stroke="none">
+          <text x={x} y="60" fontSize="11.5" fontWeight="600">{gas}</text>
+          <text x={x} y="83" fontSize="15" fontWeight="670" className="tabular-nums">{label}</text>
+        </g>
+      </g>;
+    })}
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -434,7 +455,7 @@ function Panel({ kind, tone, compact }) {
     case 'grill': return <RefrigerantSourcePreview />;
     case 'blend': return <BlendGlidePreview />;
     case 'states': return <BlendColumnPreview />;
-    case 'shelf': return <><Bottle x={72} y={54} color={tone} size={.83}/><Bottle x={184} y={54} color={tone} size={.83}/><Dial x={104} y={43} angle={-52} color={cool} size={.58}/><Dial x={152} y={43} angle={65} color={warm} size={.58}/><path d="M38 77h180" stroke={neutral} opacity=".5"/></>;
+    case 'compareSaturation': return <SameTempPressurePreview />;
     case 'oil': return <><Bottle x={77} y={62} color={gold} size={.76} capped={false} tank/><Bottle x={178} y={62} color={gold} size={.76} tank/><Drop x={77} y={19} size={.45}/><path d="M155 14h46" stroke={cool}/><Drop x={178} y={7} size={.36}/></>;
     case 'recovery': return <><rect x="31" y="18" width="66" height="62" rx="10" stroke={cool}/><path d="M31 40h66m-50-7v-8m0 25v16" stroke={cool}/><path d="M97 58h48q20 0 20-20h16" stroke={green}/><Arrow x={181} y={38} color={green}/><Bottle x={207} y={57} color={green} size={.8} tank/></>;
     case 'vent': return <><path d="M34 25h55l38 25h48M34 75h55l38-25" stroke={cool}/><Arrow x={175} y={50} color={cool}/><circle cx="205" cy="50" r="23" stroke={warm}/><path d="m189 67 33-34" stroke={warm}/></>;

@@ -1,8 +1,16 @@
+import { ptReferenceRows } from './ptReferenceSeries.js';
+
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
 const gold = 'var(--kelvin-amber-soft-ink)';
 const green = 'var(--kelvin-emerald-data)';
 const purple = 'var(--kelvin-violet-data)';
+
+export const SATURATION_COMPARISON_F = 70;
+export const SATURATION_COMPARISON = ['R-134a', 'R-22'].map(gas => ({
+  gas,
+  label: ptReferenceRows(gas).find(row => row.temp === SATURATION_COMPARISON_F).readings[0].reading.label,
+}));
 
 // Captions bridge the picture to the idea, without replacing exam wording.
 export const ILLUSTRATIONS = {
@@ -27,7 +35,7 @@ export const ILLUSTRATIONS = {
   c10_2: ['Use the refrigerant on the label, not grill fuel.', 'Grill fuel is not refrigerant-grade. A cylinder marked R-290 represents refrigerant-grade propane. Use it only in equipment designed and labeled for R-290.', 'grill', warm],
   c11_1: ['A blend can start and finish boiling at different temperatures.', 'Temperature glide at the same pressure: the first vapor bubble forms at the bubble point; the last drop of liquid boils off at the dew point.', 'blend', purple],
   c11_2: ['Match your pipe to the right column.', 'Blend P/T chart: use the bubble-point value for liquid-line subcooling and the dew-point value for vapor-line superheat.', 'states', cool],
-  c12_1: ['Same temperature doesn’t mean same pressure.', 'Two bottles on one shelf show different gauge readings.', 'shelf', purple],
+  c12_1: ['Same temperature doesn’t mean same pressure.', `At ${SATURATION_COMPARISON_F}°F, the ESCO chart lists different saturation pressures: ${SATURATION_COMPARISON.map(({ gas, label }) => gas + ' is ' + label).join('; ')}.`, 'compareSaturation', purple],
   c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Moisture approaches an open oil bottle but cannot enter the capped bottle.', 'oil', gold],
   c13_1: ['Collect the gas before the appliance is scrapped.', 'An old fridge feeds a recovery cylinder through a hose.', 'recovery', green],
   c13_2: ['Adding nitrogen doesn’t make venting okay.', 'Two gas streams combine, but releasing the mix is still crossed out.', 'vent', warm],
