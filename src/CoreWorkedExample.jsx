@@ -83,10 +83,17 @@ export function ShippingMarkRecall({ T }) {
   </section>;
 }
 
+export function FocusedServiceExample({ T, lens, page }) {
+  if (page === 2) return <LeakLocationExample T={T} lens={lens} />;
+  if (page === 3) return <ServiceMarkExample T={T} lens={lens} />;
+  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} focused />;
+}
+
 function ServiceMarkExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">Read the red marking</h3>
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Read the red marking</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Red warns of flammability. Read the nameplate for refrigerant identity.</p>
     <ServiceMarkDiagram T={T} />
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'In manual Figure 12, the red marking on the process tube extends at least one inch in each direction from the service connection. It warns of flammable refrigerant.'
@@ -107,8 +114,9 @@ export function ServiceMarkRecall({ T }) {
 function LeakLocationExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">A clue isn’t a location</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>The vacuum reading keeps rising after the system is isolated. That can point to a leak, but it can’t tell you which joint is leaking. In this example, a compatible detector narrows the search and bubbles at one fitting show the leak’s location.</p>
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">A clue isn’t a location</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>A rising reading can suggest a leak, but doesn’t locate it.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>After isolation, the reading keeps rising. In this example, a compatible detector narrows the search and bubbles at one fitting show the leak’s location.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'Standing pressure or vacuum decay alone is not a leak inspection under Section 608. Use a location-capable method as specified by the equipment manufacturer.'
       : 'The gauge gives you a clue. A test that can find the exact spot gives you a location. Use only methods and detectors the equipment maker approves for that refrigerant, especially when it can catch fire.'}</p>
@@ -329,14 +337,16 @@ export function OzoneReactionRecall({ T }) {
   </section>;
 }
 
-export default function CoreWorkedExample({ chapterId, lens, T }) {
+export default function CoreWorkedExample({ chapterId, lens, T, focused = false }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
   if (!example) return null;
+  const Heading = focused ? 'h2' : 'h3';
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <>
-  <section className={`kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
-    <h3 id={id} className="kelvin-type-headline">{example.title}</h3>
+  <section className={focused ? "kelvin-study-flow min-w-0" : `kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
+    <Heading id={id} className={focused ? "kelvin-type-title kelvin-weight-medium" : "kelvin-type-headline"}>{example.title}</Heading>
+    {focused && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>A vacuum trend is a clue, not proof.</p>}
     {example.illustration && <CoreBenchArt chapterId={chapterId} revealed />}
     <ul className="space-y-2" aria-label="Worked comparison">
       {example.rows.map(([gas, ...facts]) => <li key={gas} className={`rounded-xl p-3 ${T.well}`}>
@@ -353,8 +363,6 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
       href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
-  {chapterId === 'ch15' && <ServiceMarkExample T={T} lens={lens} />}
-  {chapterId === 'ch15' && <LeakLocationExample T={T} lens={lens} />}
   {chapterId === 'ch16' && <ShippingMarkExample T={T} />}
   </>;
 }

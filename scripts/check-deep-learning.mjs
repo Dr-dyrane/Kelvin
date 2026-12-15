@@ -265,13 +265,38 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await rule.waitFor();
       }
       if(n===15){
-        await lesson.getByRole('region',{name:'A clue isn’t a location'}).getByText(/bubbles at one fitting show the leak’s location/).waitFor();
-        assert.equal(await button('Check your leak answer',lesson).count(),0);
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        await click('Vacuum trends',lesson);
+        const trend=lesson.getByText('A vacuum trend is a clue, not proof.');
+        await trend.waitFor();
+        assert(await aboveLessonFold(trend),'The trend clue is visible before scrolling');
+        const worked=lesson.getByRole('region',{name:'Watch what the line does next'});
+        assert.equal(await worked.getByRole('img').count(),1);
+        assert.equal(await worked.getByRole('listitem').count(),2);
+        await worked.getByText('Check for a possible leak.',{exact:false}).waitFor();
+        await click('Locate the leak',lesson);
+        const locator=lesson.getByText('A rising reading can suggest a leak, but doesn’t locate it.');
+        await locator.waitFor();
+        assert(await aboveLessonFold(locator),'The leak clue is visible before scrolling');
+        await lesson.getByText(/bubbles at one fitting show the leak’s location/).waitFor();
+        await click('Red marking',lesson);
         const marking=lesson.getByRole('region',{name:'Read the red marking'});
+        const clue=marking.getByText(/Red warns of flammability/);
+        await clue.waitFor();
+        assert(await aboveLessonFold(clue),'The marking clue is visible before scrolling');
         await marking.getByRole('img',{name:/one inch in each direction/}).waitFor();
         await marking.getByText(/Read the equipment nameplate/).waitFor();
         assert.equal(await marking.locator('[data-diagram-part]').count(),0);
         assert.equal(await button('Check your marking answer',lesson).count(),0);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 4 of 7');
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await clue.waitFor();
+        await click('Previous example',lesson);
+        await locator.waitFor();
+        await click('Red marking',lesson);
+        await clue.waitFor();
       }
       if(n===16){
         const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
@@ -281,11 +306,11 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await shipping.getByText(/Division 2.2 means nonflammable gas/).waitFor();
         assert.equal(await button('Check your cylinder answer',lesson).count(),0);
       }
-      if(n===15||n===16){
-        const worked=lesson.getByRole('region',{name:n===15?'Watch what the line does next':'Read the label and the scale'});
+      if(n===16){
+        const worked=lesson.getByRole('region',{name:'Read the label and the scale'});
         assert.equal(await worked.getByRole('img').count(),1);
         assert.equal(await worked.getByRole('listitem').count(),2);
-        await worked.getByText(n===15?'Check for a possible leak.':'It is 1 lb over the limit',{exact:false}).waitFor();
+        await worked.getByText('It is 1 lb over the limit',{exact:false}).waitFor();
         await fit(lesson,id+' worked visual');
       }
       if(n>=5&&n<=8) await click('See the example',lesson);

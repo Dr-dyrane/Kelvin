@@ -244,3 +244,11 @@ page opens on the distinction, with a fixed action to keep moving. EPA links
 and the same-owner example remain. Back and close/resume preserve the exact
 example and the original practice answers. Classic, narration and scoring
 are unchanged.
+
+### Core Chapter 15: separate three service clues (v394)
+
+Vacuum trend, leak location, and red service marks now each have their own
+teaching page. The existing vacuum graph, location example, Figure 12
+schematic, pressure-limit caution and sources remain. Each page leads with
+what the clue can or cannot tell you. The existing practice follows the
+examples; exact resume, Back, narration, Classic, and scoring are unchanged.
