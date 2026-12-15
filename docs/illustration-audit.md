@@ -281,3 +281,7 @@ and gauge StudyFigure, narration, and assessments are unchanged.
 ## Chapter 16 expansion space (v432)
 - The Path, practice and Reel thumbnail use the Lab’s recovery-cylinder silhouette to compare a cooler and a warmer state with the same amount of refrigerant. The warmer liquid takes up more volume, and the gap above it gets smaller. The Reel’s Diagram opens that same visual instead of the separate cylinder-identification material.
 - The two levels are qualitative, not fill targets or scale readings. [EPA’s HFC phasedown assessment, p. 75 of the PDF](https://www.epa.gov/system/files/documents/2022-07/RIA%20for%20Phasing%20Down%20Production%20and%20Consumption%20of%20Hydrofluorocarbons%20%28HFCs%29.pdf#page=75) supports reserving expansion space. No change to lab controls, shipping figures, question keys or scoring.
+
+## Chapter 7 manifold preview (v435)
+- The opening Chapter 7 visual labels Low side and High side. It reuses the same gauge faces as the interactive Figure 3, omitting the center service hose and small units from this compact orientation picture. Applied to existing Reels, the story and practice preview; no new measurements or hookup steps.
+- The [Yellow Jacket P51/YJACK reference](https://yellowjacket.com/wp-content/uploads/2022/05/YJACK-Manual-RevC-2022-5.pdf#page=15) corroborates the blue low/red high convention in its instrument example. The compact picture does not rely on color or imply the needles show a pressure setpoint. Figure 3 controls, table values, feedback and question keys are unchanged.

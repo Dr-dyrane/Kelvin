@@ -11,7 +11,7 @@ const HOSES = [
   'M185 126v54',
 ];
 
-function Dial({ x, tone, high, active }) {
+function Dial({ x, tone, high, active, showUnits = true }) {
   return <g transform={`translate(${x} 63)`}>
     {active && <circle r="42" fill={tone} opacity=".22" />}
     <circle r="37" fill={tone} />
@@ -20,7 +20,23 @@ function Dial({ x, tone, high, active }) {
       <path key={angle} d={i % 5 === 0 ? 'M0-28v7' : 'M0-28v4'} transform={`rotate(${angle})`} stroke="#FFF" strokeWidth="1.8" opacity={i % 5 === 0 ? '1' : '.68'} />)}
     <path d="M0 4v-23" transform={`rotate(${high ? 38 : -43})`} fill="none" stroke="#FFF" strokeWidth="2.7" strokeLinecap="round" />
     <circle r="3.4" fill="#FFF" />
-    <text y="17" textAnchor="middle" fill="#FFF" fontSize="10.5" fontWeight="650">{high ? 'psig' : 'psig / in. Hg'}</text>
+    {showUnits && <text y="17" textAnchor="middle" fill="#FFF" fontSize="10.5" fontWeight="650">{high ? 'psig' : 'psig / in. Hg'}</text>}
+  </g>;
+}
+
+export function ManifoldPressurePreview() {
+  return <g data-manifold-pressure-preview="" aria-hidden="true">
+    <text x="128" y="14" textAnchor="middle" fill={SUB} stroke="none" fontSize="12">Two pressure readings</text>
+    <path d="M88 60v13m80-13v13" fill="none" stroke={SUB} strokeOpacity=".68" strokeWidth="3" />
+    <rect x="68" y="70" width="120" height="11" rx="5.5" fill={INK} fillOpacity=".16" stroke="none" />
+    <circle cx="88" cy="75.5" r="3.6" fill={BLUE} stroke="none" />
+    <circle cx="168" cy="75.5" r="3.6" fill={RED} stroke="none" />
+    {[[88, BLUE, 'Low side'], [168, RED, 'High side']].map(([x, tone, label], i) => <g key={label}>
+      <g transform={`translate(${x} 44) scale(.59) translate(0 -63)`}>
+        <Dial x={0} tone={tone} high={i === 1} showUnits={false} />
+      </g>
+      <text x={x} y="95" textAnchor="middle" fill={INK} stroke="none" fontSize="15" fontWeight="650">{label}</text>
+    </g>)}
   </g>;
 }
 

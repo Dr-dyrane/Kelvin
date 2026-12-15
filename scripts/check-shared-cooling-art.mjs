@@ -83,6 +83,18 @@ try {
       await checkArt(feed.getByRole('img', { name: description }).first());
       const pressureReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Think pressure cooker', exact: true }) });
       await checkArt(pressureReel.getByRole('img', { name: saturation }), axes);
+      const manifoldReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Two dials, two jobs', exact: true }) });
+      const manifold = manifoldReel.getByRole('img', { name: /Two pressure readings on an analog manifold/ });
+      await checkArt(manifold, ['Two pressure readings', 'Low side', 'High side']);
+      assert.equal(await manifold.locator('[data-manifold-pressure-preview]').count(), 1);
+      assert(await manifold.evaluate(svg => {
+        const rail = svg.closest('article').querySelector('.kelvin-reel-card-actions').getBoundingClientRect();
+        return [...svg.querySelectorAll('text')].every(node => {
+          const b = node.getBoundingClientRect();
+          return b.right <= rail.left || b.left >= rail.right || b.bottom <= rail.top || b.top >= rail.bottom;
+        });
+      }));
+      if (process.env.ART_CAPTURE) await manifold.screenshot({ path: `/tmp/kelvin-manifold-preview-${width}-${contrast}.png` });
       const meteringName = /High-pressure liquid enters the metering device/;
       const meterLabels = ['Metering device', 'Liquid', 'Liquid + vapor', 'High pressure', 'Low pressure'];
       for (const title of ['A drop in pressure', 'Where pressure falls', 'Why bubbles appear before the coil']) {

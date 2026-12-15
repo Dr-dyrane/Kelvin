@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION, SATURATION_COMPARISON, SATURATION_COMPARISON_F } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
+import { ManifoldPressurePreview } from './ManifoldStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
 import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
 import { CYLINDER_BODY, CYLINDER_COLLAR } from './recoveryCylinderGeometry.js';
@@ -626,7 +627,7 @@ function Panel({ kind, tone, compact }) {
     case 'pressure': return <SaturationTrendPreview />;
     case 'fixedVolume': return <FixedVolumePreview />;
     case 'table': return <PressureLookup compact={compact} />;
-    case 'manifold': return <><Dial x={79} y={30} color={cool} size={.8} angle={-48}/><Dial x={177} y={30} color={warm} size={.8}/><path d="M79 49.2V56m98-6.8V56" stroke={neutral}/><rect x="67" y="56" width="122" height="12" rx="5" stroke={neutral}/><path d="M79 68v15" stroke={cool}/><path d="M177 68v15" stroke={warm}/><path d="M128 68v20" stroke={gold}/></>;
+    case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;
     case 'fitting': return <LowLossFittingPreview />;
     case 'fine': return <VacuumGaugePreview />;
