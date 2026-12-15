@@ -273,3 +273,7 @@ No time, micron threshold, procedure, or leak location is inferred.
 [Fieldpiece’s vacuum-gauge guidance](https://www.fieldpiece.com/news-articles/want-to-pull-a-better-vacuum-start-by-learning-how-to-correctly-use-your-vacuum-gauge/)
 describes several causes of changing readings. The interactive pump
 and gauge StudyFigure, narration, and assessments are unchanged.
+
+## Chapter 15 service warning and nameplate preview (v429)
+- The Reel and Study diagram now use the same equipment-and-tube artwork as the Chapter 15 worked example. The preview labels the red service mark as a flammability warning and the separate nameplate as the refrigerant ID. It avoids dimensions because the worked example already shows the specific Figure 12 mark; the same art does not make the dimensions universal.
+- Source: [EPA SNAP Rule 26, p. 50492](https://www.govinfo.gov/content/pkg/FR-2024-06-13/pdf/2024-11690.pdf#page=83) supports the warning meaning for covered equipment. The nameplate cue refers to the specified refrigerant, not proof of what was charged in the field. No change to the interactive Figure 12, checks, or scoring.

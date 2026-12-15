@@ -4,6 +4,7 @@ import { illustrationFor, MISSION_ILLUSTRATION, SATURATION_COMPARISON, SATURATIO
 import { TP_ROWS } from './studyPtRows.js';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
+import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
 
 const cool = 'var(--kelvin-blue-data)';
 const warm = 'var(--kelvin-red-cue)';
@@ -624,7 +625,6 @@ function Panel({ kind, tone, compact }) {
     </>;
     case 'three': return <ThreeRefrigerantJobsPreview />;
     case 'vacuum': return <StandingVacuumPreview />;
-    case 'stripe': return <><path d="M34 35h146v26H34a13 13 0 1 1 0-26Z" opacity=".65"/><path d="M93 36.5h19v23H93Z" fill={warm} stroke="none"/><Flame x={207} y={44} size={.75}/></>;
     case 'tank': return <>
       <Bottle x={120} y={50} color={tone} size={.9} tank/>
       <path d="M111 53h18" stroke={gold} strokeDasharray="3 4"/>
@@ -650,6 +650,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   if (kind === 'heatPlot') return <RefrigerationHeatPlot phase="melt" className="kelvin-study-vignette"
     role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : description} aria-hidden={decorative || undefined} />;
   if (kind === 'vacuumPosition') return <VacuumStudyArtwork step={2} vignette dark={dark} contrast={contrast} decorative={decorative} />;
+  if (kind === 'stripe') return <ServiceMarkArtwork step={0} vignette compact={compact} dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly dark={dark} contrast={contrast} decorative={decorative} />;
   return (
     <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"

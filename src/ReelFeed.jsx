@@ -80,7 +80,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     focusQuizControl.current = false;
     (quizControl.current ?? equipmentCheck.current)?.focus({ preventScroll: true });
   }, [quiz]);
-  const staticDiagram = beat.artId === 'c5_airflow' || beat.id === 'reel-dew-for-superheat';
+  const staticDiagram = ['c5_airflow', 'c15_2'].includes(beat.artId) || beat.id === 'reel-dew-for-superheat';
   const showLive = !staticDiagram && LIVE_REEL_CHAPTERS.has(beat.num);
   const hasDiagram = staticDiagram || showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);

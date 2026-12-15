@@ -181,6 +181,32 @@ try {
         assert.equal(await svg.locator('[data-standing-vacuum-preview]').count(), 1);
       }
       if (process.env.ART_CAPTURE) await trend.first().screenshot({ path: `/tmp/kelvin-standing-vacuum-${width}-${contrast}.png` });
+      const markReel = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'A warning isn’t a gas name', exact: true }) });
+      const markName = /A red service mark warns of flammability/;
+      const markLabels = ['Service point', 'Nameplate', 'Refrigerant ID', 'Service mark', 'Flammability warning'];
+      const markArt = markReel.getByRole('img', { name: markName });
+      await checkArt(markArt, markLabels);
+      assert.equal(await markArt.locator('[data-service-mark-nameplate]').count(), 1);
+      assert.equal(await markArt.locator('[data-service-mark-red]').count(), 1);
+      assert.equal(await markArt.locator('[data-service-mark-limit]').count(), 0);
+      assert(await markArt.evaluate(el => {
+        const rail = el.closest('article')?.querySelector('.kelvin-reel-card-actions')?.getBoundingClientRect();
+        return [...el.querySelectorAll('text')].every(node => {
+          const b = node.getBoundingClientRect();
+          return b.height >= 11 && (!rail || b.right <= rail.left || b.left >= rail.right || b.bottom <= rail.top || b.top >= rail.bottom);
+        });
+      }));
+      if (process.env.ART_CAPTURE) await markArt.screenshot({ path: `/tmp/kelvin-service-mark-${width}-${contrast}.png` });
+      const diagramButton = button(markReel,'Diagram');
+      await diagramButton.tap();
+      const markSheet = page.getByRole('dialog',{name:'Study diagram',exact:true});
+      await checkArt(markSheet.getByRole('img',{name:markName}),markLabels);
+      await button(markSheet,'Close Study diagram').tap();
+      await button(markReel,'Check yourself').tap();
+      const markCheck = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /You find a red marking on a service tube/ }) });
+      await button(markCheck,'Equipment nameplate').tap();
+      await markCheck.getByText('That’s right.').waitFor();
+      await button(markCheck,'Back to reel').tap();
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {
