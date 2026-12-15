@@ -179,6 +179,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await worked.getByText(n===15?'Check for a possible leak.':'It is 1 lb over the limit',{exact:false}).waitFor();
         await fit(lesson,id+' worked visual');
       }
+      if(n>=5&&n<=8) await click('See the example',lesson);
       await click(n===9?'Try an ozone question':'Try it',lesson);
       await fit(lesson,id+' prediction');
       const phase=lesson.locator('.kelvin-lesson-scroll');
@@ -288,6 +289,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     async function classic(){
       const n=7;
       let lesson=await chapter(n);
+      if(await button('See the example',lesson).count()) await click('See the example',lesson);
       if(await button('Read the full chapter instead',lesson).count()) await click('Read the full chapter instead',lesson);
       await click('Continue',lesson);await click('Continue',lesson);
       const pairs=HUMAN_MATCHES[n-1];

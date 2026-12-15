@@ -112,6 +112,40 @@ export const COURSE_MISSIONS = Object.freeze({
       ['The sound of the compressor', 'Cylinder weight on a scale'], 1, 'The scale provides a measurement; compressor sound does not.'), 'cylinder'),
 });
 
+// The guided cooling chapters use the same sheet for reading, the example,
+// and practice. Keep these two teaching pages separate from scored step IDs.
+export const CORE_COOLING_EXAMPLES = Object.freeze({
+  ch5: {
+    title: 'Follow heat through a fridge',
+    setup: 'The fridge’s inside coil is colder than the air around it.',
+    result: 'The inside coil absorbs heat.',
+    why: 'Heat enters the refrigerant at the evaporator. The compressor keeps refrigerant circulating, and the condenser releases heat to the room. The fridge moves heat; it does not make cold.',
+  },
+  ch6: {
+    title: 'Chart vs. clamp',
+    setup: 'R-32 chart: 45°F. Suction-line clamp: 55°F.',
+    result: '55°F − 45°F = 10°F of superheat',
+    why: 'The chart gives saturation temperature; the clamp gives the actual pipe temperature. Higher pressure raises the saturation temperature for the same refrigerant, like water in a pressure cooker.',
+  },
+  ch7: {
+    title: 'What 0 psig means',
+    setup: 'Open to room air, the gauge reads 0 psig.',
+    result: '0 psig ≈ 14.7 psia at standard pressure',
+    why: 'Gauge pressure uses local air pressure as zero. Absolute pressure uses a perfect vacuum as zero. Use a clamp, not the pressure gauge, when you need the actual pipe temperature.',
+  },
+  ch8: {
+    title: 'Reading a deep vacuum',
+    setup: 'The compound gauge barely moves during drying.',
+    result: '1,000 → 500 microns',
+    why: 'The micron gauge sees the drop in absolute pressure. A lower number means a deeper vacuum. This is not an EPA recovery target or proof the system is dry.',
+  },
+});
+
+export const coreCoolingExamplePage = (id, page) => CORE_COOLING_EXAMPLES[id] && page === 1 ? 1 : 0;
+
+export const courseMissionDisplayStep = (id, step, practiceOpen, examplePage) =>
+  CORE_COOLING_EXAMPLES[id] ? (practiceOpen || step > 0 ? step + 2 : coreCoolingExamplePage(id, examplePage)) : step;
+
 export const getCourseMission = (id) => COURSE_MISSIONS[id];
 // Older drafts predate the explicit practice flag. A saved answer or later
 // step still implies that practice was open.

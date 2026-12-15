@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CORE_COOLING_EXAMPLES } from '../src/courseMissions.js';
 import { HEAT_LEARNING } from '../src/heatLearning.js';
 import { BASICS_FOCUS, BASICS_ROUTE } from '../src/refrigerationBasics.js';
 
@@ -200,8 +201,56 @@ try {
       await button(cooling, 'Save and close').tap();
       await cooling.waitFor({ state: 'hidden' });
       await page.waitForFunction(() => document.activeElement?.matches('[data-path-lesson]'));
+      for (const [id, example] of Object.entries(CORE_COOLING_EXAMPLES)) {
+        const num = id.slice(2);
+        const chapterPath = button(page, new RegExp('^Chapter ' + num + ':')).first();
+        const lesson = page.getByRole('dialog', { name: new RegExp('^Chapter ' + num + ':') });
+        const enter = async () => {
+          await chapterPath.tap();
+          await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+          await lesson.waitFor();
+        };
+        const heading = lesson.getByRole('heading', { name: example.title, exact: true });
+        const steps = lesson.getByRole('progressbar', { name: 'Lesson steps' });
+        await enter();
+        assert.equal(await steps.getAttribute('aria-valuetext'), 'Step 1 of 5');
+        assert.equal(await heading.count(), 0);
+        assert.equal(await button(lesson, 'Try it').count(), 0);
+        await button(lesson, 'See the example').tap();
+        await heading.waitFor();
+        assert.equal(await steps.getAttribute('aria-valuetext'), 'Step 2 of 5');
+        const result = lesson.getByText(example.result, { exact: true });
+        const geometry = await result.evaluate(el => {
+          const bottom = el.getBoundingClientRect().bottom;
+          const sheet = el.closest('[role="dialog"], dialog');
+          const port = sheet.querySelector('.kelvin-lesson-scroll');
+          const footer = sheet.querySelector('footer');
+          return { resultBottom: bottom, portBottom: port.getBoundingClientRect().bottom,
+            footerBottom: footer.getBoundingClientRect().bottom, viewportBottom: innerHeight,
+            scrollWidth: port.scrollWidth, clientWidth: port.clientWidth };
+        });
+        assert(geometry.resultBottom <= geometry.portBottom + 1 && geometry.footerBottom <= geometry.viewportBottom + 1
+          && geometry.scrollWidth <= geometry.clientWidth + 1,
+          'The worked result and footer are above the fold in Chapter ' + num + ': ' + JSON.stringify(geometry));
+        await button(lesson, 'Save and close').tap();
+        await lesson.waitFor({ state: 'hidden' });
+        await enter();
+        await heading.waitFor();
+        await button(lesson, 'Back to the explanation').tap();
+        await button(lesson, 'See the example').tap();
+        await button(lesson, 'Try it').tap();
+        if (num === '6') await button(lesson, 'It goes up.').tap();
+        else await lesson.locator(".kelvin-lesson-scroll").getByRole("group").first().getByRole("button").first().tap();
+        assert.equal(await steps.getAttribute('aria-valuetext'), 'Step 3 of 5');
+        await button(lesson, 'Back to the example').tap();
+        await heading.waitFor();
+        await button(lesson, 'Try it').tap();
+        assert(await button(lesson, 'Spot the clue').isEnabled(), 'Back keeps the answer');
+        await button(lesson, 'Save and close').tap();
+        await lesson.waitFor({ state: 'hidden' });
+      }
       assert.deepEqual(errors, []);
-      console.log(`PASS ${viewport.width}px: all six Basics steps, feedback, Back, resume, and targeted retry${narrow ? '; offline at 150% text with Reduce Motion' : ''}.`);
+      console.log(`PASS ${viewport.width}px: six Basics steps and four guided Core examples with Back, resume, and feedback${narrow ? '; offline at 150% text with Reduce Motion' : ''}.`);
     } finally { await context.close(); }
   }
 } finally { await browser.close(); }

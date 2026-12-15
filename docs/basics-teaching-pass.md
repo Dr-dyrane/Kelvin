@@ -82,3 +82,16 @@ A left caret goes back within the topic before moving to the previous topic;
 the existing route list still jumps to the first explanation. Closing and
 reopening resumes the current explanation, including offline. The fuller
 P/T table returns to the lesson without resetting the selected row.
+
+### Guided Core follow-through (v375)
+
+Chapters 5–8 now present their existing illustrated explanation, a separate
+worked example, and then the existing prediction, evidence and transfer
+question. Examples cover fridge heat flow, chart vs. clamp (10°F superheat),
+gauge vs. absolute zero, and the difference a micron gauge can resolve.
+The shared lesson footer stays available without scrolling through the
+example. Back, Save and close, and the Path resume card return learners to
+the same example, with original assessment step IDs and answers intact.
+The topic list still opens an explanation first. Manual notes, the full
+chapter option, the Chapter 5 heat graph, narration and closed-book Proctor
+are unchanged. This pass does not convert Classic lessons or other chapters.

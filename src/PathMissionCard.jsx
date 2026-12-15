@@ -6,7 +6,7 @@ import { RotateCcw } from 'lucide-react';
 import KelvinCoachGlyph from './KelvinCoachGlyph.jsx';
 import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
-import { getCourseMission, usesCourseMission } from './courseMissions.js';
+import { CORE_COOLING_EXAMPLES, courseMissionDisplayStep, getCourseMission, resumesCoursePractice, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { StudyBlockHeading, StudyTools, beatCopy } from './learningUI.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
@@ -75,9 +75,11 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
   const completedFirst = !recall && result?.id === FIRST_MISSION.id;
   const completedCourse = !recall && result?.courseMission;
   const transferRecall = recallChapter?.id === FIRST_MISSION.id || Boolean(getCourseMission(recallChapter?.id));
+  const practiceResume = resumesCoursePractice(draft);
+  const displayStep = course ? courseMissionDisplayStep(chapter.id, step, practiceResume, draft?.examplePage) : step;
   const pendingBeat = chapter.beats?.[step];
   const resumeTitle = draft?.kind === 'course-mission'
-    ? (step === 2 ? 'Try a new example' : step === 1 ? 'Read the explanation' : course?.title)
+    ? (step === 2 ? 'Try a new example' : step === 1 ? 'Read the explanation' : (draft.examplePage === 1 && !practiceResume ? CORE_COOLING_EXAMPLES[chapter.id]?.title : null) ?? course?.title)
     : pendingBeat?.kind === 'teach' ? beatCopy(pendingBeat, lens)[0]
     : pendingBeat?.kind === 'link' ? 'Quick match'
     : 'Practice check';
@@ -111,7 +113,7 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
           ? result.applied ? 'You spotted the clue on a new machine.' : result.needsPractice ? 'Weight alone doesn’t settle it.' : undefined
           : result.applied ? 'You solved a new case.' : result.needsPractice ? 'Try the rule again later.' : undefined} />}
       <MissionHeading T={T} identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
-        title={title} location={continuing ? `Chapter ${chapter.num} · Step ${step + 1}` : undefined} detail={subtitle} />
+        title={title} location={continuing ? `Chapter ${chapter.num} · Step ${displayStep + 1}` : undefined} detail={subtitle} />
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
       <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen} identity={recall ? "lessonReview" : undefined}>
