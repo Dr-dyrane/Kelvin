@@ -24,11 +24,11 @@ function RecoveryCylinder({ x, number, rim, body }) {
   </g>;
 }
 
-export default function RecoveryStudyArtwork({ step, dark, contrast, onSelect, activation, machineOnly = false, decorative = false }) {
+export default function RecoveryStudyArtwork({ step, dark, contrast, onSelect, activation, machineOnly = false, decorative = false, reel = false }) {
   const id = useId();
   const machine = id + '-machine', metal = id + '-metal', light = id + '-light';
   const tone = step === 1 ? amber : cool;
-  return <svg data-recovery-study-step={step} viewBox={machineOnly ? '4 10 174 135' : '0 0 340 145'}
+  return <svg data-recovery-study-step={step} viewBox={machineOnly ? (reel ? '4 10 194 135' : '4 10 174 135') : '0 0 340 145'}
     className={machineOnly ? 'kelvin-study-vignette block w-full' : 'block h-auto w-full'}
     role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : id} aria-hidden={decorative || undefined} focusable="false">
     <title id={id}>{descriptions[step]}</title>
@@ -69,7 +69,7 @@ export default function RecoveryStudyArtwork({ step, dark, contrast, onSelect, a
       <RecoveryCylinder x={208} number={1} rim="#D7A51B" body={`url(#${metal})`} />
       <RecoveryCylinder x={267} number={2} rim="#D7A51B" body={`url(#${metal})`} />
       <text x="263" y="137" {...caption}>Separate cylinders</text></>}
-      <text x="92" y="137" {...caption}>Recovery machine</text>
+      <text x={reel ? 75 : 92} y="137" {...caption}>Recovery machine</text>
       {activation > 0 && <g key={activation} pointerEvents="none" className="kelvin-gauge-reading-feedback">
         <ellipse cx={step === 0 ? '91' : step === 1 ? '132' : '263'} cy={step === 1 ? '74' : '72'}
           rx={step === 0 ? '78' : step === 1 ? '26' : '63'} ry={step === 1 ? '17' : '48'} fill={tone} opacity=".10" />

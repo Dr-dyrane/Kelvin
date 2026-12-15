@@ -239,19 +239,21 @@ function FittingEnd({ x, closed }) {
   </g>;
 }
 
-function LowLossFittingPreview() {
+function LowLossFittingPreview({ reel }) {
+  const left = reel ? 51 : 64;
+  const right = reel ? 165 : 181;
   return <g aria-hidden="true" data-low-loss-fitting-preview="">
-    <path d="M126 19v65" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <FittingEnd x={64} closed={false} />
-    <FittingEnd x={181} closed />
+    <path d={reel ? "M111 19v45" : "M126 19v65"} stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <FittingEnd x={left} closed={false} />
+    <FittingEnd x={right} closed />
     <g textAnchor="middle" stroke="none" fill={neutral}>
       <g fontSize="12.5" fontWeight="650">
-        <text x="64" y="72">Open hose end</text>
-        <text x="181" y="72">Low-loss fitting</text>
+        <text x={left} y="72">Open hose end</text>
+        <text x={right} y="72">Low-loss fitting</text>
       </g>
       <g fontSize="10.8" opacity=".88">
-        <text x="64" y="89">Gas can escape</text>
-        <text x="181" y="89">Valve closed</text>
+        <text x={left} y="89">Gas can escape</text>
+        <text x={right} y="89">Valve closed</text>
       </g>
     </g>
   </g>;
@@ -757,7 +759,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;
-    case 'fitting': return <LowLossFittingPreview />;
+    case 'fitting': return <LowLossFittingPreview reel={reel} />;
     case 'fine': return <VacuumGaugePreview />;
     case 'chlorineLoop': return [
       { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
@@ -812,11 +814,11 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   const cue = illustrationFor({ id, chapter });
   if (!cue) return null;
   const [, description, kind, tone] = cue;
-  if (kind === 'heatPlot') return <RefrigerationHeatPlot phase="melt" className="kelvin-study-vignette"
+  if (kind === 'heatPlot') return <RefrigerationHeatPlot phase="melt" reel={reel} className="kelvin-study-vignette"
     role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : description} aria-hidden={decorative || undefined} />;
-  if (kind === 'vacuumPosition') return <VacuumStudyArtwork step={2} vignette dark={dark} contrast={contrast} decorative={decorative} />;
+  if (kind === 'vacuumPosition') return <VacuumStudyArtwork step={2} vignette reel={reel} dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'stripe') return <ServiceMarkArtwork step={0} vignette compact={compact} dark={dark} contrast={contrast} decorative={decorative} />;
-  if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly dark={dark} contrast={contrast} decorative={decorative} />;
+  if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly reel={reel} dark={dark} contrast={contrast} decorative={decorative} />;
   return (
     <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"
       role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}

@@ -12,7 +12,7 @@ const titleCopy = [
 const targets = [[121,23,108,104],[6,31,105,99],[255,15,98,113]];
 const label = { fill: ink, textAnchor: 'middle', fontSize: 15, fontWeight: 650 };
 
-export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, activation, vignette = false, decorative = false }) {
+export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, activation, vignette = false, decorative = false, reel = false }) {
   const title = useId();
   const metal = title + '-metal';
   const tone = step === 1 ? amber : blue;
@@ -30,7 +30,7 @@ export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, act
       {activation > 0 && <ellipse key={activation} cx={focusCenter} cy="70" rx="53" ry="52" fill={tone} opacity=".19"
         className="kelvin-gauge-reading-feedback" pointerEvents="none" />}
       <path data-vacuum-study-pump-line d="M94 76h29" stroke={step === 1 ? amber : secondary} strokeOpacity={step === 1 || contrast ? 1 : '.67'} strokeWidth="7" strokeLinecap="round" />
-      <path data-vacuum-study-gauge-line d="M229 70h42q5 0 5-5v-6" fill="none" stroke={step === 2 ? blue : secondary} strokeOpacity={step === 2 || contrast ? 1 : '.67'} strokeWidth="4" strokeLinecap="round" />
+      <path data-vacuum-study-gauge-line d={reel ? "M229 70h10q5 0 5-5v-6" : "M229 70h42q5 0 5-5v-6"} fill="none" stroke={step === 2 ? blue : secondary} strokeOpacity={step === 2 || contrast ? 1 : '.67'} strokeWidth="4" strokeLinecap="round" />
 
       <g data-vacuum-study-instrument="pump">
         <ellipse cx="57" cy="111" rx="39" ry="6" fill={ink} opacity=".15" />
@@ -50,7 +50,7 @@ export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, act
           fill="none" stroke={blue} strokeOpacity={step === 0 || contrast ? 1 : '.73'} strokeWidth={step === 0 ? '3.6' : '2.6'} strokeLinecap="round" />
       </g>
 
-      <g data-vacuum-study-instrument="gauge">
+      <g data-vacuum-study-instrument="gauge" transform={reel ? "translate(-32 0)" : undefined}>
         <rect x="274" y="27" width="53" height="66" rx="11" fill={`url(#${metal})`} />
         <rect x="281" y="36" width="39" height="33" rx="6" fill={dark ? '#16202D' : '#EEF3F9'} />
         <text x="301" y="58" textAnchor="middle" fontSize="16" fontWeight="700" fill={blue}>µm</text>
@@ -60,11 +60,11 @@ export default function VacuumStudyArtwork({ step, dark, contrast, onSelect, act
       <g data-vacuum-study-active={step} fill="none" stroke={tone} strokeWidth="2.4" strokeLinecap="round">
         {step === 0 && <path d="M123 52q0-16 15-16h19M196 36h19q15 0 15 16" />}
         {step === 1 && <path d="M20 54q2-4 11-4h52q9 0 13 8" />}
-        {step === 2 && <path d="M269 43v-5q0-15 14-15h13m10 0h11q15 0 15 15v5" />}
+        {step === 2 && <path transform={reel ? "translate(-32 0)" : undefined} d="M269 43v-5q0-15 14-15h13m10 0h11q15 0 15 15v5" />}
       </g>
       <text x="57" y="136" {...label}>Vacuum pump</text>
-      <text x="176" y="136" {...label}>System</text>
-      <text x="301" y="136" {...label}>Micron gauge</text>
+      <text x={reel ? 160 : 176} y="136" {...label}>System</text>
+      <text x={reel ? 255 : 301} y="136" {...label}>Micron gauge</text>
       {onSelect && targets.map(([x,y,width,height], i) => <rect key={i} {...{x,y,width,height}} fill="transparent" data-diagram-part={i}
         className="cursor-pointer" onClick={() => onSelect(i)} />)}
     </g>
