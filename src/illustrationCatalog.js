@@ -19,7 +19,7 @@ export const ILLUSTRATIONS = {
   c2_2: ['Different machines, different certifications.', 'Two example air conditioners each hold four pounds. The window unit’s circuit is sealed at the factory. The split system’s circuit is connected on site.', 'equipment', cool],
   c3_1: ['Aim for 18 right in each section you take.', 'Four separate closed-book sections: Core, Type I, Type II, and Type III. The first passing score is 18 out of 25 for each section taken.', 'scores', purple],
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
-  c4_1: ['ID and calculator. Phone away.', 'A photo ID and a simple calculator sit beside a crossed-out phone.', 'pack', cool],
+  c4_1: ['ID and calculator. Phone away.', 'Closed-book check-in example: photo ID and a simple four-function calculator; put the phone away and follow the proctor’s directions.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
   c5_1: ['An AC carries heat from indoors to outdoors.', 'Clockwise refrigerant loop: compressor, condenser, metering device, evaporator, then back to the compressor. Heat enters at the evaporator and leaves at the condenser.', 'cycle', warm],
   c5_2: ['Drop the pressure and some liquid turns to vapor.', 'High-pressure liquid enters the metering device. Pressure falls; some liquid flashes to vapor, leaving a low-pressure mixture of liquid and vapor.', 'flash', cool],

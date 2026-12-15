@@ -606,6 +606,31 @@ function CylinderExpansionPreview() {
   </g>;
 }
 
+function CheckInPreview() {
+  return <g data-check-in-preview="">
+    <rect x="16" y="8" width="207" height="86" rx="17" fill={cool} fillOpacity=".07" stroke="none"/>
+    <path d="M85 18v66m66-66v66" stroke={neutral} strokeOpacity=".16" strokeWidth=".8"/>
+    <g transform="translate(51 43)" stroke={cool}>
+      <rect x="-23" y="-15" width="46" height="30" rx="6" fill={cool} fillOpacity=".12"/>
+      <circle cx="-11" cy="-4" r="3.7" />
+      <path d="M-17 7q6-8 12 0M3-5h13M3 1h13M3 7h8" strokeWidth="1.65"/>
+    </g>
+    <g transform="translate(118 43)" stroke={cool}>
+      <rect x="-16" y="-25" width="32" height="50" rx="7" fill={cool} fillOpacity=".12"/>
+      <path d="M-10-18h20v9h-20Z" strokeWidth="1.6"/>
+      <path d="M-10 0h7m-3.5-3.5v7m10-3.5h7m-19 9 5 5m0-5-5 5m12-2.5h7m-3.5-3.5v.1m0 6.8v.1" strokeWidth="1.55"/>
+    </g>
+    <g transform="translate(185 43)">
+      <rect x="-12" y="-22" width="24" height="44" rx="6" stroke={neutral} strokeOpacity=".62" strokeWidth="1.65"/>
+      <circle r="25" stroke={warm} strokeWidth="3"/>
+      <path d="m-17-17 34 34" stroke={warm} strokeWidth="3"/>
+    </g>
+    <VignetteLabel x={51} y={85} small>Photo ID</VignetteLabel>
+    <VignetteLabel x={118} y={85} small>Calculator</VignetteLabel>
+    <VignetteLabel x={185} y={85} small>Phone away</VignetteLabel>
+  </g>;
+}
+
 function DisposalRecordPreview() {
   const entries = [
     ['Each job', 'Place, date, gas', 'M-5-7h10v14H-5Zm2 5h6m-6 4h4'],
@@ -770,7 +795,7 @@ function Panel({ kind, tone, compact }) {
     case 'equipment': return <EquipmentCertificationPreview />;
     case 'scores': return <SectionScorePreview tone={tone} />;
     case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;
-    case 'pack': return <><Card x={28} y={27} color={cool}/><rect x="108" y="17" width="45" height="65" rx="9" stroke={cool}/><path d="M118 28h25v12h-25Zm0 22h3m8 0h3m8 0h3m-25 10h3m8 0h3m8 0h3" stroke={cool}/><rect x="180" y="15" width="34" height="67" rx="8" opacity=".65"/><path d="m188 64 18-31" stroke={warm}/></>;
+    case 'pack': return <CheckInPreview />;
     case 'badge': return <><Card x={70} y={19} color={cool}/><circle cx="158" cy="61" r="19" stroke={green} fill={green} fillOpacity=".1"/><path d="m150 61 6 6 10-12" stroke={green}/></>;
     default: return null;
   }

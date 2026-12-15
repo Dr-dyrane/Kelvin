@@ -530,3 +530,6 @@ Chapter 14’s disposal-record preview now distinguishes the recovery job, the m
 
 ### v446: An illustrated follow-up for a heat-transfer miss
 Missing original Core Drill 44 now opens a targeted My Study review with the existing indoor-coil drawing. Instead of repeating the two-run drill, it asks which of the simultaneous phase changes gives up heat: water condensing on the outside, not refrigerant boiling inside. Only a correct follow-up clears that miss; no change to the drill result, assessment bank, or Proctor. [OpenStax on latent heat and condensation](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat).
+
+### v448: See what belongs at the check-in desk
+The shared Chapter 4 illustration labels a photo ID, a four-function calculator, and a phone that should be put away. The phone has a clear prohibition symbol, so the distinction does not depend on color or a subtle slash. This is the existing closed-book example, not a universal packing policy; students should follow the proctor’s directions. See the [RSES EPA 608 proctor script, p. 1](https://rses.org/resource/resmgr/proctors/04.2025_epa_608_proctor_scri.pdf#page=1) for one published test-center setup, and [ESCO’s testing options](https://escogroup.org/Training/Epa608.aspx).
