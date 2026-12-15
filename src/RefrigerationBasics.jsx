@@ -35,12 +35,12 @@ function BasicsFocusDetail({ topic, T, lens }) {
   </>;
 }
 
-export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false, focused = false }) {
+export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway = true, narrationFocus, guided = false, focused = false, coolingCheckpoint, onCoolingCheckpoint }) {
   const detail = !focused && BASICS_FOCUS[topic.id] ? <BasicsFocusDetail {...{ topic, T, lens }} /> : null;
   if (topic.id === 'gauges') return <><WorkedSuperheat T={T} />{detail}</>;
   if (topic.id === 'units') return <><RecoveryOrDrying T={T} />{detail}</>;
   return <>
-    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
+    <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ coolingCheckpoint, onCoolingCheckpoint, row, onRow: setRow, lens, T, sfx }} />
     {topic.id === 'tools' && <GaugeOrClamp T={T} lens={lens} />}
     {topic.id === 'chart' && <ChartSourceCue T={T} />}
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>In this example, vapor leaves the evaporator superheated, and liquid leaves the condenser subcooled.</p>}
@@ -120,7 +120,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
       if (action.index !== question.answer) onMiss?.(topic.id);
     }
     else if (action.type === 'chartRow') sfx.tap();
-    else { sfx.tap(); intendedFocus.current = 'heading'; }
+    else if (action.type !== 'coolingCheckpoint') { sfx.tap(); intendedFocus.current = 'heading'; }
     if (action.type === 'jump') setView(null);
     onProgress(next);
   }
@@ -196,7 +196,9 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {focus && <p className={`kelvin-type-caption ${T.sub}`}>Part {onFocusPage ? 2 : 1} of 2</p>}
           </StudyBlockHeading>
           {page === 'learn' ? <>
-            {(!heat || showCoolingModel) && !onFocusPage && <BasicsTeachingVisual focused guided={!review && showCoolingModel} {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />}
+            {(!heat || showCoolingModel) && !onFocusPage && <BasicsTeachingVisual focused guided={!review && showCoolingModel}
+              coolingCheckpoint={progress.coolingCheckpoint} onCoolingCheckpoint={value => dispatch({ type: 'coolingCheckpoint', value })}
+              {...{ T, lens, sfx, topic, row, setRow, narrationFocus }} />}
             {onFocusPage && <BasicsFocusDetail {...{ topic, T, lens }} />}
             {focus && !onFocusPage && <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>}
             {showCoolingModel && <>

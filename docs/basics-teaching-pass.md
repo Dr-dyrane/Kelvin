@@ -420,3 +420,13 @@ Queries such as “specific heat,” “gauge zero,” “heat rejection,” and
 Literal question text still wins over topic matches, and every result
 opens the exact original case. No new scored items, answer changes,
 reordering of the drill pool, or changes to Proctor.
+
+### Resume the exact cooling-loop part (v425)
+
+Closing the first Basics explanation and returning from Lab used to
+restart the in-card walkthrough at the indoor coil. Kelvin now saves
+the current part and the original unscored heat prediction. Resuming
+restores that spot silently rather than replaying audio. Replay still
+starts at the first part intentionally. Lab and other diagram views
+retain their independent controls; scored checks, narration and the
+trace badge are unchanged.

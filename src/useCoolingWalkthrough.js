@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 const CLIP = { evaporator: 'indoor', compressor: 'compressor', condenser: 'outdoor', meter: 'meter' };
 
-export function useCoolingWalkthrough(enabled) {
-  const [active, setActive] = useState(enabled);
-  const [started, setStarted] = useState(false);
+export function useCoolingWalkthrough(enabled, resume) {
+  const [active, setActive] = useState(enabled && resume?.active !== false);
+  const [started, setStarted] = useState(Boolean(resume?.started));
   const [voice, setVoice] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const player = useRef(null);

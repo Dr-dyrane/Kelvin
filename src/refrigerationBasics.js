@@ -1,4 +1,5 @@
 import { lastHeatPage, restoreHeatPage } from './heatLearning.js';
+import { restoreCoolingCheckpoint } from './coolingPrediction.js';
 import { TP_ROWS } from './studyPtRows.js';
 
 // The walkthrough is based on printed pages 3–4 (Figures 1–4).
@@ -126,7 +127,7 @@ export const BASICS_FOCUS = Object.freeze({
   units: { title: 'Which gauge reads deep vacuum?', next: 'Next: Read deep vacuum', subject: 'vacuum' },
 });
 
-export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, focusPage: 0, chartRow: BASICS_SATURATION, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
+export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, focusPage: 0, chartRow: BASICS_SATURATION, coolingCheckpoint: null, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
 
 export function restoreBasicsProgress(raw) {
   if (!raw || typeof raw !== 'object') return EMPTY_BASICS_PROGRESS;
@@ -149,7 +150,7 @@ export function restoreBasicsProgress(raw) {
   const focusPage = BASICS_FOCUS[BASICS_ROUTE[index].id] &&
     (raw.focusPage === 1 || (raw.focusPage === undefined && phase === 'check')) ? 1 : 0;
   const chartRow = isStudyChartRow(raw.chartRow) ? raw.chartRow : BASICS_SATURATION;
-  return { phase, index, heatPage, focusPage, chartRow, answers, picks, reviewPicks, review, attempt, completed };
+  return { phase, index, heatPage, focusPage, chartRow, coolingCheckpoint: restoreCoolingCheckpoint(raw.coolingCheckpoint), answers, picks, reviewPicks, review, attempt, completed };
 }
 
 export function basicsIsPrimary(progress, doneCount, resumed) {
@@ -172,6 +173,10 @@ export function advanceBasics(progress, action) {
   const heatPage = restoreHeatPage(progress.heatPage);
   if (action.type === 'heat' && phase === 'learn' && topic.id === 'cycle' && Number.isInteger(action.page)
       && action.page >= 0 && action.page <= lastHeatPage && action.page !== heatPage) return { ...progress, heatPage: action.page };
+  if (action.type === 'coolingCheckpoint' && phase === 'learn' && topic.id === 'cycle' && heatPage === 0 && !review) {
+    const coolingCheckpoint = restoreCoolingCheckpoint(action.value);
+    if (coolingCheckpoint) return { ...progress, coolingCheckpoint };
+  }
   if (action.type === 'chartRow' && phase === 'learn' && topic.id === 'chart' && isStudyChartRow(action.temp) && action.temp !== progress.chartRow) {
     return { ...progress, chartRow: action.temp };
   }

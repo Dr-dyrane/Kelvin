@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseHeatDestination, HEAT_ANSWER, HEAT_CHOICES, nextCoolingStop, START_COOLING_LOOP, waitingForPrediction } from '../src/coolingPrediction.js';
+import { chooseHeatDestination, HEAT_ANSWER, HEAT_CHOICES, nextCoolingStop, restoreCoolingCheckpoint, START_COOLING_LOOP, waitingForPrediction } from '../src/coolingPrediction.js';
 import { CUTAWAY_STOPS } from '../src/coolingCutawayGeometry.js';
 
 const atCondenser = () => nextCoolingStop(nextCoolingStop(START_COOLING_LOOP));
@@ -39,4 +39,13 @@ test('backtracking the cooling walkthrough keeps the prediction, including after
   const back = previousCoolingStop(meter);
   assert.equal(back.stop, outdoor.stop);
   assert.equal(back.choice, 'outside');
+});
+
+test('walkthrough checkpoints restore valid stops and feedback, not sound or motion', () => {
+  assert.equal(restoreCoolingCheckpoint({ stop: -1 }), null);
+  assert.equal(restoreCoolingCheckpoint({ stop: 4 }), null);
+  assert.deepEqual(restoreCoolingCheckpoint({ stop: 2, choice: 'outside', active: true, voice: true, turn: 11 }),
+    { stop: 2, choice: 'outside', active: true, started: true });
+  assert.deepEqual(restoreCoolingCheckpoint({ stop: 0, choice: 'invalid', active: false }),
+    { stop: 0, choice: null, active: false, started: false });
 });

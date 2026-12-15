@@ -13,9 +13,10 @@ import { START_TRACE, TRACE_BADGE, TRACE_LENGTH, traceEarnsBadge, traceMarkers, 
 const turnButton = 'kelvin-choice-press size-11 rounded-full grid place-items-center disabled:opacity-40';
 const START_VIEW = -18;
 
-export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = false }) {
+export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = false, checkpoint, onCheckpoint }) {
   const [angle, setAngle] = useState(START_VIEW);
-  const [loop, setLoop] = useState(START_COOLING_LOOP);
+  const resume = guided ? checkpoint : null;
+  const [loop, setLoop] = useState(() => resume ? { ...START_COOLING_LOOP, stop: resume.stop, choice: resume.choice } : START_COOLING_LOOP);
   const { stop, turn:flowRun, choice } = loop;
   const [trace, setTrace] = useState(null);
   const [earned, setEarned] = useState(false);
@@ -32,7 +33,7 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
   const questionId = useId();
   const explanationId = useId();
   const current = CUTAWAY_STOPS[stop];
-  const coach = useCoolingWalkthrough(guided);
+  const coach = useCoolingWalkthrough(guided, resume);
   const coachNote = useId();
   const followButton = useRef(null);
   const walkthroughTools = useRef(null);
@@ -110,16 +111,20 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
     sfx.tap();
     setAngle(value => clampTurn(value + delta));
   }
+  function remember(next = loop, active = coach.active, started = coach.started) {
+    if (guided) onCheckpoint?.({ stop: next.stop, choice: next.choice, active, started });
+  }
   function follow() {
     sfx.tap();
-    if (coach.active && !coach.started) { coach.enter(); return; }
+    if (coach.active && !coach.started) { coach.enter(); remember(loop, true, true); return; }
     const next = nextCoolingStop(loop);
     if (next === loop) return;
     if (coach.active) {
-      if (current.id === 'meter') { coach.leave(); return; }
+      if (current.id === 'meter') { coach.leave(); remember(loop, false, true); return; }
       else coach.narrate(waitingForPrediction(next) ? null : CUTAWAY_STOPS[next.stop].id);
     }
     setLoop(next);
+    remember(next);
   }
   function previousPart() {
     const next = previousCoolingStop(loop);
@@ -127,12 +132,15 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
     sfx.tap();
     if (coach.active) coach.narrate(waitingForPrediction(next) ? null : CUTAWAY_STOPS[next.stop].id);
     setLoop(next);
+    remember(next);
     if (!next.stop) refocusWalkthrough();
   }
   function predict(destination) {
     if (!predicting) return;
     (destination === HEAT_ANSWER ? sfx.ok : sfx.err)();
-    setLoop(previous => chooseHeatDestination(previous, destination));
+    const next = chooseHeatDestination(loop, destination);
+    setLoop(next);
+    remember(next);
     if (coach.active) coach.narrate('condenser');
   }
 
@@ -245,9 +253,10 @@ export default function CoolingCutaway({ T, sfx, lens, narrationFocus, guided = 
     </div>}
     {guided && !tracing && <div ref={walkthroughTools} className="kelvin-walkthrough-tools">
       {coach.active ? <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" onClick={() => {
-        coach.leave(); refocusWalkthrough();
+        coach.leave(); remember(loop, false); refocusWalkthrough();
       }}>Skip walkthrough</button> : <button type="button" className="kelvin-study-tool kelvin-choice-press kelvin-type-caption" onClick={() => {
-        sfx.tap(); setAngle(START_VIEW); setLoop(START_COOLING_LOOP); coach.replay(); refocusWalkthrough();
+        sfx.tap(); setAngle(START_VIEW); setLoop(START_COOLING_LOOP); coach.replay();
+        remember(START_COOLING_LOOP, true, false); refocusWalkthrough();
       }}>Replay walkthrough</button>}
     </div>}
     {coach.unavailable && <p role="status" className={`kelvin-type-caption ${T.sub}`}>Audio is unavailable. You can keep following the captions.</p>}
