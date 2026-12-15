@@ -134,6 +134,9 @@ const cases = [
   item(7, 'PT & Math', 'A clamp at the evaporator outlet reads 54°F. The chart gives 42°F at the outlet’s pressure and 36°F at the compressor inlet’s pressure. What is the superheat at the evaporator outlet?',
     ['12°F.', '18°F.', '6°F.', '42°F.'],
     'Pair the clamp with the chart value from the same point: 54 − 42 = 12°F. The 36°F reference comes from a different pressure farther down the line. Using it would overstate superheat at the evaporator outlet.', 'measurementPoint'),
+  item(5, 'PT & Math', 'At standard pressure, a 144 BTU/h heater melts 1 lb of ice at 32°F in one hour. With no heat loss, how long would it take that heater to turn 1 lb of water already at 212°F completely into steam? Use 970 BTU to turn that pound into steam.',
+    ['About 6.7 hours.', 'About 5.7 hours.', 'Exactly 1 hour.', 'About 0.15 hour.'],
+    'The water is already boiling, so no warm-up is counted. It absorbs latent heat as liquid turns to vapor. Time is energy divided by the heat-input rate: 970 ÷ 144 ≈ 6.7 hours. During boiling the temperature stays at 212°F at this pressure.', 'heat'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

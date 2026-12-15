@@ -275,3 +275,15 @@ The shipping page starts by separating transport hazard from refrigerant
 identity. The existing diagrams and [49 CFR §173.115](https://www.ecfr.gov/current/title-49/section-173.115)
 reference remain. Exact resume, Back, Classic, narration, and existing
 questions and scoring are unchanged.
+
+### How long a phase change takes (v399)
+
+Class notes pp. 5–7 distinguish fusion from vaporization, and give the energy
+per pound for each. Existing practice stopped at melting or freezing; it
+didn't test vaporization or convert transferred energy and a constant
+heating rate into time. Core drill 38 contrasts the two plateaus. The heater
+starts with each sample at its phase-change temperature and assumes no heat
+loss. [OpenStax §14.3](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat)
+gives values equivalent to about 144 and 970 BTU/lb at standard pressure.
+Search for “144 BTU/h heater melts.” Earlier questions, Reels, Quick Round,
+the exam bank, and Proctor do not change.

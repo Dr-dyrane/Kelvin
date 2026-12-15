@@ -48,6 +48,7 @@ try {
         ['core-case-35', 'training chamber’s vacuum log', /0.75 × 1,000 = 750 microns.*same vacuum/],
         ['core-case-36', 'a lab ice sample weighs', /20 \+ 288 = 308 BTU/],
         ['core-case-37', 'a clamp at the evaporator outlet reads', /54 − 42 = 12°F/],
+        ['core-case-38', '144 BTU/h heater melts', /970 ÷ 144 ≈ 6.7 hours/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();
