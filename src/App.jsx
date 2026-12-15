@@ -212,6 +212,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
   const [labFigure, setLabFigure] = useState(5);
+  const labPtReading = useRef(null);
 
   const sfx = useAudio(muted);
   useEffect(() => { document.title = 'Kelvin'; }, []);
@@ -978,7 +979,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         )}
 
         {tab === 'lab' && <LabPage T={T} tool={labTab} onTool={changeLabTool}
-          figure={labFigure} onFigure={setLabFigure} lens={lens} sfx={sfx} onBack={() => navigateSection('path')}
+          figure={labFigure} onFigure={setLabFigure} ptReading={labPtReading} lens={lens} sfx={sfx} onBack={() => navigateSection('path')}
           pair={comparePair} onPair={setComparePair} />}
 
         <span className="kelvin-home-edge-wash" aria-hidden="true" />

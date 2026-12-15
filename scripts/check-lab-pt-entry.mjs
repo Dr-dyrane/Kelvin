@@ -51,7 +51,42 @@ try {
    assert.notEqual(await lab.getByRole('slider').getAttribute('aria-valuetext'),'45.0 degrees Fahrenheit, 133.1 psig');
   } finally {await input.detach();}
   await button(lab,'Back to Path').press('Enter');await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
-  console.log('PASS',width,'curve, direct touch drag, blend selection, ESCO source, Path return');
+  await button(page,'Lab').tap();
+  await button(lab,'Refrigerant').tap();
+  await button(gas,/^R-454B(?:\s|$)/).tap();
+  await button(lab,'−25° to 8°F').tap();
+  await lab.getByRole('slider').press('ArrowLeft');
+  const mathView = page.getByRole('dialog',{name:'Try pipe temperature math',exact:true});
+  await button(lab,/^Try pipe temperature math/).tap();
+  await button(mathView,'Warm coil').tap();
+  const measurement = mathView.getByRole('spinbutton');
+  await measurement.fill('-14');
+  await measurement.press('Tab');
+  const answer = await mathView.getByLabel('Subcooling result').textContent();
+  await button(mathView,/^Close/).tap();
+  const reading = await lab.getByRole('slider').getAttribute('aria-valuetext');
+  await button(lab,'Back to Path').press('Enter');
+  await button(page,'Chart').tap();
+  await button(page,'Read the P/T chart').tap();
+  await button(reference,/^Close/).tap();
+  const dock = page.getByRole('navigation',{name:'Kelvin tabs'});
+  await button(dock,'Path').tap();
+  await button(page,'Lab').tap();
+  const blend = lab.getByRole('img',{name:'R-454B pressure–temperature practice curve',exact:true});
+  await blend.waitFor();
+  assert.equal(await lab.getByRole('slider').getAttribute('aria-valuetext'),reading);
+  const tools = page.getByRole('dialog',{name:'Choose a lab',exact:true});
+  await button(lab,'Choose a lab').tap();
+  await button(tools,/^How cooling works/).tap();
+  await button(lab,'Choose a lab').tap();
+  await button(tools,/^Boiling & pipe temperatures/).tap();
+  await blend.waitFor();
+  assert.equal(await button(lab,'−25° to 8°F').getAttribute('aria-pressed'),'true');
+  assert.equal(await lab.getByRole('slider').getAttribute('aria-valuetext'),reading);
+  await button(lab,/^Try pipe temperature math/).tap();
+  assert.equal(await measurement.inputValue(),'-14');
+  assert.equal(await mathView.getByLabel('Subcooling result').textContent(),answer);
+  console.log('PASS',width,'pressure practice survives a Chart visit and Lab tool switch');
   await context.close();
  }
 }finally{await browser.close();}

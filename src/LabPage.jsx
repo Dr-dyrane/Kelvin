@@ -16,7 +16,7 @@ const TOOLS = [
   ['figures', 'Study diagrams', null, 'Look up a diagram from a lesson.'],
 ];
 
-export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, pair, onPair, onBack }) {
+export default function LabPage({ T, tool, onTool, figure, onFigure, ptReading, lens, sfx, pair, onPair, onBack }) {
   return (
     <PageFrame tab="lab">
       <StudyPageHeader title="Lab" id="kelvin-lab-title" T={T} leading={
@@ -36,7 +36,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, lens, sfx, 
 
         {tool === 'compare' ? <SmartCompareCard pair={pair} setPair={onPair} T={T} sfx={sfx} lens={lens} />
           : tool === 'figures' ? null
-          : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused surface="canvas" />}
+          : <InteractiveStage kind={tool} T={T} sfx={sfx} lens={lens} focused surface="canvas" ptReading={ptReading} />}
       </PhasePane>
     </PageFrame>
   );

@@ -75,13 +75,22 @@ function Choice({ children, T, selected, onClick, tone }) {
   );
 }
 
-export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focused = false }) {
+export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focused = false, readingCheckpoint }) {
   const focusGlide = Number(chapter) === 11;
-  const [fluid, setFluid] = useState(focusGlide ? 'R-454B' : 'R-32');
-  const [cold, setCold] = useState(focusGlide);
-  const [temp, setTemp] = useState(focusGlide ? 0 : 45);
-  const [mode, setMode] = useState('superheat');
-  const [line, setLine] = useState(focusGlide ? '10' : '55');
+  const [reading, setReading] = useState(() => readingCheckpoint?.current ?? {
+    fluid: focusGlide ? 'R-454B' : 'R-32',
+    cold: focusGlide,
+    temp: focusGlide ? 0 : 45,
+    mode: 'superheat',
+    line: focusGlide ? '10' : '55',
+  });
+  const { fluid, cold, temp, mode, line } = reading;
+  function updateReading(patch) {
+    // Cache only the Lab's inputs in memory. Lesson and Reel examples keep
+    // their starting values, and dragging does not rerender the app shell.
+    if (readingCheckpoint) readingCheckpoint.current = { ...(readingCheckpoint.current ?? reading), ...patch };
+    setReading(previous => ({ ...previous, ...patch }));
+  }
   const key = useId().replace(/:/g, '');
   const blend = fluid === 'R-454B';
   const lowRange = blend && cold;
@@ -132,18 +141,14 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
   function selectFluid(value) {
     if (value === fluid) return;
     sfx?.tap();
-    setFluid(value);
-    setCold(false);
-    setTemp(45);
-    setLine(mode === 'subcool' ? '35' : '55');
+    updateReading({ fluid: value, cold: false, temp: 45, line: subcool ? '35' : '55' });
   }
 
   function selectRange(value) {
     if (cold === value) return;
     sfx?.tap();
-    setCold(value);
-    setTemp(value ? 0 : 45);
-    setLine(value ? (subcool ? '-10' : '10') : (subcool ? '35' : '55'));
+    updateReading({ cold: value, temp: value ? 0 : 45,
+      line: value ? (subcool ? '-10' : '10') : (subcool ? '35' : '55') });
   }
 
   function selectMode(value) {
@@ -151,18 +156,17 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
     sfx?.tap();
     // Keep the simulated gauge fixed when moving to the other curve.
     // At a plot boundary there may be no counterpart, so keep temperature.
-    if (counterpart != null) setTemp(counterpart);
-    setMode(value);
+    updateReading(counterpart != null ? { mode: value, temp: counterpart } : { mode: value });
   }
 
   function changeClamp(delta) {
     sfx?.tap();
-    setLine(String(round(clamp((validLine ? measured : sat) + delta, -100, 300))));
+    updateReading({ line: String(round(clamp((validLine ? measured : sat) + delta, -100, 300))) });
   }
 
   function scrubGraph(value) {
     const closest = rows.reduce((best, row) => Math.abs(row[0] - value) < Math.abs(best - value) ? row[0] : best, first);
-    setTemp(Math.abs(value - closest) < 0.65 ? closest : round(value));
+    updateReading({ temp: Math.abs(value - closest) < 0.65 ? closest : round(value) });
   }
 
   const calculation = <>
@@ -212,7 +216,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           <button type="button" aria-label="Lower line temperature by one degree" onClick={() => changeClamp(-1)}
             className={"kelvin-weight-semibold grid size-11 shrink-0 place-content-center rounded-full text-xl " + T.chip + " " + spring}>−</button>
           <input id={key + '-pt-line'} type="number" inputMode="decimal" min="-100" max="300" step="0.1" value={line}
-            onChange={(event) => setLine(event.target.value)} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) setLine(String(round(clamp(Number(line), -100, 300)))); }}
+            onChange={(event) => updateReading({ line: event.target.value })} onBlur={() => { if (line.trim() !== '' && Number.isFinite(Number(line))) updateReading({ line: String(round(clamp(Number(line), -100, 300))) }); }}
             aria-invalid={line.trim() !== '' && !validLine ? true : undefined}
             className={"kelvin-weight-regular h-11 w-0 min-w-0 flex-1 rounded-full px-2 text-center text-base " + T.chip} />
           <button type="button" aria-label="Raise line temperature by one degree" onClick={() => changeClamp(1)}
@@ -297,10 +301,10 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
         </label>
         <input id={key + '-pt-range'} aria-valuetext={fixed(sat) + ' degrees Fahrenheit, ' + fixed(pressure) + ' psig'}
           type="range" min={first} max={last} step="0.1" value={round(sat)}
-          onChange={(event) => setTemp(Number(event.target.value))}
+          onChange={(event) => updateReading({ temp: Number(event.target.value) })}
           className="block m-0 h-11 w-full min-w-0 accent-[#0066CC]" />
         {fluid === 'R-32' && (!focused || sat !== 45) && (
-          <Choice T={T} selected={sat === 45} onClick={() => { sfx?.tap(); setTemp(45); }}>
+          <Choice T={T} selected={sat === 45} onClick={() => { sfx?.tap(); updateReading({ temp: 45 }); }}>
             Try 45°F · 133.1 psig
           </Choice>
         )}

@@ -43,10 +43,10 @@ export function LessonVisual({ chapter, stage, T, sfx, lens, useFigure, focused 
 
 const LIVE_STAGES = { pt: PtStage, cycle: CycleStage, vac: VacStage, ozone: OzoneStage, tank: TankStage, rules: RulesStage };
 
-export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false, fixedView, sample, surface }) {
+export function InteractiveStage({ kind, chapter, T, sfx, lens, focused = false, guide = false, fixedView, sample, surface, ptReading }) {
   const stageId = chapter === 7 ? 'cycle' : kind;
   const Stage = LIVE_STAGES[stageId] || RulesStage;
   return <Stage key={stageId + ':' + (chapter ?? 'lab')} T={T} sfx={sfx} lens={lens} chapter={chapter} focused={focused} guide={guide} surface={surface}
     {...(stageId === 'cycle' ? { fixedView, sample } : {})}
-    {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS } : {})} />;
+    {...(stageId === 'pt' ? { tpRows: TP_ROWS, fig6Rows: FIG6_ROWS, readingCheckpoint: ptReading } : {})} />;
 }

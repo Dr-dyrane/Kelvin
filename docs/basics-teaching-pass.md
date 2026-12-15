@@ -452,3 +452,12 @@ not a refrigerant saturation chart or equipment procedure. See
 [OpenStax §13.3](https://openstax.org/books/college-physics/pages/13-3-the-ideal-gas-law).
 Search “absolute temperature” under Practice. Existing questions and the
 closed-book Proctor bank are unchanged.
+
+### Keep the practice reading while checking a reference (v431)
+
+Lab remembers the selected refrigerant, temperature range, curve position,
+superheat/subcooling mode and pipe input while the learner visits another
+Kelvin tab or Lab tool. The workspace is session-local; a fresh app launch,
+lesson example and Reel still begin with their own defaults. The ESCO
+reference, assessment chart, scoring and service-worker progress storage
+are unchanged.
