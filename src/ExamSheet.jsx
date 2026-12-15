@@ -475,13 +475,13 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
                 <span>{q.dom}</span>
                 <span><span className="sr-only">Question </span>{idx + 1}<span aria-hidden="true"> / </span><span className="sr-only"> of </span>{pool.length}</span>
                 {typeBank && <span>{typedCount}/{typeBank.length} answered</span>}
-                {typeBank && dom === 'Type II' && idx < ALL_TYPE_PRACTICE['Type II'].length &&
+                {typeBank && idx < ALL_TYPE_PRACTICE[dom].length &&
                   <button type="button" onClick={() => {
-                    const start = ALL_TYPE_PRACTICE['Type II'].length;
+                    const start = ALL_TYPE_PRACTICE[dom].length;
                     const next = typeBank.findIndex((item, i) => i >= start && !Number.isInteger(typeAnswers[item.id]));
                     sfx.tap(); setIdx(next >= 0 ? next : start);
                     requestAnimationFrame(() => questionHeading.current?.focus({ preventScroll: true }));
-                  }} className={`kelvin-choice-press min-h-11 px-3 rounded-full ${T.chip}`}>New Type II cases</button>}
+                  }} className={`kelvin-choice-press min-h-11 px-3 rounded-full ${T.chip}`}>New {dom} cases</button>}
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -541,7 +541,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
               <div ref={feedback} role="status" className={`kelvin-type-row-detail rounded-2xl p-3.5 space-y-2 ${answerFeedbackSurface(T, opts[picked]?.ok)}`}>
                 {opts[picked]?.ok ? <p className="kelvin-type-label flex items-center gap-2"><SuccessMark />That’s right</p>
                   : <p className="kelvin-type-label">Here’s the clue</p>}
-                <p className={`wrap-anywhere ${T.sub}`}>{q.trap}</p>
+                <p className={`wrap-anywhere ${T.sub}`}>{q.cue && <>Key detail: <strong className="kelvin-weight-medium">“{q.cue}”</strong>. </>}{q.trap}</p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {q.source && <a href={q.source.url} target="_blank" rel="noopener noreferrer"
                     className="kelvin-type-small inline-flex min-h-11 items-center underline underline-offset-4">{q.source.label} ↗</a>}

@@ -1,0 +1,14 @@
+# December practice-reference intake
+
+The new uploads are third-party practice references, not official ESCO or former exam questions. The four PDFs identify EPA608-Test.com as publisher (Core 34 pages, Type I 18, Type II 20, Type III 18). The separate source [National Tradesman](https://nationaltradesman.com/building-trades/hvac-techs/epa-608-certification-info/608-types/) is an additional example of practice formats. The highlighted manual photos show what to pay attention to; some are not legible enough to use as technical authority. No verbatim third-party questions or answers were imported.
+
+| Track | Decisions drawn from intake | First Kelvin additions |
+|---|---|---|
+| Core | Location versus physical state; recovery versus drying; recovery, recycling and reclamation | Core Drills 46–48, Chapters 5, 8, and 14 |
+| Type I | Factory-sealed scope; compressor status and equipment date; access for passive recovery | Two study cases on access and percent-to-ounces conversion; see existing small-appliance scope checks |
+| Type II | Symptoms versus confirmed leak; check before charging; select the pressure class as well as charge/date | Three study cases on oil marks, pre-charge testing, and using the medium-pressure row |
+| Type III | Inward leaks, purge signals, water freezing, and absolute versus relative vacuum scales | Three study cases on purge activity, freeze risk, and rejecting a mismatched unit |
+
+Use the [EPA exam outline](https://www.epa.gov/section608/test-topics) and [current recovery rules](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156) as technical sources, not the distractors in practice PDFs. Before expanding, inventory the remaining prompts by concept and decisive condition; merge overlaps with existing Kelvin items. Check dates, exceptions, and regulatory scope separately before turning a PDF rule into feedback. Verbatim inclusion remains pending publication rights.
+
+Keep the clue in the response after an answer, with an explanation and a route back to the relevant lesson. Keep all new material out of closed-book Proctor and the Universal exam pools.

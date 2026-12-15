@@ -11,10 +11,10 @@ test('Type II supplemental choices have unique IDs, sources and real lesson dest
   const study = TYPE_STUDY_PRACTICE[section];
   assert.equal(original.length, 27);
   assert.equal(TYPE_TWO_STUDY_CASES.length, 25);
-  assert.equal(study.length, 52);
+  assert.equal(study.length, 55);
   assert.deepEqual(study.slice(0, 27), original);
-  assert.equal(new Set(study.map(({ id }) => id)).size, 52);
-  assert.equal(new Set(study.map(({ stem }) => stem)).size, 52);
+  assert.equal(new Set(study.map(({ id }) => id)).size, 55);
+  assert.equal(new Set(study.map(({ stem }) => stem)).size, 55);
   for (const q of TYPE_TWO_STUDY_CASES) {
     assert.ok(lessons.has(q.lesson), q.id);
     assert.equal(new Set(q.opts).size, 4, q.id);
@@ -25,5 +25,4 @@ test('Type II supplemental choices have unique IDs, sources and real lesson dest
   }
   const answered = Object.fromEntries(original.map(({id}) => [id,0]));
   assert.equal(nextExpandedTypeQuestion(section, answered), 27);
-  for (const other of ['Type I','Type III']) assert.equal(TYPE_STUDY_PRACTICE[other], ALL_TYPE_PRACTICE[other]);
 });

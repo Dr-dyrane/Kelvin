@@ -27,7 +27,7 @@ const SOURCES = {
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
 };
-const item = (chNum, dom, stem, opts, trap, ref) => ({ chNum, dom, stem, opts, trap, ref });
+const item = (chNum, dom, stem, opts, trap, ref, cue) => ({ chNum, dom, stem, opts, trap, ref, ...(cue ? { cue } : {}) });
 const cases = [
   item(1, 'Rules & Certs', 'A helper is asked to connect gauges while the certified technician is off-site. Can they rely on the apprentice exemption for that job?',
     ['No. The exemption requires close, continual supervision by a properly certified technician.', 'Yes. A text message offering to answer questions is enough.', 'Yes. Connecting gauges never counts as technician work.', 'Yes. An employer may approve the exemption without supervision.'],
@@ -164,6 +164,16 @@ const cases = [
   item(5, 'PT & Math', 'At a constant cooling rate, Unit A removes 12,000 BTU/h for one hour. Unit B removes 24,000 BTU/h for half an hour. Which removes more heat during its run?',
     ['Neither. Each removes 12,000 BTU.', 'Unit A, because it runs for longer.', 'Unit B, because its cooling rate is higher.', 'Neither. Each removes 24,000 BTU.'],
     'Cooling capacity is a rate (BTU/h). Multiply by time in hours to get the heat removed (BTU). A: 12,000 × 1 = 12,000 BTU. B: 24,000 × 0.5 = 12,000 BTU. The rate can differ even when the total is the same.', 'capacity'),
+  item(5, 'Cycle & Gauges', 'A loop diagram labels the indoor coil and outdoor coil but leaves out the refrigerant state. In cooling mode, which coil changes high-pressure vapor to liquid?',
+    ['The outdoor coil.', 'The indoor coil.', 'Both coils.', 'Neither coil; the compressor changes vapor to liquid.'],
+    'High-pressure vapor condenses in the outdoor coil as it releases heat. The indoor coil does the opposite: refrigerant boils there as it picks up heat.', 'topics', 'high-pressure vapor to liquid'),
+  item(8, 'Vacuum & Safety', 'The service log shows that the refrigerant was already collected in the recovery cylinder. What is the purpose of the separate evacuation step before recharging?',
+    ['Remove air and moisture from the circuit.', 'Transfer the remaining cylinder contents into another cylinder.', 'Certify the purity of the refrigerant in the recovery cylinder.', 'Raise the circuit pressure to its operating level.'],
+    'The log places this step after recovery. Evacuation removes air and moisture; reclamation and recovery are different operations.', 'topics', 'the refrigerant was already collected'),
+  item(14, 'Rules & Certs', 'A shop removes a refrigerant charge, then passes it through oil separation and a filter-drier so it can be reused in equipment owned by the same customer. What is the added cleanup step called?',
+    ['Recycling.', 'Recovery only.', 'Reclamation.', 'Evacuation.'],
+    'Removing and storing it is recovery. Cleaning it for reuse by the same owner is recycling; reclamation requires processing and verification against a purity standard.', 'reclaim', 'reused in equipment owned by the same customer'),
+
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

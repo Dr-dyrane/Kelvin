@@ -1,3 +1,4 @@
+import { REFERENCE_TYPE_CASES } from './referencePracticeCases.js';
 import { HEAT_REEL_GATES, HEAT_SPOTLIGHT_REELS, REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
 import { formatStudyReference } from './studyCopy.js';
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
@@ -93,7 +94,9 @@ export function selectSearchHits(searchScope, searchQ, human) {
   const gases = (searchScope === 'All' || searchScope === 'Gases')
     ? REFRIGERANTS.filter((r) => matchesRefrigerantQuery(gasQuery, r.ref, r.name, r.ashrae, r.use)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
-    ? searchCoreDrills(q) : [];
+    ? [...searchCoreDrills(q), ...(q ? REFERENCE_TYPE_CASES.filter(item =>
+      `${item.stem} ${item.dom} ${item.section}`.toLowerCase().includes(q)
+    ).map(item => ({ kind: 'q', id: item.id, dom: item.section, badge: item.section, title: item.stem })) : [])] : [];
   const reelPhrase = normalizeReelPhrase(q);
   const reels = searchScope === 'All' && reelPhrase.length >= 3
     ? allReels.flatMap(beat => {
