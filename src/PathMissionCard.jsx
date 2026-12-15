@@ -8,8 +8,9 @@ import { MissionPreview } from './FirstLesson.jsx';
 import { FIRST_MISSION } from './firstMission.js';
 import { getCourseMission, usesCourseMission } from './courseMissions.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
-import { StudyBlockHeading, StudyTool, StudyTools, beatCopy } from './learningUI.jsx';
-import { IdentityNote, IdentityOrb } from './StudyIdentity.jsx';
+import { StudyBlockHeading, StudyTools, beatCopy } from './learningUI.jsx';
+import { IdentityOrb } from './StudyIdentity.jsx';
+import PathNotice from './PathNotice.jsx';
 
 function MissionHelp({ onGuide }) {
   return onGuide && <StudyTools label="Lesson help">
@@ -44,7 +45,7 @@ function MissionHeading({ T, identity, title, location, detail }) {
   </StudyBlockHeading>;
 }
 
-export function TypePathMissionCard({ T, track, progress, draft, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered, paged = false }) {
+export function TypePathMissionCard({ T, track, progress, draft, human, handoff, actionRef, onOpen, onGuide, onMemoryCheck, remembered, onDismissReminder, onDismissRemembered, paged = false }) {
   const lesson = track.lessons.find(({ id }) => id === progress.next);
   const checkpoint = track.units[0].chs.find(({ id }) => id === progress.next);
   const saved = Boolean(lesson && progress.resuming && checkpoint);
@@ -59,12 +60,12 @@ export function TypePathMissionCard({ T, track, progress, draft, human, handoff,
     <MissionAction T={T} actionRef={actionRef} onClick={onOpen}>
       {lesson ? progress.resuming ? 'Continue lesson' : 'Start lesson' : handoff.label}
     </MissionAction>
-    {onMemoryCheck && <StudyTool identity="lessonReview" aria-haspopup="dialog" onClick={onMemoryCheck}>Check your memory</StudyTool>}
-    {remembered && <IdentityNote T={T} identity="lessonRemembered">Remembered · {remembered}</IdentityNote>}
+    {onMemoryCheck && <PathNotice T={T} identity="lessonReview" title="Check your memory" onOpen={onMemoryCheck} onDismiss={onDismissReminder} />}
+    {remembered && <PathNotice T={T} identity="lessonRemembered" title="Remembered" detail={remembered} onDismiss={onDismissRemembered} status />}
   </MissionFrame>;
 }
 
-export default function PathMissionCard({ T, focus, label, resumed, step, lens, actionRef, chapter, result, onOpen, onRecall, onSkipRecall, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onDaily, practiceWeek, onMemoryCheck, remembered, basicsPrimary, basicsActionLabel, paged = false }) {
+export default function PathMissionCard({ T, focus, label, resumed, step, lens, actionRef, chapter, result, onOpen, onRecall, onDismissRecall, onDismissResult, onRetry, onQuickRound, recallChapter, draft, handoff, onGuide, onDaily, practiceWeek, onMemoryCheck, remembered, onDismissReminder, onDismissRemembered, onDismissPracticeGoal, showPracticeGoal, basicsPrimary, basicsActionLabel, paged = false }) {
   const practiceAction = onMemoryCheck ?? onDaily;
   const first = focus === 'start' || focus === 'resume';
   const recall = focus === 'recall';
@@ -104,34 +105,28 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
       {!resumed && !complete && <p className={`kelvin-type-caption ${T.muted}`}>
         {recall ? 'Quick memory check' : first ? 'First mission · About 90 sec' : course ? 'Next mission' : 'Next lesson'}
       </p>}
-      {completedFirst && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
-        {result.applied ? 'You spotted the clue on a new machine.' : result.needsPractice ? 'Good practice. Weight alone doesn’t settle it.' : 'Mission finished.'}
-      </p>}
-      {completedCourse && <p role="status" className={`kelvin-type-callout kelvin-mission-earned rounded-2xl px-3 py-2 ${result.applied ? T.C.emerald.soft : T.well}`}>
-        {result.applied ? 'You solved a new case.' : result.needsPractice ? 'Good practice. Try the rule again later.' : 'Mission finished.'}
-      </p>}
+      {(completedFirst || completedCourse) && !result.dismissed && <PathNotice T={T} identity={result.needsPractice ? "lessonReview" : "lessonRemembered"}
+        title="Mission finished" status onDismiss={onDismissResult}
+        detail={completedFirst
+          ? result.applied ? 'You spotted the clue on a new machine.' : result.needsPractice ? 'Weight alone doesn’t settle it.' : undefined
+          : result.applied ? 'You solved a new case.' : result.needsPractice ? 'Try the rule again later.' : undefined} />}
       <MissionHeading T={T} identity={recall ? 'lessonReview' : complete ? 'lessonRemembered' : first ? 'equipment' : 'chapter'}
         title={title} location={continuing ? `Chapter ${chapter.num} · Step ${step + 1}` : undefined} detail={subtitle} />
       {focus === 'start' && <MissionPreview T={T} />}
       {!recall && !resumed && course && <CourseMissionArt chapterId={chapter.id} compact />}
-      {practiceAction && <MissionAction T={T} onClick={practiceAction} identity={onMemoryCheck ? "lessonReview" : "round"}>
-        {onMemoryCheck ? 'Check your memory' : 'Practice for 3 minutes'}
-      </MissionAction>}
-      {practiceAction ? <button ref={actionRef} type="button" aria-haspopup="dialog" onClick={recall ? onRecall : onOpen}
-        className={`kelvin-choice-press kelvin-type-caption flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 ${T.chip}`}>
-        {recall && <IdentityOrb T={T} identity="lessonReview" compact />}
-        {recall ? 'Try one question' : complete ? handoff.label : focus === 'start' || course ? 'Start mission' : `Start Chapter ${chapter.num}`}
-      </button> : <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen} identity={recall ? "lessonReview" : undefined}>
+      <MissionAction T={T} actionRef={actionRef} onClick={recall ? onRecall : onOpen} identity={recall ? "lessonReview" : undefined}>
         {recall ? 'Try one question' : complete ? handoff.label : focus === 'resume' ? 'Continue mission' : focus === 'start' ? 'Start mission' : resumed ? (course ? 'Continue mission' : 'Continue lesson') : course ? 'Start mission' : `Start Chapter ${chapter.num}`}
-      </MissionAction>}
-      {remembered && <IdentityNote T={T} identity="lessonRemembered">Remembered · {remembered}</IdentityNote>}
-      {practiceWeek?.today && <IdentityNote T={T} identity="round">{practiceGoalLabel(practiceWeek)}</IdentityNote>}
+      </MissionAction>
+      {practiceAction && <PathNotice T={T} identity={onMemoryCheck ? "lessonReview" : "round"}
+        title={onMemoryCheck ? 'Check your memory' : 'Practice for 3 minutes'} onOpen={practiceAction} onDismiss={onDismissReminder} />}
+      {remembered && <PathNotice T={T} identity="lessonRemembered" title="Remembered" detail={remembered} onDismiss={onDismissRemembered} status />}
+      {showPracticeGoal && practiceWeek?.today && <PathNotice T={T} identity="round" title={practiceGoalLabel(practiceWeek)} onDismiss={onDismissPracticeGoal} status />}
       {!practiceAction && completedFirst && !result.needsPractice && <button type="button" onClick={onQuickRound} aria-haspopup="dialog"
         className={`kelvin-choice-press kelvin-type-label flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 ${T.chip}`}>
         <IdentityOrb T={T} identity="round" compact /> Try 3 practice questions
       </button>}
-      {recall && <button type="button" onClick={onSkipRecall}
-        className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>Keep going instead</button>}
+      {recall && <button type="button" onClick={onDismissRecall}
+        className={`kelvin-type-label min-h-11 rounded-full px-3 ${T.chip}`}>Dismiss reminder</button>}
       {completedFirst && result.needsPractice && <button type="button" onClick={onRetry}
         className={`kelvin-type-label min-h-11 rounded-full px-3 flex items-center gap-2 ${T.chip}`}>
         <RotateCcw size={15} aria-hidden="true" /> Try the mission again

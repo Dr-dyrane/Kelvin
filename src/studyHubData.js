@@ -120,7 +120,7 @@ const resetKeys = Object.freeze([
   'kelvin_type_lessons_v41', TYPE_LESSON_DRAFT_KEY, TYPE_LESSON_DRAFTS_KEY,
   'kelvin_type_practice_v41', BADGES_KEY, REVIEW_LOG_KEY, UNIVERSAL_KEY,
   'kelvin_missed_v41', 'kelvin_best_proc_v41', QUICK_ROUND_KEY, NEXT_DAY_RECALL_KEY, PRACTICE_DAYS_KEY, SCORES_KEY,
-  'kelvin_tab_v41', 'kelvin_trail_v41', 'kelvin_lens_v41',
+  'kelvin_tab_v41', 'kelvin_trail_v41', 'kelvin_lens_v41', 'kelvin_path_dismissals_v1',
 ]);
 
 export function resetStudyProgress(storage) {

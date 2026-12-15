@@ -193,6 +193,38 @@ for (const width of only ? [320] : [320,390]) {
         await round.getByText('Round complete', {exact:true}).waitFor();
         await fit(round,'Quick Round results');await close(round,'Close Quick round');
       },
+      'Path reminder dismissal': async () => {
+        const now = Date.now();
+        const key = 'kelvin_path_dismissals_v1';
+        await page.evaluate(({ key, now }) => {
+          localStorage.removeItem(key);
+          localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2:{ts:now-100_000_000,mastery:1} }));
+        },{key,now});
+        await page.reload(); await applyInsets();
+        const hero=page.getByRole('region',{name:'Next up'});
+        const reminder=button('Dismiss reminder',hero);
+        await reminder.waitFor();
+        await reminder.press('Enter');
+        await reminder.waitFor({state:'hidden'});
+        assert.equal(await page.locator('dialog[open]').count(),0);
+        await page.waitForFunction(()=>document.activeElement?.classList.contains('kelvin-mission-primary'));
+        const practice=button('Practice for 3 minutes',hero);
+        await practice.waitFor();
+        const notice=practice.locator('..');
+        const dismiss = button('Dismiss Practice for 3 minutes',hero);
+        assert(await dismiss.evaluate(el=>el.getBoundingClientRect().height>=44));
+        assert(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await dismiss.tap();
+        await practice.waitFor({state:'hidden'});
+        await page.reload(); await applyInsets();
+        assert.equal(await practice.count(),0);
+        assert.equal(await reminder.count(),0);
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kelvin_mastery_v41')).ch2.mastery),1);
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await tap(/^Drills & Proctor/);
+        await button(/^Quick Memory Refresh · 1 lesson due/,drills).waitFor();
+        await close(drills,'Close assessment');
+      },
       Daily: async () => {
         await page.evaluate(({round,days}) => {
           localStorage.removeItem(round);

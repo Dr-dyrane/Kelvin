@@ -4,13 +4,13 @@ import { selectTargetedReview } from './targetedReview.js';
 import { formatStudyReference } from './studyCopy.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
-  Sparkles, Zap, Search, Check, ChevronRight,
+  Sparkles, Zap, Search, Check,
   Gauge, SlidersHorizontal, WifiOff
 } from 'lucide-react';
 import { getTheme } from './kelvinTheme.js';
 import KelvinErrorBoundary from './KelvinErrorBoundary.jsx';
 import { useIso, useStore, useOnlineStatus, useSystemDark, useGlobalScrollLock, useAudio, db } from './appHooks.js';
-import { SuccessMark } from './StudySuccess.jsx';
+import PathNotice from './PathNotice.jsx';
 import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
@@ -48,7 +48,7 @@ import NextDayRecallSheet from './NextDayRecallSheet.jsx';
 import { NEXT_DAY_RECALL_KEY, dueRecallItems, latestRemembered, recordRecallAnswer, recordRecallMiss, restoreRecall } from './nextDayRecall.js';
 import { recallSection, recallTitle } from './recallCases.js';
 import { typeRecallId } from './learningRecall.js';
-import { PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
+import { localDay, PRACTICE_DAYS_KEY, practiceWeek, recordPracticeDay } from './dailyPractice.js';
 import { BADGES_KEY, earnBadge } from './universalReview.js';
 import PathTrail, { TrailIndex, TrailTool } from './PathTrail.jsx';
 import { PathStart } from './PathStart.jsx';
@@ -117,6 +117,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const reviewStudyReturn = useRef(null);
   const [reviewPick, setReviewPick] = useState(null);
   const [deferred, setDeferred] = useState([]);
+  const [pathDismissals, setPathDismissals] = useStore('kelvin_path_dismissals_v1', {});
   const [nowMs, setNowMs] = useState(Date.now);
   useEffect(() => {
     const tick = () => setNowMs(Date.now());
@@ -331,13 +332,17 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     ? { label: `${handoffTrack.resuming ? 'Continue' : 'Start'} ${handoffTrack.name}`,
         detail: `Next up: ${handoffTrack.name}.` }
     : { label: 'Practice Universal exam', detail: 'Put all four tracks together in Universal practice.' };
-  const recommendation = recommendPath({ resumed, dueList, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
-  const nextReview = recommendation.type === 'recall' ? recommendation.chapter : dueList.find((c) => !deferred.includes(c.id));
+  const pathDay = localDay(new Date(nowMs));
+  const pathNoticeHidden = key => pathDismissals?.[activeTrail + ':' + key] === pathDay;
+  const visiblePathReviews = pathNoticeHidden('recall') ? [] : dueList;
+  const recommendation = recommendPath({ resumed, dueList: visiblePathReviews, missionTarget, deferred, completed: doneCount === CORE_PATH.length });
+  const nextReview = recommendation.type === 'recall' ? recommendation.chapter : visiblePathReviews.find((c) => !deferred.includes(c.id));
   const focus = recommendation.type === 'recall' || recommendation.type === 'complete' ? recommendation.type : firstMissionFocus({ resumed, missionTarget });
   const primaryRecall = focus === 'recall';
   const memorySection = typeTrail?.section ?? 'Core';
   const dueMemory = memoryItems.find(item => recallSection(item.id) === memorySection);
   const recalledId = latestRemembered(recallLog, memorySection);
+  const remembered = pathNoticeHidden('remembered') ? undefined : recallTitle(recalledId);
   const basicsPrimary = !typeTrail && basicsIsPrimary(basicsProgress, doneCount, resumed);
   const basicsActionLabel = basicsProgress.phase === 'overview' ? 'Start basics' : 'Continue basics';
   const missionLabel = missionTarget.id === FIRST_MISSION.id ? FIRST_MISSION.title
@@ -612,9 +617,15 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap();
     setTrailView(value);
   }
-  function skipRecall(event) {
-    if (nextReview) setDeferred((prior) => [...prior, nextReview.id]);
-    openMission(event);
+  function dismissPathNotice(key, event) {
+    sfx.tap();
+    setPathDismissals(prior => ({ ...prior, [activeTrail + ':' + key]: pathDay }));
+    if (event.detail === 0) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll: true }));
+  }
+  function dismissPathResult(event) {
+    sfx.tap();
+    setResult(prior => prior && { ...prior, dismissed: true });
+    if (event.detail === 0) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll: true }));
   }
   function changeReelFilter(filter) {
     if (filter === reelFilter) return;
@@ -881,32 +892,33 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
               {typeTrail ? (
                 <TypePathMissionCard T={T} paged={!wide} track={typeTrail} progress={trailProgress} draft={typeDraft} human={human} handoff={handoff}
                   actionRef={pathAction} onOpen={openTypeMission} onGuide={openKelvinGuide}
-                  onMemoryCheck={dueMemory && !trailProgress.resuming ? openMemoryCheck : undefined} remembered={recallTitle(recalledId)} />
+                  onMemoryCheck={dueMemory && !trailProgress.resuming && !pathNoticeHidden('practice') ? openMemoryCheck : undefined} remembered={remembered}
+                  onDismissReminder={event => dismissPathNotice('practice', event)} onDismissRemembered={event => dismissPathNotice('remembered', event)} />
               ) : <>
                 <PathMissionCard T={T} paged={!wide} focus={focus} label={missionLabel}
                   chapter={missionTarget} resumed={resumed} lens={lens} step={drafts[missionTarget.id]?.step ?? 0}
                   actionRef={pathAction}
-                  onDaily={doneCount > 0 && !week.today && !resumed ? openDailyPractice : undefined} practiceWeek={week}
-                  onMemoryCheck={dueMemory && !resumed ? openMemoryCheck : undefined}
-                  remembered={recalledId ? recallTitle(recalledId) : undefined}
+                  onDaily={doneCount > 0 && !week.today && !resumed && !pathNoticeHidden('practice') ? openDailyPractice : undefined} practiceWeek={week}
+                  onMemoryCheck={dueMemory && !resumed && !pathNoticeHidden('practice') ? openMemoryCheck : undefined}
+                  remembered={remembered} onDismissRemembered={event => dismissPathNotice('remembered', event)}
+                  onDismissReminder={event => dismissPathNotice('practice', event)}
+                  showPracticeGoal={!pathNoticeHidden('goal')} onDismissPracticeGoal={event => dismissPathNotice('goal', event)}
                   onGuide={openKelvinGuide}
                   basicsPrimary={basicsPrimary} basicsActionLabel={basicsActionLabel}
-                  result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onSkipRecall={skipRecall}
+                  result={result} onQuickRound={event => openQuickRound(event.currentTarget, true)} onOpen={openMission} onRecall={startRecall} onDismissRecall={event => dismissPathNotice('recall', event)} onDismissResult={dismissPathResult}
                   recallChapter={nextReview} draft={drafts[missionTarget.id]} handoff={handoff}
                   onRetry={e => { sfx.tap(); openPathLesson(result?.id ?? FIRST_MISSION.id, e.currentTarget); }} />
 
-                {result && result.id !== FIRST_MISSION.id && !result.courseMission && <section aria-label="Lesson result" className={`rounded-[24px] p-4 space-y-2 ${result.needsPractice ? T.C.amber.soft : 'kelvin-success-glass'}`}>
-                  <div role="status" className="kelvin-type-callout flex items-center gap-2">
-                    {!result.needsPractice && <SuccessMark />}{result.needsPractice ? 'Finished · Practice again' : 'Lesson finished'}
-                  </div>
-                  <p className="kelvin-type-caption ">{result.needsPractice ? 'Review this one when you’re ready. You can keep going now.' : 'Try a short memory check on a later visit to see what stuck.'}</p>
-                  {result.needsPractice && <button type="button" onClick={() => { sfx.tap(); setActiveChId(result.id); }} className={`kelvin-weight-semibold min-h-11 rounded-full px-4 text-xs ${T.well}`}>Practice again</button>}
-                </section>}
+                {result && !result.dismissed && result.id !== FIRST_MISSION.id && !result.courseMission &&
+                  <PathNotice T={T} identity={result.needsPractice ? "lessonReview" : "lessonRemembered"} status={!result.needsPractice}
+                    title={result.needsPractice ? 'Practice again' : 'Lesson finished'}
+                    detail={result.needsPractice ? 'Review this one when you’re ready.' : 'A memory check will help you see what stuck.'}
+                    onOpen={result.needsPractice ? event => { sfx.tap(); openPathLesson(result.id, event.currentTarget); } : undefined}
+                    onDismiss={dismissPathResult} />}
 
-                {nextReview && !primaryRecall && <button type="button" onClick={startRecall} aria-haspopup="dialog"
-                  className={`kelvin-choice-press flex min-h-11 w-full items-center justify-between rounded-2xl px-3 py-2 text-left kelvin-type-callout ${T.canvasCard}`}>
-                  Quick Memory Refresh <ChevronRight size={15} aria-hidden="true" />
-                </button>}
+                {nextReview && !primaryRecall && <PathNotice T={T} identity="lessonReview" title="Quick Memory Refresh"
+                  onOpen={startRecall} onDismiss={event => dismissPathNotice('recall', event)} />}
+
 
               </>}
             </>}>

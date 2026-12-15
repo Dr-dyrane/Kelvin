@@ -77,6 +77,13 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click('Can I work while I’m training?',lesson);
       await fit(native(),'Chapter 2 apprenticeship detail');await close(native());
       await click('Finish mission',lesson);await lesson.waitFor({state:'hidden'});
+      const toast=page.locator('[data-path-notice]').filter({hasText:'You spotted the clue on a new machine.'});
+      await toast.waitFor();
+      await click('Dismiss Mission finished',toast);
+      await toast.waitFor({state:'hidden'});
+      assert.equal(await page.locator('dialog[open]').count(),0);
+      assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('kelvin_mastery_v41') ?? '{}').ch2?.ts));
+
     }
     async function mission(id, data) {
       const n=Number(id.slice(2));

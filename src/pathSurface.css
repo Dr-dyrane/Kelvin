@@ -98,3 +98,25 @@
   .kelvin-heat-preview > div { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
   .kelvin-heat-preview > div > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
 }
+
+@layer components {
+  .kelvin-path-notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .125rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: .25rem;
+    border-radius: 1.25rem;
+    text-align: start;
+  }
+  .kelvin-path-notice-content {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .25rem .5rem;
+  }
+  .kelvin-path-notice-close:focus-visible,
+  .kelvin-path-notice-content:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+}
