@@ -20,6 +20,7 @@ try {
       page.setDefaultTimeout(8500);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      if (process.env.KELVIN_JOURNEY_CONTRAST) await page.addInitScript(() => localStorage.setItem('kelvin_theme_v41', '"tinted"'));
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (narrow) {
@@ -119,6 +120,10 @@ try {
             await button(full, 'Back to the lesson').tap();
             assert.equal(await button(dialog, '50 degrees Fahrenheit').getAttribute('aria-pressed'), 'true');
             assert(await button(dialog, 'More practice rows').evaluate(el => el === document.activeElement));
+            await close();
+            await open('Continue basics');
+            assert.equal(await button(dialog, '50 degrees Fahrenheit').getAttribute('aria-pressed'), 'true');
+
           }
           if (topic.id === 'gauges') {
             await dialog.getByText(/10°F superheat/).waitFor();

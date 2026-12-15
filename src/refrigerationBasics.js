@@ -6,6 +6,7 @@ import { TP_ROWS } from './studyPtRows.js';
 export const BASICS_TITLE = 'Refrigeration basics';
 export const BASICS_ENTRY = 'basics';
 const BASICS_SATURATION = 45;
+const isStudyChartRow = temp => TP_ROWS.some(([row]) => row === temp);
 export const BASICS_CASE = Object.freeze({
   pressure: TP_ROWS.find(([temp]) => temp === BASICS_SATURATION)[3],
   saturation: BASICS_SATURATION,
@@ -125,7 +126,7 @@ export const BASICS_FOCUS = Object.freeze({
   units: { title: 'Which gauge reads deep vacuum?', next: 'Next: Read deep vacuum', subject: 'vacuum' },
 });
 
-export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, focusPage: 0, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
+export const EMPTY_BASICS_PROGRESS = Object.freeze({ phase: 'overview', index: 0, heatPage: 0, focusPage: 0, chartRow: BASICS_SATURATION, answers: {}, picks: {}, reviewPicks: {}, review: false, attempt: null, completed: false });
 
 export function restoreBasicsProgress(raw) {
   if (!raw || typeof raw !== 'object') return EMPTY_BASICS_PROGRESS;
@@ -147,7 +148,8 @@ export function restoreBasicsProgress(raw) {
   const heatPage = raw.heatPage === undefined && phase === 'check' && index === 0 ? lastHeatPage : restoreHeatPage(raw.heatPage);
   const focusPage = BASICS_FOCUS[BASICS_ROUTE[index].id] &&
     (raw.focusPage === 1 || (raw.focusPage === undefined && phase === 'check')) ? 1 : 0;
-  return { phase, index, heatPage, focusPage, answers, picks, reviewPicks, review, attempt, completed };
+  const chartRow = isStudyChartRow(raw.chartRow) ? raw.chartRow : BASICS_SATURATION;
+  return { phase, index, heatPage, focusPage, chartRow, answers, picks, reviewPicks, review, attempt, completed };
 }
 
 export function basicsIsPrimary(progress, doneCount, resumed) {
@@ -168,6 +170,9 @@ export function advanceBasics(progress, action) {
   const heatPage = restoreHeatPage(progress.heatPage);
   if (action.type === 'heat' && phase === 'learn' && topic.id === 'cycle' && Number.isInteger(action.page)
       && action.page >= 0 && action.page <= lastHeatPage && action.page !== heatPage) return { ...progress, heatPage: action.page };
+  if (action.type === 'chartRow' && phase === 'learn' && topic.id === 'chart' && isStudyChartRow(action.temp) && action.temp !== progress.chartRow) {
+    return { ...progress, chartRow: action.temp };
+  }
   if (action.type === 'focus' && phase === 'learn' && BASICS_FOCUS[topic.id] && progress.focusPage !== 1) {
     return { ...progress, focusPage: 1 };
   }

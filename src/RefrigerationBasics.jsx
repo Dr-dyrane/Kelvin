@@ -11,7 +11,7 @@ import { CoolingCapacityExample, HeatAndRefrigeration, HeatClassReference, HeatW
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { HEAT_LEARNING, lastHeatPage, restoreHeatPage } from './heatLearning.js';
-import { advanceBasics, BASICS_CASE as CASE, BASICS_FOCUS, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
+import { advanceBasics, BASICS_FOCUS, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
 const introTitle = 'Heat & refrigeration basics';
@@ -49,11 +49,10 @@ export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway
 }
 
 export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocusRef, progress, onProgress, onFinish, onMiss, onContinue }) {
-  const { phase, index, answers, attempt, review } = progress;
+  const { phase, index, answers, attempt, review, chartRow: row } = progress;
   const topic = ROUTE[index];
   const question = review ? topic.retry : topic;
   const [view, setView] = useState(null);
-  const [row, setRow] = useState(CASE.saturation);
   const heading = useRef(null);
   const fullButton = useRef(null);
   const routeButton = useRef(null);
@@ -120,11 +119,12 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
       (action.index === question.answer ? sfx.ok : sfx.err)();
       if (action.index !== question.answer) onMiss?.(topic.id);
     }
+    else if (action.type === 'chartRow') sfx.tap();
     else { sfx.tap(); intendedFocus.current = 'heading'; }
-    if (index !== next.index) setRow(CASE.saturation);
     if (action.type === 'jump') setView(null);
     onProgress(next);
   }
+  const setRow = temp => dispatch({ type: 'chartRow', temp });
   function openView(name) {
     sfx.tap();
     intendedFocus.current = name ? 'heading' : view;

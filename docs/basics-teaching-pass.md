@@ -339,3 +339,12 @@ indoor cooling capacity and is not a real unit rating or sizing rule.
 [OpenStax University Physics §4.3](https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps)
 explains this refrigerator energy balance. Search “the indoor coil absorbs
 heat.” No changes to older practice, Reels, or Proctor.
+
+### Resume the selected P/T practice row (v413)
+
+Previously, closing the Basics lesson saved the learning page but reset
+the highlighted Figure 2 row to 45°F. Reopening now resumes the chosen
+practice row, including after offline use. The same choice is shared by
+the short view and the full practice table. Older saves still open at
+45°F and the practice row never sets a scored lookup answer. Chart values,
+question order, scoring, and audio are unchanged.

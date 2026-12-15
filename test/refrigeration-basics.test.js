@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASICS_CASE, BASICS_STEPS, isBasicsEntry, stripBasicsEntry } from '../src/refrigerationBasics.js';
+import { advanceBasics, BASICS_CASE, BASICS_STEPS, EMPTY_BASICS_PROGRESS, restoreBasicsProgress, isBasicsEntry, stripBasicsEntry } from '../src/refrigerationBasics.js';
 import { answerKelvinGuide } from '../src/kelvinGuide.js';
 
 test('basics check follows the three visuals with an answer and explanation for each', () => {
@@ -24,4 +24,16 @@ test('guide routes natural class prep and first-time phrases', () => {
   assert.equal(answerKelvinGuide('I’ve never touched an AC before').actions[0].id, 'continue');
   assert.equal(answerKelvinGuide('I have 5 min').actions[0].id, 'quick');
   assert.equal(answerKelvinGuide('What is super heat?').kind, 'term');
+});
+
+test('Basics remembers a valid practice chart row without altering a scored pick', () => {
+  const study = advanceBasics(EMPTY_BASICS_PROGRESS, { type: 'jump', id: 'chart' });
+  const selected = advanceBasics(study, { type: 'chartRow', temp: 50 });
+  assert.equal(restoreBasicsProgress(JSON.parse(JSON.stringify(selected))).chartRow, 50);
+  assert.equal(restoreBasicsProgress({ ...selected, chartRow: 51 }).chartRow, BASICS_CASE.saturation);
+  assert.equal(restoreBasicsProgress({ ...selected, chartRow: undefined }).chartRow, BASICS_CASE.saturation);
+  const check = advanceBasics(selected, { type: 'try' });
+  assert.equal(advanceBasics(check, { type: 'chartRow', temp: 55 }), check);
+  assert.equal(check.attempt, null);
+  assert.deepEqual(check.answers, {});
 });
