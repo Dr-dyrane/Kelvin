@@ -1,3 +1,4 @@
+import { HeatAndRefrigeration } from './RefrigerationFoundations.jsx';
 import { REELS_LABEL, STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
@@ -109,7 +110,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       label={hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
         <p className={`kelvin-type-callout rounded-2xl px-3 py-2 ${T.sheetCard}`}>{takeaway}</p>
-        {hasDiagram && (showLive
+        {beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : hasDiagram && (showLive
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
       </>}
@@ -238,7 +239,7 @@ export default function ReelFeed({ feed, compact, scrollRef, filter, onFilter, T
     <StudyPageHeader title={REELS_LABEL}>
         <div className="kelvin-reel-filter min-w-0">
           <StudyPicker T={T} label="Filter reels" value={filter} onChange={onFilter} concise iconOnly side="left" identities={REEL_FILTER_IDENTITIES}
-            options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Intro','Intro'], ['Core','Core']] } />
+            options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Heat','Heat & cooling'], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
           className={`kelvin-choice-press kelvin-reel-next min-h-11 rounded-full disabled:opacity-50 ${T.orb}`}>

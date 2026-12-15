@@ -52,6 +52,16 @@ try {
         return svg.getBoundingClientRect().bottom <= footer.top - 8 && controls.bottom <= footer.top + 1;
       }), 'Basics opens with the whole cooling picture and Follow the loop above the footer');
       await dialog.getByText(/Heat in/).waitFor();
+      const heat = dialog.getByRole('region', { name: 'Heat can change two things' });
+      await heat.getByText('Sensible heat · Temperature changes').waitFor();
+      const melt = button(heat, 'Melt the ice');
+      await melt.tap();
+      assert.equal(await melt.getAttribute('aria-pressed'), 'true');
+      await heat.getByRole('status').getByText(/144 BTU/).waitFor();
+      const warm = button(heat, 'Warm the ice');
+      await warm.focus();
+      await warm.press('Enter');
+      await heat.getByRole('status').getByText(/≈ 5 BTU/).waitFor();
       await button(dialog, 'Back to the overview').tap();
       const outline = dialog.getByRole('list', { name: 'Learning steps', exact: true });
       await button(outline, /^Read the chart/).tap();
@@ -63,7 +73,9 @@ try {
       for (const [i, topic] of BASICS_ROUTE.entries()) {
         await dialog.getByRole('heading', { name: topic.title, exact: true }).waitFor();
         assert.deepEqual(Object.values(await scrollLayout()), [true, true, true, true], topic.id);
-        if (topic.id === "gauges") await dialog.getByText(/8°F subcooling/).waitFor();
+        if (topic.id === 'gauges') await dialog.getByText(/8°F subcooling/).waitFor();
+        if (topic.id === 'tools') await dialog.getByText(/0 psig is about 14.7 psia/).waitFor();
+        if (topic.id === 'units') await dialog.getByText(/Lower microns mean lower/).waitFor();
         await button(dialog, 'Try one question').tap();
         await dialog.getByRole('heading', { name: topic.stem, exact: true }).waitFor();
         const miss = i === 0;
@@ -98,6 +110,25 @@ try {
       await button(dialog, retry.choices[retry.answer]).tap();
       await button(dialog, 'Back to results').tap();
       await dialog.getByText('6 of 6 right.', { exact: false }).waitFor();
+      await button(dialog, 'Continue to Core').tap();
+      await dialog.waitFor({ state: 'hidden' });
+      const firstCore = page.getByRole('dialog', { name: /^Chapter / });
+      await firstCore.waitFor();
+      await button(firstCore, 'Save and close').tap();
+      await firstCore.waitFor({ state: 'hidden' });
+
+      const chapterButton = button(page, /^Chapter 5:/).first();
+      await chapterButton.tap();
+      await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+      const cooling = page.getByRole('dialog', { name: /^Chapter 5:/ });
+      const coreHeat = cooling.getByRole('region', { name: 'Heat can change two things' });
+      await button(coreHeat, 'Melt the ice').tap();
+      await coreHeat.getByRole('status').getByText(/144 BTU/).waitFor();
+      await cooling.getByText(/Heat passes through the metal/).waitFor();
+      assert(await cooling.locator('.kelvin-lesson-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await button(cooling, 'Save and close').tap();
+      await cooling.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.matches('[data-path-lesson]'));
       assert.deepEqual(errors, []);
       console.log(`PASS ${viewport.width}px: all six Basics steps, feedback, Back, resume, and targeted retry${narrow ? '; offline at 150% text with Reduce Motion' : ''}.`);
     } finally { await context.close(); }

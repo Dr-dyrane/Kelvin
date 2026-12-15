@@ -12,6 +12,9 @@ const SOURCES = {
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
+  heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
+  cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
+  transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
 };
 const item = (chNum, dom, stem, opts, trap, ref) => ({ chNum, dom, stem, opts, trap, ref });
@@ -91,6 +94,21 @@ const cases = [
   item(16, 'Tanks & DOT', 'A disposable refrigerant cylinder looks empty. Can it replace an approved reusable recovery cylinder for the next job?',
     ['No. A disposable cylinder is not for refilling or recovery.', 'Yes, as long as its paint is undamaged.', 'Yes, if the worker writes recovery on it.', 'Yes, if it previously held the same refrigerant.'],
     'Use an approved reusable recovery cylinder. Matching the refrigerant or adding a label does not make a disposable cylinder refillable.', 'topics'),
+  item(5, 'Cycle & Gauges', 'A test sample takes in heat at constant pressure. Its temperature stays at 32°F while solid ice becomes liquid water. What accounts for the energy absorbed?',
+    ['Latent heat of fusion.', 'Sensible heating of the ice.', 'Latent heat of vaporization.', 'Superheating of the water.'],
+    'Melting is the solid-to-liquid phase change. Latent heat of fusion changes the state without changing the temperature at the melting point.', 'heat'),
+  item(5, 'Cycle & Gauges', 'A blower moves warm room air over a cool metal evaporator tube. Which pair describes heat moving from the air to the tube, then through its metal wall?',
+    ['Forced convection, then conduction.', 'Conduction, then forced convection.', 'Radiation, then convection.', 'Conduction, then radiation.'],
+    'The blower forces air to move past the tube. Once the heat enters the tube wall, it travels through the metal by conduction.', 'transfer'),
+  item(5, 'PT & Math', 'A trainer compares 18,000 BTU/h with the tonnage printed on a unit. What is the equivalent cooling capacity?',
+    ['1.5 tons.', '0.67 ton.', '18 tons.', '216 tons.'],
+    'Cooling capacity is a rate. Divide 18,000 BTU/h by 12,000 BTU/h per ton to get 1.5 tons.', 'cooling'),
+  item(6, 'PT & Math', 'In a sealed demonstration cylinder, an ideal gas at 20 psia is compressed to half its original volume at constant temperature. What is its final absolute pressure?',
+    ['40 psia.', '10 psia.', '20 psia.', '40 psig.'],
+    'At constant temperature, halving the volume doubles absolute pressure. The result is 40 psia, not 40 psig.', 'cooling'),
+  item(7, 'Cycle & Gauges', 'A gauge reads 5 psig at a shop where the local barometer reads 12 psia. What is the same system pressure on an absolute scale?',
+    ['17 psia.', '19.7 psia.', '7 psia.', '5 psia.'],
+    'Absolute pressure equals gauge pressure plus local atmospheric pressure. Here: 5 + 12 = 17 psia. Use the measured atmosphere instead of assuming 14.7.', 'cooling'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

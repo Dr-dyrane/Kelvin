@@ -1,3 +1,4 @@
+import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { TP_ROWS } from './studyPtRows.js';
@@ -172,6 +173,8 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   const cue = illustrationFor({ id, chapter });
   if (!cue) return null;
   const [, description, kind, tone] = cue;
+  if (kind === 'heatPlot') return <RefrigerationHeatPlot phase="melt" className="kelvin-study-vignette"
+    role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : description} aria-hidden={decorative || undefined} />;
   if (kind === 'vacuumPosition') return <VacuumStudyArtwork step={2} vignette dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly dark={dark} contrast={contrast} decorative={decorative} />;
   return (

@@ -7,13 +7,14 @@ import { NavigationGlyph } from './SheetNavigation.jsx';
 import { PhasePane, StudyBlockHeading } from './learningUI.jsx';
 import LearningStepList from './LearningStepList.jsx';
 import { useIso } from './appHooks.js';
+import { HeatAndRefrigeration, RefrigerationFoundation } from './RefrigerationFoundations.jsx';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { advanceBasics, BASICS_CASE as CASE, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
 const button = 'kelvin-choice-press kelvin-type-label min-h-11 w-full rounded-full px-4';
-const introTitle = 'See how an AC moves heat';
-const introNote = 'Six short steps. Start with what happens inside the AC, then learn to read the tools.';
+const introTitle = 'Heat & refrigeration basics';
+const introNote = 'See where the heat goes, why pressure matters, and what your tools actually measure.';
 const secondary = 'kelvin-choice-press kelvin-type-caption justify-self-start min-h-11 rounded-full px-3 kelvin-canvas-control kelvin-glass-clear';
 
 function RouteOutline({ T, answers, index, onSelect, results = false }) {
@@ -29,12 +30,20 @@ export function BasicsTeachingVisual({ T, lens, sfx, topic, row, setRow, cutaway
     <WorkedSuperheat T={T} />
     <WorkedSubcooling T={T} />
   </>;
-  if (topic.id === 'units') return <RecoveryOrDrying T={T} />;
+  if (topic.id === 'units') return <>
+    <RecoveryOrDrying T={T} />
+    <RefrigerationFoundation T={T} topic="vacuum" />
+  </>;
   return <>
     {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
     {topic.id === 'tools' && <GaugeOrClamp T={T} lens={lens} />}
     <RefrigerationVisual topic={topic.id} cutaway={cutaway} narrationFocus={narrationFocus} guided={guided} {...{ row, onRow: setRow, lens, T, sfx }} />
-    {topic.id === 'chart' && <ChartSourceCue T={T} />}
+    {topic.id === 'chart' && <>
+      <RefrigerationFoundation T={T} topic="pressure" />
+      <ChartSourceCue T={T} />
+    </>}
+    {topic.id === 'sides' && <RefrigerationFoundation T={T} topic="gas" />}
+    {topic.id === 'tools' && <RefrigerationFoundation T={T} topic="scales" />}
     {topic.id === 'sides' && <p className={`kelvin-type-caption ${T.sub}`}>Follow the cycle: liquid leaves the condenser below saturation (subcooled); vapor leaves the evaporator above saturation (superheated).</p>}
     {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Use gauges and hoses rated for the refrigerant, with low-loss fittings to limit release when connecting or disconnecting.</p>}
   </>;
@@ -171,6 +180,11 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {showCoolingModel && <>
               <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>
               {routeTools}
+              <HeatAndRefrigeration T={T} sfx={sfx} />
+              <RefrigerationFoundation T={T} topic="transfer" />
+              <RefrigerationFoundation T={T} topic="calculation" />
+              <RefrigerationFoundation T={T} topic="capacity" />
+              <RefrigerationFoundation T={T} topic="temperature" />
             </>}
             {topic.id === 'chart' && <button ref={fullButton} type="button" className={secondary} onClick={() => openView('table')}>More practice rows</button>}
           </> : <>

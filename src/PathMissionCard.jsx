@@ -90,8 +90,8 @@ export default function PathMissionCard({ T, focus, label, resumed, step, lens, 
     : first ? 'See what makes one AC a small appliance.'
     : `Chapter ${chapter.num} · ${formatStudyReference(chapter.page)}`;
   if (basicsPrimary) return <MissionFrame>
-    <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Refrigeration basics" titleClass="kelvin-type-hero">
-      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>See where the heat goes.</p>
+    <StudyBlockHeading T={T} identity="cycle" heading="h1" title="Heat & refrigeration basics" titleClass="kelvin-type-hero">
+      <p className={`kelvin-next-up__sub kelvin-type-callout ${T.sub}`}>Follow the heat from your room to the outdoors.</p>
     </StudyBlockHeading>
     <HeatFlowPreview expanded={paged} />
     <div className="kelvin-path-hero-actions">

@@ -7,6 +7,7 @@ import { FIGURE_CHAPTERS, LessonVisual } from './LearningVisual.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import { formatStudyReference } from './studyCopy.js';
 import { NavigationButton } from './SheetNavigation.jsx';
+import { CoreRefrigerationBridge } from './RefrigerationFoundations.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 
 export function LessonReading({ chapter, beat, lens, T, visual = true }) {
@@ -16,6 +17,7 @@ export function LessonReading({ chapter, beat, lens, T, visual = true }) {
     <ReadingLead key={narration} title={title} hook={hook} chapter={chapter} narration={narration} T={T}>
       {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
     </ReadingLead>
+    <CoreRefrigerationBridge beatId={beat.id} T={T} />
   </section>;
 }
 

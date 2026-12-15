@@ -19,3 +19,35 @@ and [service practice requirements](https://www.epa.gov/section608/stationary-re
 cover the regulatory recovery context; this teaching example isn't a field
 procedure. The Types I–III source review remains tracked in
 [type-coverage-audit.md](type-coverage-audit.md).
+
+## Heat & refrigeration: classroom notes into Core
+
+Use the class's “Heat & Heat Transfer” notes as a topic map, not as copy
+for the app. Keep the first model and its controls above the question. The
+new examples are teaching aids, not extra scored steps or exam items.
+
+| Pages in the class scan | Basics destination | Core reinforcement |
+| --- | --- | --- |
+| 1–4: heat vs temperature, units, warm-to-cool flow and three transfer modes | Follow the heat: the AC example, three ways heat moves, scales | Ch. 5: three transfer modes in one AC |
+| 5–7: sensible vs latent heat, water/ice graph, specific heat and heat calculations | Follow the heat: interactive warming/melting, worked BTU examples | Ch. 5: same practice visual and formula distinction |
+| 8–9, 15–16: subcooling, loop, compressor/metering and capacity | Follow the heat, Find high and low, Work out superheat | Ch. 5: loop and capacity |
+| 10–13: pressure scales, manifold, and deep vacuum | Know the gauges; Use the right units | Ch. 7: gauge zero; Ch. 8: deep-vacuum gauge |
+| 14: how compression changes the gas | Find high and low; Read the chart | Ch. 6: boiling point versus gas compression at constant temperature |
+
+References: [Army OD1747, Ch. 3](https://device.report/m/2c0c7e7ac45ea80d7baf4482f54a77cd452252aa1a1e3bdab55f8ba2de8ec701.pdf#page=55);
+[Navy NAVEDTRA 14265A, Ch. 12](https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226);
+[OpenStax Physics 2e, 14.2–14.3](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat);
+[NIST temperature conversions](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9);
+[Trane Air Conditioning Clinic, Refrigeration Cycle](https://www.rabtho.com/wp-content/uploads/2015/10/Refrigeration-Cycle.pdf#page=10).
+The legacy Army/Navy sources are for physics, not present-day refrigerant rules,
+equipment specifications, or current ESCO chart values. The classroom sketch
+omits the metering device; Kelvin's four-component loop retains it. Atom
+structure and detailed scale conversions are background, not new checkpoints.
+
+Path names the combined topic. The Reels feed now reuses the melting diagram
+in “Still 32°F. Where did the heat go?” and uses the cycle art to teach
+cooling capacity. Drills adds five original exam-style cases covering
+melting, forced convection vs. conduction, tonnage, Boyle's law, and
+gauge-to-absolute pressure. The 25-question closed-book Proctor draw,
+official sources and chart data, scoring rules, and existing item IDs are
+unchanged.

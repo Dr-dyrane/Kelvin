@@ -13,6 +13,7 @@ export const ILLUSTRATIONS = {
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
   c5_1: ['An AC carries heat from indoors to outdoors.', 'The cool indoor coil takes in heat. A closed loop carries it to the warm outdoor coil, where it leaves.', 'cycle', warm],
   c5_2: ['Drop the pressure and some liquid turns to vapor.', 'Bubbles emerge after liquid passes through a restriction.', 'flash', cool],
+  c5_heating: ['Added heat can melt ice without making it warmer.', 'As heat is added, the ice warms to 32°F, then the temperature line stays flat while the ice melts.', 'heatPlot', cool],
   c6_1: ['More pressure raises the boiling temperature.', 'A pressure gauge and a thermometer climb together.', 'pressure', warm],
   c6_2: ['Choose the gas. Then follow the row.', 'Follow the amber row left from 133.1 psig in the R-32 column to 45°F in the temperature column.', 'table', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Low and high gauges connect to opposite sides of a manifold.', 'manifold', cool],
@@ -55,6 +56,7 @@ export const MISSION_ILLUSTRATION = {
 export const ROUND_ILLUSTRATION = {
   'core-case-5': 'c5_1', 'core-case-8': 'c8_2', 'core-case-9': 'c9_2', 'core-case-10': 'c9_1',
   'core-case-11': 'c10_1', 'core-case-13': 'c11_2', 'core-case-14': 'c11_2',
+  'core-case-26': 'c5_heating', 'core-case-27': 'c5_1', 'core-case-30': 'c7_1',
   'core-case-17': 'c12_2', 'core-case-20': 'c14_2', 'core-case-22': 'c15_1', 'core-case-24': 'c16_1',
 };
 

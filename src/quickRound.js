@@ -9,10 +9,11 @@ const validQ = q => q?.id && q.dom && Array.isArray(q.opts) && q.opts.length ===
 
 // The shorter, already sourced Core practice items fit the compact sheet.
 // No changes to either proctored bank or its scoring.
-export const QUICK_ROUND_BANK = CORE_CASES.filter(q =>
-  validQ(q) && q.stem.length <= 170 && q.opts.every(answer => answer.length <= 95)).map(q => {
-  const [shortStem, shortOpts] = QUICK_COPY[Number(q.id.replace('core-case-', ''))];
-  return { ...q, shortStem, shortOpts };
+export const QUICK_ROUND_BANK = CORE_CASES.flatMap(q => {
+  const compact = QUICK_COPY[Number(q.id.replace('core-case-', ''))];
+  if (!compact || !validQ(q) || q.stem.length > 170 || q.opts.some(answer => answer.length > 95)) return [];
+  const [shortStem, shortOpts] = compact;
+  return [{ ...q, shortStem, shortOpts }];
 });
 export const QUICK_LOOKUP = new Map(QUICK_ROUND_BANK.map(q => [q.id, q]));
 const allCore = new Map([...CORE_CASES, ...EXAM_BANK].map(q => [q.id, q]));

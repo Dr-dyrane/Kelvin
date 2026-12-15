@@ -1,4 +1,4 @@
-import { REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
+import { HEAT_REEL_GATES, HEAT_SPOTLIGHT_REELS, REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
 import { formatStudyReference } from './studyCopy.js';
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
 import { EXAM_BANK } from './examBank.js';
@@ -50,13 +50,16 @@ export function selectStories(dueList, missedIds, human) {
 
 export function selectReelFeed(reelFilter, savedBeats) {
   const all = [...REEL_BEATS, ...REEL_REINFORCEMENT];
-  const base = reelFilter === 'Intro' ? all.filter((b) => b.num <= 8) : reelFilter === 'Core' ? all.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? all.filter((b) => savedBeats.includes(b.id)) : all;
+  const heat = reelFilter === 'Heat';
+  const base = heat ? [...HEAT_SPOTLIGHT_REELS, ...all.filter(b => b.num >= 5 && b.num <= 8 && !HEAT_SPOTLIGHT_REELS.includes(b))]
+    : reelFilter === 'Intro' ? all.filter((b) => b.num <= 8) : reelFilter === 'Core' ? all.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? all.filter((b) => savedBeats.includes(b.id)) : all;
   const out = [];
   base.forEach((beat, i) => {
     out.push({ type: 'beat', beat });
     if ((i + 1) % 4 !== 0) return;
     const index = Math.floor(i / 4);
-    const review = REEL_REINFORCEMENT_GATES[index - Math.floor(REEL_BEATS.length / 4)];
+    if (heat && !HEAT_REEL_GATES[index]) return;
+    const review = heat ? HEAT_REEL_GATES[index] : REEL_REINFORCEMENT_GATES[index - Math.floor(REEL_BEATS.length / 4)];
     out.push({ type: 'gate', gateId: `g_${i}`, gate: REFLEX_GATES[index % REFLEX_GATES.length], review });
   });
   return out;

@@ -91,6 +91,18 @@ const lessons = [
     'A valve separates the pump from the appliance. A micron gauge is still connected to the appliance. What is that gauge reading?',
     ['The appliance side','Only the pump and its hose','An average of both sides'],
     'A closed valve separates the two volumes. That gauge reads the side it is still connected to: the appliance. A reading alone does not prove the system is dry.'],
+  ['melting-plateau',5,'c5_heating',
+    'Still 32°F. Where did the heat go?', 'A glass of ice can take in heat and stay at 32°F while the ice melts. The heat is changing its state.',
+    'Sensible vs. latent heat', 'At standard atmospheric pressure, added heat changes ice to liquid water at 32°F without raising temperature during melting.',
+    'Refrigerant boils in the evaporator. Which kind of heat drives the change from liquid to vapor?',
+    ['Latent heat','Sensible heat','Neither, because only air can carry heat'],
+    'Latent heat changes phase. Sensible heat changes temperature without a phase change.'],
+  ['cooling-rate',5,'c5_1',
+    'A two-ton AC doesn’t weigh two tons', 'One ton is 12,000 BTU per hour. A two-ton unit can remove heat at twice that rate.',
+    'Cooling capacity in BTU/h', 'One ton of refrigeration is 12,000 BTU/h of heat-removal capacity, not an equipment weight.',
+    'What cooling capacity does a three-ton unit have?',
+    ['36,000 BTU/h','12,000 BTU/h','3,000 BTU/h'],
+    'Multiply tons of refrigeration by 12,000 BTU/h per ton: 3 × 12,000 = 36,000 BTU/h.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
@@ -113,4 +125,19 @@ export const REEL_REINFORCEMENT_GATES = [
   [['Does the red stripe tell you the gas name?', 'No. Check the equipment nameplate.', 'Yes. It names the gas.'],
    ['Which identifies the specified refrigerant?', 'Equipment nameplate', 'Flammability marking alone'],
    'A flammability marking warns about the hazard. The equipment nameplate identifies the gas.'],
+  [['Warm water without boiling it: what changes?', 'Temperature', 'State'],
+   ['Which process is sensible heating?', 'Raising liquid water temperature', 'Boiling water at constant pressure'],
+   'Sensible heat changes temperature without changing phase.'],
+];
+
+const HEAT_SPOTLIGHT_IDS = ['reel-melting-plateau', 'reel-cooling-rate'];
+export const HEAT_SPOTLIGHT_REELS = HEAT_SPOTLIGHT_IDS.map(id => REEL_REINFORCEMENT.find(reel => reel.id === id));
+
+export const HEAT_REEL_GATES = [
+  REEL_REINFORCEMENT_GATES[4],
+  REEL_REINFORCEMENT_GATES[0],
+  REEL_REINFORCEMENT_GATES[1],
+  [['Which tool reads the tiny pressure during drying?', 'Micron gauge', 'Pipe thermometer'],
+   ['Which instrument measures deep-vacuum absolute pressure?', 'Micron gauge', 'Temperature clamp'],
+   'A micron gauge reads very low absolute pressure. A clamp reads temperature.'],
 ];

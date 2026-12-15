@@ -51,8 +51,8 @@ test('Lab belongs to Path without adding a fourth primary tab', () => {
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {
   const feed = selectReelFeed('All', []);
   assert.equal(feed[0].beat.num, 2);
-  assert.equal(feed.filter((x) => x.type === 'beat').length, 47);
-  assert.equal(feed.filter((x) => x.type === 'gate').length, 11);
+  assert.equal(feed.filter((x) => x.type === 'beat').length, 49);
+  assert.equal(feed.filter((x) => x.type === 'gate').length, 12);
   for (let i = 4; i < feed.length; i += 5) assert.equal(feed[i].type, 'gate');
   assert.equal(selectReelFeed('Saved', [feed[0].beat.id])[0].beat.id, feed[0].beat.id);
 });
@@ -71,7 +71,10 @@ test('Extra Reels resolve to existing illustrations, and keep stable saves', () 
     assert(selectReelFeed(filter, []).some(entry => entry.beat?.id === beat.id));
     assert.equal(selectReelFeed('Saved', [beat.id])[0].beat.id, beat.id);
   }
-  assert.equal(all.filter(entry => entry.review).length, 4);
+  assert.equal(all.filter(entry => entry.review).length, 5);
+  const heat = selectReelFeed('Heat', []);
+  assert.deepEqual(heat.slice(0, 2).map(entry => entry.beat.id), ['reel-melting-plateau', 'reel-cooling-rate']);
+  assert(heat.every(entry => entry.type === 'gate' || entry.beat.num >= 5 && entry.beat.num <= 8));
 });
 
 test('directory and Search keep their own public filters without duplicating data', () => {
