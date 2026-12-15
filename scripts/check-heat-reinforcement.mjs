@@ -72,6 +72,7 @@ try {
         ['core-case-36', 'a lab ice sample weighs', /20 \+ 288 = 308 BTU/],
         ['core-case-37', 'a clamp at the evaporator outlet reads', /54 − 42 = 12°F/],
         ['core-case-38', '144 BTU/h heater melts', /970 ÷ 144 ≈ 6.7 hours/],
+        ['core-case-39', 'a pound of dry air', /Air: 1 × 0.24 × 10 = 2.4 BTU.*Water: 1 × 1.0 × 10 = 10 BTU/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();

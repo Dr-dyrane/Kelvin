@@ -307,3 +307,14 @@ learner back to their testing provider for site-specific instructions. See
 [ESCO exam formats](https://www.escogroup.org/Training/Epa608.aspx).
 No new personal details are requested. The fixed lesson actions, saved
 example, original practice and Classic reading remain available.
+
+### Same mass and warming, different materials (v405)
+
+The class notes' sensible-heat calculation includes different specific
+heats for water and air. Drill 31 changes mass while keeping the material
+the same; new Core drill 39 holds mass and warming constant and changes
+the material. The approximation for dry air at constant pressure is
+supported by the [DOE thermodynamics handbook](https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL1.pdf#page=124).
+The calculation follows [OpenStax §14.2](https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity)
+and involves no phase change. Search “a pound of dry air”. No changes to
+earlier questions, Reels, Quick Round, scoring, or Proctor.

@@ -137,6 +137,9 @@ const cases = [
   item(5, 'PT & Math', 'At standard pressure, a 144 BTU/h heater melts 1 lb of ice at 32°F in one hour. With no heat loss, how long would it take that heater to turn 1 lb of water already at 212°F completely into steam? Use 970 BTU to turn that pound into steam.',
     ['About 6.7 hours.', 'About 5.7 hours.', 'Exactly 1 hour.', 'About 0.15 hour.'],
     'The water is already boiling, so no warm-up is counted. It absorbs latent heat as liquid turns to vapor. Time is energy divided by the heat-input rate: 970 ÷ 144 ≈ 6.7 hours. During boiling the temperature stays at 212°F at this pressure.', 'heat'),
+  item(5, 'PT & Math', 'A pound of dry air and a pound of liquid water each warm from 60°F to 70°F at constant pressure. Use 0.24 BTU per pound per °F for air and 1.0 for water. How much heat does each take in?',
+    ['Air: 2.4 BTU. Water: 10 BTU.', 'Air: 10 BTU. Water: 2.4 BTU.', 'Both: 10 BTU.', 'Air: 0.24 BTU. Water: 1 BTU.'],
+    'Multiply mass × specific heat × temperature change. Air: 1 × 0.24 × 10 = 2.4 BTU. Water: 1 × 1.0 × 10 = 10 BTU. At the same mass and temperature change, a higher specific heat means more energy is needed.', 'sensible'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({
