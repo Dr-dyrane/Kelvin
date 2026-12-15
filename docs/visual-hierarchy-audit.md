@@ -260,3 +260,12 @@ For each affected view, record the visible response and user control, not the nu
 ### Classic number check (v409)
 
 On the 320 px / 150% Classic review, the old nested card and fill ring put the entire number pad below the lesson footer. The prompt now sits directly on the lesson canvas; an inline value, unit and optional hint sit above the first visible row of the familiar three-column keypad. The remaining rows can scroll within the same lesson. Existing Learn/Exam wording, Keypad/Exam check switching, correct and incorrect feedback, Back, draft and completion rules remain unchanged.
+
+### Classic Exam check (v412)
+
+At 320 px / 150%, the old card and reminder left no answer on screen
+after switching from the Keypad. The first answer now appears under the
+unchanged question on the shared lesson canvas. The confidence control
+sits after the choices and feedback, and still changes the same saved
+value. Checked exact answer and confidence on reopen. This is a Classic
+lesson layout change only, not a change to Proctor or grading.

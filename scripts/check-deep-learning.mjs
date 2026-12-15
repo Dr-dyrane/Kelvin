@@ -518,11 +518,20 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       for(const digit of target) await click(digit,lesson);
       await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
       await click('Continue to exam check',lesson);
-      const answer = button(CHAPTERS[n-1].qOpts[0],lesson);
+      const choices=lesson.getByRole('group',{name:'Answer choices'});
+      await choices.getByRole('button').first().waitFor();
+      assert(await aboveLessonFold(choices.getByRole('button').first()),'the first exam choice is visible without scrolling');
+      const confidence=lesson.getByRole('group',{name:'Answer confidence'});
+      await click('Guessing',confidence);
+      const answer=button(CHAPTERS[n-1].qOpts[0],lesson);
       assert.equal(await answer.getAttribute('aria-pressed'),'false');
       await answer.tap();
       assert.equal(await answer.getAttribute('aria-pressed'),'true');
       await lesson.getByRole('status').filter({hasText:/That’s right/}).waitFor();
+      await close(lesson,'Save and close');
+      lesson=await chapter(n,'Continue lesson');
+      assert.equal(await button(CHAPTERS[n-1].qOpts[0],lesson).getAttribute('aria-pressed'),'true');
+      assert.equal(await button('Guessing',lesson).getAttribute('aria-pressed'),'true');
       await fit(lesson,'classic exam check');
       await close(lesson,'Save and close');
     }

@@ -251,22 +251,19 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
               setPendingMatch(true);
             }} />}
           {beat.kind === 'final' && !guided && (
-            <div className={showingKeypad ? "mx-auto max-w-sm space-y-2 px-1" : `rounded-[30px] p-5 space-y-4 ${T.card}`}>
+            <div className="mx-auto max-w-sm space-y-2 px-1">
               <SegmentedSwitch T={T} surface="wide" label="Lesson check" options={[[ 'num', 'Keypad' ], [ 'quiz', 'Exam check' ]]}
                 active={finalSub} onChange={value => { sfx.tap(); setFinalSub(value); }} />
               {finalSub === 'num' ? (
                 <NumericRecallGate gate={numberGate} T={T} sfx={sfx} solved={numDone} onSolved={() => setNumDone(true)} />
               ) : (
-                <div className="space-y-3">
-                  {human && <p className={`kelvin-type-caption ${T.sub}`}>Try it the way it’s asked on test day.</p>}
+                <div className="space-y-2">
                   <h2 className="kelvin-type-question">{renderStem(ch.qStem, true)}</h2>
-                  <SegmentedSwitch T={T} surface="wide" label="Answer confidence" options={[[ 'sure', '100% Sure' ], [ 'guess', 'Guessing' ]]}
-                    active={conf} onChange={setConf} />
-                  <div className="space-y-2">
+                  <div role="group" aria-label="Answer choices" className="space-y-1">
                     {quizOpts.map((o, i) => (
                       <AnswerChoice T={T} outcome={answerOutcome(picked !== null, correct && o.ok, picked === i)} key={o.item} disabled={correct} aria-pressed={picked === i}
                         onClick={() => setAnswer(i, o.ok)}
-                        className={`kelvin-choice-press kelvin-type-callout w-full min-h-11 p-3.5 rounded-2xl text-left flex items-center justify-between gap-2`}>
+                        className={`kelvin-choice-press kelvin-type-callout w-full min-h-[44px] px-3 py-2.5 rounded-2xl text-left flex items-center justify-between gap-2`}>
                         {o.item}
                       </AnswerChoice>
                     ))}
@@ -274,6 +271,8 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
                   {picked !== null && (correct
                     ? <StudySuccess><p className="kelvin-type-callout">{ch.trap}</p></StudySuccess>
                     : <div role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.sheetCard}`}>{ch.trap}</div>)}
+                  <SegmentedSwitch T={T} surface="wide" label="Answer confidence" options={[[ 'sure', '100% Sure' ], [ 'guess', 'Guessing' ]]}
+                    active={conf} onChange={setConf} />
                 </div>
               )}
             </div>
