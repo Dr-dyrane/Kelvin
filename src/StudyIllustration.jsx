@@ -455,6 +455,14 @@ function OilMoisturePreview() {
   </g>;
 }
 
+function RecoveryVignetteCylinder({ x, y = 0 }) {
+  return <g transform={`translate(${x} ${y})`} stroke={gold} strokeWidth="1.6">
+    <path d="M-9 39v-9H9v9M0 34v-7" />
+    <path d="M-14 49c0-7 6-12 14-12s14 5 14 12v15q0 4-4 4h-20q-4 0-4-4Z" fill={gold} fillOpacity=".18" />
+    <rect x="-6" y="49" width="12" height="10" rx="2" fill={gold} fillOpacity=".24" />
+  </g>;
+}
+
 function RecoveryFlowPreview() {
   return <g aria-hidden="true" data-recovery-flow-preview="">
     <g data-recovery-source="" stroke={cool} strokeWidth="1.6">
@@ -467,11 +475,7 @@ function RecoveryFlowPreview() {
       <path d="M102 46h13m-13 5h13m-13 5h13m-13 5h13" />
       <circle cx="130" cy="52" r="4" />
     </g>
-    <g data-recovery-storage="" stroke={gold} strokeWidth="1.6">
-      <path d="M173 39v-9h18v9m-9-5v-7" />
-      <path d="M168 49c0-7 6-12 14-12s14 5 14 12v15q0 4-4 4h-20q-4 0-4-4Z" fill={gold} fillOpacity=".18" />
-      <rect x="176" y="49" width="12" height="10" rx="2" fill={gold} fillOpacity=".24" />
-    </g>
+    <g data-recovery-storage=""><RecoveryVignetteCylinder x={182} /></g>
     <path d="M68 51h17m-5-4 5 4-5 4m67-4h15m-5-4 5 4-5 4" stroke={green} strokeWidth="1.9" />
     <g textAnchor="middle" fill={neutral} stroke="none">
       <text x="119" y="15" fontSize="11.5" fontWeight="650">Recover the refrigerant</text>
@@ -514,6 +518,36 @@ function VentingMixPreview() {
         <text x="174.5" y="50">Refrigerant + N₂</text>
       </g>
       <text x="132" y="92" fontSize="11" fontWeight="650">Venting ban still applies</text>
+    </g>
+  </g>;
+}
+
+function ThreeRefrigerantJobsPreview() {
+  return <g aria-hidden="true" data-three-refrigerant-jobs="">
+    <rect x="15" y="23" width="56" height="46" rx="12" fill={gold} fillOpacity=".12" stroke="none" />
+    <rect x="91" y="23" width="56" height="46" rx="12" fill={cool} fillOpacity=".12" stroke="none" />
+    <rect x="164" y="23" width="56" height="46" rx="12" fill={green} fillOpacity=".12" stroke="none" />
+    <g data-job="collect"><RecoveryVignetteCylinder x={43} /></g>
+    <g data-job="clean" stroke={cool} strokeWidth="1.6">
+      <path d="M103 35h32l-12 18v10h-8V53Z" fill={cool} fillOpacity=".16" />
+      <path d="M107 42h24m-19 6h14" />
+    </g>
+    <g data-job="verify" stroke={green} strokeWidth="1.6">
+      <path d="M185 34h14m-11 0v10l-9 15q-3 5 3 5h20q6 0 3-5l-9-15V34" fill={green} fillOpacity=".16" />
+      <path d="m186 55 4 4 8-9" />
+    </g>
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <text x="117.5" y="15" fontSize="11.5" fontWeight="650">Three different jobs</text>
+      <g fontSize="11" fontWeight="650">
+        <text x="43" y="80">Recover</text>
+        <text x="119" y="80">Recycle</text>
+        <text x="192" y="80">Reclaim</text>
+      </g>
+      <g fontSize="9.8" opacity=".88">
+        <text x="43" y="94">Collect</text>
+        <text x="119" y="94">Clean for reuse</text>
+        <text x="192" y="94">Verify purity</text>
+      </g>
     </g>
   </g>;
 }
@@ -563,7 +597,7 @@ function Panel({ kind, tone, compact }) {
       <text x="168" y="42" textAnchor="middle" fill={tone} stroke="none" fontSize="16" fontWeight="650">{kind === 'odp' ? 'R-11' : 'CO₂'}</text>
       <text x="168" y="64" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">1</text>
     </>;
-    case 'three': return <><Bottle x={45} y={56} color={green} size={.78} tank/><Arrow x={85} y={48} color={green}/><path d="M103 23h50l-19 31v22h-12V54Z" stroke={cool}/><Arrow x={176} y={48} color={green}/><circle cx="207" cy="49" r="25" stroke={green}/><path d="m195 50 8 8 15-18" stroke={green}/></>;
+    case 'three': return <ThreeRefrigerantJobsPreview />;
     case 'vacuum': return <>
       <path d="M23 17v65h209" opacity=".45"/>
       <path d="M23 37h209m-209 23h209" opacity=".12"/>

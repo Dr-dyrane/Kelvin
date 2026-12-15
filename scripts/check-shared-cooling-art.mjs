@@ -170,6 +170,10 @@ try {
       await checkArt(vent, ['Adding nitrogen', 'Before', 'After', 'Refrigerant', 'Refrigerant + N₂', 'Venting ban still applies']);
       assert.equal(await vent.locator('[data-venting-mix-preview]').count(), 1);
       if (process.env.ART_CAPTURE) await vent.screenshot({ path: `/tmp/kelvin-venting-mix-${width}-${contrast}.png` });
+      const jobs = feed.getByRole('img', { name: /Three different jobs: recovery collects/ });
+      await checkArt(jobs, ['Three different jobs', 'Recover', 'Recycle', 'Reclaim', 'Collect', 'Clean for reuse', 'Verify purity']);
+      assert.equal(await jobs.locator('[data-job]').count(), 3);
+      if (process.env.ART_CAPTURE) await jobs.screenshot({ path: `/tmp/kelvin-three-jobs-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

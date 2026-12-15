@@ -253,3 +253,13 @@ or an assertion about otherwise exempt refrigerants. The chapter’s separate
 trace-release and exempt-use examples remain. See [EPA’s venting rule and
 exceptions](https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants).
 Narration, questions and scoring are unchanged.
+
+## Recover, recycle, reclaim: separate jobs (v423)
+
+The Chapter 14 overview shows collection, cleaning for reuse and purity
+verification as three labeled jobs. The external cylinder matches the
+separate recovery illustration. The old arrows implied that every
+recovery must go through every later job; the new comparison does not.
+Read alongside the existing same-owner example and the [EPA definitions](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants).
+The storage, equipment label and disposal examples retain their own art.
+Existing wording, narration, questions and scoring are unchanged.
