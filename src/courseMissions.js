@@ -141,13 +141,14 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   },
 });
 
-export const courseTeachingStages = id => (id === 'ch11' || id === 'ch13' || id === 'ch14' || id === 'ch15') ? 4 : (id === 'ch9' || id === 'ch10' || id === 'ch12') ? 3 : CORE_COOLING_EXAMPLES[id] ? 2 : 0;
+export const courseTeachingStages = id => (id === 'ch11' || id === 'ch13' || id === 'ch14' || id === 'ch15') ? 4 : (id === 'ch9' || id === 'ch10' || id === 'ch12' || id === 'ch16') ? 3 : CORE_COOLING_EXAMPLES[id] ? 2 : 0;
 
 export const courseTeachingPage = (id, page) =>
   Number.isInteger(page) && page > 0 && page < courseTeachingStages(id) ? page : 0;
 
 export const courseTeachingTitle = (id, page) =>
-  id === 'ch15' ? [undefined, 'Watch what the line does next', 'A clue isn’t a location', 'Read the red marking'][page]
+  id === 'ch16' ? [undefined, 'Read the label and the scale', 'Contents or shipping hazard?'][page]
+    : id === 'ch15' ? [undefined, 'Watch what the line does next', 'A clue isn’t a location', 'Read the red marking'][page]
     : id === 'ch14' ? [undefined, 'Recover, recycle, reclaim', 'Read past the logo', 'What goes in the disposal record?'][page]
     : id === 'ch13' ? [undefined, 'Nitrogen changes the mix', 'A trace is not a free pass', 'Some exemptions are specific'][page]
     : id === 'ch12' ? [undefined, 'Humidity counts, too', 'Pressure groups'][page]

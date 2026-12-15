@@ -17,7 +17,7 @@ import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BlendCompositionExample, BlendTemperatureExample, BlendCompositionRecall } from './BlendWorkedExample.jsx';
-import CoreWorkedExample, { FocusedVentingExample, FocusedRecoveryExample, FocusedServiceExample, FocusedOilExample, PressureGroupExample, FocusedOzoneComparison, FocusedSafetyComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { FocusedVentingExample, FocusedRecoveryExample, FocusedServiceExample, FocusedCylinderExample, FocusedOilExample, PressureGroupExample, FocusedOzoneComparison, FocusedSafetyComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseTeachingStages, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -37,6 +37,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
   const isVenting = chapter.id === 'ch13';
   const isRecovery = chapter.id === 'ch14';
   const isService = chapter.id === 'ch15';
+  const isCylinder = chapter.id === 'ch16';
   const teachingStages = courseTeachingStages(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
@@ -56,6 +57,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
     : isVenting ? ['Nitrogen mix', 'Trace release', 'Exempt uses', 'Try it'][examplePage]
     : isRecovery ? ['Compare the jobs', 'Equipment label', 'Disposal record', 'Try it'][examplePage]
     : isService ? ['Vacuum trends', 'Locate the leak', 'Red marking', 'Try it'][examplePage]
+    : isCylinder ? ['Cylinder and scale', 'Shipping label', 'Try it'][examplePage]
     : showingExample ? 'Try it' : 'See the example';
   const displayedStep = courseMissionDisplayStep(chapter.id, step, practiceOpen, examplePage);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
@@ -145,6 +147,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                 <FocusedRecoveryExample T={T} page={examplePage} />
               </div> : isService ? <div className="kelvin-course-intro kelvin-reading-beat">
                 <FocusedServiceExample T={T} lens={lens} page={examplePage} />
+              </div> : isCylinder ? <div className="kelvin-course-intro kelvin-reading-beat">
+                <FocusedCylinderExample T={T} lens={lens} page={examplePage} />
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
                   <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{coolingExample.title}</h2>
@@ -154,7 +158,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                 <p className={`kelvin-type-callout ${T.sub}`}>{coolingExample.why}</p>
               </section>
               : <div className="kelvin-course-intro">
-                <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService} bridge={chapter.id === 'ch5'} />
+                <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'} />
                 {isOzone && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
                   <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
                 </StudyDisclosure>}

@@ -59,10 +59,17 @@ const EXAMPLES = {
 
 export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
+export function FocusedCylinderExample({ T, lens, page }) {
+  if (page === 2) return <ShippingMarkExample T={T} />;
+  return <CoreWorkedExample chapterId="ch16" lens={lens} T={T}
+    lead="43 lb on the scale, 42 lb limit: 1 lb over in this example." />;
+}
+
 function ShippingMarkExample({ T }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">Contents or shipping hazard?</h3>
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Contents or shipping hazard?</h2>
+    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>A transport hazard label doesn’t identify the refrigerant.</p>
     <ShippingMarkDiagram T={T} />
     <dl className="kelvin-type-callout space-y-2">
       <div><dt className="kelvin-type-label">Contents label</dt><dd className={T.sub}>An R-134a label identifies the refrigerant collected in that recovery cylinder. It helps the next person keep refrigerants separate.</dd></div>
@@ -86,7 +93,7 @@ export function ShippingMarkRecall({ T }) {
 export function FocusedServiceExample({ T, lens, page }) {
   if (page === 2) return <LeakLocationExample T={T} lens={lens} />;
   if (page === 3) return <ServiceMarkExample T={T} lens={lens} />;
-  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} focused />;
+  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} lead="A vacuum trend is a clue, not proof." />;
 }
 
 function ServiceMarkExample({ T, lens }) {
@@ -337,16 +344,16 @@ export function OzoneReactionRecall({ T }) {
   </section>;
 }
 
-export default function CoreWorkedExample({ chapterId, lens, T, focused = false }) {
+export default function CoreWorkedExample({ chapterId, lens, T, lead }) {
   const id = useId();
   const example = EXAMPLES[chapterId];
   if (!example) return null;
-  const Heading = focused ? 'h2' : 'h3';
+  const Heading = lead ? 'h2' : 'h3';
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <>
-  <section className={focused ? "kelvin-study-flow min-w-0" : `kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
-    <Heading id={id} className={focused ? "kelvin-type-title kelvin-weight-medium" : "kelvin-type-headline"}>{example.title}</Heading>
-    {focused && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>A vacuum trend is a clue, not proof.</p>}
+  <section className={lead ? "kelvin-study-flow min-w-0" : `kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
+    <Heading id={id} className={lead ? "kelvin-type-title kelvin-weight-medium" : "kelvin-type-headline"}>{example.title}</Heading>
+    {lead && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>{lead}</p>}
     {example.illustration && <CoreBenchArt chapterId={chapterId} revealed />}
     <ul className="space-y-2" aria-label="Worked comparison">
       {example.rows.map(([gas, ...facts]) => <li key={gas} className={`rounded-xl p-3 ${T.well}`}>
@@ -363,6 +370,5 @@ export default function CoreWorkedExample({ chapterId, lens, T, focused = false 
       href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
-  {chapterId === 'ch16' && <ShippingMarkExample T={T} />}
   </>;
 }

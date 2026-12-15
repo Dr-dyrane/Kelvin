@@ -264,3 +264,14 @@ guide](https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-
 explains this pressure-drop distinction. Search for “a clamp at the
 evaporator outlet reads.” No calibration or service instruction is implied;
 charts, Reels, earlier questions, Quick Round, and Proctor do not change.
+
+### Core Chapter 16: cylinder weight and shipping labels (v397)
+
+The guided reading, cylinder-and-scale example, and transport-label example
+each have a separate page before the original practice. The 42 lb example
+limit and 43 lb scale reading lead the weight page, followed by the example
+art and the distinction between disposable and approved recovery cylinders.
+The shipping page starts by separating transport hazard from refrigerant
+identity. The existing diagrams and [49 CFR §173.115](https://www.ecfr.gov/current/title-49/section-173.115)
+reference remain. Exact resume, Back, Classic, narration, and existing
+questions and scoring are unchanged.

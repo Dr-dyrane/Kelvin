@@ -299,19 +299,35 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await clue.waitFor();
       }
       if(n===16){
-        const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
-        await shipping.getByRole('img',{name:/contents label, and a sample DOT hazard label/}).waitFor();
-        assert.equal(await shipping.locator('[data-cylinder-mark]').count(),3);
-        assert.equal(await shipping.locator('[data-diagram-part]').count(),0);
-        await shipping.getByText(/Division 2.2 means nonflammable gas/).waitFor();
-        assert.equal(await button('Check your cylinder answer',lesson).count(),0);
-      }
-      if(n===16){
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
+        await click('Cylinder and scale',lesson);
+        const limit=lesson.getByText('43 lb on the scale, 42 lb limit: 1 lb over in this example.');
+        await limit.waitFor();
+        assert(await aboveLessonFold(limit),'The weight result is visible before scrolling');
         const worked=lesson.getByRole('region',{name:'Read the label and the scale'});
         assert.equal(await worked.getByRole('img').count(),1);
         assert.equal(await worked.getByRole('listitem').count(),2);
         await worked.getByText('It is 1 lb over the limit',{exact:false}).waitFor();
         await fit(lesson,id+' worked visual');
+        await click('Shipping label',lesson);
+        const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
+        const clue=shipping.getByText('A transport hazard label doesn’t identify the refrigerant.');
+        await clue.waitFor();
+        assert(await aboveLessonFold(clue),'The shipping clue is visible before scrolling');
+        await shipping.getByRole('img',{name:/contents label, and a sample DOT hazard label/}).waitFor();
+        assert.equal(await shipping.locator('[data-cylinder-mark]').count(),3);
+        assert.equal(await shipping.locator('[data-diagram-part]').count(),0);
+        await shipping.getByText(/Division 2.2 means nonflammable gas/).waitFor();
+        assert.equal(await button('Check your cylinder answer',lesson).count(),0);
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 3 of 6');
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await clue.waitFor();
+        await click('Previous example',lesson);
+        await limit.waitFor();
+        await click('Shipping label',lesson);
+        await clue.waitFor();
       }
       if(n>=5&&n<=8) await click('See the example',lesson);
       await click(n===9?'Try a question':'Try it',lesson);
