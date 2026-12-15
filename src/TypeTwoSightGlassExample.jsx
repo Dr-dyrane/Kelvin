@@ -1,11 +1,33 @@
+import { useState } from 'react';
+import SightGlassArtwork from './SightGlassArtwork.jsx';
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { IdentityOrb } from './StudyIdentity.jsx';
 import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
 
 export default function TypeTwoSightGlassExample({ T, onExampleMiss }) {
+  const [bubbles, setBubbles] = useState(true);
+  const [wet, setWet] = useState(false);
   return <StudyDisclosure T={T} label="What do the bubbles mean?">
     <section aria-label="Worked sight glass example" className="kelvin-study-flow">
+      <div className="kelvin-copy-group min-w-0">
+        <div data-study-art-light data-illustration-light="cool" className={`rounded-2xl p-1 ${T.well}`}>
+          <SightGlassArtwork bubbles={bubbles} wet={wet} dark={T.dark} />
+        </div>
+        <div role="group" aria-label="Sight-glass example controls" className="flex flex-wrap gap-2">
+          {[
+            ['Show bubbles', bubbles, () => setBubbles(value => !value)],
+            ['Set indicator to wet', wet, () => setWet(value => !value)],
+          ].map(([label, active, onClick]) => (
+            <button key={label} type="button" aria-pressed={active} onClick={onClick}
+              className={`kelvin-type-caption kelvin-choice-press min-h-[44px] rounded-full px-3 focus-visible:underline ${active ? T.C.blue.soft : T.well}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className={`kelvin-type-caption ${T.sub}`}>Two separate clues. On real equipment, read the moisture indicator against its own wet/dry key.</p>
+        <span className="sr-only" role="status">{bubbles ? 'Bubbles visible' : 'Clear liquid'}. Moisture indicator: {wet ? 'wet' : 'dry'}.</span>
+      </div>
       <dl className="kelvin-identity-group kelvin-sheet-directory">
         <div className="kelvin-identity-fact gap-2">
           <IdentityOrb T={T} identity="storyOil" compact />
