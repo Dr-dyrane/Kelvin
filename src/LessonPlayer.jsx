@@ -5,7 +5,7 @@ import { NavigationGlyph } from './SheetNavigation.jsx';
 import { LessonSurface } from './lessonDepth.jsx';
 import { useLegacyOverlay } from './useLegacyOverlay.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useId, useMemo, useRef } from 'react';
 import { BookOpen, Check, Delete, X } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import { usePhaseReveal } from './usePhaseReveal.js';
@@ -73,14 +73,13 @@ function RapidLinkBeat({ pairs, T, sfx, step, matched, onMatch }) {
 }
 
 function NumericRecallGate({ gate, T, sfx, solved, onSolved }) {
-  const [prompt, target, unit, maxVal, hint] = gate;
+  const [prompt, target, unit, , hint] = gate;
+  const hintId = useId();
   const [val, setVal] = useState('');
   const [status, setStatus] = useState('idle');
   const displayedValue = solved ? target : val;
   const [showHint, setShowHint] = useState(false);
   useEffect(() => { setVal(''); setStatus('idle'); setShowHint(false); }, [gate]);
-  const circ = 2 * Math.PI * 34;
-  const dash = circ - (Math.min(100, Math.round(((Number(displayedValue) || 0) / (maxVal || 100)) * 100)) / 100) * circ;
   const press = (k) => {
     if (solved || status === 'ok') return;
     if (k === 'del') { sfx.tap(); setVal((v) => v.slice(0, -1)); setStatus('idle'); return; }
@@ -91,34 +90,27 @@ function NumericRecallGate({ gate, T, sfx, solved, onSolved }) {
     }
   };
   return (
-    <div className="space-y-3">
-      <p className="kelvin-type-callout ">{prompt}</p>
-      <div className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${solved ? 'kelvin-success-glass' : status === 'err' ? T.C.red.soft : T.well}`}>
-        <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
-          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="7" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={solved ? '#16A34A' : '#0A84FF'} strokeWidth="7"
-              strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash} className="kelvin-motion-dash" />
-          </svg>
-          <span className="kelvin-type-value absolute tabular-nums">{displayedValue || '—'}</span>
+    <section className="space-y-2">
+      <h2 className="kelvin-type-question">{prompt}</h2>
+      <div className={`flex min-h-[44px] items-center justify-between gap-2 rounded-2xl px-3 ${solved ? 'kelvin-success-glass' : status === 'err' ? T.C.red.soft : T.well}`}>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <output aria-label="Entered number" className="kelvin-type-headline tabular-nums">{displayedValue || '—'}</output>
+          <span className={`kelvin-type-caption wrap-anywhere ${T.sub}`}>{unit}</span>
         </div>
-        <div className="flex-1 min-w-0 space-y-1">
-          <div className="kelvin-weight-medium text-xs opacity-75">Unit</div>
-          <div className="kelvin-weight-medium text-base wrap-anywhere">{unit}</div>
-          {!solved && showHint && status !== 'ok' && <div className="kelvin-weight-medium text-xs ">{hint}</div>}
-          {!solved && <button type="button" onClick={() => setShowHint(!showHint)} className="kelvin-weight-semibold min-h-11 text-[11px] underline opacity-80">{showHint ? 'Hide Hint' : 'Need Hint?'}</button>}
-        </div>
+        {!solved && <button type="button" onClick={() => setShowHint(!showHint)} aria-expanded={showHint} aria-controls={hintId}
+          className="kelvin-weight-medium kelvin-type-caption min-h-[44px] shrink-0 underline underline-offset-4">{showHint ? 'Hide hint' : 'Hint'}</button>}
       </div>
+      {!solved && <div id={hintId} hidden={!showHint} className={`kelvin-type-caption ${T.sub}`}>{hint}</div>}
       {status === 'err' && !solved && <p role="status" className="kelvin-type-caption">Not quite. Check the unit and try again.</p>}
-      {solved ? <StudySuccess /> : <div className="grid grid-cols-3 gap-2 max-w-[252px] mx-auto">
+      {solved ? <StudySuccess /> : <div className="grid grid-cols-3 gap-1 max-w-[264px] mx-auto">
         {['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => (
           <button key={k} type="button" aria-label={k === 'del' ? 'Delete last digit' : k === 'ok' ? 'Check number' : undefined} onClick={() => press(k)}
-            className={`kelvin-weight-semibold h-11 rounded-full text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : T.chip}`}>
+            className={`kelvin-weight-medium min-h-[44px] rounded-xl text-sm flex items-center justify-center active:scale-95 ${k === 'ok' ? T.C.blue.solid : T.chip}`}>
             {k === 'del' ? <Delete className="w-4 h-4" /> : k === 'ok' ? <Check className="w-4 h-4 text-white" /> : k}
           </button>
         ))}
       </div>}
-    </div>
+    </section>
   );
 }
 
@@ -259,7 +251,7 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
               setPendingMatch(true);
             }} />}
           {beat.kind === 'final' && !guided && (
-            <div className={`rounded-[30px] p-5 space-y-4 ${T.card}`}>
+            <div className={showingKeypad ? "mx-auto max-w-sm space-y-2 px-1" : `rounded-[30px] p-5 space-y-4 ${T.card}`}>
               <SegmentedSwitch T={T} surface="wide" label="Lesson check" options={[[ 'num', 'Keypad' ], [ 'quiz', 'Exam check' ]]}
                 active={finalSub} onChange={value => { sfx.tap(); setFinalSub(value); }} />
               {finalSub === 'num' ? (

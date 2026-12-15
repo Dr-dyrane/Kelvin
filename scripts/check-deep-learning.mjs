@@ -502,10 +502,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await click(answer,lesson);await click(i===pairs.length-1?'Continue':'Next match',lesson);
       }
       await fit(lesson,'classic keypad');
+      assert(await aboveLessonFold(button('3',lesson)), 'the first keypad row is visible without scrolling');
+      await click('Hint',lesson);
+      assert.equal(await button('Hide hint',lesson).getAttribute('aria-expanded'),'true');
+      await click('Hide hint',lesson);
+      assert.equal(await button('Hint',lesson).getAttribute('aria-expanded'),'false');
       const target=CHAPTERS[n-1].numGate[1];
       await button('Delete last digit',lesson).waitFor();
       await button('Check number',lesson).waitFor();
-      await click('0',lesson);await click('Check number',lesson);
+      await click('0',lesson);
+      assert.equal(await lesson.getByLabel('Entered number').textContent(),'0');
+      await click('Check number',lesson);
       await lesson.getByRole('status').filter({hasText:/Not quite/}).waitFor();
       await click('Delete last digit',lesson);
       for(const digit of target) await click(digit,lesson);

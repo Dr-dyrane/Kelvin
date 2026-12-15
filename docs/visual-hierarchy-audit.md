@@ -256,3 +256,7 @@ For each affected view, record the visible response and user control, not the nu
 ## Reels reverse swipe at the end of the feed (v361)
 - A simulated 124px reverse touch at the bottom of the 390px Dark feed reopened the toolbar and jumped back roughly 3,800px. The 320px/150% Reduce Motion feed did not jump, and a full forward scroll could reach the final action above the dock on both sizes.
 - Keep the measured phone card height across both toolbar states. This prevents a temporary reduction in the scroll range from clamping the feed far above the current reel. Taller cards still grow and scroll normally, and the last card still clears the dock. No changes to titles, art, gestures, the dock, or progress storage.
+
+### Classic number check (v409)
+
+On the 320 px / 150% Classic review, the old nested card and fill ring put the entire number pad below the lesson footer. The prompt now sits directly on the lesson canvas; an inline value, unit and optional hint sit above the first visible row of the familiar three-column keypad. The remaining rows can scroll within the same lesson. Existing Learn/Exam wording, Keypad/Exam check switching, correct and incorrect feedback, Back, draft and completion rules remain unchanged.
