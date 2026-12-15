@@ -65,6 +65,13 @@ for (const width of only ? [320] : [320,390]) {
         await tap('Drills & Proctor');
         await tap('Practice topic',drills);
         await tap('Type II',view('Practice topic'));
+        await tap('Practice resources',drills);
+        const resources = view('Practice resources');
+        const esco = resources.getByRole('link',{name:/Official ESCO practice/});
+        await esco.getByText(/10th Edition → Type II/).waitFor();
+        assert.equal(await esco.getAttribute('href'),'https://www.escogroup.org/Practice/Default.aspx');
+        assert.equal(await esco.getAttribute('target'),'_blank');
+        await tap('Back to question',resources);
         await tap('New Type II cases',drills);
         const q = TYPE_STUDY_PRACTICE['Type II'][27];
         const heading = drills.getByRole('heading',{name:q.stem,exact:true});

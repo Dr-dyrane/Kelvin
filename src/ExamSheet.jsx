@@ -409,7 +409,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
               <BookOpen size={16} aria-hidden="true" /> <span>Resources</span>
             </button>
           </div>}
-        {showingResources && <PracticeResources T={T} type={Boolean(typeBank)} />}
+        {showingResources && <PracticeResources T={T} section={dom} />}
         {tool === 'pt' && (
           <section className="space-y-3">
             <OfficialPtChart T={T} />
