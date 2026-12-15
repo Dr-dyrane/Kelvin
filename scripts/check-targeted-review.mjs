@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectTargetedReview } from '../src/targetedReview.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
@@ -6,7 +7,7 @@ const path = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
 const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 try {
-  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7']]) {
+  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7'], [320,'core-case-40'], [390,'core-case-40']]) {
     const example=selectTargetedReview([id]).item;
     const context = await browser.newContext({ viewport: { width, height: 680 }, hasTouch: true,
       isMobile: true, colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
@@ -17,7 +18,7 @@ try {
     await page.goto(url);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await page.evaluate(miss => {
-      localStorage.setItem('kelvin_missed_v41', JSON.stringify([miss, 'q_ch6']));
+      localStorage.setItem('kelvin_missed_v41', JSON.stringify(miss === 'core-case-40' ? ['q_ch6'] : [miss, 'q_ch6']));
       localStorage.setItem('kelvin_mastery_v41', JSON.stringify({ ch2: { ts: Date.now(), mastery: 1 } }));
     }, id);
     await context.setOffline(true);
@@ -27,6 +28,20 @@ try {
     const tap = (target, name) => target.getByRole('button', { name, exact: true }).tap();
     const misses = () => page.evaluate(() => JSON.parse(localStorage.getItem('kelvin_missed_v41')));
     const originalScores = await page.evaluate(() => localStorage.getItem('kelvin_study_scores_v1'));
+    if (id === 'core-case-40') {
+      const drill = CORE_CASES.find(item => item.id === id);
+      await tap(page, 'Search Kelvin');
+      const search = dialog('Search Kelvin');
+      const field = search.getByRole('searchbox');
+      await field.fill('heat rejection');
+      await field.press('Enter');
+      await search.getByText(drill.stem, { exact: true }).tap();
+      const practice = dialog('Practice drills');
+      await tap(practice, drill.opts[1]);
+      assert.ok((await misses()).includes(id), 'missing the real drill records the exact question');
+      await practice.getByRole('button', { name: /^Close/ }).first().tap();
+      await practice.waitFor({ state: 'hidden' });
+    }
     await tap(page, 'Study menu');
     await tap(dialog('Study menu'), 'My Study');
     const study = dialog('My Study');

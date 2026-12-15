@@ -76,6 +76,11 @@ export const QUICK_REVIEW = {
   25: review('Use a refillable recovery cylinder', 'c16_1', 'The recovery cylinder must be approved for reuse. An empty disposable cylinder is not a substitute.',
     'The disposable cylinder held the same refrigerant and is now empty. Can it receive recovered refrigerant?', ['No, use an approved reusable recovery cylinder.', 'Yes, matching refrigerant makes it refillable.'], 0,
     'The cylinder’s approval matters even when the refrigerant matches.'),
+  40: review('Outdoor heat is not cooling capacity', 'c5_1',
+    'In a simplified steady cooling loop, the outdoor coil releases the heat absorbed indoors plus the energy the compressor adds.',
+    'Two idealized units release the same heat outdoors. The compressor in Unit A adds less energy than the one in Unit B. Which unit must remove more heat from indoors?',
+    ['Unit A','Unit B'], 0,
+    'The outdoor totals match. If Unit A adds less compressor energy, more of the heat it releases outdoors came from indoors.'),
 };
 
 export const quickReviewFor = id => QUICK_REVIEW[Number(id.slice('core-case-'.length))];

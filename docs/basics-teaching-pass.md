@@ -430,3 +430,13 @@ restores that spot silently rather than replaying audio. Replay still
 starts at the first part intentionally. Lab and other diagram views
 retain their independent controls; scored checks, narration and the
 trace badge are unchanged.
+
+### Review a missed heat-balance drill in My Study (v427)
+
+If Core Drill 40 is missed, My Study can now teach the concept and ask a
+different question. It holds outdoor heat rejection constant and asks
+which idealized unit must remove more indoor heat when their compressor
+inputs differ. The explanation reuses the cooling loop and the
+[refrigerator energy balance](https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps).
+Correcting it clears only the matching question from the retry queue.
+The original drill, scoring and Proctor are unchanged.

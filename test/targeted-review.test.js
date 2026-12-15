@@ -29,3 +29,12 @@ test('standard drills get exact review examples without changing the original ID
   }
   assert.equal(selectTargetedReview(['q_ex6']).exampleId,'core-case-13');
 });
+
+test('a heat-rejection miss gets a new reverse comparison, not the drill again', async () => {
+  const { CORE_CASES } = await import('../src/corePracticeCases.js');
+  const id = 'core-case-40';
+  const review = selectTargetedReview([id, 'q_ch6']);
+  assert.equal(review.id, id);
+  assert.equal(review.item.options[review.item.answer], 'Unit A');
+  assert.notEqual(review.item.prompt, CORE_CASES.find(item => item.id === id).stem);
+});
