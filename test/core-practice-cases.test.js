@@ -35,3 +35,17 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
   assert.equal(EXAM_BANK.some(q => q.id.startsWith('core-case-')), false);
   assert.equal(selectSearchHits('Exam Qs', 'laboratory absolute-pressure sensor', true)[0]?.title, CORE_CASES[6].stem);
 });
+
+test('lesson topic terms find original practice without the question wording', () => {
+  const topics = new Map([
+    ['gauge zero', ['core-case-41']],
+    ['heat rejection', ['core-case-40']],
+    ['saturation pressure', ['core-case-42']],
+    ['latent heat of fusion', ['core-case-33', 'core-case-36']],
+    ['specific heat', ['core-case-31', 'core-case-39']],
+    ['temperature difference', ['core-case-34']],
+  ]);
+  for (const [topic, ids] of topics) {
+    assert.deepEqual(selectSearchHits('Exam Qs', topic, true).map(({id}) => id), ids);
+  }
+});

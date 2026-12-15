@@ -18,10 +18,29 @@ export function findCoreDrillLaunch(id) {
   return { domain: question.dom, index: corePracticePool(question.dom).findIndex((item) => item.id === id) };
 }
 
+// Learners know the topic from the lesson, not the sentence the drill starts with.
+const CORE_SEARCH_TOPICS = {
+  'core-case-30': ['gauge to absolute', 'psig to psia', 'local atmospheric pressure'],
+  'core-case-31': ['specific heat', 'equal heat input', 'sensible heat'],
+  'core-case-32': ['natural convection', 'thermal radiation', 'heat transfer modes'],
+  'core-case-33': ['latent heat of fusion', 'freezing water', 'freezing releases heat'],
+  'core-case-34': ['temperature difference', 'superheat units', 'celsius to fahrenheit'],
+  'core-case-35': ['vacuum units', 'millimeters to microns', 'absolute vacuum'],
+  'core-case-36': ['latent heat of fusion', 'sensible and latent heat', 'warm and melt ice'],
+  'core-case-37': ['gauge and clamp', 'superheat measurement point', 'suction pressure drop'],
+  'core-case-38': ['latent heat of vaporization', 'boiling water', 'heat input rate'],
+  'core-case-39': ['specific heat', 'heat capacity', 'air versus water'],
+  'core-case-40': ['heat rejection', 'condenser heat', 'compressor work'],
+  'core-case-41': ['gauge zero', 'negative gauge pressure', 'psia to psig'],
+  'core-case-42': ['saturation pressure', 'amount of liquid', 'liquid vapor equilibrium'],
+};
+
 export function searchCoreDrills(query) {
   const term = query.trim().toLowerCase();
-  return CORE_DRILLS.filter(({ stem, dom }) => !term || `${stem} ${dom}`.toLowerCase().includes(term))
-    .map(({ id, dom, stem }) => ({ kind: 'q', id, dom, badge: dom, title: stem }));
+  const direct = ({ stem, dom }) => !term || `${stem} ${dom}`.toLowerCase().includes(term);
+  const exact = CORE_DRILLS.filter(direct);
+  const related = term ? CORE_DRILLS.filter(q => !direct(q) && CORE_SEARCH_TOPICS[q.id]?.some(topic => topic.includes(term))) : [];
+  return [...exact, ...related].map(({ id, dom, stem }) => ({ kind: 'q', id, dom, badge: dom, title: stem }));
 }
 
 export function answeredIncorrectCoreIds(pool, answers, seed) {

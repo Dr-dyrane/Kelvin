@@ -76,12 +76,14 @@ try {
         ['core-case-40', 'the indoor coil absorbs heat', /9,600 \+ 2,400 = 12,000 BTU\/h.*cooling capacity is still 9,600 BTU\/h/],
         ['core-case-41', 'a training vessel stays at 13', /13 − 14 = −1 psig.*13 − 12 = \+1 psig/],
         ['core-case-42', 'two sealed lab vessels', /same saturation pressure while liquid and vapor coexist.*cannot tell how much liquid is there/],
+        ['core-case-40', 'heat rejection', /9,600 \+ 2,400 = 12,000 BTU\/h/],
+        ['core-case-42', 'saturation pressure', /same saturation pressure while liquid and vapor coexist/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();
         await field.fill(query);
         await field.press('Enter');
-        await button(search, new RegExp(query, 'i')).tap();
+        await search.getByText(q.stem, { exact: true }).tap();
         await drills.getByRole('heading', { name: q.stem, exact: true }).waitFor();
         await button(drills, q.opts[0]).tap();
         await drills.getByText(feedback).waitFor();

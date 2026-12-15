@@ -411,3 +411,12 @@ offer Back to Path instead of a Continue to Core action that just
 dismissed the results. If a saved Core lesson is in progress, Continue
 still opens the exact saved example and returns focus to Path on close.
 No changes to assessment, mastery, routes, or existing review choices.
+
+### Use the lesson’s language to find practice (v424)
+
+Search → Practice previously required a literal phrase from the question.
+Queries such as “specific heat,” “gauge zero,” “heat rejection,” and
+“saturation pressure” now find the existing cases that teach those ideas.
+Literal question text still wins over topic matches, and every result
+opens the exact original case. No new scored items, answer changes,
+reordering of the drill pool, or changes to Proctor.
