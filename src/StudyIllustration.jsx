@@ -177,45 +177,47 @@ function SaturationTrendPreview() {
 // The gauge and clamp are separate observations, not a conversion arrow.
 function GaugeAndClampPreview() {
   return <g aria-hidden="true" data-gauge-clamp-preview="">
-    <path d="M128 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <path d="M117 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
     <Dial x={64} y={37} color={cool} size={.78} />
     <path d="M64 56v6" stroke={cool} strokeWidth="2" />
-    <rect x="146" y="41" width="70" height="13" rx="5" fill={gold} fillOpacity=".24" stroke={gold} strokeWidth="1.6" />
-    <path d="M151 45h60" stroke={gold} strokeWidth="1.2" strokeOpacity=".65" />
-    <g stroke={purple} strokeWidth="2.2">
-      <path d="M176 39V20q0-3 3-3h6q3 0 3 3v19" fill={purple} fillOpacity=".2" />
-      <path d="M176 38q-8 2-8 10 0 8 8 11h5m7-21q8 2 8 10 0 8-8 11h-5" fill="none" />
-      <circle cx="182" cy="40" r="2.4" fill={purple} stroke="none" />
+    <g transform="translate(-20 0)">
+      <rect x="146" y="41" width="70" height="13" rx="5" fill={gold} fillOpacity=".24" stroke={gold} strokeWidth="1.6" />
+      <path d="M151 45h60" stroke={gold} strokeWidth="1.2" strokeOpacity=".65" />
+      <g stroke={purple} strokeWidth="2.2">
+        <path d="M176 39V20q0-3 3-3h6q3 0 3 3v19" fill={purple} fillOpacity=".2" />
+        <path d="M176 38q-8 2-8 10 0 8 8 11h5m7-21q8 2 8 10 0 8-8 11h-5" fill="none" />
+        <circle cx="162" cy="40" r="2.4" fill={purple} stroke="none" />
+      </g>
     </g>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
       <text x="64" y="78">Gauge</text>
-      <text x="182" y="78">Pipe clamp</text>
+      <text x="162" y="78">Pipe clamp</text>
     </g>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="11.2" opacity=".88">
       <text x="64" y="94">Pressure</text>
-      <text x="182" y="94">Pipe temperature</text>
+      <text x="162" y="94">Pipe temperature</text>
     </g>
   </g>;
 }
 
 function VacuumGaugePreview() {
   return <g aria-hidden="true" data-vacuum-gauge-preview="">
-    <path d="M128 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <Dial x={64} y={36} size={.84} angle={-32} color={cool} />
-    <path d="M64 57v6" stroke={cool} strokeWidth="2" />
-    <g stroke={green}>
+    <path d="M110 15V69" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <Dial x={53} y={36} size={.84} angle={-32} color={cool} />
+    <path d="M53 57v6" stroke={cool} strokeWidth="2" />
+    <g transform="translate(-32 0)" stroke={green}>
       <rect x="152" y="13" width="62" height="48" rx="11" fill={green} fillOpacity=".13" strokeWidth="1.8" />
       <rect x="159" y="20" width="48" height="23" rx="5" fill="var(--kelvin-inset)" strokeWidth="1.2" />
       <path d="M173 52h7m8 0h7" strokeWidth="2" opacity=".72" />
     </g>
-    <text x="183" y="35" textAnchor="middle" fill={neutral} stroke="none" fontSize="11" fontWeight="650">µm Hg</text>
+    <text x="151" y="35" textAnchor="middle" fill={neutral} stroke="none" fontSize="11" fontWeight="650">µm Hg</text>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12.5" fontWeight="650">
-      <text x="64" y="78">Compound gauge</text>
-      <text x="182" y="78">Micron gauge</text>
+      <text x="53" y="78" fontSize="11.5">Compound gauge</text>
+      <text x="151" y="78">Micron gauge</text>
     </g>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="10.8" opacity=".88">
-      <text x="64" y="94">in. Hg vacuum</text>
-      <text x="182" y="94">Microns, absolute</text>
+      <text x="53" y="94">in. Hg vacuum</text>
+      <text x="151" y="94">Microns, absolute</text>
     </g>
   </g>;
 }
