@@ -127,6 +127,9 @@ const cases = [
   item(8, 'Vacuum & Safety', 'A training chamber’s vacuum log shows 0.75 mm Hg absolute. A second display uses microns of mercury. What would it show at the same pressure?',
     ['750 microns absolute.', '75 microns absolute.', '7,500 microns absolute.', '0.75 microns absolute.'],
     'One millimeter is 1,000 microns, so 0.75 × 1,000 = 750 microns. Both readings are absolute pressure and describe the same vacuum. The example is not an evacuation target.', 'vacuumUnits'),
+  item(5, 'PT & Math', 'A lab ice sample weighs 2 lb. At standard pressure it warms from 12°F to 32°F, then melts completely at 32°F. With no heat loss, use 0.5 BTU per pound per °F for ice and 144 BTU per pound to melt it. How much heat does the sample absorb in total?',
+    ['308 BTU.', '288 BTU.', '328 BTU.', '20 BTU.'],
+    'Warming the ice takes 2 × 0.5 × 20 = 20 BTU. Melting it takes 2 × 144 = 288 BTU even though the temperature stays at 32°F. Add the two steps: 20 + 288 = 308 BTU.', 'heat'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

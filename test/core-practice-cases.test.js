@@ -4,10 +4,10 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 35 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 35);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 35);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 35);
+test('new Core practice has 36 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 36);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 36);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 36);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
@@ -25,6 +25,7 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
   assert.equal(selectSearchHits('Exam Qs', 'a freezer turns 3 lb', true)[0]?.id, 'core-case-33');
   assert.equal(selectSearchHits('Exam Qs', 'suction pipe measures 12', true)[0]?.id, 'core-case-34');
   assert.equal(selectSearchHits('Exam Qs', 'training chamber’s vacuum log', true)[0]?.id, 'core-case-35');
+  assert.equal(selectSearchHits('Exam Qs', 'a lab ice sample weighs', true)[0]?.id, 'core-case-36');
   assert.equal(EXAM_BANK.some(q => q.id.startsWith('core-case-')), false);
   assert.equal(selectSearchHits('Exam Qs', 'laboratory absolute-pressure sensor', true)[0]?.title, CORE_CASES[6].stem);
 });

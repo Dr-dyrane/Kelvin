@@ -222,3 +222,14 @@ remain the references. A small deliberate release is not the same as a trace
 incidental to compliant recovery. A listed substitute exemption is not a
 general safety clearance. Close/resume and Back preserve the exact example;
 the existing narration, Classic reading, questions and scoring are unchanged.
+
+### Heating and melting in one problem (v392)
+
+Class notes pp. 5–7 and the existing heating graph teach two stages with
+different energy calculations. Existing drills practiced them separately.
+Original Core drill 36 uses both: warm a 2 lb ice sample to 32°F, then melt
+it without warming the resulting water. It asks for the total, not just
+the phase-change amount. [OpenStax §14.3](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat)
+separates temperature changes from phase changes on the heating curve.
+Search for “a lab ice sample weighs.” Reels, earlier drills, Quick Round,
+the exam bank and Proctor stay unchanged.
