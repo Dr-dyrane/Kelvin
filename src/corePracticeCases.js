@@ -17,6 +17,7 @@ const SOURCES = {
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
   heat: ['https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat', 'OpenStax: Phase change and latent heat'],
+  heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
@@ -140,6 +141,9 @@ const cases = [
   item(5, 'PT & Math', 'A pound of dry air and a pound of liquid water each warm from 60°F to 70°F at constant pressure. Use 0.24 BTU per pound per °F for air and 1.0 for water. How much heat does each take in?',
     ['Air: 2.4 BTU. Water: 10 BTU.', 'Air: 10 BTU. Water: 2.4 BTU.', 'Both: 10 BTU.', 'Air: 0.24 BTU. Water: 1 BTU.'],
     'Multiply mass × specific heat × temperature change. Air: 1 × 0.24 × 10 = 2.4 BTU. Water: 1 × 1.0 × 10 = 10 BTU. At the same mass and temperature change, a higher specific heat means more energy is needed.', 'sensible'),
+  item(5, 'Cycle & Gauges', 'In a simplified cooling loop, the indoor coil absorbs heat at 9,600 BTU/h. The compressor adds another 2,400 BTU/h to the refrigerant. At steady operation, all heat leaves at the outdoor coil. How much heat does that coil release per hour?',
+    ['12,000 BTU/h.', '9,600 BTU/h.', '7,200 BTU/h.', '2,400 BTU/h.'],
+    'The outdoor coil releases the heat picked up indoors plus the energy the compressor adds to the refrigerant: 9,600 + 2,400 = 12,000 BTU/h. The cooling capacity is still 9,600 BTU/h, the indoor rate.', 'heatBalance'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

@@ -327,3 +327,15 @@ sheet with focus on the notes row, rather than dismissing the whole
 journey. The row resumes the saved Classic step, and the sheet's back
 button returns to Getting started. Completing the lesson follows the
 existing result path. No changes to the Classic steps or assessments.
+
+### Why the outdoor coil rejects more heat (v411)
+
+The notes' cycle and capacity topics already have practice on which coil
+absorbs heat and how to convert cooling capacity. Core Drill 40 introduces
+the missing energy balance: in a steady idealized loop, 9,600 BTU/h picked
+up indoors plus 2,400 BTU/h added to the refrigerant by the compressor must
+leave the outdoor coil. The example distinguishes heat rejection from
+indoor cooling capacity and is not a real unit rating or sizing rule.
+[OpenStax University Physics §4.3](https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps)
+explains this refrigerator energy balance. Search “the indoor coil absorbs
+heat.” No changes to older practice, Reels, or Proctor.
