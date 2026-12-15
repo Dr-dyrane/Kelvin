@@ -533,3 +533,6 @@ Missing original Core Drill 44 now opens a targeted My Study review with the exi
 
 ### v448: See what belongs at the check-in desk
 The shared Chapter 4 illustration labels a photo ID, a four-function calculator, and a phone that should be put away. The phone has a clear prohibition symbol, so the distinction does not depend on color or a subtle slash. This is the existing closed-book example, not a universal packing policy; students should follow the proctor’s directions. See the [RSES EPA 608 proctor script, p. 1](https://rses.org/resource/resmgr/proctors/04.2025_epa_608_proctor_scri.pdf#page=1) for one published test-center setup, and [ESCO’s testing options](https://escogroup.org/Training/Epa608.aspx).
+
+### v449: Cooling rate is not the amount of heat removed
+The classroom notes end with 12,000 BTU/h per ton, and the existing Reel already covers the conversion. Original Core Drill 45 now carries the concept into time: a constant cooling rate of 24,000 BTU/h for half an hour removes the same total heat as 12,000 BTU/h for an hour. Search “cooling capacity over time.” This compares idealized heat-removal totals, not field performance or electrical energy use. [ASHRAE defines the ton of refrigeration as a cooling rate](https://terminology.ashrae.org/?entry=ton+of+refrigeration).

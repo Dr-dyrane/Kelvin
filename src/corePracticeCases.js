@@ -22,6 +22,7 @@ const SOURCES = {
   phaseAmount: ['https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Thermo/doe_htff_v1.pdf#page=60', 'DOE: Saturation and vapor quality'],
   gaugeZero: ['https://openstax.org/books/college-physics-2e/pages/11-6-gauge-pressure-absolute-pressure-and-pressure-measurement', 'OpenStax: Gauge and absolute pressure'],
   heatBalance: ['https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps', 'OpenStax: Refrigerators and heat pumps'],
+  capacity: ['https://terminology.ashrae.org/?entry=ton+of+refrigeration', 'ASHRAE: Ton of refrigeration'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
@@ -160,6 +161,9 @@ const cases = [
   item(5, 'Cycle & Gauges', 'In two test runs, a cooling coil lowers the air temperature by 10°F. Water from the air condenses on the coil only in Run 2. Which run shows both sensible and latent cooling?',
     ['Run 2 only.', 'Run 1 only.', 'Both, because the air temperature drops by the same amount.', 'Neither, because the air stays above freezing.'],
     'Both runs cool the air (sensible cooling). In Run 2, water vapor also changes to liquid and gives up heat to the coil (latent cooling). The same temperature drop doesn’t tell you how much moisture was removed.', 'coilMoisture'),
+  item(5, 'PT & Math', 'At a constant cooling rate, Unit A removes 12,000 BTU/h for one hour. Unit B removes 24,000 BTU/h for half an hour. Which removes more heat during its run?',
+    ['Neither. Each removes 12,000 BTU.', 'Unit A, because it runs for longer.', 'Unit B, because its cooling rate is higher.', 'Neither. Each removes 24,000 BTU.'],
+    'Cooling capacity is a rate (BTU/h). Multiply by time in hours to get the heat removed (BTU). A: 12,000 × 1 = 12,000 BTU. B: 24,000 × 0.5 = 12,000 BTU. The rate can differ even when the total is the same.', 'capacity'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

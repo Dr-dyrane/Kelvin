@@ -35,6 +35,7 @@ const CORE_SEARCH_TOPICS = {
   'core-case-42': ['saturation pressure', 'amount of liquid', 'liquid vapor equilibrium'],
   'core-case-43': ['gas law', 'fixed volume', 'constant volume', 'absolute temperature', 'pressure law'],
   'core-case-44': ['sensible and latent cooling', 'coil dehumidification', 'moisture removal'],
+  'core-case-45': ['cooling capacity over time', 'btu per hour vs btu', 'heat removed over time'],
 };
 
 export function searchCoreDrills(query) {
