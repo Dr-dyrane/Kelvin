@@ -99,7 +99,7 @@ const lessons = [
     'Latent heat changes phase. Sensible heat changes temperature without a phase change.'],
   ['cooling-rate',5,'c5_1',
     'A two-ton AC doesn’t weigh two tons', 'One ton is 12,000 BTU per hour. A two-ton unit can remove heat at twice that rate.',
-    'Cooling capacity in BTU/h', 'One ton of refrigeration is 12,000 BTU/h of heat-removal capacity, not an equipment weight.',
+    'Cooling capacity in BTU/h', 'From the class ice example: 2,000 lb × 144 BTU/lb ÷ 24 h = 12,000 BTU/h. That rate is one ton of refrigeration.',
     'What cooling capacity does a three-ton unit have?',
     ['36,000 BTU/h','12,000 BTU/h','3,000 BTU/h'],
     'Multiply tons of refrigeration by 12,000 BTU/h per ton: 3 × 12,000 = 36,000 BTU/h.'],

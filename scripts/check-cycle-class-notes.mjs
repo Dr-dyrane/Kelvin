@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const br=await chromium.launch(executablePath ? {executablePath, args:['--no-sandbox']} : {});
+const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+try {
+for (const width of [320,390]) {
+  const small=width===320;
+  const ctx=await br.newContext({viewport:{width,height:small?640:830},isMobile:true,hasTouch:true,reducedMotion:small?'reduce':'no-preference',colorScheme:small?'dark':'light'});
+  const p=await ctx.newPage();p.setDefaultTimeout(8500);
+  if(small)await p.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
+  await p.goto(url);await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  if(small){await ctx.setOffline(true);await p.reload();}
+  await p.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
+  const b=(s,n)=>s.getByRole('button',{name:n,exact:typeof n==='string'});
+  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/]]) {
+    const name=new RegExp('^Chapter '+chapter+':');
+    await b(p,name).first().tap();
+    await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
+    const lesson=p.getByRole('dialog',{name});
+    await b(lesson,'See the example').tap();
+    const opener=b(lesson,'Refrigeration class notes');
+    await opener.tap();
+    const menu=p.getByRole('dialog',{name:'Refrigeration class notes',exact:true});
+    if(small) await b(menu,title).press('Enter'); else await b(menu,title).tap();
+    const topic=p.getByRole('dialog',{name:title,exact:true});
+    await topic.getByText(expected).waitFor();
+    assert.equal(await topic.getByRole('link').count(),1);
+    assert(await topic.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await b(topic,'Back to class topics').tap();await menu.waitFor();
+    await p.waitForFunction(label=>document.activeElement?.textContent.trim()===label,title);
+    await b(menu,/^Close/).first().tap();
+    await p.waitForFunction(()=>document.activeElement?.textContent.trim()==='Refrigeration class notes');
+    await b(lesson,'Save and close').tap();await lesson.waitFor({state:'hidden'});
+    await b(p,name).first().tap();
+    await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
+    await opener.waitFor();
+    await b(lesson,'Save and close').tap();await lesson.waitFor({state:'hidden'});
+    console.log('PASS',width,chapter,'topic, back, focus and worked-step resume',small?'offline Contrast/150%':'Light');
+  }
+  await ctx.close();
+}
+} finally {await br.close();}

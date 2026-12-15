@@ -42,7 +42,7 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset,
   }, [revealed]);
 
   return <>
-    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">Follow the pipe. The receiver stores liquid after the condenser. The suction accumulator catches returning liquid before the compressor. Tap either route to see the difference.</p>}
+    {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">Follow the pipe. A receiver, when fitted, stores liquid after the condenser. The suction accumulator catches returning liquid before the compressor. Tap either route to see the difference.</p>}
     <div role="group" aria-label="Two parts of the cooling loop" className="grid gap-2">
       {TANK_LOCATIONS.map(({ id, route, name, job }) => {
         const suction = id === 'suction-line';

@@ -1,0 +1,47 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { BookOpen } from 'lucide-react';
+import ChoiceSheet from './ChoiceSheet.jsx';
+import { PhasePane } from './learningUI.jsx';
+import { IdentityRow } from './StudyIdentity.jsx';
+import { CYCLE_CLASS_NOTES } from './cycleClassNotes.js';
+
+const topicsForChapter = {
+  ch5: ['compressor', 'condenser', 'receiver', 'evaporator'],
+  ch6: ['r22-superheat', 'two-temps', 'suction'],
+};
+
+export default function CycleClassNotes({ T, chapter, sfx }) {
+  const topics = topicsForChapter[chapter];
+  const [open, setOpen] = useState(false);
+  const [topic, setTopic] = useState(null);
+  const trigger = useRef(null), detail = useRef(null), lastRow = useRef(null), list = useRef(null);
+  const titleId = useId();
+  useEffect(() => {
+    if (topic) detail.current?.focus();
+    else if (open && lastRow.current) list.current?.querySelector(`[data-identity-action="${lastRow.current}"]`)?.focus();
+  }, [open, topic]);
+  if (!topics) return null;
+  const close = () => { setOpen(false); setTopic(null); lastRow.current = null; };
+  return <>
+    <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open}
+      className={`kelvin-choice-press kelvin-type-caption min-h-11 inline-flex items-center gap-2 rounded-full px-3 ${T.chip}`}
+      onClick={() => { sfx.tap(); setOpen(true); }}><BookOpen size={16} aria-hidden="true" />Refrigeration class notes</button>
+    <ChoiceSheet T={T} open={open} label={topic?.title ?? 'Refrigeration class notes'} fadeEdges containPageScroll
+      roomy side="bottom" onClose={close} returnFocusRef={trigger}
+      onBack={topic ? () => { sfx.tap(); setTopic(null); } : undefined} backLabel="Back to class topics">
+      {open && <PhasePane phase={topic?.id ?? 'topics'} fadeOnly>
+        {topic ? <section className="kelvin-copy-group min-w-0" aria-labelledby={titleId}>
+          <h3 ref={detail} tabIndex={-1} id={titleId} className="sr-only">{topic.title}</h3>
+          <p className="kelvin-type-body">{topic.summary}</p>
+          <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{topic.example}</p>
+          <a href={topic.source[1]} target="_blank" rel="noreferrer"
+            className={`inline-flex min-h-11 items-center underline underline-offset-4 kelvin-type-caption ${T.sub}`}>{topic.source[0]}</a>
+        </section> : <div ref={list} className="kelvin-identity-group kelvin-sheet-directory" aria-label="Class topics">
+          {CYCLE_CLASS_NOTES.filter(note => topics.includes(note.id)).map(note =>
+            <IdentityRow key={note.id} T={T} identity="diagrams" actionId={note.id} title={note.title}
+              onClick={() => { sfx.tap(); lastRow.current = note.id; setTopic(note); }} />)}
+        </div>}
+      </PhasePane>}
+    </ChoiceSheet>
+  </>;
+}

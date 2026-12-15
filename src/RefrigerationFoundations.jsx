@@ -84,7 +84,7 @@ export function CoolingCapacityExample({ T }) {
       <p className="kelvin-type-headline tabular-nums">12,000 BTU per hour</p>
       <p className={`kelvin-type-caption ${T.sub}`}>Melting 2,000 lb of ice over 24 hours: 2,000 × 144 BTU/lb ÷ 24 h.</p>
     </div>
-    <p className={`kelvin-type-caption ${T.sub}`}>A 2-ton unit is rated for 24,000 BTU per hour.</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>From class: 36,000 BTU/h is 3 tons (36,000 ÷ 12,000).</p>
   </section>;
 }
 

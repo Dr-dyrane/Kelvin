@@ -1,3 +1,4 @@
+import CycleClassNotes from './CycleClassNotes.jsx';
 import ChartClampExample from './ChartClampExample.jsx';
 import AnswerChoice, { answerOutcome } from './AnswerChoice.jsx';
 import StudySuccess from './StudySuccess.jsx';
@@ -159,6 +160,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                   <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>
                   <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
                 </>}
+                <CycleClassNotes T={T} chapter={chapter.id} sfx={sfx} />
               </section>
               : <div className="kelvin-course-intro">
                 <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'} />
