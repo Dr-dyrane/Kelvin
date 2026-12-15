@@ -348,6 +348,35 @@ function ConvectionPreview() {
   </g>;
 }
 
+function BlendGlidePreview() {
+  const gradient = useId();
+  return <g aria-hidden="true" data-blend-glide-preview="">
+    <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="65" y1="60" x2="174" y2="60"><stop offset="0%" stopColor={cool} /><stop offset="100%" stopColor={purple} /></linearGradient></defs>
+    <path d="M65 60h109" stroke={`url(#${gradient})`} strokeWidth="4" />
+    <path d="M65 52v16m109-16v16" stroke={neutral} strokeWidth="1.4" opacity=".62" />
+    <circle cx="65" cy="60" r="3.5" fill={cool} stroke="none" />
+    <circle cx="174" cy="60" r="3.5" fill={purple} stroke="none" />
+    <g fill={cool} fillOpacity=".16" stroke={cool} strokeWidth="1.45">
+      <path d="M49 29v14q0 4 4 4h19q4 0 4-4V29" strokeOpacity=".72" />
+      <path d="M49 38q7-2 14 0t13 0" fill="none" />
+      <circle cx="63" cy="41" r="2.1" fill={neutral} stroke="none" fillOpacity=".8" />
+    </g>
+    <Drop x={174} y={37} color={purple} size={.66} />
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <text x="119.5" y="15" fontSize="11.4" fontWeight="650">At the same pressure</text>
+      <text x="122" y="46" fontSize="10.2" opacity=".88">Temperature glide</text>
+      <g fontSize="11.6" fontWeight="650">
+        <text x="65" y="82">Bubble point</text>
+        <text x="174" y="82">Dew point</text>
+      </g>
+      <g fontSize="10.2" opacity=".88">
+        <text x="65" y="96">First bubble</text>
+        <text x="174" y="96">Last drop boils off</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -376,7 +405,7 @@ function Panel({ kind, tone, compact }) {
     case 'climate': return <ClimateEffectsPreview />;
     case 'hazards': return <SafetyCodePreview />;
     case 'grill': return <RefrigerantSourcePreview />;
-    case 'blend': return <><path d="M38 59h180m-180-8v16m180-16v16" opacity=".35"/><path d="M83 59h88" stroke={tone} strokeWidth="6"/><circle cx="83" cy="59" r="8" fill={tone} stroke="none"/><circle cx="171" cy="59" r="8" fill={tone} stroke="none"/><circle cx="83" cy="29" r="6" stroke={cool}/><Drop x={171} y={26} size={.62} color={warm}/></>;
+    case 'blend': return <BlendGlidePreview />;
     case 'states': return <><path d="M42 34v42h63V34m47 0v42h63V34" opacity=".5"/><path d="M42 61q14-7 31 0t32 0" stroke={cool}/><circle cx="73" cy="47" r="6" stroke={cool}/><Drop x={183} y={43} size={.7} color={tone}/></>;
     case 'shelf': return <><Bottle x={72} y={54} color={tone} size={.83}/><Bottle x={184} y={54} color={tone} size={.83}/><Dial x={104} y={43} angle={-52} color={cool} size={.58}/><Dial x={152} y={43} angle={65} color={warm} size={.58}/><path d="M38 77h180" stroke={neutral} opacity=".5"/></>;
     case 'oil': return <><Bottle x={77} y={62} color={gold} size={.76} capped={false} tank/><Bottle x={178} y={62} color={gold} size={.76} tank/><Drop x={77} y={19} size={.45}/><path d="M155 14h46" stroke={cool}/><Drop x={178} y={7} size={.36}/></>;

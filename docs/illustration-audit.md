@@ -191,3 +191,12 @@ instruction. [True's refrigerant-grade guidance](https://www.truemfg.com/wp-cont
 and [Copeland's note on R-290](https://e360blog.copeland.com/long-awaited-r-290-charge-increase-opens-new-refrigeration-opportunities/)
 support the grade and equipment-design distinction. The shared artwork
 changes; chapter copy, audio, live Lab, questions and scoring do not.
+
+## Temperature glide at one pressure (v404)
+
+Chapter 11's shared blend thumbnail replaces unlabeled markers with
+bubble-point and dew-point labels. In this heating example, the first
+vapor bubble and last liquid drop bound the temperature difference at
+one pressure, as described in [Copeland's fundamentals guide](https://media.copeland.com/6c9290aa-5a33-4c40-9e64-b16d00375bf1/AE101-Fundamentals%20of%20Refrigeration.pdf#page=14).
+The band is qualitative, not measured chart values or a leak diagram.
+The Chart, separate condensation illustration, audio and questions are unchanged.

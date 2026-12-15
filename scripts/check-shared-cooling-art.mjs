@@ -110,6 +110,13 @@ try {
       await checkArt(climate, ['Ozone layer', 'Filters UV', 'Greenhouse gases', 'Slow heat loss']);
       assert.equal(await climate.locator('[data-climate-effects-preview]').count(), 1);
       if (process.env.ART_CAPTURE) await climate.screenshot({ path: `/tmp/kelvin-climate-${width}-${contrast}.png` });
+      const glide = feed.getByRole('img', { name: /Temperature glide at the same pressure/ });
+      assert.equal(await glide.count(), 2);
+      for (const art of await glide.all()) {
+        await checkArt(art, ['At the same pressure', 'Temperature glide', 'Bubble point', 'Dew point', 'First bubble', 'Last drop boils off']);
+        assert.equal(await art.locator('[data-blend-glide-preview]').count(), 1);
+      }
+      if (process.env.ART_CAPTURE) await glide.first().screenshot({ path: `/tmp/kelvin-blend-glide-${width}-${contrast}.png` });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {
