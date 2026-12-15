@@ -6,6 +6,7 @@ import OzoneStudyArtwork from './OzoneStudyArtwork.jsx';
 import SafetyStudyMatrix from './SafetyStudyMatrix.jsx';
 import RecoveryStudyArtwork from './RecoveryStudyArtwork.jsx';
 import VacuumStudyArtwork from './VacuumStudyArtwork.jsx';
+import ServiceMarkArtwork from './ServiceMarkArtwork.jsx';
 
 const FIGURE_PALETTES = {
   dark: { cold: '#38BDF8', warm: '#FB923C', green: '#34D399', yellow: '#FACC15', red: '#FB7185', muted: '#94A3B8' },
@@ -68,7 +69,7 @@ const figures = {
       ['Gauge', 'Place the micron gauge away from the pump. Check the final vacuum with the system isolated and the pump off.'],
     ],
   }, {
-    title: 'Recognize the red service marking', source: 'Fig. 12 · p. 14', kind: 'mark',
+    title: 'Red service marking', source: 'Fig. 12 · p. 14', kind: 'mark',
     steps: [
       ['Service connection', 'The marking identifies a possible service connection on tubing that carries a flammable refrigerant.'],
       ['Red marking', 'The manual shows the red marking extending at least one inch in both directions from the service connection.'],
@@ -94,7 +95,6 @@ const figures = {
 // Hit regions use the same coordinate system as the drawings. The step
 // buttons below are the keyboard and screen-reader equivalents.
 const hitRegions = {
-  mark: [[111, 25, 158, 57], [86, 92, 209, 67]],
   cylinder: [[12, 22, 96, 147], [142, 22, 96, 147], [272, 22, 96, 147]],
   shipping: [[15, 20, 92, 149], [125, 56, 120, 74], [252, 40, 116, 108]],
 };
@@ -134,8 +134,8 @@ const simpleNotes = {
     'Put the micron gauge away from the pump to read the system.',
   ],
   mark: [
-    'The mark points out where a technician might connect to flammable refrigerant tubing.',
-    'The red band extends at least one inch on either side.',
+    'Red warns that the refrigerant can catch fire. Read the equipment nameplate to identify the refrigerant.',
+    'In the manual’s example, the red band extends at least one inch on either side. Actual requirements depend on the equipment and refrigerant.',
   ],
   cylinder: [
     'The yellow-top example is refillable. A disposable cylinder is not a recovery tank.',
@@ -208,14 +208,12 @@ function Card({ x, y, w = 112, h = 48, label, detail, color = '#64748B', active,
   </g>;
 }
 
-function Artwork({ kind, step, dark, contrast, label, onSelect }) {
+function Artwork({ kind, step, dark, label, onSelect }) {
   const id = useId();
   const ink = 'var(--kelvin-ink)';
   const sub = 'var(--kelvin-secondary)';
   const { cold: COLD, yellow: YELLOW, red: RED, muted: MUTED } = FIGURE_PALETTES[dark ? 'dark' : 'light'];
   const K = (x, y, label, color, active, extra = {}) => <Card x={x} y={y} label={label} color={color} active={active} ink={ink} {...extra} />;
-  const line = (d, color, highlighted) => <path d={d} fill="none" stroke={color} strokeWidth={highlighted ? 5 : 3}
-    strokeOpacity={highlighted || contrast ? '1' : dark ? '.72' : '.88'} strokeLinecap="round" strokeLinejoin="round" />;
   const note = (x, y, label) => <text x={x} y={y} fill={sub} textAnchor="middle" fontSize="12" fontWeight="500">{label}</text>;
   const shell = (color, active) => ({ fill: color, fillOpacity: active ? '.31' : '.14', stroke: color, strokeWidth: active ? 2.8 : 1.5 });
   const tank = (x, y, top, active) => <g transform={`translate(${x} ${y})`}>
@@ -226,18 +224,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
     <path d="M34 12V0h8v12M34 2h-8m16 0h8" fill="none" stroke={ink} strokeWidth="2.5"/>
   </g>;
   let art;
-  if (kind === 'mark') {
-    art = <>
-      <rect x="18" y="84" width="112" height="44" rx="9" {...shell(MUTED,false)}/>
-      <path d="M130 99h217q9 0 9 8t-9 8H130Z" fill={dark?'#635043':'#dad1c6'} stroke={MUTED} strokeWidth="1.5"/>
-      <path d="M139 100h150v14H139z" fill={RED} fillOpacity={step === 1 ? '1' : '.72'} />
-      <path d="M190 105V79h19v26zm-5-35h29v11h-29z" {...shell(COLD,step===0)} />
-      {note(199, 58, 'Service connection')}
-      {line('M140 135h46 M213 135h73', RED, step === 1)}
-      <path d="M141 130v11m45-11v11m27-11v11m73-11v11" stroke={RED} strokeWidth="1.5"/>
-      {note(163, 161, '≥1 in')}{note(249, 161, '≥1 in')}
-    </>;
-  } else if (kind === 'cylinder') {
+  if (kind === 'cylinder') {
     art = <>
       {tank(22, 29, YELLOW, step === 0)}
       {tank(152, 29, MUTED, step === 1)}
@@ -267,8 +254,7 @@ function Artwork({ kind, step, dark, contrast, label, onSelect }) {
 }
 
 export function ServiceMarkDiagram({ T }) {
-  return <Artwork kind="mark" step={1} dark={T.dark} contrast={T.contrast}
-    label="A service connection with a red marking extending at least one inch on each side in the manual example." />;
+  return <ServiceMarkArtwork dark={T.dark} contrast={T.contrast} />;
 }
 
 export function ShippingMarkDiagram({ T }) {
@@ -285,8 +271,9 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const isClasses = figure.kind === 'classes';
   const isRecovery = figure.kind === 'recovery';
   const isVacuum = figure.kind === 'vacuum';
-  const compactSteps = isRecovery || isVacuum;
-  const shortControls = isOzone ? ['Meet', 'Break', 'Repeat'] : isRecovery ? ['Machine', 'Label', 'Cylinders'] : null;
+  const isMark = figure.kind === 'mark';
+  const compactSteps = isRecovery || isVacuum || isMark;
+  const shortControls = isOzone ? ['Meet', 'Break', 'Repeat'] : isRecovery ? ['Machine', 'Label', 'Cylinders'] : isMark ? ['Service point', 'Length'] : null;
   const diagramFirst = isCycle || isManifold || isOzone || isClasses || compactSteps;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
@@ -295,7 +282,6 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
   const choose = (i) => { onTap?.(); setStep(i); if (diagramFirst && !isClasses) setActivation(n => n + 1); };
   const humanPrompts = {
-    mark: 'You spot red paint by the service connection. What is it telling you?',
     cylinder: 'Three cylinders, different jobs. Look at the hardware before making assumptions.',
     shipping: 'The cylinder color can catch your eye, but what actually identifies its contents?',
   };
@@ -313,9 +299,9 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
     </div> : <><div data-figure-canvas data-study-art-light={diagramFirst || undefined} data-illustration-light={diagramFirst ? (isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool') : undefined}
       style={diagramFirst ? { '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' } : undefined}
       className={'rounded-2xl p-1 ' + well}>
-      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : isRecovery ? <RecoveryStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isVacuum ? <VacuumStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} contrast={theme?.contrast} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
+      {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : isRecovery ? <RecoveryStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isVacuum ? <VacuumStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isMark ? <ServiceMarkArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <Artwork kind={figure.kind} step={step} dark={dark} label={figure.title + ': ' + figure.steps[step][0]} onSelect={choose} />}
     </div>
-    <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className={compactSteps ? 'grid grid-cols-3 gap-1.5' : 'flex flex-wrap gap-2'}>
+    <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className={isMark ? 'grid grid-cols-2 gap-1.5' : compactSteps ? 'grid grid-cols-3 gap-1.5' : 'flex flex-wrap gap-2'}>
       {figure.steps.map(([name], i) => <button key={name} type="button" aria-label={shortControls ? name : undefined} aria-pressed={step === i} aria-controls={detailsId} onClick={() => choose(i)}
         className={`kelvin-type-caption rounded-full focus-visible:underline ${compactSteps ? 'min-h-[44px] min-w-0 px-0.5' : shortControls ? 'min-h-11 px-2' : 'min-h-11 px-3'} ${step === i ? selected : well}`}>{shortControls?.[i] ?? name}</button>)}
     </div></>}

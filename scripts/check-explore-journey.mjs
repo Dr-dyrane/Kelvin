@@ -1033,6 +1033,23 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await vacuum.getAttribute('data-vacuum-study-step'),'1');
         assert.equal(await button('Pump',sheet).getAttribute('aria-pressed'),'true');
         if(narrow) assert.equal(await vacuum.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
+        const marking=sheet.locator('svg[data-service-mark-step]');
+        await marking.scrollIntoViewIfNeeded();
+        await marking.locator('[data-service-mark-nameplate]').waitFor();
+        await marking.locator('[data-diagram-part="0"]').tap();
+        assert.equal(await button('Service connection',sheet).getAttribute('aria-pressed'),'true');
+        await sheet.getByText(/Read the equipment nameplate to identify the refrigerant/).waitFor();
+        await button('Red marking',sheet).press('Enter');
+        assert.equal(await marking.getAttribute('data-service-mark-step'),'1');
+        assert.deepEqual(await marking.locator('[data-service-mark-limit]').allTextContents(),['≥1 in','≥1 in']);
+        assert(await marking.evaluate(el=>{
+          const x=Number(el.querySelector('[data-service-mark-red]').getAttribute('x'));
+          const width=Number(el.querySelector('[data-service-mark-red]').getAttribute('width'));
+          const labels=[...el.querySelectorAll('[data-service-mark-limit]')].map(label=>Number(label.getAttribute('x')));
+          return labels[0]>x && labels[0]<x+width/2 && labels[1]>x+width/2 && labels[1]<x+width;
+        }), 'The two length callouts bracket the same red band');
+        await sheet.getByText(/Actual requirements depend on the equipment and refrigerant/).waitFor();
+        if(narrow) assert.equal(await marking.locator('.kelvin-gauge-reading-feedback').evaluate(el=>getComputedStyle(el).animationName),'none');
         await click('Try it',sheet);
         await button('Open isolation valve and reset',sampler).waitFor();
         await close(sheet);
