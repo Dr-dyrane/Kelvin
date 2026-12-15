@@ -12,6 +12,7 @@ const SOURCES = {
   service: [EPA + 'stationary-refrigeration-service-practice-requirements', 'EPA service practice requirements'],
   ozone: [EPA + 'definitions-section-608-terms', 'EPA Section 608 definitions'],
   pt: ['https://www.se.com/us/en/faqs/FA168444/', 'Schneider Electric P/T chart guide'],
+  measurementPoint: ['https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Miscellanous/Form-10-135_52013.pdf#page=5', 'Parker Sporlan: Superheat and pressure drop'],
   vacuumUnits: ['https://resources.fieldpiece.com/wp-content/uploads/2020/12/Opman-SVG3-v26.pdf#page=1', 'Fieldpiece: Vacuum gauge units'],
   intervals: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'NIST: Temperature intervals'],
   sensible: ['https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity', 'OpenStax: Temperature change and heat capacity'],
@@ -130,6 +131,9 @@ const cases = [
   item(5, 'PT & Math', 'A lab ice sample weighs 2 lb. At standard pressure it warms from 12°F to 32°F, then melts completely at 32°F. With no heat loss, use 0.5 BTU per pound per °F for ice and 144 BTU per pound to melt it. How much heat does the sample absorb in total?',
     ['308 BTU.', '288 BTU.', '328 BTU.', '20 BTU.'],
     'Warming the ice takes 2 × 0.5 × 20 = 20 BTU. Melting it takes 2 × 144 = 288 BTU even though the temperature stays at 32°F. Add the two steps: 20 + 288 = 308 BTU.', 'heat'),
+  item(7, 'PT & Math', 'A clamp at the evaporator outlet reads 54°F. The chart gives 42°F at the outlet’s pressure and 36°F at the compressor inlet’s pressure. What is the superheat at the evaporator outlet?',
+    ['12°F.', '18°F.', '6°F.', '42°F.'],
+    'Pair the clamp with the chart value from the same point: 54 − 42 = 12°F. The 36°F reference comes from a different pressure farther down the line. Using it would overstate superheat at the evaporator outlet.', 'measurementPoint'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

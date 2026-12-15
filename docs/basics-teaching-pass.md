@@ -252,3 +252,15 @@ teaching page. The existing vacuum graph, location example, Figure 12
 schematic, pressure-limit caution and sources remain. Each page leads with
 what the clue can or cannot tell you. The existing practice follows the
 examples; exact resume, Back, narration, Classic, and scoring are unchanged.
+
+### Match the gauge and clamp to one point (v396)
+
+The class notes pair the P/T chart and line temperature. Earlier checks
+supply the matching pressure or saturation value; they don't ask learners
+to choose between two points on the same suction line. Core drill 37 uses
+hypothetical evaporator-outlet and compressor-inlet chart values to show
+how mixing locations can overstate outlet superheat. [Parker Sporlan's
+guide](https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Miscellanous/Form-10-135_52013.pdf#page=5)
+explains this pressure-drop distinction. Search for “a clamp at the
+evaporator outlet reads.” No calibration or service instruction is implied;
+charts, Reels, earlier questions, Quick Round, and Proctor do not change.

@@ -47,6 +47,7 @@ try {
         ['core-case-34', 'suction pipe measures 12', /5 × 1.8 = 9°F.*offset applies only when converting an individual reading/],
         ['core-case-35', 'training chamber’s vacuum log', /0.75 × 1,000 = 750 microns.*same vacuum/],
         ['core-case-36', 'a lab ice sample weighs', /20 \+ 288 = 308 BTU/],
+        ['core-case-37', 'a clamp at the evaporator outlet reads', /54 − 42 = 12°F/],
       ]) {
         const q = CORE_CASES.find(item => item.id === id);
         await button(page, 'Search Kelvin').tap();
