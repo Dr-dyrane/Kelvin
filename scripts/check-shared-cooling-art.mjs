@@ -117,6 +117,11 @@ try {
         assert.equal(await art.locator('[data-blend-glide-preview]').count(), 1);
       }
       if (process.env.ART_CAPTURE) await glide.first().screenshot({ path: `/tmp/kelvin-blend-glide-${width}-${contrast}.png` });
+      const columns = feed.getByRole('img', { name: /Blend P\/T chart: use the bubble-point value/ });
+      assert.equal(await columns.count(), 1);
+      await checkArt(columns, ['Blend P/T chart', 'Bubble', 'Dew', 'Liquid line', 'Vapor line', 'For subcooling', 'For superheat']);
+      assert.equal(await columns.locator('[data-blend-column-preview]').count(), 1);
+      if (process.env.ART_CAPTURE) await columns.screenshot({ path: '/tmp/kelvin-blend-columns-' + width + '-' + contrast + '.png' });
       const safety = feed.getByRole('img', { name: /Reading A2L/ });
       assert.equal(await safety.count(), 2);
       for (let i = 0; i < 2; i++) {

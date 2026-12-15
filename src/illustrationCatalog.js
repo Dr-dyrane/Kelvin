@@ -26,7 +26,7 @@ export const ILLUSTRATIONS = {
   c10_1: ['Read toxicity and flammability separately.', 'Reading A2L: A is the lower-toxicity group. 2L is the flammability class with slow flame spread in standard tests.', 'hazards', warm],
   c10_2: ['Use the refrigerant on the label, not grill fuel.', 'Grill fuel is not refrigerant-grade. A cylinder marked R-290 represents refrigerant-grade propane. Use it only in equipment designed and labeled for R-290.', 'grill', warm],
   c11_1: ['A blend can start and finish boiling at different temperatures.', 'Temperature glide at the same pressure: the first vapor bubble forms at the bubble point; the last drop of liquid boils off at the dew point.', 'blend', purple],
-  c11_2: ['First bubble: liquid. First drop: vapor.', 'A bubble rises from liquid and a drop forms in vapor.', 'states', cool],
+  c11_2: ['Match your pipe to the right column.', 'Blend P/T chart: use the bubble-point value for liquid-line subcooling and the dew-point value for vapor-line superheat.', 'states', cool],
   c12_1: ['Same temperature doesn’t mean same pressure.', 'Two bottles on one shelf show different gauge readings.', 'shelf', purple],
   c12_2: ['Oil can soak up water from the air. Keep it capped.', 'Moisture approaches an open oil bottle but cannot enter the capped bottle.', 'oil', gold],
   c13_1: ['Collect the gas before the appliance is scrapped.', 'An old fridge feeds a recovery cylinder through a hose.', 'recovery', green],

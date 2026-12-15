@@ -200,3 +200,12 @@ vapor bubble and last liquid drop bound the temperature difference at
 one pressure, as described in [Copeland's fundamentals guide](https://media.copeland.com/6c9290aa-5a33-4c40-9e64-b16d00375bf1/AE101-Fundamentals%20of%20Refrigeration.pdf#page=14).
 The band is qualitative, not measured chart values or a leak diagram.
 The Chart, separate condensation illustration, audio and questions are unchanged.
+
+## Choosing the blend chart column (v407)
+
+The separate Chapter 11 chart-reference thumbnail now ties **Bubble** to
+liquid-line subcooling and **Dew** to vapor-line superheat. It labels both
+columns and line states, not just a bubble and a drop. It is a visual
+reference, not a table of pressures, a substitute for confirming the
+refrigerant, or a charging procedure. Compare the [Honeywell blend guide](https://www.honeywell-refrigerants.com/europe/wp-content/uploads/2014/06/Technology-Issues-Regarding-Refrigerant-Blends-April-2014.pdf#page=4).
+The separate temperature-glide image and all chart values stay unchanged.

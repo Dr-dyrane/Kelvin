@@ -377,6 +377,33 @@ function BlendGlidePreview() {
   </g>;
 }
 
+function BlendColumnPreview() {
+  return <g aria-hidden="true" data-blend-column-preview="">
+    <g strokeWidth="1.4">
+      <rect x="22" y="24" width="85" height="40" rx="11" fill={cool} fillOpacity=".12" stroke={cool} strokeOpacity=".58" />
+      <rect x="132" y="24" width="85" height="40" rx="11" fill={purple} fillOpacity=".12" stroke={purple} strokeOpacity=".58" />
+      <circle cx="41" cy="45" r="7" fill={cool} fillOpacity=".14" stroke={cool} />
+      <circle cx="39" cy="42" r="1.3" fill={cool} stroke="none" />
+      <Drop x={152} y={43} color={purple} size={.54} />
+    </g>
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <text x="119.5" y="16" fontSize="11.2" fontWeight="650">Blend P/T chart</text>
+      <g fontSize="12" fontWeight="670">
+        <text x="74" y="49">Bubble</text>
+        <text x="185" y="49">Dew</text>
+      </g>
+      <g fontSize="11.5" fontWeight="650">
+        <text x="65" y="80">Liquid line</text>
+        <text x="174" y="80">Vapor line</text>
+      </g>
+      <g fontSize="10.2" opacity=".88">
+        <text x="65" y="94">For subcooling</text>
+        <text x="174" y="94">For superheat</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
@@ -406,7 +433,7 @@ function Panel({ kind, tone, compact }) {
     case 'hazards': return <SafetyCodePreview />;
     case 'grill': return <RefrigerantSourcePreview />;
     case 'blend': return <BlendGlidePreview />;
-    case 'states': return <><path d="M42 34v42h63V34m47 0v42h63V34" opacity=".5"/><path d="M42 61q14-7 31 0t32 0" stroke={cool}/><circle cx="73" cy="47" r="6" stroke={cool}/><Drop x={183} y={43} size={.7} color={tone}/></>;
+    case 'states': return <BlendColumnPreview />;
     case 'shelf': return <><Bottle x={72} y={54} color={tone} size={.83}/><Bottle x={184} y={54} color={tone} size={.83}/><Dial x={104} y={43} angle={-52} color={cool} size={.58}/><Dial x={152} y={43} angle={65} color={warm} size={.58}/><path d="M38 77h180" stroke={neutral} opacity=".5"/></>;
     case 'oil': return <><Bottle x={77} y={62} color={gold} size={.76} capped={false} tank/><Bottle x={178} y={62} color={gold} size={.76} tank/><Drop x={77} y={19} size={.45}/><path d="M155 14h46" stroke={cool}/><Drop x={178} y={7} size={.36}/></>;
     case 'recovery': return <><rect x="31" y="18" width="66" height="62" rx="10" stroke={cool}/><path d="M31 40h66m-50-7v-8m0 25v16" stroke={cool}/><path d="M97 58h48q20 0 20-20h16" stroke={green}/><Arrow x={181} y={38} color={green}/><Bottle x={207} y={57} color={green} size={.8} tank/></>;
