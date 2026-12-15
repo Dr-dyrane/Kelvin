@@ -269,6 +269,31 @@ function ClimateEffectsPreview() {
   </g>;
 }
 
+function SafetyCodePreview() {
+  return <g aria-hidden="true" data-safety-code-preview="">
+    <path d="M126 16v50" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <rect x="25" y="14" width="78" height="49" rx="15" fill={cool} fillOpacity=".13" stroke={cool} strokeOpacity=".55" strokeWidth="1.5" />
+    <rect x="137" y="14" width="78" height="49" rx="15" fill={warm} fillOpacity=".1" stroke={warm} strokeOpacity=".58" strokeWidth="1.5" />
+    <path d="m75 28 10-4 10 4v9c0 6-4 10-10 14-6-4-10-8-10-14Z" stroke={cool} strokeWidth="1.6" fill={cool} fillOpacity=".1" />
+    <path d="M85 32v10m-5-5h10" stroke={cool} strokeWidth="1.6" />
+    <Flame x={198} y={38} size={.72} />
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <g fontSize="23" fontWeight="700">
+        <text x="48" y="47">A</text>
+        <text x="163" y="47">2L</text>
+      </g>
+      <g fontSize="11.7" fontWeight="650">
+        <text x="64" y="79">Toxicity</text>
+        <text x="174" y="79">Flammability</text>
+      </g>
+      <g fontSize="10.2" opacity=".88">
+        <text x="64" y="93">Lower toxicity</text>
+        <text x="174" y="93">Slow flame spread</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
     case 'cycle': return <CoolingLoopPreview />;
@@ -294,7 +319,7 @@ function Panel({ kind, tone, compact }) {
       <VignetteLabel x={192} y={42}>{label[1]}</VignetteLabel>
     </g>);
     case 'climate': return <ClimateEffectsPreview />;
-    case 'hazards': return <><path d="M65 23 91 12l26 11v22c0 19-26 34-26 34S65 64 65 45Z" fill={cool} fillOpacity=".1" stroke={cool}/><path d="M91 27v31m-12-13h24" stroke={cool}/><Flame x={171} y={45}/></>;
+    case 'hazards': return <SafetyCodePreview />;
     case 'grill': return <><Bottle x={70} y={58} color={warm}/><path d="m63 62 14-16" stroke={warm}/><Bottle x={176} y={58} color={green}/><path d="m169 55 5 5 9-11" stroke={green}/></>;
     case 'blend': return <><path d="M38 59h180m-180-8v16m180-16v16" opacity=".35"/><path d="M83 59h88" stroke={tone} strokeWidth="6"/><circle cx="83" cy="59" r="8" fill={tone} stroke="none"/><circle cx="171" cy="59" r="8" fill={tone} stroke="none"/><circle cx="83" cy="29" r="6" stroke={cool}/><Drop x={171} y={26} size={.62} color={warm}/></>;
     case 'states': return <><path d="M42 34v42h63V34m47 0v42h63V34" opacity=".5"/><path d="M42 61q14-7 31 0t32 0" stroke={cool}/><circle cx="73" cy="47" r="6" stroke={cool}/><Drop x={183} y={43} size={.7} color={tone}/></>;

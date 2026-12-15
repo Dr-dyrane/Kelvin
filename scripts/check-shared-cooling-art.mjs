@@ -110,6 +110,14 @@ try {
       await checkArt(climate, ['Ozone layer', 'Filters UV', 'Greenhouse gases', 'Slow heat loss']);
       assert.equal(await climate.locator('[data-climate-effects-preview]').count(), 1);
       if (process.env.ART_CAPTURE) await climate.screenshot({ path: `/tmp/kelvin-climate-${width}-${contrast}.png` });
+      const safety = feed.getByRole('img', { name: /Reading A2L/ });
+      assert.equal(await safety.count(), 2);
+      for (let i = 0; i < 2; i++) {
+        const art = safety.nth(i);
+        await checkArt(art, ['A', '2L', 'Toxicity', 'Flammability', 'Lower toxicity', 'Slow flame spread']);
+        assert.equal(await art.locator('[data-safety-code-preview]').count(), 1);
+        if (process.env.ART_CAPTURE) await art.screenshot({ path: `/tmp/kelvin-safety-${width}-${contrast}-${i}.png` });
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px ${contrast ? 'Contrast' : colorScheme}: shared Core and Reels diagram, readable labels and saved lesson navigation`);

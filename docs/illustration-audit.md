@@ -169,3 +169,14 @@ and [NASA's energy-budget explanation](https://science.nasa.gov/earth/earth-obse
 support the distinction. Reels, the story, and the Core preview reuse the
 same asset; the reaction diagram, live Lab and questions are unchanged.
 Next: audit Chapter 10's static safety-class and source-gas thumbnails.
+
+## Read the two parts of A2L (v398)
+
+Chapter 10's old shared thumbnail showed an unlabeled shield and flame.
+The new example pairs A with lower toxicity and 2L with slow flame spread
+in standard tests. Labels work without color, motion, or a tap. It does not
+claim the refrigerant is harmless or suitable for any equipment. The
+[ASHRAE refrigerants handbook](https://handbook.ashrae.org/handbooks/F25/SI/f25_ch29/f25_ch29_si.aspx)
+supports reading the two classification axes separately. The existing matrix,
+live simulator, questions and chapter copy are unchanged. Next: audit the
+separate source-gas thumbnail (Chapter 10's grill-fuel comparison).
