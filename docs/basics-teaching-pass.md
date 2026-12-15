@@ -145,3 +145,16 @@ describe relative toxicity and standardized flame testing, not compatibility.
 The existing source link, Explore tools, Learn/Exam, questions, scoring and
 saved answers are retained. A learner who closes during a comparison returns
 to that comparison; a preexisting practice draft still resumes in practice.
+
+### Freezing and direction of heat transfer (v383)
+
+Class notes pp. 5–7 pair melting and freezing as opposite energy transfers at
+the same temperature. The existing ice graph and core-case-26 cover melting,
+and the outdoor-coil lessons already check heat rejection during condensation.
+The new original Core drill (core-case-33) asks for how much heat leaves
+3 lb of water while it freezes at 32°F at standard pressure. It tests the
+direction of energy transfer as well as the latent-heat calculation, rather
+than another melting recognition item. [OpenStax §14.3](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat)
+explains why the energy removed to freeze is the same magnitude as the energy
+added to melt. Search for “a freezer turns 3 lb.” The graph, Quick Round,
+Reels, exam bank, and Proctor are unchanged.

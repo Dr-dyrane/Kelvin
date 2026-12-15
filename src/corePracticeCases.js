@@ -116,6 +116,9 @@ const cases = [
   item(5, 'Cycle & Gauges', 'Sunlight warms a concrete floor through a closed window. Air next to the floor warms and rises without a fan. What carries heat from the Sun to the floor, then upward in the moving air?',
     ['Radiation, then natural convection.', 'Natural convection, then radiation.', 'Conduction, then forced convection.', 'Radiation, then conduction.'],
     'Sunlight carries energy by radiation. Heat passes from the floor into nearby air, and the resulting buoyant flow carries heat upward by natural convection. No fan forces that flow.', 'transfer'),
+  item(5, 'PT & Math', 'At standard atmospheric pressure, a freezer turns 3 lb of pure water at 32°F into ice at 32°F. Using 144 BTU per pound, how much heat moves, and in which direction?',
+    ['About 432 BTU leaves the water.', 'About 432 BTU enters the water.', 'About 144 BTU leaves the water.', 'No heat moves because the temperature stays at 32°F.'],
+    'Freezing releases latent heat of fusion. The freezer removes about 3 × 144 = 432 BTU while the temperature stays at 32°F. Melting the same mass reverses the heat flow.', 'heat'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

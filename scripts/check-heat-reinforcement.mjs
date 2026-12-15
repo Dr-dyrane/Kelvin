@@ -36,37 +36,26 @@ try {
       await button(reel, 'Back to reel').tap();
       await button(page.locator('.kelvin-mobile-dock'), 'Path').tap();
       await page.getByRole('heading', { name: 'Heat & cooling' }).waitFor();
-      const q = CORE_CASES.find(item => item.id === 'core-case-30');
-      await button(page, 'Search Kelvin').tap();
       const search = dialog('Search Kelvin');
       const field = search.getByRole('searchbox');
-      await field.fill('local barometer reads 12');
-      await field.press('Enter');
-      await button(search, /local barometer reads 12/).tap();
       const drills = dialog('Practice drills');
-      await drills.getByRole('heading', { name: q.stem, exact: true }).waitFor();
-      await button(drills, '17 psia.').tap();
-      await drills.getByText(/5 \+ 12 = 17 psia/).waitFor();
-      const water = CORE_CASES.find(item => item.id === 'core-case-31');
-      await button(drills, /Close/).first().tap();
-      await drills.waitFor({ state: 'hidden' });
-      await button(page, 'Search Kelvin').tap();
-      await field.fill('each absorbs 60 BTU');
-      await field.press('Enter');
-      await button(search, /each absorbs 60 BTU/i).tap();
-      await drills.getByRole('heading', { name: water.stem, exact: true }).waitFor();
-      await button(drills, water.opts[0]).tap();
-      await drills.getByText(/60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F/).waitFor();
-      const radiation = CORE_CASES.find(item => item.id === 'core-case-32');
-      await button(drills, /Close/).first().tap();
-      await drills.waitFor({ state: 'hidden' });
-      await button(page, 'Search Kelvin').tap();
-      await field.fill('sunlight warms a concrete floor');
-      await field.press('Enter');
-      await button(search, /sunlight warms a concrete floor/i).tap();
-      await drills.getByRole('heading', { name: radiation.stem, exact: true }).waitFor();
-      await button(drills, radiation.opts[0]).tap();
-      await drills.getByText(/buoyant flow carries heat upward by natural convection/).waitFor();
+      for (const [id, query, feedback] of [
+        ['core-case-30', 'local barometer reads 12', /5 \+ 12 = 17 psia/],
+        ['core-case-31', 'each absorbs 60 BTU', /60 ÷ 3 = 20°F and 60 ÷ 6 = 10°F/],
+        ['core-case-32', 'sunlight warms a concrete floor', /buoyant flow carries heat upward by natural convection/],
+        ['core-case-33', 'a freezer turns 3 lb', /3 × 144 = 432 BTU.*Melting the same mass reverses the heat flow/],
+      ]) {
+        const q = CORE_CASES.find(item => item.id === id);
+        await button(page, 'Search Kelvin').tap();
+        await field.fill(query);
+        await field.press('Enter');
+        await button(search, new RegExp(query, 'i')).tap();
+        await drills.getByRole('heading', { name: q.stem, exact: true }).waitFor();
+        await button(drills, q.opts[0]).tap();
+        await drills.getByText(feedback).waitFor();
+        await button(drills, /Close/).first().tap();
+        await drills.waitFor({ state: 'hidden' });
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px: Path, focused Reels, live diagram, Reel check and exact-match Core Drill`);
