@@ -182,3 +182,14 @@ temperature intervals](https://www.nist.gov/pml/special-publication-811/nist-gui
 In a difference the 32-degree offset cancels, leaving only the factor of 1.8.
 Search for “suction pipe measures 12.” All values are hypothetical; no chart
 cells, existing questions, Quick Round, exam bank or Proctor change.
+
+### Core Chapter 12: oil and pressure groups (v387)
+
+The shared guided lesson now separates the chapter reading, an open-versus-capped
+POE oil example, and the gauge-to-absolute pressure calculation. The pressure
+example retains 104°F, 30.2 psig plus 14.7 psi of local air pressure equals
+44.9 psia, and the exact federal below-45-psia cutoff. The rough gauge number
+is still identified as a shortcut. [40 CFR §82.152](https://www.ecfr.gov/current/title-40/section-82.152)
+is the definitions source. The example is not a typical operating pressure.
+Close/resume and Back preserve the exact teaching page, the prediction and
+the later practice. Narration, Classic, tools and scoring are unchanged.

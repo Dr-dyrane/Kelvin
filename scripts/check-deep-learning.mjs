@@ -185,10 +185,29 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await fit(lesson,'Blend worked example');
       }
       if(n===12){
-        const example=lesson.getByRole('region',{name:'Gauge shortcut, exact rule'});
-        await example.getByText(/30.2 psig plus 14.7 psi/).waitFor();
+        const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
+        assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
+        assert.equal(await lesson.getByRole('region',{name:'Humidity counts, too'}).count(),0);
+        await click('Oil and moisture',lesson);
+        const oil=lesson.getByRole('region',{name:'Humidity counts, too'});
+        assert.equal(await oil.getByRole("listitem").count(),2);
+        const openOil=oil.getByText(/Can absorb moisture from air/);
+        await openOil.waitFor();
+        assert(await aboveLessonFold(openOil),'The two oil bottles compare before scrolling');
+        await click('Pressure groups',lesson);
+        const example=lesson.getByRole('region',{name:'Pressure groups'});
+        const exact=example.getByText('= 44.9 psia · Below 45');
+        await exact.waitFor();
+        assert(await aboveLessonFold(exact),'The cutoff and conversion are readable before scrolling');
         await example.getByText(/absolute reading must be below 45 psia/).waitFor();
         assert.equal(await button('Check the pressure cutoff',lesson).count(),0);
+        await close(lesson,'Save and close');
+        lesson=await chapter(n,'Continue lesson');
+        await exact.waitFor();
+        await click('Previous example',lesson);
+        await openOil.waitFor();
+        await click('Pressure groups',lesson);
+        await exact.waitFor();
       }
       if(n===13){
         const example=lesson.getByRole('region',{name:'A trace is not a free pass'});
@@ -196,9 +215,8 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await example.getByText(/R-600a in a household fridge/).waitFor();
         assert.equal(await button('Check your venting answer',lesson).count(),0);
       }
-      if(n>=12&&n<=14){
+      if(n>=13&&n<=14){
         const [clue, count] = {
-          12: ['The open bottle can absorb water from humid air', 1],
           13: ['The covered refrigerant is still there', 1],
           14: ['The reclaimer processes it to the required purity', 3],
         }[n];

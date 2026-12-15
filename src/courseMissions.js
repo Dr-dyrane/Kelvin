@@ -141,13 +141,14 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   },
 });
 
-export const courseTeachingStages = id => id === 'ch11' ? 4 : (id === 'ch9' || id === 'ch10') ? 3 : CORE_COOLING_EXAMPLES[id] ? 2 : 0;
+export const courseTeachingStages = id => id === 'ch11' ? 4 : (id === 'ch9' || id === 'ch10' || id === 'ch12') ? 3 : CORE_COOLING_EXAMPLES[id] ? 2 : 0;
 
 export const courseTeachingPage = (id, page) =>
   Number.isInteger(page) && page > 0 && page < courseTeachingStages(id) ? page : 0;
 
 export const courseTeachingTitle = (id, page) =>
-  id === 'ch11' ? [undefined, 'Why the mix can change', 'Bubble point', 'Dew point'][page]
+  id === 'ch12' ? [undefined, 'Humidity counts, too', 'Pressure groups'][page]
+    : id === 'ch11' ? [undefined, 'Why the mix can change', 'Bubble point', 'Dew point'][page]
     : id === 'ch10' ? [undefined, 'A1 vs. A2L', 'A1 vs. B1'][page]
     : page === 1 ? (id === 'ch9' ? 'Ozone vs. warming' : CORE_COOLING_EXAMPLES[id]?.title)
     : page === 2 && id === 'ch9' ? 'Why chlorine can act again' : undefined;

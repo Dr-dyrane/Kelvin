@@ -17,7 +17,7 @@ import { useIconTurn } from './useIconTurn.js';
 import { createMissionActionGuard } from './missionActionGuard.js';
 import { CourseMissionArt } from './StudyIllustration.jsx';
 import { BlendCompositionExample, BlendTemperatureExample, BlendCompositionRecall } from './BlendWorkedExample.jsx';
-import CoreWorkedExample, { FocusedOzoneComparison, FocusedSafetyComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
+import CoreWorkedExample, { FocusedOilExample, PressureGroupExample, FocusedOzoneComparison, FocusedSafetyComparison, OzoneReactionExample, hasWorkedVisual, LeakLocationRecall, OzoneReactionRecall, PressureGroupRecall, PressureLimitRecall, RecoveryLabelRecall, ServiceMarkRecall, ShippingMarkRecall, VentingExceptionRecall } from './CoreWorkedExample.jsx';
 import PressureMissionBeat from './PressureMissionBeat.jsx';
 import CoreBenchArt, { CORE_BENCH_CUES } from './CoreBenchArt.jsx';
 import { CORE_COOLING_EXAMPLES, courseTeachingPage, courseTeachingStages, courseMissionDisplayStep, getCourseMission, resumesCoursePractice } from './courseMissions.js';
@@ -33,6 +33,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
   const isOzone = chapter.id === 'ch9';
   const isSafety = chapter.id === 'ch10';
   const isBlend = chapter.id === 'ch11';
+  const isOil = chapter.id === 'ch12';
   const teachingStages = courseTeachingStages(chapter.id);
   const pressurePilot = chapter.id === 'ch6';
   const benchCue = CORE_BENCH_CUES[chapter.id];
@@ -48,6 +49,7 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
     ? ['Compare two gases', 'Chlorine cycle', 'Try a question'][examplePage]
     : isSafety ? ['Compare codes', 'A vs. B', 'Try it'][examplePage]
     : isBlend ? ['Why mixes change', 'Bubble point', 'Dew point', 'Try it'][examplePage]
+    : isOil ? ['Oil and moisture', 'Pressure groups', 'Try it'][examplePage]
     : showingExample ? 'Try it' : 'See the example';
   const displayedStep = courseMissionDisplayStep(chapter.id, step, practiceOpen, examplePage);
   const [prediction, setPrediction] = useState(draft?.prediction ?? null);
@@ -129,6 +131,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                 <FocusedSafetyComparison T={T} lens={lens} page={examplePage} />
               </div> : isBlend ? <div className="kelvin-course-intro kelvin-reading-beat">
                 {examplePage === 1 ? <BlendCompositionExample T={T} lens={lens} /> : <BlendTemperatureExample T={T} lens={lens} vapor={examplePage === 3} />}
+              </div> : isOil ? <div className="kelvin-course-intro kelvin-reading-beat">
+                {examplePage === 1 ? <FocusedOilExample T={T} lens={lens} /> : <PressureGroupExample T={T} lens={lens} />}
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
                   <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{coolingExample.title}</h2>

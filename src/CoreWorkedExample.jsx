@@ -29,17 +29,6 @@ const EXAMPLES = {
     source: 'https://handbook.ashrae.org/handbooks/F25/SI/f25_ch29/f25_ch29_si.aspx',
     sourceName: 'ASHRAE refrigerant safety groups',
   },
-  ch12: {
-    title: 'Humidity counts, too',
-    labels: ['What happens'],
-    examLabels: ['Moisture exposure'],
-    rows: [
-      ['Two bottles of the same POE oil', 'The sealed bottle is protected from room air. The open bottle can absorb water from humid air, even without a spill.'],
-    ],
-    takeaway: 'That’s what hygroscopic means: it takes up moisture from the air.',
-    source: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1396#page=15',
-    sourceName: 'Copeland · Oil and moisture',
-  },
   ch13: {
     title: 'Follow what is still in the system',
     labels: ['What changes', 'What stays'],
@@ -229,15 +218,34 @@ export function VentingExceptionRecall({ T }) {
   </section>;
 }
 
-function PressureGroupExample({ T, lens }) {
+export function FocusedOilExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h3 id={id} className="kelvin-type-headline">Gauge shortcut, exact rule</h3>
-    <p className={`kelvin-type-callout ${T.sub}`}>The manual groups refrigerants using gauge pressure at 104°F. Around 30 psig is a study shortcut, not the federal cutoff.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
-      ? 'Under 40 CFR 82.152, a low-pressure appliance uses a refrigerant whose liquid-phase saturation pressure is below 45 psia at 104°F.'
-      : 'For the federal low-pressure group, check the refrigerant’s liquid saturation pressure at 104°F. The absolute reading must be below 45 psia.'}</p>
-    <p className={`kelvin-type-callout tabular-nums ${T.sub}`}>Example at 104°F: 30.2 psig plus 14.7 psi of local air pressure gives 44.9 psia. That is below 45, so it meets the pressure definition even though the gauge number is above 30.</p>
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Humidity counts, too</h2>
+    <ul className={`grid gap-2 rounded-xl p-3 kelvin-type-caption ${T.well}`}>
+      <li><strong>Sealed POE:</strong> Protected from humid air.</li>
+      <li><strong>Open POE:</strong> Can absorb moisture from air.</li>
+    </ul>
+    <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
+      ? 'POE oil is hygroscopic: it can absorb moisture from air even with no spill.'
+      : 'Hygroscopic means it takes up moisture from air, even with no spill.'}</p>
+    <a href="https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1396#page=15"
+      target="_blank" rel="noreferrer" className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Copeland · Oil and moisture</a>
+  </section>;
+}
+
+export function PressureGroupExample({ T, lens }) {
+  const id = useId();
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Pressure groups</h2>
+    <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
+      ? 'For a low-pressure appliance, liquid-phase saturation pressure at 104°F is below 45 psia.'
+      : 'The absolute reading must be below 45 psia at 104°F (liquid saturation).'}</p>
+    <div className={`kelvin-copy-group rounded-xl p-3 tabular-nums ${T.well}`}>
+      <p className="kelvin-type-caption">30.2 psig + 14.7 psi (local air pressure)</p>
+      <p className="kelvin-type-label">= 44.9 psia · Below 45</p>
+    </div>
+    <p className={`kelvin-type-caption ${T.sub}`}>This example meets the definition even though it’s above 30 psig. The manual’s gauge rule is a shortcut, not the federal cutoff.</p>
     <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
       className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Federal appliance definitions</a>
   </section>;
@@ -349,7 +357,6 @@ export default function CoreWorkedExample({ chapterId, lens, T }) {
     </section>}
   </section>
   {chapterId === 'ch9' && <OzoneReactionExample T={T} lens={lens} />}
-  {chapterId === 'ch12' && <PressureGroupExample T={T} lens={lens} />}
   {chapterId === 'ch13' && <VentingExceptionExample T={T} lens={lens} />}
   {chapterId === 'ch14' && <RecoveryLabelExample T={T} />}
   {chapterId === 'ch14' && <DisposalRecordExample T={T} />}
