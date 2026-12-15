@@ -527,3 +527,6 @@ After the ice example and “Why the cold coil drips” Reel, original Core Dril
 
 ### v445: The three parts of a disposal record
 Chapter 14’s disposal-record preview now distinguishes the recovery job, the monthly totals by refrigerant, and transfers for reclamation or destruction rather than showing a generic receipt. The illustration is a memory aid, not a required form; the worked 12 lb appliance example still gives the exact requirements. Type I and Type II paperwork previews retain their neutral icon so this particular disposal rule isn’t implied for them. Source: [40 CFR §82.156(a)(3)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)).
+
+### v446: An illustrated follow-up for a heat-transfer miss
+Missing original Core Drill 44 now opens a targeted My Study review with the existing indoor-coil drawing. Instead of repeating the two-run drill, it asks which of the simultaneous phase changes gives up heat: water condensing on the outside, not refrigerant boiling inside. Only a correct follow-up clears that miss; no change to the drill result, assessment bank, or Proctor. [OpenStax on latent heat and condensation](https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat).

@@ -46,3 +46,13 @@ test('saturation-pressure miss leads to an independent amount comparison', () =>
   assert.match(example.why, /7 lb.*6 lb/);
   assert.equal(selectTargetedReview([]), null);
 });
+
+test('a coil cooling miss reviews opposite phase changes without repeating the drill', async () => {
+  const { CORE_CASES } = await import('../src/corePracticeCases.js');
+  const target = selectTargetedReview(['core-case-44']);
+  assert.equal(target.id, 'core-case-44');
+  assert.equal(target.item.art, 'c5_coil_water');
+  assert.notEqual(target.item.prompt, CORE_CASES.find(q => q.id === target.id).stem);
+  assert.equal(target.item.options[target.item.answer], 'Water vapor outside the coil');
+  assert.match(target.item.why, /Condensing water gives up heat.*refrigerant absorbs heat/);
+});

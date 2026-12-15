@@ -86,6 +86,11 @@ export const QUICK_REVIEW = {
     'Two sealed lab vessels hold the same pure refrigerant at the same steady temperature, with liquid and vapor in both. Vessel A weighs 16 lb total and 9 lb empty. Vessel B weighs 18 lb total and 12 lb empty. Which holds more refrigerant?',
     ['Vessel A','Vessel B'], 0,
     'Vessel A holds 16 − 9 = 7 lb. Vessel B holds 18 − 12 = 6 lb. The heavier vessel can hold less refrigerant, and the matching pressures cannot distinguish the amounts.'),
+  44: review('Which side gives up heat?', 'c5_coil_water',
+    'Cooler air is sensible cooling. When water vapor in that air becomes liquid on the coil, the water also gives up latent heat.',
+    'Water condenses outside the indoor coil while refrigerant boils inside. Which gives up heat as it changes phase?',
+    ['Water vapor outside the coil', 'Refrigerant boiling inside the coil'], 0,
+    'Condensing water gives up heat to the coil. Boiling refrigerant absorbs heat on the inside. The two phase changes go in opposite directions.'),
 };
 
 export const quickReviewFor = id => QUICK_REVIEW[Number(id.slice('core-case-'.length))];
