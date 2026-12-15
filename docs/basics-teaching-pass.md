@@ -287,3 +287,12 @@ loss. [OpenStax §14.3](https://openstax.org/books/college-physics-2e/pages/14-3
 gives values equivalent to about 144 and 970 BTU/lb at standard pressure.
 Search for “144 BTU/h heater melts.” Earlier questions, Reels, Quick Round,
 the exam bank, and Proctor do not change.
+
+### What moves the air? (v402)
+
+The classroom transfer modes already have lesson and drill coverage, but
+Heat & cooling Reels did not illustrate natural versus forced airflow. The
+new reel uses a radiator and fan coil to show the reason air moves in each
+case; the original unscored check uses a different device. [OpenStax §14.6](https://openstax.org/books/college-physics-2e/pages/14-6-convection)
+supports buoyancy versus fan-driven flow. The diagram and text teach before
+the check. Existing clips, questions, Quick Round, and Proctor are unchanged.

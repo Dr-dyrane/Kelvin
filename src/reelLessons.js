@@ -103,6 +103,12 @@ const lessons = [
     'What cooling capacity does a three-ton unit have?',
     ['36,000 BTU/h','12,000 BTU/h','3,000 BTU/h'],
     'Multiply tons of refrigeration by 12,000 BTU/h per ton: 3 × 12,000 = 36,000 BTU/h.'],
+  ['what-moves-the-air',5,'c5_airflow',
+    'What moves the air?', 'Warm air rises on its own above a radiator. At a fan coil, the fan pushes air across the coil. Both carry heat.',
+    'Natural vs. forced convection', 'Buoyancy moves air in natural convection. In forced convection, a device such as a fan drives the flow.',
+    'A blower pushes room air through an electric heater. How is the moving air carrying heat?',
+    ['Forced convection','Natural convection','Conduction alone'],
+    'The blower drives the airflow. That makes it forced convection. Without a blower, warm air can still rise by natural convection.'],
 ];
 
 export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
@@ -130,7 +136,7 @@ export const REEL_REINFORCEMENT_GATES = [
    'Sensible heat changes temperature without changing phase.'],
 ];
 
-const HEAT_SPOTLIGHT_IDS = ['reel-melting-plateau', 'reel-cooling-rate'];
+const HEAT_SPOTLIGHT_IDS = ['reel-melting-plateau', 'reel-cooling-rate', 'reel-what-moves-the-air'];
 export const HEAT_SPOTLIGHT_REELS = HEAT_SPOTLIGHT_IDS.map(id => REEL_REINFORCEMENT.find(reel => reel.id === id));
 
 export const HEAT_REEL_GATES = [

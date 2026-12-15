@@ -34,6 +34,29 @@ try {
       await button(reel, 'Latent heat').tap();
       await reel.getByText(/Latent heat changes phase/).waitFor();
       await button(reel, 'Back to reel').tap();
+      const airflow = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: 'What moves the air?', exact: true }) });
+      const picture = airflow.getByRole('img', { name: /Natural convection: warm air rises above a radiator/ });
+      await picture.scrollIntoViewIfNeeded();
+      for (const label of ['Natural', 'Forced', 'Warm air rises', 'Fan moves air']) {
+        assert.equal(await picture.getByText(label, { exact: true }).count(), 1);
+      }
+      assert(await picture.evaluate(svg => {
+        const rect = svg.closest('article').querySelector('.kelvin-reel-card-actions').getBoundingClientRect();
+        return [...svg.querySelectorAll('text')].every(t => {
+          const b = t.getBoundingClientRect();
+          return b.right <= rect.left || b.left >= rect.right || b.bottom <= rect.top || b.top >= rect.bottom;
+        });
+      }));
+      if (process.env.ART_CAPTURE) await picture.screenshot({path:`/tmp/kelvin-airflow-${width}.png`});
+      await button(airflow, 'Diagram').tap();
+      const airflowDiagram = dialog('Study diagram');
+      await airflowDiagram.getByRole('img', { name: /Natural convection: warm air rises above a radiator/ }).waitFor();
+      await button(airflowDiagram, 'Close Study diagram').tap();
+      await button(airflow, 'Check yourself').tap();
+      const airflowQuiz = feed.getByRole('article').filter({ has: page.getByRole('heading', { name: /A blower pushes room air/ }) });
+      await button(airflowQuiz, 'Forced convection').tap();
+      await airflowQuiz.getByText(/The blower drives the airflow/).waitFor();
+      await button(airflowQuiz, 'Back to reel').tap();
       await button(page.locator('.kelvin-mobile-dock'), 'Path').tap();
       await page.getByRole('heading', { name: 'Heat & cooling' }).waitFor();
       const search = dialog('Search Kelvin');

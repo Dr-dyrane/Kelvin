@@ -321,8 +321,36 @@ function RefrigerantSourcePreview() {
   </g>;
 }
 
+function ConvectionPreview() {
+  return <g aria-hidden="true" data-convection-preview="">
+    <path d="M123 15v52" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <g stroke={warm} strokeWidth="1.6">
+      <rect x="38" y="46" width="53" height="19" rx="4" fill={warm} fillOpacity=".14" />
+      <path d="M49 50v11m10-11v11m10-11v11m10-11v11M50 38c-3-8 5-11 3-20m-4 5 4-5 4 5m8 15c-3-8 5-11 3-20m-4 5 4-5 4 5m8 15c-3-8 5-11 3-20m-4 5 4-5 4 5" />
+      <rect x="204" y="23" width="10" height="38" rx="3" fill={warm} fillOpacity=".14" />
+      <path d="M207 31h4m-4 7h4m-4 7h4m-4 7h4" />
+    </g>
+    <g stroke={cool} strokeWidth="1.5">
+      <circle cx="151" cy="42" r="14" fill={cool} fillOpacity=".13" />
+      <path d="M151 42c-5-5-4-10 0-10 4 0 5 5 0 10m0 0c7-2 11 2 8 5s-8 2-8-5m0 0c-2 7-7 8-9 4s2-7 9-4" fill={cool} fillOpacity=".17" />
+      <path d="M171 33h26m-4-4 4 4-4 4m-22 14h26m-4-4 4 4-4 4" />
+    </g>
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <g fontSize="11.4" fontWeight="650">
+        <text x="64" y="81">Natural</text>
+        <text x="174" y="81">Forced</text>
+      </g>
+      <g fontSize="10.2" opacity=".88">
+        <text x="64" y="95">Warm air rises</text>
+        <text x="174" y="95">Fan moves air</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function Panel({ kind, tone, compact }) {
   switch (kind) {
+    case 'convection': return <ConvectionPreview />;
     case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;

@@ -80,8 +80,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
     focusQuizControl.current = false;
     (quizControl.current ?? equipmentCheck.current)?.focus({ preventScroll: true });
   }, [quiz]);
-  const showLive = LIVE_REEL_CHAPTERS.has(beat.num);
-  const hasDiagram = showLive || REEL_FIGURES.has(beat.num);
+  const staticDiagram = beat.artId === 'c5_airflow';
+  const showLive = !staticDiagram && LIVE_REEL_CHAPTERS.has(beat.num);
+  const hasDiagram = staticDiagram || showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
   const narration = beat.artId ? null : coreNarrationId(beat.id, lens);
   const reference = formatStudyReference(beat.page);
@@ -110,7 +111,8 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual }) {
       label={hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
         <p className={`kelvin-type-callout rounded-2xl px-3 py-2 ${T.sheetCard}`}>{takeaway}</p>
-        {beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : hasDiagram && (showLive
+        {beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : staticDiagram
+          ? <StudyIllustration id={beat.artId} dark={T.dark} contrast={T.contrast} /> : hasDiagram && (showLive
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
       </>}
