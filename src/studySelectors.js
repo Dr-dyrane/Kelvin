@@ -1,5 +1,6 @@
 import { WORKSHEET_REEL_IDS, isWorksheetReel } from './worksheetReelIds.js';
 import { REFERENCE_TYPE_CASES } from './referencePracticeCases.js';
+import { TYPE_TWO_STUDY_CASES } from './typeTwoStudyCases.js';
 import { HEAT_REEL_GATES, HEAT_SPOTLIGHT_REELS, REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
 import { formatStudyReference } from './studyCopy.js';
 import { CHAPTERS, CORE_PATH, REEL_BEATS, REFLEX_GATES, STORY_DECKS } from './syllabus.js';
@@ -51,6 +52,8 @@ export function selectStories(dueList, missedIds, human) {
 }
 
 const allReels = [...REEL_BEATS, ...REEL_REINFORCEMENT];
+// Only index authored study cases, not the Type Proctor/Universal inputs.
+const searchableTypeCases = [...REFERENCE_TYPE_CASES, ...TYPE_TWO_STUDY_CASES];
 
 export function selectReelFeed(reelFilter, savedBeats) {
   const all = allReels;
@@ -99,7 +102,7 @@ export function selectSearchHits(searchScope, searchQ, human) {
   const gases = (searchScope === 'All' || searchScope === 'Gases')
     ? REFRIGERANTS.filter((r) => matchesRefrigerantQuery(gasQuery, r.ref, r.name, r.ashrae, r.use)).map((r) => ({ kind: 'ref', ref: r, badge: r.ashrae, title: human ? r.ref : `${r.ref} • GWP ${r.gwp}`, sub: human ? r.use : r.rule })) : [];
   const qs = (searchScope === 'All' || searchScope === 'Exam Qs')
-    ? [...searchCoreDrills(q), ...(q ? REFERENCE_TYPE_CASES.filter(item =>
+    ? [...searchCoreDrills(q), ...(q ? searchableTypeCases.filter(item =>
       `${item.stem} ${item.dom} ${item.section}`.toLowerCase().includes(q)
     ).map(item => ({ kind: 'q', id: item.id, dom: item.section, badge: item.section, title: item.stem })) : [])] : [];
   const reelPhrase = normalizeReelPhrase(q);

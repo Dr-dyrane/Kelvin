@@ -41,7 +41,7 @@ test('lesson topic terms find original practice without the question wording', (
   const topics = new Map([
     ['gauge zero', ['core-case-41']],
     ['heat rejection', ['core-case-40']],
-    ['saturation pressure', ['core-case-59', 'core-case-42']],
+    ['saturation pressure', ['core-case-59', 'core-case-42', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-31', 'core-case-39']],
     ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof']],

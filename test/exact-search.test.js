@@ -4,6 +4,9 @@ import { shuffleDet } from '../src/examBank.js';
 import { selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { answeredIncorrectCoreIds, CORE_DRILLS, corePracticePool, findCoreDrillLaunch } from '../src/coreDrills.js';
 
+import { ALL_TYPE_PRACTICE, TYPE_STUDY_PRACTICE, exactTypePracticeIndex } from '../src/allTypePractice.js';
+import { TYPE_TWO_STUDY_CASES } from '../src/typeTwoStudyCases.js';
+
 test('Core question search shows stems without hints and launches the matching question, not the first topic item', () => {
   const hits = selectSearchHits('Exam Qs', ' laboratory absolute-pressure sensor ', true);
   assert.equal(hits.length, 1);
@@ -82,4 +85,23 @@ test('All search finds the exact Reel in either vocabulary without inserting it 
   }
   assert.equal(selectSearchHits('All', 'why the cold coil drips?', true)[0].id, id);
   assert.ok(!selectSearchHits('All', '', true).some(hit => hit.kind === 'reel'));
+});
+
+
+test('all 25 supplemental Type II cases open their exact study question without exposing exam banks or hints', () => {
+  const section = 'Type II';
+  const ids = new Set(TYPE_TWO_STUDY_CASES.map(({ id }) => id));
+  assert.equal(ids.size, 25);
+  for (const { id, stem } of TYPE_TWO_STUDY_CASES) {
+    for (const scope of ['All', 'Exam Qs']) {
+      const hits = selectSearchHits(scope, stem, true).filter(item => item.kind === 'q');
+      assert.deepEqual(hits, [{ kind: 'q', id, dom: section, badge: section, title: stem }]);
+    }
+    assert.equal(TYPE_STUDY_PRACTICE[section][exactTypePracticeIndex(section,id)].stem, stem);
+    assert.ok(!Object.values(ALL_TYPE_PRACTICE).flat().some(item => item.id === id));
+  }
+  assert.ok(!selectSearchHits('Exam Qs', '', true).some(item => ids.has(item.id)));
+  for (const item of Object.values(ALL_TYPE_PRACTICE).flat()) {
+    assert.ok(!selectSearchHits('Exam Qs', item.stem, true).some(hit => hit.id === item.id));
+  }
 });
