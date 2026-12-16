@@ -68,10 +68,10 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
               <input ref={inputRef} type="search" enterKeyHint="search" value={query}
                 onChange={(event) => setQuery(event.target.value)} placeholder={human ? 'Try “leak” or “fridge”…' : 'Try “500 microns” or “R-454B”…'}
                 aria-label="Search Kelvin" autoComplete="off" autoCapitalize="none"
-                className={'kelvin-type-field min-h-11 min-w-0 w-full rounded-md bg-transparent outline-none [&::-webkit-search-cancel-button]:appearance-none'} />
+                className={'kelvin-type-field min-h-[44px] min-w-0 w-full rounded-md bg-transparent outline-none [&::-webkit-search-cancel-button]:appearance-none'} />
               {query && (
                 <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); inputRef.current?.focus({ preventScroll: true }); }}
-                  className={'grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full ' + focusStyle}>
+                  className={'grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full ' + focusStyle}>
                   <X size={16} aria-hidden="true" />
                 </button>
               )}
@@ -106,7 +106,7 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
           <div className="kelvin-search-empty">
             <h2 className="kelvin-type-headline">No matches</h2>
             <button type="button" onClick={resetLookup}
-              className={`kelvin-choice-press kelvin-type-label w-fit min-h-11 rounded-full px-2 ${T.chip}`}>Start over</button>
+              className={`kelvin-choice-press kelvin-type-label w-fit min-h-[44px] rounded-full px-[6px] ${T.chip}`}>Reset</button>
             <p className={`kelvin-type-callout ${T.sub}`}>Try a shorter search or another category.</p>
           </div>
         )}

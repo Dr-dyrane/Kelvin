@@ -41,11 +41,22 @@
   /* Keep the keyboard-visible filter row compact without reducing hit areas.
      It can still wrap when custom text sizing requires more space. */
   @media (width <= 360px) {
-    .kelvin-search-sheet .kelvin-search-categories { gap: 2px; }
+    .kelvin-search-sheet > .kelvin-choice-sheet-body { padding-block-start: 8px; }
+    .kelvin-search-empty { padding-inline: 0; column-gap: 4px; }
+    .kelvin-search-categories { gap: 2px; }
     .kelvin-search-sheet .kelvin-search-categories .kelvin-study-tool {
       flex: 1 0 auto;
-      padding-inline: .125rem;
+      padding: 4px 2px;
       font-size: var(--kelvin-size-caption);
     }
+  }
+}
+
+/* Reserve room for a second row of categories at enlarged text. This is
+   outside the layer to override the shared study-height header cap. */
+@media (width <= 360px) {
+  .kelvin-choice-sheet.kelvin-search-sheet[data-study-height] > .kelvin-choice-sheet-custom {
+    max-block-size: 64%;
+    padding-block: 6px 8px;
   }
 }
