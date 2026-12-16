@@ -7,19 +7,14 @@ import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
 import { TYPE_II_ALARM_EXAMPLE, TYPE_II_LEAK_TEST_EXAMPLE } from './typeTwoSafety.js';
 import { LEAK_CHOICES, ROOM_ALARM_EXAMPLE, SECTION_608_LEAK_RATES } from './typeTwoLeak.js';
 
-function LeakHistory({ revealed, T }) {
+export function LeakHistoryArt({ revealed = false, preview = false }) {
   const id = useId();
   const ink = 'var(--kelvin-inset-ink)';
   const amber = 'var(--kelvin-amber-soft-ink)';
   const green = 'var(--kelvin-emerald-data)';
   const blue = 'var(--kelvin-blue-data)';
   const trace = 'M27 37C49 41 68 56 88 63V37C110 41 130 56 151 63V37C172 41 194 56 215 63';
-  return <figure className="kelvin-mission-preview kelvin-core-bench rounded-[23px] px-3 py-2">
-    <div className="flex flex-wrap justify-between gap-x-2 kelvin-type-caption">
-      <span>Refrigerant remaining</span>
-      <span className={T.sub}>Illustration, not a measured rate</span>
-    </div>
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 300 101" className="block h-auto w-full">
+  return <svg aria-hidden="true" focusable="false" viewBox={preview ? "0 0 300 113" : "0 0 300 101"} className={preview ? "kelvin-study-vignette" : "block h-auto w-full"}>
       <defs>
         <linearGradient id={id + '-wash'} x2="0" y2="1">
           <stop stopColor={blue} stopOpacity=".22"/><stop offset="1" stopColor={blue} stopOpacity=".02"/>
@@ -28,21 +23,38 @@ function LeakHistory({ revealed, T }) {
           <stop stopColor={ink} stopOpacity=".88"/><stop offset="1" stopColor={amber}/>
         </radialGradient>
       </defs>
+      {preview && <g fill={ink} fontSize="13" fontWeight="650">
+        <text x="27" y="14">Refrigerant remaining</text>
+        <circle cx="216" cy="10" r="3.5" fill={amber} />
+        <text x="225" y="14">Top-ups</text>
+      </g>}
+      <g data-leak-history-plot="">
       <path d="M27 22h248v63H27z" fill={`url(#${id}-wash)`}/>
       <path d="M27 24v61h248m-248-48h248m-248 24h248" fill="none" stroke={ink} strokeOpacity=".24" strokeDasharray="2 4"/>
       <path d={trace} fill="none" stroke={blue} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
-      <g stroke={amber} strokeWidth="2.4">
+      <g data-leak-history-topups="" stroke={amber} strokeWidth="2.4">
         <path d="M88 60V39M151 60V39" fill="none"/>
         <circle cx="88" cy="37" r="4.2" fill={`url(#${id}-marker)`}/>
         <circle cx="151" cy="37" r="4.2" fill={`url(#${id}-marker)`}/>
       </g>
-      {revealed && <g className="kelvin-mission-reveal">
+      {revealed && !preview && <g data-leak-history-repair="" className="kelvin-mission-reveal">
         <circle cx="215" cy="63" r="7.5" fill="none" stroke={amber} strokeOpacity=".7"/>
         <circle cx="215" cy="63" r="4.4" fill={amber}/>
         <path d="M221 63h53" fill="none" stroke={green} strokeWidth="3" strokeDasharray="4 5" strokeLinecap="round"/>
       </g>}
-      <text x="275" y="98" textAnchor="end" fill={ink} fontSize="11">Time →</text>
-    </svg>
+      </g>
+      {preview && <text x="27" y="105" fill={ink} fontSize="12">Illustration, not a measured rate</text>}
+      <text x="275" y={preview ? "105" : "98"} textAnchor="end" fill={ink} fontSize={preview ? "12" : "11"}>Time →</text>
+  </svg>;
+}
+
+function LeakHistory({ revealed, T }) {
+  return <figure className="kelvin-mission-preview kelvin-core-bench rounded-[23px] px-3 py-2">
+    <div className="flex flex-wrap justify-between gap-x-2 kelvin-type-caption">
+      <span>Refrigerant remaining</span>
+      <span className={T.sub}>Illustration, not a measured rate</span>
+    </div>
+    <LeakHistoryArt revealed={revealed} />
     <figcaption className={`kelvin-type-caption ${T.sub}`}>Top-ups briefly restore the charge. {revealed && 'Dashed line: what holding steady after a successful repair could look like.'}</figcaption>
   </figure>;
 }

@@ -907,6 +907,45 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeTwoLeakPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-leak"]');
+      const art=stop.locator('.kelvin-path-story-art svg:has([data-leak-history-plot])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),[
+        'Refrigerant remaining','Top-ups','Illustration, not a measured rate','Time →',
+      ]);
+      assert.equal(await art.locator('[data-leak-history-topups] circle').count(),2);
+      assert.equal(await art.locator('[data-leak-history-repair],.kelvin-mission-reveal,animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        const plot=svg.querySelector('[data-leak-history-plot]').getBoundingClientRect();
+        const frame=svg.closest('.kelvin-path-story-art').getBoundingClientRect();
+        const [a,b,c,d]=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        return Math.abs(plot.left+plot.width/2-frame.left-frame.width/2)<=4 &&
+          a.left>=frame.left && d.right<=frame.right && a.right+1<=b.left &&
+          c.right+1<=d.left && Math.max(a.bottom,b.bottom)<plot.top &&
+          Math.min(c.top,d.top)>plot.bottom;
+      }), 'The chart is centered and its top/bottom labels clear the trace');
+      await button(/^Type II lesson [0-9]+: A top-up isn.t a fix/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const pick=button('Investigate for a leak',lesson);
+      await pick.waitFor();
+      await lesson.getByText(/a clue to investigate for a leak, not proof/i).waitFor();
+      assert.equal(await lesson.locator('[data-leak-history-repair]').count(),0);
+      await pick.press('Enter');
+      const result=lesson.getByRole('status').filter({hasText:/clue, not proof/});
+      await result.waitFor();
+      assert(await result.evaluate(el=>el===document.activeElement));
+      assert.equal(await lesson.locator('[data-leak-history-repair]').count(),1);
+      await button('Try the diagnosis again',lesson).press('Enter');
+      await pick.waitFor();
+      await fit(lesson,'Type II repeat top-ups');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoChargePreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1447,6 +1486,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II vessel preview',typeTwoVesselPreview],
+      ['Type II top-up history preview',typeTwoLeakPreview],
       ['Type II full-charge preview',typeTwoChargePreview],
       ['Type II leak-isolation preview',typeTwoIsolationPreview],
       ['Type II P/T tool preview',typeTwoPtPreview],
