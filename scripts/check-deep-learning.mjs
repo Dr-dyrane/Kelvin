@@ -168,6 +168,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         }),'The gauge names precede the art; the hose explanation remains below it');
       }
       if(n===9){
+        const lead=lesson.getByRole('heading',{name:'Ozone filters UV',exact:true});
+        const clue=lesson.getByText('Chlorine can break it down.',{exact:true});
+        await clue.waitFor();
+        assert(await aboveLessonFold(lead),'Ozone’s role is visible before scrolling');
+        assert(await aboveLessonFold(clue),'The chlorine clue fits before scrolling');
+        assert(await clue.evaluate(el=>{
+          const graphic=el.closest('.kelvin-reading-lead').querySelector('.kelvin-reading-figure');
+          return el.closest('.kelvin-lesson-scroll').scrollTop <= 1
+            && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }),'The idea precedes the illustration without a tap');
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
         assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);

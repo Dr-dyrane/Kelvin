@@ -231,7 +231,8 @@ try {
           await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
           await lesson.waitFor();
         };
-        const heading = lesson.getByRole('heading', { name: example.title, exact: true });
+        const resultLeads = example.leadResult || id === 'ch6';
+        const heading = lesson.getByRole('heading', { name: resultLeads ? example.result : example.title, exact: true });
         const steps = lesson.getByRole('progressbar', { name: 'Lesson steps' });
         await enter();
         assert.equal(await steps.getAttribute('aria-valuetext'), 'Step 1 of 5');
@@ -240,7 +241,7 @@ try {
         await button(lesson, 'See the example').tap();
         await heading.waitFor();
         assert.equal(await steps.getAttribute('aria-valuetext'), 'Step 2 of 5');
-        const result = lesson.getByText(example.result, { exact: true });
+        const result = example.result && !resultLeads ? lesson.getByText(example.result, { exact: true }) : heading;
         const geometry = await result.evaluate(el => {
           const bottom = el.getBoundingClientRect().bottom;
           const sheet = el.closest('[role="dialog"], dialog');
