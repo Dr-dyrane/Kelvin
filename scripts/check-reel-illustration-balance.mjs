@@ -71,7 +71,7 @@ try {
           const center=frame.left+frame.width/2;
           const rail=[...card.querySelectorAll('.kelvin-reel-card-actions button svg')].map(el=>el.getBoundingClientRect());
           const labels=[...drawing.querySelectorAll('text')].map(el=>el.getBoundingClientRect());
-          const arrows=[...drawing.querySelectorAll('[data-reel-heat-arrow]')].map(el=>el.getBoundingClientRect());
+          const arrows=[...drawing.querySelectorAll('[data-reel-heat-arrow],[data-reel-heat-clearance]')].map(el=>el.getBoundingClientRect());
           const overlaps=(a,b,gap=0)=>a.right+gap>b.left&&b.right+gap>a.left&&a.bottom+gap>b.top&&b.bottom+gap>a.top;
           return {labels:labels.length, center:object.left+object.width/2-center,
             extent:object.width/frame.width, labelRatio:Math.max(...labels.map(r=>r.height))/object.height, railClash:[...labels,...arrows].some(a=>rail.some(b=>overlaps(a,b,1))),

@@ -98,7 +98,7 @@ function ReelCoolingLoop() {
   return <g aria-hidden="true" data-cooling-loop-preview="" data-reel-centered-drawing="">
     <g data-reel-object="" strokeWidth="2" fill="none">
       <path d="M89 31h76m-7-4 7 4-7 4" stroke={warm} />
-      <path d="M184 44v14m-4-5 4 5 4-5" stroke={gold} />
+      <path d="M177 44v14m-4-5 4 5 4-5" stroke={gold} data-reel-heat-clearance="" />
       <path d="M167 72H90" stroke={green} strokeDasharray="3 3" />
       <path d="m96 68-6 4 6 4" stroke={green} />
       <path d="M72 59V44m-4 6 4-6 4 6" stroke={cool} />
@@ -130,7 +130,7 @@ function ReelCoolingLoop() {
       </g>
       <g fontSize="8.5" fontWeight="500">
         <text x="37" y="62">Heat in</text>
-        <text x="204" y="55">Heat out</text>
+        <text x="205" y="55">Heat out</text>
       </g>
     </g>
   </g>;
