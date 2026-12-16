@@ -8,14 +8,19 @@ const browser = await chromium.launch(executablePath ? { executablePath, args: [
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const second = process.env.KELVIN_REFERENCE_BATCH === '2';
 const third = process.env.KELVIN_REFERENCE_BATCH === '3';
-const cases = third
+const fourth = process.env.KELVIN_REFERENCE_BATCH === '4';
+const cases = fourth
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-disposal-versus-service-records')]
+  : third
   ? [CORE_CASES.find(q => q.id === 'core-case-51'), ...['i-vacuum-alternative', 'ii-leak-two-sections', 'ii-permanent-pump-out', 'iii-oil-isolated-receiver']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : second
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = third
+const phrases = fourth
+  ? ['a shop handles two field-installed']
+  : third
   ? ['sell the used refrigerant', 'has reached a verified', 'can isolate the leaking section', 'permanently attached as a pump-out unit', 'oil drained into the system receiver']
   : second
   ? ['an r-22 classroom', 'a training cylinder is labeled', 'two walk-ins show low suction', 'a low-pressure chiller purge design']
@@ -54,6 +59,20 @@ try {
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (fourth) {
+          const jump = button(drills,'Open Chapter 14');
+          await jump.tap();
+          const lesson = page.getByRole('dialog',{name:/^Chapter 14:/});
+          await button(lesson,'Compare the jobs').tap();
+          await button(lesson,'Equipment label').tap();
+          await button(lesson,'Disposal record').tap();
+          await lesson.getByText(/month’s R-22 total/).waitFor();
+          await button(lesson,'Save and close').tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
+          console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
         await button(drills,/^Close/).first().tap();
         await drills.waitFor({state:'hidden'});
         console.log('PASS',width,section??'Core',small?'offline':'online','exact search, cue after answer, source, close');

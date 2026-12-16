@@ -11,7 +11,7 @@ const purge = { url: 'https://www.trane.com/content/dam/Trane/Commercial/global/
 const chiller = { url: 'https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/Series%20S/CVHS-SVX01J-EN_02162019.pdf#page=70', label: 'Trane · Noncondensables in a chiller' };
 
 const typeCase = (key, section, lesson, dom, cue, stem, opts, trap, source = topics) => Object.freeze({
-  id: 'reference-' + key, section, lesson, dom, cue, stem, opts: Object.freeze(opts), trap, source,
+  id: 'reference-' + key, section, ...(typeof lesson === 'number' ? { chNum: lesson } : { lesson }), dom, cue, stem, opts: Object.freeze(opts), trap, source,
 });
 
 export const REFERENCE_TYPE_CASES = Object.freeze([
@@ -104,5 +104,11 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'On a low-pressure chiller exercise, the oil drained into the system receiver. The chiller gauge reads 4 psig; the isolated receiver holding the oil reads 7 psig. For the receiver method, which reading controls whether the oil can be changed?',
     ['The receiver reading; it must be no higher than 5 psig.', 'The chiller reading; 4 psig is sufficient even with 7 psig in the receiver.', 'The receiver reading; 7 psig satisfies the limit.', 'Either reading; only oil temperature matters after draining.'],
     'When using the receiver method, verify the pressure in the receiver holding the oil. A qualifying number elsewhere on the chiller cannot substitute for that measurement.', recovery),
+
+  typeCase('ii-disposal-versus-service-records', 'Type II', 14, 'Disposal records', 'being disposed of',
+    'A shop handles two field-installed R-22 units, each with an 18 lb full charge. Unit A is being disposed of. Unit B is opened for repair and will return to service. Which job goes in the Section 608 disposal-recovery log?',
+    ['Only Unit A, the unit being discarded.', 'Both jobs, because both units have the same full charge.', 'Only Unit B, because the refrigerant circuit is opened for repair.', 'Neither job, because both units hold less than 50 lb.'],
+    'This disposal log applies to recovery for disposal when full charge is over 5 lb and under 50 lb. Keep the job details, monthly recovered amounts by refrigerant, and transfer records for three years. Unit B is outside this disposal rule; other service requirements may still apply.',
+    { url: recovery.url + '#p-82.156(a)(3)', label: '40 CFR § 82.156(a)(3) · Disposal records' }),
 
 ]);
