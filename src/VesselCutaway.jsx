@@ -22,7 +22,7 @@ export function VesselDrawing({ suction, revealed }) {
     <path d={suction ? 'm94 14 4 3-4 3' : 'm94 34 4 3-4 3'} fill="none" stroke={tone} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
     <rect {...vessel} fill={`url(#${id}-shell)`}/>
     <path d={suction ? 'M43 16q8-4 15-1' : 'M31 24h31'} fill="none" stroke={ink} strokeOpacity=".43" strokeWidth="1.6" strokeLinecap="round"/>
-    {revealed && <g clipPath={`url(#${id}-vessel)`} className="kelvin-mission-reveal">
+    {revealed && <g clipPath={`url(#${id}-vessel)`} className="kelvin-mission-reveal" data-vessel-fill="">
       <path d={suction ? 'M35 39q9-3 15 0t17 0v15H35z' : 'M23 31q14-3 25 0t31 0v18H23z'} fill={liquid} opacity=".62"/>
       {suction && <path d="M36 24h10m10 0h10" stroke={vapor} strokeDasharray="2 2" strokeWidth="1.8"/>}
     </g>}

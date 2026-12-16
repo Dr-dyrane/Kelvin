@@ -165,12 +165,12 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
     <ChoiceSheet glide fadeEdges T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
       label={worksheetSuperheat ? 'Chart and pipe temperature' : compressionBoiling ? 'Compare pressure and boiling' : transferModes ? 'Compare heat transfer' : pressureZeros ? 'Pressure starts in two places' : suctionClues ? 'Two low-suction clues' : condenserAir ? 'Where to read outdoor air' : vesselLines ? 'Trace the two lines' : hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
-        {!transferModes && !convectionPreview && !compressionBoiling && !pressureZeros && !condenserAir && !suctionClues && !worksheetSuperheat && diagramTakeaway}
+        {!transferModes && !convectionPreview && !compressionBoiling && !pressureZeros && !condenserAir && !suctionClues && !worksheetSuperheat && !vesselLines && diagramTakeaway}
         {worksheetSuperheat ? <ChartClampExample T={T} readings={WORKSHEET_SUPERHEAT} refrigerant={null} compactResult /> : compressionBoiling ? <CompressionBoiling T={T} sfx={sfx} lead={diagramTakeaway} /> : transferModes ? <HeatTransferModes T={T} sfx={sfx} lead={diagramTakeaway} /> : pressureZeros ? <PressureZeros T={T} sfx={sfx} /> : suctionClues ? <SuctionClues T={T} sfx={sfx} lead={diagramTakeaway} /> : condenserAir ? <CondenserAirflow T={T} sfx={sfx} lead={diagramTakeaway} /> : vesselLines ? <VesselLines T={T} sfx={sfx} /> : beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : staticDiagram
           ? <StudyIllustration id={beat.artId} dark={T.dark} contrast={T.contrast} /> : hasDiagram && (showLive
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
-        {(convectionPreview || pressureZeros || worksheetSuperheat) && diagramTakeaway}
+        {(convectionPreview || pressureZeros || worksheetSuperheat || vesselLines) && diagramTakeaway}
       </>}
     </ChoiceSheet>
     {quiz ? <section className="kelvin-view-enter my-auto kelvin-study-flow">
