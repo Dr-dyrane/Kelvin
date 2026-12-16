@@ -24,7 +24,7 @@ function Label({ x, y, children, color = ink }) {
   return <text x={x} y={y} fill={color} textAnchor="middle" fontSize="13" fontWeight="750">{children}</text>;
 }
 
-function Purge({ shown, ids }) {
+function Purge({ shown, ids, staticPreview }) {
   return <>
     <Vessel x="132" y="64" width="176" height="56" />
     <path d="M132 82v12" stroke={amber} strokeWidth="5" strokeDasharray="2 3" />
@@ -33,8 +33,8 @@ function Purge({ shown, ids }) {
     <Vessel x="231" y="10" width="84" height="28"><Label x="273" y="29">Purge</Label></Vessel>
     <path d="M273 38v26" fill="none" stroke={ink} strokeWidth="2" strokeOpacity=".5" />
     {shown && <>
-      <PipeArrow id={ids.blue} path="M38 88H192" />
-      <PipeArrow id={ids.blue} path="M200 82H256Q273 82 273 68V42" />
+      <PipeArrow id={ids.blue} path="M38 88H192" motion={!staticPreview} />
+      <PipeArrow id={ids.blue} path="M200 82H256Q273 82 273 68V42" motion={!staticPreview} />
     </>}
   </>;
 }

@@ -912,15 +912,30 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const track=view('Study track');
       await click('Study track');
       await click('Type III',track);
+      const stop=page.locator('[data-path-stop="type3-purge"]');
+      const preview=stop.locator('.kelvin-path-story-art svg');
+      await preview.waitFor();
+      assert.deepEqual(await preview.locator('text').allTextContents(),['Room air','Lower pressure','Purge']);
+      assert.equal(await preview.locator('path[marker-end]').count(),2);
+      assert.equal(await preview.locator('animateMotion,.kelvin-mission-reveal').count(),0);
+      assert(await preview.evaluate(svg => {
+        const b=svg.viewBox.baseVal;
+        const boxes=[...svg.querySelectorAll('text')].map(el=>el.getBBox());
+        return boxes.every((v,i)=>v.x>=b.x && v.y>=b.y && v.x+v.width<=b.x+b.width && v.y+v.height<=b.y+b.height
+          && boxes.slice(i+1).every(w=>v.x+v.width < w.x || w.x+w.width < v.x || v.y+v.height < w.y || w.y+w.height < v.y));
+      }),'Preview labels stay within the diagram and do not overlap');
       await click(/^Type III lesson 1:/);
       const lesson=view('Types I–III lessons');
       const example=lesson.getByRole('region',{name:'When the room pushes in'});
       await example.locator('[data-study-art-light]').waitFor();
       assert(await example.locator('[data-study-art-light]').evaluate(el=>el.previousElementSibling?.tagName==='H3'),'Chiller art follows the lead directly');
+      assert.deepEqual(await example.locator('[data-study-art-light] svg text').allTextContents(),['Room air','Lower pressure','Purge']);
+      assert.equal(await example.locator('[data-study-art-light] svg path[marker-end]').count(),2);
+      assert.equal(await example.locator('[data-study-art-light] svg animateMotion').count(),2);
       await example.getByText(/refrigerant turns back into liquid, while air stays a gas/).waitFor();
       await example.getByText(/sends the separated liquid back into the chiller/).waitFor();
       assert(await button('Try a quick check',lesson).isDisabled());
-      await click('From the room into the chiller',lesson);
+      await button('From the room into the chiller',lesson).press('Enter');
       await lesson.getByRole('status').filter({hasText:/Air moves toward the lower pressure inside/}).waitFor();
       await fit(lesson,'Type III purge');
       const title='Plan to retrofit or retire';
