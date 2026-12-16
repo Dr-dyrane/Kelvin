@@ -14,7 +14,10 @@ const mixed = process.env.KELVIN_REFERENCE_BATCH === '6';
 const snap = process.env.KELVIN_REFERENCE_BATCH === '7';
 const equipmentTest = process.env.KELVIN_REFERENCE_BATCH === '8';
 const oilFoam = process.env.KELVIN_REFERENCE_BATCH === '9';
-const cases = oilFoam
+const outlet = process.env.KELVIN_REFERENCE_BATCH === '10';
+const cases = outlet
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-i-recovery-outlet')]
+  : oilFoam
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-startup-foam')]
   : equipmentTest
   ? [CORE_CASES.find(q => q.id === 'core-case-61')]
@@ -33,7 +36,9 @@ const cases = oilFoam
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = oilFoam
+const phrases = outlet
+  ? ['the outlet hose is pinched']
+  : oilFoam
   ? ['oil mixture foams']
   : equipmentTest
   ? ['two different models use the same refrigerant']
@@ -97,6 +102,24 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (outlet) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const opener = button(lesson,'Recovery machine shuts off');
+          const reveal = button(lesson,'Compare a working and stopped compressor');
+          await opener.or(reveal).first().waitFor();
+          if (await reveal.isVisible()) await reveal.tap();
+          await opener.press('Enter');
+          const example = page.getByRole('dialog',{name:'Recovery machine shuts off',exact:true});
+          await example.getByText(/inlet valve on that cylinder is closed/).waitFor();
+          await example.getByText(/not a settled cylinder reading/).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Recovery machine shuts off');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (oilFoam) {
           await button(drills,'Review this lesson').tap();

@@ -6,7 +6,7 @@ import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
-import { TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE } from './typeOneExamples.js';
+import { TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE, TYPE_ONE_RECOVERY_OUTLET_EXAMPLE } from './typeOneExamples.js';
 
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
@@ -229,6 +229,9 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
               prompt="A sealed dorm fridge still contains refrigerant. Your teammate brings a standard vacuum pump. What does the job need first?"
               options={[[false, 'The vacuum pump to collect the refrigerant'], [true, 'Certified refrigerant recovery equipment']]}
               explanation="A vacuum pump removes air and moisture after recovery. Certified equipment captures the refrigerant before you open the circuit." />
+          </StudyDisclosure>
+          <StudyDisclosure T={T} fadeEdges label="Recovery machine shuts off">
+            <TypeOneWorkedCase T={T} example={TYPE_ONE_RECOVERY_OUTLET_EXAMPLE} />
           </StudyDisclosure>
           <RecoveryTargets T={T} />
           <StudyDisclosure T={T} fadeEdges label="When pressure doesn’t match" shortcut="ptTable">

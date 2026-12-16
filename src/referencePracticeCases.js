@@ -123,6 +123,12 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'When pressure falls, the oil can hold less dissolved refrigerant. Some of it boils out as vapor, making foam. Foam alone cannot diagnose an overcharge or a failed crankcase heater.',
     { url: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1182#page=6', label: 'Copeland · Refrigerant migration and startup foaming' }),
 
+  typeCase('i-recovery-outlet', 'Type I', 'small-recover', 'Recovery machine outlet pressure', 'the outlet hose is pinched',
+    'A recovery machine stops on high pressure while collecting charge from a factory-sealed R-134a fridge. In the training setup, the outlet hose is pinched between the machine and the receiving cylinder. Which explanation fits that clue?',
+    ['The restriction can raise pressure on the machine side of the pinch.', 'High pressure confirms that air is inside the cylinder.', 'The pinch raises the refrigerant’s normal saturation pressure at the same temperature.', 'The stopped machine proves the fridge is empty.'],
+    'The machine pushes into the outlet line. A restriction downstream can raise pressure before the restriction and trigger the machine’s protection. A shutoff is not proof of contamination or completed recovery.',
+    { url: 'https://appiontools.com/content/G5Twin_Manual.pdf#page=19', label: 'Appion · Recovery machine high-pressure shutoff' }),
+
   typeCase('iii-mixed-use-capacity', 'Type III', 'type3-purge', 'Mixed-use chiller classification', '90 of its 180 tons of operating capacity',
     'An R-123 chiller covered by Section 608 leak-repair rules uses 90 of its 180 tons of operating capacity to cool a manufacturing process. The rest cools the offices. Which leak-repair category applies?',
     ['Industrial process refrigeration; exactly half qualifies.', 'Comfort cooling; any office cooling decides the category.', 'Comfort cooling; the process must use more than half.', 'Commercial refrigeration; the full charge decides the use category.'],

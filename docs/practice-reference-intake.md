@@ -84,3 +84,13 @@ boil out of oil. An original study drill tests that mechanism and links
 back to the example. Foam alone does not diagnose the charge or the heater.
 See [Copeland AE22-1182, p. 6](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1182#page=6).
 The source question and answer choices were not imported; exams are unchanged.
+
+## Recovery machine outlet restriction (v482)
+
+Type I PDF item 51 pointed to a distinction not previously in Kelvin:
+pressure upstream of a restricted recovery-machine outlet is not the same
+as a stable cylinder pressure. The original drill uses a pinched hose; the
+worked lesson uses a closed receiving-cylinder inlet. Neither proves air
+is in the cylinder or that recovery is complete. See the [Appion G5Twin
+manual, p. 19](https://appiontools.com/content/G5Twin_Manual.pdf#page=19).
+This is not a restart procedure; existing exam questions are unchanged.

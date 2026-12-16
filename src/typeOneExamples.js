@@ -45,3 +45,15 @@ export const TYPE_ONE_TOOL_EXAMPLE = Object.freeze({
   source: 'https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(b)',
   sourceName: 'EPA small-appliance recovery rule',
 });
+
+export const TYPE_ONE_RECOVERY_OUTLET_EXAMPLE = Object.freeze({
+  title: 'A restriction can raise outlet pressure',
+  label: 'Worked recovery machine pressure example',
+  rows: [
+    ['Trace the outlet', 'A recovery machine pushes refrigerant toward a receiving cylinder. If the inlet valve on that cylinder is closed, the machine’s outlet pressure can rise until its protection stops the machine.'],
+    ['Read the clue in context', 'That is pressure while refrigerant is moving, not a settled cylinder reading. The shutoff alone does not tell you that air is in the cylinder.'],
+  ],
+  detail: 'This is a cause-and-effect example, not a restart procedure. Follow the recovery machine’s instructions for a pressure shutoff.',
+  source: 'https://appiontools.com/content/G5Twin_Manual.pdf#page=19',
+  sourceName: 'Appion recovery machine troubleshooting example',
+});
