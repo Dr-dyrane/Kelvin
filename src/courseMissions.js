@@ -136,9 +136,10 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   },
   ch8: {
     title: 'Reading a deep vacuum',
-    setup: 'The compound gauge barely moves during drying.',
+    setup: 'Lower absolute pressure means a deeper vacuum.',
     result: '1,000 → 500 microns',
-    why: 'The micron gauge sees the drop in absolute pressure. A lower number means a deeper vacuum. This is not an EPA recovery target or proof the system is dry.',
+    leadResult: true,
+    why: 'A micron gauge shows the drop even when the compound gauge barely moves. This is not an EPA recovery target or proof the system is dry.',
   },
 });
 
