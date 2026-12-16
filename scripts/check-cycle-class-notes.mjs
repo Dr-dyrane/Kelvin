@@ -38,6 +38,12 @@ for (const width of [320,390]) {
       const leave=b(trace,'Leaving air');
       if(small) await leave.press('Enter'); else await leave.tap();
       await trace.getByText(/Its temperature is not outdoor ambient/).waitFor();
+      await b(topic,'Low suction').tap();
+      const low=topic.getByRole('region',{name:'Compare low-suction clues'});
+      await low.getByText(/A blocked return filter/).waitFor();
+      await b(low,'Refrigerant feed').tap();
+      await low.getByText(/A restriction can starve the evaporator/).waitFor();
+      await trace.waitFor({state:'hidden'});
     }
     assert.equal(await topic.getByRole('link').count(),1);
     assert(await topic.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

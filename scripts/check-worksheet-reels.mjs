@@ -64,6 +64,21 @@ try {
       assert.equal(await leaving.getAttribute('aria-pressed'),'true');
       await b(airflow,/^Close/).first().tap();
       await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      const suction='reel-worksheet-low-suction';
+      await page.goto(origin+'/?reel='+suction);
+      const suctionCard=feed.locator('[data-reel-id="'+suction+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,suction);
+      assert.equal(await suctionCard.getByText('Indoor airflow',{exact:true}).count(),1);
+      assert.equal(await suctionCard.getByText('Feed side',{exact:true}).count(),1);
+      await b(suctionCard,'Diagram').tap();
+      const compare=page.getByRole('dialog',{name:'Two low-suction clues',exact:true});
+      await compare.getByText(/A blocked return filter/).waitFor();
+      const feedClue=b(compare,'Refrigerant feed');
+      if(narrow) await feedClue.press('Enter'); else await feedClue.tap();
+      await compare.getByText(/A restriction can starve the evaporator/).waitFor();
+      assert.equal(await feedClue.getAttribute('aria-pressed'),'true');
+      await b(compare,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

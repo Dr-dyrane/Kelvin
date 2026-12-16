@@ -21,6 +21,7 @@ export const ILLUSTRATIONS = {
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
   c4_1: ['ID and calculator. Phone away.', 'Closed-book check-in example: photo ID and a simple four-function calculator; put the phone away and follow the proctor’s directions.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
+  worksheet_suction_clues: ['Two clues for low suction.', 'Weak indoor airflow and restricted refrigerant feed can both contribute to low suction. A reading alone cannot establish the charge.', 'suctionClues', cool],
   worksheet_condenser_air: ['Read the air entering the condenser.', 'Outdoor ambient is the air entering the condenser. The leaving air already picked up heat at the coil.', 'condenserAirflow', warm],
   worksheet_vessel_lines: ['Two vessels, two lines.', 'When fitted, the receiver is on the liquid line and the suction accumulator is on the suction line.', 'worksheetVesselLines', cool],
   worksheet_heat_motion: ['Energy warms the material.', 'Mechanical work from friction can warm a brake; heat is energy moving from warmer to cooler.', 'worksheetHeatMotion', warm],

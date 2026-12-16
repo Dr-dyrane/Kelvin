@@ -1,3 +1,4 @@
+import { SuctionClueDrawing } from './SuctionClues.jsx';
 import { CondenserAirflowDrawing } from './CondenserAirflow.jsx';
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { useId } from 'react';
@@ -772,6 +773,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'suctionClues': return <SuctionClueDrawing />;
     case 'condenserAirflow': return <CondenserAirflowDrawing />;
     case 'convection': return <ConvectionPreview />;
     case 'coilWater': return <CoilWaterPreview />;

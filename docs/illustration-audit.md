@@ -312,3 +312,9 @@ sketch. The Reel preview labels both sides; the opened diagram lets learners
 compare the location of the ambient reading with the warm leaving air.
 The pressure symptom is still only a clue, not a diagnosis or charge target.
 See [Danfoss condenser airflow diagnosis](https://reftools.danfoss.com/tools/cooling/troubleshooter/system-areas/high-pressure/system/condensing-pressure-too-high/air-cooled-condensers/).
+
+The paired low-suction worksheet Reel separates blocked indoor airflow from
+a restricted refrigerant feed; both can present as low suction. Chapter 7
+lets the learner switch between the high-head and low-suction illustrations
+in the existing sheet. The comparison is conceptual, not a flow or charging
+procedure. [Danfoss lists both air-side and feed-side causes](https://reftools.danfoss.com/tools/cooling/troubleshooter/system-areas/compressor/compressor/suction-pressure-too-low/normal-operation-or-compressor-cycling/).
