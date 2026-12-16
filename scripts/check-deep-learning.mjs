@@ -153,6 +153,20 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
             && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING);
         }),'The concept precedes the illustration without a tap');
       }
+      if(n===7){
+        const lead=lesson.getByRole('heading',{name:'Manifold gauges',exact:true});
+        const dials=lesson.getByText('Blue: low side. Red: high side.',{exact:true});
+        await dials.waitFor();
+        assert(await aboveLessonFold(lead),'The manifold heading fits before scrolling');
+        assert(await aboveLessonFold(dials),'Both pressure sides are named before scrolling');
+        assert(await dials.evaluate(el=>{
+          const reading=el.closest('.kelvin-reading-lead');
+          const graphic=reading.querySelector('.kelvin-reading-figure');
+          return el.closest('.kelvin-lesson-scroll').scrollTop <= 1
+            && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING)
+            && graphic.nextElementSibling?.textContent==='The center hose connects other tools.';
+        }),'The gauge names precede the art; the hose explanation remains below it');
+      }
       if(n===9){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
