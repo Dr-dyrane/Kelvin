@@ -318,3 +318,10 @@ a restricted refrigerant feed; both can present as low suction. Chapter 7
 lets the learner switch between the high-head and low-suction illustrations
 in the existing sheet. The comparison is conceptual, not a flow or charging
 procedure. [Danfoss lists both air-side and feed-side causes](https://reftools.danfoss.com/tools/cooling/troubleshooter/system-areas/compressor/compressor/suction-pressure-too-low/normal-operation-or-compressor-cycling/).
+
+The worksheet superheat Reel reuses Chapter 6’s interactive chart-and-clamp
+diagram with separate example values: 55°F pipe and 43°F vapor saturation.
+Core still uses 55°F and 45°F. The Reel result is available before tapping;
+the two controls explain which number comes from which source at the same
+point. [Parker Sporlan's superheat explanation](https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Miscellanous/Form-10-135_52013.pdf#page=3)
+supports that distinction, not a target setting.

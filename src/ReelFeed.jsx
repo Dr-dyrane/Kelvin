@@ -1,3 +1,5 @@
+import ChartClampExample from './ChartClampExample.jsx';
+import { WORKSHEET_SUPERHEAT } from './worksheetReels.js';
 import { isWorksheetReel } from './worksheetReelIds.js';
 import VesselLines from './VesselLines.jsx';
 import CondenserAirflow from './CondenserAirflow.jsx';
@@ -95,11 +97,12 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
   }, [quiz]);
   const worksheet = isWorksheetReel(beat.id);
   const staticDiagram = (worksheet && beat.artId?.startsWith('worksheet_')) || ['c5_airflow', 'c15_2', 'c16_1', 'c6_fixed_volume', 'c5_coil_water'].includes(beat.artId) || beat.id === 'reel-dew-for-superheat';
+  const worksheetSuperheat = beat.id === 'reel-worksheet-superheat';
   const suctionClues = beat.artId === 'worksheet_suction_clues';
   const condenserAir = beat.artId === 'worksheet_condenser_air';
   const vesselLines = beat.artId === 'worksheet_vessel_lines';
-  const showLive = !staticDiagram && LIVE_REEL_CHAPTERS.has(beat.num);
-  const hasDiagram = staticDiagram || showLive || REEL_FIGURES.has(beat.num);
+  const showLive = !staticDiagram && !worksheetSuperheat && LIVE_REEL_CHAPTERS.has(beat.num);
+  const hasDiagram = worksheetSuperheat || staticDiagram || showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
   const narration = beat.artId ? null : coreNarrationId(beat.id, lens);
   const reference = formatStudyReference(beat.page);
@@ -150,10 +153,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
       <span aria-hidden="true" className="w-[44px] shrink-0" />
     </div>}
     <ChoiceSheet glide fadeEdges T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
-      label={suctionClues ? 'Two low-suction clues' : condenserAir ? 'Where to read outdoor air' : vesselLines ? 'Trace the two lines' : hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
+      label={worksheetSuperheat ? 'Chart and pipe temperature' : suctionClues ? 'Two low-suction clues' : condenserAir ? 'Where to read outdoor air' : vesselLines ? 'Trace the two lines' : hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
         <p className={`kelvin-type-callout rounded-2xl px-3 py-2 ${T.sheetCard}`}>{takeaway}</p>
-        {suctionClues ? <SuctionClues T={T} sfx={sfx} /> : condenserAir ? <CondenserAirflow T={T} sfx={sfx} /> : vesselLines ? <VesselLines T={T} sfx={sfx} /> : beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : staticDiagram
+        {worksheetSuperheat ? <ChartClampExample T={T} readings={WORKSHEET_SUPERHEAT} refrigerant={null} /> : suctionClues ? <SuctionClues T={T} sfx={sfx} /> : condenserAir ? <CondenserAirflow T={T} sfx={sfx} /> : vesselLines ? <VesselLines T={T} sfx={sfx} /> : beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : staticDiagram
           ? <StudyIllustration id={beat.artId} dark={T.dark} contrast={T.contrast} /> : hasDiagram && (showLive
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}

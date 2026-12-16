@@ -79,6 +79,24 @@ try {
       assert.equal(await feedClue.getAttribute('aria-pressed'),'true');
       await b(compare,/^Close/).first().tap();
       await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      const heat='reel-worksheet-superheat';
+      await page.goto(origin+'/?reel='+heat);
+      const heatCard=feed.locator('[data-reel-id="'+heat+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,heat);
+      await b(heatCard,'Diagram').tap();
+      const compareHeat=page.getByRole('dialog',{name:'Chart and pipe temperature',exact:true});
+      await compareHeat.getByText('55°F − 43°F = 12°F of superheat',{exact:true}).waitFor();
+      const chart=b(compareHeat,/P\/T chart.*43°F/);
+      const clamp=b(compareHeat,/Pipe clamp.*55°F/);
+      if(narrow) await chart.press('Enter'); else await chart.tap();
+      await compareHeat.getByText(/use the dew value/).waitFor();
+      await clamp.tap();
+      await compareHeat.getByText(/actual pipe temperature/).waitFor();
+      await b(compareHeat,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      await b(heatCard,'Check yourself').tap();
+      await b(heatCard,'12°F').tap();
+      await heatCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}
