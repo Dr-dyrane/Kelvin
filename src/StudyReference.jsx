@@ -59,9 +59,9 @@ export function BoilingPointTable({ rows, T }) {
   return <>
       <p className="mb-3 kelvin-type-caption">Selected pure refrigerants at atmospheric pressure. ESCO manual, pages 6–7.</p>
       <table className="kelvin-reference-table w-full kelvin-type-callout tabular-nums" aria-label="Normal boiling points at atmospheric pressure">
-        <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>
+        <thead data-reference-inset className={T.well}><tr><th scope="col" className="kelvin-weight-medium px-2 py-1 text-left wrap-anywhere">Refrigerant</th><th scope="col" className="kelvin-weight-medium px-2 py-1 text-right">°F</th></tr></thead>
         <tbody>{rows.map(([name, temp], i) => (
-          <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="kelvin-weight-medium px-2 py-1.5 text-left">{name}</th><td className="px-2 text-right">{temp}</td></tr>
+          <tr key={name} className={i % 2 === 1 ? T.well : undefined}><th scope="row" className="kelvin-weight-medium px-2 py-1.5 text-left wrap-anywhere">{name.includes('(') ? <>{name.slice(0,name.indexOf('('))}<wbr />{name.slice(name.indexOf('('))}</> : name}</th><td className="px-2 text-right whitespace-nowrap">{temp}</td></tr>
         ))}</tbody>
       </table>
   </>;

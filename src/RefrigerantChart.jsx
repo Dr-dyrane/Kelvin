@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { PhasePane, StudyPageHeader, StudyTool } from './learningUI.jsx';
 import { StudyPicker } from './StudyControls.jsx';
@@ -65,13 +65,22 @@ function ChartGuide({ T, exam, boilingReference }) {
   const [phase, setPhase] = useState(null);
   const heading = useRef(null);
   const opener = useRef(null);
+  const boilingRowId = useId();
+  const guidePosition = useRef(null);
   useLayoutEffect(() => {
+    if (phase === 'guide' && guidePosition.current != null) {
+      const row = document.getElementById(boilingRowId);
+      const pane = row?.closest('[data-kelvin-sheet-scroll]');
+      if (pane) pane.scrollTop = guidePosition.current;
+      guidePosition.current = null;
+      if (row) { row.focus({ preventScroll: true }); return; }
+    }
     if (phase) heading.current?.focus({ preventScroll: true });
-  }, [phase]);
+  }, [phase, boilingRowId]);
   return <>
     <StudyTool identity="guide" aria-label="Chart guide" aria-haspopup="dialog" aria-expanded={Boolean(phase)}
       onClick={event => { opener.current = event.currentTarget; setPhase('guide'); }}>Guide</StudyTool>
-    <ChoiceSheet glide fadeEdges material="clear" T={T} open={Boolean(phase)} onClose={() => setPhase(null)} roomy
+    <ChoiceSheet glide fadeEdges material="clear" T={T} open={Boolean(phase)} onClose={() => { guidePosition.current = null; setPhase(null); }} roomy
       label={phase === 'boiling' ? 'Normal boiling points' : 'How to read the chart'} titleRef={heading}
       contentKey={phase} returnFocusRef={opener} onBack={phase === 'boiling' ? () => setPhase('guide') : undefined}
       backLabel="Back to chart guide" onEscape={phase === 'boiling' ? () => setPhase('guide') : undefined}>
@@ -97,7 +106,10 @@ function ChartGuide({ T, exam, boilingReference }) {
             </section>
           </div>
           <div className="kelvin-identity-group kelvin-sheet-directory">
-            <IdentityRow T={T} identity="pt" title="Normal boiling points" onClick={() => setPhase('boiling')} />
+            <IdentityRow T={T} identity="pt" title="Normal boiling points" rowId={boilingRowId} onClick={event => {
+              guidePosition.current = event.currentTarget.closest('[data-kelvin-sheet-scroll]')?.scrollTop ?? 0;
+              setPhase('boiling');
+            }} />
           </div>
         </>}
       </PhasePane>
