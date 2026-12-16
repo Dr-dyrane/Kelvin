@@ -36,11 +36,20 @@ export const TYPE_DELAYED = {
   'type3-oil': item('A chiller is at 6 psig before an oil change. Is that within the stated EPA oil-service limit?', 'No, it is above 5 psig.', 'Yes, it is below 25 psig.', 'The oil-service limit is 5 psig; 25 mm Hg absolute is a different recovery value.'),
 };
 
+const TYPE_DELAYED_FOLLOW_UPS = {
+  'type2-charge': [
+    item('Two field-piped systems use the same outdoor unit, but one has a longer liquid line. The installed full charge isn’t documented. Which basis is better?',
+      'A calculation for that system’s piping and components',
+      'The other system’s full-charge figure because the outdoor units match',
+      'Full charge is specific to the installed system. An appropriate calculation can account for piping volume and component sizes; matching outdoor units don’t establish matching full charges.'),
+  ],
+};
+
 export const typeRecallId = id => 'type-lesson:' + id;
 export const learningRecallTopics = Object.freeze(Object.fromEntries([
   [typeRecallId(SIGHT_GLASS_REVIEW.id), { title: SIGHT_GLASS_REVIEW.title, section: 'Type II', item: SIGHT_GLASS_REVIEW.check }],
   [typeRecallId(CHILLER_CHART_REVIEW.id), { title: CHILLER_CHART_REVIEW.title, section: 'Type III', item: CHILLER_CHART_REVIEW.check }],
   ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id] }]),
   ...Object.entries(UNIVERSAL_LESSONS).flatMap(([section, { lessons }]) => lessons.map(({ id, title }) =>
-    [typeRecallId(id), { title, section, item: TYPE_DELAYED[id] }])),
+    [typeRecallId(id), { title, section, item: TYPE_DELAYED[id], followUps: TYPE_DELAYED_FOLLOW_UPS[id] }])),
 ]));

@@ -90,3 +90,14 @@ Sources: [EPA Type III study topics](https://www.epa.gov/section608/test-topics#
 | Oil service and hot-oil reference | `type3-oil` → 7 psig example compared with federal 5 psig ceiling | `tp-3-12`, `uni-3-12`. The outline mentions oil temperature; §82.156 sets the pressure limit, not a universal oil temperature. Keep temperature and procedure model-specific. |
 | Low-pressure P/T interpretation | `type3-recover` → opens the actual R-123 chart and distinguishes saturation readings from evacuation targets | Worked 80°F lookup (1.2 in Hg vacuum), then a distinct unscored 85°F lookup (0.9 psig) using the same published ESCO data as the full chart. |
 | Machinery-room alarm safety | Type II `ROOM_ALARM_EXAMPLE` explains an alarm is not a leak location | `ChillerAlarmExample` in `type3-purge` adds an R-123 room-alarm scenario and a separate unscored case where the purge log is normal. Do not assume the public outline is sufficient to specify alarm design; equipment, code edition, and applicable installation rules determine requirements. |
+
+### Type II full-charge spaced follow-up
+
+The first delayed check distinguishes the full charge from the amount lost.
+If missed, a later local day offers a different decision: compare two
+field-piped installations that use the same outdoor unit, and choose an
+equipment-specific calculation rather than copying the other unit’s charge.
+The feedback connects piping volume and component sizes to the result.
+[40 CFR §82.152, full-charge definition](https://www.ecfr.gov/current/title-40/section-82.152)
+supports the calculation as one method, not the only method. No charge
+setting, scored question, or searchable bank entry was added.

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { BASICS_ROUTE, basicsRecallId, firstBasicsMiss } from '../src/refrigerationBasics.js';
 import { learningRecallTopics, typeRecallId } from '../src/learningRecall.js';
 import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
-import { dueRecall, recordRecallMiss, recordRecallAnswer, latestRemembered } from '../src/nextDayRecall.js';
+import { dueRecall, recordRecallMiss, recordRecallAnswer, latestRemembered, restoreRecall } from '../src/nextDayRecall.js';
 import { TP_ROWS } from '../src/studyPtRows.js';
+import { recallCasesFor } from '../src/recallCases.js';
 
 test('the worked lookup, application, retry and delayed lookup use different real rows', () => {
   const chart = BASICS_ROUTE.find(topic => topic.id === 'chart');
@@ -40,4 +41,27 @@ test('each Type lesson has a separate delayed example; queues and credit stay in
       assert.deepEqual(dueRecall(state, today, 'Core'), { id:core, variant:0 });
     }
   }
+});
+
+test('Type II full-charge follow-up preserves the first reviewed attempt and waits for another day', () => {
+  const id = typeRecallId('type2-charge');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const cases = recallCasesFor(id);
+  assert.equal(cases.length, 2);
+  assert.match(cases[0].prompt, /8 lb/);
+  assert.match(cases[1].right, /piping and components/);
+  assert.notEqual(cases[0].prompt, cases[1].prompt);
+  const original = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(original, {id,variant:0}, false, day(15));
+  assert.deepEqual(restoreRecall(missed), missed);
+  assert.equal(dueRecall(missed, day(15) + 3600000, 'Type II'), null);
+  const retry = dueRecall(missed, day(16), 'Type II');
+  assert.deepEqual(retry, {id,variant:1});
+  assert.equal(dueRecall(missed, day(16), 'Core'), null);
+  assert.equal(recordRecallAnswer(missed, {id,variant:0}, true, day(16)), missed);
+  const remembered = recordRecallAnswer(missed, retry, true, day(16));
+  assert.equal(latestRemembered(remembered, 'Type II'), id);
+  assert.equal(dueRecall(remembered, day(17), 'Type II'), null);
+  const previouslyCorrect = recordRecallAnswer(original, {id,variant:0}, true, day(15));
+  assert.equal(dueRecall(previouslyCorrect, day(16), 'Type II'), null);
 });

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
+import { SCORES_KEY } from '../src/studyHubData.js';
+import { recallCasesFor, recallTitle } from '../src/recallCases.js';
+
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
+const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+const id = 'type-lesson:type2-charge';
+const day = n => new Date(2026, 11, n, 15).getTime();
+
+try {
+  for (const width of [320,390]) {
+    const context = await browser.newContext({viewport:{width,height:830},isMobile:true,hasTouch:true,
+      colorScheme:'dark', reducedMotion:'reduce'});
+    try {
+      const page = await context.newPage();
+      await page.clock.setFixedTime(day(15));
+      page.setDefaultTimeout(6500);
+      await context.addInitScript(({key,record,contrast})=>{
+        if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(record));
+        if(contrast) localStorage.setItem('kelvin_theme_v41','"tinted"');
+      },{key:NEXT_DAY_RECALL_KEY,record:recordRecallMiss({},id,day(14)),contrast:width===320});
+      const get = key => page.evaluate(k=>localStorage.getItem(k),key);
+      const record = async () => JSON.parse(await get(NEXT_DAY_RECALL_KEY))[id];
+      const b = (scope,name) => scope.getByRole('button',{name,exact:typeof name==='string'});
+      const view = name => page.getByRole('dialog',{name,exact:true});
+      const my = view('My Study'), list = view('Memory checks'), check = view('Memory check'), topic = view('Review topic');
+      const row = b(my,/^Memory checks/);
+      const openStudy = async () => {
+        await b(page,'Study menu').tap();
+        await b(view('Study menu'),/^My Study/).tap();
+      };
+      const openDue = async () => {
+        await row.tap();
+        await b(list,recallTitle(id)+' · Type II').tap();
+      };
+      const zoom = async()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:200% !important;':''}}`});
+      await page.goto(origin);
+      await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+      if(width===320) await context.setOffline(true);
+      await zoom();
+      const scores = await get(SCORES_KEY);
+      const first = recallCasesFor(id)[0];
+      await openStudy();
+      await openDue();
+      await check.getByRole('heading',{name:first.prompt, exact:true}).waitFor();
+      await b(check,first.wrong).tap();
+      await check.getByRole('heading',{name:'Worth another look'}).waitFor();
+      assert.equal((await record()).used,1);
+      assert.equal((await record()).remembered,false);
+      await b(check,'Review this topic').tap();
+      await topic.getByRole('heading',{name:'Know what full means'}).waitFor();
+      await b(topic,'Back to memory check result').tap();
+      await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this topic');
+      await b(check,'Done').tap();
+      await my.waitFor();
+      assert.equal(await row.count(),0,'A miss does not immediately offer the same check');
+      await page.clock.setFixedTime(day(16));
+      await page.reload();
+      await zoom();
+      await openStudy();
+      await openDue();
+      const second = recallCasesFor(id)[1];
+      assert.notEqual(first.prompt,second.prompt);
+      await check.getByRole('heading',{name:second.prompt,exact:true}).waitFor();
+      await b(check,second.right).tap();
+      await check.getByRole('heading',{name:'Remembered'}).waitFor();
+      assert.equal((await record()).used,2);
+      assert.equal((await record()).remembered,true);
+      assert.equal(await get(SCORES_KEY),scores);
+      await b(check,'Done').tap();
+      await my.waitFor();
+      assert.equal(await row.count(),0,'A successful answer closes the follow-up');
+      console.log(`PASS ${width}px: Type II wrong answer, lesson return, clean later-day transfer and isolated score`);
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }
