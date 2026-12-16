@@ -1,3 +1,4 @@
+import { HeatTransferDrawing } from './HeatTransferModes.jsx';
 import { PressureZerosDrawing } from './PressureZeros.jsx';
 import { SuctionClueDrawing } from './SuctionClues.jsx';
 import { CondenserAirflowDrawing } from './CondenserAirflow.jsx';
@@ -774,6 +775,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'heatTransferModes': return <HeatTransferDrawing tone={tone} />;
     case 'pressureZeros': return <PressureZerosDrawing tone={tone} />;
     case 'suctionClues': return <SuctionClueDrawing />;
     case 'condenserAirflow': return <CondenserAirflowDrawing />;

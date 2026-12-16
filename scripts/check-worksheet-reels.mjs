@@ -118,6 +118,27 @@ try {
       await b(zeroCard,'Check yourself').tap();
       await b(zeroCard,'Micron gauge').tap();
       await zeroCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
+      const transfer='reel-worksheet-heat-transfer';
+      await page.goto(origin+'/?reel='+transfer);
+      const transferCard=feed.locator('[data-reel-id="'+transfer+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,transfer);
+      assert.equal(await transferCard.getByText('Waves',{exact:true}).count(),1);
+      await b(transferCard,'Diagram').tap();
+      const transferDialog=page.getByRole('dialog',{name:'Compare heat transfer',exact:true});
+      const modes=transferDialog.getByRole('region',{name:'Compare three ways heat moves'});
+      await modes.getByText(/metal wall of a coil by conduction/).waitFor();
+      const conv=b(modes,'Convection');
+      if(narrow) await conv.press('Enter'); else await conv.tap();
+      await modes.getByText(/moving air carries heat/).waitFor();
+      const radiation=b(modes,'Radiation');
+      await radiation.tap();
+      await modes.getByText(/as electromagnetic waves, not as moving air/).waitFor();
+      assert.equal(await radiation.getAttribute('aria-pressed'),'true');
+      await b(transferDialog,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      await b(transferCard,'Check yourself').tap();
+      await b(transferCard,'Forced convection').tap();
+      await transferCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

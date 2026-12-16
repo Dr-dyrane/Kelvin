@@ -45,6 +45,12 @@ for (const width of [320,390]) {
       await low.getByText(/A restriction can starve the evaporator/).waitFor();
       await trace.waitFor({state:'hidden'});
     }
+    if (title==='Worksheet: heat and transfer') {
+      const comparison=topic.getByRole('region',{name:'Compare three ways heat moves'});
+      const radiation=b(comparison,'Radiation');
+      if(small) await radiation.press('Space'); else await radiation.tap();
+      await comparison.getByText(/Sunlight coming through a window/).waitFor();
+    }
     if (chapter===8) {
       const trace=topic.getByRole('region',{name:'Compare the pressure zeros'});
       const vacuum=b(trace,'Perfect vacuum');

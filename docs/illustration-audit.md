@@ -325,3 +325,11 @@ Core still uses 55°F and 45°F. The Reel result is available before tapping;
 the two controls explain which number comes from which source at the same
 point. [Parker Sporlan's superheat explanation](https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Miscellanous/Form-10-135_52013.pdf#page=3)
 supports that distinction, not a target setting.
+
+### Worksheet heat transfer (v479)
+
+The class worksheet Reel and Chapter 5 class-note topic share one diagram:
+conduction across coil metal, forced convection in moving air, and radiation
+as electromagnetic waves. The Reel keeps its original question and answers;
+the standalone convection Reel keeps its original art. See
+[OpenStax, Heat Transfer Methods](https://openstax.org/books/college-physics-2e/pages/14-4-heat-transfer-methods).
