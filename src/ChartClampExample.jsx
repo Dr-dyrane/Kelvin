@@ -10,9 +10,10 @@ const details = {
   clamp: 'The clamp touches the suction line. This reading is the actual pipe temperature, not a value from the chart.',
 };
 
-export default function ChartClampExample({ T, example, readings = CHART_CLAMP_READINGS, refrigerant = 'R-32', headingId }) {
+export default function ChartClampExample({ T, example, readings = CHART_CLAMP_READINGS, refrigerant = 'R-32', headingId, compactResult = false }) {
   const [active, setActive] = useState(null);
-  const result = example?.result ?? `${readings.clamp}°F − ${readings.chart}°F = ${readings.clamp - readings.chart}°F of superheat`;
+  const equation = `${readings.clamp}°F − ${readings.chart}°F = ${readings.clamp - readings.chart}°F`;
+  const result = example?.result ?? `${equation} of superheat`;
   const chartDetail = refrigerant
     ? `The gauge gives you pressure. Look up that pressure for ${refrigerant} to get the saturation temperature.`
     : 'Use the refrigerant’s vapor saturation temperature for the pressure at the same point as the clamp. For a blend, use the dew value.';
@@ -39,7 +40,9 @@ export default function ChartClampExample({ T, example, readings = CHART_CLAMP_R
         </g>)}
       </svg>
     </div>
-    {!headingId && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{result}</p>}
+    {!headingId && (compactResult && !example?.result
+      ? <p className="kelvin-type-callout kelvin-weight-medium tabular-nums text-center">{equation}<span className="sr-only"> of superheat</span></p>
+      : <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{result}</p>)}
     <p aria-live="polite" aria-atomic="true" className={`kelvin-type-callout ${T.sub}`}>
       {active ? (active === 'chart' ? chartDetail : details.clamp) : 'Tap a reading to see where it comes from. The gap between the readings is superheat.'}
     </p>
