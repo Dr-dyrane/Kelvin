@@ -881,6 +881,39 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeTwoIsolationPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-exceptions"]');
+      const art=stop.locator('.kelvin-path-story-art svg:has([data-isolation-split])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Leaking part','Nonleaking part']);
+      assert.equal(await art.locator('.kelvin-mission-reveal,animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        const box=svg.querySelector('[data-isolation-circuit]').getBoundingClientRect();
+        const frame=svg.closest('.kelvin-path-story-art').getBoundingClientRect();
+        const [a,b]=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        return Math.abs(box.left+box.width/2-frame.left-frame.width/2)<=4 &&
+          a.left>=frame.left && b.right<=frame.right && a.right+1<=b.left &&
+          Math.min(a.top,b.top)>box.bottom;
+      }), 'Circuit is centered and both labels clear the artwork');
+      const opener=button(/^Type II lesson [0-9]+: Separate the leak/,stop);
+      await opener.tap();
+      const lesson=view('Types I–III lessons');
+      await lesson.getByText(/a leak makes the normal recovery target unattainable/i).waitFor();
+      const pick=button('Use it only for the leaking part',lesson);
+      await pick.press('Enter');
+      const result=lesson.getByRole('status').filter({hasText:/nonleaking part still has to meet its normal target/});
+      await result.waitFor();
+      assert(await result.evaluate(el=>el===document.activeElement));
+      await button('Reset the diagram',lesson).press('Enter');
+      await pick.waitFor();
+      await fit(lesson,'Type II leak-isolation lesson');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoPtPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1353,6 +1386,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II vessel preview',typeTwoVesselPreview],
+      ['Type II leak-isolation preview',typeTwoIsolationPreview],
       ['Type II P/T tool preview',typeTwoPtPreview],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],

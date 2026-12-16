@@ -5,18 +5,18 @@ import TypeTwoSafetyExample from './TypeTwoSafetyExample.jsx';
 import { MAJOR_REPAIR_EXAMPLE } from './typeTwoServiceRules.js';
 import { ISOLATION_CHOICES } from './typeTwoIsolation.js';
 
-function Circuit({ split, T }) {
+export function IsolationCircuitArt({ split, preview = false }) {
   const id = useId();
   const ink = 'var(--kelvin-inset-ink)';
   const amber = 'var(--kelvin-amber-soft-ink)';
   const blue = 'var(--kelvin-blue-data)';
-  return <figure className="kelvin-mission-preview kelvin-core-bench grid justify-items-center rounded-[23px] px-2 py-2">
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 300 90" className="h-auto w-full max-w-[23rem]">
+  return <svg aria-hidden="true" focusable="false" viewBox={preview ? "0 0 300 110" : "0 0 300 90"} className={preview ? "kelvin-study-vignette" : "h-auto w-full max-w-[23rem]"}>
       <defs>
         {[amber, blue].map((tone, i) => <linearGradient key={tone} id={id + '-' + i} x1="0" y1="0" x2="1" y2="1">
           <stop stopColor={tone} stopOpacity=".65"/><stop offset="1" stopColor={tone} stopOpacity=".17"/>
         </linearGradient>)}
       </defs>
+      <g data-isolation-circuit="">
       {[0, 1].map(i => <g key={i} transform={`translate(${150 * i} 0)`}>
         <ellipse cx="75" cy="75" rx="49" ry="7" fill={i ? blue : amber} opacity=".14"/>
         <path d="M36 36l12-12h72l-12 12z" fill={i ? blue : amber} opacity=".48"/>
@@ -28,12 +28,22 @@ function Circuit({ split, T }) {
       <path d="M52 45V17h19m11 0h3v28" fill="none" stroke={amber} strokeWidth="2.8" strokeLinecap="round"/>
       <path d="m74 13 3-4m0 9 6 1m-7 3 3 5" fill="none" stroke={amber} strokeWidth="2" strokeLinecap="round"/>
       {!split ? <path d="M120 51h66" fill="none" stroke={ink} strokeOpacity=".65" strokeWidth="3"/>
-        : <g className="kelvin-mission-reveal" fill="none" strokeWidth="3" strokeLinecap="round">
+        : <g data-isolation-split="" className={preview ? undefined : "kelvin-mission-reveal"} fill="none" strokeWidth="3" strokeLinecap="round">
           <path d="M120 51h18m0-5v10" stroke={amber}/>
           <path d="M186 51h-18m0-5v10" stroke={blue}/>
           <path d="M153 13v60" stroke={ink} strokeOpacity=".46" strokeWidth="1.5" strokeDasharray="3 4"/>
         </g>}
-    </svg>
+      </g>
+      {preview && <g fill={ink} fontSize="13" fontWeight="650" textAnchor="middle">
+        <text x="75" y="101">Leaking part</text>
+        <text x="225" y="101">Nonleaking part</text>
+      </g>}
+  </svg>;
+}
+
+function Circuit({ split, T }) {
+  return <figure className="kelvin-mission-preview kelvin-core-bench grid justify-items-center rounded-[23px] px-2 py-2">
+    <IsolationCircuitArt split={split} />
     <figcaption className="grid w-full max-w-[23rem] grid-cols-2 gap-2 text-center">
       <div className="min-w-0"><span className="block kelvin-type-label">Leaking part</span>{split && <span className={`block kelvin-type-caption ${T.sub}`}>Exception applies</span>}</div>
       <div className="min-w-0"><span className="block kelvin-type-label">Nonleaking part</span>{split && <span className={`block kelvin-type-caption ${T.sub}`}>Normal target</span>}</div>
