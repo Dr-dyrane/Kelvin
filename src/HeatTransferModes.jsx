@@ -22,13 +22,14 @@ export function HeatTransferDrawing({ selected, tone = 'var(--kelvin-red-cue)' }
   </g>;
 }
 
-export default function HeatTransferModes({ T, sfx }) {
+export default function HeatTransferModes({ T, sfx, lead }) {
   const [selected, setSelected] = useState('conduction');
   return <section className="kelvin-copy-group min-w-0" aria-label="Compare three ways heat moves">
     <svg className="kelvin-study-vignette" viewBox="0 -4 256 96" aria-hidden="true" focusable="false"
       fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <HeatTransferDrawing selected={selected} />
     </svg>
+    {lead}
     <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a heat-transfer mode">
       {modes.map(({key,label}) => <button key={key} type="button" aria-pressed={key === selected}
         onClick={() => { if (key !== selected) { sfx.tap(); setSelected(key); } }}
