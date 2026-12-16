@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
 import { SCORES_KEY } from '../src/studyHubData.js';
-import { recallCasesFor, recallTitle } from '../src/recallCases.js';
+import { recallCasesFor, recallSection, recallTitle } from '../src/recallCases.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const subject = process.env.KELVIN_SPACED_TOPIC ?? 'type2-charge';
-assert.ok(['type2-charge','type2-exceptions'].includes(subject));
-const id = 'type-lesson:' + subject;
+assert.ok(['type2-charge','type2-exceptions','basics-gauges'].includes(subject));
+const id = subject.startsWith('basics-') ? subject : 'type-lesson:' + subject;
 const day = n => new Date(2026, 11, n, 15).getTime();
 
 try {
@@ -36,7 +36,7 @@ try {
       };
       const openDue = async () => {
         await row.tap();
-        await b(list,recallTitle(id)+' · Type II').tap();
+        await b(list,recallTitle(id)+' · '+recallSection(id)).tap();
       };
       const zoom = async()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:200% !important;':''}}`});
       await page.goto(origin);
@@ -55,6 +55,7 @@ try {
       await b(check,'Review this topic').tap();
       await topic.getByRole('heading',{name:recallTitle(id)}).waitFor();
       if (subject === 'type2-exceptions') await topic.getByText(/A leak alone doesn’t qualify/).waitFor();
+      if (subject === 'basics-gauges') await topic.getByText(/must describe the same point/).waitFor();
       await b(topic,'Back to memory check result').tap();
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this topic');
       await b(check,'Done').tap();

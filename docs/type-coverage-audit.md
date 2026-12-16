@@ -112,3 +112,13 @@ states that distinction before the next check.
 [40 CFR §82.156(a)(2)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(2)).
 This is original unscored recall, not a procedure or an additional
 searchable question.
+
+### Basics superheat spaced follow-up
+
+The first delayed check keeps the original subtraction. A fresh check
+after a miss asks whether pressure taken after a known pressure drop can
+be paired with pipe temperature upstream. This tests whether the inputs
+belong together rather than repeating the same math with new numbers.
+The read-only Learn recap states the same-location principle. See
+[Danfoss scroll application guide, superheat measurements](https://assets.danfoss.com/documents/latest/580994/AB478735922007en-010201.pdf#page=67).
+No physical hookup, target, scored question, or searchable bank entry was added.

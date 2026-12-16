@@ -81,3 +81,19 @@ test('the Type II recovery-exception follow-up tests eligibility, not which part
   assert.deepEqual(retry,{id,variant:1});
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type II'),id);
 });
+
+test('Basics superheat follow-up checks whether the inputs describe the same point', () => {
+  const id = basicsRecallId('gauges');
+  const day = date => new Date(2026,11,date,12).getTime();
+  const [first, later] = recallCasesFor(id);
+  assert.equal(first.right,'9°F');
+  assert.match(later.right,/match the point/);
+  assert.match(later.why,/same point/);
+  const state = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(state, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(missed, day(15)+3600000, 'Core'),null);
+  assert.equal(dueRecall(missed, day(16), 'Type II'),null);
+  const next = dueRecall(restoreRecall(missed), day(16), 'Core');
+  assert.deepEqual(next,{id,variant:1});
+  assert.equal(latestRemembered(recordRecallAnswer(missed,next,true,day(16)),'Core'),id);
+});

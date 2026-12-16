@@ -14,6 +14,14 @@ export const BASICS_DELAYED = {
   gauges: item('The suction pipe reads 51°F and its saturation temperature is 42°F. What’s the superheat?', '9°F', '42°F', 'Actual vapor-line temperature minus saturation temperature: 51 − 42 = 9°F.'),
   units: item('A technician has already recovered the refrigerant and is dehydrating the circuit. Which reading can resolve a deep vacuum?', 'A micron reading', 'A regular psig reading', 'Use a micron gauge for a deep vacuum. Recovery and dehydration are different jobs.'),
 };
+const BASICS_DELAYED_FOLLOW_UPS = {
+  gauges: [
+    item('A worksheet uses the pipe temperature at the evaporator outlet. Its chart temperature comes from pressure farther down the suction line, after a known pressure drop. Can the difference be called outlet superheat?',
+      'No. The pressure has to match the point where the temperature was read.',
+      'Yes. Any pressure reading on the low side is close enough.',
+      'Superheat is the actual vapor temperature minus the vapor saturation temperature for the pressure at that same point. Using a lower pressure from farther down the line can make the calculated outlet superheat look too high.'),
+  ],
+};
 export const TYPE_DELAYED = {
   small: item('A cooler arrives charged, but its refrigerant circuit isn’t factory-sealed. Is 4 lb enough to call it a small appliance?', 'No, factory sealing also matters.', 'Yes, weight alone qualifies it.', 'The small-appliance definition includes factory manufacture, charging and hermetic sealing.'),
   'small-recover': item('Both small appliances use the same modern recovery machine. One compressor operates. Which has the higher percentage target?', 'The one with a working compressor', 'The one with a failed compressor', 'Under the percentage method for modern equipment, the working compressor calls for 90% rather than 80%.'),
@@ -55,7 +63,7 @@ export const typeRecallId = id => 'type-lesson:' + id;
 export const learningRecallTopics = Object.freeze(Object.fromEntries([
   [typeRecallId(SIGHT_GLASS_REVIEW.id), { title: SIGHT_GLASS_REVIEW.title, section: 'Type II', item: SIGHT_GLASS_REVIEW.check }],
   [typeRecallId(CHILLER_CHART_REVIEW.id), { title: CHILLER_CHART_REVIEW.title, section: 'Type III', item: CHILLER_CHART_REVIEW.check }],
-  ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id] }]),
+  ...BASICS_ROUTE.map(({ id, short }) => [basicsRecallId(id), { title: short, section: 'Core', item: BASICS_DELAYED[id], followUps: BASICS_DELAYED_FOLLOW_UPS[id] }]),
   ...Object.entries(UNIVERSAL_LESSONS).flatMap(([section, { lessons }]) => lessons.map(({ id, title }) =>
     [typeRecallId(id), { title, section, item: TYPE_DELAYED[id], followUps: TYPE_DELAYED_FOLLOW_UPS[id] }])),
 ]));

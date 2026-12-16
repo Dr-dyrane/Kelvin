@@ -15,10 +15,13 @@ export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack, actio
   const { kind, item, domain } = lesson;
   const cue = item.identity ?? (domain ? TYPE_TRAILS[domain].units[0].chs.find(ch => ch.id === item.id)?.identity : null);
   const title = kind === 'basics' ? item.short : item.title;
+  const summary = kind === 'basics'
+    ? (lens === 'exam' ? item.note : lesson.studyLead ?? item.note)
+    : (lens === 'exam' ? item.exam : lesson.studyLead ?? item.learn);
 
   return <section className="kelvin-study-flow" aria-label={title}>
     {kind !== 'core' && <StudyBlockHeading T={T} identity={kind === 'basics' ? item.identity : cue ?? 'chapter'} title={title} heading="h3" compact>
-      <p className={`kelvin-type-callout ${T.sub}`}>{kind === 'basics' ? item.note : lens === 'exam' ? item.exam : lesson.studyLead ?? item.learn}</p>
+      <p className={`kelvin-type-callout ${T.sub}`}>{summary}</p>
     </StudyBlockHeading>}
     {kind === 'basics' ? <>
       <BasicsTeachingVisual {...{ T, lens, sfx, topic: item, row, setRow }} cutaway={false} />
