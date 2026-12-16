@@ -10,9 +10,9 @@ import CompareGasPicker from './CompareGasPicker.jsx';
 const SLOT_LABELS = ['Gas A', 'Gas B'];
 const exactGwp = /^\d+(?:\.\d+)?(?: \(Base\))?$/;
 
-export function CompareGasSheet({ T, onClose, ...props }) {
+export function CompareGasSheet({ T, onClose, returnFocusRef, ...props }) {
   const [slot, setSlot] = useState(null);
-  return <ChoiceSheet material="clear" T={T} label={slot === null ? 'Compare Gases' : `Choose gas ${slot === 0 ? 'A' : 'B'}`} icon={ArrowLeftRight} onClose={onClose}
+  return <ChoiceSheet material="clear" T={T} label={slot === null ? 'Compare Gases' : `Choose gas ${slot === 0 ? 'A' : 'B'}`} icon={ArrowLeftRight} onClose={onClose} returnFocusRef={returnFocusRef}
     onBack={slot === null ? undefined : () => setSlot(null)} backLabel="Back to comparison"
     onEscape={slot !== null ? () => setSlot(null) : undefined}>
     <SmartCompareCard T={T} {...props} inSheet slot={slot} setSlot={setSlot} />
@@ -34,6 +34,7 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
   const pickerInline = inSheet && !fixedPair;
   const showingPicker = pickerInline && slot !== null;
   const returnTo = useRef(null);
+  const pickerOpener = useRef(null);
   const back = useCallback(() => setSlot(null), [setSlot]);
 
   useLayoutEffect(() => {
@@ -46,8 +47,9 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
 
   const startPicking = (position, event) => {
     sfx.tap();
+    const opener = event.currentTarget;
+    pickerOpener.current = opener;
     if (pickerInline) {
-      const opener = event.currentTarget;
       const scroller = opener.closest('.kelvin-choice-sheet-body');
       returnTo.current = { opener, scroller, top: scroller?.scrollTop ?? 0 };
     }
@@ -119,6 +121,6 @@ export default function SmartCompareCard({ pair, setPair, T, sfx, lens, inSheet 
       </div>
       {showingPicker && step}
     </PhasePane>
-    {!inSheet && slot !== null && <ChoiceSheet material="clear" T={T} label={`Choose gas ${slot === 0 ? 'A' : 'B'}`} onClose={back}>{step}</ChoiceSheet>}
+    {!inSheet && slot !== null && <ChoiceSheet material="clear" T={T} label={`Choose gas ${slot === 0 ? 'A' : 'B'}`} onClose={back} returnFocusRef={pickerOpener}>{step}</ChoiceSheet>}
   </>;
 }

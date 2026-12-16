@@ -228,6 +228,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [detailRef, setDetailRef] = useState(null);
   const detailFromSearch = useRef(null);
   const gasDetailOpener = useRef(null);
+  const compareOpener = useRef(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparePair, setComparePair] = useState(['R-410A', 'R-454B']);
   const [labTab, setLabTab] = useState('pt');
@@ -672,7 +673,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setUnavailableWorksheet(false);
     reelScrollRef.current?.scrollTo(0, 0);
   }
-  function openCompare() { sfx.tap(); setCompareOpen(true); }
+  function openCompare(event) {
+    compareOpener.current = event.currentTarget;
+    sfx.tap(); setCompareOpen(true);
+  }
   function changeLabTool(tool) {
     if (tool === labTab) return;
     sfx.tap();
@@ -1033,7 +1037,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           } else { assessmentStudyReturn.current = null; assessmentLaunch.current = searchLaunch.current; setExamResume(false); setInitialQuestionId(hit.id); setExamMode('practice'); setExamDom(hit.dom); setExamOpen(true); }
         }} />
 
-      {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens}
+      {compareOpen && <CompareGasSheet pair={comparePair} setPair={setComparePair} T={T} sfx={sfx} lens={lens} returnFocusRef={compareOpener}
         onClose={() => setCompareOpen(false)} />}
 
       {detailRef && <GasSummary key={detailRef.ref} gas={detailRef} T={T} lens={lens} sfx={sfx} returnFocusRef={gasDetailOpener}
