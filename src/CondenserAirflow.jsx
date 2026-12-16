@@ -20,13 +20,14 @@ export function CondenserAirflowDrawing({ selected }) {
   </g>;
 }
 
-export default function CondenserAirflow({ T, sfx }) {
+export default function CondenserAirflow({ T, sfx, lead }) {
   const [selected, setSelected] = useState(0);
   return <section className="kelvin-copy-group min-w-0" aria-label="Compare both sides of the condenser">
     <svg className="kelvin-study-vignette" viewBox="0 -4 256 104" aria-hidden="true" focusable="false"
       fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <CondenserAirflowDrawing selected={selected} />
     </svg>
+    {lead}
     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Choose an airflow location">
       {sides.map(({ label }, i) => <button key={label} type="button" aria-pressed={selected === i}
         onClick={() => { if (selected !== i) { sfx.tap(); setSelected(i); } }}
