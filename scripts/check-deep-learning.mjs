@@ -930,6 +930,25 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       assert.deepEqual(await scores(),startScores,'This recall leaves mastery and scores unchanged');
     }
 
+    async function typeThreeOilPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type III',track);
+      const stop=page.locator('[data-path-stop="type3-oil"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Oil','Vapor']);
+      assert.equal(await art.locator('animateMotion').count(),0,'Trail previews are static');
+      const entry=button(/^Type III lesson 5:/,stop);
+      await entry.tap();
+      const lesson=view('Types I–III lessons');
+      await lesson.getByRole('heading',{name:'The reading can climb again'}).waitFor();
+      const example=lesson.locator('[data-study-art-light] svg').first();
+      assert.deepEqual(await example.locator('text').allTextContents(),['Oil','Vapor']);
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeThreeOilFeedback(){
       const lesson=view('Types I–III lessons');
       await launch('Types I–III and Universal','Types I–III lessons');
@@ -1059,6 +1078,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III recovery',typeThreeRecovery],
+      ['Type III oil preview',typeThreeOilPreview],
       ['Type III oil feedback',typeThreeOilFeedback],
       ['Type III chart recall',typeThreeChartRecall],
     ]){

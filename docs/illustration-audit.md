@@ -342,3 +342,11 @@ pressures. The pictograms are qualitative, not an equipment reading or
 service target. The previous generic metering-device artwork remains only
 where it belongs. See [OpenStax on Boyle's law](https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law)
 and [phase transitions](https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions).
+
+### Type III Path oil preview (v484)
+
+“Gas hides in oil” previously used the Core POE bottle illustration about
+ambient moisture. The trail now previews the same oil/vapor schematic as
+the chiller lesson, without continuous animation or a pressure target.
+The actual lesson still shows the prediction and separate oil-service
+limit; its artwork and feedback interaction remain unchanged.

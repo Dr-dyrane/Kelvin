@@ -77,14 +77,14 @@ function Warm({ shown, ids }) {
   </>;
 }
 
-function Oil({ shown, ids }) {
+function Oil({ shown, ids, staticPreview }) {
   return <>
     <Vessel x="67" y="23" width="178" height="94" />
     <path d="M68 74q40-8 89 0t87 0v27q0 15-14 15H82q-14 0-14-15Z" fill={amber} fillOpacity=".23" />
     <Label x="155" y="103" color={amber}>Oil</Label>
     {[101, 137, 173, 207].map((x, i) => <circle key={x} cx={x} cy={78 + i % 2 * 8} r="3.3" fill={blue} />)}
     {shown && <>
-      {[110, 155, 207].map((x, i) => <PipeArrow key={x} id={ids.blue} path={`M${x} 73v-${22 + i * 4}`} />)}
+      {[110, 155, 207].map((x, i) => <PipeArrow key={x} id={ids.blue} path={`M${x} 73v-${22 + i * 4}`} motion={!staticPreview} />)}
       <Label x="157" y="43" color={blue}>Vapor</Label>
     </>}
   </>;
@@ -95,16 +95,16 @@ const SCENES = {
   'type3-warm': Warm, 'type3-oil': Oil,
 };
 
-export default function TypeThreeArt({ lessonId, shown, pressure }) {
+export default function TypeThreeArt({ lessonId, shown, pressure, staticPreview = false }) {
   const uid = useId();
   const Scene = SCENES[lessonId];
   if (!Scene) return null;
   const ids = { blue: uid + '-blue', amber: uid + '-amber' };
-  return <svg aria-hidden="true" focusable="false" viewBox="0 0 332 130" className="block w-full h-auto max-h-40">
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 332 130" className={staticPreview ? "kelvin-study-vignette" : "block w-full h-auto max-h-40"}>
     <defs>{[[ids.blue, blue], [ids.amber, amber]].map(([id, color]) =>
       <marker key={id} id={id} orient="auto" markerWidth="5" markerHeight="5" refX="4.3" refY="2.5">
         <path d="M0 0 5 2.5 0 5Z" fill={color} />
       </marker>)}</defs>
-    <Scene shown={shown} ids={ids} pressure={pressure} />
+    <Scene shown={shown} ids={ids} pressure={pressure} staticPreview={staticPreview} />
   </svg>;
 }

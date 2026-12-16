@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { StudyPicker } from './StudyControls.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
+import TypeThreeArt from './TypeThreeArt.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
@@ -9,13 +10,14 @@ const TYPE_PREVIEW_ART = {
   small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_paperwork', 'small-access': 'c7_1',
   'type2-class': 'c2_2', 'type2-recover': 'c14_recover',
   'type2-paper': 'c14_paperwork', 'type2-components': 'c5_1', 'type2-pt': 'c7_2',
-  'type2-tanks': 'c16_1', 'type3-recover': 'c14_recover', 'type3-oil': 'c12_2',
+  'type2-tanks': 'c16_1', 'type3-recover': 'c14_recover',
 };
 
 export function PathChapterArt({ T, chapter, type = false }) {
   const image = type ? TYPE_PREVIEW_ART[chapter.id] : MISSION_ILLUSTRATION[chapter.id] ?? 'c2_2';
+  const chillerOil = type && chapter.id === 'type3-oil';
   return <span className="kelvin-path-story-art" aria-hidden="true">
-    {image ? <StudyIllustration id={image} decorative />
+    {chillerOil ? <TypeThreeArt lessonId={chapter.id} shown staticPreview /> : image ? <StudyIllustration id={image} decorative />
       : <IdentityOrb T={T} identity={chapter.identity ?? 'chapter'} featured className="kelvin-path-story-orb" />}
   </span>;
 }
