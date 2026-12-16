@@ -10,13 +10,14 @@ const details = {
   clamp: 'The clamp touches the suction line. This reading is the actual pipe temperature, not a value from the chart.',
 };
 
-export default function ChartClampExample({ T, example, readings = CHART_CLAMP_READINGS, refrigerant = 'R-32' }) {
+export default function ChartClampExample({ T, example, readings = CHART_CLAMP_READINGS, refrigerant = 'R-32', headingId }) {
   const [active, setActive] = useState(null);
   const result = example?.result ?? `${readings.clamp}°F − ${readings.chart}°F = ${readings.clamp - readings.chart}°F of superheat`;
   const chartDetail = refrigerant
     ? `The gauge gives you pressure. Look up that pressure for ${refrigerant} to get the saturation temperature.`
     : 'Use the refrigerant’s vapor saturation temperature for the pressure at the same point as the clamp. For a blend, use the dew value.';
   return <>
+    {headingId && <h2 id={headingId} className="kelvin-type-headline tabular-nums">{result}</h2>}
     <div className="kelvin-copy-group">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Compare the two readings">
         {markers.map(({ key, label, icon: Icon }) => <button key={key} type="button"
@@ -38,7 +39,7 @@ export default function ChartClampExample({ T, example, readings = CHART_CLAMP_R
         </g>)}
       </svg>
     </div>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{result}</p>
+    {!headingId && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{result}</p>}
     <p aria-live="polite" aria-atomic="true" className={`kelvin-type-callout ${T.sub}`}>
       {active ? (active === 'chart' ? chartDetail : details.clamp) : 'Tap a reading to see where it comes from. The gap between the readings is superheat.'}
     </p>

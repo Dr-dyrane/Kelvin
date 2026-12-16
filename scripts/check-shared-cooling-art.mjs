@@ -52,8 +52,8 @@ try {
       await button(page, /^Chapter 5:/).first().tap();
       await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
       const lesson = page.getByRole('dialog', { name: /^Chapter 5:/ });
-      const assertFirstView = async name => {
-        const title = lesson.getByRole('heading', { name, exact: true });
+      const assertFirstView = async (sheet, name) => {
+        const title = sheet.getByRole('heading', { name, exact: true });
         await title.waitFor();
         await page.waitForFunction(title => {
           const pane = title.closest('.kelvin-lesson-scroll');
@@ -63,11 +63,11 @@ try {
         },await title.elementHandle());
       };
       if (enlarged) {
-        await assertFirstView('Cooling moves heat out');
+        await assertFirstView(lesson, 'Cooling moves heat out');
         await button(lesson, 'See the example').tap();
-        await assertFirstView('The inside coil picks up heat');
+        await assertFirstView(lesson, 'The inside coil picks up heat');
         await button(lesson, 'Back to the explanation').tap();
-        await assertFirstView('Cooling moves heat out');
+        await assertFirstView(lesson, 'Cooling moves heat out');
         await enlarged.evaluate(el => el.remove());
       }
       await checkArt(lesson.getByRole('img', { name: description }));
@@ -83,8 +83,19 @@ try {
       const pressure = page.getByRole('dialog', { name: /^Chapter 6:/ });
       await checkArt(pressure.getByRole('img', { name: saturation }), axes);
       if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-pressure-${width}-${contrast}.png` });
-      await button(pressure, 'See the example').tap();
-      await pressure.getByText('55°F − 45°F = 10°F of superheat').waitFor();
+      if (contrast) {
+        await button(pressure, 'Save and close').tap();
+        await pressure.waitFor({state:'hidden'});
+        const large = await page.addStyleTag({content:'html:root{font-size:200% !important;}'});
+        await button(page, /^Chapter 6:/).first().tap();
+        await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
+        await button(pressure, 'See the example').tap();
+        await assertFirstView(pressure, '55°F − 45°F = 10°F of superheat');
+        await large.evaluate(el => el.remove());
+      } else {
+        await button(pressure, 'See the example').tap();
+      }
+      await pressure.getByRole('heading', {name:'55°F − 45°F = 10°F of superheat',exact:true}).waitFor();
       const chartChoice = pressure.getByRole('button', { name: /R-32 chart.*45°F/ });
       const clampChoice = pressure.getByRole('button', { name: /Pipe clamp.*55°F/ });
       const widths = await Promise.all([chartChoice.boundingBox(), clampChoice.boundingBox()]);
