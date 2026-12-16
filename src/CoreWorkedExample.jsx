@@ -203,18 +203,17 @@ function DisposalRecordExample({ T }) {
 }
 
 const ventingExamples = {
-  1: ['Nitrogen changes the mix', 'Adding nitrogen doesn’t remove the covered refrigerant.', 'Calling the mixture “test gas” doesn’t create a venting exemption. Intentionally releasing covered refrigerant during service is generally prohibited.'],
-  2: ['A trace is not a free pass', 'A trace at disconnect can qualify as de minimis during compliant, good-faith recovery.', 'Deliberately releasing a small amount of covered refrigerant is different. Finishing recovery does not create an exemption.'],
-  3: ['Some exemptions are specific', 'R-600a in a household fridge is one listed example.', 'Check the exact refrigerant and use. An environmental exemption is not a safety clearance.'],
+  1: ['Adding nitrogen doesn’t remove the refrigerant.', 'Calling the mixture “test gas” doesn’t create a venting exemption. Intentionally releasing covered refrigerant during service is generally prohibited.'],
+  2: ['Incidental trace, not deliberate release.', 'A trace at disconnect can qualify as de minimis during compliant, good-faith recovery. Finishing recovery does not create an exemption for deliberately releasing refrigerant.'],
+  3: ['R-600a: household fridge exemption.', 'Check the exact refrigerant and use. An environmental exemption is not a safety clearance.'],
 };
 
 export function FocusedVentingExample({ T, lens, page }) {
   const id = useId();
-  const [title, example, takeaway] = ventingExamples[page];
+  const [lead, context] = ventingExamples[page];
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">{title}</h2>
-    <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{example}</p>
-    <p className={`kelvin-type-caption ${T.sub}`}>{takeaway}</p>
+    <h2 id={id} className="kelvin-type-headline">{lead}</h2>
+    <p className={`kelvin-type-callout ${T.sub}`}>{context}</p>
     {page === 3 && <>
       {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>Exempt substitutes: 40 CFR §82.154(a)(1).</p>}
       <a href="https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a)" target="_blank" rel="noreferrer"
