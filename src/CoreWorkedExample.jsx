@@ -271,12 +271,11 @@ export function PressureGroupRecall({ T }) {
 export function FocusedOzoneComparison({ T, lens }) {
   const id = useId();
   const example = EXAMPLES.ch9;
-  return <section aria-labelledby={id} className="kelvin-study-flow">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Ozone vs. warming</h2>
-    <ul aria-label="Worked comparison" className={`grid gap-3 rounded-xl p-3 ${T.well}`}>
-      {example.rows.map(([gas, ozone, warming]) => <li key={gas} className="grid grid-cols-[76px_minmax(0,1fr)] items-start gap-2">
-        <p className="kelvin-type-label">{gas}</p>
-        <p className={`kelvin-type-caption ${T.sub}`}><span>{ozone}</span>. <span>{warming}</span>.</p>
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h2 id={id} className="kelvin-type-headline">Ozone loss isn’t warming</h2>
+    <ul aria-label="Worked comparison" className="grid gap-2">
+      {example.rows.map(([gas, ozone, warming]) => <li key={gas} className={`kelvin-type-caption ${T.sub}`}>
+        <span className="kelvin-weight-medium">{gas}</span>{' · '}<span>{ozone}</span>. <span>{warming}</span>.
       </li>)}
     </ul>
     {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>ODP measures ozone depletion potential. GWP measures global warming potential.</p>}
@@ -319,7 +318,7 @@ export function OzoneReactionExample({ T, lens, focused = false }) {
   const id = useId();
   const exam = lens === 'exam';
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    {focused ? <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Why chlorine can act again</h2>
+    {focused ? <h2 id={id} className="kelvin-type-headline">The same chlorine can react again</h2>
       : <h3 id={id} className="kelvin-type-headline">Why chlorine can act again</h3>}
     <ol className={`grid gap-2 list-decimal ps-5 ${focused ? 'kelvin-type-caption' : 'kelvin-type-callout'} ${T.sub}`}>
       <li>{exam ? 'Cl + O₃ → ClO + O₂. Chlorine takes one oxygen atom from ozone.'

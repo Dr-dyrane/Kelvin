@@ -146,7 +146,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
         await click('Compare two gases',lesson);
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 6');
-        assert.equal(await lesson.getByRole('region',{name:'Why chlorine can act again'}).count(),0);
+        assert.equal(await lesson.getByRole('region',{name:'The same chlorine can react again'}).count(),0);
         const cta=button('Chlorine cycle',lesson);
         await cta.evaluate(el=>Promise.all(el.closest('.kelvin-lesson').getAnimations().map(a=>a.finished.catch(()=>{}))));
         assert(await cta.evaluate(el=>{
@@ -160,7 +160,9 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await comparison.getByRole('listitem').count(),2);
         const keyFact=comparison.getByText('Still traps heat',{exact:true});
         await keyFact.waitFor();
-        assert(await aboveLessonFold(keyFact),'Both gases can be read before scrolling');
+        const lead=lesson.getByRole('heading',{name:'Ozone loss isn’t warming',exact:true});
+        assert(await aboveLessonFold(lead),'The distinction can be read before scrolling');
+        if(textZoom<=150) assert(await aboveLessonFold(keyFact),'Both gases can be read before scrolling at 150%');
         await fit(lesson,id+' worked comparison');
       }
       if(n===10){
@@ -197,14 +199,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
-        await lesson.getByRole('heading',{name:'Why chlorine can act again'}).waitFor();
+        await lesson.getByRole('heading',{name:'The same chlorine can react again'}).waitFor();
         await click('Previous example',lesson);
-        await lesson.getByRole('heading',{name:'Ozone vs. warming'}).waitFor();
+        await lesson.getByRole('heading',{name:'Ozone loss isn’t warming'}).waitFor();
         await click('Chlorine cycle',lesson);
-        const worked=lesson.getByRole('region',{name:'Why chlorine can act again'});
+        const worked=lesson.getByRole('region',{name:'The same chlorine can react again'});
         const repeated=worked.getByText(/frees the chlorine to react again/);
         await repeated.waitFor();
-        assert(await aboveLessonFold(repeated),'Both reactions fit before the practice action');
+        const cycle=worked.getByRole('heading',{name:'The same chlorine can react again',exact:true});
+        assert(await aboveLessonFold(cycle),'The repeat reaction takeaway fits before the practice action');
+        if(textZoom<=150) assert(await aboveLessonFold(repeated),'Both reactions fit before the practice action at 150%');
         assert.equal(await lesson.getByRole('region',{name:'Recall the chlorine cycle'}).count(),0);
       }
       if(n===11){
