@@ -97,3 +97,19 @@ test('Basics superheat follow-up checks whether the inputs describe the same poi
   assert.deepEqual(next,{id,variant:1});
   assert.equal(latestRemembered(recordRecallAnswer(missed,next,true,day(16)),'Core'),id);
 });
+
+test('Type I disposal follow-up tests reliability of proof after a missed sticker check', () => {
+  const id = typeRecallId('small-disposal');
+  const day = date => new Date(2026,11,date,12).getTime();
+  const [first,later] = recallCasesFor(id);
+  assert.match(first.prompt,/sticker/);
+  assert.match(later.prompt,/complete signed recovery statement/);
+  assert.match(later.right,/known false statement/);
+  const saved = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(saved, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type I'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type I');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Type II'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type I'),id);
+});

@@ -122,3 +122,13 @@ belong together rather than repeating the same math with new numbers.
 The read-only Learn recap states the same-location principle. See
 [Danfoss scroll application guide, superheat measurements](https://assets.danfoss.com/documents/latest/580994/AB478735922007en-010201.pdf#page=67).
 No physical hookup, target, scored question, or searchable bank entry was added.
+
+### Type I disposal proof spaced follow-up
+
+The first delayed check still tests whether a sticker alone verifies
+recovery. After a miss, the learner sees an apparently complete signed
+statement that the supplier confirms is false. Correct form is not proof
+that recovery occurred. The read-only recap teaches that distinction.
+[40 CFR §82.155(b)(2)(i)](https://www.ecfr.gov/current/title-40/section-82.155#p-82.155(b)(2)(i)).
+This is an original delayed memory check, not a scored or searchable bank
+entry. No recovery procedure is added.

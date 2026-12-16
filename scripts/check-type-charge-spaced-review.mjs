@@ -8,7 +8,7 @@ const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const subject = process.env.KELVIN_SPACED_TOPIC ?? 'type2-charge';
-assert.ok(['type2-charge','type2-exceptions','basics-gauges'].includes(subject));
+assert.ok(['type2-charge','type2-exceptions','basics-gauges','small-disposal'].includes(subject));
 const id = subject.startsWith('basics-') ? subject : 'type-lesson:' + subject;
 const day = n => new Date(2026, 11, n, 15).getTime();
 
@@ -56,6 +56,7 @@ try {
       await topic.getByRole('heading',{name:recallTitle(id)}).waitFor();
       if (subject === 'type2-exceptions') await topic.getByText(/A leak alone doesn’t qualify/).waitFor();
       if (subject === 'basics-gauges') await topic.getByText(/must describe the same point/).waitFor();
+      if (subject === 'small-disposal') await topic.getByText(/reason to believe it’s false/).waitFor();
       await b(topic,'Back to memory check result').tap();
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this topic');
       await b(check,'Done').tap();

@@ -45,6 +45,12 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  'small-disposal': [
+    item('A supplier gives a complete signed recovery statement for a discarded freezer. The supplier then confirms it was signed by mistake and regulated refrigerant is still in the freezer. Can the recycler rely on that statement?',
+      'No. The recycler can’t treat a known false statement as proof.',
+      'Yes. A signed statement with all the fields is enough.',
+      'A signature does not make a false statement valid. The final processor must recover any remaining regulated refrigerant or verify proper prior recovery using valid documentation.'),
+  ],
   'type2-exceptions': [
     item('Two Type II work orders both note a leak. Which can use the leaking-component recovery exception?',
       'The leak would substantially contaminate the recovered refrigerant at the normal target.',
