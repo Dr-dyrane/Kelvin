@@ -61,13 +61,16 @@ function Recovery({ shown, ids, pressure = 30, staticPreview }) {
   </>;
 }
 
-function Freeze({ shown, ids }) {
+function Freeze({ shown, ids, staticPreview }) {
   return <>
     <Vessel x="26" y="28" width="260" height="92" />
     <Label x="155" y="50">Boiling refrigerant</Label>
     <rect x="30" y="82" width="252" height="27" rx="9" fill={blue} fillOpacity=".24" stroke={blue} strokeWidth="2.5" />
     <Label x="156" y="100">Water in tube</Label>
-    {shown && [92, 154, 215].map(x => <PipeArrow key={x} id={ids.amber} path={`M${x} 79V57`} color={amber} />)}
+    {shown && <>
+      {[75, 237].map(x => <PipeArrow key={x} id={ids.amber} path={`M${x} 87V57`} color={amber} motion={!staticPreview} />)}
+      <Label x="156" y="73" color={amber}>Heat leaves water</Label>
+    </>}
   </>;
 }
 

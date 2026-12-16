@@ -1095,6 +1095,39 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       assert(await tick.evaluate(el=>el.querySelector('path').getAttribute('d').startsWith('M'+el.querySelector('text').getAttribute('x')+' ')),
         'The emphasized mark and label share the same x-coordinate');
     }
+    async function typeThreeFreezePreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type III',track);
+      const stop=page.locator('[data-path-stop="type3-freeze"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      const labels=['Boiling refrigerant','Water in tube','Heat leaves water'];
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),labels);
+      const heat=art.locator('path[marker-end]');
+      assert.deepEqual(await heat.evaluateAll(paths=>paths.map(p=>p.getAttribute('d'))),['M75 87V57','M237 87V57']);
+      assert.equal(await art.locator('animateMotion,.kelvin-mission-reveal').count(),0);
+      assert(await art.evaluate(svg=>{
+        const box=svg.viewBox.baseVal;
+        const labels=[...svg.querySelectorAll('text')].map(el=>el.getBBox());
+        return labels.every((r,i)=>r.x>=box.x && r.y>=box.y && r.x+r.width<=box.x+box.width && r.y+r.height<=box.y+box.height
+          && labels.slice(i+1).every(s=>r.x+r.width<s.x || s.x+s.width<r.x || r.y+r.height<s.y || s.y+s.height<r.y));
+      }));
+      await button(/^Type III lesson 3:/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const cutaway=lesson.getByRole('region',{name:'Where the cold comes from'}).locator('[data-study-art-light] svg');
+      await cutaway.waitFor();
+      assert.deepEqual(await cutaway.locator('text').allTextContents(),labels);
+      assert.equal(await cutaway.locator('animateMotion').count(),2);
+      await button('From the tube water into the boiling refrigerant',lesson).press('Enter');
+      await lesson.getByRole('status').getByText('Right. Heat leaves the water.',{exact:true}).waitFor();
+      assert(await lesson.getByRole('status').evaluate(el=>el===document.activeElement));
+      await button('Predict again',lesson).tap();
+      await fit(lesson,'Type III freeze cutaway');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeThreeRecoveryPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1201,6 +1234,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II vessel preview',typeTwoVesselPreview],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
+      ['Type III freeze preview',typeThreeFreezePreview],
       ['Type III recovery preview',typeThreeRecoveryPreview],
       ['Type III recovery',typeThreeRecovery],
       ['Type III oil preview',typeThreeOilPreview],
