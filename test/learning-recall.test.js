@@ -113,3 +113,20 @@ test('Type I disposal follow-up tests reliability of proof after a missed sticke
   assert.equal(dueRecall(missed,day(16),'Type II'),null);
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type I'),id);
 });
+
+test('Type III oil-service follow-up distinguishes a previous oil reading from standard disposal', () => {
+  const id = typeRecallId('type3-oil');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const saved = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(saved, {id,variant:0}, false, day(15));
+  const [first,later] = recallCasesFor(id);
+  assert.match(first.prompt,/6 psig before an oil change/);
+  assert.match(later.prompt,/no exception applies/);
+  assert.match(later.right,/disposal target separately/);
+  assert.match(later.why,/25 mm Hg absolute/);
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type III'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type III');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Type II'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
+});

@@ -7,6 +7,7 @@ import { CHILLER_CHART_REVIEW } from './chillerChartRecall.js';
 import { TYPE_II_ISOLATION, ISOLATION_REVIEW_LEAD } from './typeTwoIsolation.js';
 
 const typeStudyLeads = {
+  'type3-oil': 'A qualifying oil change and standard disposal have different pressure rules. An oil-service reading does not verify the evacuation required for disposal.',
   [TYPE_II_ISOLATION]: ISOLATION_REVIEW_LEAD,
   'small-disposal': 'The final recycler must recover what remains or verify proper prior recovery. Even a signed statement cannot be accepted if there’s reason to believe it’s false.',
 };

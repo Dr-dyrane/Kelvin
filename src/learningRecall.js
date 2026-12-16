@@ -45,6 +45,12 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  'type3-oil': [
+    item('Yesterday’s oil-change log shows 4 psig before opening a low-pressure chiller. Today the whole chiller is going for disposal and no exception applies. Does that log verify the required evacuation?',
+      'No. Verify the standard disposal target separately.',
+      'Yes. The oil-change reading also clears it for disposal.',
+      'The 5 psig ceiling applies to qualifying oil service. For standard disposal of this low-pressure chiller, Table 1 requires 25 mm Hg absolute. A reading from the prior job does not verify that the disposal target was met.'),
+  ],
   'small-disposal': [
     item('A supplier gives a complete signed recovery statement for a discarded freezer. The supplier then confirms it was signed by mistake and regulated refrigerant is still in the freezer. Can the recycler rely on that statement?',
       'No. The recycler can’t treat a known false statement as proof.',

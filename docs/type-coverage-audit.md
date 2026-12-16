@@ -132,3 +132,14 @@ that recovery occurred. The read-only recap teaches that distinction.
 [40 CFR §82.155(b)(2)(i)](https://www.ecfr.gov/current/title-40/section-82.155#p-82.155(b)(2)(i)).
 This is an original delayed memory check, not a scored or searchable bank
 entry. No recovery procedure is added.
+
+### Delayed Type III oil-service transfer
+
+After a missed oil-service memory check, a later local day asks an original
+work-order question: does a recorded 4 psig from yesterday’s oil service
+also verify evacuation for standard disposal of the whole chiller? No.
+[40 CFR §82.156(a)(1)(iii) and Table 1](https://www.ecfr.gov/current/title-40/part-82/section-82.156)
+separate the qualifying oil-change ceiling (5 psig) from the normal
+low-pressure disposal target (25 mm Hg absolute, absent an applicable
+exception). The initial numerical check, lesson progress, searchable question
+bank, Exam and Proctor are unchanged.
