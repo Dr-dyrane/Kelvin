@@ -117,6 +117,12 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'The blockage is evidence on the air side: less air crosses the coil, making heat harder to reject. Noncondensables inside the circuit can also raise pressure. One reading cannot distinguish the causes or tell you to change the charge.',
     { url: 'https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', label: 'Danfoss · High-pressure fault diagnosis' }),
 
+  typeCase('ii-startup-foam', 'Type II', 'type2-recover', 'Oil foaming at startup', 'crankcase pressure drops at startup',
+    'Refrigerant has dissolved in the oil of a compressor that sat idle. The crankcase pressure drops at startup and the oil mixture foams. Where does the gas in this example come from?',
+    ['Refrigerant comes out of the oil and turns to vapor.', 'Outside air passes through the condenser fan and enters the oil.', 'Rising crankcase pressure turns the oil itself into vapor.', 'The oil pump creates more refrigerant as it starts.'],
+    'When pressure falls, the oil can hold less dissolved refrigerant. Some of it boils out as vapor, making foam. Foam alone cannot diagnose an overcharge or a failed crankcase heater.',
+    { url: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1182#page=6', label: 'Copeland · Refrigerant migration and startup foaming' }),
+
   typeCase('iii-mixed-use-capacity', 'Type III', 'type3-purge', 'Mixed-use chiller classification', '90 of its 180 tons of operating capacity',
     'An R-123 chiller covered by Section 608 leak-repair rules uses 90 of its 180 tons of operating capacity to cool a manufacturing process. The rest cools the offices. Which leak-repair category applies?',
     ['Industrial process refrigeration; exactly half qualifies.', 'Comfort cooling; any office cooling decides the category.', 'Comfort cooling; the process must use more than half.', 'Commercial refrigeration; the full charge decides the use category.'],

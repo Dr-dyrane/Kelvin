@@ -48,7 +48,7 @@ export const TYPE_II_CRANKCASE_EXAMPLE = Object.freeze({
   title: 'Why warm the oil?',
   groupLabel: 'Worked crankcase heater example',
   setup: 'A rooftop unit sits off through a cold night. Refrigerant can move to its cold compressor and dissolve in the oil. That movement while the unit is off is called refrigerant migration.',
-  decision: 'Where the equipment calls for one, the crankcase heater keeps the oil warm enough to limit that buildup. Oil diluted by refrigerant does not protect moving parts as well, and it can foam on startup.',
+  decision: 'Where the equipment calls for one, the crankcase heater keeps the oil warm enough to limit that buildup. As crankcase pressure falls at startup, refrigerant can boil out of the oil and make it foam. Foam alone does not prove a failed heater or overcharge.',
   takeaway: 'The heater protects the oil while the compressor is off. A suction accumulator is different: it protects against liquid returning through the suction line.',
   check: {
     prompt: 'A second unit has been off for hours. Which part is meant to limit refrigerant collecting in the compressor oil during that time?',

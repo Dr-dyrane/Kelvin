@@ -74,3 +74,13 @@ teaches the distinction alongside its existing unreadable-label recall.
 illustrates using the unit's actual high- and low-side instructions and
 rating. No generic pressure value or service procedure is given. Study
 only; assessments are unchanged.
+
+## Startup oil foaming (v477)
+
+Type II PDF item 108 identified the mechanism behind a symptom, distinct
+from the earlier drill on what a crankcase heater does. Kelvin's existing
+worked example now explains why falling pressure can cause refrigerant to
+boil out of oil. An original study drill tests that mechanism and links
+back to the example. Foam alone does not diagnose the charge or the heater.
+See [Copeland AE22-1182, p. 6](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1182#page=6).
+The source question and answer choices were not imported; exams are unchanged.

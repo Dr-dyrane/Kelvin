@@ -13,7 +13,10 @@ const fifth = process.env.KELVIN_REFERENCE_BATCH === '5';
 const mixed = process.env.KELVIN_REFERENCE_BATCH === '6';
 const snap = process.env.KELVIN_REFERENCE_BATCH === '7';
 const equipmentTest = process.env.KELVIN_REFERENCE_BATCH === '8';
-const cases = equipmentTest
+const oilFoam = process.env.KELVIN_REFERENCE_BATCH === '9';
+const cases = oilFoam
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-startup-foam')]
+  : equipmentTest
   ? [CORE_CASES.find(q => q.id === 'core-case-61')]
   : snap
   ? [CORE_CASES.find(q => q.id === 'core-case-60')]
@@ -30,7 +33,9 @@ const cases = equipmentTest
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = equipmentTest
+const phrases = oilFoam
+  ? ['oil mixture foams']
+  : equipmentTest
   ? ['two different models use the same refrigerant']
   : snap
   ? ['new equipment only']
@@ -92,6 +97,24 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (oilFoam) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const row = button(lesson,/High pressure, Under 200 lb, 0 inches Hg vacuum/i);
+          const opener = button(lesson,'Why warm the oil?');
+          await row.or(opener).first().waitFor();
+          if (await row.isVisible()) await row.tap();
+          await opener.press('Enter');
+          const example = page.getByRole('dialog',{name:'Why warm the oil?',exact:true});
+          await example.getByText(/refrigerant can boil out of the oil/).waitFor();
+          await example.getByText(/Foam alone does not prove/).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Why warm the oil?');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (equipmentTest) {
           await button(drills,'Open Chapter 15').tap();
