@@ -30,11 +30,13 @@ import StudyIllustration from './StudyIllustration.jsx';
 import { illustrationFor } from './illustrationCatalog.js';
 import { attachReelSwipe } from './pathSwipe.js';
 
-// The feed paints under compact controls, but card navigation still aims
-// for the visible reading line below them.
+// The mask follows the moving toolbar, but the landing line stays put.
+// Otherwise a card can become "unaligned" merely because chrome hid.
 function reelSnapStart(scroller) {
-  const inset = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
-  return scroller.getBoundingClientRect().top + inset;
+  const style = getComputedStyle(scroller);
+  const maskInset = parseFloat(style.scrollPaddingTop) || 0;
+  const readingInset = parseFloat(style.getPropertyValue('--kelvin-reel-content-inset')) || 0;
+  return scroller.getBoundingClientRect().top + Math.max(maskInset, readingInset);
 }
 
 const pill = 'min-h-11 rounded-full px-4 kelvin-reel-primary';

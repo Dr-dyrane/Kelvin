@@ -94,9 +94,51 @@ function PressureLookup({ compact }) {
 
 // A readable thumbnail of the same clockwise circuit used by the Core
 // reference. Keep the viewing geometry so Reels and Path don't reflow.
+function ReelCoolingLoop() {
+  return <g aria-hidden="true" data-cooling-loop-preview="" data-reel-centered-drawing="">
+    <g data-reel-object="" strokeWidth="2" fill="none">
+      <path d="M89 31h76m-7-4 7 4-7 4" stroke={warm} />
+      <path d="M184 44v14m-4-5 4 5 4-5" stroke={gold} />
+      <path d="M167 72H90" stroke={green} strokeDasharray="3 3" />
+      <path d="m96 68-6 4 6 4" stroke={green} />
+      <path d="M72 59V44m-4 6 4-6 4 6" stroke={cool} />
+      <g stroke={warm}>
+        <rect x="54" y="18" width="36" height="26" rx="8" fill={warm} fillOpacity=".12" />
+        <path d="M64 37v-6a8 8 0 0 1 16 0v6Zm4-4h8" />
+      </g>
+      <g stroke={gold}>
+        <rect x="166" y="18" width="36" height="26" rx="8" fill={gold} fillOpacity=".14" />
+        <path d="M175 25h17a2 2 0 0 1 0 4h-16a2 2 0 0 0 0 4h16a2 2 0 0 1 0 4h-17m6-13v14m6-14v14" />
+      </g>
+      <g stroke={cool}>
+        <rect x="54" y="58" width="36" height="28" rx="8" fill={cool} fillOpacity=".12" />
+        <path d="M63 65h17a2 2 0 0 1 0 4H64a2 2 0 0 0 0 4h16a2 2 0 0 1 0 4H63m6-13v14m6-14v14" />
+      </g>
+      <g stroke={green}>
+        <rect x="166" y="58" width="36" height="28" rx="8" fill={green} fillOpacity=".12" />
+        <path d="M176 66v12l16-12v12Z" />
+      </g>
+      <path d="M32 72h19m-5-4 5 4-5 4" stroke={cool} data-reel-heat-arrow="" />
+      <path d="M205 31h19m-5-4 5 4-5 4" stroke={warm} data-reel-heat-arrow="" />
+    </g>
+    <g textAnchor="middle" fill={neutral} stroke="none">
+      <g fontSize="10.5" fontWeight="650">
+        <text x="72" y="11">Compressor</text>
+        <text x="184" y="11">Condenser</text>
+        <text x="72" y="99">Evaporator</text>
+        <text x="180" y="99">Metering device</text>
+      </g>
+      <g fontSize="8.5" fontWeight="500">
+        <text x="37" y="62">Heat in</text>
+        <text x="204" y="55">Heat out</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function CoolingLoopPreview({ reel }) {
-  const offset = reel ? 40 : 0;
-  const right = 203 - offset;
+  if (reel) return <ReelCoolingLoop />;
+  const right = 203;
   const lines = [
     [`M67 30H${right - 15}`, 'M141 26l5 4-5 4', warm],
     [`M${right} 42V59`, `M${right - 4} 48l4 5 4-5`, gold],
@@ -111,16 +153,16 @@ function CoolingLoopPreview({ reel }) {
     </g>)}
     <g className="kelvin-cycle-preview-heat" strokeWidth="1.7">
       <path d="M10 70h25m-4-4 4 4-4 4" stroke={cool} />
-      <path transform={`translate(${-offset} 0)`} d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
+      <path d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
     </g>
     <g textAnchor="middle" fill={neutral} stroke="none" fontSize="10.7" fontWeight="600">
       <text x="20" y="57">Heat in</text>
-      <text x={reel ? 190 : 233} y="49">Heat out</text>
+      <text x="233" y="49">Heat out</text>
     </g>
     <g strokeWidth="1.7">
       <rect x="37" y="18" width="30" height="24" rx="7" fill={warm} fillOpacity=".12" stroke={warm} />
       <path d="M45 36v-6a7 7 0 0 1 14 0v6Zm4-5h6" stroke={warm} />
-      <g transform={`translate(${-offset} 0)`}>
+      <g>
         <rect x="188" y="18" width="30" height="24" rx="7" fill={gold} fillOpacity=".16" stroke={gold} />
         <path d="M195 24h14a2 2 0 0 1 0 4h-11a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4h-14m6-13v14m5-14v14" stroke={gold} />
         <rect x="188" y="58" width="30" height="24" rx="7" fill={green} fillOpacity=".12" stroke={green} />
@@ -210,7 +252,34 @@ function GaugeAndClampPreview() {
   </g>;
 }
 
-function VacuumGaugePreview() {
+function ReelVacuumGauges() {
+  return <g aria-hidden="true" data-vacuum-gauge-preview="" data-reel-centered-drawing="">
+    <path d="M128 15v80" stroke={neutral} strokeWidth="1.3" strokeDasharray="3 5" strokeOpacity=".28" />
+    <g data-reel-object="">
+      <Dial x={72} y={36} size={1.02} angle={-32} color={cool} />
+      <path d="M72 61v6" stroke={cool} strokeWidth="2" />
+      <g stroke={green} transform="translate(-5 0)">
+        <rect x="147" y="11" width="68" height="54" rx="11" fill={green} fillOpacity=".13" strokeWidth="1.8" />
+        <rect x="155" y="19" width="52" height="24" rx="5" fill="var(--kelvin-inset)" strokeWidth="1.2" />
+        <path d="M171 55h7m7 0h7" strokeWidth="2" opacity=".72" />
+      </g>
+      <text x="176" y="34" textAnchor="middle" fill={neutral} stroke="none" fontSize="10.5" fontWeight="650">µm Hg</text>
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle">
+      <g fontSize="10.5" fontWeight="650">
+        <text x="72" y="81">Compound gauge</text>
+        <text x="176" y="81">Micron gauge</text>
+      </g>
+      <g fontSize="9" fontWeight="470">
+        <text x="72" y="95">in. Hg vacuum</text>
+        <text x="176" y="95">Microns, absolute</text>
+      </g>
+    </g>
+  </g>;
+}
+
+function VacuumGaugePreview({ reel }) {
+  if (reel) return <ReelVacuumGauges />;
   return <g aria-hidden="true" data-vacuum-gauge-preview="">
     <path d="M110 15V69" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
     <Dial x={53} y={36} size={.84} angle={-32} color={cool} />
@@ -245,11 +314,32 @@ function FittingEnd({ x, closed }) {
   </g>;
 }
 
+function ReelFittingComparison() {
+  return <g aria-hidden="true" data-low-loss-fitting-preview="" data-reel-centered-drawing="">
+    <path d="M128 18v76" stroke={neutral} strokeWidth="1.3" strokeDasharray="3 5" strokeOpacity=".28" />
+    <g data-reel-object="" transform="translate(0 -5) scale(1 1.15)">
+      <FittingEnd x={75} closed={false} />
+      <FittingEnd x={188} closed />
+    </g>
+    <g textAnchor="middle" stroke="none" fill={neutral}>
+      <g fontSize="10.5" fontWeight="650">
+        <text x="75" y="75">Open hose end</text>
+        <text x="181" y="75">Low-loss fitting</text>
+      </g>
+      <g fontSize="9" fontWeight="470">
+        <text x="75" y="90">Gas can escape</text>
+        <text x="181" y="90">Valve closed</text>
+      </g>
+    </g>
+  </g>;
+}
+
 function LowLossFittingPreview({ reel }) {
-  const left = reel ? 51 : 64;
-  const right = reel ? 165 : 181;
+  if (reel) return <ReelFittingComparison />;
+  const left = 64;
+  const right = 181;
   return <g aria-hidden="true" data-low-loss-fitting-preview="">
-    <path d={reel ? "M111 19v45" : "M126 19v65"} stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <path d="M126 19v65" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
     <FittingEnd x={left} closed={false} />
     <FittingEnd x={right} closed />
     <g textAnchor="middle" stroke="none" fill={neutral}>
@@ -800,7 +890,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;
     case 'fitting': return <LowLossFittingPreview reel={reel} />;
-    case 'fine': return <VacuumGaugePreview />;
+    case 'fine': return <VacuumGaugePreview reel={reel} />;
     case 'chlorineLoop': return [
       { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
       { before: [['Cl','O'], ['O']], after: [['Cl'], ['O','O']], label: ['ClO + O', 'Cl + O₂'] },
