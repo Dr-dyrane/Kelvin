@@ -755,3 +755,11 @@
     padding-block: 4px;
   }
 }
+
+/* At 320px, scaled controls must not use up the editable line. Keep the
+   44px filter and Clear targets while allowing the text itself to grow. */
+@media (width <= 360px) {
+  .kelvin-chart-lookup { gap: 6px; }
+  .kelvin-chart-lookup > button[aria-haspopup="dialog"] { inline-size: 44px; block-size: 44px; min-block-size: 44px; }
+  .kelvin-chart-lookup .kelvin-chart-field { padding-inline: 8px 2px; gap: 6px; }
+}
