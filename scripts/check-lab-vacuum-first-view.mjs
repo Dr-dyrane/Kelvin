@@ -34,12 +34,33 @@ try {
       const point=simulator.locator('[data-vacuum-trace-point]');
       await simulator.getByText('Valve closed · Watch the line').waitFor();
       await page.waitForFunction(()=>Number(document.querySelector('[data-vacuum-trace-point]')?.getAttribute('cx'))>52);
+      const follow=button(simulator,'View trace');
+      assert(Math.abs(await page.evaluate(()=>scrollY)-bounds.scrollY)<=2,'Starting the trace does not move the page');
+      if(width===320) {
+        const hit=await follow.boundingBox();
+        assert(hit.height>=44 && hit.y>=47 && hit.y+hit.height<=bounds.dock,
+          'The optional jump is usable before scrolling');
+        if(process.env.KELVIN_VAC_EXAM) await follow.press('Enter'); else await follow.tap();
+        await page.waitForFunction(()=>{
+          const e=document.activeElement;
+          if (!e?.id.endsWith('-graph')) return false;
+          const p=e.getBoundingClientRect(), dock=document.querySelector('nav[aria-label="Kelvin tabs"]').getBoundingClientRect();
+          return p.top>=47 && p.bottom <= dock.top + 1;
+        });
+        assert(Number(await point.getAttribute('cx')) > 52,'The jump keeps the same active trace');
+      } else {
+        assert.equal(await follow.count(),0,'No extra action when the complete graph already fits');
+      }
       const close=button(simulator,'Open isolation valve and reset');
-      await close.press('Enter');
+      if(width===320){
+        await page.keyboard.press('Shift+Tab');
+        assert(await close.evaluate(e=>e===document.activeElement),'Keyboard can return from the trace to the valve');
+        await page.keyboard.press('Enter');
+      }else await close.press('Enter');
       await simulator.getByText('Ready to trace').waitFor();
       assert.equal(await point.getAttribute('cx'),'51');
       assert(await valve.evaluate(e=>document.activeElement===e));
-      console.log('PASS',width,'reachable valve, real touch, live trace, keyboard reset',offline?'offline':'online');
+      console.log('PASS',width,'reachable valve, optional trace jump, real touch and keyboard reset',offline?'offline':'online');
     }finally{await context.close();}
   }
 }finally{await browser.close();}

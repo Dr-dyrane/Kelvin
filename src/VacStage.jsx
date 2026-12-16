@@ -1,5 +1,5 @@
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
-import { Gauge } from 'lucide-react';
+import { ChevronDown, Gauge } from 'lucide-react';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -27,6 +27,8 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
   const [seconds, setSeconds] = useState(0);
   const [answer, setAnswer] = useState(null);
   const [drag, setDrag] = useState(0);
+  const [offerTrace, setOfferTrace] = useState(false);
+  const traceGraphic = useRef(null);
   const pointer = useRef(null);
   const moved = useRef(false);
   const chartLabel = useId();
@@ -61,6 +63,7 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
     if (next === sample) return;
     sfx?.tap?.();
     setSample(next);
+    setOfferTrace(false);
     setClosed(false);
     setSeconds(0);
     setAnswer(null);
@@ -70,7 +73,21 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
     sfx?.tap?.();
     setSeconds(0);
     setAnswer(null);
+    const graph = traceGraphic.current;
+    const dock = labLead && document.querySelector('.kelvin-mobile-dock nav');
+    const dockTop = dock?.getBoundingClientRect().top;
+    // Keep the valve under the finger. Only offer a jump when the graph is
+    // below the usable viewport; never scroll as a side effect of turning it.
+    setOfferTrace(Boolean(!closed && graph && dockTop > 0 && graph.getBoundingClientRect().bottom > dockTop + 4));
     setClosed((previous) => !previous);
+  }
+
+  function showTrace() {
+    const graph = traceGraphic.current;
+    if (!graph) return;
+    sfx?.tap?.();
+    graph.focus({ preventScroll: true });
+    graph.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
   function diagnose(index) {
@@ -95,8 +112,13 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
 
   return (
     <section aria-label="Standing vacuum simulator" className="kelvin-study-flow">
-      <p className={"kelvin-type-callout " + T.sub}>{labLead ? (exam ? 'Close the isolation valve.' : 'Turn the valve to start.')
-        : exam ? 'Isolate the system and watch the micron gauge.' : 'Turn the valve. Then watch what the line does.'}</p>
+      {offerTrace && closed
+        ? <button type="button" onClick={showTrace} aria-controls={chartLabel + '-graph'}
+            className={`kelvin-choice-press kelvin-type-callout min-h-[44px] justify-self-start inline-flex items-center gap-2 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${T.chip}`}>
+            View trace <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        : <p className={"kelvin-type-callout " + T.sub}>{labLead ? (exam ? 'Close the isolation valve.' : 'Turn the valve to start.')
+        : exam ? 'Isolate the system and watch the micron gauge.' : 'Turn the valve. Then watch what the line does.'}</p>}
       <div data-study-art-light data-illustration-light="cool" style={{ '--kelvin-light-x': closed ? '80%' : '29%', '--kelvin-light-y': '21%' }}
         className={'min-w-0 rounded-[22px] pb-2 ' + T.well}>
         <div className="relative min-w-0">
@@ -164,7 +186,8 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
         <p role="status" className={'px-3 pt-2 kelvin-type-caption ' + T.sub}>
           {!closed ? 'Ready to trace' : completed ? 'Trace complete' : 'Valve closed · Watch the line'}
         </p>
-        <svg viewBox="0 0 360 192" className="block w-full h-auto select-none" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
+        <svg ref={traceGraphic} id={chartLabel + '-graph'} tabIndex={offerTrace ? -1 : undefined}
+          viewBox="0 0 360 192" className="block w-full h-auto select-none focus-visible:outline-2 focus-visible:outline-offset-2" role="img" aria-labelledby={chartLabel} style={{ fontFamily: 'inherit' }}>
           <title id={chartLabel}>Simulated absolute pressure in microns over time, with a 500 micron reference and 1,300 micron moisture zone.</title>
           <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={blue} stopOpacity=".35"/><stop offset="1" stopColor={blue} stopOpacity=".04"/></linearGradient></defs>
           <text x="12" y="17" fill={muted} fontSize="13.5" fontWeight="600">{exam ? 'Pressure (µm Hg absolute)' : 'Higher pressure = weaker vacuum (µm)'}</text>
