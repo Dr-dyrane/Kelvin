@@ -47,6 +47,9 @@ export const CYCLE_CLASS_NOTES = Object.freeze([
     'Measure outdoor ambient in the air entering the condenser, away from the warm discharge. A blocked indoor filter and a refrigerant feed restriction need different evidence.', trouble),
   note('worksheet-gauge', 'Worksheet: pressure references',
     'At standard atmosphere, 0 psig equals about 14.7 psia. PSIG is referenced to nearby air; PSIA starts at a perfect vacuum. A compound gauge reads positive pressure and vacuum, usually in inches of mercury on its vacuum scale.',
-    'For deep vacuum, use a micron gauge. With fixed gas mass at constant temperature, less volume means higher pressure. A compressor normally heats the vapor too. Lower saturation pressure means a lower boiling temperature.', fundamentals),
+    'For deep vacuum, use a micron gauge.', fundamentals),
+  note('worksheet-pressure-phase', 'Worksheet: pressure and boiling',
+    'Squeezing the same gas at a fixed temperature raises its pressure. Lower pressure lets the same liquid boil at a lower temperature.',
+    'These are two different comparisons. A real compressor does work on the vapor and normally raises its temperature.', ['OpenStax · Phase transitions', 'https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions']),
 
 ]);

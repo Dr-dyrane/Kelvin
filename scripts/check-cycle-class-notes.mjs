@@ -13,7 +13,7 @@ for (const width of [320,390]) {
   if(small){await ctx.setOffline(true);await p.reload();}
   await p.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
   const b=(s,n)=>s.getByRole('button',{name:n,exact:typeof n==='string'});
-  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/],[7,'Worksheet: high head and low suction',/A dirty filter/],[8,'Worksheet: pressure references',/PSIG is referenced to nearby air/]]) {
+  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/],[7,'Worksheet: high head and low suction',/A dirty filter/],[8,'Worksheet: pressure references',/PSIG is referenced to nearby air/],[8,'Worksheet: pressure and boiling',/Squeezing the same gas at a fixed temperature/]]) {
     const name=new RegExp('^Chapter '+chapter+':');
     await b(p,name).first().tap();
     await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
@@ -51,11 +51,18 @@ for (const width of [320,390]) {
       if(small) await radiation.press('Space'); else await radiation.tap();
       await comparison.getByText(/Sunlight coming through a window/).waitFor();
     }
-    if (chapter===8) {
+    if (title==='Worksheet: pressure references') {
       const trace=topic.getByRole('region',{name:'Compare the pressure zeros'});
       const vacuum=b(trace,'Perfect vacuum');
       if(small) await vacuum.press('Space'); else await vacuum.tap();
       await trace.getByText(/A micron gauge measures very low absolute pressure/).waitFor();
+    }
+    if (title==='Worksheet: pressure and boiling') {
+      const compare=topic.getByRole('region',{name:'Compare compression and boiling'});
+      await b(compare,'Boiling point').tap();
+      const lower=b(compare,'Lower pressure');
+      if(small) await lower.press('Space'); else await lower.tap();
+      await compare.getByText(/this liquid reaches boiling at a lower temperature/).waitFor();
     }
     assert.equal(await topic.getByRole('link').count(),1);
     assert(await topic.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

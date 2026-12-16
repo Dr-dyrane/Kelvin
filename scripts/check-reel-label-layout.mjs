@@ -19,7 +19,7 @@ try {
         const hits=labels.filter(e=>{const t=e.getBoundingClientRect();return t.height>0&&actions.some(i=>i.height>0&&t.right+1>i.left&&i.right>t.left&&t.bottom>i.top&&i.bottom>t.top)}).map(e=>e.textContent);
         return {id:a.dataset.reelId,count:labels.length,hits};
       }));
-      const expected={'c8_1':4,'reel-gauge-side':4,'reel-melting-plateau':3,'reel-two-certifications':2,'reel-worksheet-two-pressure-zeros':5,'reel-worksheet-heat-transfer':3};
+      const expected={'c8_1':4,'reel-gauge-side':4,'reel-melting-plateau':3,'reel-two-certifications':2,'reel-worksheet-two-pressure-zeros':5,'reel-worksheet-heat-transfer':3,'reel-worksheet-compression-and-boiling':2};
       for(const [id,count] of Object.entries(expected)) {
         const actual=out.find(r=>r.id===id);
         assert.equal(actual?.count,count,id);

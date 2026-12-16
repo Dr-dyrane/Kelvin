@@ -1,3 +1,4 @@
+import { CompressionBoilingDrawing } from './CompressionBoiling.jsx';
 import { HeatTransferDrawing } from './HeatTransferModes.jsx';
 import { PressureZerosDrawing } from './PressureZeros.jsx';
 import { SuctionClueDrawing } from './SuctionClues.jsx';
@@ -775,6 +776,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'compressionBoiling': return <CompressionBoilingDrawing tone={tone} />;
     case 'heatTransferModes': return <HeatTransferDrawing tone={tone} />;
     case 'pressureZeros': return <PressureZerosDrawing tone={tone} />;
     case 'suctionClues': return <SuctionClueDrawing />;

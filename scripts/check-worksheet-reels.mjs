@@ -139,6 +139,27 @@ try {
       await b(transferCard,'Check yourself').tap();
       await b(transferCard,'Forced convection').tap();
       await transferCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
+      const compression='reel-worksheet-compression-and-boiling';
+      await page.goto(origin+'/?reel='+compression);
+      const compressionCard=feed.locator('[data-reel-id="'+compression+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,compression);
+      assert.equal(await compressionCard.getByText('Gas volume',{exact:true}).count(),1);
+      await b(compressionCard,'Diagram').tap();
+      const comparePressure=page.getByRole('dialog',{name:'Compare pressure and boiling',exact:true});
+      const less=b(comparePressure,'Less volume');
+      if(narrow) await less.press('Enter'); else await less.tap();
+      await comparePressure.getByText(/same gas has less room, so its pressure rises/).waitFor();
+      assert.equal(await less.getAttribute('aria-pressed'),'true');
+      await b(comparePressure,'Boiling point').tap();
+      const lower=b(comparePressure,'Lower pressure');
+      assert.equal(await lower.getAttribute('aria-pressed'),'false');
+      await lower.tap();
+      await comparePressure.getByText(/this liquid reaches boiling at a lower temperature/).waitFor();
+      await b(comparePressure,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      await b(compressionCard,'Check yourself').tap();
+      await b(compressionCard,'Lowers it').tap();
+      await compressionCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

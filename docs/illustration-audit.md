@@ -333,3 +333,12 @@ conduction across coil metal, forced convection in moving air, and radiation
 as electromagnetic waves. The Reel keeps its original question and answers;
 the standalone convection Reel keeps its original art. See
 [OpenStax, Heat Transfer Methods](https://openstax.org/books/college-physics-2e/pages/14-4-heat-transfer-methods).
+
+### Worksheet compression and boiling (v481)
+
+This Reel and Chapter 8 class notes share two controlled comparisons: a
+fixed amount of gas at fixed temperature, and the same liquid at two
+pressures. The pictograms are qualitative, not an equipment reading or
+service target. The previous generic metering-device artwork remains only
+where it belongs. See [OpenStax on Boyle's law](https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law)
+and [phase transitions](https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions).

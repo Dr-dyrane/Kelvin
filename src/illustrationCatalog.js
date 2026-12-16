@@ -21,6 +21,7 @@ export const ILLUSTRATIONS = {
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
   c4_1: ['ID and calculator. Phone away.', 'Closed-book check-in example: photo ID and a simple four-function calculator; put the phone away and follow the proctor’s directions.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
+  worksheet_compression_boiling: ['Pressure changes volume and boiling temperature.', 'A fixed-temperature gas occupies less volume at higher pressure; the same liquid boils at a lower temperature when pressure is lower.', 'compressionBoiling', cool],
   worksheet_heat_transfer: ['Heat moves three ways.', 'Heat crosses material by contact, travels with moving air or liquid, or travels as electromagnetic waves.', 'heatTransferModes', warm],
   worksheet_pressure_zeros: ['The two zeros start in different places.', 'Perfect vacuum is 0 psia; surrounding air is 0 psig or about 14.7 psia at standard atmosphere.', 'pressureZeros', cool],
   worksheet_suction_clues: ['Two clues for low suction.', 'Weak indoor airflow and restricted refrigerant feed can both contribute to low suction. A reading alone cannot establish the charge.', 'suctionClues', cool],

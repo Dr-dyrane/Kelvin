@@ -7,6 +7,7 @@ import { CYCLE_CLASS_NOTES } from './cycleClassNotes.js';
 import VesselLines from './VesselLines.jsx';
 import CondenserAirflow from './CondenserAirflow.jsx';
 import HeatTransferModes from './HeatTransferModes.jsx';
+import CompressionBoiling from './CompressionBoiling.jsx';
 import PressureZeros from './PressureZeros.jsx';
 import SuctionClues from './SuctionClues.jsx';
 
@@ -14,7 +15,7 @@ const topicsForChapter = {
   ch5: ['compressor', 'condenser', 'receiver', 'evaporator', 'worksheet-heat', 'worksheet-cycle'],
   ch6: ['r22-superheat', 'two-temps', 'suction', 'worksheet-convert', 'worksheet-r22'],
   ch7: ['worksheet-air', 'worksheet-gauge'],
-  ch8: ['worksheet-gauge'],
+  ch8: ['worksheet-gauge', 'worksheet-pressure-phase'],
 };
 
 function AirflowExamples({ T, sfx }) {
@@ -54,6 +55,7 @@ export default function CycleClassNotes({ T, chapter, sfx }) {
           <p className="kelvin-type-body">{topic.summary}</p>
           {topic.id === 'worksheet-air' && <AirflowExamples T={T} sfx={sfx} />}
           {topic.id === 'worksheet-heat' && <HeatTransferModes T={T} sfx={sfx} />}
+          {topic.id === 'worksheet-pressure-phase' && <CompressionBoiling T={T} sfx={sfx} />}
           {topic.id === 'worksheet-gauge' && <PressureZeros T={T} sfx={sfx} />}
           {topic.id === 'receiver' && <VesselLines T={T} sfx={sfx} />}
           <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{topic.example}</p>
