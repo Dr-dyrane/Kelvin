@@ -37,6 +37,12 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  'type2-exceptions': [
+    item('Two Type II work orders both note a leak. Which can use the leaking-component recovery exception?',
+      'The leak would substantially contaminate the recovered refrigerant at the normal target.',
+      'The normal target is reachable without substantial contamination.',
+      'A leak by itself isn’t enough. This exception applies if the leak makes the normal target unattainable or would substantially contaminate the recovered refrigerant. When neither condition applies, use the normal requirement.'),
+  ],
   'type2-charge': [
     item('Two field-piped systems use the same outdoor unit, but one has a longer liquid line. The installed full charge isn’t documented. Which basis is better?',
       'A calculation for that system’s piping and components',

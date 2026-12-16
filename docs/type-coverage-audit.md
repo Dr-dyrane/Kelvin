@@ -101,3 +101,14 @@ The feedback connects piping volume and component sizes to the result.
 [40 CFR §82.152, full-charge definition](https://www.ecfr.gov/current/title-40/section-82.152)
 supports the calculation as one method, not the only method. No charge
 setting, scored question, or searchable bank entry was added.
+
+### Type II leaking-component exception: when it applies
+
+The first delayed check still asks which part keeps the normal target.
+After a miss, the later-day comparison asks whether the leak actually
+makes the normal target unattainable or would substantially contaminate
+the recovered refrigerant. A leak alone is not enough. Learn review now
+states that distinction before the next check.
+[40 CFR §82.156(a)(2)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(2)).
+This is original unscored recall, not a procedure or an additional
+searchable question.

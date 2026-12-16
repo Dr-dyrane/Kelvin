@@ -7,7 +7,9 @@ const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playw
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
-const id = 'type-lesson:type2-charge';
+const subject = process.env.KELVIN_SPACED_TOPIC ?? 'type2-charge';
+assert.ok(['type2-charge','type2-exceptions'].includes(subject));
+const id = 'type-lesson:' + subject;
 const day = n => new Date(2026, 11, n, 15).getTime();
 
 try {
@@ -51,7 +53,8 @@ try {
       assert.equal((await record()).used,1);
       assert.equal((await record()).remembered,false);
       await b(check,'Review this topic').tap();
-      await topic.getByRole('heading',{name:'Know what full means'}).waitFor();
+      await topic.getByRole('heading',{name:recallTitle(id)}).waitFor();
+      if (subject === 'type2-exceptions') await topic.getByText(/A leak alone doesn’t qualify/).waitFor();
       await b(topic,'Back to memory check result').tap();
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this topic');
       await b(check,'Done').tap();
@@ -73,7 +76,7 @@ try {
       await b(check,'Done').tap();
       await my.waitFor();
       assert.equal(await row.count(),0,'A successful answer closes the follow-up');
-      console.log(`PASS ${width}px: Type II wrong answer, lesson return, clean later-day transfer and isolated score`);
+      console.log(`PASS ${width}px: ${subject} wrong answer, lesson return, clean later-day transfer and isolated score`);
     } finally { await context.close(); }
   }
 } finally { await browser.close(); }

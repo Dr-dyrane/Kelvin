@@ -18,7 +18,7 @@ export default function RecallTeaching({ T, id, lesson, lens, sfx, onBack, actio
 
   return <section className="kelvin-study-flow" aria-label={title}>
     {kind !== 'core' && <StudyBlockHeading T={T} identity={kind === 'basics' ? item.identity : cue ?? 'chapter'} title={title} heading="h3" compact>
-      <p className={`kelvin-type-callout ${T.sub}`}>{kind === 'basics' ? item.note : lens === 'exam' ? item.exam : item.learn}</p>
+      <p className={`kelvin-type-callout ${T.sub}`}>{kind === 'basics' ? item.note : lens === 'exam' ? item.exam : lesson.studyLead ?? item.learn}</p>
     </StudyBlockHeading>}
     {kind === 'basics' ? <>
       <BasicsTeachingVisual {...{ T, lens, sfx, topic: item, row, setRow }} cutaway={false} />

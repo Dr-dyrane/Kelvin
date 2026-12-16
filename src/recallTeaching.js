@@ -4,13 +4,14 @@ import { typeRecallId } from './learningRecall.js';
 import { QUICK_REVIEW } from './quickReview.js';
 import { SIGHT_GLASS_REVIEW } from './sightGlassRecall.js';
 import { CHILLER_CHART_REVIEW } from './chillerChartRecall.js';
+import { TYPE_II_ISOLATION, ISOLATION_REVIEW_LEAD } from './typeTwoIsolation.js';
 
 const teachingById = Object.freeze(Object.fromEntries([
   [typeRecallId(SIGHT_GLASS_REVIEW.id), { kind:'type', domain:'type2', item:SIGHT_GLASS_REVIEW }],
   [typeRecallId(CHILLER_CHART_REVIEW.id), { kind:'type', domain:'type3', item:CHILLER_CHART_REVIEW }],
   ...BASICS_ROUTE.map(item => [basicsRecallId(item.id), { kind:'basics', item }]),
   ...Object.values(UNIVERSAL_LESSONS).flatMap(({ domain, lessons }) => lessons.map(item =>
-    [typeRecallId(item.id), { kind:'type', domain, item }])),
+    [typeRecallId(item.id), { kind:'type', domain, item, studyLead:item.id === TYPE_II_ISOLATION ? ISOLATION_REVIEW_LEAD : undefined }])),
   ...Object.entries(QUICK_REVIEW).map(([num, item]) => ['core-case-' + num, { kind:'core', item }]),
 ]));
 

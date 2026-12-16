@@ -65,3 +65,19 @@ test('Type II full-charge follow-up preserves the first reviewed attempt and wai
   const previouslyCorrect = recordRecallAnswer(original, {id,variant:0}, true, day(15));
   assert.equal(dueRecall(previouslyCorrect, day(16), 'Type II'), null);
 });
+
+test('the Type II recovery-exception follow-up tests eligibility, not which part is isolated', () => {
+  const id = typeRecallId('type2-exceptions');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const [first, later] = recallCasesFor(id);
+  assert.match(first.prompt,/leaking-system exception automatically/);
+  assert.match(later.right,/substantially contaminate/);
+  assert.match(later.wrong,/reachable without substantial contamination/);
+  assert.notEqual(first.prompt,later.prompt);
+  const saved = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(saved, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type II'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type II');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type II'),id);
+});
