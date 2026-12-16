@@ -43,7 +43,7 @@ function ReadingLead({ title, hook, chapter, narration, T, compact, hookFirst, d
 }
 
 export function LessonDiagram({ chapter, T, sfx, lens }) {
-  return <StudyDisclosure T={T} label="Explore the diagram" shortcut="diagrams" shortcutLabel="Diagram" roomy fadeEdges side="bottom">
+  return <StudyDisclosure T={T} label="Explore the diagram" shortcut="diagrams" shortcutLabel="Diagram" roomy fadeEdges side="bottom" sheetClassName="kelvin-lesson-diagram-sheet">
     <LessonVisual chapter={chapter.num} stage={chapter.stage} T={T} sfx={sfx} lens={lens} surface="sheet"
       focused useFigure={FIGURE_CHAPTERS.some(([num]) => num === chapter.num)} />
   </StudyDisclosure>;

@@ -168,6 +168,14 @@
   @media (width < 48rem) {
     .kelvin-choice-sheet.kelvin-content-sheet[data-side]:not([data-study-height]) { block-size: fit-content; }
   }
+  @media (width <= 390px) {
+    /* At large text, borrow space above the diagram rather than clipping it or
+       shrinking its labels and hit areas. Keep the usual detent otherwise. */
+    .kelvin-lesson-diagram-sheet {
+      --kelvin-phone-sheet-max: min(calc(100dvh - var(--safe-top, 0px)),
+        calc(75dvh + max(0px, calc(8rem - 192px))));
+    }
+  }
 }
 
 

@@ -74,7 +74,7 @@ export default function VacStage({ T, lens, sfx, chapter, focused, surface: plac
     setSeconds(0);
     setAnswer(null);
     const graph = traceGraphic.current;
-    const dock = labLead && document.querySelector('.kelvin-mobile-dock nav');
+    const dock = labLead ? document.querySelector('.kelvin-mobile-dock nav') : null;
     const dockTop = dock?.getBoundingClientRect().top;
     // Keep the valve under the finger. Only offer a jump when the graph is
     // below the usable viewport; never scroll as a side effect of turning it.

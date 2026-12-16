@@ -113,7 +113,7 @@ function disclosureIcon(label) {
   return CircleHelp;
 }
 
-export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false, shortcut, shortcutLabel, fadeEdges = false }) {
+export function StudyDisclosure({ T, label, children, side = 'right', roomy = false, iconOnly = false, scrollCue = false, shortcut, shortcutLabel, fadeEdges = false, sheetClassName = '' }) {
   const [open, setOpen] = useState(false);
   const Icon = iconOnly ? CircleHelp : disclosureIcon(label);
   const opener = useRef(null);
@@ -132,7 +132,7 @@ export function StudyDisclosure({ T, label, children, side = 'right', roomy = fa
         <span className={iconOnly ? "sr-only" : "min-w-0 flex-1 break-words"}>{label}</span>
         {!iconOnly && <NavigationGlyph direction="disclosure" size={16} />}
       </button>}
-      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} fadeEdges={fadeEdges} containPageScroll className="kelvin-content-sheet" returnFocusRef={opener}>
+      <ChoiceSheet T={T} open={open} onClose={() => setOpen(false)} label={label} side={side} roomy={roomy} fadeEdges={fadeEdges} containPageScroll className={`kelvin-content-sheet ${sheetClassName}`} returnFocusRef={opener}>
         {open && <div className="min-w-0 space-y-3">{children}</div>}
       </ChoiceSheet>
     </>
