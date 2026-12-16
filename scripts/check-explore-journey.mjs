@@ -251,7 +251,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-resume-preview] .kelvin-path-story-title')).fontWeight==='500');
         const restoredLook = await trailLook();
         assert.deepEqual(await metrics(),quietMetrics,'The preview heading and card retain the same layout while easing');
-        assert.equal(await preview.locator('.kelvin-path-preview-orb__quiet').evaluate(el=>getComputedStyle(el).opacity),'0');
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-resume-preview] .kelvin-path-preview-orb__quiet')).opacity === '0');
         assert.equal(restoredLook.fontWeight,'500','The preview becomes a regular checkpoint when scrolled into view');
         assert.notEqual(restoredLook.color,quietLook.color,'The default ink returns in the trail');
         await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
@@ -388,6 +388,38 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert(await study.getByRole('button',{name:/^Progress/}).evaluate(el=>el===document.activeElement));
         await close(study);
         assert(await launcher.evaluate(el=>el===document.activeElement), 'Closing from My Study returns to its original launcher');
+      },
+      'Chart chrome during reveal': async () => {
+        await tab('Chart');
+        const shell = page.locator('[data-kelvin-destination="chart"]');
+        const header = shell.locator('.kelvin-mobile-header');
+        const launcher = button('Study menu', header);
+        await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+        await launcher.waitFor();
+        const fixed = await launcher.evaluate(el => el.getBoundingClientRect().top);
+        await header.evaluate(el => Promise.allSettled(el.getAnimations().map(animation=>animation.finished)));
+        // The previous keyboard scenario may leave visible focus on the orb.
+        // Start this pointer-scroll scenario without retained keyboard focus.
+        await page.evaluate(() => document.activeElement?.blur());
+        // The app deliberately keeps chrome open briefly after changing tabs.
+        await page.waitForTimeout(300);
+        await page.evaluate(() => scrollTo({top:200,behavior:'instant'}));
+        await page.waitForFunction(() => document.querySelector('[data-kelvin-destination="chart"]')?.dataset.studyChrome==='compact');
+        await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(() => document.querySelector('[data-kelvin-destination="chart"]')?.dataset.studyChrome==='full');
+        const frames = await launcher.evaluate(async el => {
+          const bounds = [];
+          for (let i=0; i<8; i++) {
+            await new Promise(requestAnimationFrame);
+            const r = el.getBoundingClientRect();
+            bounds.push([r.top, el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))]);
+          }
+          return bounds;
+        });
+        assert(frames.every(([y,hit]) => Math.abs(y-fixed)<1 && hit),
+          'Revealing the Chart toolbar must not move or cover its Study menu touch target: '+JSON.stringify({fixed,frames}));
+        await launcher.tap();
+        await close(dialog('Study menu'));
       },
       Chart: async () => {
         await tab('Chart');

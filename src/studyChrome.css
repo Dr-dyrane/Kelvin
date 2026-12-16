@@ -687,7 +687,11 @@
       pointer-events: none;
     }
     @media (prefers-reduced-motion: no-preference) {
-      [data-study-chrome="full"] .kelvin-mobile-header,
+      /* Fade the sticky hit area in place. Moving the whole bar during
+         reveal can let incoming page content take a tap meant for an orb. */
+      [data-study-chrome="full"] .kelvin-mobile-header {
+        animation: kelvin-study-chrome-fade var(--kelvin-motion-page) var(--kelvin-ease-settle);
+      }
       [data-study-chrome="compact"] :is(.kelvin-chart-lookup, [data-kelvin-tab="lab"] > .kelvin-study-page-header) {
         animation: kelvin-path-chrome-reveal var(--kelvin-motion-page) var(--kelvin-ease-settle);
       }
@@ -695,6 +699,11 @@
   }
 }
 
+
+@keyframes kelvin-study-chrome-fade {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}
 
 /* A reusable reading rhythm for story cards. Keep headings and copy balanced
    without changing chapter metadata, answer alignment, or the snap box. */
