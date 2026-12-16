@@ -116,7 +116,7 @@ export default function RulesStage({ T, lens = 'simple', sfx, guide = false }) {
             <p className={`kelvin-type-caption break-words ${T.sub}`}>{exam ? item.cue : item.humanCue}</p>
             <span className="sr-only">Machine {selected + 1} of {EQUIPMENT.length}</span>
           </div>
-          <div role="group" aria-label="Browse machines" className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 text-center">
+          <div role="group" aria-label="Browse machines" data-browse-machines className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 text-center">
             <NavigationButton direction="previous" label={exam ? 'Previous appliance' : 'Previous machine'}
               disabled={selected === 0} onClick={() => step(-1)} />
             <span className={`kelvin-type-small tabular-nums ${T.muted}`} aria-hidden="true">{selected + 1} of {EQUIPMENT.length}</span>
