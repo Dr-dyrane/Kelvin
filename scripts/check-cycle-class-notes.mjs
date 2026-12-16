@@ -26,6 +26,13 @@ for (const width of [320,390]) {
     if(small) await b(menu,title).press('Enter'); else await b(menu,title).tap();
     const topic=p.getByRole('dialog',{name:title,exact:true});
     await topic.getByText(expected).waitFor();
+    if (title.startsWith('Receiver,')) {
+      const trace=topic.getByRole('region',{name:'Trace the two vessel locations'});
+      await trace.getByRole('list',{name:'Liquid line order'}).getByText('Condenser').waitFor();
+      const accumulator=b(trace,'Suction accumulator');
+      if(small) await accumulator.press('Enter'); else await accumulator.tap();
+      await trace.getByRole('list',{name:'Suction line order'}).getByText('Compressor').waitFor();
+    }
     assert.equal(await topic.getByRole('link').count(),1);
     assert(await topic.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await b(topic,'Back to class topics').tap();await menu.waitFor();

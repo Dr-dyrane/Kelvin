@@ -34,6 +34,21 @@ try {
       await card.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       await b(card,'Back to reel').tap();
       assert.ok(await b(card,'Share reel').isVisible());
+      const vessel='reel-worksheet-two-vessels';
+      await page.goto(origin+'/?reel='+vessel);
+      const vesselCard=feed.locator('[data-reel-id="'+vessel+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,vessel);
+      assert.ok(await vesselCard.getByText('Liquid line',{exact:true}).count());
+      await b(vesselCard,'Diagram').tap();
+      const dialog=page.getByRole('dialog',{name:'Trace the two lines',exact:true});
+      await dialog.getByRole('list',{name:'Liquid line order'}).getByText('Metering device').waitFor();
+      const accumulator=b(dialog,'Suction accumulator');
+      if(narrow) await accumulator.press('Enter'); else await accumulator.tap();
+      const route=dialog.getByRole('list',{name:'Suction line order'});
+      assert.deepEqual(await route.getByRole('listitem').allTextContents().then(values=>values.map(s=>s.replace('↓',''))),['Evaporator','Suction accumulator','Compressor']);
+      assert.equal(await accumulator.getAttribute('aria-pressed'),'true');
+      await b(dialog,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

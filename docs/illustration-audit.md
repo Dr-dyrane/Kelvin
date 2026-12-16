@@ -297,3 +297,12 @@ and gauge StudyFigure, narration, and assessments are unchanged.
 ## Chapter 6 · Chart vs. clamp (v455)
 - The worked example previously gave both temperatures as text. Learners can now select the chart reading or the clamp measurement and see its marker highlighted on the same comparison. The 10°F gap is visible without tapping; this is not a second P/T lookup or chart dataset.
 - The 45°F saturation example and 55°F suction-line measurement retain the existing worked answer. Selections do not write progress, and practice and static previews are unchanged.
+
+### Class worksheet diagrams
+
+The receiver/accumulator Reel now shows these two distinct lines, not the generic
+four-part loop. The feed is a static labeled preview. Its diagram sheet and
+Chapter 5’s receiver class note share an interactive trace with both locations
+stated before tapping. This is a function-and-location diagram, not a piping
+or service procedure. Sources: [Copeland refrigeration manual, Accessories](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEM&PDF=AE-102#page=60)
+and [Danfoss expansion-valve guide](https://www.danfoss.com/en-us/service-and-support/case-stories/dcs/dimensioning-of-refrigeration-components-part-2-thermostatic-expansion-valves/).

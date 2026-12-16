@@ -21,6 +21,7 @@ export const ILLUSTRATIONS = {
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],
   c4_1: ['ID and calculator. Phone away.', 'Closed-book check-in example: photo ID and a simple four-function calculator; put the phone away and follow the proctor’s directions.', 'pack', cool],
   c4_2: ['Show your own photo ID at check-in.', 'A checked badge has a profile portrait and ID lines.', 'badge', cool],
+  worksheet_vessel_lines: ['Two vessels, two lines.', 'When fitted, the receiver is on the liquid line and the suction accumulator is on the suction line.', 'worksheetVesselLines', cool],
   worksheet_heat_motion: ['Energy warms the material.', 'Mechanical work from friction can warm a brake; heat is energy moving from warmer to cooler.', 'worksheetHeatMotion', warm],
   worksheet_heat_rate: ['Energy and rate are different.', 'One ton is 12,000 BTU per hour. In half an hour at that rate, 6,000 BTU moves.', 'worksheetHeatRate', warm],
   worksheet_temp_scale: ['Same reading, different scales.', '120 degrees Fahrenheit is about 48.9 degrees Celsius; 30 degrees Celsius is 86 degrees Fahrenheit.', 'worksheetTempScale', cool],

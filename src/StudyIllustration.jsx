@@ -748,6 +748,7 @@ function EquipmentCertificationPreview() {
 }
 
 const worksheetPanels = {
+  worksheetVesselLines: [['Receiver', 'Accumulator'], ['Liquid line', 'Suction line']],
   worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
   worksheetHeatRate: [['12,000 BTU/h', '6,000 BTU'], ['Cooling rate', 'In ½ hour']],
   worksheetTempScale: [['120°F ≈ 48.9°C', '30°C = 86°F'], ['Same reading', 'Different scales']],
@@ -758,7 +759,7 @@ const worksheetPanels = {
 function WorksheetPreview({ kind, tone }) {
   const [values, labels] = worksheetPanels[kind];
   return <g aria-hidden="true">
-    <path d="M109 44h14m-4-4 4 4-4 4" stroke={tone} />
+    {kind !== 'worksheetVesselLines' && <path d="M109 44h14m-4-4 4 4-4 4" stroke={tone} /> }
     {[57, 176].map((x, i) => <g key={x}>
       <rect x={x - 47} y="23" width="94" height="49" rx="14" fill={tone} fillOpacity=".12" stroke="none" />
       <VignetteLabel x={x} y={43} small>{values[i]}</VignetteLabel>
