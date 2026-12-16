@@ -17,7 +17,10 @@ const oilFoam = process.env.KELVIN_REFERENCE_BATCH === '9';
 const outlet = process.env.KELVIN_REFERENCE_BATCH === '10';
 const sds = process.env.KELVIN_REFERENCE_BATCH === '11';
 const trapped = process.env.KELVIN_REFERENCE_BATCH === '12';
-const cases = trapped
+const shaft = process.env.KELVIN_REFERENCE_BATCH === '13';
+const cases = shaft
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-open-drive-seal')]
+  : trapped
   ? [CORE_CASES.find(q => q.id === 'core-case-63')]
   : sds
   ? [CORE_CASES.find(q => q.id === 'core-case-62')]
@@ -42,7 +45,9 @@ const cases = trapped
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = trapped
+const phrases = shaft
+  ? ['shaft enters the compressor casing']
+  : trapped
   ? ['completely full of liquid']
   : sds
   ? ['exposure limits and recommended personal protective measures']
@@ -207,6 +212,23 @@ try {
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 10');
+        }
+        if (shaft) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await lesson.getByText(/worn seal around the compressor’s drive shaft/).waitFor();
+          await button(lesson,'From the room into the chiller').tap();
+          await button(lesson,'Where the drive shaft is sealed').press('Enter');
+          const example = page.getByRole('dialog',{name:'Where the drive shaft is sealed',exact:true});
+          await example.getByText(/the motor is outside the refrigerant casing/).waitFor();
+          await example.getByText(/not proof that this seal is leaking/).waitFor();
+          assert.equal(await example.getByRole('link').getAttribute('href'),source.url);
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Where the drive shaft is sealed');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (mixed) {
           await button(drills,'Review this lesson').tap();

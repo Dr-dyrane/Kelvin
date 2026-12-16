@@ -1,4 +1,6 @@
 // Original transfer cases. Third-party practice sources informed topic selection only.
+import { OPEN_DRIVE_SEAL_SOURCE } from './typeThreeGuides.js';
+
 const epa = 'https://www.epa.gov/section608/';
 const cfr = 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/';
 const topics = { url: epa + 'test-topics', label: 'EPA certification test topics' };
@@ -134,5 +136,12 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['Industrial process refrigeration; exactly half qualifies.', 'Comfort cooling; any office cooling decides the category.', 'Comfort cooling; the process must use more than half.', 'Commercial refrigeration; the full charge decides the use category.'],
     '90 ÷ 180 = 50%. A mixed-use appliance qualifies as industrial process refrigeration when at least half its operating capacity serves the qualifying process. The share of cooling capacity decides the category, not pounds of refrigerant or how the chiller is named.',
     { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Mixed-use equipment' }),
+
+  typeCase('iii-open-drive-seal', 'Type III', 'type3-purge', 'Open-drive compressor seal', 'shaft enters the compressor casing',
+    'A low-pressure chiller has an external motor. Its shaft enters the compressor casing at a point below room pressure. Which part closes that specific opening against room air?',
+    ['The compressor drive shaft seal.', 'The chilled-water pump seal.', 'The condenser water-box gasket.', 'The purge exhaust check valve.'],
+    'Follow the shaft from the external motor through the refrigerant casing. The drive shaft seal closes that opening. A failed seal there can let air in when the pressure is lower inside, but frequent purging does not locate the leak.',
+    { url: OPEN_DRIVE_SEAL_SOURCE, label: 'YORK YT manual · Drive shaft seal' }),
+
 
 ]);

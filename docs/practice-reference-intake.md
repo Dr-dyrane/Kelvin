@@ -105,3 +105,22 @@ Core Chapter 16 and an original drill now distinguish warming liquid trapped in
 a liquid-full section from equilibrium saturation and pumping. This is a
 qualitative CO₂ example, not a procedure or pressure limit. Source:
 [Copeland on trapped liquid R-744](https://www.copeland.com/en-us/news/co2-as-a-refrigerant-five-potential-hazards-of-r-744).
+
+Type III introduces where the shaft seal sits on an open-drive chiller, not a
+new leak-location rule. The purge lesson identifies the shaft crossing and an
+original drill asks the learner to identify its seal. Frequent purging is not
+proof of a shaft-seal leak. Source: [YORK YT manual, page 36](https://docs.johnsoncontrols.com/chillers/api/khub/documents/aE_Rwu8R303RZIUNLXeYjQ/content#page=36).
+
+## Intake closeout (v497)
+
+All 567 source positions were reviewed: 224 Core, 109 Type I, 124 Type II,
+110 Type III. This counts source positions, including duplicates and holds,
+not new questions or a claim of complete EPA exam coverage. Newly closed
+decisions have an in-app explanation, original practice, and answer feedback.
+The protected bank is unchanged.
+
+Leave repeated concept checks in the existing lessons. Do not import ambiguous
+or dated legal cutoffs, field procedures, equipment limits, or relief hardware
+instructions. A more detailed flammability scenario, domestic rule comparison,
+or specific relief design should be a separately scoped, verified lesson, not
+a condition for finishing these uploads. Verbatim reuse remains unverified.

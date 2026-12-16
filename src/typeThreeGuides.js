@@ -5,6 +5,8 @@ const guide = (practice, setup, prompt, choices, answer, reveal, caution) => Obj
   valid: id => choices.some(([value]) => value === id),
 });
 
+export const OPEN_DRIVE_SEAL_SOURCE = 'https://docs.johnsoncontrols.com/chillers/api/khub/documents/aE_Rwu8R303RZIUNLXeYjQ/content#page=36';
+
 export const TYPE_THREE_GUIDES = Object.freeze({
   'type3-purge': guide('uni-3-3',
     'On a second chiller, pressure inside is lower than room pressure. A small opening appears in the shell.',
@@ -42,7 +44,7 @@ export const TYPE_THREE_GUIDES = Object.freeze({
 export const TYPE_THREE_EXAMPLES = Object.freeze({
   'type3-purge': Object.freeze({
     title: 'When the room pushes in',
-    explanation: 'A chiller runs below room pressure, so air slips in through a worn seal and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
+    explanation: 'This open-drive chiller runs below room pressure. Air enters at the worn seal around the compressor’s drive shaft and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
     takeaway: 'The purge sends the separated liquid back into the chiller and removes the air. Frequent purging is a clue, not a leak location or a measured leak rate.',
   }),
   'type3-recover': Object.freeze({

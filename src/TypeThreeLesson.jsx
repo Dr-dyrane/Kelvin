@@ -2,7 +2,7 @@ import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { OPEN_DRIVE_SEAL_SOURCE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import ChillerLeakReportExample from './ChillerLeakReportExample.jsx';
 import ChillerRetirementExample from './ChillerRetirementExample.jsx';
@@ -79,6 +79,12 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"
         title="Open the R-123 P/T chart" showCount={false} />}
       {item.id === 'type3-freeze' && <ChillerChargeDetail T={T} />}
+      {item.id === 'type3-purge' && <StudyDisclosure T={T} side="bottom" label="Where the drive shaft is sealed">
+        <p className="kelvin-type-body">On an open-drive compressor, the motor is outside the refrigerant casing. Where its shaft passes through the casing, a seal keeps room air apart from the refrigerant.</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>A leak at this seal can admit air if pressure there is below room pressure. Frequent purging is a clue to air entry, not proof that this seal is leaking.</p>
+        <a href={OPEN_DRIVE_SEAL_SOURCE} target="_blank" rel="noreferrer"
+          className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>YORK YT manual: Drive shaft seal</a>
+      </StudyDisclosure>}
       {item.id === 'type3-purge' && <ChillerClassificationExample T={T} />}
       {item.id === 'type3-purge' && <StudyDisclosure T={T} side="bottom" label="Which job does the chiller serve?">
         <section className="kelvin-copy-group" aria-label="Mixed-use chiller worked example">
