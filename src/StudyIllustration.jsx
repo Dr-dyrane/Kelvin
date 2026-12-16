@@ -1,3 +1,4 @@
+import { PressureZerosDrawing } from './PressureZeros.jsx';
 import { SuctionClueDrawing } from './SuctionClues.jsx';
 import { CondenserAirflowDrawing } from './CondenserAirflow.jsx';
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
@@ -773,6 +774,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'pressureZeros': return <PressureZerosDrawing tone={tone} />;
     case 'suctionClues': return <SuctionClueDrawing />;
     case 'condenserAirflow': return <CondenserAirflowDrawing />;
     case 'convection': return <ConvectionPreview />;

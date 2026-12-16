@@ -97,6 +97,27 @@ try {
       await b(heatCard,'Check yourself').tap();
       await b(heatCard,'12°F').tap();
       await heatCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
+      const zero='reel-worksheet-two-pressure-zeros';
+      await page.goto(origin+'/?reel='+zero);
+      const zeroCard=feed.locator('[data-reel-id="'+zero+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,zero);
+      assert.equal(await zeroCard.getByText('0 psig',{exact:true}).count(),1);
+      assert.equal(await zeroCard.getByText('0 psia',{exact:true}).count(),1);
+      await b(zeroCard,'Diagram').tap();
+      const zeroDialog=page.getByRole('dialog',{name:'Pressure starts in two places',exact:true});
+      const zeroChart=zeroDialog.getByRole('region',{name:'Compare the pressure zeros'});
+      await zeroChart.getByText(/the same air reads 0 psig and about 14.7 psia/).waitFor();
+      const vacuum=b(zeroChart,'Perfect vacuum');
+      if(narrow) await vacuum.press('Enter'); else await vacuum.tap();
+      await zeroChart.getByText(/reference point, not an evacuation target/).waitFor();
+      assert.equal(await vacuum.getAttribute('aria-pressed'),'true');
+      await b(zeroChart,'Surrounding air').tap();
+      await zeroChart.getByText(/actual air pressure varies/).waitFor();
+      await b(zeroDialog,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      await b(zeroCard,'Check yourself').tap();
+      await b(zeroCard,'Micron gauge').tap();
+      await zeroCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

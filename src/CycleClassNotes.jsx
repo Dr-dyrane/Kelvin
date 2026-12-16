@@ -6,6 +6,7 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import { CYCLE_CLASS_NOTES } from './cycleClassNotes.js';
 import VesselLines from './VesselLines.jsx';
 import CondenserAirflow from './CondenserAirflow.jsx';
+import PressureZeros from './PressureZeros.jsx';
 import SuctionClues from './SuctionClues.jsx';
 
 const topicsForChapter = {
@@ -51,6 +52,7 @@ export default function CycleClassNotes({ T, chapter, sfx }) {
           <h3 ref={detail} tabIndex={-1} id={titleId} className="sr-only">{topic.title}</h3>
           <p className="kelvin-type-body">{topic.summary}</p>
           {topic.id === 'worksheet-air' && <AirflowExamples T={T} sfx={sfx} />}
+          {topic.id === 'worksheet-gauge' && <PressureZeros T={T} sfx={sfx} />}
           {topic.id === 'receiver' && <VesselLines T={T} sfx={sfx} />}
           <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{topic.example}</p>
           <a href={topic.source[1]} target="_blank" rel="noreferrer"

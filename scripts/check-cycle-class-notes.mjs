@@ -13,7 +13,7 @@ for (const width of [320,390]) {
   if(small){await ctx.setOffline(true);await p.reload();}
   await p.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
   const b=(s,n)=>s.getByRole('button',{name:n,exact:typeof n==='string'});
-  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/],[7,'Worksheet: high head and low suction',/A dirty filter/]]) {
+  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/],[7,'Worksheet: high head and low suction',/A dirty filter/],[8,'Worksheet: pressure references',/PSIG is referenced to nearby air/]]) {
     const name=new RegExp('^Chapter '+chapter+':');
     await b(p,name).first().tap();
     await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
@@ -33,7 +33,7 @@ for (const width of [320,390]) {
       if(small) await accumulator.press('Enter'); else await accumulator.tap();
       await trace.getByRole('list',{name:'Suction line order'}).getByText('Compressor').waitFor();
     }
-    if (chapter===7) {
+    if (title==='Worksheet: high head and low suction') {
       const trace=topic.getByRole('region',{name:'Compare both sides of the condenser'});
       const leave=b(trace,'Leaving air');
       if(small) await leave.press('Enter'); else await leave.tap();
@@ -44,6 +44,12 @@ for (const width of [320,390]) {
       await b(low,'Refrigerant feed').tap();
       await low.getByText(/A restriction can starve the evaporator/).waitFor();
       await trace.waitFor({state:'hidden'});
+    }
+    if (chapter===8) {
+      const trace=topic.getByRole('region',{name:'Compare the pressure zeros'});
+      const vacuum=b(trace,'Perfect vacuum');
+      if(small) await vacuum.press('Space'); else await vacuum.tap();
+      await trace.getByText(/A micron gauge measures very low absolute pressure/).waitFor();
     }
     assert.equal(await topic.getByRole('link').count(),1);
     assert(await topic.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
