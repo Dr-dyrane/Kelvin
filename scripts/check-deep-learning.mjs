@@ -170,6 +170,16 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
         assert.equal(await lesson.getByRole('list',{name:'Worked comparison'}).count(),0);
+        const lead=lesson.getByRole('heading',{name:'Read A2L',exact:true});
+        const key=lesson.getByText('A: toxicity. 2L: flammability.',{exact:true});
+        await key.waitFor();
+        assert(await aboveLessonFold(lead),'The safety heading fits before scrolling');
+        assert(await aboveLessonFold(key),'Both parts of the code are labeled before scrolling');
+        assert(await key.evaluate(el=>{
+          const graphic=el.closest('.kelvin-reading-lead').querySelector('.kelvin-reading-figure');
+          return el.closest('.kelvin-lesson-scroll').scrollTop <= 1
+            && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }),'The distinction precedes the illustration without a tap');
         await click('Compare codes',lesson);
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 2 of 6');
         const comparison=lesson.getByRole('list',{name:'Worked comparison'});
