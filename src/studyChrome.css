@@ -789,3 +789,11 @@
     block-size: var(--kelvin-identity-leading);
   }
 }
+
+/* Class codes scale with text; their empty touch padding does not. */
+@media (width <= 360px) {
+  [data-lab-safety-grid] button {
+    min-block-size: 44px;
+    padding-block: 4px;
+  }
+}

@@ -1,5 +1,5 @@
 import { StudyDisclosure } from './StudyControls.jsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 const STEPS = [
   { short: 'Split', humanTitle: 'Sunlight frees chlorine', label: 'UV splits CFC', simple: 'High above us, strong sunlight breaks a bond in a CFC and releases chlorine.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
@@ -155,7 +155,7 @@ function ChemistryCues({ T, exam }) {
   );
 }
 
-export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
+export default function OzoneStage({ T, lens = 'simple', sfx, chapter, surface }) {
   const [mode, setMode] = useState(() => [10, 12].includes(Number(chapter)) ? 'safety' : 'ozone');
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -165,6 +165,28 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [group, setGroup] = useState(1);
   const stage = useRef(null);
+  const safetyArt = useRef(null);
+  const safetyGrid = useRef(null);
+  const switchToSafety = useRef(false);
+  const labCanvas = surface === 'canvas';
+  useLayoutEffect(() => {
+    if (!switchToSafety.current || mode !== 'safety') return;
+    switchToSafety.current = false;
+    const art = safetyArt.current, grid = safetyGrid.current;
+    const dock = document.querySelector('.kelvin-mobile-dock nav');
+    if (!art || !grid || !dock?.getClientRects().length) return;
+    const header = art.closest('main')?.querySelector(':scope > .kelvin-study-page-header');
+    const safe = parseFloat(getComputedStyle(art).getPropertyValue('--safe-top')) || 0;
+    const topInset = safe + (header?.getBoundingClientRect().height || 0) + 16;
+    const bottom = dock.getBoundingClientRect().top - 8;
+    const artTop = art.getBoundingClientRect().top;
+    const gridBottom = grid.getBoundingClientRect().bottom;
+    // Only follow the explicit mode change when the whole activity fits.
+    if (gridBottom > bottom && gridBottom - artTop <= bottom - topInset) {
+      window.scrollBy({ top: Math.ceil(gridBottom - bottom), behavior: 'instant' });
+      grid.querySelector('button[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
+  }, [mode]);
   const exam = lens === 'exam';
   const canAnimate = visible && pageActive && !reduced && mode === 'ozone';
   const advancing = canAnimate && playing;
@@ -210,7 +232,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
       <div role="group" aria-label="Illustration mode" className="grid grid-cols-2 gap-1.5 min-w-0">
         <button type="button" aria-pressed={mode === 'ozone'} onClick={() => { tap(); setMode('ozone'); }}
           className={control + ' !text-[length:var(--kelvin-size-small)] ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
-        <button type="button" aria-pressed={mode === 'safety'} onClick={() => { tap(); setVisible(false); setReplay(0); setMode('safety'); }}
+        <button type="button" aria-pressed={mode === 'safety'} onClick={() => { tap(); switchToSafety.current = labCanvas && mode !== 'safety'; setVisible(false); setReplay(0); setMode('safety'); }}
           className={control + ' !text-[length:var(--kelvin-size-small)] ' + (mode === 'safety' ? T.C.blue.solid : T.chip)}>{exam ? 'ASHRAE 34' : 'Read a safety label'}</button>
       </div>
       {mode === 'ozone' ? <>
@@ -243,10 +265,10 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
           </div>
         </StudyDisclosure>
       </> : <>
-        <div data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-[22px] ${T.well}`}>
+        <div ref={safetyArt} data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-[22px] ${T.well}`}>
           <FlameCanvas {...{level,T,reduced}} />
         </div>
-        <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications" data-ozone-shown-controls>
+        <div ref={safetyGrid} className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications" data-ozone-shown-controls data-lab-safety-grid={labCanvas || undefined}>
           {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">
             <div className={"kelvin-type-caption mb-1 " + T.sub}>{row}</div>
             <div className="grid grid-cols-4 gap-1">
