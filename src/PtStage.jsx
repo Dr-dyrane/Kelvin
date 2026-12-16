@@ -273,7 +273,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           {lensExam ? 'Find saturation temperature from gauge pressure on the appropriate refrigerant curve.' : 'Like a pressure cooker, higher pressure raises the boiling temperature.'}
         </p>
       </StudyBlockHeading>}
-      {focused ? <div className="kelvin-pt-first-read"><StudyPicker T={T} concise label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /></div> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
+      {focused ? <div className="kelvin-pt-first-read kelvin-pt-fluid-picker"><StudyPicker T={T} concise label="Refrigerant" identities={FLUID_IDENTITIES} value={fluid} onChange={selectFluid} options={fluids.map((f) => [f, f])} /></div> : <div role="group" aria-label="Refrigerant" className="flex flex-wrap gap-1.5">
         {fluids.map((label) => <Choice key={label} T={T} tone={PT_SERIES_TONE[label]} selected={fluid === label} onClick={() => selectFluid(label)}>{label}</Choice>)}
       </div>}
       {blend && (
@@ -282,7 +282,7 @@ export default function PtStage({ T, lens, sfx, tpRows, fig6Rows, chapter, focus
           <Choice T={T} selected={cold} onClick={() => selectRange(true)}>−25° to 8°F</Choice>
         </div>
       )}
-      <div className={'kelvin-pt-first-read min-w-0 overflow-hidden rounded-[24px] p-2 sm:p-3 ' + T.well}>
+      <div className={'kelvin-pt-first-read kelvin-pt-graphic min-w-0 overflow-hidden rounded-[24px] p-2 sm:p-3 ' + T.well}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           {blend
             ? (

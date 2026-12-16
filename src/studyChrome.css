@@ -740,7 +740,18 @@
   @media (width <= 360px) {
     .kelvin-lab-cycle { gap: var(--kelvin-gap-related); }
     .kelvin-lab-cycle .kelvin-cycle-intro { grid-row: 3; }
-    .kelvin-lab-pt.kelvin-study-section { gap: var(--kelvin-gap-related); }
+    .kelvin-lab-pt.kelvin-study-section { gap: min(8px, var(--kelvin-gap-related)); }
+    .kelvin-lab-pt .kelvin-pt-graphic { display: flex; flex-direction: column; }
+    .kelvin-lab-pt .kelvin-pt-graphic > .kelvin-pt-plot { order: -1; }
     .kelvin-lab-pt > .kelvin-pt-first-read { order: -1; }
+  }
+}
+
+/* Keep the Lab refrigerant picker at least 44px without doubling it
+   with text scaling. The unlayered rules override generic picker utilities. */
+@media (width <= 360px) {
+  .kelvin-lab-pt .kelvin-pt-fluid-picker > button[aria-haspopup="dialog"] {
+    min-block-size: 44px;
+    padding-block: 4px;
   }
 }

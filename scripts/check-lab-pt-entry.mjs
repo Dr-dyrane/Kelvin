@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const narrowZoom = Number(process.env.KELVIN_LAB_PT_ZOOM ?? 150);
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 try {
@@ -9,10 +10,15 @@ try {
   const page = await context.newPage();page.setDefaultTimeout(6500);
   if (process.env.TINT) await page.addInitScript(() => localStorage.setItem('kelvin_theme_v41','"tinted"'));
   await page.goto(process.env.KELVIN_TEST_URL ?? 'http://localhost:4173');
-  await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:150% !important;':''}}`});
+  if (width===320 && process.env.KELVIN_LAB_PT_OFFLINE) {
+   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+   await context.setOffline(true);
+   await page.reload();
+  }
+  await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?`font-size:${narrowZoom}% !important;`:''}}`});
   const button = (scope,name)=>scope.getByRole('button',{name,exact:typeof name==='string'});
   const lab=page.locator('main[data-kelvin-tab=lab]');
-  await button(page,'Lab').tap();
+  await page.locator('#kelvin-path-lab').tap();
   const plot=lab.getByRole('img',{name:'R-32 pressure–temperature practice curve',exact:true});
   await plot.waitFor();
   await page.evaluate(()=>document.fonts.ready);
@@ -27,9 +33,9 @@ try {
   assert(curveTop>=0&&curveBottom<=dockTop+1,'Entire R-32 curve and axes should be above the dock');
   assert.equal(await lab.getByRole('slider').getAttribute('aria-valuetext'),'45.0 degrees Fahrenheit, 133.1 psig');
   const fd=button(lab,'Refrigerant');
-  assert(await fd.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('nav[aria-label="Kelvin tabs"]').getBoundingClientRect().top));
+  assert(await fd.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.bottom<=document.querySelector('nav[aria-label="Kelvin tabs"]').getBoundingClientRect().top;}));
   await button(lab,'Choose a lab').focus();
-  await fd.evaluate(el => el.click());
+  await fd.tap();
   const gas=page.getByRole('dialog',{name:'Refrigerant',exact:true});
   await gas.waitFor();
   await button(gas,/^R-454B(?:\s|$)/).tap();
@@ -56,7 +62,7 @@ try {
    assert.notEqual(await lab.getByRole('slider').getAttribute('aria-valuetext'),'45.0 degrees Fahrenheit, 133.1 psig');
   } finally {await input.detach();}
   await button(lab,'Back to Path').press('Enter');await page.waitForFunction(()=>document.activeElement?.id==='kelvin-path-lab');
-  await button(page,'Lab').tap();
+  await page.locator('#kelvin-path-lab').tap();
   await button(lab,'Refrigerant').tap();
   await button(gas,/^R-454B(?:\s|$)/).tap();
   await button(lab,'−25° to 8°F').tap();
@@ -76,7 +82,7 @@ try {
   await button(reference,/^Close/).tap();
   const dock = page.getByRole('navigation',{name:'Kelvin tabs'});
   await button(dock,'Path').tap();
-  await button(page,'Lab').tap();
+  await page.locator('#kelvin-path-lab').tap();
   const blend = lab.getByRole('img',{name:'R-454B pressure–temperature practice curve',exact:true});
   await blend.waitFor();
   assert.equal(await lab.getByRole('slider').getAttribute('aria-valuetext'),reading);
