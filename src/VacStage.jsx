@@ -21,7 +21,7 @@ function pressure(sample, seconds) {
   return 460 + 492 * seconds;
 }
 
-export default function VacStage({ T, lens, sfx }) {
+export default function VacStage({ T, lens, sfx, chapter, focused, surface: placement }) {
   const [sample, setSample] = useState(1);
   const [closed, setClosed] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -33,6 +33,7 @@ export default function VacStage({ T, lens, sfx }) {
   const rigLabel = useId();
   const fillId = useId();
   const exam = lens === 'exam';
+  const labLead = focused && placement === 'canvas' && chapter == null;
   const completed = seconds >= DURATION;
   const microns = Math.round(pressure(sample, seconds));
   const solution = LESSONS[sample];
@@ -94,7 +95,8 @@ export default function VacStage({ T, lens, sfx }) {
 
   return (
     <section aria-label="Standing vacuum simulator" className="kelvin-study-flow">
-      <p className={"kelvin-type-callout " + T.sub}>{exam ? 'Isolate the system and watch the micron gauge.' : 'Turn the valve. Then watch what the line does.'}</p>
+      <p className={"kelvin-type-callout " + T.sub}>{labLead ? (exam ? 'Close the isolation valve.' : 'Turn the valve to start.')
+        : exam ? 'Isolate the system and watch the micron gauge.' : 'Turn the valve. Then watch what the line does.'}</p>
       <div data-study-art-light data-illustration-light="cool" style={{ '--kelvin-light-x': closed ? '80%' : '29%', '--kelvin-light-y': '21%' }}
         className={'min-w-0 rounded-[22px] pb-2 ' + T.well}>
         <div className="relative min-w-0">
@@ -147,10 +149,10 @@ export default function VacStage({ T, lens, sfx }) {
             }}
             onLostPointerCapture={() => { pointer.current = null; setDrag(0); }}
             onPointerCancel={() => { pointer.current = null; setDrag(0); moved.current = true; }}
-            className="group absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-pan-y touch-pinch-zoom place-items-center rounded-full"
+            className="group absolute grid size-[44px] -translate-x-1/2 -translate-y-1/2 touch-pan-y touch-pinch-zoom place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ left: VALVE.x / 3.6 + '%', top: VALVE.y / 1.5 + '%' }}>
             <span aria-hidden="true" className={'pointer-events-none grid size-[40px] place-items-center rounded-full shadow-md kelvin-motion-control motion-safe:group-active:scale-95 ' + (closed ? T.C.amber.solid : T.C.blue.solid)}>
-              <svg viewBox="0 0 32 32" aria-hidden="true" className={'h-7 w-7 ' + (drag === 0 ? 'kelvin-motion-mechanism' : '')}
+              <svg viewBox="0 0 32 32" aria-hidden="true" className={'size-[28px] ' + (drag === 0 ? 'kelvin-motion-mechanism' : '')}
                 style={{ transform: 'rotate(' + valveAngle + 'deg)' }}>
                 <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5"/>
                 <path d="M6.5 16h19" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
