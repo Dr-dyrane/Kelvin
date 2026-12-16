@@ -28,6 +28,7 @@ const SOURCES = {
   classroomPt: ['https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf', 'Arkema: R-22 saturation chart'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
+  sds: ['https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4', 'OSHA · Safety Data Sheets, Section 8'],
   equipmentTest: ['https://www.carrier.com/commercial/en/ae/media/10224_IOM_05_2018_30XB_250_1700_tcm478-51331.pdf#page=6', 'Carrier · Equipment test-pressure limits'],
   signs: ['https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', 'Danfoss: Refrigeration fault diagnosis'],
   snap: ['https://www.epa.gov/snap/about-snap-review', 'EPA · How SNAP listings work'],
@@ -223,6 +224,10 @@ const cases = [
   item(15, 'Vacuum & Safety', 'Two different models use the same refrigerant and share one P/T chart. The crew wants to copy the first unit’s low-side leak-test pressure to the second. What should determine the allowable test pressure for the second unit?',
     ['The second unit’s model instructions and equipment rating for that side.', 'The saturation pressure shown for that refrigerant.', 'The top number on the manifold gauge.', 'The first unit’s test pressure, since the refrigerant matches.'],
     'A P/T chart pairs saturation pressure and temperature for a refrigerant. It does not rate the equipment. Verify the applicable test pressure in the instructions and on the nameplate for the model and side being tested.', 'equipmentTest', 'Two different models use the same refrigerant'),
+
+  item(15, 'Vacuum & Safety', 'In a shop orientation, a trainee has identified the refrigerant on the cylinder. Which reference explains exposure limits and recommended personal protective measures for that product?',
+    ['Section 8 of the product’s Safety Data Sheet.', 'The refrigerant’s pressure–temperature chart.', 'The cylinder tare stamp.', 'The equipment’s allowable test-pressure label.'],
+    'Section 8 of the product’s Safety Data Sheet (SDS) covers exposure limits, ways to control exposure, and protective measures. The chart, weight stamp, and equipment label answer different questions.', 'sds', 'exposure limits and recommended personal protective measures'),
 
 ];
 

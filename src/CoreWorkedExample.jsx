@@ -128,6 +128,12 @@ function LeakLocationExample({ T, lens }) {
     <p className={`kelvin-type-callout ${T.sub}`}>A P/T chart gives saturation pressure, not a safe test limit. Verify the limit for the side being tested on the equipment label and in the manufacturer’s instructions. If the label is unreadable, use the exact model’s instructions before proceeding.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified" target="_blank" rel="noreferrer">EPA leak inspection guidance</a>
+    <StudyDisclosure T={T} side="bottom" label="Find chemical safety information">
+      <p className="kelvin-type-body">Once you know which product you have, use Section 8 of its Safety Data Sheet (SDS) to find exposure limits, ways to control exposure, and recommended protective measures.</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>For example, check the SDS to learn what it recommends for eye protection. The nameplate identifies the refrigerant; a P/T chart relates pressure to temperature. Neither gives that recommendation.</p>
+      <a href="https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4" target="_blank" rel="noreferrer"
+        className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>OSHA guide to SDS Section 8</a>
+    </StudyDisclosure>
   </section>;
 }
 

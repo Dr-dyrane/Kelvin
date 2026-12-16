@@ -15,7 +15,10 @@ const snap = process.env.KELVIN_REFERENCE_BATCH === '7';
 const equipmentTest = process.env.KELVIN_REFERENCE_BATCH === '8';
 const oilFoam = process.env.KELVIN_REFERENCE_BATCH === '9';
 const outlet = process.env.KELVIN_REFERENCE_BATCH === '10';
-const cases = outlet
+const sds = process.env.KELVIN_REFERENCE_BATCH === '11';
+const cases = sds
+  ? [CORE_CASES.find(q => q.id === 'core-case-62')]
+  : outlet
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-i-recovery-outlet')]
   : oilFoam
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-startup-foam')]
@@ -36,7 +39,9 @@ const cases = outlet
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = outlet
+const phrases = sds
+  ? ['exposure limits and recommended personal protective measures']
+  : outlet
   ? ['the outlet hose is pinched']
   : oilFoam
   ? ['oil mixture foams']
@@ -138,6 +143,23 @@ try {
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        }
+        if (sds) {
+          await button(drills,'Open Chapter 15').tap();
+          const lesson = page.getByRole('dialog',{name:/^Chapter 15:/});
+          await button(lesson,'Vacuum trends').tap();
+          await button(lesson,'Locate the leak').tap();
+          const opener = button(lesson,'Find chemical safety information');
+          await opener.press('Enter');
+          const example = page.getByRole('dialog',{name:'Find chemical safety information',exact:true});
+          await example.getByText(/Section 8 of its Safety Data Sheet/).waitFor();
+          assert.equal(await example.getByRole('link').getAttribute('href'),source.url);
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Find chemical safety information');
+          await button(lesson,'Save and close').tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 15');
         }
         if (equipmentTest) {
           await button(drills,'Open Chapter 15').tap();

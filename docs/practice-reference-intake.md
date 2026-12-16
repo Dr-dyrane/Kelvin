@@ -94,3 +94,9 @@ worked lesson uses a closed receiving-cylinder inlet. Neither proves air
 is in the cylinder or that recovery is complete. See the [Appion G5Twin
 manual, p. 19](https://appiontools.com/content/G5Twin_Manual.pdf#page=19).
 This is not a restart procedure; existing exam questions are unchanged.
+
+Core now adds an original reference-selection drill: a refrigerant's product
+Safety Data Sheet (Section 8), not its nameplate or P/T chart, supplies exposure
+controls and recommended protection information. Chapter 15 gives an in-app
+worked example; [OSHA's SDS brief](https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4)
+is optional. This is not a recommendation for specific PPE.
