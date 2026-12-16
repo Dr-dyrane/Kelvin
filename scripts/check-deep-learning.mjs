@@ -286,7 +286,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
         await click('Compare the jobs',lesson);
-        const reuse=lesson.getByText('Recycle for the same owner. Reclaim before resale.');
+        const reuse=lesson.getByRole('heading',{name:'Same owner: recycle. Resale: reclaim.'});
         await reuse.waitFor();
         assert(await aboveLessonFold(reuse),'The reuse rule is visible before scrolling');
         await click('See the different-owner example',lesson);
@@ -294,14 +294,15 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await fit(native(),'Chapter 14 different-owner case');
         await close(native());
         await click('Equipment label',lesson);
-        const label=lesson.getByText('The certification label must cover the appliance category.');
+        const label=lesson.getByRole('heading',{name:'Check the appliance category.'});
         await label.waitFor();
         assert(await aboveLessonFold(label),'The label clue is visible before scrolling');
         await click('Disposal record',lesson);
-        const rule=lesson.getByText(/over 5 lb and under 50 lb/);
+        const rule=lesson.getByRole('heading',{name:/over 5 lb and under 50 lb/});
         await rule.waitFor();
         assert(await aboveLessonFold(rule),'The disposal rule is visible before scrolling');
         await lesson.getByText(/month’s R-22 total/).waitFor();
+        await lesson.getByText('Keep the disposal record for 3 years.').waitFor();
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 4 of 7');
         assert.equal(await button('Check your equipment answer',lesson).count(),0);
         await close(lesson,'Save and close');

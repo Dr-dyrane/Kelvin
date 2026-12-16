@@ -154,8 +154,7 @@ export function FocusedRecoveryExample({ T, page }) {
   if (page === 2) return <RecoveryLabelExample T={T} />;
   if (page === 3) return <DisposalRecordExample T={T} />;
   return <section aria-label="Recover, recycle, reclaim" className="kelvin-study-flow min-w-0">
-    <h2 className="kelvin-type-title kelvin-weight-medium">Recover, recycle, reclaim</h2>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Recycle for the same owner. Reclaim before resale.</p>
+    <h2 className="kelvin-type-headline">Same owner: recycle. Resale: reclaim.</h2>
     <dl className="kelvin-copy-group kelvin-type-callout">
       <div><dt className="kelvin-weight-medium">Recover</dt><dd className={T.sub}>Collect it. This alone doesn’t clean it.</dd></div>
       <div><dt className="kelvin-weight-medium">Recycle</dt><dd className={T.sub}>Clean it for the same owner’s equipment, even at another site.</dd></div>
@@ -171,8 +170,7 @@ export function FocusedRecoveryExample({ T, page }) {
 
 function RecoveryLabelExample({ T }) {
   return <section aria-label="Read past the logo" className="kelvin-study-flow min-w-0">
-    <h2 className="kelvin-type-title kelvin-weight-medium">Read past the logo</h2>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>The certification label must cover the appliance category.</p>
+    <h2 className="kelvin-type-headline">Check the appliance category.</h2>
     <p className={`kelvin-type-callout ${T.sub}`}>Two recovery machines are on the bench. One has only an electrical safety mark. The other has an AHRI or UL label naming EPA recovery requirements and the appliance category.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>The logo alone doesn’t prove coverage. Neither does your Section 608 card.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
@@ -191,8 +189,8 @@ export function RecoveryLabelRecall({ T }) {
 
 function DisposalRecordExample({ T }) {
   return <section aria-label="What goes in the disposal record?" className="kelvin-study-flow min-w-0">
-    <h2 className="kelvin-type-title kelvin-weight-medium">What goes in the disposal record?</h2>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Use the full charge: over 5 lb and under 50 lb. Keep the record for 3 years.</p>
+    <h2 className="kelvin-type-headline">Full charge: over 5 lb and under 50 lb.</h2>
+    <p className={`kelvin-type-callout ${T.sub}`}>Keep the disposal record for 3 years.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>A unit holds 12 lb when full. You recover 8 lb of R-22 before disposal.</p>
     <dl className="kelvin-type-callout space-y-2">
       <div><dt className="kelvin-weight-medium">At the job</dt><dd className={T.sub}>Company, unit location, recovery date and refrigerant type.</dd></div>
