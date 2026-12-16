@@ -77,7 +77,7 @@ function ReelShortcut({ label, icon: Icon, buttonRef, filled, className = '', ..
   </button>;
 }
 
-function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
+function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks, onDismissUnavailable }) {
   const [check, setCheck] = useState(() => checks.current.get(beat.id) ?? null);
   const quiz = check !== null;
   const pick = check?.pick ?? null;
@@ -147,7 +147,14 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
     <ReelShortcut label={saved ? 'Unsave reel' : 'Save reel'} icon={Bookmark} filled={saved} onClick={onSave} />
     {worksheet && <ReelShortcut label="Share reel" icon={Share2} buttonRef={shareOpener} onClick={shareReel} />}
   </div>;
-  return <article tabIndex={-1} data-reel-id={beat.id} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
+  return <article tabIndex={-1} data-reel-id={beat.id} aria-describedby={onDismissUnavailable ? 'kelvin-worksheet-unavailable' : undefined} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
+    {onDismissUnavailable && <div className={`flex min-w-0 items-center justify-between gap-2 rounded-2xl p-2 ${T.well}`}>
+      <p id="kelvin-worksheet-unavailable" role="status" className={`kelvin-type-caption min-w-0 wrap-anywhere ${T.sub}`}>Reel unavailable. Class worksheets are below.</p>
+      <NavigationButton direction="close" label="Dismiss unavailable Reel notice" onClick={event => {
+        event.currentTarget.closest('article')?.focus({ preventScroll:true });
+        onDismissUnavailable();
+      }} />
+    </div>}
     {worksheet && <span role="status" className="sr-only">{shareStatus}</span>}
     {worksheet && <ChoiceSheet T={T} open={Boolean(manualShareLink)} label="Share reel" side="bottom"
       onClose={() => setManualShareLink('')} returnFocusRef={shareOpener}>
@@ -202,7 +209,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
 }
 
 export default function ReelFeed({ feed, compact, scrollRef, searchJump, shareJump, overlayOpen, filter, onFilter, T, lens, sfx, savedBeats,
-  onSave, onManual, solvedGates, onSolve, checks }) {
+  onSave, onManual, solvedGates, onSolve, checks, onDismissUnavailable }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
   const browseReels = useRef(null);
@@ -347,9 +354,10 @@ export default function ReelFeed({ feed, compact, scrollRef, searchJump, shareJu
         <h2 className={titleClass}>No saved reels yet</h2>
         <button ref={browseReels} type="button" onClick={() => { restoreReelFocus.current = true; onFilter('All'); }} className={`${pill} kelvin-story-action ${T.primary}`}>Browse all reels</button>
       </div>}
-      {feed.map(entry => entry.type === 'gate'
+      {feed.map((entry,index) => entry.type === 'gate'
         ? <ReelGate key={entry.gateId} entry={entry} lens={lens} T={T} sfx={sfx} selected={solvedGates[entry.gateId]} onChoose={index => onSolve(entry.gateId, index)} />
         : <ReelCard key={entry.beat.id} beat={entry.beat} checks={checks} T={T} lens={lens} sfx={sfx} saved={savedBeats.includes(entry.beat.id)}
+          onDismissUnavailable={index === 0 && filter === 'Worksheet' ? onDismissUnavailable : undefined}
           onSave={() => {
             if (filter === 'Saved') restoreReelFocus.current = true;
             onSave(entry.beat.id);

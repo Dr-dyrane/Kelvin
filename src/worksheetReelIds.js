@@ -9,3 +9,13 @@ const sequence = [
 export const WORKSHEET_REEL_IDS = Object.freeze(sequence.map(slug => 'reel-worksheet-' + slug));
 export const isWorksheetReel = id => WORKSHEET_REEL_IDS.includes(id);
 export const worksheetReelCount = WORKSHEET_REEL_TUPLES.length;
+
+// Only Kelvin worksheet links use this namespace. Leave other query
+// values alone, and fall back to the collection when an old card is gone.
+export function worksheetReelEntry(search) {
+  const params = new URLSearchParams(search);
+  const requested = params.get('reel');
+  const id = isWorksheetReel(requested) ? requested : null;
+  const unavailable = id === null && Boolean(requested?.startsWith('reel-worksheet-'));
+  return { collection: params.get('reels') === 'worksheet' || unavailable, id, unavailable };
+}

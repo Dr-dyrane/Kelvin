@@ -5,7 +5,7 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { REFRIGERANTS } from '../src/refrigerants.js';
 import { studySection, STUDY_TABS } from '../src/studyNavigation.js';
 import { illustrationFor } from '../src/illustrationCatalog.js';
-import { WORKSHEET_REEL_IDS } from '../src/worksheetReelIds.js';
+import { WORKSHEET_REEL_IDS, worksheetReelEntry } from '../src/worksheetReelIds.js';
 import { REEL_REINFORCEMENT } from '../src/reelLessons.js';
 import { selectStudyProgress, selectReelFeed, selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { finishLesson, lessonStatus, readyForReview, reviewLesson } from '../src/lessonProgress.js';
@@ -103,4 +103,13 @@ test('Worksheet filter contains all 15 ordered cards with original checks and no
   assert.equal(worksheet.length, 15);
   assert.deepEqual(worksheet.map(entry => entry.beat.id), WORKSHEET_REEL_IDS);
   assert(worksheet.every(entry => entry.type === 'beat' && entry.beat.qOpts.length === 3));
+});
+
+test('only unavailable links in the worksheet namespace fall back to the collection', () => {
+  const first = WORKSHEET_REEL_IDS[0];
+  assert.deepEqual(worksheetReelEntry('?reel='+first),{collection:false,id:first,unavailable:false});
+  assert.deepEqual(worksheetReelEntry('?reels=worksheet'),{collection:true,id:null,unavailable:false});
+  assert.deepEqual(worksheetReelEntry('?reel=reel-worksheet-retired'),{collection:true,id:null,unavailable:true});
+  assert.deepEqual(worksheetReelEntry('?reel=other'),{collection:false,id:null,unavailable:false});
+  assert.deepEqual(worksheetReelEntry('?utm_source=class'),{collection:false,id:null,unavailable:false});
 });

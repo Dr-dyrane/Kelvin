@@ -1,4 +1,4 @@
-import { isWorksheetReel } from './worksheetReelIds.js';
+import { WORKSHEET_REEL_IDS, worksheetReelEntry } from './worksheetReelIds.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { typeReviewTarget } from './typeReviewTargets.js';
 import { selectTargetedReview } from './targetedReview.js';
@@ -152,12 +152,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const reelScrollRef = useRef(null);
   const savedReelsFocus = useRef(false);
-  const worksheetEntry = useRef((() => {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('reel');
-    return { collection: params.get('reels') === 'worksheet', id: isWorksheetReel(id) ? id : null };
-  })());
-  const reelSearchJump = useRef(worksheetEntry.current.id);
+  const worksheetEntry = useRef(worksheetReelEntry(window.location.search));
+  const [unavailableWorksheet, setUnavailableWorksheet] = useState(worksheetEntry.current.unavailable);
+  const reelSearchJump = useRef(worksheetEntry.current.id ?? (worksheetEntry.current.unavailable ? WORKSHEET_REEL_IDS[0] : null));
   const reelShareJump = useRef(worksheetEntry.current.id);
   const pathAction = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -281,7 +278,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       clean.searchParams.delete('reel');
       url = clean.href;
     }
-    worksheetEntry.current = { collection:false, id:null };
+    worksheetEntry.current = { collection:false, id:null, unavailable:false };
     basicsEntry.current = false;
     quickEntry.current = false;
     if (startOnPath || !incomingReview) navigateTab(startOnPath ? 'path' : 'reel', { top: true });
@@ -672,6 +669,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (filter === reelFilter) return;
     sfx.tap();
     setReelFilter(filter);
+    setUnavailableWorksheet(false);
     reelScrollRef.current?.scrollTo(0, 0);
   }
   function openCompare() { sfx.tap(); setCompareOpen(true); }
@@ -989,6 +987,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {tab === 'reel' && (
           <PageFrame tab="reel">
             <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} searchJump={reelSearchJump} shareJump={reelShareJump} overlayOpen={anyModal} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
+              onDismissUnavailable={unavailableWorksheet ? () => setUnavailableWorksheet(false) : undefined}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}
