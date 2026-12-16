@@ -10,21 +10,22 @@ import { NavigationButton } from './SheetNavigation.jsx';
 import { CoreRefrigerationBridge } from './RefrigerationFoundations.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 
-export function LessonReading({ chapter, beat, lens, T, visual = true, bridge = true, leadTitle }) {
+export function LessonReading({ chapter, beat, lens, T, visual = true, bridge = true, leadTitle, leadHook }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <ReadingLead key={narration} title={leadTitle ?? title} compact={Boolean(leadTitle)} hook={hook} chapter={chapter} narration={narration} T={T}>
+    <ReadingLead key={narration} title={leadTitle ?? title} compact={Boolean(leadTitle)} hook={leadHook ?? hook} hookFirst={Boolean(leadHook)} chapter={chapter} narration={narration} T={T}>
       {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
     </ReadingLead>
     {bridge && <CoreRefrigerationBridge beatId={beat.id} T={T} />}
   </section>;
 }
 
-function ReadingLead({ title, hook, chapter, narration, T, compact, children }) {
+function ReadingLead({ title, hook, chapter, narration, T, compact, hookFirst, children }) {
   const [caption, setCaption] = useState(null);
   return <header className="kelvin-reading-lead kelvin-copy-group">
     <h2 className={compact ? "kelvin-type-headline" : "kelvin-type-title kelvin-weight-medium"}>{title}</h2>
+    {hookFirst && <p className="kelvin-type-body">{hook}</p>}
     <div className="kelvin-reading-meta">
       <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
       <StudyNarration id={narration} T={T} label="Read aloud" onCaption={setCaption} control={({ active, text, toggle }) =>
@@ -35,7 +36,7 @@ function ReadingLead({ title, hook, chapter, narration, T, compact, children }) 
       } />
     </div>
     {children}
-    <p className="kelvin-type-body">{hook}</p>
+    {!hookFirst && <p className="kelvin-type-body">{hook}</p>}
     {caption && <p className={`kelvin-type-caption ${T.sub}`}>{caption}</p>}
     {chapter.aimNote && <p className={`kelvin-type-caption ${T.sub}`}>Manual context · Not tested on the 608 exam</p>}
   </header>;

@@ -215,6 +215,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
         assert.equal(await lesson.getByRole('region',{name:'Why the mix can change'}).count(),0);
+        const blendLead=lesson.getByRole('heading',{name:'A blend can boil over a range',exact:true});
+        const samePressure=lesson.getByText('Same pressure throughout.',{exact:true});
+        await samePressure.waitFor();
+        assert(await aboveLessonFold(blendLead),'The blend result is readable before scrolling');
+        assert(await aboveLessonFold(samePressure),'The same-pressure distinction is readable before scrolling');
+        assert(await samePressure.evaluate(el=>{
+          const reading=el.closest('.kelvin-reading-lead');
+          const graphic=reading.querySelector('.kelvin-reading-figure');
+          return el.closest('.kelvin-lesson-scroll').scrollTop <= 1
+            && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }),'Required explanation precedes the illustration without a tap');
         await click('Why mixes change',lesson);
         const blend=lesson.getByRole('region',{name:'Why the mix can change'});
         await blend.getByText(/removing only vapor can change the mix left behind/i).waitFor();

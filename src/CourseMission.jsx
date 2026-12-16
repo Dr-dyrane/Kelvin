@@ -166,7 +166,8 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
               </section>
               : <div className="kelvin-course-intro">
                 <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'}
-                  leadTitle={chapter.id === 'ch5' && lens !== 'exam' ? 'Cooling moves heat out' : undefined} />
+                  leadTitle={lens !== 'exam' ? ({ ch5: 'Cooling moves heat out', ch11: 'A blend can boil over a range' })[chapter.id] : undefined}
+                  leadHook={isBlend && lens !== 'exam' ? 'Same pressure throughout.' : undefined} />
                 {isOzone && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
                   <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
                 </StudyDisclosure>}
