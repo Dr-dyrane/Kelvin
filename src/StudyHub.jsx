@@ -246,12 +246,26 @@ function StudyBackup({ T, backup, setBackup }) {
   const upload = useRef(null);
   const actionHeading = useRef(null);
   const backupOptions = useRef(null);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(null);
+  const errorRef = useRef(null);
+  const report = (message, error = false) => setStatus({ message, error });
+  useEffect(() => {
+    const error = status?.error && errorRef.current;
+    const pane = error?.closest?.('[data-kelvin-sheet-scroll]');
+    if (!error) return;
+    error.focus({ preventScroll: true });
+    if (pane) {
+      const target = error.getBoundingClientRect(), frame = pane.getBoundingClientRect();
+      if (target.top < frame.top || target.bottom > frame.bottom) {
+        pane.scrollTop += target.top - frame.top - 8;
+      }
+    }
+  }, [status]);
   const confirmed = useRef(false);
   useEffect(() => {
     if (backup) actionHeading.current?.focus({ preventScroll: true });
     else if (confirmed.current) {
-      setStatus('');
+      setStatus(null);
       backupOptions.current?.querySelector('[data-identity-action=choose-backup]')?.focus({ preventScroll: true });
     }
     confirmed.current = Boolean(backup);
@@ -262,21 +276,21 @@ function StudyBackup({ T, backup, setBackup }) {
       const link = Object.assign(document.createElement('a'), { href: url, download: 'kelvin-study-backup.json' });
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setStatus('Backup downloaded. Keep the file somewhere you can find it.');
-    } catch { setStatus('Kelvin couldn’t create a backup on this device.'); }
+      report('Backup downloaded. Keep the file somewhere you can find it.');
+    } catch { report('Kelvin couldn’t create a backup on this device.', true); }
   }
   async function preview(file) {
     if (!file) return;
-    setBackup(null); setStatus('');
+    setBackup(null); setStatus(null);
     try {
       if (file.size > 350000) throw new Error('That file is too large to be a Kelvin backup.');
       const records = inspectStudyBackup(await file.text());
       if (upload.current?.isConnected) setBackup(records);
-    } catch (error) { setStatus(error.message); }
+    } catch (error) { report(error.message, true); }
   }
   function apply() {
     try { restoreStudyBackup(localStorage, backup); location.reload(); }
-    catch { setStatus('Restore failed. Your previous data was kept where possible.'); }
+    catch { report('Restore failed. Your previous data was kept where possible.', true); }
   }
   return <PhasePane phase={backup ? 'confirm' : 'options'} fadeOnly>
     <section className="min-w-0 space-y-3">
@@ -293,7 +307,9 @@ function StudyBackup({ T, backup, setBackup }) {
         </div>
       </>}
       <input ref={upload} type="file" hidden accept=".json,application/json" onChange={event => { preview(event.target.files?.[0]); event.target.value = ''; }} />
-      <p role="status" className="kelvin-type-caption">{status}</p>
+      {status?.error
+        ? <p ref={errorRef} tabIndex={-1} role="alert" className={`kelvin-type-caption rounded-xl p-2 focus-visible:outline-2 ${T.C.red.soft}`}>{status.message}</p>
+        : <p role="status" className="kelvin-type-caption">{status?.message}</p>}
     </section>
   </PhasePane>;
 }
