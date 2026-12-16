@@ -763,3 +763,29 @@
   .kelvin-chart-lookup > button[aria-haspopup="dialog"] { inline-size: 44px; block-size: 44px; min-block-size: 44px; }
   .kelvin-chart-lookup .kelvin-chart-field { padding-inline: 8px 2px; gap: 6px; }
 }
+
+/* Let Chart text scale independently of the decorative gaps and orbs. */
+@media (width <= 360px) {
+  .kelvin-chart-directory > .kelvin-study-page-header {
+    gap: 8px;
+    margin-block-end: min(var(--kelvin-gap-related), 10px);
+  }
+  .kelvin-chart-directory .kelvin-study-page-header .kelvin-study-tool,
+  .kelvin-chart-directory .kelvin-chart-secondary .kelvin-study-tool {
+    min-inline-size: 44px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .kelvin-chart-secondary { gap: 0 4px; }
+  .kelvin-chart-directory .kelvin-identity-row {
+    --kelvin-identity-leading: min(2.25rem, 36px);
+    --kelvin-identity-padding: min(.875rem, 14px);
+    --kelvin-identity-gap: min(.625rem, 10px);
+    min-block-size: max(44px, min(4rem, 64px));
+    padding-block: min(.5rem, 8px);
+  }
+  .kelvin-chart-directory .kelvin-identity-row > .kelvin-identity-orb {
+    inline-size: var(--kelvin-identity-leading);
+    block-size: var(--kelvin-identity-leading);
+  }
+}
