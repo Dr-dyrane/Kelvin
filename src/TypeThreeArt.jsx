@@ -74,17 +74,18 @@ function Freeze({ shown, ids, staticPreview }) {
   </>;
 }
 
-function Warm({ shown, ids }) {
+function Warm({ shown, ids, staticPreview }) {
   return <>
     <Vessel x="42" y="55" width="231" height="52" />
     <path d="M225 55V38" fill="none" stroke={ink} strokeWidth="2" />
     <circle cx="225" cy="24" r="17" fill={blue} fillOpacity=".16" stroke={ink} strokeOpacity=".65" strokeWidth="2" />
     <path d="M216 27l3-8m7-3 7 4" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+    {staticPreview && <path d="M225 28l-7-4" fill="none" stroke={ink} strokeOpacity=".65" strokeWidth="2" strokeDasharray="2 2" />}
     <path d={shown ? 'M225 28l7-9' : 'M225 28l-7-4'} stroke={shown ? amber : ink} strokeWidth="2.6" strokeLinecap="round" />
     <Label x="146" y="85">Chiller shell</Label>
     {shown && <>
-      {[92, 129, 166].map(x => <PipeArrow key={x} id={ids.amber} color={amber} path={`M${x} 121v-13`} />)}
-      <Label x="95" y="33" color={amber}>Pressure rises</Label>
+      {!staticPreview && [92, 129, 166].map(x => <PipeArrow key={x} id={ids.amber} color={amber} path={`M${x} 121v-13`} />)}
+      <Label x="95" y="33" color={amber}>{staticPreview ? 'Pressure can rise' : 'Pressure rises'}</Label>
     </>}
   </>;
 }

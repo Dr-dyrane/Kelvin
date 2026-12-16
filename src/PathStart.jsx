@@ -16,7 +16,7 @@ const TYPE_PREVIEW_ART = {
 
 export function PathChapterArt({ T, chapter, type = false }) {
   const image = type ? TYPE_PREVIEW_ART[chapter.id] : MISSION_ILLUSTRATION[chapter.id] ?? 'c2_2';
-  const chillerPreview = type && ['type3-purge', 'type3-oil', 'type3-recover', 'type3-freeze'].includes(chapter.id);
+  const chillerPreview = type && ['type3-purge', 'type3-oil', 'type3-recover', 'type3-freeze', 'type3-warm'].includes(chapter.id);
   return <span className="kelvin-path-story-art" aria-hidden="true">
     {type && chapter.id === 'small-recover' ? <TypeVisual domain="type1" variant="recovery" preview />
       : type && chapter.id === 'small-access' ? <AccessFittingArt closed preview /> : chillerPreview ? <TypeThreeArt lessonId={chapter.id} shown={chapter.id !== 'type3-recover'} staticPreview /> : image ? <StudyIllustration id={image} decorative />

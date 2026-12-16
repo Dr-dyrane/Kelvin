@@ -1128,6 +1128,36 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeThreeWarmPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type III',track);
+      const stop=page.locator('[data-path-stop="type3-warm"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Chiller shell','Pressure can rise']);
+      assert.equal(await art.locator('animateMotion,.kelvin-mission-reveal,path[marker-end]').count(),0);
+      assert.equal(await art.locator('path[stroke-dasharray]').count(),1);
+      assert(await art.evaluate(svg=>{
+        const label=[...svg.querySelectorAll('text')].find(el=>el.textContent==='Pressure can rise').getBBox();
+        const gauge=svg.querySelector('circle').getBBox();
+        return label.x>=0 && label.y>=0 && label.x+label.width<gauge.x;
+      }));
+      await button(/^Type III lesson \d+: A test can make things worse/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const example=lesson.getByRole('region',{name:'Use the chiller’s own limit'});
+      await example.getByText(/method and limit for this exact model/).waitFor();
+      await example.getByText(/Never use this drawing as a test setup/).waitFor();
+      assert.equal(await example.locator('svg animateMotion').count(),3);
+      await button('The maker’s approved controlled heating method',lesson).press('Enter');
+      await lesson.getByRole('status').getByText('Right. Use the maker’s approved method.',{exact:true}).waitFor();
+      assert(await lesson.getByRole('status').evaluate(el=>el===document.activeElement));
+      await button('Predict again',lesson).tap();
+      await fit(lesson,'Type III leak-test preview and lesson');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeThreeRecoveryPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1235,6 +1265,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III freeze preview',typeThreeFreezePreview],
+      ['Type III warming preview',typeThreeWarmPreview],
       ['Type III recovery preview',typeThreeRecoveryPreview],
       ['Type III recovery',typeThreeRecovery],
       ['Type III oil preview',typeThreeOilPreview],
