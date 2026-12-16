@@ -154,10 +154,12 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 {chapter.id === 'ch6' ? <ChartClampExample T={T} example={workedExample} headingId={titleId} /> : <>
                   <header className="kelvin-copy-group">
-                    <h2 id={titleId} className={chapter.id === 'ch5' ? "kelvin-type-headline" : "kelvin-type-title kelvin-weight-medium"}>{workedExample.title}</h2>
+                    <h2 id={titleId} className={workedExample.leadResult ? "kelvin-type-headline tabular-nums" : chapter.id === 'ch5' ? "kelvin-type-headline" : "kelvin-type-title kelvin-weight-medium"}>
+                      {workedExample.leadResult ? workedExample.result : workedExample.title}
+                    </h2>
                     <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.setup}</p>
                   </header>
-                  {chapter.id !== 'ch5' && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>}
+                  {workedExample.result && !workedExample.leadResult && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>}
                   <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
                 </>}
                 <CycleClassNotes T={T} chapter={chapter.id} sfx={sfx} />

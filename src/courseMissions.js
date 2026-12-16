@@ -130,7 +130,8 @@ export const CORE_COOLING_EXAMPLES = Object.freeze({
   ch7: {
     title: 'What 0 psig means',
     setup: 'Open to room air, the gauge reads 0 psig.',
-    result: '0 psig ≈ 14.7 psia at standard pressure',
+    result: '0 psig ≈ 14.7 psia at standard atmosphere',
+    leadResult: true,
     why: 'Gauge pressure uses local air pressure as zero. Absolute pressure uses a perfect vacuum as zero. Use a clamp, not the pressure gauge, when you need the actual pipe temperature.',
   },
   ch8: {

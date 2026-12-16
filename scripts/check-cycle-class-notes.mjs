@@ -14,6 +14,7 @@ for (const width of [320,390]) {
   await p.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
   const b=(s,n)=>s.getByRole('button',{name:n,exact:typeof n==='string'});
   for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/],[7,'Worksheet: high head and low suction',/A dirty filter/],[8,'Worksheet: pressure references',/PSIG is referenced to nearby air/],[8,'Worksheet: pressure and boiling',/Squeezing the same gas at a fixed temperature/]]) {
+    const large=small && chapter===7 ? await p.addStyleTag({content:'html:root{font-size:200% !important;}'}) : null;
     const name=new RegExp('^Chapter '+chapter+':');
     await b(p,name).first().tap();
     await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
@@ -21,6 +22,19 @@ for (const width of [320,390]) {
     const opener=b(lesson,'Refrigeration class notes');
     await b(lesson,'See the example').or(opener).first().waitFor();
     if (!await opener.isVisible()) await b(lesson,'See the example').tap();
+    if (chapter===7) {
+      const title=lesson.getByRole('heading',{name:'0 psig ≈ 14.7 psia at standard atmosphere',exact:true});
+      await title.waitFor();
+      if (large) {
+        await p.waitForFunction(el=>{
+          const pane=el.closest('.kelvin-lesson-scroll');
+          const top=el.getBoundingClientRect(), frame=pane.getBoundingClientRect();
+          return pane.scrollTop <= 1 && top.top >= frame.top - 1 && top.bottom <= frame.bottom + 1;
+        },await title.elementHandle());
+        await large.evaluate(el=>el.remove());
+        console.log('PASS 320 Chapter 7 atmospheric conversion visible at 200% offline');
+      }
+    }
     await opener.tap();
     const menu=p.getByRole('dialog',{name:'Refrigeration class notes',exact:true});
     if(small) await b(menu,title).press('Enter'); else await b(menu,title).tap();
