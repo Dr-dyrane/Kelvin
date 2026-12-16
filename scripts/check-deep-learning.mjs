@@ -893,6 +893,41 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeTwoChargePreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-charge"]');
+      const art=stop.locator('.kelvin-path-story-art svg:has([data-charge-preview-objects])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Full charge','Added today']);
+      assert.deepEqual(await art.locator('[data-charge-kind]').evaluateAll(els=>els.map(el=>el.dataset.chargeKind)),['full','added']);
+      assert.equal(await art.locator('animate,animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        const objects=svg.querySelector('[data-charge-preview-objects]').getBoundingClientRect();
+        const frame=svg.closest('.kelvin-path-story-art').getBoundingClientRect();
+        const [a,b]=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        return Math.abs(objects.left+objects.width/2-frame.left-frame.width/2)<=4 &&
+          a.left>=frame.left && b.right<=frame.right && a.right+1<=b.left &&
+          Math.min(a.top,b.top)>objects.bottom;
+      }), 'Full-charge unit and refill ticket are centered with clear labels');
+      await button(/^Type II lesson [0-9]+: Know what full means/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const pick=button(/^Documented full charge/,lesson);
+      await pick.waitFor();
+      await lesson.getByText(/normally holds 80 lb.*refill added 6 lb/).waitFor();
+      await pick.press('Enter');
+      await lesson.getByText('7.5%',{exact:true}).waitFor();
+      const result=lesson.getByRole('status').filter({hasText:/not the annual leak rate/});
+      await result.waitFor();
+      assert(await result.evaluate(el=>el===document.activeElement));
+      await button('Try the comparison again',lesson).press('Enter');
+      await pick.waitFor();
+      await fit(lesson,'Type II full charge and refill');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoIsolationPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1398,6 +1433,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II vessel preview',typeTwoVesselPreview],
+      ['Type II full-charge preview',typeTwoChargePreview],
       ['Type II leak-isolation preview',typeTwoIsolationPreview],
       ['Type II P/T tool preview',typeTwoPtPreview],
       ['Type II sight glass',typeTwoSightGlass],

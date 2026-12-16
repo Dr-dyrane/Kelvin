@@ -3,6 +3,7 @@ import { FlaskConical } from 'lucide-react';
 import { StudyPicker } from './StudyControls.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import TypeThreeArt from './TypeThreeArt.jsx';
+import { ChargeComparisonPreview } from './TypeTwoCharge.jsx';
 import { IsolationCircuitArt } from './TypeTwoIsolation.jsx';
 import RecoveryLookupArt from './RecoveryLookupArt.jsx';
 import AccessFittingArt from './AccessFittingArt.jsx';
@@ -22,6 +23,7 @@ export function PathChapterArt({ T, chapter, type = false }) {
   return <span className="kelvin-path-story-art" aria-hidden="true">
     {type && chapter.id === 'small-recover' ? <TypeVisual domain="type1" variant="recovery" preview />
       : type && chapter.id === 'type2-recover' ? <RecoveryLookupArt />
+      : type && chapter.id === 'type2-charge' ? <ChargeComparisonPreview />
       : type && chapter.id === 'type2-exceptions' ? <IsolationCircuitArt split preview />
       : type && chapter.id === 'small-access' ? <AccessFittingArt closed preview /> : chillerPreview ? <TypeThreeArt lessonId={chapter.id} shown={chapter.id !== 'type3-recover'} staticPreview /> : image ? <StudyIllustration id={image} decorative />
       : <IdentityOrb T={T} identity={chapter.identity ?? 'chapter'} featured className="kelvin-path-story-orb" />}

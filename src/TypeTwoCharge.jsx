@@ -4,11 +4,11 @@ import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { CHARGE_CHOICES, CHARGE_EXAMPLE } from './typeTwoCharge.js';
 
-function ChargeStamp({ full }) {
+function ChargeDrawing({ full }) {
   const id = useId();
   const hue = full ? 'var(--kelvin-blue-data)' : 'var(--kelvin-amber-soft-ink)';
   const ink = 'var(--kelvin-inset-ink)';
-  return <svg viewBox="0 0 68 46" aria-hidden="true" className="size-11 shrink-0">
+  return <>
     <defs><linearGradient id={id} x2="0" y2="1">
       <stop stopColor={hue} stopOpacity=".64"/><stop offset="1" stopColor={hue} stopOpacity=".24"/>
     </linearGradient></defs>
@@ -23,6 +23,26 @@ function ChargeStamp({ full }) {
       <path d="M20 8h28v30l-4-3-5 3-5-3-5 3-5-3-4 3z" fill={`url(#${id})`}/>
       <path d="M26 15h16m-16 6h16m-16 6h11" fill="none" stroke={ink} strokeOpacity=".61" strokeWidth="1.7" strokeLinecap="round"/>
     </>}
+  </>;
+}
+
+function ChargeStamp({ full }) {
+  return <svg viewBox="0 0 68 46" aria-hidden="true" className="size-11 shrink-0">
+    <ChargeDrawing full={full} />
+  </svg>;
+}
+
+export function ChargeComparisonPreview() {
+  return <svg viewBox="0 0 300 114" className="kelvin-study-vignette" aria-hidden="true" focusable="false">
+    <g data-charge-preview-objects="">
+      <g data-charge-kind="full" transform="translate(10.4 2) scale(1.9)"><ChargeDrawing full /></g>
+      <g data-charge-kind="added" transform="translate(160.4 2) scale(1.9)"><ChargeDrawing /></g>
+    </g>
+    <path d="M150 21v61" stroke="var(--kelvin-inset-ink)" strokeOpacity=".26" strokeDasharray="2 5" />
+    <g fill="var(--kelvin-inset-ink)" fontSize="13" fontWeight="650" textAnchor="middle">
+      <text x="75" y="103">Full charge</text>
+      <text x="225" y="103">Added today</text>
+    </g>
   </svg>;
 }
 
