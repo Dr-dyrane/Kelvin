@@ -11,7 +11,10 @@ const third = process.env.KELVIN_REFERENCE_BATCH === '3';
 const fourth = process.env.KELVIN_REFERENCE_BATCH === '4';
 const fifth = process.env.KELVIN_REFERENCE_BATCH === '5';
 const mixed = process.env.KELVIN_REFERENCE_BATCH === '6';
-const cases = mixed
+const snap = process.env.KELVIN_REFERENCE_BATCH === '7';
+const cases = snap
+  ? [CORE_CASES.find(q => q.id === 'core-case-60')]
+  : mixed
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-mixed-use-capacity')]
   : fifth
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-high-side-evidence')]
@@ -24,7 +27,9 @@ const cases = mixed
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = mixed
+const phrases = snap
+  ? ['new equipment only']
+  : mixed
   ? ['90 of its 180 tons']
   : fifth
   ? ['packing film blocks the condenser']
@@ -82,6 +87,21 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (snap) {
+          await button(drills,'Open Chapter 10').tap();
+          const lesson = page.getByRole('dialog',{name:/^Chapter 10:/});
+          await button(lesson,'Compare codes').tap();
+          await button(lesson,'A vs. B').tap();
+          await button(lesson,'Read a SNAP listing').press('Enter');
+          const example = page.getByRole('dialog',{name:'Read a SNAP listing',exact:true});
+          await example.getByText(/new stand-alone cooler/).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Read a SNAP listing');
+          await button(lesson,'Save and close').tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 10');
         }
         if (mixed) {
           await button(drills,'Review this lesson').tap();

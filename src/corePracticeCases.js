@@ -29,6 +29,7 @@ const SOURCES = {
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
   signs: ['https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', 'Danfoss: Refrigeration fault diagnosis'],
+  snap: ['https://www.epa.gov/snap/about-snap-review', 'EPA · How SNAP listings work'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
 };
 const item = (chNum, dom, stem, opts, trap, ref, cue) => ({ chNum, dom, stem, opts, trap, ref, ...(cue ? { cue } : {}) });
@@ -213,6 +214,10 @@ const cases = [
   item(6, 'PT & Math', 'For a classroom R-22 exercise only, assume condensation at 125°F and evaporation at 40°F. Which approximate high-side and low-side saturation pressures go with those temperatures?',
     ['278.0 psig high and 68.6 psig low.', '68.6 psig high and 278.0 psig low.', '125 psig high and 40 psig low.', '84.1 psig on both sides.'],
     'Read the two temperatures in the R-22 column. The given assumptions produce chart estimates, not field charging targets or measured operating pressures.', 'classroomPt', 'For a classroom R-22 exercise only'),
+
+  item(10, 'Ozone & ASHRAE', 'A refrigerant listing covers new equipment only in the same end use as a cooler already in service. A technician wants to retrofit that cooler. Does this listing establish that the retrofit is acceptable?',
+    ['No. The listing covers new equipment, not this retrofit.', 'Yes. The end use matches, so new and retrofit are interchangeable.', 'Yes. A lower global-warming rating overrides the listing’s scope.', 'No. SNAP cannot list any refrigerant for retrofit.'],
+    'A SNAP listing applies to its specified end use and any stated conditions. A new-equipment-only entry does not establish acceptability for a retrofit. Check the applicable entry and the equipment manufacturer’s requirements.', 'snap', 'new equipment only'),
 
 ];
 

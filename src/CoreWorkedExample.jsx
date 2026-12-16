@@ -312,6 +312,12 @@ export function FocusedSafetyComparison({ T, lens, page }) {
     {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>The letter is the toxicity class. The number or number-and-letter group is the flammability class.</p>}
     {page === 2 && <>
       <p className={`kelvin-type-caption ${T.sub}`}>Use the nameplate to identify which refrigerant the equipment takes.</p>
+      <StudyDisclosure T={T} side="bottom" label="Read a SNAP listing">
+        <p className="kelvin-type-body">EPA’s Significant New Alternatives Policy (SNAP) evaluates refrigerant substitutes for specific uses. A listing can distinguish new equipment from retrofits and can set conditions.</p>
+        <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>Example: A substitute listed for a new stand-alone cooler isn’t automatically acceptable for a different use, like an ice machine. Check the entry for the actual use and equipment.</p>
+        <a href="https://www.epa.gov/snap/about-snap-review" target="_blank" rel="noreferrer"
+          className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA guide to SNAP listings</a>
+      </StudyDisclosure>
       <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
         href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
     </>}

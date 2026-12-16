@@ -53,3 +53,13 @@ new original drill asks learners to calculate the half-capacity boundary.
 defines the operating-capacity rule; this example does not mix in AIM Act
 requirements or ask for a pressure class. The drill is outside closed-book
 assessments. In-app explanation and feedback work without opening the citation.
+
+## SNAP listing scope (v471)
+
+Core PDF page 7, item 41 identified the SNAP program. Chapter 10 now walks
+through a hypothetical end-use distinction. An original study drill tests a
+different decision: a new-equipment-only entry does not establish retrofit
+acceptability, even within the same end use. The deciding facts are what the
+entry lists and any use conditions, not a safety code or a lower GWP alone.
+See [EPA’s SNAP review and listing guide](https://www.epa.gov/snap/about-snap-review).
+No particular substitute or retrofit is recommended. Exams are unchanged.
