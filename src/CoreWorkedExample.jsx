@@ -290,18 +290,17 @@ export function FocusedSafetyComparison({ T, lens, page }) {
   const example = EXAMPLES.ch10;
   const sameLetter = page === 1;
   const rows = [example.rows[0], example.rows[sameLetter ? 1 : 2]];
-  return <section aria-labelledby={id} className="kelvin-study-flow">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">{sameLetter ? 'A1 vs. A2L' : 'A1 vs. B1'}</h2>
-    <ul aria-label="Worked comparison" className={`grid gap-3 rounded-xl p-3 ${T.well}`}>
+  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
+    <h2 id={id} className="kelvin-type-headline">{sameLetter ? 'Same A, different flame spread' : 'Same 1, different toxicity'}</h2>
+    <ul aria-label="Worked comparison" className="grid gap-2">
       {rows.map(([gas, toxicity, flame]) => <li key={gas} className="kelvin-type-caption">
         <span className="kelvin-weight-medium">{gas}</span>{' · '}
         <span className={T.sub}>{sameLetter ? flame : toxicity}</span>
       </li>)}
     </ul>
-    <p className={`kelvin-type-caption ${T.sub}`}>{sameLetter
-      ? 'Same toxicity class. Different flammability.'
-      : 'Same flammability class. Different toxicity.'}</p>
-    {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>The letter is the toxicity class. The number or number-and-letter group is the flammability class.</p>}
+    <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
+      ? 'The letter is the toxicity class. The number or number-and-letter group is the flammability class.'
+      : sameLetter ? 'Both are in the same toxicity class.' : 'Both are in the same flammability class.'}</p>
     {page === 2 && <>
       <p className={`kelvin-type-caption ${T.sub}`}>Use the nameplate to identify which refrigerant the equipment takes.</p>
       <StudyDisclosure T={T} side="bottom" label="Read a SNAP listing">

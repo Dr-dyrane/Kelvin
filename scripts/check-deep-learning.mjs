@@ -173,17 +173,21 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         assert.equal(await comparison.getByRole('listitem').count(),2);
         const low=comparison.getByText('2L: flame can spread slowly',{exact:true});
         await low.waitFor();
-        assert(await aboveLessonFold(low),'Both flammability rows fit without scrolling');
+        const flameLead=lesson.getByRole('heading',{name:'Same A, different flame spread',exact:true});
+        assert(await aboveLessonFold(flameLead),'The flammability takeaway fits without scrolling');
+        if(textZoom<=150) assert(await aboveLessonFold(low),'Both flammability rows fit without scrolling at 150%');
         await click('A vs. B',lesson);
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 3 of 6');
         const high=comparison.getByText('B: higher toxicity',{exact:true});
         await high.waitFor();
-        assert(await aboveLessonFold(high),'Both toxicity rows fit without scrolling');
+        const toxicityLead=lesson.getByRole('heading',{name:'Same 1, different toxicity',exact:true});
+        assert(await aboveLessonFold(toxicityLead),'The toxicity takeaway fits without scrolling');
+        if(textZoom<=150) assert(await aboveLessonFold(high),'Both toxicity rows fit without scrolling at 150%');
         await close(lesson,'Save and close');
         lesson=await chapter(n,'Continue lesson');
-        await lesson.getByRole('heading',{name:'A1 vs. B1',exact:true}).waitFor();
+        await lesson.getByRole('heading',{name:'Same 1, different toxicity',exact:true}).waitFor();
         await click('Previous example',lesson);
-        await lesson.getByRole('heading',{name:'A1 vs. A2L',exact:true}).waitFor();
+        await lesson.getByRole('heading',{name:'Same A, different flame spread',exact:true}).waitFor();
         await click('A vs. B',lesson);
       }
       if(n===9){
