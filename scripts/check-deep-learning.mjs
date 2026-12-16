@@ -368,6 +368,14 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===14){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        const lead=lesson.getByRole('heading',{name:'Disposal records',exact:true});
+        const takeaway=lesson.getByText('Log what you recovered.',{exact:true});
+        await takeaway.waitFor();
+        assert(await aboveLessonFold(lead),'The disposal context fits without scrolling');
+        assert(await aboveLessonFold(takeaway),'The disposal-record takeaway fits before scrolling');
+        await lesson.getByText('A disposal record is a receipt for what was collected, how much, and where it went.',{exact:true}).waitFor();
+        assert.equal(await lesson.locator('.kelvin-reading-figure svg').count(),1);
+        await button('Read aloud',lesson).waitFor();
         await click('Compare the jobs',lesson);
         const reuse=lesson.getByRole('heading',{name:'Same owner: recycle. Resale: reclaim.'});
         await reuse.waitFor();
