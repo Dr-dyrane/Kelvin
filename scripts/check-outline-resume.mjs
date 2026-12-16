@@ -16,13 +16,14 @@ try {
       const page=await context.newPage();
       page.setDefaultTimeout(8000);
       const errors=[];
+      if(width===320) await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41',JSON.stringify('tinted')));
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url);
       await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       await page.evaluate(([k,drafts])=>localStorage.setItem(k,JSON.stringify(drafts)),[key,saved]);
       if(width===320) await context.setOffline(true);
       await page.reload();
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:150% !important;':''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:200% !important;':''}}`});
       const b=(scope,name)=>scope.getByRole('button',{name,exact:typeof name==='string'});
       const lesson=n=>page.getByRole('dialog',{name:new RegExp('^Chapter '+n+':')});
       async function open(n) {
@@ -32,7 +33,16 @@ try {
       }
       async function jump(from,to) {
         await b(lesson(from),'Topics in this unit').tap();
-        await b(page.getByRole('list',{name:'Unit lessons'}),new RegExp('Chapter '+to)).tap();
+        const list=page.getByRole('list',{name:'Unit lessons'});
+        const current=list.locator('button[aria-current=step]');
+        await current.waitFor();
+        assert(await current.evaluate(row=>{
+          const title=row.querySelector('.kelvin-type-row-title');
+          const style=getComputedStyle(title);
+          return title.getBoundingClientRect().width>=144 && row.scrollWidth<=row.clientWidth+1
+            && row.getBoundingClientRect().height>=44 && parseFloat(style.fontSize)>=(innerWidth<=320 ? 28 : 15);
+        }),'The current lesson leaves usable room for its large-text title');
+        await b(list,new RegExp('Chapter '+to)).tap();
         await lesson(to).waitFor();
       }
       const drafts=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);

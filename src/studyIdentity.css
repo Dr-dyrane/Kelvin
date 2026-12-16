@@ -100,6 +100,23 @@
   .kelvin-identity-row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
   .kelvin-identity-row-label { display: block; flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }
   .kelvin-identity-inline-detail { display: block; }
+  /* These ornaments are not separate controls. Let the text grow without
+     scaling the decorative gutters and orb against the title. */
+  .kelvin-learning-directory > li > .kelvin-identity-row[data-compact] {
+    --kelvin-identity-leading: min(1.875rem, 30px);
+    --kelvin-identity-padding: min(.875rem, 14px);
+    --kelvin-identity-gap: min(.625rem, 10px);
+    min-block-size: max(44px, min(4rem, 64px));
+  }
+  .kelvin-learning-directory .kelvin-identity-orb--small {
+    inline-size: var(--kelvin-identity-leading);
+    block-size: var(--kelvin-identity-leading);
+  }
+  .kelvin-learning-directory .kelvin-identity-orb--small svg {
+    inline-size: min(1rem, 16px);
+    block-size: min(1rem, 16px);
+  }
+
   /* Secondary text is a preview, never the only source of information.
      Mouse and keyboard can peek; touch opens the row's actual destination. */
   .kelvin-identity-row[data-preview-detail] .kelvin-identity-detail {
