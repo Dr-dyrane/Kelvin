@@ -8,6 +8,8 @@ const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args: ['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const only = process.env.KELVIN_EXPLORE_ONLY;
+const group = process.env.KELVIN_EXPLORE_GROUP;
+const selected = name => (!only || name === only) && (!group || new RegExp(group,'i').test(name));
 const problems = [];
 
 try {
@@ -1349,7 +1351,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
               return { y:first.getBoundingClientRect().top, scroll:el.scrollTop,
                 compact:el.closest('[data-study-chrome]').dataset.studyChrome === 'compact',
                 next:second.getBoundingClientRect().top,
-                line:el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop) };
+                line:el.getBoundingClientRect().top + Math.max(parseFloat(getComputedStyle(el).scrollPaddingTop)||0,
+                parseFloat(getComputedStyle(el).getPropertyValue('--kelvin-reel-content-inset'))||0) };
             };
             const frames = [];
             let id;
@@ -1369,7 +1372,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
             await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await page.waitForFunction(() => {
               const el = document.querySelector('.kelvin-reel-scroll');
-              const line = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop);
+              const line = el.getBoundingClientRect().top + Math.max(parseFloat(getComputedStyle(el).scrollPaddingTop)||0,
+                parseFloat(getComputedStyle(el).getPropertyValue('--kelvin-reel-content-inset'))||0);
               return Math.abs(el.querySelectorAll('article')[1].getBoundingClientRect().top-line) < 2;
             });
           } finally { await client.detach(); }
@@ -1394,7 +1398,8 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           await page.waitForFunction(() => document.activeElement === document.querySelectorAll('.kelvin-reel-scroll > article')[2]);
           await page.waitForFunction(() => {
             const el = document.querySelector('.kelvin-reel-scroll');
-            const line = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).scrollPaddingTop);
+            const line = el.getBoundingClientRect().top + Math.max(parseFloat(getComputedStyle(el).scrollPaddingTop)||0,
+                parseFloat(getComputedStyle(el).getPropertyValue('--kelvin-reel-content-inset'))||0);
             return Math.abs(el.querySelectorAll('article')[2].getBoundingClientRect().top-line) < 3;
           });
           await feed.evaluate(el => el.scrollBy({top:-70,behavior:'instant'}));
@@ -1541,7 +1546,16 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     };
     const layout = () => page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
     for (const [name, body] of Object.entries(flows)) {
-      if (only && name !== only) continue;
+      if (!selected(name)) continue;
+      // Each Reels scenario owns its Learn/Exam and saved-reel fixtures.
+      // Keep in-scenario reloads real; clear those fixture effects only for the next scenario.
+      const reelKeys = /reel/i.test(name) ? ['kelvin_lens_v41','kelvin_saved_v41'] : [];
+      const reelFixture = reelKeys.length ? await page.evaluate(keys=>{
+        const previous=keys.map(key=>[key,localStorage.getItem(key)]);
+        for(const key of keys) localStorage.removeItem(key);
+        return previous;
+      },reelKeys) : [];
+      if (reelKeys.length) { await page.goto(origin); await layout(); }
       const chapters = classicFixtures[name];
       const previous = chapters ? await page.evaluate(ids=>{
         const key='kelvin_lesson_drafts_v41';
@@ -1559,6 +1573,12 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         if (saved===null) localStorage.removeItem(key);
         else localStorage.setItem(key,saved);
       },previous);
+      if (reelFixture.length) await page.evaluate(entries=>{
+        for(const [key,value] of entries) {
+          if(value===null) localStorage.removeItem(key);
+          else localStorage.setItem(key,value);
+        }
+      },reelFixture);
       if (!only) {
         if (name === 'Path layout') {
           // Keep the resume/lens fixture from changing the labels in later scenarios.

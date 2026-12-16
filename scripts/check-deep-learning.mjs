@@ -336,6 +336,12 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===13){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        const lead=lesson.getByRole('heading',{name:'Disposal',exact:true});
+        const rule=lesson.getByText('Confirm recovery first.',{exact:true});
+        await rule.waitFor();
+        assert(await aboveLessonFold(lead),'The disposal context fits without scrolling');
+        assert(await aboveLessonFold(rule),'The recovery requirement fits before scrolling');
+        await lesson.getByText(/the final handler must make sure its refrigerant was recovered/).waitFor();
         await click('Nitrogen mix',lesson);
         const mix=lesson.getByRole('heading',{name:'Adding nitrogen doesn’t remove the refrigerant.'});
         await mix.waitFor();
