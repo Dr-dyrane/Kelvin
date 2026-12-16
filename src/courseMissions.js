@@ -117,9 +117,8 @@ export const COURSE_MISSIONS = Object.freeze({
 // and practice. Keep these two teaching pages separate from scored step IDs.
 export const CORE_COOLING_EXAMPLES = Object.freeze({
   ch5: {
-    title: 'Follow heat through a fridge',
+    title: 'The inside coil picks up heat',
     setup: 'The fridge’s inside coil is colder than the air around it.',
-    result: 'The inside coil absorbs heat.',
     why: 'Heat enters the refrigerant at the evaporator. The compressor keeps refrigerant circulating, and the condenser releases heat to the room. The fridge moves heat; it does not make cold.',
   },
   ch6: {

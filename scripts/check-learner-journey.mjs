@@ -295,7 +295,7 @@ try {
       if (hasDraft) {
         await go.press('Enter');
         const lesson = page.getByRole('dialog', { name: /^Chapter 5:/ });
-        await lesson.getByRole('heading', { name: 'Follow heat through a fridge' }).waitFor();
+        await lesson.getByRole('heading', { name: 'The inside coil picks up heat' }).waitFor();
         await lesson.getByRole('button', { name: 'Save and close' }).press('Enter');
         await lesson.waitFor({ state: 'hidden' });
         await page.waitForFunction(() => document.activeElement?.classList.contains('kelvin-mission-primary'));

@@ -10,21 +10,21 @@ import { NavigationButton } from './SheetNavigation.jsx';
 import { CoreRefrigerationBridge } from './RefrigerationFoundations.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 
-export function LessonReading({ chapter, beat, lens, T, visual = true, bridge = true }) {
+export function LessonReading({ chapter, beat, lens, T, visual = true, bridge = true, leadTitle }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
-    <ReadingLead key={narration} title={title} hook={hook} chapter={chapter} narration={narration} T={T}>
+    <ReadingLead key={narration} title={leadTitle ?? title} compact={Boolean(leadTitle)} hook={hook} chapter={chapter} narration={narration} T={T}>
       {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
     </ReadingLead>
     {bridge && <CoreRefrigerationBridge beatId={beat.id} T={T} />}
   </section>;
 }
 
-function ReadingLead({ title, hook, chapter, narration, T, children }) {
+function ReadingLead({ title, hook, chapter, narration, T, compact, children }) {
   const [caption, setCaption] = useState(null);
   return <header className="kelvin-reading-lead kelvin-copy-group">
-    <h2 className="kelvin-type-title kelvin-weight-medium">{title}</h2>
+    <h2 className={compact ? "kelvin-type-headline" : "kelvin-type-title kelvin-weight-medium"}>{title}</h2>
     <div className="kelvin-reading-meta">
       <p className={`kelvin-type-caption ${T.muted}`}>Chapter {chapter.num} · {formatStudyReference(chapter.page)}</p>
       <StudyNarration id={narration} T={T} label="Read aloud" onCaption={setCaption} control={({ active, text, toggle }) =>

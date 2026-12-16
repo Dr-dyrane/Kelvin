@@ -153,17 +153,18 @@ export default function CourseMission({ chapter, T, lens, setLens, sfx, draft, r
                 <FocusedCylinderExample T={T} lens={lens} page={examplePage} />
               </div> : <section aria-labelledby={titleId} className="kelvin-course-intro kelvin-reading-beat kelvin-study-flow">
                 <header className="kelvin-copy-group">
-                  <h2 id={titleId} className="kelvin-type-title kelvin-weight-medium">{workedExample.title}</h2>
+                  <h2 id={titleId} className={chapter.id === 'ch5' ? "kelvin-type-headline" : "kelvin-type-title kelvin-weight-medium"}>{workedExample.title}</h2>
                   {chapter.id !== 'ch6' && <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.setup}</p>}
                 </header>
                 {chapter.id === 'ch6' ? <ChartClampExample T={T} example={workedExample} /> : <>
-                  <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>
+                  {chapter.id !== 'ch5' && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 tabular-nums ${T.well}`}>{workedExample.result}</p>}
                   <p className={`kelvin-type-callout ${T.sub}`}>{workedExample.why}</p>
                 </>}
                 <CycleClassNotes T={T} chapter={chapter.id} sfx={sfx} />
               </section>
               : <div className="kelvin-course-intro">
-                <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'} />
+                <LessonReading chapter={chapter} beat={chapter.beats[0]} lens={lens} T={T} visual={!isService && !isCylinder} bridge={chapter.id === 'ch5'}
+                  leadTitle={chapter.id === 'ch5' && lens !== 'exam' ? 'Cooling moves heat out' : undefined} />
                 {isOzone && <StudyDisclosure T={T} side="bottom" label="Why ozone matters" shortcut="ozone">
                   <p className={`kelvin-type-body ${T.sub}`}>The ozone layer filters ultraviolet light. When it thins, more UV-B reaches Earth, increasing the risk of skin cancer and cataracts and damaging some crops and marine life.</p>
                 </StudyDisclosure>}

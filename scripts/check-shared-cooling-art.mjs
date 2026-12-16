@@ -48,13 +48,32 @@ try {
         assert.equal(await preview.getAttribute('aria-hidden'), 'true');
         for (const name of labels) assert.equal(await preview.getByText(name, { exact: true }).count(), 1);
       }
+      const enlarged = contrast ? await page.addStyleTag({content: 'html:root{font-size:200% !important;}'}) : null;
       await button(page, /^Chapter 5:/).first().tap();
       await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
       const lesson = page.getByRole('dialog', { name: /^Chapter 5:/ });
+      const assertFirstView = async name => {
+        const title = lesson.getByRole('heading', { name, exact: true });
+        await title.waitFor();
+        await page.waitForFunction(title => {
+          const pane = title.closest('.kelvin-lesson-scroll');
+          if (!pane) return false;
+          const r = title.getBoundingClientRect(), frame = pane.getBoundingClientRect();
+          return pane.scrollTop <= 1 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1;
+        },await title.elementHandle());
+      };
+      if (enlarged) {
+        await assertFirstView('Cooling moves heat out');
+        await button(lesson, 'See the example').tap();
+        await assertFirstView('The inside coil picks up heat');
+        await button(lesson, 'Back to the explanation').tap();
+        await assertFirstView('Cooling moves heat out');
+        await enlarged.evaluate(el => el.remove());
+      }
       await checkArt(lesson.getByRole('img', { name: description }));
       if (process.env.ART_CAPTURE) await page.screenshot({ path: `/tmp/kelvin-cycle-core-${width}-${contrast}.png` });
       await button(lesson, 'See the example').tap();
-      await lesson.getByRole('heading', { name: 'Follow heat through a fridge' }).waitFor();
+      await lesson.getByRole('heading', { name: 'The inside coil picks up heat' }).waitFor();
       await button(lesson, 'Save and close').tap();
       await lesson.waitFor({ state: 'hidden' });
       const saturation = /same refrigerant’s saturation curve/;
