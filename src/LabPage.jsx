@@ -24,19 +24,30 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, ptReading, 
   useEffect(() => {
     const changed = previousTool.current !== tool;
     previousTool.current = tool;
-    if (!changed || tool !== 'cycle') return;
+    if (!changed || (tool !== 'cycle' && tool !== 'tank')) return;
 
     // The floating dock is not part of the scrollport. Only adjust a fresh
     // picker selection; revisiting Lab keeps its existing scroll behavior.
     const task = requestAnimationFrame(() => {
-      const diagram = frame.current?.querySelector('.kelvin-lab-cycle [data-study-art-light]');
+      const tank = tool === 'tank';
+      const diagram = frame.current?.querySelector(tank
+        ? '[aria-label="Cylinder simulator"] [data-study-art-light]'
+        : '.kelvin-lab-cycle [data-study-art-light]');
       const dock = document.querySelector('.kelvin-mobile-dock nav');
       if (!diagram || !dock?.getClientRects().length) return;
       const art = diagram.getBoundingClientRect();
       const dockTop = dock.getBoundingClientRect().top;
       const targetBottom = dockTop - 8;
-      const offset = Math.ceil(art.bottom - targetBottom);
-      if (art.height && art.height <= targetBottom && offset > 0) {
+      // The active cylinder and its control should be visible together.
+      // Keep the SVG at full size and only align after explicit selection.
+      const slider = tank && frame.current?.querySelector('[data-cylinder-fill]');
+      if (tank && !slider) return;
+      const end = slider ? slider.getBoundingClientRect().bottom : art.bottom;
+      const header = tank && frame.current?.querySelector(':scope > .kelvin-study-page-header');
+      const topInset = tank ? (parseFloat(getComputedStyle(frame.current).getPropertyValue('--safe-top')) || 0)
+        + (header?.getBoundingClientRect().height || 0) + 16 : 0;
+      const offset = Math.ceil(end - targetBottom);
+      if (art.height && end - art.top <= targetBottom - topInset && offset > 0) {
         window.scrollBy({ top: offset, behavior: 'instant' });
       }
     });

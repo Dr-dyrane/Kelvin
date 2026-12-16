@@ -143,7 +143,7 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
         </div>
         <div className="kelvin-copy-group">
           <label htmlFor={labelId} className="kelvin-type-label flex flex-wrap justify-between gap-1.5">{simple ? 'Raise the liquid' : 'Simulated fill'} <span className="tabular-nums">{fill}%</span></label>
-          <input id={labelId} type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-11 w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
+          <input id={labelId} data-cylinder-fill type="range" min="0" max="96" value={fill} aria-valuetext={`${fill} percent, ${status}`} onChange={e => setFill(Number(e.target.value))} className={`block h-[44px] w-full min-w-0 cursor-pointer ${fill > 80 ? 'accent-[#DC2626]' : 'accent-[#0066CC]'}`}/>
         </div>
         <div className="kelvin-copy-group">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
