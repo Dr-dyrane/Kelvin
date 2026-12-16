@@ -13,7 +13,7 @@ export default function NativeSheet({ open, defaultFull = false, motion = false,
       <div role="dialog" tabIndex={-1} aria-modal="true" aria-label={label} data-has-footer={Boolean(footer) || undefined} onClick={(e) => e.stopPropagation()}
         style={{ ...(darkFrost ? {} : GLASS_BLUR), transition: 'height var(--kelvin-motion-sheet-resize) var(--kelvin-ease-settle)' }}
         className={`kelvin-sheet-panel ${frost ? 'kelvin-lucent-shell' : ''} ${motion ? 'kelvin-motion-sheet' : ''} w-full max-w-[calc(100vw-16px)] mx-2 mb-2 ${defaultFull ? 'h-[94dvh] max-h-[94dvh]' : 'h-[86dvh] max-h-[86dvh]'} rounded-[32px] md:mx-0 md:mb-0 md:max-w-none md:h-[100dvh] md:max-h-[100dvh] md:w-[500px] md:rounded-none md:rounded-l-[34px] flex flex-col overflow-hidden ${T.sheetShell}`}>
-        <div className="shrink-0 pt-2.5 px-4 sm:px-5 pb-2.5 select-none">
+        <div className="kelvin-native-sheet-head shrink-0 pt-2.5 px-4 sm:px-5 pb-2.5 select-none">
           {header}
         </div>
         <div key={contentKey} data-kelvin-sheet-scroll onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}

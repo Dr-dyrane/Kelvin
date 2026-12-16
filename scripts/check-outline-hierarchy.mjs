@@ -3,6 +3,8 @@ import { UNIVERSAL_LESSONS } from '../src/universalLessons.js';
 const { chromium }=await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath ? {executablePath,args:['--no-sandbox']} : {});
+const zoom = Number(process.env.KELVIN_OUTLINE_TEXT_ZOOM ?? 150);
+assert(zoom >= 100 && zoom <= 200);
 const sections=['Type I','Type II','Type III'];
 const ids=['small-recover','type2-pt','type3-warm'];
 try{
@@ -17,7 +19,7 @@ if(process.env.TINT)await page.addInitScript(()=>localStorage.setItem('kelvin_th
 const btn=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'});
 const save=async name=>{if(!process.env.TAG)return;await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(370);await page.screenshot({path:`/tmp/k-outline-${process.env.TAG}-${width}-${name.replaceAll(' ','-')}${process.env.TINT?'-contrast':''}.png`});}
 await page.goto(process.env.KELVIN_TEST_URL ?? 'http://localhost:4173');
-await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:150% !important;':''}}`});
+await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?`font-size:${zoom}% !important;`:''}}`});
 await btn('Continue lesson').tap();
 const core=page.getByRole('dialog',{name:/Chapter 5/});
 await core.waitFor();
@@ -51,11 +53,25 @@ assert(await checkHeading.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
 assert.match(await type.getByRole('progressbar', { name: 'Lesson steps' }).textContent(), new RegExp(name + ' · Step 2 of 2'));
 await page.evaluate(() => document.fonts.ready);
 await save(name+' check');
-assert(await type.getByRole('heading', {name: current.prompt, exact: true}).evaluate(el => {
- const pane = el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect();
- const prompt = el.getBoundingClientRect();
- return prompt.top >= pane.top - 1 && prompt.bottom <= pane.bottom;
-}), 'The full question must be visible on entry');
+const question = type.getByRole('heading', {name: current.prompt, exact: true});
+const geometry = await question.evaluate(el => {
+ const port = el.closest('[data-kelvin-sheet-scroll]');
+ const pane = port.getBoundingClientRect(), prompt = el.getBoundingClientRect();
+ return { paneTop:pane.top, paneBottom:pane.bottom, promptTop:prompt.top, promptBottom:prompt.bottom,
+   portHeight:port.clientHeight, font:parseFloat(getComputedStyle(el).fontSize) };
+});
+assert(geometry.promptTop >= geometry.paneTop - 1,'The prompt starts in the reading area');
+if (width === 320 && zoom === 200) {
+ assert(geometry.font >= 32 && geometry.portHeight >= 320, 'Keep large text and a useful scrollport');
+ if (name === 'Type II') {
+   const firstAnswer = type.getByRole('button',{name:current.options[0],exact:true});
+   await firstAnswer.scrollIntoViewIfNeeded();
+   assert(await firstAnswer.evaluate(el=>{
+     const row=el.getBoundingClientRect(), pane=el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect();
+     return row.top<pane.bottom && row.bottom>pane.top;
+   }), 'The first answer is reachable by scrolling');
+ } else assert(geometry.promptBottom <= geometry.paneBottom, 'Read the whole question before scrolling');
+} else assert(geometry.promptBottom <= geometry.paneBottom, 'The full question must be visible on entry');
 await btn('Back to the explanation',type).tap();
 await btn('Back to section',type).tap();
 const list=type.getByRole('list',{name:name+' lessons'});

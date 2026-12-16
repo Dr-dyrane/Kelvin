@@ -160,16 +160,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
   const nextItem = group?.lessons.find(l => l.id === next);
   const practiceLabel = finishedGuide?.practiceLabel ?? 'Try a practice case';
 
-  return (
-    <NativeSheet open defaultFull frost motion showHandle={false} T={T} onClose={onClose}
-      label="Types I–III lessons" contentKey={item ? item.id + stage : finishedItem ? finishedItem.id + ':complete' : section ?? 'types'}
-      header={<><SheetHeader title={item ? item.title : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
-        titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
-        className={item ? "kelvin-type-lesson-header" : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
-        onBack={readFirst ? onClose : section ? back : undefined} backLabel={readFirst ? 'Back to practice' : item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
-        {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} context={section} centered />}
-      </>}
-      footer={item && <div className="flex justify-center"><LessonNextAction T={T} direction={readFirst || stage === 'check' ? 'done' : 'next'}
+  const lessonAction = item && <div className="flex justify-center"><LessonNextAction T={T} direction={readFirst || stage === 'check' ? 'done' : 'next'}
         disabled={!readFirst && (stage === 'check' ? !correct : guided && !active)}
         onClick={() => {
           sfx.tap();
@@ -179,7 +170,18 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
           finishTypeLessonDraft(section, item.id);
           setDraft(readTypeTrailDraft(section));
           setLessonId(null); setFinishedLesson(item.id);
-        }}>{readFirst ? 'Back to practice' : stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>}>
+        }}>{readFirst ? 'Back to practice' : stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>;
+
+  return (
+    <NativeSheet open defaultFull frost motion showHandle={false} className="kelvin-type-study-sheet" T={T} onClose={onClose}
+      label="Types I–III lessons" contentKey={item ? item.id + stage : finishedItem ? finishedItem.id + ':complete' : section ?? 'types'}
+      header={<><SheetHeader title={item ? item.title : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
+        titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
+        className={item ? "kelvin-type-lesson-header" : undefined} centered onClose={onClose} closeLabel="Close Universal lessons"
+        onBack={readFirst ? onClose : section ? back : undefined} backLabel={readFirst ? 'Back to practice' : item && stage === 'check' ? 'Back to the explanation' : item || finishedLesson ? 'Back to section' : 'Back to all types'} />
+        {item && <LessonContext T={T} step={stage === 'check' ? 1 : 0} total={2} context={section} centered />}
+      </>}
+      footer={item && stage !== 'check' ? lessonAction : null}>
       {!group && <section aria-labelledby={titleId} className="min-w-0 space-y-4">
         <h3 id={titleId} ref={heading} tabIndex={-1} className="kelvin-type-display outline-none">Pick your equipment</h3>
         <p className={`kelvin-type-body ${T.sub}`}>Start with what you’ll work on. For Universal, study all three and Core.</p>
@@ -264,7 +266,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
             className={`kelvin-choice-press w-full min-h-11 rounded-[20px] px-4 py-3 text-left kelvin-type-callout `}>
             {option.text}
           </AnswerChoice>)}
-          {selected !== null && (correct ? <StudySuccess feedbackRef={answerFeedback}><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>
+          {selected !== null && (correct ? <><StudySuccess feedbackRef={answerFeedback}><p className="kelvin-type-callout">{item.reason}</p></StudySuccess>{lessonAction}</>
             : <div ref={answerFeedback} role="status" className={`rounded-[20px] p-3 ${T.sheetCard}`}>
             <p className="kelvin-type-callout">Not quite. Try another answer, or go back to the lesson.</p>
             <button type="button" className="min-h-11 underline kelvin-type-label" onClick={previousStep}>Review the lesson</button>

@@ -528,6 +528,29 @@
   }
   .kelvin-lesson-context[data-centered] .kelvin-lesson-position { justify-content: center; }
   .kelvin-type-lesson-header .kelvin-type-sheet-title { font-size: var(--kelvin-size-row-title); }
+  @media (width <= 390px) {
+    /* Keep the Type lesson controls at their normal visual scale while the
+       student's words grow. The check action belongs in the reading pane. */
+    .kelvin-type-study-sheet {
+      --kelvin-study-gutter: min(.875rem, 14px);
+      /* Keep the usual 75% detent through 150% text. With larger text, let
+         this reading sheet borrow vertical space without covering the top inset. */
+      --kelvin-phone-sheet-max: min(calc(100dvh - var(--safe-top, 0px)),
+        calc(75dvh + max(0px, calc(14rem - 336px))));
+    }
+    .kelvin-type-study-sheet .kelvin-native-sheet-head {
+      padding-block: min(.625rem, 10px);
+      padding-inline: min(1rem, 16px);
+    }
+    .kelvin-type-study-sheet .kelvin-lesson-context[data-centered] {
+      padding-block-start: min(var(--kelvin-gap-context), 8px);
+    }
+    .kelvin-type-study-sheet .kelvin-lesson-position { gap: min(.5rem, 8px); }
+    .kelvin-type-study-sheet .kelvin-lesson-ticks { gap: 3px; }
+    .kelvin-type-study-sheet .kelvin-lesson-ticks > span { inline-size: 12px; block-size: 4px; }
+    .kelvin-type-study-sheet .kelvin-native-sheet-body { padding-block-start: min(.5rem, 8px); }
+  }
+
   .kelvin-reading-beat {
     gap: clamp(.75rem, 1.8vh, 1.25rem);
     padding: .25rem .25rem .375rem;
