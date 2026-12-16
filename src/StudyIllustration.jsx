@@ -984,7 +984,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   if (kind === 'stripe') return <ServiceMarkArtwork step={0} vignette compact={compact} dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly reel={reel} dark={dark} contrast={contrast} decorative={decorative} />;
   return (
-    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox="0 -4 256 104"
+    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox={reel && kind === 'cycle' ? '0 -4 256 108' : '0 -4 256 104'}
       role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}
       aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
