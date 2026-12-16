@@ -235,18 +235,19 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===12){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
-        assert.equal(await lesson.getByRole('region',{name:'Humidity counts, too'}).count(),0);
+        assert.equal(await lesson.getByRole('region',{name:'Open POE can absorb moisture'}).count(),0);
         await click('Oil and moisture',lesson);
-        const oil=lesson.getByRole('region',{name:'Humidity counts, too'});
-        assert.equal(await oil.getByRole("listitem").count(),2);
-        const openOil=oil.getByText(/Can absorb moisture from air/);
+        const oil=lesson.getByRole('region',{name:'Open POE can absorb moisture'});
+        const openOil=oil.getByRole("heading",{name:"Open POE can absorb moisture"});
+        await oil.getByText(/sealed bottle protects the oil/).waitFor();
         await openOil.waitFor();
-        assert(await aboveLessonFold(openOil),'The two oil bottles compare before scrolling');
+        assert(await aboveLessonFold(openOil),'The moisture takeaway is visible before scrolling');
         await click('Pressure groups',lesson);
-        const example=lesson.getByRole('region',{name:'Pressure groups'});
-        const exact=example.getByText('= 44.9 psia · Below 45');
+        const example=lesson.getByRole('region',{name:'44.9 psia is below 45'});
+        const exact=example.getByRole('heading',{name:'44.9 psia is below 45'});
         await exact.waitFor();
-        assert(await aboveLessonFold(exact),'The cutoff and conversion are readable before scrolling');
+        assert(await aboveLessonFold(exact),'The conversion result is readable before scrolling');
+        await example.getByText('30.2 psig + 14.7 psi = 44.9 psia',{exact:true}).waitFor();
         await example.getByText(/absolute reading must be below 45 psia/).waitFor();
         assert.equal(await button('Check the pressure cutoff',lesson).count(),0);
         await close(lesson,'Save and close');

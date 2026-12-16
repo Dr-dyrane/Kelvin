@@ -234,11 +234,8 @@ export function VentingExceptionRecall({ T }) {
 export function FocusedOilExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Humidity counts, too</h2>
-    <ul className={`grid gap-2 rounded-xl p-3 kelvin-type-caption ${T.well}`}>
-      <li><strong>Sealed POE:</strong> Protected from humid air.</li>
-      <li><strong>Open POE:</strong> Can absorb moisture from air.</li>
-    </ul>
+    <h2 id={id} className="kelvin-type-headline">Open POE can absorb moisture</h2>
+    <p className={`kelvin-type-callout ${T.sub}`}>A sealed bottle protects the oil from humid air. An open bottle exposes it.</p>
     <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
       ? 'POE oil is hygroscopic: it can absorb moisture from air even with no spill.'
       : 'Hygroscopic means it takes up moisture from air, even with no spill.'}</p>
@@ -250,14 +247,12 @@ export function FocusedOilExample({ T, lens }) {
 export function PressureGroupExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Pressure groups</h2>
+    <h2 id={id} className="kelvin-type-headline tabular-nums">44.9 psia is below 45</h2>
+    <p className="kelvin-type-callout tabular-nums">30.2 psig + 14.7 psi = 44.9 psia</p>
+    <p className={`kelvin-type-caption ${T.sub}`}>14.7 psi is the air pressure in this example.</p>
     <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
       ? 'For a low-pressure appliance, liquid-phase saturation pressure at 104°F is below 45 psia.'
       : 'The absolute reading must be below 45 psia at 104°F (liquid saturation).'}</p>
-    <div className={`kelvin-copy-group rounded-xl p-3 tabular-nums ${T.well}`}>
-      <p className="kelvin-type-caption">30.2 psig + 14.7 psi (local air pressure)</p>
-      <p className="kelvin-type-label">= 44.9 psia · Below 45</p>
-    </div>
     <p className={`kelvin-type-caption ${T.sub}`}>This example meets the definition even though it’s above 30 psig. The manual’s gauge rule is a shortcut, not the federal cutoff.</p>
     <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
       className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Federal appliance definitions</a>
