@@ -20,7 +20,10 @@ const trapped = process.env.KELVIN_REFERENCE_BATCH === '12';
 const shaft = process.env.KELVIN_REFERENCE_BATCH === '13';
 const chargeRange = process.env.KELVIN_REFERENCE_BATCH === '14';
 const leakDirection = process.env.KELVIN_REFERENCE_BATCH === '15';
-const cases = leakDirection
+const major = process.env.KELVIN_REFERENCE_BATCH === '16';
+const cases = major
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-major-opening-time')]
+  : leakDirection
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-local-leak-direction')]
   : chargeRange
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-charge-normal-range')]
@@ -51,7 +54,9 @@ const cases = leakDirection
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = leakDirection
+const phrases = major
+  ? ['5 square inches of flow area']
+  : leakDirection
   ? ['pressure at each opening']
   : chargeRange
   ? ['startup log taken before operation stabilized']
@@ -90,10 +95,11 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     try {
+      if (small && major) await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?(major?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -109,11 +115,28 @@ try {
           const confidence = drills.getByRole('group',{name:'Answer confidence'});
           if (await confidence.isVisible()) await confidence.getByRole('button').first().tap();
         }
-        await button(drills,opts[chargeRange || leakDirection ? 1 : i % 2]).tap();
+        await button(drills,opts[major || chargeRange || leakDirection ? 1 : i % 2]).tap();
         const feedback = drills.getByRole('status').filter({hasText:'Key detail:'});
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (major) {
+          await feedback.getByText(/Both conditions matter/).waitFor();
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const exampleTrigger = button(lesson,'Fan motor or condenser?');
+          await exampleTrigger.press('Enter');
+          const example = page.getByRole('dialog',{name:'Fan motor or condenser?',exact:true});
+          await example.getByText(/opening over 4 square inches/).waitFor();
+          await example.getByRole('link',{name:'Federal definition of major repair'}).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Fan motor or condenser?');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[1]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+          console.log('PASS',width,'major work, full rule, exact answer and focus return');
+        }
         if (leakDirection) {
           await feedback.getByText(/The equipment class alone does not tell you the local direction/).waitFor();
           await button(drills,'Review this lesson').tap();

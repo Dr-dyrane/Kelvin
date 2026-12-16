@@ -154,4 +154,9 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['Air inward at the evaporator; refrigerant outward at the condenser.', 'Air inward at both because it is a low-pressure chiller.', 'Refrigerant outward at the evaporator; air inward at the condenser.', 'No flow at either opening unless the purge unit runs.'],
     'Gas tends to move from higher to lower pressure. The room is higher than the evaporator at that spot, so air can enter. At the condenser opening in this example, the refrigerant pressure is higher than room pressure, so refrigerant can escape. The equipment class alone does not tell you the local direction.',
     { url: CHILLER_LEAK_DIRECTION_SOURCE, label: 'Trane · Local pressure and chiller leaks' }),
+  typeCase('ii-major-opening-time', 'Type II', 'type2-exceptions', 'Major repair classification', '5 square inches of flow area',
+    'A Type II work order says no compressor or heat exchanger will be removed. The planned repair leaves a refrigerant-circuit opening with 5 square inches of flow area uncovered for 18 minutes. Under the Section 608 definition, how should this work be classified?',
+    ['Major repair: both the area and time limits are exceeded.', 'Non-major repair: no compressor or coil comes out.', 'Non-major repair: the size of the opening only matters during disposal.', 'Major repair only if the appliance holds at least 200 lb.'],
+    'This is major work even without removing a listed component. The flow area exceeds 4 square inches and will be uncovered for more than 15 minutes. Both conditions matter for this route to classification; full charge is a separate factor when selecting a recovery table row.',
+    { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Major repair definition' }),
 ]);

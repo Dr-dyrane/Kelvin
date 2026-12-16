@@ -72,12 +72,12 @@ export default function TypeTwoIsolation({ revealed, T, lens, onPick, onReset })
       <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-type-callout rounded-2xl p-3 ${T.well}`}>
         Isolate the leaking part where possible. Here, the nonleaking part still has to meet its normal target if it will be opened or disposed of. For the leaking component, go as low as possible without substantial contamination and never above 0 psig.
       </p>
-      <TypeTwoSafetyExample T={T} example={MAJOR_REPAIR_EXAMPLE} />
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 exception' : 'What the exception allows'}>
         <p className="kelvin-type-callout">Use this exception when the leak makes the normal target unattainable or would substantially contaminate the recovered refrigerant.</p>
        </StudyDisclosure>
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Reset the diagram</button>
     </>}
+    <TypeTwoSafetyExample T={T} example={MAJOR_REPAIR_EXAMPLE} />
   </>;
 }

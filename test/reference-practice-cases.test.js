@@ -20,10 +20,19 @@ test('reference cases have exact search routes, valid review destinations, and a
     assert.equal(TYPE_STUDY_PRACTICE[item.section][exactTypePracticeIndex(item.section, item.id)], item);
     assert.ok(!ALL_TYPE_PRACTICE[item.section].some(q => q.id === item.id));
   }
-  for (const [section, count] of [['Type I', 33], ['Type II', 66], ['Type III', 37]]) {
+  for (const [section, count] of [['Type I', 33], ['Type II', 67], ['Type III', 37]]) {
     const study = TYPE_STUDY_PRACTICE[section];
     assert.deepEqual(study.slice(0, 27), ALL_TYPE_PRACTICE[section]);
     assert.equal(new Set(study.map(q => q.id)).size, count);
     assert.equal(new Set(study.map(q => q.stem)).size, count);
   }
+});
+
+test('the Type II major-repair case requires both flow area and uncovered duration', () => {
+  const item = REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-major-opening-time');
+  assert.equal(item.lesson,'type2-exceptions');
+  assert.match(item.stem,/5 square inches of flow area uncovered for 18 minutes/);
+  assert.match(item.opts[0],/both the area and time/);
+  assert.match(item.trap,/4 square inches.*more than 15 minutes/);
+  assert.ok(item.source.url.endsWith('section-82.152'));
 });

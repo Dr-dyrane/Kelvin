@@ -143,3 +143,14 @@ separate the qualifying oil-change ceiling (5 psig) from the normal
 low-pressure disposal target (25 mm Hg absolute, absent an applicable
 exception). The initial numerical check, lesson progress, searchable question
 bank, Exam and Proctor are unchanged.
+
+### Type II: an opening can make a repair major
+
+Kelvin-authored Practice case `reference-ii-major-opening-time` tests a
+different route to major repair under [40 CFR § 82.152](https://www.ecfr.gov/current/title-40/part-82/section-82.152):
+an opening greater than 4 square inches stays uncovered for more than 15
+minutes, without removal of a listed component. The repair classification
+is separate from the full-charge lookup in [§ 82.156](https://www.ecfr.gov/current/title-40/part-82/section-82.156).
+The existing worked example is available on lesson entry without solving
+the unrelated leak-isolation interaction. Practice/search only; no
+official question copied and no Proctor or Universal change.
