@@ -306,3 +306,9 @@ Chapter 5’s receiver class note share an interactive trace with both locations
 stated before tapping. This is a function-and-location diagram, not a piping
 or service procedure. Sources: [Copeland refrigeration manual, Accessories](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEM&PDF=AE-102#page=60)
 and [Danfoss expansion-valve guide](https://www.danfoss.com/en-us/service-and-support/case-stories/dcs/dimensioning-of-refrigeration-components-part-2-thermostatic-expansion-valves/).
+
+The high-head worksheet Reel and Chapter 7 class note reuse a condenser air
+sketch. The Reel preview labels both sides; the opened diagram lets learners
+compare the location of the ambient reading with the warm leaving air.
+The pressure symptom is still only a clue, not a diagnosis or charge target.
+See [Danfoss condenser airflow diagnosis](https://reftools.danfoss.com/tools/cooling/troubleshooter/system-areas/high-pressure/system/condensing-pressure-too-high/air-cooled-condensers/).

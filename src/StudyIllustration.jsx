@@ -1,3 +1,4 @@
+import { CondenserAirflowDrawing } from './CondenserAirflow.jsx';
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
 import { useId } from 'react';
 import { illustrationFor, MISSION_ILLUSTRATION, SATURATION_COMPARISON, SATURATION_COMPARISON_F } from './illustrationCatalog.js';
@@ -771,6 +772,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'condenserAirflow': return <CondenserAirflowDrawing />;
     case 'convection': return <ConvectionPreview />;
     case 'coilWater': return <CoilWaterPreview />;
     case 'cycle': return <CoolingLoopPreview reel={reel} />;

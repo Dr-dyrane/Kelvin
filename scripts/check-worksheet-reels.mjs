@@ -49,6 +49,21 @@ try {
       assert.equal(await accumulator.getAttribute('aria-pressed'),'true');
       await b(dialog,/^Close/).first().tap();
       await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
+      const condenser='reel-worksheet-high-head';
+      await page.goto(origin+'/?reel='+condenser);
+      const condenserCard=feed.locator('[data-reel-id="'+condenser+'"]');
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,condenser);
+      assert.equal(await condenserCard.getByText('Entering air',{exact:true}).count(),1);
+      assert.equal(await condenserCard.getByText('Leaving air',{exact:true}).count(),1);
+      await b(condenserCard,'Diagram').tap();
+      const airflow=page.getByRole('dialog',{name:'Where to read outdoor air',exact:true});
+      await airflow.getByText(/Outdoor ambient is measured in the air entering/).waitFor();
+      const leaving=b(airflow,'Leaving air');
+      if(narrow) await leaving.press('Enter'); else await leaving.tap();
+      await airflow.getByText(/Its temperature is not outdoor ambient/).waitFor();
+      assert.equal(await leaving.getAttribute('aria-pressed'),'true');
+      await b(airflow,/^Close/).first().tap();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Diagram');
       if(narrow) await context.setOffline(false);
       console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}

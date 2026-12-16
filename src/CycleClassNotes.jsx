@@ -5,6 +5,7 @@ import { PhasePane } from './learningUI.jsx';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { CYCLE_CLASS_NOTES } from './cycleClassNotes.js';
 import VesselLines from './VesselLines.jsx';
+import CondenserAirflow from './CondenserAirflow.jsx';
 
 const topicsForChapter = {
   ch5: ['compressor', 'condenser', 'receiver', 'evaporator', 'worksheet-heat', 'worksheet-cycle'],
@@ -36,6 +37,7 @@ export default function CycleClassNotes({ T, chapter, sfx }) {
         {topic ? <section className="kelvin-copy-group min-w-0" aria-labelledby={titleId}>
           <h3 ref={detail} tabIndex={-1} id={titleId} className="sr-only">{topic.title}</h3>
           <p className="kelvin-type-body">{topic.summary}</p>
+          {topic.id === 'worksheet-air' && <CondenserAirflow T={T} sfx={sfx} />}
           {topic.id === 'receiver' && <VesselLines T={T} sfx={sfx} />}
           <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>{topic.example}</p>
           <a href={topic.source[1]} target="_blank" rel="noreferrer"
