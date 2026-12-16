@@ -218,9 +218,9 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const selected = theme?.C.blue.soft ?? 'bg-[#005BB5] text-white';
   const choose = (i) => { onTap?.(); setStep(i); if (!isClasses) setActivation(n => n + 1); };
   const description = lens === 'exam' ? (examNotes[figure.kind]?.[step] ?? figure.steps[step][1]) : (simpleNotes[figure.kind]?.[step] ?? figure.steps[step][1]);
-  return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
+  return <div data-study-surface={surface} className={unframed ? 'kelvin-study-flow' + (isClasses ? ' !gap-y-[10px]' : '') : 'min-w-0 space-y-3 rounded-[28px] p-4 ' + base}>
     <h3 className="kelvin-type-reading-title">{figure.title}</h3>
-    {isClasses ? <div data-figure-canvas data-study-art-light data-illustration-light="warm" className={'min-w-0 rounded-2xl p-1.5 ' + well}>
+    {isClasses ? <div data-figure-canvas data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-2xl ${unframed ? 'p-[6px]' : 'p-1.5'} ${well}`}>
       <SafetyStudyMatrix code={figure.steps[step][0]} detailsId={detailsId} theme={theme}
         onSelect={code => choose(figure.steps.findIndex(([label]) => label === code))} />
     </div> : <><div data-figure-canvas data-study-art-light data-illustration-light={isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool'}

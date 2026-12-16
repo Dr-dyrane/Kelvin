@@ -206,7 +206,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
   function tap() { sfx?.tap?.(); }
 
   return (
-    <section aria-label="Ozone and refrigerant safety" className="kelvin-study-flow">
+    <section aria-label="Ozone and refrigerant safety" data-ozone-stage className="kelvin-study-flow">
       <div role="group" aria-label="Illustration mode" className="grid grid-cols-2 gap-1.5 min-w-0">
         <button type="button" aria-pressed={mode === 'ozone'} onClick={() => { tap(); setMode('ozone'); }}
           className={control + ' !text-[length:var(--kelvin-size-small)] ' + (mode === 'ozone' ? T.C.blue.solid : T.chip)}>{exam ? 'Ozone cycle' : 'Follow the leak'}</button>
@@ -217,7 +217,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         <div ref={stage} data-study-art-light data-illustration-light="cool" className={`min-w-0 rounded-[22px] ${T.well}`}>
           <ChemistryCanvas {...{step,moving,replay,exam}} />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls">
+        <div className="flex flex-wrap items-center justify-between gap-1" role="group" aria-label="Ozone animation controls" data-ozone-shown-controls>
           <div className="grid w-full min-w-0 grid-cols-4 gap-1.5">
             {STEPS.map((beat, idx) => <button key={beat.label} type="button" aria-label={'Step ' + (idx + 1) + ': ' + (exam ? beat.label : beat.humanTitle)} aria-pressed={step === idx}
               onClick={() => { tap(); setPlaying(false); setStep(idx); setReplay((previous) => previous + 1); }}
@@ -246,7 +246,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter }) {
         <div data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-[22px] ${T.well}`}>
           <FlameCanvas {...{level,T,reduced}} />
         </div>
-        <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications">
+        <div className="space-y-1.5" role="group" aria-label="Eight refrigerant safety classifications" data-ozone-shown-controls>
           {(exam ? ['Lower toxicity (A)', 'Higher toxicity (B)'] : ['A · Lower toxicity', 'B · Higher toxicity']).map((row, rowIdx) => <div key={row} className="min-w-0">
             <div className={"kelvin-type-caption mb-1 " + T.sub}>{row}</div>
             <div className="grid grid-cols-4 gap-1">

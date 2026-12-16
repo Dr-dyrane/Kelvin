@@ -24,7 +24,7 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, ptReading, 
   useEffect(() => {
     const changed = previousTool.current !== tool;
     previousTool.current = tool;
-    if (!changed || !['cycle', 'tank', 'rules'].includes(tool)) return;
+    if (!changed || !['cycle', 'tank', 'rules', 'ozone'].includes(tool)) return;
 
     // The floating dock is not part of the scrollport. Only adjust a fresh
     // picker selection; revisiting Lab keeps its existing scroll behavior.
@@ -33,10 +33,12 @@ export default function LabPage({ T, tool, onTool, figure, onFigure, ptReading, 
         cycle: '.kelvin-lab-cycle [data-study-art-light]',
         tank: '[aria-label="Cylinder simulator"] [data-study-art-light]',
         rules: '.kelvin-rules-sorter [data-study-art-light]',
+        ozone: '[data-ozone-stage] [data-study-art-light]',
       };
       const controls = {
         tank: '[data-cylinder-fill]',
         rules: '.kelvin-rules-sorter [data-browse-machines]',
+        ozone: '[data-ozone-shown-controls]',
       };
       const diagram = frame.current?.querySelector(artwork[tool]);
       const dock = document.querySelector('.kelvin-mobile-dock nav');
