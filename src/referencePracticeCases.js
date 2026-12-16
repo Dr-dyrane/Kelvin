@@ -144,4 +144,9 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     { url: OPEN_DRIVE_SEAL_SOURCE, label: 'YORK YT manual · Drive shaft seal' }),
 
 
+  typeCase('ii-charge-normal-range', 'Type II', 'type2-charge', 'Full-charge range method', 'normal operating data',
+    'Two records give a range for the same field-piped unit. One is a startup log taken before operation stabilized. The other is an established range based on the best available normal operating data. If using the range method, which record supplies the two endpoints?',
+    ['The established range from normal operating data.', 'The startup log, because it was recorded earlier.', 'The low endpoint from one log and the high endpoint from the other.', 'The last amount added and the receiving cylinder’s capacity.'],
+    'For the range method, first choose a range that describes the appliance in normal operation. Then use the midpoint of that one range. Averaging numbers from unrelated conditions does not make a valid full-charge estimate.',
+    { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Full-charge definition' }),
 ]);

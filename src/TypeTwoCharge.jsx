@@ -97,6 +97,11 @@ export default function TypeTwoCharge({ item, picked, revealed, T, lens, onPick,
           <li>Measurements of refrigerant added or removed</li>
           <li>Midpoint of a range based on normal operating data</li>
         </ul>
+        <section aria-label="Worked example: the normal operating range" className={`rounded-2xl p-3 kelvin-copy-group ${T.well}`}>
+          <h3 className="kelvin-type-headline">Use the normal range</h3>
+          <p className="kelvin-type-callout">A service record establishes a normal range of 60–84 lb. The range method uses the midpoint, not a reading from startup or the amount added today.</p>
+          <p className="kelvin-type-callout tabular-nums">(60 + 84) ÷ 2 = 72 lb of full charge.</p>
+        </section>
       </StudyDisclosure>
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { moveFocus.current = event.detail === 0; onReset(); }}>Try the comparison again</button>

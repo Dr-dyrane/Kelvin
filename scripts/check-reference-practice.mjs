@@ -18,7 +18,10 @@ const outlet = process.env.KELVIN_REFERENCE_BATCH === '10';
 const sds = process.env.KELVIN_REFERENCE_BATCH === '11';
 const trapped = process.env.KELVIN_REFERENCE_BATCH === '12';
 const shaft = process.env.KELVIN_REFERENCE_BATCH === '13';
-const cases = shaft
+const chargeRange = process.env.KELVIN_REFERENCE_BATCH === '14';
+const cases = chargeRange
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-charge-normal-range')]
+  : shaft
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-open-drive-seal')]
   : trapped
   ? [CORE_CASES.find(q => q.id === 'core-case-63')]
@@ -45,7 +48,9 @@ const cases = shaft
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = shaft
+const phrases = chargeRange
+  ? ['startup log taken before operation stabilized']
+  : shaft
   ? ['shaft enters the compressor casing']
   : trapped
   ? ['completely full of liquid']
@@ -99,11 +104,28 @@ try {
           const confidence = drills.getByRole('group',{name:'Answer confidence'});
           if (await confidence.isVisible()) await confidence.getByRole('button').first().tap();
         }
-        await button(drills,opts[i % 2]).tap();
+        await button(drills,opts[chargeRange ? 1 : i % 2]).tap();
         const feedback = drills.getByRole('status').filter({hasText:'Key detail:'});
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (chargeRange) {
+          await feedback.getByText(/Averaging numbers from unrelated conditions/).waitFor();
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await button(lesson,/^Documented full charge/).tap();
+          await button(lesson,'How full charge is determined').press('Enter');
+          const sheet = page.getByRole('dialog',{name:'How full charge is determined',exact:true});
+          const example = sheet.getByRole('region',{name:'Worked example: the normal operating range'});
+          await example.getByText('(60 + 84) ÷ 2 = 72 lb of full charge.',{exact:true}).waitFor();
+          await button(sheet,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='How full charge is determined');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[1]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+          console.log('PASS',width,'full-charge practice → worked range → same wrong answer and focus');
+        }
         if (fourth) {
           const jump = button(drills,'Open Chapter 14');
           await jump.tap();
