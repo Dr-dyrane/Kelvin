@@ -130,3 +130,22 @@ test('Type III oil-service follow-up distinguishes a previous oil reading from s
   assert.equal(dueRecall(missed,day(16),'Type II'),null);
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
 });
+
+
+test('Type II vessel follow-up asks learners to correct a diagram, not repeat the earlier vessel-name question', () => {
+  const id = typeRecallId('type2-components');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const [first,later] = recallCasesFor(id);
+  assert.equal(first.right, 'Liquid receiver');
+  assert.match(later.prompt,/training sketch/);
+  assert.match(later.right,/captions are swapped/);
+  assert.match(later.why,/between the evaporator and compressor/);
+  const start = recordRecallMiss({},id,day(14));
+  const missed = recordRecallAnswer(start,{id,variant:0},false,day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type II'),null);
+  const next = dueRecall(restoreRecall(missed),day(16),'Type II');
+  assert.deepEqual(next,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Core'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,next,true,day(16)),'Type II'),id);
+  assert.equal(dueRecall(recordRecallAnswer(start,{id,variant:0},true,day(15)),day(16),'Type II'),null);
+});

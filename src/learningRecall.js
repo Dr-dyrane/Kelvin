@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // Copeland application bulletin AE4-1383, p. 34: the circuit illustrates both placements.
+  'type2-components': [
+    item('A training sketch calls the canister after the evaporator a receiver and the canister after the condenser an accumulator. Are those captions in the right places?',
+      'No. The two captions are swapped.',
+      'Yes. Both captions are in the right places.',
+      'Follow the pipes, not the shape. The suction accumulator belongs between the evaporator and compressor, where it helps keep liquid out of the compressor. The liquid receiver stores liquid after the condenser, before the metering device.'),
+  ],
   'type3-oil': [
     item('Yesterday’s oil-change log shows 4 psig before opening a low-pressure chiller. Today the whole chiller is going for disposal and no exception applies. Does that log verify the required evacuation?',
       'No. Verify the standard disposal target separately.',
