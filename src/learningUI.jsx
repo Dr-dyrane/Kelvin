@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { IdentityGlyph, IdentityOrb } from './StudyIdentity.jsx';
 import { usePhaseReveal } from './usePhaseReveal.js';
 
-export function PageFrame({ children, tab }) {
-  return <main className="kelvin-page kelvin-view-enter" data-kelvin-tab={tab}>{children}</main>;
+export function PageFrame({ children, tab, frameRef }) {
+  return <main ref={frameRef} className="kelvin-page kelvin-view-enter" data-kelvin-tab={tab}>{children}</main>;
 }
 
 // One outer glass surface. Keep text, diagrams and controls inside it, not

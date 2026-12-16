@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { NavigationButton } from './SheetNavigation.jsx';
 import { PageFrame, PhasePane, StudyPageHeader } from './learningUI.jsx';
 import { StudyPicker } from './StudyControls.jsx';
@@ -17,8 +18,33 @@ const TOOLS = [
 ];
 
 export default function LabPage({ T, tool, onTool, figure, onFigure, ptReading, lens, sfx, pair, onPair, onBack }) {
+  const frame = useRef(null);
+  const previousTool = useRef(tool);
+
+  useEffect(() => {
+    const changed = previousTool.current !== tool;
+    previousTool.current = tool;
+    if (!changed || tool !== 'cycle') return;
+
+    // The floating dock is not part of the scrollport. Only adjust a fresh
+    // picker selection; revisiting Lab keeps its existing scroll behavior.
+    const task = requestAnimationFrame(() => {
+      const diagram = frame.current?.querySelector('.kelvin-lab-cycle [data-study-art-light]');
+      const dock = document.querySelector('.kelvin-mobile-dock nav');
+      if (!diagram || !dock?.getClientRects().length) return;
+      const art = diagram.getBoundingClientRect();
+      const dockTop = dock.getBoundingClientRect().top;
+      const targetBottom = dockTop - 8;
+      const offset = Math.ceil(art.bottom - targetBottom);
+      if (art.height && art.height <= targetBottom && offset > 0) {
+        window.scrollBy({ top: offset, behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(task);
+  }, [tool]);
+
   return (
-    <PageFrame tab="lab">
+    <PageFrame tab="lab" frameRef={frame}>
       <StudyPageHeader title="Lab" id="kelvin-lab-title" T={T} leading={
         <NavigationButton label="Back to Path" onClick={onBack} />
       }>
