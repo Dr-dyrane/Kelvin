@@ -617,6 +617,27 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeOneFittingPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type I',track);
+      const stop=page.locator('[data-path-stop="small-access"]');
+      const preview=stop.locator('svg[data-access-fitting="closed"]');
+      await preview.getByText('Fitting closes at disconnect',{exact:true}).waitFor();
+      assert.equal(await preview.locator('.kelvin-mission-reveal').count(),0,'Trail art remains static');
+      await button(/^Type I lesson 4:/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const diagram=lesson.getByRole('img',{name:'Two parts of a disconnected hose fitting'});
+      assert.equal(await diagram.getAttribute('data-access-fitting'),'open');
+      await button('See what closes',lesson).press('Enter');
+      assert.equal(await diagram.getAttribute('data-access-fitting'),'closed');
+      await lesson.getByText('Fitting closes',{exact:true}).waitFor();
+      await lesson.getByText(/this fitting closes, either on its own or manually/).waitFor();
+      await fit(lesson,'Type I fitting and preview');
+      await close(lesson,'Close Universal lessons');
+      await preview.waitFor();
+    }
+
     async function typeOneNameplate(){
       const lesson=view('Types I–III lessons');
       await launch('Types I–III and Universal','Types I–III lessons');
@@ -795,6 +816,8 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await line.press('Enter');
       await lesson.getByRole('status').getByText(/look for the accumulator/).waitFor();
       await lesson.getByText('Suction accumulator',{exact:true}).waitFor();
+      await click('Reset the diagram',lesson);
+      await line.waitFor();
       await close(lesson,'Close Universal lessons');
       await art.waitFor();
     }
@@ -1127,6 +1150,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Classic match and keypad',classic],
       ['Universal correction',review],
       ['Type I equipment',typeOneRecovery],
+      ['Type I fitting preview',typeOneFittingPreview],
       ['Type I warning label',typeOneNameplate],
       ['Type II classification',typeTwoClassification],
       ['Type II leak inspections',typeTwoInspections],

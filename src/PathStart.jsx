@@ -3,11 +3,12 @@ import { FlaskConical } from 'lucide-react';
 import { StudyPicker } from './StudyControls.jsx';
 import StudyIllustration from './StudyIllustration.jsx';
 import TypeThreeArt from './TypeThreeArt.jsx';
+import AccessFittingArt from './AccessFittingArt.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
 const TYPE_PREVIEW_ART = {
-  small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_paperwork', 'small-access': 'c7_1',
+  small: 'c2_2', 'small-recover': 'c13_1', 'small-disposal': 'c14_paperwork',
   'type2-class': 'c2_2', 'type2-recover': 'c14_recover',
   'type2-paper': 'c14_paperwork', 'type2-components': 'worksheet_vessel_lines', 'type2-pt': 'c7_2',
 };
@@ -16,7 +17,7 @@ export function PathChapterArt({ T, chapter, type = false }) {
   const image = type ? TYPE_PREVIEW_ART[chapter.id] : MISSION_ILLUSTRATION[chapter.id] ?? 'c2_2';
   const chillerPreview = type && ['type3-oil', 'type3-recover'].includes(chapter.id);
   return <span className="kelvin-path-story-art" aria-hidden="true">
-    {chillerPreview ? <TypeThreeArt lessonId={chapter.id} shown={chapter.id === 'type3-oil'} staticPreview /> : image ? <StudyIllustration id={image} decorative />
+    {type && chapter.id === 'small-access' ? <AccessFittingArt closed preview /> : chillerPreview ? <TypeThreeArt lessonId={chapter.id} shown={chapter.id === 'type3-oil'} staticPreview /> : image ? <StudyIllustration id={image} decorative />
       : <IdentityOrb T={T} identity={chapter.identity ?? 'chapter'} featured className="kelvin-path-story-orb" />}
   </span>;
 }

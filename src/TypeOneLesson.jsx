@@ -1,7 +1,8 @@
 import { useId, useRef } from 'react';
-import { ClipboardCheck, ClipboardList, FileCheck2, Flame, Refrigerator, Tag, Unplug } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, FileCheck2, Flame, Refrigerator, Tag } from 'lucide-react';
 import { useIso } from './appHooks.js';
 import TypeVisual from './TypeVisual.jsx';
+import AccessFittingArt, { accessFittingCaptions } from './AccessFittingArt.jsx';
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
@@ -47,34 +48,30 @@ const TYPE_ONE_CASES = {
 const labels = {
   small: { setup: 'A dorm refrigerator and a split air conditioner', before: ['Dorm fridge', 'Mini-split'], after: ['Sealed at factory', 'Lines joined on site'] },
   'small-disposal': { setup: 'Two ways a supplier might describe an appliance as empty', before: ['“Empty” sticker', 'Signed record'], after: ['Not verification', 'Who, address, and date'] },
-  'small-access': { setup: 'Two parts of a disconnected hose fitting', before: ['Service hose', 'Appliance connection'], after: ['Fitting closes', 'Less refrigerant escapes'] },
 };
 
 function TypeOneDiagram({ id, active }) {
   const uid = useId();
-  const copy = labels[id];
+  const access = id === 'small-access';
+  const captions = access ? accessFittingCaptions[active ? 'closed' : 'open'] : labels[id][active ? 'after' : 'before'];
   const tone = active ? green : 'currentColor';
   return <figure className="kelvin-mission-preview kelvin-core-bench kelvin-core-scene grid justify-items-center rounded-[23px] px-2 py-2">
-    <svg role="img" aria-labelledby={uid} viewBox="0 0 240 70" className="kelvin-study-vignette kelvin-study-vignette--compact"
+    {access ? <AccessFittingArt closed={active} /> : <svg role="img" aria-labelledby={uid} viewBox="0 0 240 70" className="kelvin-study-vignette kelvin-study-vignette--compact"
       fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-      <title id={uid}>{copy.setup}</title>
+      <title id={uid}>{labels[id].setup}</title>
       {id === 'small' ? <>
         <Prop icon={Refrigerator} x={40} color={tone} />
         <rect x="149" y="17" width="63" height="31" rx="6" />
         <path d="M156 38h48m7-12h10v34h-32" stroke={active ? amber : 'currentColor'} />
         {active && <path d="M186 55v10m-5-5h10" stroke={amber} className="kelvin-mission-reveal" />}
-      </> : id === 'small-disposal' ? <>
+      </> : <>
         <Prop icon={ClipboardList} x={40} />
         <Prop icon={active ? FileCheck2 : ClipboardCheck} x={159} color={tone} />
         {active && <path d="m47 60 8 8m0-8-8 8" stroke={amber} className="kelvin-mission-reveal" />}
-      </> : <>
-        <path d="M22 31h51v-9h27v24H73v-9H22" stroke={blue} />
-        <Prop icon={Unplug} x={155} />
-        {active && <path d="M94 24v20m-8 0 8-10 6 10" stroke={green} className="kelvin-mission-reveal" />}
       </>}
-    </svg>
+    </svg>}
     <figcaption className="kelvin-type-caption kelvin-core-bench-labels">
-      {(active ? copy.after : copy.before).map(label => <span key={label}>{label}</span>)}
+      {captions.map(label => <span key={label}>{label}</span>)}
     </figcaption>
   </figure>;
 }

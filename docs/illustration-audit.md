@@ -369,3 +369,12 @@ using the same reusable cutaway bodies as the corresponding lesson.
 The class worksheet Reel preview shares that artwork; its line-tracing
 sheet and questions do not change. Shapes are schematic, not equipment
 or hookup instructions; only systems fitted with the parts are depicted.
+
+### Type I low-loss fitting preview (v490)
+
+The trail now previews the same closed low-loss fitting learners reveal
+inside “A tiny door into the system,” instead of an unrelated manifold.
+The schematic summarizes closure at disconnection, not a hookup guide.
+[40 CFR §82.152](https://www.ecfr.gov/current/title-40/section-82.152)
+defines a fitting that closes manually or automatically to limit loss.
+The lesson retains its two states, captions, existing operation and check.
