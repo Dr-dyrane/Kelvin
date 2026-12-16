@@ -145,6 +145,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     return { collection: params.get('reels') === 'worksheet', id: isWorksheetReel(id) ? id : null };
   })());
   const reelSearchJump = useRef(worksheetEntry.current.id);
+  const reelShareJump = useRef(worksheetEntry.current.id);
   const pathAction = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
@@ -974,7 +975,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         {/* TAB 2: REEL */}
         {tab === 'reel' && (
           <PageFrame tab="reel">
-            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} searchJump={reelSearchJump} overlayOpen={anyModal} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
+            <ReelFeed feed={reelFeed} compact={compactChrome} scrollRef={reelScrollRef} searchJump={reelSearchJump} shareJump={reelShareJump} overlayOpen={anyModal} checks={reelChecks} filter={reelFilter} onFilter={changeReelFilter}
               T={T} lens={lens} sfx={sfx} savedBeats={savedBeats} solvedGates={solvedGates}
               onSolve={(id, choice) => setSolvedGates(solved => ({ ...solved, [id]: choice }))}
               onSave={id => { sfx.tap(); setSavedBeats(saved => saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]); }}

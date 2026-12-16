@@ -201,7 +201,7 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
   </article>;
 }
 
-export default function ReelFeed({ feed, compact, scrollRef, searchJump, overlayOpen, filter, onFilter, T, lens, sfx, savedBeats,
+export default function ReelFeed({ feed, compact, scrollRef, searchJump, shareJump, overlayOpen, filter, onFilter, T, lens, sfx, savedBeats,
   onSave, onManual, solvedGates, onSolve, checks }) {
   const [atEnd, setAtEnd] = useState(false);
   const nextTurn = useIconTurn();
@@ -286,14 +286,33 @@ export default function ReelFeed({ feed, compact, scrollRef, searchJump, overlay
     // then place the matched card using the same reading line as a swipe.
     const frame = requestAnimationFrame(() => {
       const el = scrollRef.current;
-      const card = [...(el?.children ?? [])].find(node => node.dataset.reelId === searchJump.current);
+      const target = searchJump.current;
+      const shared = shareJump.current === target;
+      const card = [...(el?.children ?? [])].find(node => node.dataset.reelId === target);
       searchJump.current = null;
+      shareJump.current = null;
       if (!card) return;
-      el.scrollTo({ top: el.scrollTop + card.getBoundingClientRect().top - reelSnapStart(el), behavior: 'instant' });
+      const start = reelSnapStart(el);
+      const cardTop = card.getBoundingClientRect().top;
+      let offset = cardTop - start;
+      // A shared link should announce its topic on arrival, even when
+      // enlarged text puts the title below the artwork and floating dock.
+      // Normal feed browsing and Search keep their standard card alignment.
+      const heading = shared && card.querySelector('.kelvin-reel-copy h2');
+      if (heading) {
+        const dock = document.querySelector('nav[aria-label="Kelvin tabs"]');
+        const safeEnd = Math.min(el.getBoundingClientRect().bottom,
+          dock?.getBoundingClientRect().top || window.innerHeight);
+        const box = heading.getBoundingClientRect();
+        if (box.bottom - offset > safeEnd - 8 && safeEnd - start > 48) {
+          offset = Math.max(offset, box.top - start - 8);
+        }
+      }
+      el.scrollTo({ top: el.scrollTop + offset, behavior: 'instant' });
       card.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [feed, overlayOpen, scrollRef, searchJump]);
+  }, [feed, overlayOpen, scrollRef, searchJump, shareJump]);
   function nextReel() {
     const el = scrollRef.current;
     if (!el) return;
