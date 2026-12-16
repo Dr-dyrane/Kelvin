@@ -28,6 +28,7 @@ const SOURCES = {
   classroomPt: ['https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf', 'Arkema: R-22 saturation chart'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
+  trappedLiquid: ['https://www.copeland.com/en-us/news/co2-as-a-refrigerant-five-potential-hazards-of-r-744', 'Copeland · Trapped liquid CO₂'],
   sds: ['https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4', 'OSHA · Safety Data Sheets, Section 8'],
   equipmentTest: ['https://www.carrier.com/commercial/en/ae/media/10224_IOM_05_2018_30XB_250_1700_tcm478-51331.pdf#page=6', 'Carrier · Equipment test-pressure limits'],
   signs: ['https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', 'Danfoss: Refrigeration fault diagnosis'],
@@ -228,6 +229,10 @@ const cases = [
   item(15, 'Vacuum & Safety', 'In a shop orientation, a trainee has identified the refrigerant on the cylinder. Which reference explains exposure limits and recommended personal protective measures for that product?',
     ['Section 8 of the product’s Safety Data Sheet.', 'The refrigerant’s pressure–temperature chart.', 'The cylinder tare stamp.', 'The equipment’s allowable test-pressure label.'],
     'Section 8 of the product’s Safety Data Sheet (SDS) covers exposure limits, ways to control exposure, and protective measures. The chart, weight stamp, and equipment label answer different questions.', 'sds', 'exposure limits and recommended personal protective measures'),
+
+  item(16, 'Vacuum & Safety', 'A training sketch shows an isolated pipe section completely full of liquid R-744 (CO₂). The section warms while the equipment is off. What can happen to pressure in that section?',
+    ['It can rise sharply as the trapped liquid warms.', 'It must fall because the compressor is off.', 'It cannot change unless more refrigerant enters.', 'It must equal the saturation pressure on the chart.'],
+    'The isolated section is liquid-full. As the liquid warms and tries to expand, the fixed space can make pressure rise sharply without any pumping or added refrigerant. A saturation chart describes liquid and vapor in equilibrium, not this condition.', 'trappedLiquid', 'completely full of liquid'),
 
 ];
 

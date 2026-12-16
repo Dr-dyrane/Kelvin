@@ -100,3 +100,8 @@ Safety Data Sheet (Section 8), not its nameplate or P/T chart, supplies exposure
 controls and recommended protection information. Chapter 15 gives an in-app
 worked example; [OSHA's SDS brief](https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4)
 is optional. This is not a recommendation for specific PPE.
+
+Core Chapter 16 and an original drill now distinguish warming liquid trapped in
+a liquid-full section from equilibrium saturation and pumping. This is a
+qualitative CO₂ example, not a procedure or pressure limit. Source:
+[Copeland on trapped liquid R-744](https://www.copeland.com/en-us/news/co2-as-a-refrigerant-five-potential-hazards-of-r-744).

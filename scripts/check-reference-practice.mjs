@@ -16,7 +16,10 @@ const equipmentTest = process.env.KELVIN_REFERENCE_BATCH === '8';
 const oilFoam = process.env.KELVIN_REFERENCE_BATCH === '9';
 const outlet = process.env.KELVIN_REFERENCE_BATCH === '10';
 const sds = process.env.KELVIN_REFERENCE_BATCH === '11';
-const cases = sds
+const trapped = process.env.KELVIN_REFERENCE_BATCH === '12';
+const cases = trapped
+  ? [CORE_CASES.find(q => q.id === 'core-case-63')]
+  : sds
   ? [CORE_CASES.find(q => q.id === 'core-case-62')]
   : outlet
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-i-recovery-outlet')]
@@ -39,7 +42,9 @@ const cases = sds
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = sds
+const phrases = trapped
+  ? ['completely full of liquid']
+  : sds
   ? ['exposure limits and recommended personal protective measures']
   : outlet
   ? ['the outlet hose is pinched']
@@ -143,6 +148,22 @@ try {
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        }
+        if (trapped) {
+          await button(drills,'Open Chapter 16').tap();
+          const lesson = page.getByRole('dialog',{name:/^Chapter 16:/});
+          await button(lesson,'Cylinder and scale').tap();
+          const opener = button(lesson,'Why trapped liquid pressure rises');
+          await opener.press('Enter');
+          const example = page.getByRole('dialog',{name:'Why trapped liquid pressure rises',exact:true});
+          await example.getByText(/has almost nowhere to go/).waitFor();
+          assert.equal(await example.getByRole('link').getAttribute('href'),source.url);
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Why trapped liquid pressure rises');
+          await button(lesson,'Save and close').tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 16');
         }
         if (sds) {
           await button(drills,'Open Chapter 15').tap();

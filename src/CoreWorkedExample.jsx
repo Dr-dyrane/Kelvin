@@ -61,8 +61,16 @@ export const hasWorkedVisual = id => Boolean(EXAMPLES[id]?.illustration);
 
 export function FocusedCylinderExample({ T, lens, page }) {
   if (page === 2) return <ShippingMarkExample T={T} />;
-  return <CoreWorkedExample chapterId="ch16" lens={lens} T={T}
-    lead="1 lb over the example limit" leadHeading />;
+  return <>
+    <CoreWorkedExample chapterId="ch16" lens={lens} T={T}
+      lead="1 lb over the example limit" leadHeading />
+    <StudyDisclosure T={T} side="bottom" label="Why trapped liquid pressure rises">
+      <p className="kelvin-type-body">Liquid refrigerant expands as it warms. In a rigid space already full of liquid, it has almost nowhere to go, so pressure can rise sharply even without a pump.</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>In a training sketch of an isolated section full of liquid CO₂ (R-744), a warmer room can raise pressure. That is not the same as reading saturation pressure with both liquid and vapor present.</p>
+      <a href="https://www.copeland.com/en-us/news/co2-as-a-refrigerant-five-potential-hazards-of-r-744" target="_blank" rel="noreferrer"
+        className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Copeland: Trapped liquid CO₂</a>
+    </StudyDisclosure>
+  </>;
 }
 
 function ShippingMarkExample({ T }) {
