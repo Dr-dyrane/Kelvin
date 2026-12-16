@@ -30,10 +30,10 @@ function Label({ x, y, children, quiet = false, size = 15 }) {
   return <text x={x} y={y} textAnchor="middle" fill={quiet ? muted : ink} fontSize={size} fontWeight={quiet ? 400 : 600}>{children}</text>
 }
 
-function Pipe({ d, tone = blue, engaged = false }) {
+function Pipe({ d, tone = blue, engaged = false, still = false }) {
   return <>
     <path d={d} fill="none" stroke={tone} strokeOpacity={engaged ? .28 : .13} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-    <path d={d} fill="none" stroke={tone} strokeOpacity={engaged ? 1 : .43} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 8" className={engaged ? 'kelvin-type-flow' : undefined} />
+    <path d={d} fill="none" stroke={tone} strokeOpacity={engaged ? 1 : .43} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 8" className={engaged && !still ? 'kelvin-type-flow' : undefined} />
   </>
 }
 
@@ -72,7 +72,7 @@ function Appliance({ moving = false, mark = false }) {
   </g>
 }
 
-function TypeOne({ active, variant }) {
+function TypeOne({ active, variant, preview }) {
   if (variant === 'safety') return <>
     <Appliance mark />
     <Label x={69} y={192}>Check the label</Label>
@@ -86,19 +86,21 @@ function TypeOne({ active, variant }) {
     <Label x={237} y={192}>{active ? 'Keep sparks away' : 'Flammable gas'}</Label>
   </>
   return <>
-    <Pipe d="M112 110H129Q137 110 137 101V73Q137 63 147 63H263Q278 63 278 76" engaged={!active} />
-    <Pipe d="M112 140H141Q150 140 150 149H210Q223 149 223 136V113Q223 100 234 100H255" tone={violet} engaged={active} />
-    <Appliance moving={!active} />
+    <Pipe d="M112 110H129Q137 110 137 101V73Q137 63 147 63H263Q278 63 278 76" engaged={!active} still={preview} />
+    <Pipe d="M112 140H141Q150 140 150 149H210Q223 149 223 136V113Q223 100 234 100H255" tone={violet} engaged={active} still={preview} />
+    <Appliance moving={!active && !preview} />
     <g>
       <rect x="158" y="127" width="54" height="43" rx="10" fill={active ? color('violet-soft') : well} />
       <path d="M172 129V123Q172 120 176 120H194Q198 120 198 123V129" fill="none" stroke={violet} strokeOpacity={active ? 1 : .45} strokeWidth="3" />
-      <Fan x={183} y={149} moving={active} size={.65} />
+      <Fan x={183} y={149} moving={active && !preview} size={.65} />
     </g>
     <Collector active />
+    {!preview && <>
     <Label x={198} y={48} quiet>{active ? 'Machine provides the push' : 'Appliance provides the push'}</Label>
     <Label x={69} y={192}>Appliance</Label>
     <Label x={185} y={192}>{active ? 'Own pump' : 'Machine'}</Label>
     <Label x={279} y={192}>Cylinder</Label>
+    </>}
   </>
 }
 
@@ -181,7 +183,7 @@ function TypeThree({ active, variant }) {
   </>
 }
 
-export default function TypeVisual({ domain, variant, active = false }) {
+export default function TypeVisual({ domain, variant, active = false, preview = false }) {
   const uid = useId()
   const variants = visual[domain]
   if (!variants) return null
@@ -189,17 +191,20 @@ export default function TypeVisual({ domain, variant, active = false }) {
   const [name, initial, changed] = variants[selected]
   const Art = { type1: TypeOne, type2: TypeTwo, type3: TypeThree }[domain]
   return (
-    <svg role="img" aria-labelledby={`${uid}-title ${uid}-desc`} viewBox="0 0 330 217" className="block h-auto w-full min-w-0 max-w-full" style={{ fontFamily: 'inherit' }}>
-      <title id={`${uid}-title`}>{name}</title>
-      <desc id={`${uid}-desc`}>{active ? changed : initial}</desc>
+    <svg role={preview ? undefined : "img"} aria-hidden={preview || undefined} aria-labelledby={preview ? undefined : `${uid}-title ${uid}-desc`}
+      data-type-study-art={`${domain}-${selected}`} viewBox={preview ? "12 48 306 131" : "0 0 330 217"} className="block h-auto w-full min-w-0 max-w-full" style={{ fontFamily: 'inherit' }}>
+      {!preview && <>
+        <title id={`${uid}-title`}>{name}</title>
+        <desc id={`${uid}-desc`}>{active ? changed : initial}</desc>
+      </>}
       <defs>
         <linearGradient id={`${uid}-wash`} x2="1" y2="1">
           <stop stopColor={color('violet-soft')} stopOpacity=".52" />
           <stop offset="1" stopColor={color('blue-soft')} stopOpacity=".14" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="326" height="213" rx="24" fill={`url(#${uid}-wash)`} />
-      <Art active={active} variant={selected} />
+      {!preview && <rect x="2" y="2" width="326" height="213" rx="24" fill={`url(#${uid}-wash)`} />}
+      <Art active={active} variant={selected} preview={preview} />
     </svg>
   )
 }

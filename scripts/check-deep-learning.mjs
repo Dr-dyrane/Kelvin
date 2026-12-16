@@ -617,6 +617,32 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeOneRecoveryPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type I',track);
+      const stop=page.locator('[data-path-stop="small-recover"]');
+      const preview=stop.locator('svg[data-type-study-art="type1-recovery"]');
+      await preview.waitFor();
+      assert.equal(await preview.getAttribute('aria-hidden'),'true');
+      assert.equal(await preview.locator('text,.kelvin-type-flow,.kelvin-type-fan').count(),0,'Preview is quiet and static');
+      await button(/^Type I lesson 2:/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const reset=button('Reset diagram',lesson);
+      if (await reset.isVisible()) await reset.tap();
+      const figure=lesson.getByRole('img',{name:/Two ways out/});
+      await figure.getByText('Cylinder',{exact:true}).waitFor();
+      assert.equal(await figure.getAttribute('data-type-study-art'),'type1-recovery');
+      await button('Compare a working and stopped compressor',lesson).press('Enter');
+      await page.waitForFunction(() => document.activeElement?.textContent === 'Compare targets');
+      const pair=lesson.getByRole('region',{name:'Compressor comparison'});
+      assert.deepEqual(await pair.locator('dd').allTextContents(),['90%','80%']);
+      await fit(lesson,'Type I recovery preview and comparison');
+      await reset.tap();
+      await close(lesson,'Close Universal lessons');
+      await preview.waitFor();
+    }
+
     async function typeOneFittingPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1150,6 +1176,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Classic match and keypad',classic],
       ['Universal correction',review],
       ['Type I equipment',typeOneRecovery],
+      ['Type I recovery preview',typeOneRecoveryPreview],
       ['Type I fitting preview',typeOneFittingPreview],
       ['Type I warning label',typeOneNameplate],
       ['Type II classification',typeTwoClassification],
