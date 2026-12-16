@@ -7,6 +7,7 @@ import { CHILLER_CHART_REVIEW } from './chillerChartRecall.js';
 import { TYPE_II_ISOLATION, ISOLATION_REVIEW_LEAD } from './typeTwoIsolation.js';
 
 const typeStudyLeads = {
+  'type3-freeze': 'Follow the heat: refrigerant that boils during recovery can absorb heat from standing water in the tubes, even when the chiller’s compressor is not running.',
   'type2-components': 'Follow each pipe: the liquid receiver comes after the condenser. The suction accumulator is on the return line to the compressor, where it helps stop a sudden rush of liquid.',
   'type3-oil': 'A qualifying oil change and standard disposal have different pressure rules. An oil-service reading does not verify the evacuation required for disposal.',
   [TYPE_II_ISOLATION]: ISOLATION_REVIEW_LEAD,

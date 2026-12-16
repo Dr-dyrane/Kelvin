@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // EPA Section 608 test topics, Type III: freeze prevention during evacuation.
+  'type3-freeze': [
+    item('The chiller’s compressor is off during refrigerant recovery, and water is still standing in the tubes. A coworker says the water is safe because the chiller isn’t running. Are they right?',
+      'No. Refrigerant can still boil and cool the water.',
+      'Yes. Once the compressor stops, the water cannot freeze.',
+      'During recovery, refrigerant can boil and absorb heat from water in the tubes even with the chiller’s compressor off. The compressor switch is not proof of freeze protection; use the chiller maker’s water-side procedure.'),
+  ],
   // Copeland application bulletin AE4-1383, p. 34: the circuit illustrates both placements.
   'type2-components': [
     item('A training sketch calls the canister after the evaporator a receiver and the canister after the condenser an accumulator. Are those captions in the right places?',

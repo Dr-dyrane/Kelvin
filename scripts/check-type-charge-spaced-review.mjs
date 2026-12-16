@@ -8,7 +8,7 @@ const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const subject = process.env.KELVIN_SPACED_TOPIC ?? 'type2-charge';
-assert.ok(['type2-charge','type2-exceptions','type2-components','basics-gauges','small-disposal','type3-oil'].includes(subject));
+assert.ok(['type2-charge','type2-exceptions','type2-components','basics-gauges','small-disposal','type3-oil','type3-freeze'].includes(subject));
 const id = subject.startsWith('basics-') ? subject : 'type-lesson:' + subject;
 const day = n => new Date(2026, 11, n, 15).getTime();
 
@@ -58,6 +58,7 @@ try {
       if (subject === 'type2-components') await topic.getByText(/Follow each pipe/).waitFor();
       if (subject === 'basics-gauges') await topic.getByText(/must describe the same point/).waitFor();
       if (subject === 'small-disposal') await topic.getByText(/reason to believe it’s false/).waitFor();
+      if (subject === 'type3-freeze') await topic.getByText(/standing water in the tubes/).waitFor();
       if (subject === 'type3-oil') await topic.getByText(/does not verify the evacuation required for disposal/).waitFor();
       await b(topic,'Back to memory check result').tap();
       await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this topic');
@@ -74,6 +75,7 @@ try {
       await check.getByRole('heading',{name:second.prompt,exact:true}).waitFor();
       await b(check,second.right).tap();
       await check.getByRole('heading',{name:'Remembered'}).waitFor();
+      if (subject === 'type3-freeze') await check.getByRole('status').getByText(/compressor switch is not proof/).waitFor();
       if (subject === 'type2-components') await check.getByRole('status').getByText(/Follow the pipes/).waitFor();
       assert.equal((await record()).used,2);
       assert.equal((await record()).remembered,true);
