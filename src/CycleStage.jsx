@@ -118,6 +118,9 @@ function Dial({ x, color, number, unit, angle, title, figures, selected, activat
 }
 
 const CLAMP_HEAT_TRACES = ['M36 243H77', 'M319 243H277'];
+// Grow the two probes upward without covering the yellow hose in the middle.
+// All three rectangles still belong to a single keyboard control.
+const CLAMP_TAP_AREAS = [[24, 215, 118, 62], [213, 215, 118, 62], [142, 246, 71, 31]];
 
 function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activation }) {
   const scenarioPressure = Number(sample?.pressure ?? 118);
@@ -162,7 +165,8 @@ function Manifold({ id, P, selected, select, vacuum, exam, guide, sample, activa
       {keyTargets.map(([x, y, w, h], index) => <g key={GAUGE_TARGETS[index]} role="button" tabIndex="0"
         aria-label={exam ? GAUGE_TARGETS[index] : GAUGE_PLAIN[index] + ' (' + GAUGE_TARGETS[index] + ')'} aria-pressed={index === selected} className="group cursor-pointer outline-none"
         onClick={() => select(index)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(index); } }}>
-        <rect x={x} y={y} width={w} height={h} fill="transparent" />
+        {(index === 3 && !guide ? CLAMP_TAP_AREAS : [[x, y, w, h]]).map(([left, top, wide, high]) =>
+          <rect key={left} data-manifold-tap-area="" x={left} y={top} width={wide} height={high} fill="transparent" />)}
         {index < 2 ? <circle cx={index === 0 ? 89 : 266} cy="76" r="56" fill="none" stroke={P.ink} strokeWidth="2"
           className="pointer-events-none opacity-0 group-focus-visible:opacity-100" />
           : <rect x={x + 2} y={index === 2 ? 185 : 225} width={w - 4} height={index === 2 ? 38 : 29} rx="15" fill="none"
