@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Download } from 'lucide-react';
 import { useOnlineStatus } from './appHooks.js';
 import PracticeProgress from './PracticeProgress.jsx';
@@ -60,6 +60,23 @@ export default function OfflineAudioSettings({ T }) {
     };
   }, []);
   const { phase, count } = status;
+  const feedbackRef = useRef(null);
+  const downloadRef = useRef(null);
+  useLayoutEffect(() => {
+    const feedback = feedbackRef.current;
+    // Only follow this task if the learner is still focused on its feedback.
+    if (document.activeElement !== feedback) return;
+    const next = phase === 'retry' && online ? downloadRef.current : feedback;
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [phase, online]);
+
+  const begin = () => {
+    // The button is replaced by progress; give its focus a stable home first.
+    feedbackRef.current?.focus({ preventScroll: true });
+    startDownload();
+  };
   const message = phase === 'saved' ? 'All narration is saved on this device.'
     : phase === 'saving' ? `Saving audio: ${count} of ${total}`
     : phase === 'retry' ? 'Download interrupted. Try again to save the rest.'
@@ -70,11 +87,14 @@ export default function OfflineAudioSettings({ T }) {
     <StudyBlockHeading T={T} identity="download" title="Listen offline" compact quiet>
       <p className={`kelvin-type-body ${T.sub}`}>Save the Guide, Basics, and Core lesson and Reel audio for this device. About 2.6 MB.</p>
     </StudyBlockHeading>
-    {phase === 'saving' && <PracticeProgress label="Audio download" total={total} value={count} />}
-    {message && <p className={`kelvin-type-caption flex items-center gap-1.5 ${T.sub}`} role="status" aria-live={phase === 'saving' ? 'off' : 'polite'}>
-      {phase === 'saved' && <Check size={17} aria-hidden="true" />}{message}
-    </p>}
-    {(phase === 'ready' || phase === 'retry') && <button type="button" disabled={!online} onClick={startDownload}
+    <div ref={feedbackRef} tabIndex={-1} data-audio-download-focus aria-label="Audio download status"
+      className={message ? 'grid gap-2' : 'sr-only'}>
+      {phase === 'saving' && <PracticeProgress label="Audio download" total={total} value={count} />}
+      {message && <p className={`kelvin-type-caption flex items-center gap-1.5 ${T.sub}`} role="status" aria-live={phase === 'saving' ? 'off' : 'polite'}>
+        {phase === 'saved' && <Check size={17} aria-hidden="true" />}{message}
+      </p>}
+    </div>
+    {(phase === 'ready' || phase === 'retry') && <button ref={downloadRef} type="button" disabled={!online} onClick={begin}
       className={`kelvin-choice-press kelvin-type-label min-h-11 w-fit max-w-full rounded-full px-4 flex items-center gap-2 disabled:opacity-50 ${T.primary}`}>
       <Download size={16} className="shrink-0" aria-hidden="true" />
       {phase === 'retry' ? 'Retry download' : 'Download audio'}
