@@ -407,6 +407,13 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===15){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 7');
+        const lead=lesson.getByRole('heading',{name:'Vacuum trends',exact:true});
+        const firstRead=lesson.getByText('Rising microns are a clue, not proof.',{exact:true});
+        await firstRead.waitFor();
+        assert(await aboveLessonFold(lead),'The standing vacuum context fits before scrolling');
+        assert(await aboveLessonFold(firstRead),'The opening distinguishes a clue from proof at enlarged text');
+        await lesson.getByText(/trapped water can make the line rise and then settle/).waitFor();
+        await button('Read aloud',lesson).waitFor();
         await click('Vacuum trends',lesson);
         const trend=lesson.getByRole('heading',{name:'A vacuum trend is a clue, not proof.'});
         await trend.waitFor();
