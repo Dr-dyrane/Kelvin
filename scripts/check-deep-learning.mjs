@@ -306,6 +306,11 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
         assert.equal(await lesson.getByRole('region',{name:'Open POE can absorb moisture'}).count(),0);
+        const lead=lesson.getByRole('heading',{name:'Same temperature',exact:true});
+        const contrast=lesson.getByText('Pressure can differ.',{exact:true});
+        await contrast.waitFor();
+        assert(await aboveLessonFold(lead),'The comparison heading fits without scrolling');
+        assert(await aboveLessonFold(contrast),'The pressure difference is explained before scrolling');
         await click('Oil and moisture',lesson);
         const oil=lesson.getByRole('region',{name:'Open POE can absorb moisture'});
         const openOil=oil.getByRole("heading",{name:"Open POE can absorb moisture"});

@@ -22,22 +22,6 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
     page.setDefaultTimeout(6000);
     if (process.env.KELVIN_EXPLORE_CONTRAST === 'more')
       await page.addInitScript(()=>localStorage.setItem('kelvin_theme_v41','"tinted"'));
-    if (only === 'Ozone and safety demos') await page.addInitScript(() => {
-      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
-        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch9:{kind:'classic',step:0},ch10:{kind:'classic',step:0}}));
-    });
-    if (only === 'Cylinder simulators') await page.addInitScript(() => {
-      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
-        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch14:{kind:'classic',step:0},ch16:{kind:'classic',step:0}}));
-    });
-    if (only === 'Equipment sorter') await page.addInitScript(() => {
-      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
-        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch3:{kind:'classic',step:0}}));
-    });
-    if (only === 'Lesson diagrams') await page.addInitScript(() => {
-      if (!localStorage.getItem('kelvin_lesson_drafts_v41'))
-        localStorage.setItem('kelvin_lesson_drafts_v41', JSON.stringify({ch5:{kind:'classic',step:0},ch15:{kind:'classic',step:0}}));
-    });
     await page.goto(origin);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     if (narrow) {
@@ -630,7 +614,11 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         assert.equal(await firstNeedle.evaluate(el => el.style.transform), originalAngle, 'selecting a readout never changes the measurement');
         await click(/Blue gauge: pressure/,lab);
         assert.notEqual(await firstNeedle.evaluate(el => el.style.transform), originalAngle, 'switching the gauge example moves the needle');
-        await click(/Clamp-on probes/,dials);
+        // The two clip hit areas and their shared label are disjoint. Their
+        // combined SVG group center falls on the separate service hose.
+        const clips = button(/Clamp-on probes/,dials);
+        await clips.locator('[data-manifold-tap-area]').last().tap();
+        assert.equal(await clips.getAttribute('aria-pressed'),'true');
         assert.equal(await dials.locator('[data-gauge-feedback="clamps"] path').count(),2);
         assert.equal(await dialCue.count(),0);
 
@@ -1545,10 +1533,32 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
         await close(story,'Close story');
       },
     };
+    const classicFixtures = {
+      'Ozone and safety demos': ['ch9','ch10'],
+      'Cylinder simulators': ['ch14','ch16'],
+      'Equipment sorter': ['ch3'],
+      'Lesson diagrams': ['ch5','ch15'],
+    };
+    const layout = () => page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
     for (const [name, body] of Object.entries(flows)) {
       if (only && name !== only) continue;
+      const chapters = classicFixtures[name];
+      const previous = chapters ? await page.evaluate(ids=>{
+        const key='kelvin_lesson_drafts_v41';
+        const saved=localStorage.getItem(key);
+        const drafts=JSON.parse(saved ?? '{}');
+        for (const id of ids) drafts[id]={kind:'classic',step:0};
+        localStorage.setItem(key,JSON.stringify(drafts));
+        return saved;
+      },chapters) : null;
+      if (chapters) { await page.reload(); await layout(); }
       try { await body(); console.log(`PASS ${width}px ${name}`); }
       catch (error) { problems.push(`${width}px ${name}: ${error.message}`); console.error(problems.at(-1)); }
+      if (chapters) await page.evaluate(saved=>{
+        const key='kelvin_lesson_drafts_v41';
+        if (saved===null) localStorage.removeItem(key);
+        else localStorage.setItem(key,saved);
+      },previous);
       if (!only) {
         if (name === 'Path layout') {
           // Keep the resume/lens fixture from changing the labels in later scenarios.
@@ -1558,7 +1568,7 @@ for (const width of only ? [Number(process.env.KELVIN_EXPLORE_WIDTH ?? 320)] : [
           });
         }
         await page.reload();
-        await page.addStyleTag({content: `html:root{--safe-top:47px;--safe-bottom:34px;${narrow ? 'font-size:150% !important;' : ''}}`});
+        await layout();
       }
     }
     assert.deepEqual(errors,[]);
