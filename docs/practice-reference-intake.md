@@ -30,3 +30,7 @@ This batch covers five distinct decisions: resale for reuse (Core, Chapter 14); 
 ## Type II disposal decision (v460)
 
 Type II reference page 6, item 31 informed topic selection only. The new Kelvin case contrasts disposal and routine repair at the same full charge. The deciding fact is what the technician is doing with the appliance. [40 CFR §82.156(a)(3)](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)) sets the strict greater-than-5 and less-than-50 lb full-charge range and the three-year retention requirement for this disposal record. Feedback links to the existing Core Chapter 14 worked example. The question is study-only; closed-book assessments are unchanged.
+
+## High-side evidence (v462)
+
+Type II reference items 28 and 104 point to one underlying concept: air inside the circuit can contribute to high condensing pressure, but high pressure alone does not diagnose it. A focused example in **Two tanks, two jobs** contrasts this cause with insufficient condenser airflow, then an original drill uses different evidence. [Danfoss fault diagnosis](https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/) supports both possibilities. The example does not give a charging target or field procedure. Study-only; exams unchanged.

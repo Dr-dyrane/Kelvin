@@ -111,4 +111,10 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'This disposal log applies to recovery for disposal when full charge is over 5 lb and under 50 lb. Keep the job details, monthly recovered amounts by refrigerant, and transfer records for three years. Unit B is outside this disposal rule; other service requirements may still apply.',
     { url: recovery.url + '#p-82.156(a)(3)', label: '40 CFR § 82.156(a)(3) · Disposal records' }),
 
+  typeCase('ii-high-side-evidence', 'Type II', 'type2-components', 'High-side pressure', 'packing film blocks the condenser air inlet',
+    'A cooler’s high-side pressure has risen. Packing film blocks the condenser air inlet. A coworker says the gauge proves air got into the refrigerant lines. Which conclusion fits the observations?',
+    ['Restricted airflow is a plausible cause; the gauge alone does not prove air is inside the circuit.', 'High pressure proves that air entered the refrigerant lines.', 'With a blocked inlet, high pressure proves the refrigerant charge is too large.', 'The blocked condenser inlet can change only the suction pressure.'],
+    'The blockage is evidence on the air side: less air crosses the coil, making heat harder to reject. Noncondensables inside the circuit can also raise pressure. One reading cannot distinguish the causes or tell you to change the charge.',
+    { url: 'https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', label: 'Danfoss · High-pressure fault diagnosis' }),
+
 ]);

@@ -9,7 +9,10 @@ const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const second = process.env.KELVIN_REFERENCE_BATCH === '2';
 const third = process.env.KELVIN_REFERENCE_BATCH === '3';
 const fourth = process.env.KELVIN_REFERENCE_BATCH === '4';
-const cases = fourth
+const fifth = process.env.KELVIN_REFERENCE_BATCH === '5';
+const cases = fifth
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-high-side-evidence')]
+  : fourth
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-disposal-versus-service-records')]
   : third
   ? [CORE_CASES.find(q => q.id === 'core-case-51'), ...['i-vacuum-alternative', 'ii-leak-two-sections', 'ii-permanent-pump-out', 'iii-oil-isolated-receiver']
@@ -18,7 +21,9 @@ const cases = fourth
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = fourth
+const phrases = fifth
+  ? ['packing film blocks the condenser']
+  : fourth
   ? ['a shop handles two field-installed']
   : third
   ? ['sell the used refrigerant', 'has reached a verified', 'can isolate the leaking section', 'permanently attached as a pump-out unit', 'oil drained into the system receiver']
@@ -72,6 +77,22 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (fifth) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await button(lesson,/Condenser → metering device/).tap();
+          await button(lesson,'High pressure is a clue').press('Enter');
+          const example = page.getByRole('dialog',{name:'High pressure is a clue',exact:true});
+          await example.getByText('One high-side reading does not prove what is wrong.',{exact:true}).waitFor();
+          await example.getByText(/Air not moving across the coil/).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='High pressure is a clue');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+          console.log('PASS',width,'Type II condenser worked example, keyboard close and return state');
         }
         await button(drills,/^Close/).first().tap();
         await drills.waitFor({state:'hidden'});

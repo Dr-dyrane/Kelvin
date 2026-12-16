@@ -67,6 +67,13 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset,
         If liquid is returning from the evaporator, look for the accumulator. If liquid just left the condenser, the receiver is the storage vessel.
       </p>
       <TypeTwoSightGlassExample T={T} onExampleMiss={onExampleMiss} />
+      <StudyDisclosure T={T} label="High pressure is a clue" side="bottom" fadeEdges>
+        <section aria-label="Worked condenser pressure example" className="kelvin-copy-group">
+          <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>One high-side reading does not prove what is wrong.</p>
+          <p className={`kelvin-type-callout ${T.sub}`}>On one cooler, a stopped condenser fan reduces the coil’s ability to give off heat. On another, air trapped inside the refrigerant circuit can also raise condensing pressure.</p>
+          <p className={`kelvin-type-callout ${T.sub}`}>Air not moving across the coil and air trapped inside the pipes are different problems. Use other observations to tell them apart.</p>
+        </section>
+      </StudyDisclosure>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Circuit reference' : 'Exam wording'}>
         <p className="kelvin-type-callout">{item.exam}</p>
       </StudyDisclosure>
