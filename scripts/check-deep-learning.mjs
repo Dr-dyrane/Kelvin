@@ -18,6 +18,8 @@ const browser = await chromium.launch(executablePath ? {executablePath,args:['--
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const only = process.env.KELVIN_DEEP_ONLY;
 const issues=[];
+const textZoom = Number(process.env.KELVIN_DEEP_TEXT_ZOOM ?? 150);
+assert(Number.isFinite(textZoom) && textZoom > 0, 'Text zoom must be a positive percentage');
 
 try {
 for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320,390]) {
@@ -35,7 +37,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     await page.goto(origin);
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     if(narrow){await context.setOffline(true);await page.reload();}
-    const insets=()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow?'font-size:150% !important;':''}}`});
+    const insets=()=>page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${narrow?`font-size:${textZoom}% !important;`:''}}`});
     await insets();
     if (process.env.KELVIN_DEEP_CONTRAST) await page.waitForFunction(()=>document.documentElement.dataset.kelvinAppearance==='contrast');
     const view=name=>page.getByRole('dialog',{name,exact:typeof name==='string'});
@@ -348,17 +350,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
         await click('Cylinder and scale',lesson);
-        const limit=lesson.getByText('43 lb on the scale, 42 lb limit: 1 lb over in this example.');
+        const limit=lesson.getByRole('heading',{name:'1 lb over the example limit'});
         await limit.waitFor();
         assert(await aboveLessonFold(limit),'The weight result is visible before scrolling');
-        const worked=lesson.getByRole('region',{name:'Read the label and the scale'});
+        const worked=lesson.getByRole('region',{name:'1 lb over the example limit'});
         assert.equal(await worked.getByRole('img').count(),1);
         assert.equal(await worked.getByRole('listitem').count(),2);
         await worked.getByText('It is 1 lb over the limit',{exact:false}).waitFor();
         await fit(lesson,id+' worked visual');
         await click('Shipping label',lesson);
-        const shipping=lesson.getByRole('region',{name:'Contents or shipping hazard?'});
-        const clue=shipping.getByText('A transport hazard label doesn’t identify the refrigerant.');
+        const shipping=lesson.getByRole('region',{name:'Hazard isn’t contents'});
+        const clue=shipping.getByRole('heading',{name:'Hazard isn’t contents'});
         await clue.waitFor();
         assert(await aboveLessonFold(clue),'The shipping clue is visible before scrolling');
         await shipping.getByRole('img',{name:/contents label, and a sample DOT hazard label/}).waitFor();
