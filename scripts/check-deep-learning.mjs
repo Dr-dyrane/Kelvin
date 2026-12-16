@@ -778,6 +778,27 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoVesselPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-components"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('[data-vessel-kind]').evaluateAll(els=>els.map(el=>el.dataset.vesselKind)),['receiver','accumulator']);
+      assert.deepEqual(await art.locator('text').allTextContents(),['Receiver','Accumulator','Liquid line','Suction line']);
+      await button(/^Type II lesson 6:/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const line=button('Evaporator → compressor',lesson);
+      await line.waitFor();
+      assert.equal(await line.locator('[data-vessel-kind="accumulator"]').count(),1);
+      await line.press('Enter');
+      await lesson.getByRole('status').getByText(/look for the accumulator/).waitFor();
+      await lesson.getByText('Suction accumulator',{exact:true}).waitFor();
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoSightGlass(){
       const lesson=view('Types I–III lessons');
       const id=typeRecallId(SIGHT_GLASS_REVIEW.id);
@@ -1111,6 +1132,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II leak inspections',typeTwoInspections],
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
+      ['Type II vessel preview',typeTwoVesselPreview],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III recovery preview',typeThreeRecoveryPreview],

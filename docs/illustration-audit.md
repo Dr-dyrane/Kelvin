@@ -360,3 +360,12 @@ standard. The standard applies where the low-pressure recovery table
 applies, not to every chiller task. [40 CFR §82.156, Table 1](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(1)).
 The static preview has no animation, and the lesson's separate 0 psig
 exception and questions remain unchanged.
+
+### Type II Path receiver and accumulator (v488)
+
+The “Two tanks, two jobs” checkpoint now shows the short receiver on
+the liquid line and the tall suction accumulator on the suction line,
+using the same reusable cutaway bodies as the corresponding lesson.
+The class worksheet Reel preview shares that artwork; its line-tracing
+sheet and questions do not change. Shapes are schematic, not equipment
+or hookup instructions; only systems fitted with the parts are depicted.

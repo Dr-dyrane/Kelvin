@@ -1,6 +1,7 @@
 import { CompressionBoilingDrawing } from './CompressionBoiling.jsx';
 import { HeatTransferDrawing } from './HeatTransferModes.jsx';
 import { PressureZerosDrawing } from './PressureZeros.jsx';
+import { VesselDrawing } from './VesselCutaway.jsx';
 import { SuctionClueDrawing } from './SuctionClues.jsx';
 import { CondenserAirflowDrawing } from './CondenserAirflow.jsx';
 import RefrigerationHeatPlot from './RefrigerationHeatPlot.jsx';
@@ -753,7 +754,6 @@ function EquipmentCertificationPreview() {
 }
 
 const worksheetPanels = {
-  worksheetVesselLines: [['Receiver', 'Accumulator'], ['Liquid line', 'Suction line']],
   worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
   worksheetHeatRate: [['12,000 BTU/h', '6,000 BTU'], ['Cooling rate', 'In ½ hour']],
   worksheetTempScale: [['120°F ≈ 48.9°C', '30°C = 86°F'], ['Same reading', 'Different scales']],
@@ -764,7 +764,7 @@ const worksheetPanels = {
 function WorksheetPreview({ kind, tone }) {
   const [values, labels] = worksheetPanels[kind];
   return <g aria-hidden="true">
-    {kind !== 'worksheetVesselLines' && <path d="M109 44h14m-4-4 4 4-4 4" stroke={tone} /> }
+    <path d="M109 44h14m-4-4 4 4-4 4" stroke={tone} />
     {[57, 176].map((x, i) => <g key={x}>
       <rect x={x - 47} y="23" width="94" height="49" rx="14" fill={tone} fillOpacity=".12" stroke="none" />
       <VignetteLabel x={x} y={43} small>{values[i]}</VignetteLabel>
@@ -776,6 +776,14 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
+    case 'worksheetVesselLines': return <g aria-hidden="true">
+      <g transform="translate(24 8) scale(.86)"><VesselDrawing suction={false} /></g>
+      <g transform="translate(123 8) scale(.86)"><VesselDrawing suction /></g>
+      <VignetteLabel x={69} y={66} small>Receiver</VignetteLabel>
+      <VignetteLabel x={168} y={66} small>Accumulator</VignetteLabel>
+      <VignetteLabel x={69} y={92} small>Liquid line</VignetteLabel>
+      <VignetteLabel x={168} y={92} small>Suction line</VignetteLabel>
+    </g>;
     case 'compressionBoiling': return <CompressionBoilingDrawing tone={tone} />;
     case 'heatTransferModes': return <HeatTransferDrawing tone={tone} />;
     case 'pressureZeros': return <PressureZerosDrawing tone={tone} />;

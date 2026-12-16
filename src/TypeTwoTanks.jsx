@@ -1,37 +1,9 @@
-import { useId, useRef } from 'react';
+import { useRef } from 'react';
+import VesselCutaway from './VesselCutaway.jsx';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoSightGlassExample from './TypeTwoSightGlassExample.jsx';
 import { TANK_LOCATIONS } from './typeTwoTanks.js';
-
-function VesselCutaway({ suction, revealed }) {
-  const id = useId();
-  const ink = 'var(--kelvin-inset-ink)';
-  const vapor = 'var(--kelvin-blue-data)';
-  const liquid = 'var(--kelvin-amber-soft-ink)';
-  const tone = suction ? vapor : liquid;
-  const vessel = suction ? { x: 35, y: 8, width: 32, height: 43, rx: 12 }
-    : { x: 23, y: 18, width: 56, height: 28, rx: 13 };
-  return <svg viewBox="0 0 104 58" aria-hidden="true" focusable="false" className="w-full h-auto">
-    <defs>
-      <linearGradient id={id + '-shell'} x1="0" y1="0" x2="1" y2="1">
-        <stop stopColor={tone} stopOpacity=".71"/><stop offset=".52" stopColor={tone} stopOpacity=".23"/>
-        <stop offset="1" stopColor={ink} stopOpacity=".25"/>
-      </linearGradient>
-      <clipPath id={id + '-vessel'}><rect {...vessel}/></clipPath>
-    </defs>
-    <ellipse cx="51" cy="52" rx="29" ry="4" fill={tone} opacity=".16"/>
-    <path d={suction ? 'M5 17h23q6 0 6 6v4m33 0v-4q0-6 6-6h24'
-      : 'M5 25h19m54 12h19'} fill="none" stroke={tone} strokeWidth="3" strokeLinecap="round"/>
-    <path d={suction ? 'm94 14 4 3-4 3' : 'm94 34 4 3-4 3'} fill="none" stroke={tone} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
-    <rect {...vessel} fill={`url(#${id}-shell)`}/>
-    <path d={suction ? 'M43 16q8-4 15-1' : 'M31 24h31'} fill="none" stroke={ink} strokeOpacity=".43" strokeWidth="1.6" strokeLinecap="round"/>
-    {revealed && <g clipPath={`url(#${id}-vessel)`} className="kelvin-mission-reveal">
-      <path d={suction ? 'M35 39q9-3 15 0t17 0v15H35z' : 'M23 31q14-3 25 0t31 0v18H23z'} fill={liquid} opacity=".62"/>
-      {suction && <path d="M36 24h10m10 0h10" stroke={vapor} strokeDasharray="2 2" strokeWidth="1.8"/>}
-    </g>}
-  </svg>;
-}
 
 export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset, onExampleMiss }) {
   const prompt = useRef(null), feedback = useRef(null), moveFocus = useRef(false);
