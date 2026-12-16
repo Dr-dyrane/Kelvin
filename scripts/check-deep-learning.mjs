@@ -390,7 +390,20 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await reveal.tap();
       const tools=phase.locator('button[aria-haspopup="dialog"]');
       if(await tools.count()){
-        await tools.first().tap();await fit(native(),id+' interactive diagram');await close(native());
+        await tools.first().tap();
+        const diagram = native();
+        await fit(diagram,id+' interactive diagram');
+        if(n===15) {
+          const samples = diagram.getByRole('group',{name:'Choose a vacuum sample'});
+          for(const label of ['Sample A','Sample B','Sample C']) {
+            const option=button(label,samples);
+            await option.tap();
+            assert.equal(await option.getAttribute('aria-pressed'),'true');
+            assert(await option.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().height>=44),
+              'The sample label fits without shrinking its touch target');
+          }
+        }
+        await close(diagram);
       }
       await click('Try a new example',lesson);
       await fit(lesson,id+' transfer');

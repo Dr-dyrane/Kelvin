@@ -201,9 +201,9 @@ export default function VacStage({ T, lens, sfx }) {
       )}
       <div className="kelvin-copy-group">
         <p className={"kelvin-type-caption " + T.sub}>{exam ? 'Choose a simulated system' : 'Try a mystery system'}</p>
-        <div className="grid min-w-0 grid-cols-3 gap-1.5" role="group" aria-label="Choose a vacuum sample">
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,4rem),1fr))] gap-1.5" role="group" aria-label="Choose a vacuum sample">
           {['Sample A', 'Sample B', 'Sample C'].map((label, index) => (
-            <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
+            <button type="button" key={label} aria-pressed={sample === index} onClick={() => select(index)} className={capsule + ' whitespace-normal ' + (sample === index ? T.C.blue.solid : T.chip)}>{label}</button>
           ))}
         </div>
       </div>
