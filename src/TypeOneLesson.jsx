@@ -99,14 +99,14 @@ function TypeOneWorkedCase({ T, example }) {
 }
 
 function RecoveryAccess({ T, headingRef }) {
-  return <section aria-label="Compressor comparison" className="kelvin-study-flow">
-    <div className="kelvin-copy-heading">
-      <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-reading-title">Compare targets</h3>
-      <p className={`kelvin-type-caption ${T.sub}`}>Certified machine · 2020</p>
+  return <section aria-label="Compressor comparison" className="kelvin-study-flow gap-1">
+    <div className="kelvin-copy-heading gap-1">
+      <h3 ref={headingRef} tabIndex={-1} className="kelvin-type-row-title">Compare targets</h3>
+      <p className={`kelvin-type-caption ${T.sub}`}>Certified · 2020</p>
     </div>
     <dl aria-label="Recovery targets by compressor condition" className="kelvin-identity-group kelvin-sheet-directory">
-      {TYPE_ONE_RECOVERY_CASES.map(({ id, label, ports, target }) => (
-        <div key={id} className="kelvin-identity-fact min-h-0 px-1.5 py-2">
+      {TYPE_ONE_RECOVERY_CASES.map(({ id, ports, target }) => (
+        <div key={id} className="kelvin-identity-fact min-h-0 px-1.5 py-1">
           <dt className="flex flex-1 min-w-0 items-center gap-2 kelvin-type-caption kelvin-weight-medium">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 42 42" width="28" height="28" className="shrink-0">
               <rect x="1" y="1" width="40" height="40" rx="20" fill="var(--kelvin-inset)" />
@@ -114,7 +114,7 @@ function RecoveryAccess({ T, headingRef }) {
               <circle cx="27" cy="15" r="4" fill={amber} />
               {ports.length === 2 && <circle cx="15" cy="27" r="4" fill={blue} className="kelvin-mission-reveal" />}
             </svg>
-            <span className="min-w-0">{label}</span>
+            <span className="min-w-0"><span className="sr-only">Compressor: </span>{id === 'working' ? 'Working' : 'Stopped'}</span>
           </dt>
           <dd className="kelvin-identity-value kelvin-type-label tabular-nums">{target}</dd>
         </div>
@@ -199,15 +199,34 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
   const feedback = useRef(null);
   const revealTrigger = useRef(null);
   const restore = useRef(false);
+  const requested = useRef(false);
+  const recovery = item.id === 'small-recover';
   useIso(() => {
     if (restore.current) (active ? feedback.current : revealTrigger.current)?.focus({ preventScroll: true });
+    if (requested.current && recovery && active) {
+      const heading = feedback.current;
+      const pane = heading?.closest('[data-kelvin-sheet-scroll]');
+      const pair = heading?.parentElement?.nextElementSibling;
+      if (pane && pair) {
+        const frame = pane.getBoundingClientRect();
+        const title = heading.getBoundingClientRect();
+        const bottom = pair.getBoundingClientRect().bottom;
+        const gutter = 8;
+        if (title.top < frame.top || bottom > frame.bottom - gutter) {
+          const revealEnd = bottom - frame.bottom + gutter;
+          const keepTitle = title.top - frame.top - gutter;
+          pane.scrollTo({ top: pane.scrollTop + Math.min(revealEnd, keepTitle), behavior: 'instant' });
+        }
+      }
+    }
     restore.current = false;
-  }, [active]);
+    requested.current = false;
+  }, [active, recovery]);
   function toggle(event) {
     restore.current = event.detail === 0;
+    requested.current = !active;
     onReveal();
   }
-  const recovery = item.id === 'small-recover';
   const nameplate = item.id === 'small-safety';
   return <>
     {(recovery || nameplate) && active ? null : item.variant ? <TypeVisual domain="type1" variant={item.variant} active={active} /> : <TypeOneDiagram id={item.id} active={active} />}
