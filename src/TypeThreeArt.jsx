@@ -39,16 +39,25 @@ function Purge({ shown, ids }) {
   </>;
 }
 
-function Recovery({ shown, ids, pressure = 30 }) {
-  const x = 68 + (pressure - 20) * 15;
+const standardRecovery = 25;
+const recoveryX = value => 68 + (value - 20) * 15;
+function Recovery({ shown, ids, pressure = 30, staticPreview }) {
+  const x = recoveryX(pressure);
+  const target = recoveryX(standardRecovery);
   return <>
     <path d="M42 81h263" fill="none" stroke={ink} strokeWidth="3" strokeOpacity=".45" strokeLinecap="round" />
-    <path d="M68 77v8m75-8v8m75-13v18m75-13v8" stroke={ink} strokeWidth="2" />
+    {[20, standardRecovery, 30, 35].map(value => {
+      const standard = value === standardRecovery;
+      return <g key={value} data-recovery-tick={value} data-standard={standard || undefined}>
+        <path d={`M${recoveryX(value)} ${standard ? 72 : 77}v${standard ? 18 : 8}`}
+          stroke={standard ? blue : ink} strokeWidth={standard ? '3' : '2'} />
+        <Label x={recoveryX(value)} y="108" color={standard ? blue : ink}>{standard ? '25 standard' : value}</Label>
+      </g>;
+    })}
     <circle cx={x} cy="81" r="6" fill={amber} />
-    <Label x={x} y="64" color={amber}>{pressure} now</Label>
+    <Label x={x} y="64" color={amber}>{pressure} {staticPreview ? 'example' : 'now'}</Label>
     <Label x="155" y="20">mm Hg absolute</Label>
-    <Label x="68" y="108">20</Label><Label x="143" y="108">25 target</Label><Label x="293" y="108">35</Label>
-    {shown && <PipeArrow id={ids.blue} path={`M${x - 3} 43H147`} />}
+    {shown && !staticPreview && pressure !== standardRecovery && <PipeArrow id={ids.blue} path={`M${x} 43H${target}`} />}
   </>;
 }
 

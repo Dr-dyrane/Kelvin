@@ -350,3 +350,13 @@ ambient moisture. The trail now previews the same oil/vapor schematic as
 the chiller lesson, without continuous animation or a pressure target.
 The actual lesson still shows the prediction and separate oil-service
 limit; its artwork and feedback interaction remain unchanged.
+
+### Type III Path recovery preview and scale (v486)
+
+The trail preview now uses the lesson's absolute-pressure scale, not
+generic recovery equipment art. In both places the emphasized tick and
+its label share the actual 25 position; 30 is an example reading, not the
+standard. The standard applies where the low-pressure recovery table
+applies, not to every chiller task. [40 CFR §82.156, Table 1](https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(1)).
+The static preview has no animation, and the lesson's separate 0 psig
+exception and questions remain unchanged.

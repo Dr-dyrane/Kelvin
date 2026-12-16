@@ -998,6 +998,34 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function checkRecoveryAxis(art){
+      const tick=art.locator('[data-recovery-tick][data-standard]');
+      await tick.waitFor();
+      assert.equal(await tick.getAttribute('data-recovery-tick'),'25');
+      assert.equal(await tick.locator('text').textContent(),'25 standard');
+      assert(await tick.evaluate(el=>el.querySelector('path').getAttribute('d').startsWith('M'+el.querySelector('text').getAttribute('x')+' ')),
+        'The emphasized mark and label share the same x-coordinate');
+    }
+    async function typeThreeRecoveryPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type III',track);
+      const stop=page.locator('[data-path-stop="type3-recover"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      await art.waitFor();
+      await checkRecoveryAxis(art);
+      assert.equal(await art.getByText('mm Hg absolute',{exact:true}).count(),1);
+      assert.equal(await art.getByText('30 example',{exact:true}).count(),1);
+      assert.equal(await art.locator('animateMotion').count(),0);
+      await button(/^Type III lesson 2:/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const example=lesson.getByRole('region',{name:'Read the absolute scale'});
+      await checkRecoveryAxis(example.locator('[data-study-art-light] svg'));
+      await example.getByText(/35 is above the 25 mm Hg absolute target/).waitFor();
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeThreeRecovery(){
       const lesson=view('Types I–III lessons');
       await launch('Types I–III and Universal','Types I–III lessons');
@@ -1081,6 +1109,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II compressor',typeTwoCompressor],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
+      ['Type III recovery preview',typeThreeRecoveryPreview],
       ['Type III recovery',typeThreeRecovery],
       ['Type III oil preview',typeThreeOilPreview],
       ['Type III oil feedback',typeThreeOilFeedback],
