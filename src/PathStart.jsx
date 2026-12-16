@@ -12,7 +12,7 @@ import { IdentityOrb } from './StudyIdentity.jsx';
 const TYPE_PREVIEW_ART = {
   small: 'c2_2', 'small-disposal': 'c14_paperwork',
   'type2-class': 'c2_2',
-  'type2-paper': 'c14_paperwork', 'type2-components': 'worksheet_vessel_lines', 'type2-pt': 'c7_2',
+  'type2-paper': 'c14_paperwork', 'type2-components': 'worksheet_vessel_lines', 'type2-pt': 'type2_pt',
 };
 
 export function PathChapterArt({ T, chapter, type = false }) {

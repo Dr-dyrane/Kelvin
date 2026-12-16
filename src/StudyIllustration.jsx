@@ -227,12 +227,9 @@ function SaturationTrendPreview() {
 }
 
 // The gauge and clamp are separate observations, not a conversion arrow.
-function GaugeAndClampPreview() {
-  return <g aria-hidden="true" data-gauge-clamp-preview="">
-    <path d="M117 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <Dial x={64} y={37} color={cool} size={.78} />
-    <path d="M64 56v6" stroke={cool} strokeWidth="2" />
-    <g transform="translate(-20 0)">
+function PipeClampDrawing({ transform }) {
+  return (
+    <g transform={transform}>
       <rect x="146" y="41" width="70" height="13" rx="5" fill={gold} fillOpacity=".24" stroke={gold} strokeWidth="1.6" />
       <path d="M151 45h60" stroke={gold} strokeWidth="1.2" strokeOpacity=".65" />
       <g stroke={purple} strokeWidth="2.2">
@@ -241,6 +238,15 @@ function GaugeAndClampPreview() {
         <circle cx="162" cy="40" r="2.4" fill={purple} stroke="none" />
       </g>
     </g>
+  );
+}
+
+function GaugeAndClampPreview() {
+  return <g aria-hidden="true" data-gauge-clamp-preview="">
+    <path d="M117 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
+    <Dial x={64} y={37} color={cool} size={.78} />
+    <path d="M64 56v6" stroke={cool} strokeWidth="2" />
+    <PipeClampDrawing transform="translate(-20 0)" />
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
       <text x="64" y="78">Gauge</text>
       <text x="162" y="78">Pipe clamp</text>
@@ -248,6 +254,33 @@ function GaugeAndClampPreview() {
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="11.2" opacity=".88">
       <text x="64" y="94">Pressure</text>
       <text x="162" y="94">Pipe temperature</text>
+    </g>
+  </g>;
+}
+
+function GaugeChartClampPreview() {
+  return <g aria-hidden="true" data-gauge-chart-clamp-preview="">
+    <g data-lookup-objects="">
+      <Dial x={48} y={43} color={cool} size={.88} />
+      <path d="M48 65v6" stroke={cool} strokeWidth="2" />
+      <path d="M74 43h18m-4-4 4 4-4 4" stroke={cool} strokeWidth="1.6" />
+      <rect x="102" y="24" width="52" height="42" rx="8" fill={gold} fillOpacity=".12" stroke={gold} strokeWidth="1.7" />
+      <path d="M107 34h42m-42 21h42m-25-17v5m0 9v9" stroke={gold} strokeOpacity=".65" strokeWidth="1.4" />
+      <rect x="107" y="43" width="42" height="9" rx="3" fill={gold} fillOpacity=".32" stroke="none" />
+      <path d="M163 24v48" stroke={neutral} strokeOpacity=".34" strokeDasharray="2 4" strokeWidth="1.3" />
+      <PipeClampDrawing transform="translate(47 22) scale(.85)" />
+    </g>
+    <g fill={neutral} stroke="none" textAnchor="middle">
+      <g fontSize="10.5" fontWeight="650">
+        <text x="48" y="83">Gauge</text>
+        <text x="128" y="83">P/T chart</text>
+        <text x="203" y="83">Pipe clamp</text>
+      </g>
+      <g fontSize="9" fontWeight="470">
+        <text x="48" y="97">Pressure</text>
+        <text x="128" y="97">Saturation temp.</text>
+        <text x="203" y="97">Pipe temp.</text>
+      </g>
     </g>
   </g>;
 }
@@ -889,6 +922,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'table': return <PressureLookup compact={compact} />;
     case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;
+    case 'gaugeChartClamp': return <GaugeChartClampPreview />;
     case 'fitting': return <LowLossFittingPreview reel={reel} />;
     case 'fine': return <VacuumGaugePreview reel={reel} />;
     case 'chlorineLoop': return [

@@ -10,6 +10,7 @@ import { getUniversalReview } from '../src/universalReview.js';
 import { NEXT_DAY_RECALL_KEY, recordRecallMiss } from '../src/nextDayRecall.js';
 import { typeRecallId } from '../src/learningRecall.js';
 import { SIGHT_GLASS_REVIEW } from '../src/sightGlassRecall.js';
+import { TYPE_II_PT_EXAMPLE } from '../src/typeTwoPt.js';
 import { CHILLER_CHART_REVIEW } from '../src/chillerChartRecall.js';
 
 const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
@@ -870,6 +871,40 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeTwoPtPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-pt"]');
+      const art=stop.locator('.kelvin-path-story-art svg:has([data-gauge-chart-clamp-preview])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),[
+        'Gauge','P/T chart','Pipe clamp','Pressure','Saturation temp.','Pipe temp.',
+      ]);
+      assert.equal(await art.locator('animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        const object=svg.querySelector('[data-lookup-objects]').getBoundingClientRect();
+        const frame=svg.closest('.kelvin-path-story-art').getBoundingClientRect();
+        const labels=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        return Math.abs((object.left+object.width/2)-(frame.left+frame.width/2))<=4
+          && object.width/frame.width>=.6
+          && labels.every((a,i)=>labels.slice(i+1).every(b=>a.right+1<=b.left||b.right+1<=a.left||a.bottom<=b.top||b.bottom<=a.top));
+      }), 'The instruments occupy the centered stage and their labels do not overlap');
+      await button(/^Type II lesson \d+: Gauge, chart, or thermometer/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      await lesson.getByRole('heading',{name:'Read the gauge, then the chart'}).waitFor();
+      const table=lesson.getByRole('table',{name:'ESCO 2026 P/T chart · selected rows'});
+      const chartKey=button(`${TYPE_II_PT_EXAMPLE.pressure} psig`,table);
+      await chartKey.press('Enter');
+      const result=lesson.getByRole('heading',{name:'The pipe is 12°F warmer'});
+      await result.waitFor();
+      assert(await result.evaluate(el=>el===document.activeElement));
+      await lesson.getByText(/not whether the system needs refrigerant/).waitFor();
+      await fit(lesson,'Type II gauge, chart, and clamp');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoVesselPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1308,6 +1343,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II vessel preview',typeTwoVesselPreview],
+      ['Type II P/T tool preview',typeTwoPtPreview],
       ['Type II sight glass',typeTwoSightGlass],
       ['Type III purge',typeThreePurge],
       ['Type III freeze preview',typeThreeFreezePreview],

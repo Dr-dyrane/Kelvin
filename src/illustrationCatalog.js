@@ -42,6 +42,7 @@ export const ILLUSTRATIONS = {
   c6_fixed_volume: ['Warmer gas at fixed volume has higher pressure.', 'The same amount of ideal gas takes up the same volume. At 300 K its absolute pressure is 100 kPa. At 330 K it is 110 kPa.', 'fixedVolume', cool],
   c6_net_weight: ['Subtract the empty vessel weight.', 'A lab vessel weighs 12 pounds total and 8 pounds empty. Subtract 8 from 12 to find 4 pounds of refrigerant.', 'netWeight', cool],
   c7_1: ['Blue: low side. Red: high side.', 'Two pressure readings on an analog manifold: the blue gauge is labeled Low side and the red gauge is labeled High side.', 'manifold', cool],
+  type2_pt: ['Use the chart between pressure and temperature.', 'Use the gauge’s suction pressure to look up vapor saturation temperature on the correct refrigerant chart. A pipe clamp at the same location measures the actual suction-line temperature.', 'gaugeChartClamp', cool],
   c7_2: ['Gauge: pressure. Clamp: pipe temperature.', 'A gauge reads pressure. A separate clamp grips the refrigerant pipe and reads its actual line temperature.', 'clamp', cool],
   c8_1: ['A closed fitting limits what escapes.', 'An open hose end can release gas. A low-loss fitting closes at the disconnected end to limit what escapes.', 'fitting', purple],
   c8_2: ['Use a micron gauge to measure deep vacuum.', 'The compound gauge shows vacuum relative to the surrounding air in inches of mercury. The digital micron gauge reads deep vacuum as absolute pressure in microns of mercury.', 'fine', cool],
