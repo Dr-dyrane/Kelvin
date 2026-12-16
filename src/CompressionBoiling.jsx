@@ -44,20 +44,22 @@ export function CompressionBoilingDrawing({ mode, changed, tone = 'var(--kelvin-
   </g>;
 }
 
-export default function CompressionBoiling({ T, sfx }) {
+export default function CompressionBoiling({ T, sfx, lead }) {
   const [mode,setMode] = useState(0);
   const [changed,setChanged] = useState(false);
   const item = modes[mode];
+  const drawing = <svg className="kelvin-study-vignette" viewBox="55 -4 146 104" aria-hidden="true" focusable="false"
+    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <CompressionBoilingDrawing mode={mode} changed={changed} />
+  </svg>;
   return <section aria-label="Compare compression and boiling" className="kelvin-copy-group min-w-0">
+    {lead && <>{drawing}{lead}</>}
     <div role="group" aria-label="Choose a pressure example" className="flex flex-wrap gap-2">
       {modes.map(({label},i)=><button key={label} type="button" aria-pressed={mode===i}
         onClick={()=>{if(mode!==i){sfx.tap();setMode(i);setChanged(false);}}}
         className={`kelvin-choice-press min-h-11 flex-auto rounded-xl px-2 py-2 kelvin-type-label ${mode===i ? T.C.blue.soft : T.chip}`}>{label}</button>)}
     </div>
-    <svg className="kelvin-study-vignette" viewBox="55 -4 146 104" aria-hidden="true" focusable="false"
-      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <CompressionBoilingDrawing mode={mode} changed={changed} />
-    </svg>
+    {!lead && drawing}
     <button type="button" className={`kelvin-choice-press min-h-11 justify-self-start rounded-full px-3 kelvin-type-label ${changed ? T.C.blue.soft : T.chip}`}
       aria-pressed={changed} onClick={()=>{sfx.tap();setChanged(value=>!value);}}>{item.control}</button>
     <p className="kelvin-type-callout" aria-live="polite">{item.details[Number(changed)]}</p>
