@@ -58,7 +58,7 @@ export function RefrigerationFoundation({ T, topic, heading = true }) {
 
 export function CoreRefrigerationBridge({ beatId, T }) {
   if (beatId === 'c5_1') return <StudyDisclosure T={T} side="bottom" fadeEdges label="Explore warming and melting">
-    <HeatAndRefrigeration T={T} />
+    <HeatAndRefrigeration T={T} heading={false} />
   </StudyDisclosure>;
   const topic = { c5_2: 'capacity', c6_1: 'pressure', c6_2: 'gas', c7_1: 'scales', c8_2: 'vacuum' }[beatId];
   return topic ? <RefrigerationFoundation T={T} topic={topic} /> : null;

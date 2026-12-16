@@ -110,8 +110,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks, onDismi
   const suctionClues = beat.artId === 'worksheet_suction_clues';
   const condenserAir = beat.artId === 'worksheet_condenser_air';
   const vesselLines = beat.artId === 'worksheet_vessel_lines';
+  const heatPlot = beat.artId === 'c5_heating';
   const showLive = !staticDiagram && !worksheetSuperheat && LIVE_REEL_CHAPTERS.has(beat.num);
-  const hasDiagram = worksheetSuperheat || staticDiagram || showLive || REEL_FIGURES.has(beat.num);
+  const hasDiagram = heatPlot || worksheetSuperheat || staticDiagram || showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
   const narration = beat.artId ? null : coreNarrationId(beat.id, lens);
   const reference = formatStudyReference(beat.page);
@@ -170,10 +171,10 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks, onDismi
       <span aria-hidden="true" className="w-[44px] shrink-0" />
     </div>}
     <ChoiceSheet glide fadeEdges T={T} open={diagram} side="right" roomy containPageScroll onClose={() => setDiagram(false)}
-      label={worksheetSuperheat ? 'Chart and pipe temperature' : compressionBoiling ? 'Compare pressure and boiling' : transferModes ? 'Compare heat transfer' : pressureZeros ? 'Pressure starts in two places' : suctionClues ? 'Two low-suction clues' : condenserAir ? 'Where to read outdoor air' : vesselLines ? 'Trace the two lines' : hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
+      label={heatPlot ? 'Warming and melting' : worksheetSuperheat ? 'Chart and pipe temperature' : compressionBoiling ? 'Compare pressure and boiling' : transferModes ? 'Compare heat transfer' : pressureZeros ? 'Pressure starts in two places' : suctionClues ? 'Two low-suction clues' : condenserAir ? 'Where to read outdoor air' : vesselLines ? 'Trace the two lines' : hasDiagram ? (showLive ? 'Live diagram' : 'Study diagram') : title} returnFocusRef={diagramOpener}>
       {diagram && <>
-        {!transferModes && !convectionPreview && !compressionBoiling && !pressureZeros && !condenserAir && !suctionClues && !worksheetSuperheat && !vesselLines && diagramTakeaway}
-        {worksheetSuperheat ? <ChartClampExample T={T} readings={WORKSHEET_SUPERHEAT} refrigerant={null} compactResult /> : compressionBoiling ? <CompressionBoiling T={T} sfx={sfx} lead={diagramTakeaway} /> : transferModes ? <HeatTransferModes T={T} sfx={sfx} lead={diagramTakeaway} /> : pressureZeros ? <PressureZeros T={T} sfx={sfx} /> : suctionClues ? <SuctionClues T={T} sfx={sfx} lead={diagramTakeaway} /> : condenserAir ? <CondenserAirflow T={T} sfx={sfx} lead={diagramTakeaway} /> : vesselLines ? <VesselLines T={T} sfx={sfx} /> : beat.artId === 'c5_heating' ? <HeatAndRefrigeration T={T} sfx={sfx} /> : staticDiagram
+        {!heatPlot && !transferModes && !convectionPreview && !compressionBoiling && !pressureZeros && !condenserAir && !suctionClues && !worksheetSuperheat && !vesselLines && diagramTakeaway}
+        {worksheetSuperheat ? <ChartClampExample T={T} readings={WORKSHEET_SUPERHEAT} refrigerant={null} compactResult /> : compressionBoiling ? <CompressionBoiling T={T} sfx={sfx} lead={diagramTakeaway} /> : transferModes ? <HeatTransferModes T={T} sfx={sfx} lead={diagramTakeaway} /> : pressureZeros ? <PressureZeros T={T} sfx={sfx} /> : suctionClues ? <SuctionClues T={T} sfx={sfx} lead={diagramTakeaway} /> : condenserAir ? <CondenserAirflow T={T} sfx={sfx} lead={diagramTakeaway} /> : vesselLines ? <VesselLines T={T} sfx={sfx} /> : heatPlot ? <HeatAndRefrigeration T={T} sfx={sfx} heading={false} /> : staticDiagram
           ? <StudyIllustration id={beat.artId} dark={T.dark} contrast={T.contrast} /> : hasDiagram && (showLive
           ? <InteractiveStage kind={beat.stage} chapter={beat.num} T={T} sfx={sfx} lens={lens} focused guide={[5, 7].includes(beat.num)} />
           : <ChapterFigure chapter={beat.num} T={T} sfx={sfx} lens={lens} surface="sheet" oneFigure />)}
