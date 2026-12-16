@@ -836,6 +836,40 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await close(lesson,'Close Universal lessons');
     }
 
+    async function typeTwoRecoveryLookupPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-recover"]');
+      const art=stop.locator('.kelvin-path-story-art svg');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Machine date','Pressure class','Full charge']);
+      assert.equal(await art.locator('animateMotion,[tabindex],a').count(),0);
+      assert(await art.evaluate(svg=>{
+        const [date, pressure, charge]=[...svg.querySelectorAll('text')].map(t=>t.getBBox());
+        return date.x>=133 && date.x+date.width<=223 && date.y+date.height<46
+          && pressure.x>=47 && pressure.x+pressure.width<151
+          && charge.x>151 && charge.x+charge.width<285;
+      }), 'Preview labels stay in their own cells');
+      await button(/^Type II lesson \d+: Find the right row/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      await lesson.getByRole('heading',{name:'Follow the worked row'}).waitFor();
+      await lesson.getByText(/modern-machine column because the equipment was made in 2020/).waitFor();
+      await button(/High pressure, Under 200 lb, 0 inches Hg vacuum/i,lesson).press('Enter');
+      const feedback=lesson.getByRole('status').filter({hasText:/does not mean skip recovery/});
+      await feedback.waitFor();
+      assert(await feedback.evaluate(el=>el===document.activeElement));
+      await click('Compare recovery machine dates',lesson);
+      const reference=view('Compare recovery machine dates');
+      await reference.getByRole('table',{name:'Standard targets · inches Hg vacuum'}).waitFor();
+      await click('Before cutoff',reference);
+      await fit(reference,'Type II recovery machine date reference');await close(reference);
+      await click('Try the table again',lesson);
+      await fit(lesson,'Type II worked table');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoVesselPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1259,6 +1293,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
     }
 
     for (const [name,flow] of [
+      ['Type II recovery lookup preview',typeTwoRecoveryLookupPreview],
       ['Chapter 1 orientation',chapterOne],
       ['First mission',firstMission],
       ...Object.entries(COURSE_MISSIONS).map(([id,data])=>[id,()=>mission(id,data)]),
