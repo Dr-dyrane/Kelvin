@@ -103,6 +103,14 @@
   }
   .kelvin-reel-card-actions { grid-area: 1 / 2; align-self: center; justify-self: start; z-index: var(--kelvin-z-local-face); }
   .kelvin-reel-equipment > :not(.kelvin-reel-visual, .kelvin-reel-footer) { grid-column: 1 / -1; }
+  .kelvin-reel-equipment-answers {
+    display: grid;
+    min-inline-size: 0;
+    gap: .375rem;
+    /* Retain two columns only when each can fit the scaled label. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.25rem, calc((100% - .375rem) / 2))), 1fr));
+  }
+  .kelvin-reel-equipment-answers > button { overflow-wrap: anywhere; }
   .kelvin-reel-equipment > [role="status"]:empty { display: none; }
   .kelvin-reel-primary {
     justify-self: start;

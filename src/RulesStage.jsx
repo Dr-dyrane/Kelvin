@@ -207,7 +207,7 @@ export function ReelEquipmentCase({ T, lens = 'simple', sfx, rail, caption }) {
         </div>
         {rail}
       </div>
-      <div role="group" aria-label="Certification answers" className="grid min-w-0 grid-cols-2 gap-1.5">
+      <div role="group" aria-label="Certification answers" className="kelvin-reel-equipment-answers">
         {ANSWERS.map((type) => (
           <AnswerChoice T={T} surface={T.chip} outcome={answerOutcome(answer !== null, type === item.type, answer === type)} key={type} aria-pressed={answer === type}
             disabled={answer !== null}
