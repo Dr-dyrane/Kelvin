@@ -141,6 +141,18 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await click('See the example',lesson);
         await result.waitFor();
       }
+      if(n===6){
+        const lead=lesson.getByRole('heading',{name:'Boiling point',exact:true});
+        const trend=lesson.getByText('Higher pressure raises it.',{exact:true});
+        await trend.waitFor();
+        assert(await aboveLessonFold(lead),'Boiling point is visible before scrolling');
+        assert(await aboveLessonFold(trend),'The pressure relationship fits before scrolling');
+        assert(await trend.evaluate(el=>{
+          const graphic=el.closest('.kelvin-reading-lead').querySelector('.kelvin-reading-figure');
+          return el.closest('.kelvin-lesson-scroll').scrollTop <= 1
+            && Boolean(el.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }),'The concept precedes the illustration without a tap');
+      }
       if(n===9){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
