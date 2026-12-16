@@ -29,19 +29,18 @@ export function BlendCompositionExample({ T, lens }) {
 }
 
 export function BlendTemperatureExample({ T, lens, vapor = false }) {
-  const id = useId();
   const { pressure, bubble, dew, pipe, result } = readings[vapor ? 1 : 0];
   const chart = vapor ? dew : bubble;
   const first = vapor ? pipe : chart;
   const second = vapor ? chart : pipe;
-  return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">{vapor ? 'Dew point' : 'Bubble point'}</h2>
-    <p className={`kelvin-type-caption ${T.sub}`}>{vapor ? 'Use dew point for vapor superheat.' : 'Use bubble point for liquid subcooling.'}</p>
-    <div className={`kelvin-copy-group rounded-xl p-3 tabular-nums ${T.well}`}>
-      <p className="kelvin-type-label">R-454B · {pressure} psig</p>
-      <p className={`kelvin-type-caption ${T.sub}`}>{vapor ? 'Dew' : 'Bubble'}: {chart}°F · {lens === 'exam' ? 'Measured pipe' : 'Pipe'}: {pipe}°F</p>
-      <p className="kelvin-type-callout">{first}°F − {second}°F = {first - second}°F of {result}.</p>
-    </div>
+  return <section aria-label={vapor ? 'Dew point' : 'Bubble point'} className="kelvin-copy-group min-w-0">
+    <h2 className="kelvin-type-headline tabular-nums">{first}°F − {second}°F = {first - second}°F of {result}.</h2>
+    <p className="kelvin-type-callout">{vapor ? 'Use dew point for vapor superheat.' : 'Use bubble point for liquid subcooling.'}</p>
+    <dl className={`kelvin-type-caption tabular-nums ${T.sub}`}>
+      <div className="flex flex-wrap items-baseline gap-x-2"><dt className="kelvin-weight-medium">R-454B</dt><dd>{pressure} psig</dd></div>
+      <div className="flex flex-wrap items-baseline gap-x-2"><dt className="kelvin-weight-medium">{vapor ? 'Dew' : 'Bubble'}</dt><dd>{chart}°F</dd></div>
+      <div className="flex flex-wrap items-baseline gap-x-2"><dt className="kelvin-weight-medium">{lens === 'exam' ? 'Measured pipe' : 'Pipe'}</dt><dd>{pipe}°F</dd></div>
+    </dl>
     <p className={`kelvin-type-caption ${T.sub}`}>At this pressure, bubble is {bubble}°F and dew is {dew}°F. Glide is the {dew - bubble}°F gap. These are practice readings, not charge targets.</p>
     {vapor && <a href="https://www.yorknow.com/pub/media/documentation/yh4_installguide.pdf#page=43" target="_blank" rel="noreferrer"
       className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>YORK study reference · Table 11</a>}
