@@ -735,9 +735,23 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
 
     async function typeOneNameplate(){
       const lesson=view('Types I–III lessons');
-      await launch('Types I–III and Universal','Types I–III lessons');
-      await click(/^Type I ·/,lesson);
-      await click(/^Read the label first/,lesson);
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type I',track);
+      const stop=page.locator('[data-path-stop="small-safety"]');
+      const art=stop.locator('.kelvin-path-story-art svg:has([data-nameplate-preview])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['ID','Refrigerant','Appliance','Nameplate']);
+      assert.equal(await art.locator('animate,animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        const parts=svg.querySelector('[data-nameplate-preview]').getBBox();
+        const field=svg.querySelector('[data-nameplate-field]').getBBox();
+        const [a,b]=[...svg.querySelectorAll('text')].slice(-2).map(t=>t.getBBox());
+        return Math.abs(parts.x+parts.width/2-svg.viewBox.baseVal.width/2)<=5 &&
+          a.x+a.width<b.x && Math.min(a.y,b.y)>parts.y+parts.height &&
+          field.x>=174 && field.x+field.width<=278;
+      }), 'Nameplate field and appliance are centered with distinct readable labels');
+      await button(/^Type I lesson [0-9]+: Read the label first/,stop).tap();
       await click('Compare the nameplates',lesson);
       const mark=lesson.getByRole('figure',{name:'Example A3 warning label'});
       await mark.getByText('A3 · Highly flammable').waitFor();

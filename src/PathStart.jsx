@@ -9,7 +9,7 @@ import { ChargeComparisonPreview } from './TypeTwoCharge.jsx';
 import { IsolationCircuitArt } from './TypeTwoIsolation.jsx';
 import RecoveryLookupArt from './RecoveryLookupArt.jsx';
 import AccessFittingArt from './AccessFittingArt.jsx';
-import TypeVisual from './TypeVisual.jsx';
+import TypeVisual, { TypeOneNameplatePreview } from './TypeVisual.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
@@ -24,6 +24,7 @@ export function PathChapterArt({ T, chapter, type = false }) {
   const chillerPreview = type && ['type3-purge', 'type3-oil', 'type3-recover', 'type3-freeze', 'type3-warm'].includes(chapter.id);
   return <span className="kelvin-path-story-art" aria-hidden="true">
     {type && chapter.id === 'small-recover' ? <TypeVisual domain="type1" variant="recovery" preview />
+      : type && chapter.id === 'small-safety' ? <TypeOneNameplatePreview />
       : type && chapter.id === 'type2-recover' ? <RecoveryLookupArt />
       : type && chapter.id === 'type2-snap' ? <SnapOrdersPreview />
       : type && chapter.id === 'type2-leak' ? <LeakHistoryArt preview />

@@ -58,18 +58,34 @@ function Collector({ active, x = 255, y = 87 }) {
   </g>
 }
 
-function Appliance({ moving = false, mark = false }) {
+function Appliance({ moving = false, mark = false, plateOnly = false }) {
   return <g>
     <rect x="25" y="72" width="87" height="88" rx="13" fill={well} />
     <rect x="32" y="79" width="73" height="72" rx="9" fill={panel} />
     <path d="M40 105H97" stroke={muted} strokeOpacity=".42" strokeWidth="2" />
     <path d="M44 94H56 M44 118H56" stroke={muted} strokeWidth="3" strokeLinecap="round" />
-    {mark ? <g>
+    {(mark || plateOnly) ? <g>
       <rect x="49" y="127" width="43" height="15" rx="4" fill={color('amber-soft')} />
-      <text x="70.5" y="138" textAnchor="middle" fill={amber} fontSize="9.5" fontWeight="700">R-600a</text>
+      <text x="70.5" y="138" textAnchor="middle" fill={amber} fontSize="9.5" fontWeight="700">{plateOnly ? "ID" : "R-600a"}</text>
     </g> : <Fan x={83} y={130} size={.52} moving={moving} />}
     <path d="M36 159v6 M101 159v6" stroke={muted} strokeWidth="4" strokeLinecap="round" />
   </g>
+}
+
+export function TypeOneNameplatePreview() {
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 320 124" className="kelvin-study-vignette">
+    <g data-nameplate-preview="">
+      <g transform="translate(6 -50) scale(.9)"><Appliance plateOnly /></g>
+      <path d="M91 70h26l28-20h17" fill="none" stroke={amber} strokeOpacity=".7" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 5"/>
+      <circle cx="92" cy="70" r="3.4" fill={amber}/>
+      <rect x="160" y="24" width="132" height="71" rx="12" fill={well} stroke={ink} strokeOpacity=".31"/>
+      <path d="M174 36h39m-39 45h73" stroke={ink} strokeOpacity=".3" strokeWidth="1.9" strokeLinecap="round"/>
+      <rect x="169" y="44" width="114" height="26" rx="6" fill="var(--kelvin-amber-soft)" />
+      <text data-nameplate-field="" x="226" y="61.5" textAnchor="middle" fill={ink} fontSize="12.5" fontWeight="650">Refrigerant</text>
+    </g>
+    <Label x={68} y={117} size={13}>Appliance</Label>
+    <Label x={226} y={117} size={13}>Nameplate</Label>
+  </svg>;
 }
 
 function TypeOne({ active, variant, preview }) {
