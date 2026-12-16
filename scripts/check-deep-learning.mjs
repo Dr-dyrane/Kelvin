@@ -448,6 +448,13 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       if(n===16){
         const steps=lesson.getByRole('progressbar',{name:'Lesson steps'});
         assert.equal(await steps.getAttribute('aria-valuetext'),'Step 1 of 6');
+        const lead=lesson.getByRole('heading',{name:'Cylinder fill',exact:true});
+        const firstRead=lesson.getByText('Weigh it. Leave room to expand.',{exact:true});
+        await firstRead.waitFor();
+        assert(await aboveLessonFold(lead),'The cylinder context fits before scrolling');
+        assert(await aboveLessonFold(firstRead),'The scale and expansion cues fit before scrolling');
+        await lesson.getByText(/liquid to expand; trust the scale, not the sound/).waitFor();
+        await button('Read aloud',lesson).waitFor();
         await click('Cylinder and scale',lesson);
         const limit=lesson.getByRole('heading',{name:'1 lb over the example limit'});
         await limit.waitFor();
