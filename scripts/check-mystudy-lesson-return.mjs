@@ -7,7 +7,7 @@ const browser = await chromium.launch(executablePath ? { executablePath, args: [
 const key = 'kelvin_mastery_v41';
 
 try {
-  for (const width of [320, 390]) {
+  for (const [width, zoom, offline, correct] of [[320, 200, true, true], [320, 200, true, false], [390, 100, false, true]]) {
     const context = await browser.newContext({
       viewport: { width, height: width === 320 ? 640 : 830 },
       isMobile: true, hasTouch: true, colorScheme: width === 320 ? 'light' : 'dark',
@@ -16,11 +16,16 @@ try {
     await context.addInitScript(({ key, tint }) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ch2: { ts: Date.now() - 172800000 } }));
       if (tint) localStorage.setItem('kelvin_theme_v41', '"tinted"');
-    }, { key, tint: Boolean(process.env.TINT) });
+    }, { key, tint: offline || Boolean(process.env.TINT) });
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
     await page.goto(process.env.KELVIN_TEST_URL ?? 'http://localhost:4173');
-    await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;${width === 320 ? 'font-size:150% !important;' : ''}}` });
+    if (offline) {
+      await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+      await context.setOffline(true);
+      await page.reload();
+    }
+    await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;font-size:${zoom}% !important;}` });
     const dialog = name => page.getByRole('dialog', { name, exact: true });
     const button = (scope, name) => scope.getByRole('button', { name, exact: typeof name === 'string' });
     const mastery = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
@@ -45,26 +50,35 @@ try {
     await study.waitFor();
     await page.waitForFunction(() => document.activeElement?.getAttribute('data-identity-action') === 'lessonsDue');
     await due.tap();
-    await button(review, EQUIPMENT_REVIEW.options[0][0]).tap();
+    await button(review, EQUIPMENT_REVIEW.options[correct ? 0 : 1][0]).tap();
     const feedback = review.getByRole('status');
-    await feedback.scrollIntoViewIfNeeded();
-    assert.match(await feedback.innerText(), /Remembered/);
+    await feedback.waitFor();
+    assert.match(await feedback.innerText(), correct ? /Remembered/ : /Worth another look/);
+    assert(await feedback.evaluate(el=>document.activeElement===el), 'Answer sets focus to its explanation');
     assert.ok(await feedback.evaluate(el => {
       const scroll = el.closest('[data-kelvin-sheet-scroll]');
       if (!scroll) return false;
       const a = scroll.getBoundingClientRect(), b = el.getBoundingClientRect();
-      return b.top >= a.top - 1 && b.bottom <= a.bottom + 1;
-    }), 'feedback fits within the sheet scroll area');
+      const line = parseFloat(getComputedStyle(el).lineHeight);
+      const inset = parseFloat(getComputedStyle(el).paddingTop);
+      return b.top >= a.top - 1 && b.top + line + inset <= a.bottom + 1;
+    }), 'the start of feedback is visible before the learner scrolls');
+    assert(await feedback.evaluate(el => {
+      const pane = el.closest('[data-kelvin-sheet-scroll]');
+      pane.scrollTop = pane.scrollHeight;
+      return el.getBoundingClientRect().bottom <= pane.getBoundingClientRect().bottom + 1;
+    }), 'the explanation can be read to the end');
     await button(review, 'Done').tap();
     await study.waitFor();
     assert.equal(await due.count(), 0);
     await page.waitForFunction(() => document.activeElement?.hasAttribute('data-study-primary'));
     const { ch2 } = await mastery();
     assert.ok(ch2.reviewAt > before.ch2.ts);
-    assert.equal(ch2.rememberedAt, ch2.reviewAt);
+    assert.equal(ch2.rememberedAt, correct ? ch2.reviewAt : null);
+    assert.equal(ch2.needsPractice, !correct);
     await button(study, 'Back to Study menu').tap();
     await menu.waitFor();
-    console.log('PASS', width, 'due lesson cancel, feedback, completion, preserved mastery and My Study return');
+    console.log('PASS', width, zoom+'%',offline?'offline':'online',correct?'correct':'incorrect', 'due lesson cancel, feedback, completion, preserved mastery and My Study return');
     await context.close();
   }
 } finally {

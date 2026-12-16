@@ -117,6 +117,19 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const reviewOpener = useRef(null);
   const reviewStudyReturn = useRef(null);
   const [reviewPick, setReviewPick] = useState(null);
+  const reviewFeedback = useRef(null);
+  useIso(() => {
+    const feedback = reviewFeedback.current;
+    if (reviewPick === null || !feedback) return;
+    // The selected answer becomes disabled. Keep focus in the sheet and
+    // reveal the start of the explanation, including when it needs scrolling.
+    feedback.focus({ preventScroll: true });
+    const pane = feedback.closest('[data-kelvin-sheet-scroll]');
+    if (pane) {
+      const offset = feedback.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      pane.scrollTop += offset - 8;
+    }
+  }, [reviewId, reviewPick]);
   const [deferred, setDeferred] = useState([]);
   const [pathDismissals, setPathDismissals] = useStore('kelvin_path_dismissals_v1', {});
   const [nowMs, setNowMs] = useState(Date.now);
@@ -1055,11 +1068,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {reviewChapter && reviewWords && <ChoiceSheet T={T} side="right" containPageScroll
         label={reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'One fresh example' : 'Quick Memory Refresh'}
         returnFocusRef={reviewOpener} onClose={closeRecall}
-        footer={<button type="button" onClick={closeRecall} className={`kelvin-type-label min-h-11 rounded-full w-full px-4 ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>}>
+        footer={<button type="button" onClick={closeRecall} className={`kelvin-type-label min-h-[44px] rounded-full w-full px-4 ${T.chip}`}>{reviewPick === null ? 'Not now' : 'Done'}</button>}>
         <p className="kelvin-type-callout">{reviewWords.stem}</p>
         {reviewWords.options.map((option, index) => <AnswerChoice T={T} outcome={answerOutcome(reviewPick !== null, option.ok, reviewPick === index)} key={option.item} disabled={reviewPick !== null}
           onClick={() => answerReview(index)} className={`kelvin-type-callout min-h-11 w-full rounded-2xl p-3 text-left`}>{option.item}</AnswerChoice>)}
-        {reviewPick !== null && <p role="status" className={`kelvin-type-caption rounded-2xl p-3 ${answerFeedbackSurface(T, reviewWords.options[reviewPick].ok)}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
+        {reviewPick !== null && <p ref={reviewFeedback} tabIndex={-1} role="status" className={`kelvin-type-caption rounded-2xl p-3 ${answerFeedbackSurface(T, reviewWords.options[reviewPick].ok)}`}>{reviewWords.options[reviewPick].ok ? (reviewChapter.id === FIRST_MISSION.id || missionRecall ? 'Remembered. ' : 'Remembered later. ') : 'Worth another look. '}{reviewWords.why}</p>}
       </ChoiceSheet>}
       {topicsUnit && <UnitTopicsSheet unitId={topicsUnit} currentId={activeChId} T={T} lens={lens}
         drafts={drafts} mastery={mastery} opener={topicsOpener} onSelect={selectUnitLesson} onClose={() => setTopicsUnit(null)} />}
