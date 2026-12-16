@@ -922,6 +922,40 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await art.waitFor();
     }
 
+    async function typeTwoSnapPreview(){
+      const track=view('Study track');
+      await click('Study track');
+      await click('Type II',track);
+      const stop=page.locator('[data-path-stop="type2-snap"]');
+      const art=stop.locator('.kelvin-path-story-art > svg:has([data-snap-preview-orders])');
+      await art.waitFor();
+      assert.deepEqual(await art.locator('text').allTextContents(),['Same end use','New unit','Retrofit']);
+      assert.deepEqual(await art.locator('[data-snap-order]').evaluateAll(els=>els.map(el=>el.dataset.snapOrder)),['new','retrofit']);
+      assert.equal(await art.locator('animate,animateMotion,a,[tabindex]').count(),0);
+      assert(await art.evaluate(svg=>{
+        // Measure the SVG layout independently of the Path’s entry perspective.
+        const objects=svg.querySelector('[data-snap-preview-orders]').getBBox();
+        const {width}=svg.viewBox.baseVal;
+        const [title,a,b]=[...svg.querySelectorAll('text')].map(t=>t.getBBox());
+        return Math.abs(objects.x+objects.width/2-width/2)<=4 &&
+          a.x>=0 && b.x+b.width<=width && a.x+a.width+1<=b.x &&
+          title.y+title.height<objects.y && Math.min(a.y,b.y)>objects.y+objects.height;
+      }), 'Both work orders are centered and the labels clear the drawings');
+      await button(/^Type II lesson [0-9]+: New unit or retrofit/,stop).tap();
+      const lesson=view('Types I–III lessons');
+      const retrofit=button(/Existing R-410A AC, proposed conversion/,lesson);
+      await retrofit.waitFor();
+      await retrofit.press('Enter');
+      const first=lesson.getByRole('status').filter({hasText:/Not covered by the listing/});
+      await first.getByText(/Similar pressures don’t change that/).waitFor();
+      assert(await first.evaluate(el=>el===document.activeElement));
+      await button(/New AC designed for R-454B/,lesson).tap();
+      await lesson.getByRole('status').getByText(/subject to use conditions/).waitFor();
+      await fit(lesson,'Type II work orders');
+      await close(lesson,'Close Universal lessons');
+      await art.waitFor();
+    }
+
     async function typeTwoLeakPreview(){
       const track=view('Study track');
       await click('Study track');
@@ -1501,6 +1535,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       ['Type II records',typeTwoRecords],
       ['Type II compressor',typeTwoCompressor],
       ['Type II vessel preview',typeTwoVesselPreview],
+      ['Type II work-order preview',typeTwoSnapPreview],
       ['Type II top-up history preview',typeTwoLeakPreview],
       ['Type II full-charge preview',typeTwoChargePreview],
       ['Type II leak-isolation preview',typeTwoIsolationPreview],
