@@ -446,6 +446,7 @@
   .kelvin-path-index-title .kelvin-study-tool > span { display: inline-flex; align-items: center; gap: .3125rem; }
   @media (width < 48rem) {
     .kelvin-path-story.kelvin-path-canvas-copy {
+      container: path-checkpoint / inline-size;
       position: relative;
       isolation: isolate;
     }
@@ -468,6 +469,21 @@
       grid-template-columns: 1.875rem minmax(0, 1fr) 1.875rem;
     }
     .kelvin-path-story-title { max-inline-size: none; line-height: 1.15; text-wrap: balance; }
+    @container path-checkpoint (inline-size < 12em) {
+      /* Large text must not compete with two expanding icon columns. */
+      .kelvin-path-story-top {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        row-gap: .25em;
+        /* Keep the page’s outer gutter; borrow this card’s inner padding. */
+        margin-inline: calc(-1 * clamp(.75rem, 4vw, 1.25rem));
+      }
+      .kelvin-path-story-top > .min-w-0 { inline-size: 100%; }
+      .kelvin-path-story-top .kelvin-path-story-title {
+        text-wrap: wrap;
+        overflow-wrap: break-word;
+      }
+    }
     .kelvin-path-story-top .kelvin-type-small { margin-block-start: .2em; }
     /* Ease the visual handoff without changing the row's font size or height. */
     .kelvin-path-story[data-resume-preview] {
