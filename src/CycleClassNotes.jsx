@@ -6,8 +6,10 @@ import { IdentityRow } from './StudyIdentity.jsx';
 import { CYCLE_CLASS_NOTES } from './cycleClassNotes.js';
 
 const topicsForChapter = {
-  ch5: ['compressor', 'condenser', 'receiver', 'evaporator'],
-  ch6: ['r22-superheat', 'two-temps', 'suction'],
+  ch5: ['compressor', 'condenser', 'receiver', 'evaporator', 'worksheet-heat', 'worksheet-cycle'],
+  ch6: ['r22-superheat', 'two-temps', 'suction', 'worksheet-convert', 'worksheet-r22'],
+  ch7: ['worksheet-air', 'worksheet-gauge'],
+  ch8: ['worksheet-gauge'],
 };
 
 export default function CycleClassNotes({ T, chapter, sfx }) {
@@ -40,6 +42,7 @@ export default function CycleClassNotes({ T, chapter, sfx }) {
           {CYCLE_CLASS_NOTES.filter(note => topics.includes(note.id)).map(note =>
             <IdentityRow key={note.id} T={T} identity="diagrams" actionId={note.id} title={note.title}
               onClick={() => { sfx.tap(); lastRow.current = note.id; setTopic(note); }} />)}
+          <a href="/?reels=worksheet" className={`inline-flex min-h-11 items-center gap-2 px-3 kelvin-type-caption ${T.sub}`}>Watch class worksheet Reels</a>
         </div>}
       </PhasePane>}
     </ChoiceSheet>

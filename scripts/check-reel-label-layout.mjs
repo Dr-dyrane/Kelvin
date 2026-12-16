@@ -30,12 +30,12 @@ try {
           return labels.every((b,i)=>labels.slice(i+1).every(a=>b.right<a.left || a.right<b.left || b.bottom<a.top || a.bottom<b.top));
         }),id+' labels must not overlap');
       }
-      assert.equal(out.length,54,'class feed keeps all learning cards');
+      assert.equal(out.length,69,'class feed keeps all learning cards');
       assert.deepEqual(out.filter(card=>card.hits.length),[],'No static art labels should touch their Reel controls');
       if(process.env.ART_CAPTURE) for (const id of Object.keys(expected)) {
         await p.locator(`[data-reel-id="${id}"] .kelvin-study-vignette`).first().screenshot({path:`/tmp/reel-art-${id}-${w}-${zoom}-${tint}.png`});
       }
-      console.log(`PASS ${w}px ${zoom}%: all 54 Reel cards stay clear of the action rail`);
+      console.log(`PASS ${w}px ${zoom}%: all 69 Reel cards stay clear of the action rail`);
     } finally { await ctx.close() }
   }
 } finally { await browser.close() }

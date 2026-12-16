@@ -5,6 +5,7 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { REFRIGERANTS } from '../src/refrigerants.js';
 import { studySection, STUDY_TABS } from '../src/studyNavigation.js';
 import { illustrationFor } from '../src/illustrationCatalog.js';
+import { WORKSHEET_REEL_IDS } from '../src/worksheetReelIds.js';
 import { REEL_REINFORCEMENT } from '../src/reelLessons.js';
 import { selectStudyProgress, selectReelFeed, selectRefrigerants, selectSearchHits } from '../src/studySelectors.js';
 import { finishLesson, lessonStatus, readyForReview, reviewLesson } from '../src/lessonProgress.js';
@@ -51,9 +52,9 @@ test('Lab belongs to Path without adding a fourth primary tab', () => {
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {
   const feed = selectReelFeed('All', []);
   assert.equal(feed[0].beat.num, 2);
-  assert.equal(feed.filter((x) => x.type === 'beat').length, 54);
+  assert.equal(feed.filter((x) => x.type === 'beat').length, 69);
   assert.equal(feed.filter((x) => x.type === 'gate').length, 13);
-  for (let i = 4; i < feed.length; i += 5) assert.equal(feed[i].type, 'gate');
+  for (let i = 4; i < 67; i += 5) assert.equal(feed[i].type, 'gate');
   assert.equal(selectReelFeed('Saved', [feed[0].beat.id])[0].beat.id, feed[0].beat.id);
 });
 
@@ -95,4 +96,11 @@ test('Proctor uses unique questions and deterministic shuffling while preserving
     assert.deepEqual(shuffled.filter(({ ok }) => ok).map(({ item }) => item), [q.opts[0]]);
     assert.equal(shuffled.length, q.opts.length);
   }
+});
+
+test('Worksheet filter contains all 15 ordered cards with original checks and no generic gates', () => {
+  const worksheet = selectReelFeed('Worksheet', []);
+  assert.equal(worksheet.length, 15);
+  assert.deepEqual(worksheet.map(entry => entry.beat.id), WORKSHEET_REEL_IDS);
+  assert(worksheet.every(entry => entry.type === 'beat' && entry.beat.qOpts.length === 3));
 });

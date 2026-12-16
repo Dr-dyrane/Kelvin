@@ -28,6 +28,7 @@ const SOURCES = {
   classroomPt: ['https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf', 'Arkema: R-22 saturation chart'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
+  signs: ['https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', 'Danfoss: Refrigeration fault diagnosis'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
 };
 const item = (chNum, dom, stem, opts, trap, ref, cue) => ({ chNum, dom, stem, opts, trap, ref, ...(cue ? { cue } : {}) });
@@ -187,6 +188,31 @@ const cases = [
   item(14, 'Rules & Certs', 'A shop recovered R-22 from a stationary unit. It wants to sell the used refrigerant to a different owner for use as refrigerant. Does filtering it in the shop meet the requirement for that sale?',
     ['No. The used refrigerant must be reclaimed by an EPA-certified reclaimer before resale for reuse.', 'Yes, if the filter has just been replaced.', 'Yes, if the refrigerant type on the label is correct.', 'Yes, if the seller used a certified recovery machine.'],
     'Recovery collects the refrigerant; recycling cleans it for reuse but is not reclamation. For this sale to a different owner for reuse, use an EPA-certified reclaimer.', 'resale', 'sell the used refrigerant to a different owner'),
+
+  item(5, 'Cycle & Gauges', 'A technician turns a hand crank against friction and the brake surface gets warm. What supplied that energy?',
+    ['Mechanical work at the brake.', 'A new supply of cold.', 'An increase in the amount of metal.', 'A pressure chart.'],
+    'Friction converts mechanical work into thermal energy. Heat is energy transferred because of a temperature difference, not another name for molecules in motion.', 'cooling', 'turns a hand crank against friction'),
+  item(5, 'PT & Math', 'A classroom cooler operates at a two-ton cooling rate for 15 minutes. How much heat does it remove at that constant rate?',
+    ['6,000 BTU.', '24,000 BTU.', '48,000 BTU.', '1,500 BTU.'],
+    'Two tons is 24,000 BTU/h. Multiply by 0.25 h to get 6,000 BTU. BTU is an amount; BTU/h is a rate.', 'capacity', '15 minutes'),
+  item(6, 'PT & Math', 'The room thermometer reads 104°F. You are converting a single reading, not a temperature difference. What is the Celsius reading?',
+    ['40°C.', '57.8°C.', '72°C.', '25°C.'],
+    'For a reading, subtract 32 first: (104 − 32) ÷ 1.8 = 40°C. Only a difference gets converted without the offset.', 'intervals', 'a single reading'),
+  item(5, 'Cycle & Gauges', 'A diagram shows low-pressure vapor entering the compressor and high-pressure liquid approaching the indoor coil. Which pair identifies both places where pressure side changes?',
+    ['The compressor and the metering device.', 'The evaporator and the condenser.', 'The receiver and the condenser.', 'The suction accumulator and the evaporator.'],
+    'The compressor raises pressure on the vapor side. The metering device drops pressure before the evaporator. The two coils exchange heat on their respective sides.', 'topics', 'both places where pressure side changes'),
+  item(5, 'Cycle & Gauges', 'A unit has two vessels. The first follows the condenser, and the second is between the evaporator and compressor. Which handles returning liquid before it reaches the compressor?',
+    ['The suction accumulator in the second location.', 'The liquid receiver in the first location.', 'The metering device in the first location.', 'The condenser on the outdoor side.'],
+    'The receiver holds high-side liquid for feed when a receiver is fitted. A suction accumulator catches returning liquid on the low side.', 'cooling', 'between the evaporator and compressor'),
+  item(7, 'Cycle & Gauges', 'Two thermometers sit beside an outdoor coil. One reads incoming shaded air; the other is in the warm exhaust stream. Which reading represents the entering outdoor ambient for this exercise?',
+    ['The incoming shaded air temperature.', 'The exhaust air temperature.', 'The average of both air temperatures.', 'Neither; ambient is the suction pipe temperature.'],
+    'The outgoing air has already absorbed heat from the coil. Use the air entering the condenser for this reading.', 'signs', 'incoming shaded air'),
+  item(7, 'PT & Math', 'A sealed R-22 saturation example is at 50°F. The standard-atmosphere chart gives 84.1 psig. What absolute pressure corresponds to that chart value?',
+    ['98.8 psia.', '84.1 psia.', '69.4 psia.', '14.7 psia.'],
+    'At standard atmosphere add approximately 14.7 psi: 84.1 + 14.7 = 98.8 psia. Absolute zero is a perfect vacuum, not the surrounding air.', 'classroomPt', 'standard-atmosphere chart'),
+  item(6, 'PT & Math', 'For a classroom R-22 exercise only, assume condensation at 125°F and evaporation at 40°F. Which approximate high-side and low-side saturation pressures go with those temperatures?',
+    ['278.0 psig high and 68.6 psig low.', '68.6 psig high and 278.0 psig low.', '125 psig high and 40 psig low.', '84.1 psig on both sides.'],
+    'Read the two temperatures in the R-22 column. The given assumptions produce chart estimates, not field charging targets or measured operating pressures.', 'classroomPt', 'For a classroom R-22 exercise only'),
 
 ];
 

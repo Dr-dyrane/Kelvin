@@ -1,10 +1,11 @@
+import { isWorksheetReel } from './worksheetReelIds.js';
 import { HeatAndRefrigeration } from './RefrigerationFoundations.jsx';
 import { REELS_LABEL, STUDY_NAV_ICON_SIZE } from './studyNavigation.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import StudyNarration, { coreNarrationId } from './StudyNarration.jsx';
 import { useIconTurn } from './useIconTurn.js';
 import { formatStudyReference } from './studyCopy.js';
-import { Bookmark, BookOpen, Layers3, Pause, Volume2, Zap } from 'lucide-react';
+import { Bookmark, BookOpen, Layers3, Pause, Share2, Volume2, Zap } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { beatCopy, StudyPageHeader } from './learningUI.jsx';
 import { shuffleDet } from './examBank.js';
@@ -76,6 +77,9 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
     setCheck(next);
   }
   const [caption, setCaption] = useState(null);
+  const [shareStatus, setShareStatus] = useState('');
+  const [manualShareLink, setManualShareLink] = useState('');
+  const shareOpener = useRef(null);
   const [diagram, setDiagram] = useState(false);
   const diagramOpener = useRef(null);
   const equipmentCheck = useRef(null);
@@ -86,7 +90,8 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
     focusQuizControl.current = false;
     (quizControl.current ?? equipmentCheck.current)?.focus({ preventScroll: true });
   }, [quiz]);
-  const staticDiagram = ['c5_airflow', 'c15_2', 'c16_1', 'c6_fixed_volume', 'c5_coil_water'].includes(beat.artId) || beat.id === 'reel-dew-for-superheat';
+  const worksheet = isWorksheetReel(beat.id);
+  const staticDiagram = (worksheet && beat.artId?.startsWith('worksheet_')) || ['c5_airflow', 'c15_2', 'c16_1', 'c6_fixed_volume', 'c5_coil_water'].includes(beat.artId) || beat.id === 'reel-dew-for-superheat';
   const showLive = !staticDiagram && LIVE_REEL_CHAPTERS.has(beat.num);
   const hasDiagram = staticDiagram || showLive || REEL_FIGURES.has(beat.num);
   const [title, hook] = beatCopy(beat, lens);
@@ -96,6 +101,21 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
   const isEquipment = beat.id === 'c2_1';
   const takeaway = lens === 'exam' || beat.artId ? hook : illustrationFor({ id: beat.id })?.[0] ?? hook;
   const openQuiz = value => { focusQuizControl.current = true; sfx.tap(); updateCheck(value ? { pick: null } : null); };
+  async function shareReel() {
+    const link = new URL(window.location.pathname, window.location.origin);
+    link.searchParams.set('reel', beat.id);
+    const url = link.href;
+    if (navigator.share) {
+      try { await navigator.share({ title, url }); return; }
+      catch (error) { if (error?.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareStatus('Reel link copied.');
+    } catch {
+      setManualShareLink(url);
+    }
+  }
   const rail = !quiz && <div className="kelvin-reel-card-actions" role="group" aria-label="Reel shortcuts">
     {isEquipment
       ? <ReelShortcut buttonRef={equipmentCheck} label="Try a chapter question" icon={Zap} onClick={() => openQuiz(true)} />
@@ -106,8 +126,18 @@ function ReelCard({ beat, T, lens, sfx, saved, onSave, onManual, checks }) {
     {narration && <StudyNarration key={narration} id={narration} T={T} label="Read aloud" onCaption={setCaption}
       control={({ active, text, toggle }) => <ReelShortcut label={text} icon={active ? Pause : Volume2} onClick={toggle} />} />}
     <ReelShortcut label={saved ? 'Unsave reel' : 'Save reel'} icon={Bookmark} filled={saved} onClick={onSave} />
+    {worksheet && <ReelShortcut label="Share reel" icon={Share2} buttonRef={shareOpener} onClick={shareReel} />}
   </div>;
   return <article tabIndex={-1} data-reel-id={beat.id} className="kelvin-reel-card kelvin-feature-card p-3 sm:p-5 flex min-w-0 flex-col gap-2">
+    {worksheet && <span role="status" className="sr-only">{shareStatus}</span>}
+    {worksheet && <ChoiceSheet T={T} open={Boolean(manualShareLink)} label="Share reel" side="bottom"
+      onClose={() => setManualShareLink('')} returnFocusRef={shareOpener}>
+      <label className="kelvin-copy-group">
+        <span className="kelvin-type-caption">Copy this link to share this Reel.</span>
+        <input value={manualShareLink} readOnly aria-label="Reel link" onFocus={event => event.currentTarget.select()}
+          className={`min-h-11 w-full rounded-xl px-3 kelvin-type-caption ${T.well}`} />
+      </label>
+    </ChoiceSheet>}
     {quiz && <div className="kelvin-reel-card-header">
       <NavigationButton buttonRef={quizControl} label="Back to reel" onClick={() => openQuiz(false)} />
       <span className={`kelvin-reel-context kelvin-type-caption flex-1 text-center ${T.sub}`}>Quick check</span>
@@ -261,7 +291,7 @@ export default function ReelFeed({ feed, compact, scrollRef, searchJump, overlay
     <StudyPageHeader title={REELS_LABEL}>
         <div className="kelvin-reel-filter min-w-0">
           <StudyPicker T={T} label="Filter reels" value={filter} onChange={onFilter} concise iconOnly side="left" identities={REEL_FILTER_IDENTITIES}
-            options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Heat','Heat & cooling'], ['Intro','Intro'], ['Core','Core']] } />
+            options={ [['All','All reels'], ['Saved',`Saved (${savedBeats.length})`], ['Heat','Heat & cooling'], ['Worksheet','Class worksheet'], ['Intro','Intro'], ['Core','Core']] } />
         </div>
         {hasMore && <button type="button" disabled={atEnd} onClick={nextReel} aria-label="Next reel" title="Next reel"
           className={`kelvin-choice-press kelvin-reel-next min-h-11 rounded-full disabled:opacity-50 ${T.orb}`}>
@@ -271,7 +301,7 @@ export default function ReelFeed({ feed, compact, scrollRef, searchJump, overlay
           </span>
         </button>}
     </StudyPageHeader>
-    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label={filter === 'Saved' ? 'Saved reels' : REELS_LABEL}
+    <div ref={scrollRef} className="kelvin-reel-scroll no-scrollbar" tabIndex={0} role="region" aria-label={filter === 'Saved' ? 'Saved reels' : filter === 'Worksheet' ? 'Class worksheet reels' : REELS_LABEL}
       data-has-more={hasMore || undefined} onScroll={updateScroll}>
       {feed.length === 0 && <div className={`kelvin-reel-card kelvin-feature-card kelvin-story-reading p-5 space-y-3`}>
         <Bookmark size={24} aria-hidden="true" className="mx-auto" />

@@ -1,3 +1,4 @@
+import { WORKSHEET_REEL_IDS, isWorksheetReel } from './worksheetReelIds.js';
 import { REFERENCE_TYPE_CASES } from './referencePracticeCases.js';
 import { HEAT_REEL_GATES, HEAT_SPOTLIGHT_REELS, REEL_REINFORCEMENT, REEL_REINFORCEMENT_GATES } from './reelLessons.js';
 import { formatStudyReference } from './studyCopy.js';
@@ -53,13 +54,17 @@ const allReels = [...REEL_BEATS, ...REEL_REINFORCEMENT];
 
 export function selectReelFeed(reelFilter, savedBeats) {
   const all = allReels;
+  if (reelFilter === 'Worksheet') {
+    const cards = new Map(all.map(beat => [beat.id, beat]));
+    return WORKSHEET_REEL_IDS.flatMap(id => cards.has(id) ? [{ type: 'beat', beat: cards.get(id) }] : []);
+  }
   const heat = reelFilter === 'Heat';
   const base = heat ? [...HEAT_SPOTLIGHT_REELS, ...all.filter(b => b.num >= 5 && b.num <= 8 && !HEAT_SPOTLIGHT_REELS.includes(b))]
     : reelFilter === 'Intro' ? all.filter((b) => b.num <= 8) : reelFilter === 'Core' ? all.filter((b) => b.num >= 9) : reelFilter === 'Saved' ? all.filter((b) => savedBeats.includes(b.id)) : all;
   const out = [];
   base.forEach((beat, i) => {
     out.push({ type: 'beat', beat });
-    if ((i + 1) % 4 !== 0) return;
+    if (isWorksheetReel(beat.id) || (i + 1) % 4 !== 0) return;
     const index = Math.floor(i / 4);
     if (heat && !HEAT_REEL_GATES[index]) return;
     const review = heat ? HEAT_REEL_GATES[index] : REEL_REINFORCEMENT_GATES[index - Math.floor(REEL_BEATS.length / 4)];

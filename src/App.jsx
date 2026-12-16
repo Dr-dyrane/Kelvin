@@ -1,3 +1,4 @@
+import { isWorksheetReel } from './worksheetReelIds.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { typeReviewTarget } from './typeReviewTargets.js';
 import { selectTargetedReview } from './targetedReview.js';
@@ -24,7 +25,7 @@ import { CompareGasSheet } from './SmartCompareCard.jsx';
 import { CHAPTERS, CORE_PATH } from './syllabus.js';
 import { shuffleDet } from './examBank.js';
 import { selectStories, selectReelFeed, selectRefrigerants, selectSearchHits, selectStudyProgress, STUDY_UNITS } from './studySelectors.js';
-import { isReelsEntry, stripReelsEntry, studySection, STUDY_TABS } from './studyNavigation.js';
+import { isReelsEntry, studySection, STUDY_TABS } from './studyNavigation.js';
 import SearchSheet from './SearchSheet.jsx';
 import GasSummary from './GasSummary.jsx';
 import useHeaderSpace from './useHeaderSpace.js';
@@ -138,7 +139,12 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
   const reelScrollRef = useRef(null);
   const savedReelsFocus = useRef(false);
-  const reelSearchJump = useRef(null);
+  const worksheetEntry = useRef((() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('reel');
+    return { collection: params.get('reels') === 'worksheet', id: isWorksheetReel(id) ? id : null };
+  })());
+  const reelSearchJump = useRef(worksheetEntry.current.id);
   const pathAction = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchLaunch = useRef(null);
@@ -202,7 +208,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [examDom, setExamDom] = useState('All');
   const [examResume, setExamResume] = useState(false);
 
-  const [reelFilter, setReelFilter] = useState('All');
+  const [reelFilter, setReelFilter] = useState(() => worksheetEntry.current.collection || worksheetEntry.current.id ? 'Worksheet' : 'All');
   // Unscored checks survive tab changes, but not a fresh app launch.
   const reelChecks = useRef(new Map());
   const [solvedGates, setSolvedGates] = useState({});
@@ -249,13 +255,19 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   // Class links are one-shot entry points. Once opened, the dock and
   // ordinary reload behavior control where a learner goes.
   useIso(() => {
-    const reels = isReelsEntry(window.location.search);
+    const reels = isReelsEntry(window.location.search) || worksheetEntry.current.collection || Boolean(worksheetEntry.current.id);
     const startOnPath = quickEntry.current || basicsEntry.current;
     if (!startOnPath && !reels) return;
     let url = window.location.href;
     if (quickEntry.current) url = new URL(stripQuickEntry(url), url).href;
     if (basicsEntry.current) url = new URL(stripBasicsEntry(url), url).href;
-    if (reels) url = new URL(stripReelsEntry(url), url).href;
+    if (reels) {
+      const clean = new URL(url);
+      clean.searchParams.delete('reels');
+      clean.searchParams.delete('reel');
+      url = clean.href;
+    }
+    worksheetEntry.current = { collection:false, id:null };
     basicsEntry.current = false;
     quickEntry.current = false;
     if (startOnPath || !incomingReview) navigateTab(startOnPath ? 'path' : 'reel', { top: true });

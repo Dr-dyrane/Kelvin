@@ -34,3 +34,12 @@ Type II reference page 6, item 31 informed topic selection only. The new Kelvin 
 ## High-side evidence (v462)
 
 Type II reference items 28 and 104 point to one underlying concept: air inside the circuit can contribute to high condensing pressure, but high pressure alone does not diagnose it. A focused example in **Two tanks, two jobs** contrasts this cause with insufficient condenser airflow, then an original drill uses different evidence. [Danfoss fault diagnosis](https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/) supports both possibilities. The example does not give a charging target or field procedure. Study-only; exams unchanged.
+
+## Class worksheet review (v463)
+
+Original review based on three class pages: heat and heat transfer (12 concepts), refrigeration cycle (10 prompts), pressure and measurement (7 prompts). The same pressure page pictured earlier is not counted twice. The Classroom collection has 15 Reels with unscored checks, Chapters 5–8 have six concise class-note topics, and Core Study adds eight original drills. Neither the photos nor the handwritten answer sheets are bundled.
+
+- Heat: thermal energy vs. heat, four ways energy can warm things, temperature and BTU, cooling capacity, all three transfer modes, sensible/latent heat, superheat, and both temperature conversions.
+- Cycle: four components and refrigerant states, compressor plus metering device as pressure boundaries, high-head and low-suction clues, entering condenser ambient, receiver vs. accumulator, and the class R-22 pressure estimate.
+- Pressure: gauge vs. absolute zero, compound gauge and micron vacuum, gas compression, pressure and boiling point, R-22 at 50°F, and heat quantity. Verify [Arkema chart values](https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf) and distinguish given classroom assumptions from actual equipment targets.
+- Collection link: `/?reels=worksheet`; Reel permalinks: `/?reel=reel-worksheet-<topic>`. Share links contain no learner answers, settings or progress. Existing exams and Proctor unchanged.

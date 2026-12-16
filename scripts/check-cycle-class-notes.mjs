@@ -13,13 +13,14 @@ for (const width of [320,390]) {
   if(small){await ctx.setOffline(true);await p.reload();}
   await p.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?'font-size:150% !important;':''}}`});
   const b=(s,n)=>s.getByRole('button',{name:n,exact:typeof n==='string'});
-  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/]]) {
+  for(const [chapter, title, expected] of [[5,'Receiver, metering device, accumulator',/A suction accumulator catches/],[6,'R-22: chart versus pipe',/13°F of superheat/],[5,'Worksheet: heat and transfer',/One ton of cooling/],[6,'Worksheet: R-22 chart estimates',/278.0 psig at 125°F/]]) {
     const name=new RegExp('^Chapter '+chapter+':');
     await b(p,name).first().tap();
     await b(p.locator('dialog[open]').last(),/^(Open|Continue|Review) lesson$/).tap();
     const lesson=p.getByRole('dialog',{name});
-    await b(lesson,'See the example').tap();
     const opener=b(lesson,'Refrigeration class notes');
+    await b(lesson,'See the example').or(opener).first().waitFor();
+    if (!await opener.isVisible()) await b(lesson,'See the example').tap();
     await opener.tap();
     const menu=p.getByRole('dialog',{name:'Refrigeration class notes',exact:true});
     if(small) await b(menu,title).press('Enter'); else await b(menu,title).tap();

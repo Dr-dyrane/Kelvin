@@ -1,4 +1,5 @@
 import { CHAPTERS } from './syllabus.js';
+import { WORKSHEET_REEL_TUPLES } from './worksheetReels.js';
 
 // Original worked examples mapped to the Core chapter and its existing art.
 // These are Reel checks only; they are not part of the assessment bank.
@@ -135,7 +136,7 @@ const lessons = [
     'The 54°F surface is below the air’s 58°F dew point. Water vapor can condense there; the warmer surface can cool the air without condensing its moisture. This is the air’s dew point, not a refrigerant chart reading.'],
 ];
 
-export const REEL_REINFORCEMENT = lessons.map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
+export const REEL_REINFORCEMENT = [...lessons, ...WORKSHEET_REEL_TUPLES].map(([slug, num, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why]) => {
   const { id:chId, page, stage, tone } = CHAPTERS[num - 1];
   return { id:`reel-${slug}`, chId, num, page, stage, tone, artId, sTitle, sHook, eTitle, eHook, qStem, qOpts, why };
 });

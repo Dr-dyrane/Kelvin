@@ -81,7 +81,7 @@ const STORY_IDENTITIES = Object.freeze({
 export const storyIdentity = id => STORY_IDENTITIES[id] ?? 'chapter';
 
 export const REEL_FILTER_IDENTITIES = Object.freeze({
-  All: 'reelCollection', Saved: 'saved', Heat: 'storyHeat', Intro: 'chapter', Core: 'question',
+  All: 'reelCollection', Saved: 'saved', Heat: 'storyHeat', Worksheet: 'reelCollection', Intro: 'chapter', Core: 'question',
 });
 
 export const SAFETY_CLASSES = Object.freeze({

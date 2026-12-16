@@ -747,7 +747,28 @@ function EquipmentCertificationPreview() {
   </g>;
 }
 
+const worksheetPanels = {
+  worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
+  worksheetHeatRate: [['12,000 BTU/h', '6,000 BTU'], ['Cooling rate', 'In ½ hour']],
+  worksheetTempScale: [['120°F ≈ 48.9°C', '30°C = 86°F'], ['Same reading', 'Different scales']],
+  worksheetR22Absolute: [['84.1 psig', '98.8 psia'], ['R-22 at 50°F', '+14.7 psi']],
+  worksheetR22Pair: [['278.0 psig', '68.6 psig'], ['125°F high', '40°F low']],
+};
+
+function WorksheetPreview({ kind, tone }) {
+  const [values, labels] = worksheetPanels[kind];
+  return <g aria-hidden="true">
+    <path d="M109 44h14m-4-4 4 4-4 4" stroke={tone} />
+    {[57, 176].map((x, i) => <g key={x}>
+      <rect x={x - 47} y="23" width="94" height="49" rx="14" fill={tone} fillOpacity=".12" stroke="none" />
+      <VignetteLabel x={x} y={43} small>{values[i]}</VignetteLabel>
+      <VignetteLabel x={x} y={61} small>{labels[i]}</VignetteLabel>
+    </g>)}
+  </g>;
+}
+
 function Panel({ kind, tone, compact, reel }) {
+  if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
     case 'convection': return <ConvectionPreview />;
     case 'coilWater': return <CoilWaterPreview />;
