@@ -126,7 +126,7 @@ function LeakLocationExample({ T, lens }) {
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'Standing pressure or vacuum decay alone is not a leak inspection under Section 608. Use a location-capable method as specified by the equipment manufacturer.'
       : 'The gauge gives you a clue. A test that can find the exact spot gives you a location. Use only methods and detectors the equipment maker approves for that refrigerant, especially when it can catch fire.'}</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>Before a leak pressure test, verify this unit’s low-side limit. If it can’t be read, use the manufacturer’s instructions for the exact model before proceeding.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>A P/T chart gives saturation pressure, not a safe test limit. Verify the limit for the side being tested on the equipment label and in the manufacturer’s instructions. If the label is unreadable, use the exact model’s instructions before proceeding.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified" target="_blank" rel="noreferrer">EPA leak inspection guidance</a>
   </section>;

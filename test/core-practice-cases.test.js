@@ -4,16 +4,16 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 60 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 60);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 60);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 60);
+test('new Core practice has 61 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 61);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 61);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 61);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
     assert.equal(new Set(item.opts).size, 4);
     assert.equal(shuffleDet(item.opts, item.id).find(x => x.ok).item, item.opts[0]);
-    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com'].includes(new URL(item.source.url).hostname));
+    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com', 'www.carrier.com'].includes(new URL(item.source.url).hostname));
   }
 });
 

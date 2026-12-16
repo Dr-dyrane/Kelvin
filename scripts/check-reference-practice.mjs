@@ -12,7 +12,10 @@ const fourth = process.env.KELVIN_REFERENCE_BATCH === '4';
 const fifth = process.env.KELVIN_REFERENCE_BATCH === '5';
 const mixed = process.env.KELVIN_REFERENCE_BATCH === '6';
 const snap = process.env.KELVIN_REFERENCE_BATCH === '7';
-const cases = snap
+const equipmentTest = process.env.KELVIN_REFERENCE_BATCH === '8';
+const cases = equipmentTest
+  ? [CORE_CASES.find(q => q.id === 'core-case-61')]
+  : snap
   ? [CORE_CASES.find(q => q.id === 'core-case-60')]
   : mixed
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-mixed-use-capacity')]
@@ -27,7 +30,9 @@ const cases = snap
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = snap
+const phrases = equipmentTest
+  ? ['two different models use the same refrigerant']
+  : snap
   ? ['new equipment only']
   : mixed
   ? ['90 of its 180 tons']
@@ -87,6 +92,17 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (equipmentTest) {
+          await button(drills,'Open Chapter 15').tap();
+          const lesson = page.getByRole('dialog',{name:/^Chapter 15:/});
+          await button(lesson,'Vacuum trends').tap();
+          await button(lesson,'Locate the leak').tap();
+          await lesson.getByText(/A P\/T chart gives saturation pressure, not a safe test limit/).waitFor();
+          await button(lesson,'Save and close').tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 15');
         }
         if (snap) {
           await button(drills,'Open Chapter 10').tap();

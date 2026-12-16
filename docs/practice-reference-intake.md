@@ -63,3 +63,14 @@ acceptability, even within the same end use. The deciding facts are what the
 entry lists and any use conditions, not a safety code or a lower GWP alone.
 See [EPA’s SNAP review and listing guide](https://www.epa.gov/snap/about-snap-review).
 No particular substitute or retrofit is recommended. Exams are unchanged.
+
+## Saturation chart or equipment limit (v472)
+
+Core PDF page 8, item 48, and page 14, item 90, prompted one distinct
+two-model transfer: sharing a refrigerant and P/T chart does not mean two
+pieces of equipment share the same allowable test pressure. Chapter 15
+teaches the distinction alongside its existing unreadable-label recall.
+[Carrier's AquaForce manual](https://www.carrier.com/commercial/en/ae/media/10224_IOM_05_2018_30XB_250_1700_tcm478-51331.pdf#page=6)
+illustrates using the unit's actual high- and low-side instructions and
+rating. No generic pressure value or service procedure is given. Study
+only; assessments are unchanged.
