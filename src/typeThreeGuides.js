@@ -5,6 +5,9 @@ const guide = (practice, setup, prompt, choices, answer, reveal, caution) => Obj
   valid: id => choices.some(([value]) => value === id),
 });
 
+export const CHILLER_LEAK_DIRECTION_SOURCE = 'https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/ctv-prc007l-en_04222015.pdf#page=7';
+export const CHILLER_LEAK_DIRECTION = 'At a spot above room pressure, refrigerant can leak outward. Compare the pressure at the opening, not just the equipment’s pressure class.';
+
 export const OPEN_DRIVE_SEAL_SOURCE = 'https://docs.johnsoncontrols.com/chillers/api/khub/documents/aE_Rwu8R303RZIUNLXeYjQ/content#page=36';
 
 export const TYPE_THREE_GUIDES = Object.freeze({
@@ -44,7 +47,7 @@ export const TYPE_THREE_GUIDES = Object.freeze({
 export const TYPE_THREE_EXAMPLES = Object.freeze({
   'type3-purge': Object.freeze({
     title: 'When the room pushes in',
-    explanation: 'This open-drive chiller runs below room pressure. Air enters at the worn seal around the compressor’s drive shaft and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
+    explanation: 'At the shaft seal of this open-drive chiller, the refrigerant pressure is below room pressure. Air enters at the worn seal around the compressor’s drive shaft and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
     takeaway: 'The purge sends the separated liquid back into the chiller and removes the air. Frequent purging is a clue, not a leak location or a measured leak rate.',
   }),
   'type3-recover': Object.freeze({

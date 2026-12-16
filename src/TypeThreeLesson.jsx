@@ -2,7 +2,7 @@ import { answerFeedbackSurface } from './AnswerChoice.jsx';
 import { useId, useRef } from 'react';
 import { useIso } from './appHooks.js';
 import { StudyDisclosure } from './StudyControls.jsx';
-import { OPEN_DRIVE_SEAL_SOURCE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
+import { CHILLER_LEAK_DIRECTION, OPEN_DRIVE_SEAL_SOURCE, PURGE_INSPECTION_EXAMPLE, TYPE_THREE_EXAMPLES, TYPE_THREE_GUIDES } from './typeThreeGuides.js';
 import TypeThreeArt from './TypeThreeArt.jsx';
 import ChillerLeakReportExample from './ChillerLeakReportExample.jsx';
 import ChillerRetirementExample from './ChillerRetirementExample.jsx';
@@ -61,6 +61,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       <div className="kelvin-copy-group">
         <p className="kelvin-type-body">{example.explanation}</p>
         <p className={`kelvin-type-caption ${T.sub}`}>{example.takeaway}</p>
+        {item.id === 'type3-purge' && <p className={`kelvin-type-caption ${T.sub}`}>{CHILLER_LEAK_DIRECTION}</p>}
       </div>
     </section>}
     {(!example || showAnswer) && <ChillerStepArt T={T} lessonId={item.id} shown={showAnswer} />}
@@ -74,6 +75,7 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
       </div>
     </> : <>
       <p className={`kelvin-type-caption ${T.sub}`}>{guide.caution}</p>
+      {item.id === 'type3-purge' && <p className={`kelvin-type-caption ${T.sub}`}>{CHILLER_LEAK_DIRECTION}</p>}
       {item.id === 'type3-recover' && <ChillerRecoveryExample T={T} />}
       {item.id === 'type3-recover' && <ChillerPtExample T={T} onExampleMiss={onExampleMiss} />}
       {item.id === 'type3-recover' && <PtReferenceBrowser T={T} initialGas="R-123"

@@ -1,5 +1,5 @@
 // Original transfer cases. Third-party practice sources informed topic selection only.
-import { OPEN_DRIVE_SEAL_SOURCE } from './typeThreeGuides.js';
+import { CHILLER_LEAK_DIRECTION_SOURCE, OPEN_DRIVE_SEAL_SOURCE } from './typeThreeGuides.js';
 
 const epa = 'https://www.epa.gov/section608/';
 const cfr = 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/';
@@ -149,4 +149,9 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['The established range from normal operating data.', 'The startup log, because it was recorded earlier.', 'The low endpoint from one log and the high endpoint from the other.', 'The last amount added and the receiving cylinder’s capacity.'],
     'For the range method, first choose a range that describes the appliance in normal operation. Then use the midpoint of that one range. Averaging numbers from unrelated conditions does not make a valid full-charge estimate.',
     { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Full-charge definition' }),
+  typeCase('iii-local-leak-direction', 'Type III', 'type3-purge', 'Leak direction at each opening', 'pressure at each opening',
+    'A low-pressure chiller has an evaporator fitting below room pressure and a condenser fitting above room pressure. A trainee sees small openings at both. Using the pressure at each opening, which pair of leak directions is possible?',
+    ['Air inward at the evaporator; refrigerant outward at the condenser.', 'Air inward at both because it is a low-pressure chiller.', 'Refrigerant outward at the evaporator; air inward at the condenser.', 'No flow at either opening unless the purge unit runs.'],
+    'Gas tends to move from higher to lower pressure. The room is higher than the evaporator at that spot, so air can enter. At the condenser opening in this example, the refrigerant pressure is higher than room pressure, so refrigerant can escape. The equipment class alone does not tell you the local direction.',
+    { url: CHILLER_LEAK_DIRECTION_SOURCE, label: 'Trane · Local pressure and chiller leaks' }),
 ]);

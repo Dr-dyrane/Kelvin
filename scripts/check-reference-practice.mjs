@@ -19,7 +19,10 @@ const sds = process.env.KELVIN_REFERENCE_BATCH === '11';
 const trapped = process.env.KELVIN_REFERENCE_BATCH === '12';
 const shaft = process.env.KELVIN_REFERENCE_BATCH === '13';
 const chargeRange = process.env.KELVIN_REFERENCE_BATCH === '14';
-const cases = chargeRange
+const leakDirection = process.env.KELVIN_REFERENCE_BATCH === '15';
+const cases = leakDirection
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-local-leak-direction')]
+  : chargeRange
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-charge-normal-range')]
   : shaft
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-open-drive-seal')]
@@ -48,7 +51,9 @@ const cases = chargeRange
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = chargeRange
+const phrases = leakDirection
+  ? ['pressure at each opening']
+  : chargeRange
   ? ['startup log taken before operation stabilized']
   : shaft
   ? ['shaft enters the compressor casing']
@@ -104,11 +109,22 @@ try {
           const confidence = drills.getByRole('group',{name:'Answer confidence'});
           if (await confidence.isVisible()) await confidence.getByRole('button').first().tap();
         }
-        await button(drills,opts[chargeRange ? 1 : i % 2]).tap();
+        await button(drills,opts[chargeRange || leakDirection ? 1 : i % 2]).tap();
         const feedback = drills.getByRole('status').filter({hasText:'Key detail:'});
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (leakDirection) {
+          await feedback.getByText(/The equipment class alone does not tell you the local direction/).waitFor();
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await lesson.getByText(/At a spot above room pressure, refrigerant can leak outward/).waitFor();
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[1]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+          console.log('PASS',width,'Type III pressure comparison → lesson → exact wrong answer and focus');
+        }
         if (chargeRange) {
           await feedback.getByText(/Averaging numbers from unrelated conditions/).waitFor();
           await button(drills,'Review this lesson').tap();
