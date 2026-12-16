@@ -10,7 +10,10 @@ const second = process.env.KELVIN_REFERENCE_BATCH === '2';
 const third = process.env.KELVIN_REFERENCE_BATCH === '3';
 const fourth = process.env.KELVIN_REFERENCE_BATCH === '4';
 const fifth = process.env.KELVIN_REFERENCE_BATCH === '5';
-const cases = fifth
+const mixed = process.env.KELVIN_REFERENCE_BATCH === '6';
+const cases = mixed
+  ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-mixed-use-capacity')]
+  : fifth
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-high-side-evidence')]
   : fourth
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-disposal-versus-service-records')]
@@ -21,7 +24,9 @@ const cases = fifth
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = fifth
+const phrases = mixed
+  ? ['90 of its 180 tons']
+  : fifth
   ? ['packing film blocks the condenser']
   : fourth
   ? ['a shop handles two field-installed']
@@ -77,6 +82,21 @@ try {
           assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Open Chapter 14');
           console.log('PASS',width,'Type II → Core Chapter 14 worked example → exact answer and focus');
+        }
+        if (mixed) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await button(lesson,'From the room into the chiller').tap();
+          await button(lesson,'Which job does the chiller serve?').press('Enter');
+          const example = page.getByRole('dialog',{name:'Which job does the chiller serve?',exact:true});
+          await example.getByText(/98 of 200 tons = 49%/).waitFor();
+          await example.getByText(/Exactly 50% qualifies/).waitFor();
+          await button(example,/^Close/).first().tap();
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Which job does the chiller serve?');
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[0]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (fifth) {
           await button(drills,'Review this lesson').tap();

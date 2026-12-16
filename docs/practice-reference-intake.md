@@ -43,3 +43,13 @@ Original review based on three class pages: heat and heat transfer (12 concepts)
 - Cycle: four components and refrigerant states, compressor plus metering device as pressure boundaries, high-head and low-suction clues, entering condenser ambient, receiver vs. accumulator, and the class R-22 pressure estimate.
 - Pressure: gauge vs. absolute zero, compound gauge and micron vacuum, gas compression, pressure and boiling point, R-22 at 50°F, and heat quantity. Verify [Arkema chart values](https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf) and distinguish given classroom assumptions from actual equipment targets.
 - Collection link: `/?reels=worksheet`; Reel permalinks: `/?reel=reel-worksheet-<topic>`. Share links contain no learner answers, settings or progress. Existing exams and Proctor unchanged.
+
+## Mixed-use chiller (v468)
+
+Type III PDF page 2, item 11 identified an uncovered mixed-use decision. The
+in-app worked case distinguishes 49% from the inclusive 50% cutoff and the
+new original drill asks learners to calculate the half-capacity boundary.
+[40 CFR § 82.152](https://www.ecfr.gov/current/title-40/section-82.152)
+defines the operating-capacity rule; this example does not mix in AIM Act
+requirements or ask for a pressure class. The drill is outside closed-book
+assessments. In-app explanation and feedback work without opening the citation.

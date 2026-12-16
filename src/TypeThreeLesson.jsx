@@ -80,6 +80,15 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         title="Open the R-123 P/T chart" showCount={false} />}
       {item.id === 'type3-freeze' && <ChillerChargeDetail T={T} />}
       {item.id === 'type3-purge' && <ChillerClassificationExample T={T} />}
+      {item.id === 'type3-purge' && <StudyDisclosure T={T} side="bottom" label="Which job does the chiller serve?">
+        <section className="kelvin-copy-group" aria-label="Mixed-use chiller worked example">
+          <p className="kelvin-type-body">For Section 608 leak-repair classification, a mixed-use chiller counts as industrial process refrigeration when at least half of its operating cooling capacity serves a qualifying process.</p>
+          <p className={`kelvin-type-callout rounded-xl p-3 tabular-nums ${T.well}`}>98 of 200 tons = 49%. A chiller that uses the rest for comfort cooling falls below the industrial-process cutoff.</p>
+          <p className={`kelvin-type-caption ${T.sub}`}>Exactly 50% qualifies. This classifies the use, not the refrigerant charge or pressure class.</p>
+          <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
+            className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Federal mixed-use definition</a>
+        </section>
+      </StudyDisclosure>}
       {item.id === 'type3-purge' && <ChillerAlarmExample T={T} />}
       {item.id === 'type3-purge' && <ChillerLeakReportExample T={T} />}
       {item.id === 'type3-purge' && <ChillerRetirementExample T={T} />}

@@ -117,4 +117,10 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'The blockage is evidence on the air side: less air crosses the coil, making heat harder to reject. Noncondensables inside the circuit can also raise pressure. One reading cannot distinguish the causes or tell you to change the charge.',
     { url: 'https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', label: 'Danfoss · High-pressure fault diagnosis' }),
 
+  typeCase('iii-mixed-use-capacity', 'Type III', 'type3-purge', 'Mixed-use chiller classification', '90 of its 180 tons of operating capacity',
+    'An R-123 chiller covered by Section 608 leak-repair rules uses 90 of its 180 tons of operating capacity to cool a manufacturing process. The rest cools the offices. Which leak-repair category applies?',
+    ['Industrial process refrigeration; exactly half qualifies.', 'Comfort cooling; any office cooling decides the category.', 'Comfort cooling; the process must use more than half.', 'Commercial refrigeration; the full charge decides the use category.'],
+    '90 ÷ 180 = 50%. A mixed-use appliance qualifies as industrial process refrigeration when at least half its operating capacity serves the qualifying process. The share of cooling capacity decides the category, not pounds of refrigerant or how the chiller is named.',
+    { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Mixed-use equipment' }),
+
 ]);
