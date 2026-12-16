@@ -92,19 +92,19 @@ export function ShippingMarkRecall({ T }) {
 export function FocusedServiceExample({ T, lens, page }) {
   if (page === 2) return <LeakLocationExample T={T} lens={lens} />;
   if (page === 3) return <ServiceMarkExample T={T} lens={lens} />;
-  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} lead="A vacuum trend is a clue, not proof." />;
+  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} lead="A vacuum trend is a clue, not proof." leadHeading />;
 }
 
 function ServiceMarkExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">Read the red marking</h2>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>Red warns of flammability. Read the nameplate for refrigerant identity.</p>
+    <h2 id={id} className="kelvin-type-headline">Red warns of flammability</h2>
+    <p className="kelvin-type-callout">Read the equipment nameplate for refrigerant identity.</p>
     <ServiceMarkDiagram T={T} />
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'In manual Figure 12, the red marking on the process tube extends at least one inch in each direction from the service connection. It warns of flammable refrigerant.'
       : 'The red paint says the refrigerant can catch fire. In this drawing it reaches at least one inch to the left and one inch to the right of the service connection.'}</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>A red mark warns you, but it doesn’t identify the refrigerant or its safety class. Read the equipment nameplate to identify what’s inside. Marking requirements in the field depend on the equipment and refrigerant.</p>
+    <p className={`kelvin-type-callout ${T.sub}`}>The red mark does not identify a safety class. Marking requirements in the field depend on the equipment and refrigerant.</p>
   </section>;
 }
 
@@ -120,9 +120,8 @@ export function ServiceMarkRecall({ T }) {
 function LeakLocationExample({ T, lens }) {
   const id = useId();
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
-    <h2 id={id} className="kelvin-type-title kelvin-weight-medium">A clue isn’t a location</h2>
-    <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>A rising reading can suggest a leak, but doesn’t locate it.</p>
-    <p className={`kelvin-type-callout ${T.sub}`}>After isolation, the reading keeps rising. In this example, a compatible detector narrows the search and bubbles at one fitting show the leak’s location.</p>
+    <h2 id={id} className="kelvin-type-headline">A rise doesn’t locate the leak</h2>
+    <p className={`kelvin-type-callout ${T.sub}`}>After isolation, the reading keeps rising, which can suggest a leak. In this example, a compatible detector narrows the search and bubbles at one fitting show the leak’s location.</p>
     <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam'
       ? 'Standing pressure or vacuum decay alone is not a leak inspection under Section 608. Use a location-capable method as specified by the equipment manufacturer.'
       : 'The gauge gives you a clue. A test that can find the exact spot gives you a location. Use only methods and detectors the equipment maker approves for that refrigerant, especially when it can catch fire.'}</p>
@@ -347,7 +346,7 @@ export default function CoreWorkedExample({ chapterId, lens, T, lead, leadHeadin
   const labels = lens === 'exam' ? example.examLabels : example.labels;
   return <>
   <section className={lead ? "kelvin-study-flow min-w-0" : `kelvin-study-flow rounded-2xl p-3 ${T.sheetCard}`} aria-labelledby={id}>
-    <Heading id={id} className={lead ? "kelvin-type-title kelvin-weight-medium" : "kelvin-type-headline"}>{leadHeading ? lead : example.title}</Heading>
+    <Heading id={id} className={lead && !leadHeading ? "kelvin-type-title kelvin-weight-medium" : "kelvin-type-headline"}>{leadHeading ? lead : example.title}</Heading>
     {lead && !leadHeading && <p className={`kelvin-type-callout kelvin-weight-medium rounded-xl px-3 py-2 ${T.well}`}>{lead}</p>}
     {example.illustration && <CoreBenchArt chapterId={chapterId} revealed />}
     <ul className="space-y-2" aria-label="Worked comparison">
