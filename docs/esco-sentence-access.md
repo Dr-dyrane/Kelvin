@@ -12,7 +12,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 7–8 (PDF 10–11): v619. Added optional refrigerant-family and blend comparisons in Chapters 10–11. Both lesson routes and the Figure 6 entry passed at 320/200% offline in Exam and at 390/100% in Learn.
 - Printed pages 9–10 (PDF 12–13): v620. Oil, pressure groups, credential scope and venting routes tested at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 11–12 (PDF 14–15): v621. Recovery, labels, disposal records and leak procedures checked at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v621: printed page 13 (PDF 16), beginning with the sentence continued from page 12.
+- Printed pages 13–14 (PDF 16–17): v622. Gauging, vacuum hold, refrigerant safety and red marking verified at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v622: printed page 15 (PDF 18).
 
 ## Printed page 4 (PDF 7)
 
@@ -313,3 +314,66 @@ Recovery comparison is in **Core Chapter 14 → Compare the jobs**; the trapped-
 | Continues | Remaining moisture and contamination | Finish the sentence with printed page 13; do not count fragment twice. |
 
 Primary checks: [Part 82 required practices](https://www.ecfr.gov/current/title-40/section-82.156), [reclamation](https://www.ecfr.gov/current/title-40/section-82.164), [EPA equipment certification](https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification), [EPA HFC phasedown](https://www.epa.gov/hfcs/frequent-questions-phasedown-hydrofluorocarbons), [Part 84 leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106), and [venting](https://www.ecfr.gov/current/title-40/section-82.154).
+
+## Printed page 13 (PDF 16)
+
+From **Path → Core → Chapter 15 → Open lesson → Vacuum trends**, open **Where to read the vacuum**. For service safety, continue to **Locate the leak → Check safety before testing**. Lab Vacuum provides the separate interactive diagram.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 (from p. 12) | Moisture can contribute to acid formation | Where to read the vacuum. Acid species are material- and condition-specific, not a universal prediction. |
+| 2 | A deep reading is not in itself damage from over-evacuation | Vacuum trends focuses on isolation, stable readings and manufacturer target, not a claim that any procedure is safe. |
+| 3 | Micron gauge for deep evacuation; common 500-micron target | Where to read the vacuum and Lab Vacuum. Follow the required target and hold time for the equipment. |
+| 4 | Complete legal recovery before vacuum dehydration | Where to read the vacuum, first paragraph; covered refrigerant does not go through a vacuum pump as a disposal route. |
+| 5 | System size, temperature, moisture, pump and hose restrictions affect time | Where to read the vacuum, last paragraph. |
+| Figures 9–11 | Micron gauge and evacuation layouts | Lab Vacuum and the Chapter 15 diagram. Function and reading location are taught; photos, brand, hose sizes and exact layouts remain reference-only. |
+| 6 | Avoid restriction at pump inlet | Where to read the vacuum. Hose dimensions remain tied to the pump and manufacturer setup. |
+| 7 | Gauge connection matters more than brand for what is observed | Same disclosure: the system-side reading is the evidence, not the label on the gauge. |
+| 8 | Short, wide vacuum hose reduces restriction | Same disclosure, last paragraph. |
+| 9 | Read farther from the pump to see system pressure | Same disclosure, second paragraph. |
+| 10 | Isolate the system to measure final standing vacuum | Same disclosure and Lab Vacuum; isolate from the pump before judging the hold. |
+| 11 | Loss of vacuum may reflect a leak or moisture | Vacuum trends first worked comparison; a trend doesn't locate a leak. |
+| 12 | Heat can shorten dehydration | Where to read the vacuum refers to approved warming only; no generic heating procedure. |
+| 13 | Reach and hold the required vacuum | Same disclosure. A single 500-micron reading is not verification. |
+| 14 | Rise that pauses can suggest residual moisture | Vacuum trends and Lab Vacuum; possible outgassing too. |
+| 15 | Continued rise can indicate a leak | Same example, paired with Locate the leak to separate indication from location. |
+| 16 | Venting prevention and technician safety are separate obligations | Chapter 13 → Nitrogen mix; Chapter 15 → Check safety before testing. |
+| 17 | Gloves, eye protection and maker precautions | Check safety before testing and Find chemical safety information. |
+| 18 | Ground compatible recovery equipment | Check safety before testing; follow equipment instructions and operating conditions. |
+| 19 | Nitrogen regulator and relief device | Same disclosure first item. Both serve different safety functions. Pressure comes from the model's instructions. |
+| 20 | Don't substitute an unsafe relief arrangement | Same disclosure says not to bypass protection; exact arrangement and multiple-valve installation remain manufacturer/code reference. |
+| 21 | Replace a corroded relief valve | Same disclosure; Chapter 15 supplemental review checks this separately. |
+
+## Printed page 14 (PDF 17)
+
+Use **Chapter 15 → Locate the leak → Check safety before testing** and **Find chemical safety information**. The next step **Red marking** shows the original Figure 12 teaching diagram and a separate unscored recall. **Chapter 10 → Compare codes** supports the A1/A2L/A3 comparison.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | No oxygen or compressed air in pressure tests | Check safety before testing, first item. |
+| 2 | Oxygen/air can present fire or explosion hazard | Same item and Chapter 15 Manual notes. |
+| 3 | Look up the maximum applicable low-side test pressure | Locate the leak, visible before disclosure. Use the exact model and side, not a chart or maximum gauge reading. |
+| 4 | No flame or glowing surfaces around refrigerants | Check safety before testing: no ignition or hot work with charge present. |
+| 5 | Heat decomposition hazards, including acids | Same disclosure points to the product SDS; don't assume damaged cylinders are safe to handle or accepted. |
+| 6 | Chlorinated refrigerants can produce hazardous decomposition products | Product SDS reference-only for the exact decomposition products. |
+| 7 | Fluorinated refrigerants can produce hazardous decomposition products | Same disposition; read the SDS instead of inferring a universal outcome from the family name. |
+| 8 | Heating a cylinder can cause rupture/injury | Chapter 16 cylinder safety and Check safety before testing. No generic heating instruction. |
+| 9 | Other hazardous heat-decomposition products | Product SDS reference-only; no generation example. |
+| 10 | Ignition risk within the flammability range | Chapter 15 safety disclosure and Lab safety classes. LFL/UFL are product-specific thresholds, not a field demonstration. |
+| 11 | Review SDS for precautions and materials | Find chemical safety information explains Section 8. Check manufacturer compatibility data separately. |
+| 12 | Silicone compatibility claim | Do not teach a blanket incompatibility; check seal compound, refrigerant/oil and equipment. Chapter 15 Manual notes corrects the shortcut. |
+| 13 | Avoid breathing concentrated vapor/mist | Check safety before testing; EPA test topics include cardiac effects. Product SDS supplies medical/first-aid particulars. |
+| 14 | Oxygen deprivation in enclosed releases | Same disclosure; avoids an unsupported universal fatality statistic. |
+| 15 | A1 is lower toxicity with no flame propagation under stated test | Check safety before testing and Chapter 10 → Compare codes; don't rank A1 as risk-free. |
+| 16 | R-410A can displace oxygen | Same disclosure teaches the hazard regardless of A1. |
+| 17 | Leave a large contained release; trained response only | Same disclosure; follow site plan. SCBA is not advice for untrained re-entry. |
+| 18 | Ground system and recovery equipment as applicable | Same safety disclosure; use the required equipment and manufacturer procedure. |
+| 19 | No flame/steam on cylinder, charged hot work or oxygen pressurization | Chapter 15 safety disclosure and Chapter 16 cylinder material. Equipment instructions specify permitted methods. |
+| 20 | A flammable concentration plus ignition can cause fire or explosion | Chapter 15 safety and Chapter 10 flame class; use ventilation and ignition controls specified for the job. |
+| 21 | R-1234yf A2L versus common A3 examples | Safety disclosure names all four; Chart provides each classification. |
+| 22 | Red at probable service connections carrying flammable refrigerant | Red marking step and original Figure 12 diagram. |
+| 23 | One inch each way in the manual example | Red marking step; don't substitute this diagram for the actual marking specification. |
+| Note | Alcohol spray on sight glass | Reference-only equipment-specific maintenance note; it is not a general defrost or flammability rule. |
+| Figure 12 | Marking location, span and meaning | Original illustration on Red marking. Clue tested: color warns of flammability, not refrigerant ID or exact safety class. |
+
+Primary checks: [EPA Section 608 test topics](https://www.epa.gov/section608/test-topics), [Daikin equipment-specific service precautions](https://daikincomfort.com/docs/default-source/amst-%28r-32%29/sm-rs6200301r1.pdf#page=35), [Fieldpiece vacuum documentation](https://resources.fieldpiece.com/wp-content/uploads/2020/11/Opman-SM380VINT-2ALHR008-v26.pdf#page=19), and [OSHA SDS guidance](https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf).

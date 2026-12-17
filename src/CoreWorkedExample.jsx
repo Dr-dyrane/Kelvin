@@ -100,7 +100,14 @@ export function ShippingMarkRecall({ T }) {
 export function FocusedServiceExample({ T, lens, page }) {
   if (page === 2) return <LeakLocationExample T={T} lens={lens} />;
   if (page === 3) return <ServiceMarkExample T={T} lens={lens} />;
-  return <CoreWorkedExample chapterId="ch15" lens={lens} T={T} lead="A vacuum trend is a clue, not proof." leadHeading />;
+  return <>
+    <CoreWorkedExample chapterId="ch15" lens={lens} T={T} lead="A vacuum trend is a clue, not proof." leadHeading />
+    <StudyDisclosure T={T} side="bottom" label="Where to read the vacuum">
+      <p className="kelvin-type-body">Recover refrigerant to the applicable EPA level before using a vacuum pump to remove air and moisture. Moisture left behind can contribute to acid formation and damage.</p>
+      <p className="kelvin-type-body">Read the micron gauge on the system side, away from the pump. A low number at the pump can hide a higher pressure in the system. Isolate the system from the pump and check whether the reading holds at the manufacturer’s specified target and time.</p>
+      <p className="kelvin-type-body">A larger or wetter system can take longer. Temperature, pump capacity and hose restrictions matter too. Short, wide, vacuum-rated hoses can reduce restriction; the equipment instructions govern setup and any approved warming.</p>
+    </StudyDisclosure>
+  </>;
 }
 
 function ServiceMarkExample({ T, lens }) {
@@ -139,6 +146,14 @@ function LeakLocationExample({ T, lens }) {
     <StudyDisclosure T={T} side="bottom" label="Test before evacuation">
       <p className="kelvin-type-body">Use the maker’s leak-test method, detector and dry nitrogen procedure. A trace of refrigerant is not automatic permission to vent; recover covered refrigerant as required. Do not add odorant to a flammable refrigerant circuit.</p>
       <p className="kelvin-type-body">After the repair, verify it before recharging. Replace the filter-drier when the service instructions call for it. Pressure testing checks for leaks; deep evacuation removes noncondensables and moisture. Use the specified vacuum target and hold time, not a universal 500-micron rule.</p>
+    </StudyDisclosure>
+    <StudyDisclosure T={T} side="bottom" label="Check safety before testing">
+      <ul className="grid gap-2 kelvin-type-body">
+        <li>Never pressure-test with oxygen or compressed air. Follow the exact model's limit and use dry nitrogen with the specified regulator and relief protection. Do not bypass a relief device; replace a corroded one.</li>
+        <li>Use refrigerant-compatible recovery equipment, the specified grounding and ventilation, and the gloves and eye protection called for in the safety data and instructions. Keep away from ignition sources and hot work while a charge remains.</li>
+        <li>A1 indicates lower toxicity and no flame propagation under its test, not safe air. Refrigerant can displace oxygen; if there is a major release in an enclosed area, leave and follow the site emergency plan. Re-entry and breathing apparatus are for trained responders.</li>
+        <li>Read the product SDS for exposure and heat-related hazards. R-1234yf is A2L; R-290, R-600a and R-441A are A3. Don't assume the same controls or seal compatibility from the family name.</li>
+      </ul>
     </StudyDisclosure>
     <StudyDisclosure T={T} side="bottom" label="Find chemical safety information">
       <p className="kelvin-type-body">Once you know which product you have, use Section 8 of its Safety Data Sheet (SDS) to find exposure limits, ways to control exposure, and recommended protective measures.</p>
