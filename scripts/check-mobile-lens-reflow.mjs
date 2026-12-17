@@ -34,6 +34,7 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       };
       await geometry();
+      assert.equal(await exam.getAttribute('aria-pressed'),'true','a fresh install starts in Exam');
       await exam.tap();
       assert.equal(await exam.getAttribute('aria-pressed'),'true');
       await learn.press('Enter');
@@ -55,6 +56,12 @@ try {
         await page.setViewportSize({width:390,height:830});
         await page.waitForFunction(() => !document.documentElement.style.getPropertyValue('--kelvin-header-extra-row'));
       } else assert.equal(await extra(), 0);
+      await page.waitForFunction(() => localStorage.getItem('kelvin_lens_v41') === JSON.stringify('simple'));
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      if (stack) await context.setOffline(true);
+      await page.reload();
+      await learn.waitFor();
+      assert.equal(await learn.getAttribute('aria-pressed'),'true','a saved Learn preference survives a reload');
       console.log(`PASS ${width}px at ${scale}%: unbroken labels, normal-or-stacked header, tap and keyboard`);
     } finally { await context.close(); }
   }

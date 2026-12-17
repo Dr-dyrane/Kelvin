@@ -10,6 +10,7 @@ try {
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
+      await page.addInitScript(() => localStorage.setItem('kelvin_lens_v41', JSON.stringify('simple')));
       await page.goto(origin);
       await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
       if (width === 320) { await context.setOffline(true); await page.reload(); }

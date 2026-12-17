@@ -109,7 +109,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [typeCompleted, setTypeCompleted] = useStore('kelvin_type_lessons_v41', {});
   const typeTrail = Object.hasOwn(TYPE_TRAILS, trailView) ? TYPE_TRAILS[trailView] : null;
   const activeTrail = typeTrail ? trailView : 'core';
-  const [lens, setLens] = useStore('kelvin_lens_v41', 'simple');
+  const [lens, setLens] = useStore('kelvin_lens_v41', 'exam');
   const human = lens === 'simple';
   const [mastery, setMastery] = useStore('kelvin_mastery_v41', {});
   const [drafts, setDrafts] = useStore('kelvin_lesson_drafts_v41', {});
