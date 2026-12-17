@@ -27,16 +27,20 @@ function Dial({ x, tone, high, active, showUnits = true }) {
 export function ManifoldPressurePreview() {
   return <g data-manifold-pressure-preview="" aria-hidden="true">
     <text x="128" y="14" textAnchor="middle" fill={SUB} stroke="none" fontSize="12">Two pressure readings</text>
-    <path d="M88 60v13m80-13v13" fill="none" stroke={SUB} strokeOpacity=".68" strokeWidth="3" />
-    <rect x="68" y="70" width="120" height="11" rx="5.5" fill={INK} fillOpacity=".16" stroke="none" />
-    <circle cx="88" cy="75.5" r="3.6" fill={BLUE} stroke="none" />
-    <circle cx="168" cy="75.5" r="3.6" fill={RED} stroke="none" />
-    {[[88, BLUE, 'Low side'], [168, RED, 'High side']].map(([x, tone, label], i) => <g key={label}>
-      <g transform={`translate(${x} 44) scale(.59) translate(0 -63)`}>
-        <Dial x={0} tone={tone} high={i === 1} showUnits={false} />
-      </g>
-      <text x={x} y="95" textAnchor="middle" fill={INK} stroke="none" fontSize="15" fontWeight="650">{label}</text>
-    </g>)}
+    <g data-reel-object="">
+      <path d="M80 63v12m96-12v12" fill="none" stroke={SUB} strokeOpacity=".68" strokeWidth="3" />
+      <rect x="59" y="73" width="138" height="10" rx="5" fill={INK} fillOpacity=".16" stroke="none" />
+      {[[80, BLUE, 'Low side'], [176, RED, 'High side']].map(([x, tone, label], i) => <g key={label}>
+        <circle cx={x} cy="78" r="3.6" fill={tone} stroke="none" />
+        <g transform={`translate(${x} 45) scale(.67) translate(0 -63)`}>
+          <Dial x={0} tone={tone} high={i === 1} showUnits={false} />
+        </g>
+      </g>)}
+    </g>
+    <g textAnchor="middle" fill={INK} stroke="none" fontSize="13" fontWeight="600">
+      <text x="80" y="95">Low side</text>
+      <text x="176" y="95">High side</text>
+    </g>
   </g>;
 }
 

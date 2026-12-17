@@ -203,7 +203,7 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table']);
+const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
@@ -408,26 +408,26 @@ function BlendGlidePreview() {
 
 function BlendColumnPreview() {
   return <g aria-hidden="true" data-blend-column-preview="">
-    <g strokeWidth="1.4">
-      <rect x="22" y="24" width="85" height="40" rx="11" fill={cool} fillOpacity=".12" stroke={cool} strokeOpacity=".58" />
-      <rect x="132" y="24" width="85" height="40" rx="11" fill={purple} fillOpacity=".12" stroke={purple} strokeOpacity=".58" />
-      <circle cx="41" cy="45" r="7" fill={cool} fillOpacity=".14" stroke={cool} />
-      <circle cx="39" cy="42" r="1.3" fill={cool} stroke="none" />
-      <Drop x={152} y={43} color={purple} size={.54} />
+    <g strokeWidth="1.4" data-reel-object="">
+      <rect x="36" y="24" width="78" height="40" rx="8" fill={cool} fillOpacity=".12" stroke={cool} strokeOpacity=".58" />
+      <rect x="142" y="24" width="78" height="40" rx="8" fill={purple} fillOpacity=".12" stroke={purple} strokeOpacity=".58" />
+      <circle cx="50" cy="44" r="6" fill={cool} fillOpacity=".14" stroke={cool} />
+      <circle cx="48" cy="41" r="1.2" fill={cool} stroke="none" />
+      <Drop x={156} y={43} color={purple} size={.47} />
     </g>
     <g textAnchor="middle" stroke="none" fill={neutral}>
-      <text x="119.5" y="16" fontSize="11.2" fontWeight="650">Blend P/T chart</text>
-      <g fontSize="12" fontWeight="670">
-        <text x="74" y="49">Bubble</text>
-        <text x="185" y="49">Dew</text>
-      </g>
+      <text x="128" y="16" fontSize="11.2" fontWeight="600">Blend P/T chart</text>
       <g fontSize="11.5" fontWeight="650">
-        <text x="65" y="77">Liquid line</text>
-        <text x="174" y="77">Vapor line</text>
+        <text x="84" y="48">Bubble</text>
+        <text x="190" y="48">Dew</text>
+      </g>
+      <g fontSize="11.5" fontWeight="600">
+        <text x="75" y="77">Liquid line</text>
+        <text x="181" y="77">Vapor line</text>
       </g>
       <g fontSize="10.2" opacity=".88">
-        <text x="65" y="94">For subcooling</text>
-        <text x="174" y="94">For superheat</text>
+        <text x="75" y="94">For subcooling</text>
+        <text x="181" y="94">For superheat</text>
       </g>
     </g>
   </g>;
