@@ -30,15 +30,20 @@ try {
         for (const name of expected) assert.equal(await svg.getByText(name, { exact: true }).count(), 1);
         const geometry = await svg.evaluate(el => {
           const box = el.viewBox.baseVal;
-          const nodes = [...el.querySelectorAll('text')].map(t => {
+          const rootInverse = el.getScreenCTM().inverse();
+          const nodes = [...el.querySelectorAll('text:not(:has(tspan)), tspan')].map(t => {
             const { x, y, width, height } = t.getBBox();
-            return { name: t.textContent, left: x, top: y, right: x + width, bottom: y + height };
+            const intoRoot = rootInverse.multiply(t.getScreenCTM());
+            const points = [[x,y],[x+width,y],[x,y+height],[x+width,y+height]]
+              .map(([px,py]) => new DOMPoint(px,py).matrixTransform(intoRoot));
+            return { name:t.textContent, label:t.closest('text'), left:Math.min(...points.map(p=>p.x)), top:Math.min(...points.map(p=>p.y)),
+              right:Math.max(...points.map(p=>p.x)), bottom:Math.max(...points.map(p=>p.y)) };
           });
           const inside = nodes.every(n => n.left >= box.x && n.right <= box.x + box.width
             && n.top >= box.y && n.bottom <= box.y + box.height);
           const clear = nodes.every((n, i) => nodes.slice(i + 1).every(m =>
-            n.right < m.left || m.right < n.left || n.bottom < m.top || m.bottom < n.top));
-          return { inside, clear, nodes };
+            n.label === m.label || n.right < m.left || m.right < n.left || n.bottom < m.top || m.bottom < n.top));
+          return { inside, clear, nodes:nodes.map(({label,...node})=>node) };
         });
         assert(geometry.inside && geometry.clear, JSON.stringify(geometry));
       };

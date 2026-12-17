@@ -17,6 +17,26 @@ try {
       if (zoom === 200) { await context.setOffline(true); await page.reload(); }
       await page.addStyleTag({ content: `html:root{--safe-top:47px;--safe-bottom:34px;font-size:${zoom}% !important}` });
       await page.evaluate(() => document.fonts.ready);
+      const cycle = page.locator('[data-path-stop="ch5"] svg:has([data-cooling-loop-preview])');
+      await cycle.scrollIntoViewIfNeeded();
+      const layout = await cycle.evaluate(svg => {
+        const view = svg.viewBox.baseVal;
+        const art = svg.querySelector('[data-reel-object]').getBBox();
+        const labels = [...svg.querySelectorAll('text')].map(t => {
+          const b = t.getBBox();
+          return { name: t.textContent, x: b.x, y: b.y, width: b.width, height: b.height };
+        });
+        return {
+          centered: Math.abs(art.x + art.width / 2 - (view.x + view.width / 2)) <= 2,
+          safe: labels.every(b => b.x >= view.x + 12 && b.x + b.width <= view.x + view.width - 12
+            && b.y >= view.y && b.y + b.height <= view.y + view.height),
+          labels: labels.map(x => x.name),
+          nestedPanel: !!svg.querySelector(':scope > rect'),
+        };
+      });
+      assert(layout.centered && layout.safe && !layout.nestedPanel, JSON.stringify(layout));
+      assert.deepEqual(layout.labels, ['Compressor', 'Condenser', 'Evaporator', 'Metering device', 'Heat in', 'Heat out']);
+      if (process.env.ART_CAPTURE) await cycle.screenshot({ path: `/tmp/kelvin-cycle-path-${width}-${zoom}.png` });
       for (const id of ['ch7', 'ch8', 'ch9']) {
         const stop = page.locator(`[data-path-stop="${id}"]`);
         const art = stop.locator('.kelvin-path-story-art');

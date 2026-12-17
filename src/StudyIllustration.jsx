@@ -92,9 +92,9 @@ function PressureLookup({ compact }) {
   </>;
 }
 
-// A readable thumbnail of the same clockwise circuit used by the Core
-// reference. Keep the viewing geometry so Reels and Path don't reflow.
-function ReelCoolingLoop() {
+// One thumbnail of the Core clockwise circuit, with equal side gutters
+// for the heat arrows and labels on both Path and Reels.
+function CoolingLoopPreview() {
   return <g aria-hidden="true" data-cooling-loop-preview="" data-reel-centered-drawing="">
     <g data-reel-object="" strokeWidth="2" fill="none">
       <path d="M89 31h76m-7-4 7 4-7 4" stroke={warm} />
@@ -132,50 +132,6 @@ function ReelCoolingLoop() {
         <text x="37" y="62">Heat in</text>
         <text x="205" y="55">Heat out</text>
       </g>
-    </g>
-  </g>;
-}
-
-function CoolingLoopPreview({ reel }) {
-  if (reel) return <ReelCoolingLoop />;
-  const right = 203;
-  const lines = [
-    [`M67 30H${right - 15}`, 'M141 26l5 4-5 4', warm],
-    [`M${right} 42V59`, `M${right - 4} 48l4 5 4-5`, gold],
-    [`M${right - 15} 70H67`, 'M115 66l-5 4 5 4', green, '3 4'],
-    ['M52 58V42', 'M48 53l4-5 4 5', cool],
-  ];
-  return <g aria-hidden="true" data-cooling-loop-preview="">
-    {lines.map(([d, arrow, color, dash]) => <g key={d} stroke={color}>
-      <path d={d} strokeWidth="6" strokeOpacity=".17" />
-      <path d={d} strokeWidth="1.9" strokeDasharray={dash} />
-      <path d={arrow} strokeWidth="2.5" />
-    </g>)}
-    <g className="kelvin-cycle-preview-heat" strokeWidth="1.7">
-      <path d="M10 70h25m-4-4 4 4-4 4" stroke={cool} />
-      <path d="M221 30h25m-4-4 4 4-4 4" stroke={warm} />
-    </g>
-    <g textAnchor="middle" fill={neutral} stroke="none" fontSize="10.7" fontWeight="600">
-      <text x="20" y="57">Heat in</text>
-      <text x="233" y="49">Heat out</text>
-    </g>
-    <g strokeWidth="1.7">
-      <rect x="37" y="18" width="30" height="24" rx="7" fill={warm} fillOpacity=".12" stroke={warm} />
-      <path d="M45 36v-6a7 7 0 0 1 14 0v6Zm4-5h6" stroke={warm} />
-      <g>
-        <rect x="188" y="18" width="30" height="24" rx="7" fill={gold} fillOpacity=".16" stroke={gold} />
-        <path d="M195 24h14a2 2 0 0 1 0 4h-11a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4h-14m6-13v14m5-14v14" stroke={gold} />
-        <rect x="188" y="58" width="30" height="24" rx="7" fill={green} fillOpacity=".12" stroke={green} />
-        <path d="M197 65v10l12-10v10Z" stroke={green} />
-      </g>
-      <rect x="37" y="58" width="30" height="24" rx="7" fill={cool} fillOpacity=".12" stroke={cool} />
-      <path d="M44 64h14a2 2 0 0 1 0 4H47a2 2 0 0 0 0 4h11a2 2 0 0 1 0 4H44m6-13v14m5-14v14" stroke={cool} />
-    </g>
-    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12" fontWeight="650">
-      <text x="52" y="13">Compressor</text>
-      <text x={right} y="13">Condenser</text>
-      <text x={right - 10} y="93">Metering device</text>
-      <text x="58" y="93">Evaporator</text>
     </g>
   </g>;
 }
@@ -244,15 +200,15 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate']);
+const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80 }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     <path d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />
     <g data-reel-object="">{children}</g>
     {labels.map(([title, detail, secondLine], index) => <g key={title} data-comparison-caption=""
       fill={neutral} stroke="none" textAnchor="middle">
-      <text x={COMPARISON_X[index]} y={captionY} fontSize="10.5" fontWeight="560">{secondLine ? <><tspan x={COMPARISON_X[index]}>{title}</tspan><tspan x={COMPARISON_X[index]} dy="10">{secondLine}</tspan></> : title}</text>
-      <text x={COMPARISON_X[index]} y={captionY + (secondLine ? 21 : 14)} fontSize="9.5" fontWeight="460">{detail}</text>
+      <text x={COMPARISON_X[index]} y={captionY} fontSize="10.5" fontWeight="560">{secondLine ? <><tspan x={COMPARISON_X[index]}>{title}{' '}</tspan><tspan x={COMPARISON_X[index]} dy="10">{secondLine}</tspan></> : title}</text>
+      <text x={COMPARISON_X[index]} y={captionY + (secondLine ? 24 : 14)} fontSize="9.5" fontWeight="460">{detail}</text>
     </g>)}
   </g>;
 }
@@ -996,7 +952,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'condenserAirflow': return <CondenserAirflowDrawing />;
     case 'convection': return <ConvectionPreview />;
     case 'coilWater': return <CoilWaterPreview />;
-    case 'cycle': return <CoolingLoopPreview reel={reel} />;
+    case 'cycle': return <CoolingLoopPreview />;
     case 'flash': return <MeteringPreview />;
     case 'pressure': return <SaturationTrendPreview />;
     case 'fixedVolume': return <FixedVolumePreview />;
@@ -1067,7 +1023,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   if (kind === 'stripe') return <ServiceMarkArtwork step={0} vignette compact={compact} dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly reel={reel} dark={dark} contrast={contrast} decorative={decorative} />;
   return (
-    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox={reel && kind === 'cycle' ? '0 -4 256 108' : '0 -4 256 104'}
+    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox={kind === 'cycle' || kind === 'climate' ? '0 -4 256 108' : '0 -4 256 104'}
       role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}
       aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
