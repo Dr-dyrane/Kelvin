@@ -209,8 +209,7 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
   const isMark = figure.kind === 'mark';
   const isCylinder = figure.kind === 'cylinder';
   const isShipping = figure.kind === 'shipping';
-  const openCanvas = isRecovery || isVacuum;
-  const compactSteps = openCanvas || isMark || isCylinder || isShipping;
+  const compactSteps = isRecovery || isVacuum || isMark || isCylinder || isShipping;
   const shortControls = isOzone ? ['Meet', 'Break', 'Repeat'] : isRecovery ? ['Machine', 'Label', 'Cylinders'] : isMark ? ['Service point', 'Length'] : isCylinder ? ['Recovery', 'A1', 'A2L'] : isShipping ? ['Stripe', 'Contents', 'DOT'] : null;
   const detailsId = useId();
   const base = (surface === 'sheet' ? theme?.sheetCard : theme?.card) ?? (dark ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900');
@@ -224,9 +223,9 @@ function Figure({ figure, dark, theme, lens, onTap, surface, unframed }) {
     {isClasses ? <div data-figure-canvas data-study-art-light data-illustration-light="warm" className={`min-w-0 rounded-2xl ${unframed ? 'p-[6px]' : 'p-1.5'} ${well}`}>
       <SafetyStudyMatrix code={figure.steps[step][0]} detailsId={detailsId} theme={theme}
         onSelect={code => choose(figure.steps.findIndex(([label]) => label === code))} />
-    </div> : <><div data-figure-canvas data-study-art-light={openCanvas ? undefined : true} data-illustration-light={openCanvas ? undefined : isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool'}
+    </div> : <><div data-figure-canvas data-study-art-light={compactSteps ? undefined : true} data-illustration-light={compactSteps ? undefined : isCycle ? (step < 2 ? 'warm' : 'cool') : isOzone || step === 1 || step === 2 ? 'warm' : 'cool'}
       style={{ '--kelvin-light-x': isManifold && step > 1 ? '50%' : step === 0 || step === 3 ? '25%' : '75%', '--kelvin-light-y': step < 2 ? '29%' : '74%' }}
-      className={openCanvas ? 'min-w-0' : 'rounded-2xl p-1 ' + well}>
+      className={compactSteps ? 'min-w-0' : 'rounded-2xl p-1 ' + well}>
       {isCycle ? <CycleStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isManifold ? <ManifoldStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isOzone ? <OzoneStudyArtwork step={step} lens={lens} onSelect={choose} activation={activation} /> : isRecovery ? <RecoveryStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isVacuum ? <VacuumStudyArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : isMark ? <ServiceMarkArtwork step={step} dark={dark} contrast={theme?.contrast} onSelect={choose} activation={activation} /> : <CylinderStudyArtwork kind={figure.kind} step={step} dark={dark} onSelect={choose} activation={activation} />}
     </div>
     <div role="group" aria-label={'Explore ' + figure.title.toLowerCase()} className={isMark ? 'grid grid-cols-2 gap-1.5' : compactSteps ? 'grid grid-cols-3 gap-1.5' : 'flex flex-wrap gap-2'}>
