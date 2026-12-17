@@ -34,6 +34,26 @@ try {
       await card.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       await b(card,'Back to reel').tap();
       assert.ok(await b(card,'Share reel').isVisible());
+      const scales='reel-worksheet-temperature-scales';
+      await page.goto(origin+'/?reel='+scales);
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,scales);
+      if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
+      const scalesCard=feed.locator('[data-reel-id="'+scales+'"]');
+      const drawing=scalesCard.locator('[data-temperature-scale-preview]');
+      assert.deepEqual(await drawing.locator('text').allTextContents(),
+        ['One reading','A gap','30°C = 86°F','5°C = 9°F','× 1.8 + 32','× 1.8 only']);
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await drawing.evaluate(g=>{
+        const panels=[...g.querySelectorAll('rect')].map(r=>r.getBoundingClientRect());
+        const texts=[...g.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        const center=(panels[0].left+panels[1].right)/2;
+        const svg=g.closest('svg').getBoundingClientRect();
+        return Math.abs(center-(svg.left+svg.right)/2)<1 &&
+          texts.every((t,i)=>{const panel=panels[i%2];return t.left>=panel.left&&t.right<=panel.right&&t.top>=panel.top&&t.bottom<=panel.bottom});
+      }),'reading, gap and conversion rules fit the centered artwork');
+      if (narrow) await b(scalesCard,'Check yourself').press('Enter'); else await b(scalesCard,'Check yourself').tap();
+      await b(scalesCard,'18°F').tap();
+      await scalesCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       const vessel='reel-worksheet-two-vessels';
       await page.goto(origin+'/?reel='+vessel);
       const vesselCard=feed.locator('[data-reel-id="'+vessel+'"]');

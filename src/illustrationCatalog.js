@@ -29,7 +29,7 @@ export const ILLUSTRATIONS = {
   worksheet_vessel_lines: ['Two vessels, two lines.', 'When fitted, the receiver is on the liquid line and the suction accumulator is on the suction line.', 'worksheetVesselLines', cool],
   worksheet_heat_motion: ['Energy warms the material.', 'Mechanical work from friction can warm a brake; heat is energy moving from warmer to cooler.', 'worksheetHeatMotion', warm],
   worksheet_heat_rate: ['Energy and rate are different.', 'One ton is 12,000 BTU per hour. In half an hour at that rate, 6,000 BTU moves.', 'worksheetHeatRate', warm],
-  worksheet_temp_scale: ['Same reading, different scales.', '120 degrees Fahrenheit is about 48.9 degrees Celsius; 30 degrees Celsius is 86 degrees Fahrenheit.', 'worksheetTempScale', cool],
+  worksheet_temp_scale: ['Convert a reading or a gap.', 'One reading: 30 degrees Celsius is 86 degrees Fahrenheit. A difference of 5 Celsius degrees is 9 Fahrenheit degrees. To go from Celsius to Fahrenheit, multiply by 1.8 in both cases. Add 32 only for a reading.', 'worksheetTempScale', cool],
   worksheet_r22_absolute: ['R-22 at 50°F.', 'At 50 degrees Fahrenheit, R-22 saturation is 84.1 psig or 98.8 psia at standard atmospheric pressure.', 'worksheetR22Absolute', cool],
   worksheet_r22_pair: ['Two class chart lookups.', 'Under the stated class assumptions, R-22 condenses at 125°F and 278.0 psig, and evaporates at 40°F and 68.6 psig. Neither is a charging target.', 'worksheetR22Pair', warm],
   c5_1: ['An AC carries heat from indoors to outdoors.', 'Clockwise refrigerant loop: compressor, condenser, metering device, evaporator, then back to the compressor. Heat enters at the evaporator and leaves at the condenser.', 'cycle', warm],

@@ -876,10 +876,27 @@ function EquipmentCertificationPreview() {
   </g>;
 }
 
+function TemperatureScalePreview() {
+  return <g aria-hidden="true" data-temperature-scale-preview="">
+    <rect x="17" y="10" width="106" height="80" rx="17" fill={cool} fillOpacity=".11" stroke="none" />
+    <rect x="133" y="10" width="106" height="80" rx="17" fill={warm} fillOpacity=".11" stroke="none" />
+    <VignetteLabel x={70} y={28}>One reading</VignetteLabel>
+    <VignetteLabel x={186} y={28}>A gap</VignetteLabel>
+    <g stroke={cool} strokeWidth="1.5">
+      <path d="M40 43h60" opacity=".65" />
+      <circle cx="70" cy="43" r="4" fill={cool} stroke="none" />
+    </g>
+    <path d="M157 39v8m0-4h58m0-4v8" stroke={warm} strokeWidth="1.7" />
+    <VignetteLabel x={70} y={64}>30°C = 86°F</VignetteLabel>
+    <VignetteLabel x={186} y={64}>5°C = 9°F</VignetteLabel>
+    <VignetteLabel x={70} y={81} small>× 1.8 + 32</VignetteLabel>
+    <VignetteLabel x={186} y={81} small>× 1.8 only</VignetteLabel>
+  </g>;
+}
+
 const worksheetPanels = {
   worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
   worksheetHeatRate: [['12,000 BTU/h', '6,000 BTU'], ['Cooling rate', 'In ½ hour']],
-  worksheetTempScale: [['120°F ≈ 48.9°C', '30°C = 86°F'], ['Same reading', 'Different scales']],
   worksheetR22Absolute: [['84.1 psig', '98.8 psia'], ['R-22 at 50°F', '+14.7 psi']],
   worksheetR22Pair: [['278.0 psig', '68.6 psig'], ['125°F high', '40°F low']],
 };
@@ -897,6 +914,7 @@ function WorksheetPreview({ kind, tone }) {
 }
 
 function Panel({ kind, tone, compact, reel }) {
+  if (kind === "worksheetTempScale") return <TemperatureScalePreview />;
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
     case 'worksheetVesselLines': return <g aria-hidden="true">

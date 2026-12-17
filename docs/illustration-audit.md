@@ -378,3 +378,13 @@ The schematic summarizes closure at disconnection, not a hookup guide.
 [40 CFR §82.152](https://www.ecfr.gov/current/title-40/section-82.152)
 defines a fitting that closes manually or automatically to limit loss.
 The lesson retains its two states, captions, existing operation and check.
+
+### Worksheet temperature readings and gaps (v562)
+
+The Reel’s old pair illustrated two thermometer readings while its check asked
+about a difference. The comparison now places a marked reading next to a
+bracketed interval. At rest it shows 30°C = 86°F and a separate 5°C gap = 9°F
+gap, with the Celsius-to-Fahrenheit offset shown only on the reading side.
+This follows [NIST’s temperature and interval conversions](https://www.nist.gov/pml/owm/si-units-temperature).
+The intervals in the preview and the check use different numbers. No interaction
+or motion is needed to read the comparison; the existing learner check is unchanged.
