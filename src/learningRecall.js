@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // EPA evacuation table and WIKA pressure references: an absolute reading does not use local air as zero.
+  'type3-recover': [
+    item('Two otherwise identical covered low-pressure chillers use the standard recovery rule with no exception. One is at sea level and one is in the mountains. The local vacuum gauges disagree. Does the absolute recovery target change with elevation?',
+      'No. The absolute target is the same.',
+      'Yes. The absolute target changes with local air pressure.',
+      'The standard target is 25 mm Hg absolute. Absolute pressure uses a perfect vacuum as zero. A gauge referenced to surrounding air can read differently when local air pressure is different.'),
+  ],
   // Fieldpiece SM480V manual: suction-line temperature minus vapor saturation; use stabilized conditions.
   'type2-pt': [
     item('A worksheet pairs a suction-pipe temperature from startup with a chart temperature found from pressure after the system settled. Both came from the same spot. Can that pair show superheat after the system settled?',

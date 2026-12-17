@@ -225,3 +225,15 @@ condition. The [Fieldpiece SM480V manual](https://www.fieldpiece.com/wp-content/
 describes the subtraction and calls for stabilization before using readings to
 assess charge. No charging decision, scored assessment, drill-bank entry or
 exam rule changed.
+
+### Type III later-day review · two locations, one absolute target (v567)
+
+**Twenty-five on which scale?** already distinguishes mm Hg absolute from
+inches of vacuum. Core asks what an open gauge reads at altitude, and a
+different Type III follow-up distinguishes a chart value from the recovery
+requirement. This unscored follow-up makes the learner apply the same standard
+absolute target at two elevations even though locally referenced gauges can
+disagree. [EPA’s standard evacuation table](https://www.epa.gov/section608/required-level-evacuation-appliances)
+gives the low-pressure value. [WIKA’s pressure measurement reference](https://www.wika.com/en-en/lp_differential_pressure.WIKA)
+explains why the atmospheric reference can vary by location. Assumes no
+exception; no equipment procedure or protected-bank behavior changed.

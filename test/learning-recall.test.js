@@ -206,3 +206,22 @@ test('Type II superheat follow-up checks whether readings share an operating con
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type II'),id);
   assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type II'),null);
 });
+
+
+test('Type III recovery follow-up separates a local gauge reference from the absolute target', () => {
+  const id = typeRecallId('type3-recover');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const [first, later] = recallCasesFor(id);
+  assert.equal(first.right, 'No, use the stated absolute scale.');
+  assert.match(later.prompt, /sea level.*mountains/);
+  assert.match(later.right, /absolute target is the same/);
+  assert.match(later.why, /25 mm Hg absolute.*perfect vacuum/);
+  const before = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(before, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type III'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type III');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Type II'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
+  assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type III'),null);
+});
