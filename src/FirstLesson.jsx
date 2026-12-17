@@ -65,7 +65,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
   const promptId = useId();
   const exam = lens === 'exam';
   const correct = picked === transfer.answer;
-  const panel = `kelvin-feature-card p-4 sm:p-5 kelvin-study-flow ${T.canvasCard}`;
+  const panel = `kelvin-feature-card kelvin-first-mission-panel kelvin-study-flow ${T.canvasCard}`;
   function choose(index) {
     if (selected !== null) return;
     onSelect(index);
@@ -78,7 +78,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
         <p className={`kelvin-type-body ${T.sub}`}>Two boxes. One cooling loop. Where did they get connected?</p>
       </StudyBlockHeading>
       <button type="button" aria-label="Reveal where the pipes were connected" aria-pressed={selected !== null} onClick={() => choose(0)}
-        className={`kelvin-mission-preview w-full min-w-0 rounded-[24px] p-3 focus-visible:outline-2 ${T.well}`}>
+        className={`kelvin-first-mission-trace kelvin-choice-press w-full min-w-0 rounded-[24px] p-3 focus-visible:outline-2`}>
         <MissionEquipment kind="split" revealed={selected !== null} dark={T.dark} />
         <span className="kelvin-type-label inline-flex items-center gap-1.5"><ScanLine size={16} aria-hidden="true" />
           {selected === null ? 'Tap to trace the pipes' : exam ? 'Field-connected tubing' : 'Pipes joined on site'}</span>
@@ -123,7 +123,7 @@ function FirstLessonStep({ T, sfx, lens, beat, selected, onSelect, picked, onAns
           : 'A small appliance comes filled and sealed from the factory. It can hold up to five pounds of refrigerant.'}</p>
       </StudyBlockHeading>
       <p id={promptId} className={`kelvin-type-body ${T.sub}`}>{exam ? 'Tap the machine that meets the Type I definition.' : 'Tap the machine that came filled and sealed from the factory.'}</p>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
+      <div className="kelvin-first-mission-machines grid grid-cols-2 gap-2" role="group" aria-labelledby={promptId}>
         {machines.map(([kind, plain, technical], index) => (
           <button key={kind} type="button" onClick={() => choose(index)} aria-pressed={selected === index} aria-disabled={selected !== null}
             className={`min-w-0 min-h-11 rounded-2xl p-2 flex flex-col items-center gap-1 focus-visible:outline-2 ${selected === index ? T.C.violet.soft : T.well}`}>

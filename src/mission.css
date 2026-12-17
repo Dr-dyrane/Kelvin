@@ -161,3 +161,28 @@
     gap: 8px;
   }
 }
+
+
+@layer components {
+  .kelvin-first-mission { container: first-mission / inline-size; }
+  .kelvin-first-mission-panel { padding: clamp(12px, 4.2vw, 20px); }
+  .kelvin-first-mission-trace > span { justify-content: center; text-wrap: pretty; }
+  .kelvin-first-mission-trace > span > svg { flex: none; }
+  @container first-mission (inline-size < 13rem) {
+    .kelvin-first-mission .kelvin-lesson-scroll-contained { padding-inline: 12px; }
+    .kelvin-first-mission-panel > .kelvin-block-heading { grid-template-columns: minmax(0, 1fr); }
+    .kelvin-first-mission-panel > .kelvin-block-heading > .kelvin-identity-orb { display: none; }
+    .kelvin-first-mission-panel [role="status"] { display: block; padding-inline: 12px; }
+    .kelvin-first-mission-panel [role="status"] > svg { margin-block-end: 6px; }
+    .kelvin-first-mission-machines { grid-template-columns: minmax(0, 1fr); }
+    .kelvin-first-mission-machines > button > svg { max-block-size: 84px; }
+    .kelvin-first-mission-panel [data-answer-outcome] {
+      gap: 8px;
+      padding-inline: 12px;
+    }
+    .kelvin-first-mission-panel [data-answer-outcome] > span[aria-hidden]:not(.sr-only) { inline-size: 28px; block-size: 28px; }
+    .kelvin-first-mission .kelvin-lesson-footer.kelvin-lesson-actions { padding-inline: 12px; }
+    .kelvin-first-mission .kelvin-lesson-footer-pair { gap: 8px; }
+    .kelvin-first-mission .kelvin-lesson-next { padding-inline: 12px; gap: 8px; }
+  }
+}

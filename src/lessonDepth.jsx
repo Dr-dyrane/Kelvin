@@ -99,7 +99,7 @@ export function useLessonDraft(id, onSave, keepBookmark, snapshot) {
 }
 
 // One surface governs both guided missions and the longer lesson player.
-export const LessonSurface = forwardRef(function LessonSurface({ label, depth, children }, ref) {
+export const LessonSurface = forwardRef(function LessonSurface({ label, depth, children, className = '' }, ref) {
   const surface = depth?.surface;
   const capture = useCallback(node => {
     if (surface) surface.current = node;
@@ -115,7 +115,7 @@ export const LessonSurface = forwardRef(function LessonSurface({ label, depth, c
   return <div ref={capture} data-kelvin-overlay data-depth={depth?.motion?.phase} tabIndex={-1} role="dialog"
     aria-modal="true" aria-label={label} style={depth?.motion?.style} onAnimationEnd={depth?.onAnimationEnd}
     onClickCapture={stopDuringReturn} onKeyDownCapture={stopDuringReturn}
-    className="kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip">
+    className={`kelvin-lesson kelvin-reading-canvas kelvin-atmosphere fixed inset-0 kelvin-layer-lesson flex flex-col overflow-x-clip ${className}`}>
     {children}
   </div>;
 });

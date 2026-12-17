@@ -97,16 +97,43 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'About the ESCO Exam & Certification');
       await close(view('Getting started'));
     }
+    async function firstMissionLayout(lesson, step) {
+      await page.evaluate(() => document.fonts.ready);
+      await lesson.evaluate(e => Promise.allSettled(e.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished)));
+      const failures=await lesson.evaluate(e=>{
+        const targets=[...e.querySelectorAll('.kelvin-first-mission-panel h2, .kelvin-first-mission-machines button > span, .kelvin-first-mission-panel [role="group"] button, .kelvin-first-mission-panel [role="status"], .kelvin-first-mission-trace > span, .kelvin-lesson-next')];
+        const bad=[];
+        for(const node of targets) {
+          const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+          for(let text=walk.nextNode();text;text=walk.nextNode()) {
+            if(!text.parentElement.getClientRects().length || text.parentElement.closest('.sr-only')) continue;
+            for(const match of text.data.matchAll(/[\p{L}\p{N}’']{2,}/gu)) {
+              const r=document.createRange(); r.setStart(text,match.index);r.setEnd(text,match.index+match[0].length);
+              if(new Set([...r.getClientRects()].filter(q=>q.width>.4).map(q=>Math.round(q.top))).size>1) bad.push(match[0]);
+            }
+          }
+        }
+        const arts=[...e.querySelectorAll('.kelvin-first-mission-trace > svg')];
+        for(const art of arts){const a=art.getBoundingClientRect(),p=art.parentElement.getBoundingClientRect();if(Math.abs(a.left+a.width/2-p.left-p.width/2)>1)bad.push('off-center trace');}
+        for(const n of e.querySelectorAll('.kelvin-lesson-next, .kelvin-lesson-footer-pair > button')) if(n.offsetHeight<44)bad.push('short action: '+n.textContent);
+        return bad;
+      });
+      assert.deepEqual(failures,[],`Words or controls break in mission step ${step}`);
+      if(process.env.KELVIN_CAPTURE_FIRST) await page.screenshot({path:`/tmp/k587-${width}-${step}.png`});
+    }
     async function firstMission(){
       const lesson=await chapter(2);
       const transfer=EQUIPMENT_TRANSFERS[0];
       await fit(lesson,'Chapter 2 first prediction');
+      await firstMissionLayout(lesson,1);
       await lesson.locator('.kelvin-lesson-scroll').getByRole('group').first().getByRole('button').first().tap();
       await click('Spot the clue',lesson);
       await click('Reveal where the pipes were connected',lesson);
+      await firstMissionLayout(lesson,2);
       await click('Try a new machine',lesson);
       await click(transfer.options[transfer.answer][0],lesson);
       await lesson.getByRole('status').filter({hasText:'You spotted it on a new machine.'}).waitFor();
+      await firstMissionLayout(lesson,3);
       await click('Can I work while I’m training?',lesson);
       await fit(native(),'Chapter 2 apprenticeship detail');await close(native());
       await click('Finish mission',lesson);await lesson.waitFor({state:'hidden'});
