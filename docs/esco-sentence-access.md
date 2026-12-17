@@ -13,7 +13,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 9–10 (PDF 12–13): v620. Oil, pressure groups, credential scope and venting routes tested at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 11–12 (PDF 14–15): v621. Recovery, labels, disposal records and leak procedures checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 13–14 (PDF 16–17): v622. Gauging, vacuum hold, refrigerant safety and red marking verified at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v622: printed page 15 (PDF 18).
+- Printed pages 15–16 (PDF 18–19): v623. Cylinder fill, shipping labels and all 26 reference entries checked at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v623: printed page 17 (PDF 20).
 
 ## Printed page 4 (PDF 7)
 
@@ -377,3 +378,67 @@ Use **Chapter 15 → Locate the leak → Check safety before testing** and **Fin
 | Figure 12 | Marking location, span and meaning | Original illustration on Red marking. Clue tested: color warns of flammability, not refrigerant ID or exact safety class. |
 
 Primary checks: [EPA Section 608 test topics](https://www.epa.gov/section608/test-topics), [Daikin equipment-specific service precautions](https://daikincomfort.com/docs/default-source/amst-%28r-32%29/sm-rs6200301r1.pdf#page=35), [Fieldpiece vacuum documentation](https://resources.fieldpiece.com/wp-content/uploads/2020/11/Opman-SM380VINT-2ALHR008-v26.pdf#page=19), and [OSHA SDS guidance](https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf).
+
+## Printed page 15 (PDF 18)
+
+From **Path → Core → Chapter 16 → Open lesson**, use **Cylinder and scale → Before filling a recovery cylinder** or **Why trapped liquid pressure rises**; the next step is **Shipping label**. **Manual notes** holds the figure route. Recall asks whether identical hazard labels establish identical contents.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Approved, labeled and undamaged cylinder; prevent overfill | Before filling a recovery cylinder. The manual’s 80% by-weight shorthand is not universal; use the approved fill limit for this refrigerant and cylinder, with expansion space. |
+| 2 | Recognize yellow/gray recovery cylinders | Same disclosure, with markings and qualification required; not an identity test from paint alone. |
+| 3 | No open-flame heating | Same disclosure; Chapter 15 safety also addresses hazardous decomposition. |
+| 4 | Heating can lead to relief discharge, rupture and injury | Why trapped liquid pressure rises explains the pressure mechanism. No field heating method. |
+| 5 | Float, electronic cutoff or gross weight can track fill | Before filling a recovery cylinder, second paragraph. |
+| 6 | Tilt is not a fill measurement | Same paragraph. |
+| 7 | Overfill precautions | Cylinder and scale worked example and fill disclosure. |
+| 8 | Warming can raise pressure | Why trapped liquid pressure rises distinguishes full liquid from a two-phase P/T reading. |
+| 9 | Reusable high-pressure cylinder test interval | Before filling a recovery cylinder links §180.209; check specification, special permit, service and test mark. Not a universal five-year or 15-psig rule. |
+| 10 | Disposable cylinder cannot be used for recovery | Cylinder and scale, immediately visible. |
+| 11 | Recover remaining vapor before disposal | Chapter 16 Manual notes and Chapter 13 disposal coverage. Printed 0 psig is a study reference, not blanket proof of empty or authorization to puncture. |
+| 12 | A2L relief valve and A1 rupture-disc examples | Figure 14 disposition: valve style depends on specified cylinder, not sufficient to classify an unknown gas. |
+| 13 | Left-hand thread and adapter may appear on A2L cylinders | Chapter 16 Manual notes/disposable examples; read actual markings and use approved fittings. The dimension and pictured part are reference-only. |
+| 14 | Transport hazard marks/labels for covered cylinders | Shipping label; Division 2.2 example placed beside contents label. Use actual applicable marking and labeling rules. |
+| 15 | DOT specification or authorized packaging | Shipping label directs verification before transport. |
+| 16 | Shipping papers describe gas and number of cylinders for the example | Shipping label, visible before the rule link. General shipping descriptions and exceptions are not inferred from one example. |
+| 17 | Contents identification prevents mixing and supports records | Shipping label describes gas identity separately from hazard class. Chapter 14 covers the applicable log. |
+| 18 | Red stripe on flammable disposable-cylinder example | Shipping label describes it as a warning, not a replacement for regulatory hazard or contents markings. |
+| Figure 13 | Recovery cylinder, fill/identification | Original Core Chapter 16 artwork plus fill disclosure; photo and manufacturer marks are reference-only. |
+| Figure 14 | Two disposable-cylinder examples | Chapter 16 Manual notes, classification first; image and product-specific relief hardware remain reference-only. |
+| Figure 15 | Stripe and flammability labels | Shipping label diagram distinguishes warning, contents and regulatory hazard. Original photo reference-only. |
+
+## Printed page 16 (PDF 19)
+
+Open **Chart → Find a cooling gas → select the matching refrigerant**. The detail card provides family/composition, normal use, environmental impact, pressure and safety class. **Chart → Chart guide** explains comparison scope; **Compare Gases** pairs two entries. This table is not the P/T table used to obtain saturation readings.
+
+| Source row or note | Kelvin location and access |
+|---|---|
+| R-11 | Chart → R-11: CFC, ODP reference = 1, Low, A1. |
+| R-12 | Chart → R-12: CFC, Medium, A1; use examples are historical, not authorization for new equipment. |
+| R-22 | Chart → R-22: HCFC, High, A1; continuing service is distinct from retrofit or top-off with other gas. |
+| R-123 | Chart → R-123: HCFC chiller refrigerant, Low, B1. |
+| R-502 | Chart → R-502: R-115/R-22; master-table ODP 0.283 conflicts with the printed p. 5 summary. Both source locations are documented. |
+| R-32 | Chart → R-32: A2L; matches the p. 16 Very High label while p. 9 lists it under High. Chapter 12 explains the federal classification basis. |
+| R-134a | Chart → R-134a: HFC, Medium, A1. |
+| R-404A | Chart → R-404A: component shares distinguish it from other HFC blends. |
+| R-407C | Chart → R-407C: high-glide blend; a listed use is not an automatic retrofit authorization. |
+| R-410A | Chart → R-410A: 50/50 R-32 and R-125, A1; not to be substituted by matching a chart reading. |
+| R-422B | Chart → R-422B: 55/42/3, distinct from R-422D. |
+| R-454A | Chart → R-454A: HFC/HFO, A2L, distinct composition and uses. |
+| R-454B | Chart → R-454B: guide’s 466 GWP is distinct from EPA Technology Transitions’ 465. Chart guide explains which number applies. |
+| R-454C | Chart → R-454C: lower GWP and different ratio than A or B; verify actual listing. |
+| R-441A | Chart → R-441A: four HC components and A3; follow approved test procedures. |
+| R-170 | Chart → R-170: ethane, Very High, A3. |
+| R-290 | Chart → R-290: propane, A3; refrigerant grade, not grill fuel. |
+| R-600 | Chart → R-600: butane; separate from isobutane. |
+| R-600a | Chart → R-600a: isobutane, A3; exemptions are end-use specific. |
+| R-744 | Chart → R-744: CO₂ GWP reference = 1, Very High by critical temperature, not liquid saturation at 104°F. |
+| R-717 | Chart → R-717: ammonia, B2L; Section 608 exemptions depend on application. |
+| R-1234yf | Chart → R-1234yf: A2L HFO; automotive examples and distinct retrofit rules. |
+| R-1234ze(E) | Chart → R-1234ze(E): E isomer named; not the unsuffixed value from p. 7. |
+| R-1233zd(E) | Chart → R-1233zd(E): chlorinated HCFO, small nonzero ODP, A1. |
+| R-1336mzz(Z) | Chart → R-1336mzz(Z): Z isomer, A1; not every HFO is A2L. |
+| R-1224yd(Z) | Chart → R-1224yd(Z): chlorinated HCFO, small nonzero ODP, A1. |
+| Notes | Source table is for lookup, not full memorization. Chart guide explains 100-year GWP and assessment specificity; Chapter 9 compares equal mass and separate ODP and GWP baselines; Chapter 10 explains ASHRAE class. |
+
+Primary checks: [EPA test topics](https://www.epa.gov/section608/test-topics), [DOT filling](https://www.ecfr.gov/current/title-49/section-173.304a), [DOT requalification](https://www.ecfr.gov/current/title-49/section-180.209), [shipping descriptions](https://www.ecfr.gov/current/title-49/section-172.202), [EPA Technology Transitions GWP values](https://www.epa.gov/hfcs/technology-transitions-gwp-reference-table), and [ASHRAE designations](https://handbook.ashrae.org/Handbooks/F25/IP/f25_Ch29/f25_Ch29_ip.aspx).

@@ -64,6 +64,11 @@ export function FocusedCylinderExample({ T, lens, page }) {
   return <>
     <CoreWorkedExample chapterId="ch16" lens={lens} T={T}
       lead="1 lb over the example limit" leadHeading />
+    <StudyDisclosure T={T} side="bottom" label="Before filling a recovery cylinder">
+      <p className="kelvin-type-body">Verify that the cylinder is approved, labeled, secured, free of damage or corrosion, and in qualification. Yellow and gray are a recognition cue, not proof. Requalification depends on its specification or special permit and service; don't assume a universal five-year interval.</p>
+      <p className="kelvin-type-body">A suitable float, electronic cutoff, or gross weight check can track fill; tilting the machine cannot. Leave expansion space. Compare gross weight with the approved limit for this cylinder and refrigerant, not 80% of an arbitrary weight. Never use a disposable cylinder for recovery or heat a cylinder with a flame.</p>
+      <a href="https://www.ecfr.gov/current/title-49/section-180.209" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">DOT cylinder requalification</a>
+    </StudyDisclosure>
     <StudyDisclosure T={T} side="bottom" label="Why trapped liquid pressure rises">
       <p className="kelvin-type-body">Liquid refrigerant expands as it warms. In a rigid space already full of liquid, it has almost nowhere to go, so pressure can rise sharply even without a pump.</p>
       <p className={`kelvin-type-caption ${T.sub}`}>In a training sketch of an isolated section full of liquid CO₂ (R-744), a warmer room can raise pressure. That is not the same as reading saturation pressure with both liquid and vapor present.</p>
@@ -83,6 +88,7 @@ function ShippingMarkExample({ T }) {
       <div><dt className="kelvin-type-label">DOT hazard label</dt><dd className={T.sub}>Division 2.2 means nonflammable gas for transport. It doesn’t identify which refrigerant is inside. Division 2.1 is flammable gas.</dd></div>
     </dl>
     <p className={`kelvin-type-callout ${T.sub}`}>The stripe on the manual’s disposable-cylinder example is a warning, not a substitute for either label.</p>
+    <p className="kelvin-type-caption">For the manual’s Division 2.2 example, the shipping paper identifies the gas and records the number of cylinders. Check the actual material, approved packaging and applicable shipping description before transport.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.ecfr.gov/current/title-49/section-173.115" target="_blank" rel="noreferrer">DOT gas hazard divisions</a>
   </section>;

@@ -103,6 +103,7 @@ function ChartGuide({ T, exam, boilingReference }) {
             <section className="kelvin-copy-heading">
               <h3 className="kelvin-type-headline">{exam ? 'GWP and ODP' : 'Environmental impact'}</h3>
               <p className="kelvin-type-callout">{exam ? 'GWP compares 100-year warming with CO₂. ODP compares ozone depletion with CFC-11.' : 'The warming number compares equal amounts of gas and CO₂ over 100 years.'}</p>
+              <p className="kelvin-type-caption">Use the directory for reference, not rote memorization. Compare 100-year GWP values from the same assessment or required table. For example, the ESCO study table uses 466 for R-454B; EPA’s Technology Transitions table lists 465. For regulatory work, use the value prescribed by the applicable rule.</p>
             </section>
           </div>
           <div className="kelvin-identity-group kelvin-sheet-directory">
