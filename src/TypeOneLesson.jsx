@@ -7,7 +7,7 @@ import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
-import { TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE, TYPE_ONE_RECOVERY_OUTLET_EXAMPLE } from './typeOneExamples.js';
+import { TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE, TYPE_ONE_PASSIVE_SCOPE, TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE, TYPE_ONE_RECOVERY_OUTLET_EXAMPLE } from './typeOneExamples.js';
 
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
@@ -237,12 +237,30 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
       : <>
         {!recovery && <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>}
         {TYPE_ONE_CASES[item.id] && <TypeOneWorkedCase T={T} example={TYPE_ONE_CASES[item.id]} />}
+        {item.id === 'small' && <StudyDisclosure T={T} label="What about an off-road cab?">
+          <section aria-label="Worked MVAC-like classification example" className="kelvin-study-flow">
+            <p className="kelvin-type-body">An off-road excavator’s open-drive air conditioner has a 4 lb full charge of R-134a and cools the operator’s cab. A dorm fridge also holds 4 lb. Only the factory-sealed fridge is a small appliance here.</p>
+            <p className={`kelvin-type-body ${T.sub}`}>{TYPE_ONE_MVAC_SCOPE}</p>
+            <a href="https://www.ecfr.gov/current/title-40/section-82.161#p-82.161(a)(1)(v)" target="_blank" rel="noreferrer"
+              className="inline-flex min-h-11 items-center underline kelvin-type-caption">Federal MVAC-like service rule ↗</a>
+          </section>
+        </StudyDisclosure>}
+        {item.id === 'small-disposal' && <StudyDisclosure T={T} label="Do you need a Type I card?">
+          <p className="kelvin-type-body">{TYPE_ONE_DISPOSAL_SCOPE}</p>
+          <p className={`kelvin-type-caption ${T.sub}`}>If the recycler performs the recovery, the equipment still has to meet the applicable performance standards.</p>
+          <a href="https://www.epa.gov/section608/stationary-refrigeration-safe-disposal-requirements" target="_blank" rel="noreferrer"
+            className="inline-flex min-h-11 items-center underline kelvin-type-caption">EPA safe-disposal requirements ↗</a>
+        </StudyDisclosure>}
         {nameplate && <RefrigerantNameplates T={T} />}
         {recovery && <>
           <RecoveryAccess T={T} headingRef={feedback} />
           <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? item.exam : item.learn}</p>
           <TypeOneWorkedCase T={T} example={TYPE_ONE_TOOL_EXAMPLE} />
           <StudyDisclosure T={T} label="Check which tool to use">
+            <p className="kelvin-type-body">{TYPE_ONE_PASSIVE_SCOPE}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>The 15 lb recovery-equipment boundary does not redefine a Type I appliance. Its factory-charge limit is still 5 lb.</p>
+            <a href="https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(e)" target="_blank" rel="noreferrer"
+              className="inline-flex min-h-11 items-center underline kelvin-type-caption">Federal recovery-equipment boundary ↗</a>
             <LessonTransferCheck T={T}
               prompt="A sealed dorm fridge still contains refrigerant. Your teammate brings a standard vacuum pump. What does the job need first?"
               options={[[false, 'The vacuum pump to collect the refrigerant'], [true, 'Certified refrigerant recovery equipment']]}

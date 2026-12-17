@@ -1,5 +1,9 @@
 import { ESCO_PT_TABLES, ESCO_PT_URL } from './escoPt2026.js';
 
+export const TYPE_ONE_MVAC_SCOPE = 'A qualifying off-road cab air conditioner is MVAC-like, not Type I, even if it holds less than 5 lb. To service it, use the Type II or approved motor-vehicle certification route under § 82.161.';
+export const TYPE_ONE_DISPOSAL_SCOPE = 'Preparing a covered small appliance only for disposal does not require a Type I card. It still requires proper recovery or verification of prior recovery; this exception does not cover repair.';
+export const TYPE_ONE_PASSIVE_SCOPE = 'Certified system-dependent equipment can be used for a covered small appliance when it is suitable for the job. The separate general limit uses full charge: above 15 lb, system-dependent equipment must be permanently attached as a pump-out unit.';
+
 const gas = 'R-134a';
 const temperature = 80;
 export const TYPE_ONE_CYLINDER_CUE = 'Compare settled pressure and temperature with the chart for the known refrigerant, with liquid and vapor both present. A mismatch is a clue to contamination, not proof of what is inside.';

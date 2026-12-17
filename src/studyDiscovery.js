@@ -1,7 +1,7 @@
 // One offline catalog for lesson discovery. Use stable lesson IDs, not copied
 // manual prose or question-bank text. Longer aliases beat broad trade terms.
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
-import { TYPE_ONE_CYLINDER_CUE } from './typeOneExamples.js';
+import { TYPE_ONE_CYLINDER_CUE, TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE } from './typeOneExamples.js';
 import { TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
 import { CHILLER_MOTHBALL_CUE } from './typeThreeGuides.js';
 
@@ -29,6 +29,14 @@ const concepts = {
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
 const focusedConcepts = {
+  small: {
+    aliases: ['mvac like', 'excavator cab', 'off road cab', 'off road air conditioning'],
+    answer: TYPE_ONE_MVAC_SCOPE,
+  },
+  'small-disposal': {
+    aliases: ['certification for disposal', 'card for disposal', 'dispose of a fridge', 'disposal only'],
+    answer: TYPE_ONE_DISPOSAL_SCOPE,
+  },
   [TYPE_II_TANKS]: {
     aliases: ['sight glass', 'sightglass', SIGHT_GLASS_TITLE],
     answer: SIGHT_GLASS_CUE,

@@ -65,3 +65,14 @@ test('sight-glass wording selects the existing worked example, not a different t
   }
   assert.equal(answerKelvinGuide('Where is the suction accumulator?').actions[0].detail, undefined);
 });
+
+test('Type I scope questions distinguish vehicle service from small-appliance disposal', () => {
+  for (const [q,id,cue] of [
+    ['Is a 4 lb MVAC-like appliance Type I?', 'small', /qualifying off-road cab/],
+    ['Do I need a Type I card for disposal?', 'small-disposal', /still requires proper recovery/],
+  ]) {
+    assert.equal(selectSearchHits('All',q,true)[0]?.id,id);
+    assert.equal(answerKelvinGuide(q).actions[0].value,id);
+    assert.match(answerKelvinGuide(q).body,cue);
+  }
+});
