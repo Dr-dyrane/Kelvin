@@ -3,6 +3,7 @@
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { TYPE_ONE_CYLINDER_CUE } from './typeOneExamples.js';
 import { TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
+import { CHILLER_MOTHBALL_CUE } from './typeThreeGuides.js';
 
 const concepts = {
   small: [['small appliance', 'factory sealed', 'hermetically sealed', 'dorm fridge'], 'Charge size alone does not qualify an appliance. It also has to be made, charged, and sealed at the factory.'],
@@ -26,6 +27,10 @@ const concepts = {
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
 const focusedConcepts = {
+  'type3-purge': {
+    aliases: ['mothball', 'mothballing', 'mothballing a chiller', 'pause the repair clock'],
+    answer: CHILLER_MOTHBALL_CUE,
+  },
   'type2-paper': {
     aliases: ['follow up verification', 'initial verification test', '35 percent leak rate', '35 leak rate', '200 lb follow up', '200 pounds follow up'],
     answer: TYPE_II_VERIFICATION_SCOPE,

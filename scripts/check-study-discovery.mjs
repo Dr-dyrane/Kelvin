@@ -67,6 +67,7 @@ try {
       for (const [phrase,title,body] of [
         ['Do I need follow-up verification below 200 lb?', 'Make the repair count', /Neither 200 lb nor a 35% leak rate/],
         ['Chiller purge', 'A leak can pull air in', /frequent purging doesn’t locate a leak/],
+        ['Does mothballing a chiller pause the repair clock?', 'A leak can pull air in', /resume when refrigerant is added/],
         ['Pump says On but no flow', 'Cold enough to freeze', /does not prove water is moving/],
       ]) {
         await searchButton.tap();
@@ -89,6 +90,15 @@ try {
           const deadline=page.getByRole('dialog',{name:'Two deadlines to know',exact:true});
           await deadline.getByText(body).waitFor();
           await b(deadline,/^Back|^Close/).first().tap();
+        }
+        if (phrase.includes('mothballing')) {
+          await b(lesson,'From the room into the chiller').tap();
+          await b(lesson,'Plan to retrofit or retire').tap();
+          const rule=page.getByRole('dialog',{name:'Plan to retrofit or retire',exact:true});
+          await rule.getByRole('heading',{name:'Shutdown isn’t enough'}).waitFor();
+          await rule.getByText(body).waitFor();
+          await b(rule,/^Back|^Close/).first().tap();
+          await b(lesson,'Plan to retrofit or retire').waitFor();
         }
         await b(lesson,/^Close/).first().tap();
         await lesson.waitFor({state:'hidden'});

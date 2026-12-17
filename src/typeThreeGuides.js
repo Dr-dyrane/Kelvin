@@ -10,6 +10,8 @@ export const CHILLER_LEAK_DIRECTION = 'At a spot above room pressure, refrigeran
 
 export const OPEN_DRIVE_SEAL_SOURCE = 'https://docs.johnsoncontrols.com/chillers/api/khub/documents/aE_Rwu8R303RZIUNLXeYjQ/content#page=36';
 
+export const CHILLER_MOTHBALL_CUE = 'Mothballing is not just switching a chiller off. For a covered Section 608 appliance, the relevant refrigerant has to be recovered to at least atmospheric pressure and the appliance temporarily shut down. Applicable repair and verification clocks pause; they resume when refrigerant is added, not with a fresh window.';
+
 export const TYPE_THREE_GUIDES = Object.freeze({
   'type3-purge': guide('uni-3-3',
     'On a second chiller, pressure inside is lower than room pressure. A small opening appears in the shell.',

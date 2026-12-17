@@ -1,5 +1,6 @@
 import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
+import { CHILLER_MOTHBALL_CUE } from './typeThreeGuides.js';
 
 export default function ChillerRetirementExample({ T }) {
   return <StudyDisclosure T={T} label="Plan to retrofit or retire">
@@ -13,6 +14,13 @@ export default function ChillerRetirementExample({ T }) {
         explanation="Changing refrigerants in equipment you’ll keep is a retrofit. The automatic 18-month allowance is for retiring equipment and replacing it with a qualifying appliance." />
       <a href="https://www.ecfr.gov/current/title-40/section-82.157#p-82.157(h)" target="_blank" rel="noreferrer"
         className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA retrofit and retirement rules</a>
+    </section>
+    <section aria-label="Pause the repair clock" className="kelvin-study-flow">
+      <h3 className="kelvin-type-reading-title">Shutdown isn’t enough</h3>
+      <p className={`kelvin-type-body ${T.sub}`}>{CHILLER_MOTHBALL_CUE}</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>The definition covers the whole appliance or the affected isolated section. Moving the chiller to a warehouse is not required. This is a deadline rule, not a replacement for a recovery procedure.</p>
+      <a href="https://www.ecfr.gov/current/title-40/section-82.157#p-82.157(d)(3)" target="_blank" rel="noreferrer"
+        className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>EPA repair clock after mothballing</a>
     </section>
   </StudyDisclosure>;
 }

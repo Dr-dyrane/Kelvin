@@ -41,6 +41,7 @@ test('equipment phrasing reaches the same repair or chiller lesson through Ask a
   for (const [question, id, cue] of [
     ['Do I need follow-up verification below 200 lb?', 'type2-paper', /Neither 200 lb nor a 35% leak rate/],
     ['Chiller purge', 'type3-purge', /doesn’t locate a leak/],
+    ['Does mothballing a chiller pause the repair clock?', 'type3-purge', /resume when refrigerant is added/],
     ['Pump says On but no flow', 'type3-freeze', /does not prove water is moving/],
   ]) {
     assert.equal(selectSearchHits('All', question, true)[0]?.id, id);

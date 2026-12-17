@@ -8,7 +8,7 @@ export const HUMAN_BEATS = {
     ["Different jobs, different cards", "A dorm fridge and a building-sized cooler do different jobs, so their cards differ."],
   ],
   3: [
-    ["Four separate scores", "Think four mini-games: you need at least eighteen right in each section you take."],
+    ["Four separate scores", "In the closed-book exam, you need at least eighteen right in each section you take. A mail-in Type I test has different rules."],
     ["The front-door key", "Passing the basics opens the front door; an equipment section unlocks the next room."],
   ],
   4: [
