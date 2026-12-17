@@ -12,10 +12,10 @@ export default function SafetyStudyMatrix({ code, onSelect, detailsId, theme }) 
   const FireIcon = level === 0 ? Minus : Flame;
 
   return <div role="group" aria-label="Refrigerant safety classes by flammability and toxicity"
-    className="min-w-0 space-y-1.5">
+    className="kelvin-safety-matrix min-w-0 space-y-1.5">
     {groups.map(([letter, toxicity]) => <div key={letter} role="group" aria-label={letter + ' · ' + toxicity} className="min-w-0">
       <p aria-hidden="true" className={'kelvin-type-caption mb-1 ' + secondary}>{letter} · {toxicity}</p>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="kelvin-safety-matrix-options grid gap-1.5">
         {columns.map((number, i) => {
           const value = letter + number;
           return <button key={value} type="button" aria-label={value} title={fire[i]} aria-pressed={code === value}

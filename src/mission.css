@@ -26,6 +26,11 @@
   @container kelvin-rules-sorter (max-width: 8rem) {
     .kelvin-rules-answers { grid-template-columns: minmax(0, 1fr); }
   }
+  .kelvin-safety-matrix { container: kelvin-safety-matrix / inline-size; }
+  .kelvin-safety-matrix-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @container kelvin-safety-matrix (inline-size < 8rem) {
+    .kelvin-safety-matrix-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .kelvin-mission-trace {
       stroke-dasharray: 100;
