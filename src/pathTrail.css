@@ -539,8 +539,8 @@
       z-index: -1;
       /* Place the drawing in front of the ribbon. Its center occludes the
          receding turn while its feathered edges still blend into the card. */
-      background: radial-gradient(ellipse 50% 50% at 50% 50%,
-        color-mix(in srgb, var(--kelvin-surface) 90%, var(--trail-accent)) 70%,
+      background: radial-gradient(ellipse 52% 53% at center,
+        color-mix(in srgb, var(--kelvin-surface) 65%, transparent) 42%,
         transparent 100%);
     }
     .kelvin-path-story-action {
@@ -553,8 +553,6 @@
 
   @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="left"] .kelvin-path-story-art { --kelvin-path-art-entry: -1.25rem; --kelvin-path-art-yaw: -5deg; }
-      :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story[data-pattern="right"] .kelvin-path-story-art { --kelvin-path-art-entry: 1.25rem; --kelvin-path-art-yaw: 5deg; }
       :root:not([data-kelvin-appearance="contrast"]) .kelvin-path-story-art {
         animation-name: kelvin-path-art-glide;
         animation-range: entry 0% cover 52%;
@@ -564,8 +562,8 @@
   }
 }
 @keyframes kelvin-path-art-glide {
-  from { transform: perspective(560px) translate3d(var(--kelvin-path-art-entry, 0), 17px, -60px) rotateY(var(--kelvin-path-art-yaw, 0deg)); }
-  to { transform: perspective(560px) translate3d(0, 0, 0) rotateY(0deg); }
+  from { transform: perspective(560px) translate3d(0, 17px, -60px); }
+  to { transform: perspective(560px) translate3d(0, 0, 0); }
 }
 
 @keyframes kelvin-path-chrome-reveal {

@@ -241,21 +241,30 @@ function PipeClampDrawing({ transform }) {
   );
 }
 
-function GaugeAndClampPreview() {
-  return <g aria-hidden="true" data-gauge-clamp-preview="">
-    <path d="M117 15V83" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <Dial x={64} y={37} color={cool} size={.78} />
-    <path d="M64 56v6" stroke={cool} strokeWidth="2" />
-    <PipeClampDrawing transform="translate(-20 0)" />
-    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
-      <text x="64" y="78">Gauge</text>
-      <text x="162" y="78">Pipe clamp</text>
-    </g>
-    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="11.2" opacity=".88">
-      <text x="64" y="94">Pressure</text>
-      <text x="162" y="94">Pipe temperature</text>
-    </g>
+// Each side lives in the same coordinate system on Path, in lessons,
+// and in Reels. Do not shift the artwork to make room for the Reel rail.
+const COMPARISON_X = [72, 184];
+const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate']);
+function ComparisonDrawing({ marker, labels, children, captionY = 80 }) {
+  return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
+    <path d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />
+    <g data-reel-object="">{children}</g>
+    {labels.map(([title, detail, secondLine], index) => <g key={title} data-comparison-caption=""
+      fill={neutral} stroke="none" textAnchor="middle">
+      <text x={COMPARISON_X[index]} y={captionY} fontSize="10.5" fontWeight="560">{secondLine ? <><tspan x={COMPARISON_X[index]}>{title}</tspan><tspan x={COMPARISON_X[index]} dy="10">{secondLine}</tspan></> : title}</text>
+      <text x={COMPARISON_X[index]} y={captionY + (secondLine ? 21 : 14)} fontSize="9.5" fontWeight="460">{detail}</text>
+    </g>)}
   </g>;
+}
+
+function GaugeAndClampPreview() {
+  const [left, right] = COMPARISON_X;
+  return <ComparisonDrawing marker="data-gauge-clamp-preview"
+    labels={[[ 'Gauge', 'Pressure' ], [ 'Pipe clamp', 'Pipe temperature' ]]}>
+    <Dial x={left} y={39} color={cool} size={1} />
+    <path d={`M${left} 63v6`} stroke={cool} strokeWidth="2" />
+    <PipeClampDrawing transform={`translate(${right - 181 * .84} 7) scale(.84)`} />
+  </ComparisonDrawing>;
 }
 
 function GaugeChartClampPreview() {
@@ -285,53 +294,19 @@ function GaugeChartClampPreview() {
   </g>;
 }
 
-function ReelVacuumGauges() {
-  return <g aria-hidden="true" data-vacuum-gauge-preview="" data-reel-centered-drawing="">
-    <path d="M128 15v80" stroke={neutral} strokeWidth="1.3" strokeDasharray="3 5" strokeOpacity=".28" />
-    <g data-reel-object="">
-      <Dial x={72} y={36} size={1.02} angle={-32} color={cool} />
-      <path d="M72 61v6" stroke={cool} strokeWidth="2" />
-      <g stroke={green} transform="translate(-5 0)">
-        <rect x="147" y="11" width="68" height="54" rx="11" fill={green} fillOpacity=".13" strokeWidth="1.8" />
-        <rect x="155" y="19" width="52" height="24" rx="5" fill="var(--kelvin-inset)" strokeWidth="1.2" />
-        <path d="M171 55h7m7 0h7" strokeWidth="2" opacity=".72" />
-      </g>
-      <text x="176" y="34" textAnchor="middle" fill={neutral} stroke="none" fontSize="10.5" fontWeight="650">µm Hg</text>
+function VacuumGaugePreview() {
+  const [left, right] = COMPARISON_X;
+  return <ComparisonDrawing marker="data-vacuum-gauge-preview"
+    labels={[[ 'Compound gauge', 'in. Hg vacuum' ], [ 'Micron gauge', 'Microns, absolute' ]]}>
+    <Dial x={left} y={38} size={1.08} angle={-32} color={cool} />
+    <path d={`M${left} 64v5`} stroke={cool} strokeWidth="2" />
+    <g transform={`translate(${right} 0)`} stroke={green}>
+      <rect x="-31" y="13" width="62" height="52" rx="10" fill={green} fillOpacity=".10" strokeWidth="1.8" />
+      <rect x="-23" y="21" width="46" height="23" rx="5" fill={green} fillOpacity=".08" strokeWidth="1.2" />
+      <path d="M-11 54h7m8 0h7" strokeWidth="1.8" opacity=".72" />
+      <text x="0" y="36" textAnchor="middle" fill={neutral} stroke="none" fontSize="10" fontWeight="560">µm Hg</text>
     </g>
-    <g fill={neutral} stroke="none" textAnchor="middle">
-      <g fontSize="10.5" fontWeight="650">
-        <text x="72" y="81">Compound gauge</text>
-        <text x="176" y="81">Micron gauge</text>
-      </g>
-      <g fontSize="9" fontWeight="470">
-        <text x="72" y="95">in. Hg vacuum</text>
-        <text x="176" y="95">Microns, absolute</text>
-      </g>
-    </g>
-  </g>;
-}
-
-function VacuumGaugePreview({ reel }) {
-  if (reel) return <ReelVacuumGauges />;
-  return <g aria-hidden="true" data-vacuum-gauge-preview="">
-    <path d="M110 15V69" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <Dial x={53} y={36} size={.84} angle={-32} color={cool} />
-    <path d="M53 57v6" stroke={cool} strokeWidth="2" />
-    <g transform="translate(-32 0)" stroke={green}>
-      <rect x="152" y="13" width="62" height="48" rx="11" fill={green} fillOpacity=".13" strokeWidth="1.8" />
-      <rect x="159" y="20" width="48" height="23" rx="5" fill="var(--kelvin-inset)" strokeWidth="1.2" />
-      <path d="M173 52h7m8 0h7" strokeWidth="2" opacity=".72" />
-    </g>
-    <text x="151" y="35" textAnchor="middle" fill={neutral} stroke="none" fontSize="11" fontWeight="650">µm Hg</text>
-    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="12.5" fontWeight="650">
-      <text x="53" y="78" fontSize="11.5">Compound gauge</text>
-      <text x="151" y="78">Micron gauge</text>
-    </g>
-    <g fill={neutral} stroke="none" textAnchor="middle" fontSize="10.8" opacity=".88">
-      <text x="53" y="94">in. Hg vacuum</text>
-      <text x="151" y="94">Microns, absolute</text>
-    </g>
-  </g>;
+  </ComparisonDrawing>;
 }
 
 function FittingEnd({ x, closed }) {
@@ -347,68 +322,34 @@ function FittingEnd({ x, closed }) {
   </g>;
 }
 
-function ReelFittingComparison() {
-  return <g aria-hidden="true" data-low-loss-fitting-preview="" data-reel-centered-drawing="">
-    <path d="M128 18v76" stroke={neutral} strokeWidth="1.3" strokeDasharray="3 5" strokeOpacity=".28" />
-    <g data-reel-object="" transform="translate(0 -5) scale(1 1.15)">
-      <FittingEnd x={75} closed={false} />
-      <FittingEnd x={188} closed />
+function LowLossFittingPreview() {
+  const [left, right] = COMPARISON_X;
+  return <ComparisonDrawing marker="data-low-loss-fitting-preview" captionY={77}
+    labels={[[ 'Open hose end', 'Gas can escape' ], [ 'Low-loss fitting', 'Valve closed' ]]}>
+    <g transform="translate(0 -4) scale(1 1.12)">
+      <FittingEnd x={left - 3} closed={false} />
+      <FittingEnd x={right + 5} closed />
     </g>
-    <g textAnchor="middle" stroke="none" fill={neutral}>
-      <g fontSize="10.5" fontWeight="650">
-        <text x="75" y="75">Open hose end</text>
-        <text x="181" y="75">Low-loss fitting</text>
-      </g>
-      <g fontSize="9" fontWeight="470">
-        <text x="75" y="90">Gas can escape</text>
-        <text x="181" y="90">Valve closed</text>
-      </g>
-    </g>
-  </g>;
-}
-
-function LowLossFittingPreview({ reel }) {
-  if (reel) return <ReelFittingComparison />;
-  const left = 64;
-  const right = 181;
-  return <g aria-hidden="true" data-low-loss-fitting-preview="">
-    <path d="M126 19v65" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <FittingEnd x={left} closed={false} />
-    <FittingEnd x={right} closed />
-    <g textAnchor="middle" stroke="none" fill={neutral}>
-      <g fontSize="12.5" fontWeight="650">
-        <text x={left} y="72">Open hose end</text>
-        <text x={right} y="72">Low-loss fitting</text>
-      </g>
-      <g fontSize="10.8" opacity=".88">
-        <text x={left} y="89">Gas can escape</text>
-        <text x={right} y="89">Valve closed</text>
-      </g>
-    </g>
-  </g>;
+  </ComparisonDrawing>;
 }
 
 function ClimateEffectsPreview() {
-  return <g aria-hidden="true" data-climate-effects-preview="">
-    <path d="M126 14v74" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <path d="M24 63q40-25 80 0v3H24Zm121 0q40-25 80 0v3h-80Z" fill={cool} fillOpacity=".19" stroke="none" />
-    <path d="M24 63q40-25 80 0m41 0q40-25 80 0" stroke={cool} strokeWidth="1.8" opacity=".78" />
-    <path d="M28 40q36-14 72 0" stroke={purple} strokeWidth="4" opacity=".55" />
-    <path d="M46 14v16m-4-5 4 5 4-5m28-11v12m-4-5 4 5 4-5" stroke={gold} strokeWidth="1.8"/>
-    <path d="M88 20v23m-3-4 3 4 3-4" stroke={gold} strokeDasharray="3 3" strokeWidth="1.5" opacity=".77" />
-    <path d="M149 39q36-14 72 0" stroke={warm} strokeWidth="3.5" strokeDasharray="2 5" opacity=".6" />
-    <path d="M168 50V16m-4 5 4-5 4 5m14 29V38m-3 4 3-4 3 4m17-5v13m-4-5 4 5 4-5" stroke={warm} strokeWidth="1.8" />
-    <g textAnchor="middle" stroke="none" fill={neutral}>
-      <g fontSize="11.5" fontWeight="650">
-        <text x="64" y="77">Ozone layer</text>
-        <text x="174" y="77" fontSize="10.5">Greenhouse gases</text>
-      </g>
-      <g fontSize="10.3" opacity=".88">
-        <text x="64" y="92">Filters UV</text>
-        <text x="174" y="92">Slow heat loss</text>
-      </g>
+  return <ComparisonDrawing marker="data-climate-effects-preview" captionY={75}
+    labels={[[ 'Ozone layer', 'Filters UV' ], [ 'Greenhouse', 'Slow heat loss', 'gases' ]]}>
+    <g transform="translate(8 0)">
+      <path d="M24 63q40-25 80 0v3H24Z" fill={cool} fillOpacity=".19" stroke="none" />
+      <path d="M24 63q40-25 80 0" stroke={cool} strokeWidth="1.8" opacity=".78" />
+      <path d="M28 40q36-14 72 0" stroke={purple} strokeWidth="4" opacity=".55" />
+      <path d="M46 14v16m-4-5 4 5 4-5m18-11v17m-4-5 4 5 4-5" stroke={gold} strokeWidth="1.8"/>
+      <path d="M88 20v23m-3-4 3 4 3-4" stroke={gold} strokeDasharray="3 3" strokeWidth="1.5" opacity=".77" />
     </g>
-  </g>;
+    <g transform="translate(-1 0)">
+      <path d="M145 63q40-25 80 0v3h-80Z" fill={cool} fillOpacity=".19" stroke="none" />
+      <path d="M145 63q40-25 80 0" stroke={cool} strokeWidth="1.8" opacity=".78" />
+      <path d="M149 39q36-14 72 0" stroke={warm} strokeWidth="3.5" strokeDasharray="2 5" opacity=".6" />
+      <path d="M168 50V16m-4 5 4-5 4 5m14 29V38m-3 4 3-4 3 4m17-5v13m-4-5 4 5 4-5" stroke={warm} strokeWidth="1.8" />
+    </g>
+  </ComparisonDrawing>;
 }
 
 function SafetyCodePreview() {
@@ -1064,8 +1005,8 @@ function Panel({ kind, tone, compact, reel }) {
     case 'manifold': return <ManifoldPressurePreview />;
     case 'clamp': return <GaugeAndClampPreview />;
     case 'gaugeChartClamp': return <GaugeChartClampPreview />;
-    case 'fitting': return <LowLossFittingPreview reel={reel} />;
-    case 'fine': return <VacuumGaugePreview reel={reel} />;
+    case 'fitting': return <LowLossFittingPreview />;
+    case 'fine': return <VacuumGaugePreview />;
     case 'chlorineLoop': return [
       { before: [['Cl'], ['O','O','O']], after: [['Cl','O'], ['O','O']], label: ['Cl + O₃', 'ClO + O₂'] },
       { before: [['Cl','O'], ['O']], after: [['Cl'], ['O','O']], label: ['ClO + O', 'Cl + O₂'] },
@@ -1131,11 +1072,11 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
       aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
       {!decorative && <title id={titleId}>{description}</title>}
-      <defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
+      {!COMPARISON_KINDS.has(kind) && <><defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
         <stop className="kelvin-vignette-light" stopColor={tone} stopOpacity=".16" />
         <stop offset="1" stopColor={tone} stopOpacity="0" />
       </radialGradient></defs>
-      <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/>
+      <rect x="17" y="4" width="222" height="88" rx="30" fill={`url(#${titleId}-light)`} stroke="none"/></>}
       <Panel kind={kind} tone={tone} compact={compact} reel={reel} />
     </svg>
   );
