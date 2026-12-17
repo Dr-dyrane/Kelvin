@@ -789,7 +789,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       case 'continue':
         continueFromHub(); return;
       case 'lab':
-        closeHub(); openLab(); return;
+        closeHub();
+        if (value === 'pt') {
+          sfx.tap();
+          setLabTab('pt');
+          navFocus.current = { tab:'lab', id:'kelvin-lab-title' };
+          navigateTab('lab', { top:true });
+        } else openLab();
+        return;
       case 'path': case 'reel': case 'chart':
         sfx.tap(); closeHub(); navigateTab(id, { top: true }); return;
       case 'trail':

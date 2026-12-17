@@ -90,6 +90,13 @@ const glossary = CHAPTERS.flatMap(ch => (LESSON_WORDS[ch.num] ?? []).map(([term,
 const lookup = new Map(REFRIGERANTS.map(g => [g.ref.toLowerCase().replace(/[^a-z0-9]/g,''),g]));
 const sourceFor = ch => `Kelvin lesson ${ch.num} · ${formatStudyReference(ch.page)}`;
 const goLesson = chapter => a('lesson',`Open “${HUMAN_CHAPTERS[chapter.num-1]}”`,'chapter',chapter.id);
+const ptCardPrompts = new Set([
+  'how do i use the p t chart','how do i use the pt chart','how do i read the p t chart',
+  'how do i read the pt chart','how to read a p t chart','how to read a pt chart',
+  'make sense of the chart','make sense of the p t chart','make sense of the pt chart',
+  'show me the p t chart','show me the pt chart','p t chart','pt chart',
+  'pressure temperature chart','how do i read the r 32 p t chart','show me the r 32 p t chart',
+]);
 const prompts = ['Where do I start?','I have five minutes','How do I use the P/T chart?','What should I review?'];
 export const GUIDE_STARTERS = Object.freeze([
   { title:'Find my next step', detail:'Start or pick up where you left off.', prompt:prompts[0], identity:'chapter' },
@@ -119,6 +126,11 @@ export function answerKelvinGuide(question, context = {}) {
   const q = normalize(raw);
   if (!q) return null;
   const related = prompts.filter(p => normalize(p) !== q).slice(0,2);
+  if (context.inlinePt && ptCardPrompts.has(q)) return {
+    kind:'ptCard', title:'Read a pressure–temperature chart',
+    body:'Start with the refrigerant name. For R-32, raise the gauge pressure and watch the saturation temperature rise.',
+    actions:[], related, narration:'guide-chart',
+  };
   const direct = q.match(/\bchapter (\d{1,2})\b/);
   const byNumber = direct && CHAPTERS.find(ch => ch.num === Number(direct[1]));
   const [specific] = findTypeLessons(raw);

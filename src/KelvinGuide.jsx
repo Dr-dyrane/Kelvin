@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { IdentityRow } from './StudyIdentity.jsx';
 import { PhasePane, StudyBlockHeading, StudySection } from './learningUI.jsx';
 import StudyNarration from './StudyNarration.jsx';
+import GuidePtCard from './GuidePtCard.jsx';
 import GuideSprint from './GuideSprint.jsx';
 import { guideSprintQuestions } from './guideSprint.js';
 import { answerKelvinGuide, getKelvinGreeting, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
@@ -42,7 +43,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
   }, [showExamples, thread]);
 
   function ask(prompt, fromSuggestion = false) {
-    const answer = answerKelvinGuide(prompt, { ...guideContext, inlineSprint:true });
+    const answer = answerKelvinGuide(prompt, { ...guideContext, inlineSprint:true, inlinePt:true });
     if (!answer) return;
     if (!thread) suggestionReturn.current = fromSuggestion ? prompt : 'composer';
     const items = answer.kind === 'sprint' ? guideSprintQuestions(guideContext) : null;
@@ -102,7 +103,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
           )}
         </ul>
       </section> : <ol className="space-y-4 min-w-0" aria-label="Kelvin conversation">
-        {turns.map(({ prompt, answer: { title, body, source, actions, narration }, items }, index) => <li key={index} className="space-y-2 min-w-0">
+        {turns.map(({ prompt, answer: { kind, title, body, source, actions, narration }, items }, index) => <li key={index} className="space-y-2 min-w-0">
           <p className={`ml-auto w-fit max-w-full wrap-anywhere rounded-2xl px-3 py-2 kelvin-type-body ${T.well}`}>
             <span className="sr-only">You: </span>{prompt}
           </p>
@@ -114,6 +115,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
             </StudyBlockHeading>
             {visible && narration && <StudyNarration id={narration} T={T} />}
           </StudySection>
+          {kind === 'ptCard' && <GuidePtCard T={T} onOpenLab={() => onAction({ id:'lab', value:'pt' })} />}
           {items && <GuideSprint T={T} sfx={sfx} questions={items} onAction={onAction} />}
           {actions.length > 0 && <div className="kelvin-identity-group kelvin-sheet-directory">
             {actions.map(action => <IdentityRow key={action.id + (action.value ?? '')} T={T} identity={action.identity}
