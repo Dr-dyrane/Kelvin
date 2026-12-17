@@ -14,7 +14,7 @@ export function LeakHistoryArt({ revealed = false, preview = false }) {
   const green = 'var(--kelvin-emerald-data)';
   const blue = 'var(--kelvin-blue-data)';
   const trace = 'M27 37C49 41 68 56 88 63V37C110 41 130 56 151 63V37C172 41 194 56 215 63';
-  return <svg aria-hidden="true" focusable="false" viewBox={preview ? "0 0 300 113" : "0 0 300 101"} className={preview ? "kelvin-study-vignette" : "block h-auto w-full"}>
+  return <svg aria-hidden="true" focusable="false" viewBox={preview ? "0 0 300 113" : "0 0 300 86"} className={preview ? "kelvin-study-vignette" : "block h-auto w-full"}>
       <defs>
         <linearGradient id={id + '-wash'} x2="0" y2="1">
           <stop stopColor={blue} stopOpacity=".22"/><stop offset="1" stopColor={blue} stopOpacity=".02"/>
@@ -44,7 +44,7 @@ export function LeakHistoryArt({ revealed = false, preview = false }) {
       </g>}
       </g>
       {preview && <text x="27" y="105" fill={ink} fontSize="12">Illustration, not a measured rate</text>}
-      <text x="275" y={preview ? "105" : "98"} textAnchor="end" fill={ink} fontSize={preview ? "12" : "11"}>Time →</text>
+      {preview && <text x="275" y="105" textAnchor="end" fill={ink} fontSize="12">Time →</text>}
   </svg>;
 }
 
@@ -55,6 +55,7 @@ function LeakHistory({ revealed, T }) {
       <span className={T.sub}>Illustration, not a measured rate</span>
     </div>
     <LeakHistoryArt revealed={revealed} />
+    <div className={`kelvin-type-caption text-end ${T.sub}`}>Time →</div>
     <figcaption className={`kelvin-type-caption ${T.sub}`}>Top-ups briefly restore the charge. {revealed && 'Dashed line: what holding steady after a successful repair could look like.'}</figcaption>
   </figure>;
 }

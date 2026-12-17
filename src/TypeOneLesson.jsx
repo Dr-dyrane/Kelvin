@@ -55,7 +55,7 @@ function TypeOneDiagram({ id, active }) {
   const access = id === 'small-access';
   const captions = access ? accessFittingCaptions[active ? 'closed' : 'open'] : labels[id][active ? 'after' : 'before'];
   const tone = active ? green : 'currentColor';
-  return <figure className="kelvin-mission-preview kelvin-core-bench kelvin-core-scene grid justify-items-center rounded-[23px] px-2 py-2">
+  return <figure className="kelvin-mission-preview kelvin-core-bench kelvin-core-scene kelvin-type-pair-art grid justify-items-center rounded-[23px] px-2 py-2">
     {access ? <AccessFittingArt closed={active} /> : <svg role="img" aria-labelledby={uid} viewBox="0 0 240 70" className="kelvin-study-vignette kelvin-study-vignette--compact"
       fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" focusable="false">
       <title id={uid}>{labels[id].setup}</title>

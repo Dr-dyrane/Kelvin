@@ -188,6 +188,15 @@
 }
 
 @layer components {
+  .kelvin-type-pair-art { container: type-pair-art / inline-size; }
+  .kelvin-type-pair-art > figcaption {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr));
+  }
+  .kelvin-type-pair-art > figcaption > span { overflow-wrap: normal; word-break: normal; }
+  @container type-pair-art (inline-size < 7.5rem) {
+    .kelvin-type-pair-art > figcaption { grid-template-columns: minmax(0, 1fr); }
+  }
+
   .kelvin-sight-glass-diagram { container: sight-glass / inline-size; }
   .kelvin-sight-glass-legend {
     display: grid;
