@@ -11,7 +11,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 5–6 (PDF 8–9): v618; browser checks cover Chapter 9 and 10, the Lab reaction/safety controls, Learn and Exam, and 200% text offline. Confirm live worker/assets before continuing.
 - Printed pages 7–8 (PDF 10–11): v619. Added optional refrigerant-family and blend comparisons in Chapters 10–11. Both lesson routes and the Figure 6 entry passed at 320/200% offline in Exam and at 390/100% in Learn.
 - Printed pages 9–10 (PDF 12–13): v620. Oil, pressure groups, credential scope and venting routes tested at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v620: printed page 11 (PDF 14).
+- Printed pages 11–12 (PDF 14–15): v621. Recovery, labels, disposal records and leak procedures checked at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v621: printed page 13 (PDF 16), beginning with the sentence continued from page 12.
 
 ## Printed page 4 (PDF 7)
 
@@ -247,3 +248,68 @@ From **Path → Core → Chapter 13 → Open lesson**, use **Nitrogen mix → Wh
 | Figure 7 | Sample technician credential | Chapter 13 app-original credential illustration; sample photo, issuing marks and identifiers are reference-only. |
 
 Primary checks: [federal definitions](https://www.ecfr.gov/current/title-40/section-82.152), [certification](https://www.ecfr.gov/current/title-40/section-82.161), [venting and sales rules](https://www.ecfr.gov/current/title-40/section-82.154), [EPA sales guidance](https://www.epa.gov/section608/refrigerant-sales-restriction), [HCFC phaseout](https://www.epa.gov/ods-phaseout/phaseout-class-ii-ozone-depleting-substances), [R-22 service supplies](https://www.epa.gov/ods-phaseout/purchasing-and-repairing-home-air-conditioners-or-heat-pumps), [lost card help](https://www.epa.gov/section608/steps-replacing-lost-section-608-technician-certification-card), [safe disposal](https://www.epa.gov/section608/stationary-refrigeration-safe-disposal-requirements), and [verified reclaim](https://www.epa.gov/section608/stationary-refrigeration-refrigerant-reclamation-requirements).
+
+## Printed page 11 (PDF 14)
+
+From **Path → Core → Chapter 14 → Open lesson**, the progression is **Compare the jobs → Equipment label → Disposal record**. Optional notes are available from the relevant worked step before practice.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Used refrigerant reuse stays with the same owner | Compare the jobs, immediately visible; the different-owner example illustrates the boundary. |
+| 2 | Used product is not verified virgin-equivalent | What each process proves → Reclaim. Covered resale requires verified reclamation, not simple filtration. |
+| 3 | Service aperture or process stub on appliances without service valves | Type I lesson A tiny door into the system explains access and resealing; do not apply the appliance requirement indiscriminately to exempt equipment. |
+| 4 | Service records may include dates, work and amounts | Disposal record → Disposal records or leak records? Distinguishes routine service documents from specific federally required records. |
+| 5 | Three years of records | Disposal record teaches three years for its exact rule, not every service visit. |
+| 6 | Owner/operator invoices | Same disclosure; Type II repair record example. Requirements depend on rule and appliance. |
+| 7 | No model/serial in the specified disposal log | Same disclosure. The charge band is strictly above 5 and below 50 lb. |
+| 8 | Disposal log contents | Disposal record worked example; separates job, monthly total and transfer entries. |
+| Log bullets | Type, amounts by type, monthly recovery and shipment to reclaim/destruction | Worked example also identifies location, company, date and recipient where called for. |
+| 9 | AIM Act HFC phasedown | Chapter 14 Manual notes flags separate regulation; EPA HFC phasedown guidance is the detailed reference. |
+| 10 | Restrictions for manufacturing/applications | Same external reference; phasedown does not ban all HFC equipment. Sector and date matter. |
+| 11 | AIM subsection (h) leak rules | Disposal records or leak records? links Part 84; verify full charge and scope, not GWP alone. EPA generally describes covered ≥15 lb appliances and relevant HFCs/substitutes with GWP greater than 53; exclusions apply. |
+| 12 | Recover, recycle and reclaim are different | Compare the jobs, three-term explanation. |
+| 13 | Recovery collects into a suitable container | What each process proves → Recover. |
+| 14 | Same-owner reuse or send to a reclaimer | Compare the jobs and different-owner example; confirm condition/compatibility before reuse. |
+| 15 | Recycling cleans for reuse without full reclamation | What each process proves → Recycle; the separate MVAC rules are reference-only here. |
+| 16 | Oil separation/filter-driers reduce contaminants | Same disclosure specifies moisture, acidity and particles. |
+| 17 | Recycled refrigerant stays with same owner | Compare the jobs worked comparison. |
+| 18 | AHRI 740 relates to recovery/recycling equipment | What each process proves → Recycle and Equipment label. Not a purity certificate. |
+| 19 | Reclaim restores and verifies purity | What each process proves → Reclaim. |
+| 20 | AHRI 700 basis for covered resale | Same disclosure names Appendix A and the applicable standard. |
+| 21 | Specialist performs reclamation | Same disclosure identifies EPA-certified reclaimer. No facility-specific process is necessary for this learning goal. |
+| 22 | Recovery/recycling equipment certified by approved equipment testing organization | Equipment label contrasts a qualifying certification label with an electrical safety mark. |
+| 23 | New equipment label and Fig. 8 handoff | Equipment label, immediately visible. See figure disposition on next page. |
+
+## Printed page 12 (PDF 15)
+
+Recovery comparison is in **Core Chapter 14 → Compare the jobs**; the trapped-liquid example is in **Chapter 16 → Cylinder and scale**. Leak and vacuum examples are in **Chapter 15 → Open lesson → Vacuum trends → Locate the leak → Test before evacuation**.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| Figure 8 | Recovery unit, hose path and certification label | Chapter 14 → Equipment label and Lab recovery illustration. Publisher photo and brand-specific controls are reference-only. |
+| 1 | Cold surroundings or long hoses can slow recovery | Chapter 14 → What each process proves. Treat as an engineering tendency subject to machine limits and conditions, not a completion timer. |
+| 2 | Long, narrow hoses raise pressure drop | Same reference; keep hose sizing in the manufacturer's procedure. |
+| 3 | Avoid trapping liquid between closed valves | Chapter 16 trapped-liquid example explains expansion, not a universal valve sequence. |
+| 4 | Keep different refrigerants and known mixtures separate | Chapter 14 → What each process proves → Recover. |
+| 5 | R-134a, R-410A and R-22 are distinct charges | Chapter 14 → Manual notes, In the shop. Cylinder color does not identify contents. |
+| 6 | Do not mix refrigerants during recovery | Compare the jobs → What each process proves. |
+| 7 | Mixed product complicates reclaim | Same disclosure. |
+| 8 | Same-owner reuse | Same as page 11, reinforced in Compare the jobs. |
+| 9 | Reclaim before covered change of ownership/resale | Same disclosure and different-owner example. |
+| 10 | Detector and method must suit equipment and refrigerant | Locate the leak worked step. |
+| 11 | A wrong detector can create an ignition hazard | Same worked step; check manufacturer approval before working with a flammable refrigerant. |
+| 12 | Electronic or ultrasonic can narrow the search | Locate the leak and EPA guidance. No universal ranking across conditions. |
+| 13 | Dry nitrogen as approved test gas | Test before evacuation. Exact pressure and procedure are equipment-specific. |
+| 14 | A trace may be used under applicable procedure | Same disclosure and Chapter 13 → Trace release. Do not imply permission to release. |
+| 15 | Match trace selection to system and detector | Chapter 15 uses maker/compatibility guidance; exact trace procedure is reference-only. |
+| 16 | Handbook phrase about trace status | Not taught as a general exclusion. Part 82 still protects covered refrigerant; any release must satisfy an actual exception. |
+| 17 | Bubble solution confirms a specific point | Locate the leak worked example. |
+| 18 | Fixing leaks conserves refrigerant | Type II repair verification works through locating, correcting and confirming. |
+| 19 | Renew filter-drier as specified and verify repair | Test before evacuation. The need for replacement and the test protocol follow maker instructions. |
+| 20 | Leak test before deep evacuation in flammable equipment | Same disclosure; 500 microns is not a universal vacuum target. |
+| 21 | Don't rely on odor to detect refrigerant | Compatible detector in Locate the leak. |
+| 22 | Don't add odorant | Test before evacuation, first paragraph. |
+| 23 | Deep evacuation removes moisture and noncondensables | Same disclosure and Lab vacuum. Recovery removes refrigerant; it is a separate operation. |
+| Continues | Remaining moisture and contamination | Finish the sentence with printed page 13; do not count fragment twice. |
+
+Primary checks: [Part 82 required practices](https://www.ecfr.gov/current/title-40/section-82.156), [reclamation](https://www.ecfr.gov/current/title-40/section-82.164), [EPA equipment certification](https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification), [EPA HFC phasedown](https://www.epa.gov/hfcs/frequent-questions-phasedown-hydrofluorocarbons), [Part 84 leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106), and [venting](https://www.ecfr.gov/current/title-40/section-82.154).

@@ -136,6 +136,10 @@ function LeakLocationExample({ T, lens }) {
     <p className={`kelvin-type-callout ${T.sub}`}>A P/T chart gives saturation pressure, not a safe test limit. Verify the limit for the side being tested on the equipment label and in the manufacturer’s instructions. If the label is unreadable, use the exact model’s instructions before proceeding.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified" target="_blank" rel="noreferrer">EPA leak inspection guidance</a>
+    <StudyDisclosure T={T} side="bottom" label="Test before evacuation">
+      <p className="kelvin-type-body">Use the maker’s leak-test method, detector and dry nitrogen procedure. A trace of refrigerant is not automatic permission to vent; recover covered refrigerant as required. Do not add odorant to a flammable refrigerant circuit.</p>
+      <p className="kelvin-type-body">After the repair, verify it before recharging. Replace the filter-drier when the service instructions call for it. Pressure testing checks for leaks; deep evacuation removes noncondensables and moisture. Use the specified vacuum target and hold time, not a universal 500-micron rule.</p>
+    </StudyDisclosure>
     <StudyDisclosure T={T} side="bottom" label="Find chemical safety information">
       <p className="kelvin-type-body">Once you know which product you have, use Section 8 of its Safety Data Sheet (SDS) to find exposure limits, ways to control exposure, and recommended protective measures.</p>
       <p className={`kelvin-type-caption ${T.sub}`}>For example, check the SDS to learn what it recommends for eye protection. The nameplate identifies the refrigerant; a P/T chart relates pressure to temperature. Neither gives that recommendation.</p>
@@ -173,6 +177,12 @@ export function FocusedRecoveryExample({ T, page }) {
       <div><dt className="kelvin-weight-medium">Recycle</dt><dd className={T.sub}>Clean it for the same owner’s equipment, even at another site.</dd></div>
       <div><dt className="kelvin-weight-medium">Reclaim</dt><dd className={T.sub}>Before resale, an EPA-certified reclaimer restores and verifies purity.</dd></div>
     </dl>
+    <StudyDisclosure T={T} side="bottom" label="What each process proves">
+      <p className="kelvin-type-body"><strong>Recover:</strong> Transfer refrigerant into a suitable recovery container. Identify the refrigerant before choosing the cylinder. Keep known mixtures apart from identified single refrigerants and blends; mixing makes reclamation more difficult.</p>
+      <p className="kelvin-type-body">Recovery can take longer in cold conditions or through a restrictive hose. Long, narrow hoses increase pressure drop. Follow the recovery machine’s hose and operating limits.</p>
+      <p className="kelvin-type-body"><strong>Recycle:</strong> Oil separation and filtration can reduce moisture, acidity and particles. Cleaning alone does not verify purity. AHRI 740 concerns recovery and recycling equipment performance.</p>
+      <p className="kelvin-type-body"><strong>Reclaim:</strong> An EPA-certified reclaimer reprocesses the refrigerant and verifies the applicable Appendix A purity requirements, based on AHRI 700. That verification is what matters before covered resale.</p>
+    </StudyDisclosure>
     <StudyDisclosure T={T} side="bottom" label="See the different-owner example">
       <p className="kelvin-type-body">The same shop services two buildings with different owners. It can’t sell used covered refrigerant to the second owner without having it reclaimed first.</p>
     </StudyDisclosure>
@@ -210,6 +220,11 @@ function DisposalRecordExample({ T }) {
       <div><dt className="kelvin-weight-medium">At month end</dt><dd className={T.sub}>Include the recovered 8 lb in that month’s R-22 total.</dd></div>
       <div><dt className="kelvin-weight-medium">At transfer</dt><dd className={T.sub}>For reclamation or destruction, record type and amount sent, who received it, and when.</dd></div>
     </dl>
+    <StudyDisclosure T={T} side="bottom" label="Disposal records or leak records?">
+      <p className="kelvin-type-body">This three-year log is for disposal in the full-charge band above. It is not a universal receipt rule for every service call. This log does not require appliance model and serial numbers. Other service or leak-repair requirements can call for invoices and different records.</p>
+      <p className="kelvin-type-body">The AIM Act is separate from Section 608. For covered equipment, check current Part 84 scope, full charge, refrigerant and exceptions before applying its leak-repair rules.</p>
+      <a href="https://www.ecfr.gov/current/title-40/part-84/section-84.106" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">Part 84 leak repair rule</a>
+    </StudyDisclosure>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href="https://www.ecfr.gov/current/title-40/section-82.156#p-82.156(a)(3)" target="_blank" rel="noreferrer">EPA disposal record rule</a>
   </section>;
