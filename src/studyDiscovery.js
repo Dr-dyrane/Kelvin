@@ -1,7 +1,7 @@
 // One offline catalog for lesson discovery. Use stable lesson IDs, not copied
 // manual prose or question-bank text. Longer aliases beat broad trade terms.
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
-import { TYPE_ONE_CYLINDER_CUE, TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE } from './typeOneExamples.js';
+import { TYPE_ONE_CHARGE_CUE, TYPE_ONE_VENT_CUE, TYPE_ONE_CYLINDER_CUE, TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE } from './typeOneExamples.js';
 import { TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
 import { CHILLER_MOTHBALL_CUE } from './typeThreeGuides.js';
 
@@ -28,7 +28,15 @@ const concepts = {
   'type3-warm': [['chiller leak test', 'chiller test pressure', 'shop air'], 'Use the manufacturer’s procedure and limits for the exact machine. Don’t borrow a test pressure from other equipment.'],
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
+const typeOneVenting = {
+  aliases: ['vent r744', 'vent r-744', 'co2 venting', 'carbon dioxide venting', 'r744 venting', 'r-744 venting', 'vent r134a', 'vent r-134a', 'vent a leaking fridge', 'small appliance leak', 'fridge leak repair'],
+  answer: TYPE_ONE_VENT_CUE,
+};
 const focusedConcepts = {
+  'small-safety': {
+    aliases: ['150 g', '150 gram', '150 grams', '150 gwp', 'a3 charge limit', 'rule 22'],
+    answer: TYPE_ONE_CHARGE_CUE,
+  },
   small: {
     aliases: ['mvac like', 'excavator cab', 'off road cab', 'off road air conditioning'],
     answer: TYPE_ONE_MVAC_SCOPE,
@@ -75,8 +83,10 @@ export function findTypeLessons(query, { browse = false } = {}) {
   const full = ' ' + topic + ' ';
   return rows.flatMap(item => {
     const rank = alias => alias === topic ? 100 + alias.length : full.includes(' ' + alias + ' ') ? alias.length : 0;
-    const focus = focusedConcepts[item.id];
-    const focusScore = focus ? Math.max(0, ...focus.aliases.map(alias => rank(normalize(alias)))) : 0;
+    const options = [focusedConcepts[item.id], item.id === 'small-recover' ? typeOneVenting : null].filter(Boolean);
+    const rankedFocus = options.map(focus => ({ focus, score: Math.max(0, ...focus.aliases.map(alias => rank(normalize(alias)))) })).sort((a,b) => b.score - a.score)[0];
+    const focusScore = rankedFocus?.score ?? 0;
+    const focus = rankedFocus?.focus;
     const score = Math.max(focusScore, ...item.aliases.map(rank));
     return score ? [{ ...item, ...(focusScore === score && focus ? { answer: focus.answer, focused: true, ...(focus.detail ? { detail: focus.detail, title: focus.title } : {}) } : {}), score }] : [];
   }).sort((a,b) => b.score - a.score);

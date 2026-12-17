@@ -4,6 +4,9 @@ export const TYPE_ONE_MVAC_SCOPE = 'A qualifying off-road cab air conditioner is
 export const TYPE_ONE_DISPOSAL_SCOPE = 'Preparing a covered small appliance only for disposal does not require a Type I card. It still requires proper recovery or verification of prior recovery; this exception does not cover repair.';
 export const TYPE_ONE_PASSIVE_SCOPE = 'Certified system-dependent equipment can be used for a covered small appliance when it is suitable for the job. The separate general limit uses full charge: above 15 lb, system-dependent equipment must be permanently attached as a pump-out unit.';
 
+export const TYPE_ONE_CHARGE_CUE = '150 g (about 5.3 oz) is a charge mass per separate circuit under the UL standard cited in SNAP Rule 22 for qualifying new household units using R-600a, R-290, or R-441A. It is not a universal A3 limit, the specified charge for every fridge, or the separate 150 GWP limit.';
+export const TYPE_ONE_VENT_CUE = 'A 4 lb R-134a fridge is below the federal leak-repair charge thresholds, but that does not allow intentional venting when servicing or disposing of it. R-744 (CO₂) is specifically exempt from the Section 608 venting prohibition; that does not make it safe to release indoors or exempt other refrigerants.';
+
 const gas = 'R-134a';
 const temperature = 80;
 export const TYPE_ONE_CYLINDER_CUE = 'Compare settled pressure and temperature with the chart for the known refrigerant, with liquid and vapor both present. A mismatch is a clue to contamination, not proof of what is inside.';

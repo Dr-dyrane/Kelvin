@@ -7,7 +7,7 @@ import LessonTransferCheck from './LessonTransferCheck.jsx';
 import { StudyDisclosure } from './StudyControls.jsx';
 import { TYPE_ONE_RECOVERY, TYPE_ONE_RECOVERY_CASES, TYPE_ONE_TECHNIQUE_SOURCE, TYPE_ONE_NAMEPLATES, TYPE_ONE_NAMEPLATE_GUIDE } from './typeOnePath.js';
 
-import { TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE, TYPE_ONE_PASSIVE_SCOPE, TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE, TYPE_ONE_RECOVERY_OUTLET_EXAMPLE } from './typeOneExamples.js';
+import { TYPE_ONE_CHARGE_CUE, TYPE_ONE_VENT_CUE, TYPE_ONE_MVAC_SCOPE, TYPE_ONE_DISPOSAL_SCOPE, TYPE_ONE_PASSIVE_SCOPE, TYPE_ONE_STATIC_EXAMPLE, TYPE_ONE_HEAT_EXAMPLE, TYPE_ONE_TOOL_EXAMPLE, TYPE_ONE_RECOVERY_OUTLET_EXAMPLE } from './typeOneExamples.js';
 
 const blue = 'var(--kelvin-blue-data)';
 const green = 'var(--kelvin-emerald-data)';
@@ -155,6 +155,11 @@ function RefrigerantNameplates({ T }) {
       <figcaption className={`kelvin-type-caption ${T.sub}`}>The warning tells you about the fire risk. The R-number tells you which refrigerant the fridge was designed for.</figcaption>
     </figure>
     <p className="kelvin-type-callout">EPA lists R-600a, R-290, and R-441A for qualifying new household refrigerators and freezers designed for that refrigerant. That listing doesn’t allow a retrofit of a fridge made for a different refrigerant.</p>
+    <StudyDisclosure T={T} fadeEdges label="150 grams or 150 GWP?">
+      <p className={`kelvin-type-body ${T.sub}`}>{TYPE_ONE_CHARGE_CUE}</p>
+      <p className={`kelvin-type-body ${T.sub}`}>Grams tell you how much refrigerant is in a circuit. GWP compares climate impact. Check the appliance nameplate for its intended charge, not either regulatory limit.</p>
+      <a href="https://www.epa.gov/snap/rule-22-final-rule-notice" className="underline kelvin-type-caption">EPA SNAP Rule 22</a>
+    </StudyDisclosure>
     <StudyDisclosure T={T} label="Check a refrigerant swap">
       <LessonTransferCheck T={T}
         prompt="A household freezer’s label says R-134a. A coworker suggests switching it to R-600a because a new freezer nearby uses it. Is that allowed?"
@@ -256,6 +261,11 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
           <RecoveryAccess T={T} headingRef={feedback} />
           <p className={`kelvin-type-body ${T.sub}`}>{lens === 'exam' ? item.exam : item.learn}</p>
           <TypeOneWorkedCase T={T} example={TYPE_ONE_TOOL_EXAMPLE} />
+          <StudyDisclosure T={T} fadeEdges label="Does a small leak allow venting?">
+            <p className={`kelvin-type-body ${T.sub}`}>{TYPE_ONE_VENT_CUE}</p>
+            <p className={`kelvin-type-body ${T.sub}`}>The leak-repair rules have separate starting points: 50 lb for covered ozone-depleting refrigerants under § 82.157 and 15 lb for covered HFCs and substitutes under § 84.106. The venting rule is separate.</p>
+            <a href="https://www.ecfr.gov/current/title-40/section-82.154" className="underline kelvin-type-caption">Federal venting rule</a>
+          </StudyDisclosure>
           <StudyDisclosure T={T} label="Check which tool to use">
             <p className="kelvin-type-body">{TYPE_ONE_PASSIVE_SCOPE}</p>
             <p className={`kelvin-type-caption ${T.sub}`}>The 15 lb recovery-equipment boundary does not redefine a Type I appliance. Its factory-charge limit is still 5 lb.</p>

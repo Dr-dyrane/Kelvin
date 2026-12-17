@@ -68,6 +68,8 @@ test('sight-glass wording selects the existing worked example, not a different t
 
 test('Type I scope questions distinguish vehicle service from small-appliance disposal', () => {
   for (const [q,id,cue] of [
+    ['Is 150 grams the A3 charge limit?', 'small-safety', /charge mass per separate circuit/],
+    ['Can I vent R-744?', 'small-recover', /specifically exempt/],
     ['Is a 4 lb MVAC-like appliance Type I?', 'small', /qualifying off-road cab/],
     ['Do I need a Type I card for disposal?', 'small-disposal', /still requires proper recovery/],
   ]) {

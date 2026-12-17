@@ -5,6 +5,10 @@ const executablePath=process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath?{executablePath,args:['--no-sandbox']}: {});
 const origin=process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const cases = [
+  ['Is 150 g the A3 charge limit?', 'Read the label first', 'Compare the nameplates',
+    '150 grams or 150 GWP?', /charge mass per separate circuit/],
+  ['Can I vent R-744?', 'Where does the gas go?', 'Compare a working and stopped compressor',
+    'Does a small leak allow venting?', /specifically exempt/],
   ['Is a 4 lb MVAC-like appliance Type I?', 'What counts as small?', 'Compare the two units',
     'What about an off-road cab?', /approved motor-vehicle certification route/],
   ['Do I need a Type I card for disposal?', 'Empty isn’t proof', 'Check the record',
@@ -31,7 +35,7 @@ try {
         await search.getByRole('searchbox').fill(query);
         await btn(search, new RegExp('^' + title.replace(/[?]/g,'\\?'))).tap();
         await lesson.getByRole('heading',{name:title,exact:true}).waitFor();
-        await btn(lesson,reveal).tap();
+        if (await btn(lesson,reveal).isVisible()) await btn(lesson,reveal).tap();
         const opener=btn(lesson,detail);
         await opener.press('Enter');
         const sheet=dialog(detail);
