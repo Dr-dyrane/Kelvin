@@ -6,7 +6,7 @@ import { useIso } from './appHooks.js';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import { PhasePane } from './learningUI.jsx';
 import { BASICS_CASE as CASE, BASICS_STEPS as STEPS } from './refrigerationBasics.js';
-import { WorkedSubcooling } from './BasicsConcepts.jsx';
+import { ManifoldSafetyNote, WorkedSubcooling } from './BasicsConcepts.jsx';
 import UnitTwoRecall from './UnitTwoRecall.jsx';
 import { WALKTHROUGH_CHECKS } from './unitTwoRecallData.js';
 
@@ -141,10 +141,14 @@ export default function UnitTwoWalkthrough({ T, lens, sfx, onClose, returnFocusR
             <span ref={tableTurn.ref} aria-hidden="true" className="kelvin-turn-glyph"><Table2 size={15} /></span>
             Open full P/T table
           </button>}
+          {step === 1 && !full && <p className={`kelvin-type-caption px-1 ${T.sub}`}>
+            Page 4 rounds the example to 133 psig. Figure 2 shows 133.1 psig for R-32 at 45°F. Follow the chart supplied with the question.
+          </p>}
           {step === 2 && <>
             <CaseReadings {...{ T, exam }} />
             <WorkedSubcooling T={T} />
-            <p className={`kelvin-type-caption px-1 ${T.sub}`}>Recovery targets may use psig, in. Hg, or mm Hg. Use microns when checking the deep vacuum used to dry the system.</p>
+            <ManifoldSafetyNote T={T} />
+            <p className={`kelvin-type-caption px-1 ${T.sub}`}>“Evacuation level” can mean a recovery endpoint (psig, in. Hg, or mm Hg) or a deep-vacuum reading after recovery (microns). Identify the job before choosing the unit.</p>
             <button type="button" onClick={() => moveCheck(0)}
               className={`${action} w-full ${T.primary}`}>Check yourself</button>
           </>}

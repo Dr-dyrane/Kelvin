@@ -71,3 +71,10 @@ export function RecoveryOrDrying({ T }) {
 export function ChartSourceCue({ T }) {
   return <p className={`kelvin-type-caption ${T.sub}`}>The manual’s study table and the exam chart can differ slightly. Use the chart supplied with the question.</p>;
 }
+
+export function ManifoldSafetyNote({ T }) {
+  return <p className={`kelvin-type-caption px-1 ${T.sub}`}>
+    Use a manifold and hoses pressure-rated for the refrigerant and low-loss fittings on service and recovery hoses.
+    A trace release can qualify as de minimis only when it occurs during good-faith recovery or recycling and the applicable rules are followed.
+  </p>;
+}

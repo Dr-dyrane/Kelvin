@@ -103,10 +103,10 @@ const GAUGE_PLAIN = ['Blue dial', 'Red dial', 'Middle hose', 'Pipe clips'];
 const GAUGE_PLAIN_HEADINGS = ['Read the blue dial', 'Read the red dial', 'Find the middle hose', 'Feel the pipe temperature'];
 const GAUGE_TARGETS = ['Blue compound gauge', 'Red high-side gauge', 'Yellow service hose', 'Clamp-on probes'];
 const GAUGE_NOTES = [
-  { simple: 'Blue reads pressure or vacuum on the low-pressure side.', exam: 'The compound gauge reads positive pressure in psig and below-atmospheric vacuum in in. Hg. Use a micron gauge for deep-vacuum verification.' },
-  { simple: 'Red reads pressure on the hot, high-pressure side.', exam: 'The high side reads positive pressure. This sample face spans 0–800 psig; use instruments rated for your equipment and refrigerant.' },
-  { simple: 'The middle hose connects the manifold to service equipment.', exam: 'The center service hose can connect to recovery, evacuation, or charging equipment as appropriate. This is an identification diagram, not a hookup procedure.' },
-  { simple: 'Clamps read pipe temperature, not the pressure inside the pipe.', exam: 'Use a suction-line probe with the dew-point saturation temperature for superheat. Use a liquid-line probe with the bubble point for subcooling on zeotropic blends.' },
+  { simple: 'The blue compound gauge on the left reads low-side pressure in psig or vacuum in inches of mercury (in. Hg).', exam: 'The compound gauge reads positive pressure in psig and below-atmospheric vacuum in in. Hg. Use a micron gauge for deep-vacuum verification.' },
+  { simple: 'The red gauge on the right reads high-side (discharge) pressure. This dial shows 0–800 psig. That is a scale, not a safe operating limit.', exam: 'The high side reads positive pressure. This sample face spans 0–800 psig; use instruments rated for your equipment and refrigerant.' },
+  { simple: 'Blue and red hoses connect to the matching service ports. The center port, usually yellow, connects to equipment for recovery, evacuation, or charging.', exam: 'The center service hose can connect to recovery, evacuation, or charging equipment as appropriate. This is an identification diagram, not a hookup procedure.' },
+  { simple: 'Digital manifold probes measure pipe temperature, not pressure. Use the suction-line temperature for superheat and the liquid-line temperature for subcooling.', exam: 'Use a suction-line probe with the dew-point saturation temperature for superheat. Use a liquid-line probe with the bubble point for subcooling on zeotropic blends.' },
 ];
 
 function dialPoint(angle, radius) {
@@ -221,10 +221,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
   const showDivide = guide || divided;
   const guideTitle = view === 'loop' ? (exam ? current.name : current.short)
     : (exam ? GAUGE_TARGETS[gauge] : GAUGE_PLAIN_HEADINGS[gauge]);
-  const guideNote = view === 'loop' ? (exam ? current.rule : current.simple)
-    : sample && !vacuum && gauge === 0 ? `The blue dial measures low-side pressure: ${sample.pressure} psig in this example.`
-      : sample && gauge === 3 ? `The clamp measures the pipe itself: ${sample.pipe}°F here, not the chart’s ${sample.saturation}°F.`
-        : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
+  const guideNote = view === 'loop' ? (exam ? current.rule : current.simple) : GAUGE_NOTES[gauge][exam ? 'exam' : 'simple'];
+  const exampleNote = !sample || view === 'loop' ? null
+    : !vacuum && gauge === 0 ? `In this example, the low side reads ${sample.pressure} psig.`
+      : gauge === 3 ? `The clamp reads ${sample.pipe}°F here, not the chart’s ${sample.saturation}°F.` : null;
   const session = (fn) => { sfx?.tap?.(); fn(); };
   const selectPart = (index) => session(() => { setPart(index); setActivation(n => n + 1); });
   const selectGauge = (index) => session(() => { setGauge(index); setGaugeActivation(n => n + 1); });
@@ -238,6 +238,7 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
 
       </div>
       <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-caption'} ${T.sub}`}>{guideNote}</p>
+      {exampleNote && <p className={`kelvin-type-caption ${T.muted}`}>{exampleNote}</p>}
       {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{current.state}</p>}
     </div>
   );

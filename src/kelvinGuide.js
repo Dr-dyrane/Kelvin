@@ -69,7 +69,7 @@ const topicAliases = {
   4:['test day','what to bring','exam day'],
   5:['how cooling works','cooling cycle','refrigeration cycle','how does ac work','how does an ac work','where does heat go','heat pump cycle'],
   6:['when liquids boil','pressure cooker','saturation pressure','boiling point','saturation temp'],
-  7:['read the dials','manifold gauge','blue gauge','red gauge','clip on thermometer'],
+  7:['read the dials','manifold gauge','gauge manifold set','gauge manifold','blue compound gauge','blue gauge','red gauge','clip on thermometer'],
   8:['get the pipes dry','vacuum pump','remove moisture','evacuation'],
   9:['ozone layer','chlorine','gwp','odp','ozone'],
   10:['flammability','safety class','ashrae','toxicity'],

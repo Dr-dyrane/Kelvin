@@ -10,7 +10,7 @@ import { useIso } from './appHooks.js';
 import { CoolingCapacityExample, HeatAndRefrigeration, HeatClassReference, HeatWorkedExample, RefrigerationFoundation } from './RefrigerationFoundations.jsx';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
 import BasicsLoopAccessories from './BasicsLoopAccessories.jsx';
-import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
+import { ChartSourceCue, GaugeOrClamp, ManifoldSafetyNote, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { HEAT_LEARNING, lastHeatPage, restoreHeatPage } from './heatLearning.js';
 import { advanceBasics, BASICS_FOCUS, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
 
@@ -32,7 +32,7 @@ function BasicsFocusDetail({ topic, T, lens }) {
   return <>
     <RefrigerationFoundation T={T} topic={BASICS_FOCUS[topic.id]?.subject} heading={false} />
     {topic.id === 'sides' && <PressureBoundaries T={T} lens={lens} />}
-    {topic.id === 'tools' && <p className={`kelvin-type-caption ${T.sub}`}>Many red gauges go to 800 psig. Choose gauges and hoses rated for the refrigerant. Low-loss fittings limit releases when connecting or disconnecting.</p>}
+    {topic.id === 'tools' && <ManifoldSafetyNote T={T} />}
   </>;
 }
 
