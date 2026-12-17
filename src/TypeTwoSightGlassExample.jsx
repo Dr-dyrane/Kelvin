@@ -11,8 +11,12 @@ export default function TypeTwoSightGlassExample({ T, onExampleMiss }) {
   return <StudyDisclosure T={T} label="What do the bubbles mean?">
     <section aria-label="Worked sight glass example" className="kelvin-study-flow">
       <div className="kelvin-copy-group min-w-0">
-        <div data-study-art-light data-illustration-light="cool" className={`rounded-2xl p-1 ${T.well}`}>
+        <div data-study-art-light data-illustration-light="cool" className="kelvin-sight-glass-diagram min-w-0 rounded-2xl">
           <SightGlassArtwork bubbles={bubbles} wet={wet} dark={T.dark} />
+          <div role="status" className="kelvin-sight-glass-legend kelvin-type-caption">
+            <span>{bubbles ? 'Bubbles visible' : 'Clear liquid'}</span>
+            <span>Moisture: {wet ? 'wet' : 'dry'}</span>
+          </div>
         </div>
         <div role="group" aria-label="Sight-glass example controls" className="flex flex-wrap gap-2">
           {[
@@ -26,7 +30,6 @@ export default function TypeTwoSightGlassExample({ T, onExampleMiss }) {
           ))}
         </div>
         <p className={`kelvin-type-caption ${T.sub}`}>Two separate clues. On real equipment, read the moisture indicator against its own wet/dry key.</p>
-        <span className="sr-only" role="status">{bubbles ? 'Bubbles visible' : 'Clear liquid'}. Moisture indicator: {wet ? 'wet' : 'dry'}.</span>
       </div>
       <dl className="kelvin-identity-group kelvin-sheet-directory">
         <div className="kelvin-identity-fact gap-2">

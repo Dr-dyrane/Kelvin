@@ -188,6 +188,18 @@
 }
 
 @layer components {
+  .kelvin-sight-glass-diagram { container: sight-glass / inline-size; }
+  .kelvin-sight-glass-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    padding-inline: 19% 10%;
+    text-align: center;
+  }
+  @container sight-glass (inline-size < 13rem) {
+    .kelvin-sight-glass-legend { grid-template-columns: minmax(0, 1fr); padding-inline: 8px; }
+  }
+
   .kelvin-type-tank-routes { container: tank-routes / inline-size; min-inline-size: 0; }
   .kelvin-type-tank-route { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: start; }
   .kelvin-type-tank-art { display: block; inline-size: clamp(72px, 25%, 96px); max-inline-size: 100%; }

@@ -1,14 +1,11 @@
 import { useId } from 'react';
 
-const ink = 'var(--kelvin-ink)';
-const secondary = 'var(--kelvin-secondary)';
-
 export default function SightGlassArtwork({ bubbles, wet, dark }) {
   const id = useId();
   const metal = id + '-metal';
   const liquid = id + '-liquid';
   const indicator = wet ? '#F6BD56' : '#56CF9B';
-  return <svg viewBox="0 0 350 132" className="block h-auto w-full" role="img" aria-labelledby={id}
+  return <svg viewBox="0 0 350 100" className="block h-auto w-full" role="img" aria-labelledby={id}
     data-sight-glass data-bubbles={bubbles} data-wet={wet}>
     <title id={id}>{`Sight-glass example: ${bubbles ? 'bubbles visible' : 'clear liquid'}, moisture indicator ${wet ? 'wet' : 'dry'}.`}</title>
     <defs>
@@ -36,9 +33,6 @@ export default function SightGlassArtwork({ bubbles, wet, dark }) {
       <circle cx="242" cy="55" r="17" fill="#173041" />
       <circle data-moisture-indicator cx="242" cy="55" r="12" fill={indicator} />
       <path d="M237 52q4-6 10-1" stroke="white" strokeOpacity=".72" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <path d="M126 81v17m116-17v17" stroke={secondary} strokeWidth="1.5" />
-      <text x="126" y="114" textAnchor="middle" fill={ink} fontSize="14" fontWeight="650">{bubbles ? 'Bubbles visible' : 'Clear liquid'}</text>
-      <text x="242" y="114" textAnchor="middle" fill={ink} fontSize="14" fontWeight="650">{wet ? 'Indicator: wet' : 'Indicator: dry'}</text>
     </g>
   </svg>;
 }
