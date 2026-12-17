@@ -22,7 +22,10 @@ const chargeRange = process.env.KELVIN_REFERENCE_BATCH === '14';
 const leakDirection = process.env.KELVIN_REFERENCE_BATCH === '15';
 const major = process.env.KELVIN_REFERENCE_BATCH === '16';
 const classClues = process.env.KELVIN_REFERENCE_BATCH === '17';
-const cases = classClues
+const typeIIClues = process.env.KELVIN_REFERENCE_BATCH === '18';
+const cases = typeIIClues
+  ? REFERENCE_TYPE_CASES.slice(-5)
+  : classClues
   ? CORE_CASES.slice(63,68)
   : major
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-major-opening-time')]
@@ -57,7 +60,9 @@ const cases = classClues
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = classClues
+const phrases = typeIIClues
+  ? cases.map(q=>q.cue)
+  : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
   : major
   ? ['5 square inches of flow area']
@@ -125,6 +130,16 @@ try {
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (typeIIClues && i===1) {
+          const opener=button(drills,'Review this lesson');
+          await opener.press('Enter');
+          const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          await lesson.getByRole('heading',{name:'Gauge, chart, or thermometer?',exact:true}).waitFor();
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[1]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        }
         if (major) {
           await feedback.getByText(/Both conditions matter/).waitFor();
           await button(drills,'Review this lesson').tap();

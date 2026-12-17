@@ -1182,7 +1182,7 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const result=lesson.getByRole('heading',{name:'The pipe is 12°F warmer'});
       await result.waitFor();
       assert(await result.evaluate(el=>el===document.activeElement));
-      await lesson.getByText(/not whether the system needs refrigerant/).waitFor();
+      await lesson.getByText(/Use pressure and pipe temperature from the same spot.*not whether it needs more refrigerant/).waitFor();
       await fit(lesson,'Type II gauge, chart, and clamp');
       await close(lesson,'Close Universal lessons');
       await art.waitFor();

@@ -10,6 +10,8 @@ const coldRoom = { url: 'https://www.danfoss.com/en-us/industries/food-and-bever
 const compressor = { url: 'https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1338#page=8', label: 'Copeland · Off-cycle migration' };
 const components = { url: 'https://media.copeland.com/d77c4664-49aa-4b08-b0fb-b16d00375c17/AE102-Refrigeration%20System%20Components.pdf#page=59', label: 'Copeland · Refrigeration system components' };
 const purge = { url: 'https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/ctv-prc007l-en_04222015.pdf#page=15', label: 'Trane · EarthWise purge system' };
+const blendGuide = { url: 'https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-Educational/Form-5-492-Refrig-Blends.pdf#page=3', label: 'Parker Sporlan · Blend subcooling and superheat' };
+const verification = { url: cfr + 'section-82.157', label: '40 CFR § 82.157 · Repair verification' };
 const chiller = { url: 'https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/Series%20S/CVHS-SVX01J-EN_02162019.pdf#page=70', label: 'Trane · Noncondensables in a chiller' };
 
 const typeCase = (key, section, lesson, dom, cue, stem, opts, trap, source = topics) => Object.freeze({
@@ -159,4 +161,24 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['Major repair: both the area and time limits are exceeded.', 'Non-major repair: no compressor or coil comes out.', 'Non-major repair: the size of the opening only matters during disposal.', 'Major repair only if the appliance holds at least 200 lb.'],
     'This is major work even without removing a listed component. The flow area exceeds 4 square inches and will be uncovered for more than 15 minutes. Both conditions matter for this route to classification; full charge is a separate factor when selecting a recovery table row.',
     { url: cfr + 'section-82.152', label: '40 CFR § 82.152 · Major repair definition' }),
+  typeCase('ii-bubble-liquid-line', 'Type II', 11, 'Blend subcooling', 'liquid line measures 86°F',
+    'A blend chart shows bubble 94°F and dew 101°F at the measured liquid-line pressure. The liquid line measures 86°F. What is the subcooling?',
+    ['8°F', '15°F', '7°F', '86°F'],
+    'The liquid-side clue selects bubble point. Subtract the actual liquid temperature from 94°F: 94 − 86 = 8°F. Using dew would give the tempting 15°F.', blendGuide),
+  typeCase('ii-pressure-clamp-pair', 'Type II', 'type2-pt', 'Matched measurement point', 'at the evaporator outlet',
+    'A team needs evaporator outlet superheat. The clamp is at the evaporator outlet. Pressure is available there and at the compressor inlet, with a measured drop between them. Which pressure belongs with that clamp?',
+    ['Pressure at the evaporator outlet', 'Pressure at the compressor inlet', 'The average of the two pressures', 'Discharge pressure at the outdoor coil'],
+    'Pair the pressure and temperature from the spot being evaluated. Using the lower pressure at the compressor inlet would give a lower saturation reference and overstate outlet superheat.', blendGuide),
+  typeCase('ii-empty-receiver-liquid-return', 'Type II', 'type2-components', 'Liquid return and storage', 'liquid returning on the suction line',
+    'A service diagram shows liquid returning on the suction line toward the compressor. The other tech points to the receiver after the condenser. Which vessel is meant to intercept that returning liquid?',
+    ['The suction accumulator, when fitted', 'The liquid receiver after the condenser', 'The liquid-line filter-drier', 'The moisture indicator in the sight glass'],
+    'Suction is the return path to the compressor. An accumulator on that path catches returning liquid. A receiver is on the liquid feed path after the condenser.', components),
+  typeCase('ii-verify-two-states', 'Type II', 'type2-paper', 'Verification after return to service', 'still out of normal operation',
+    'A covered R-22 appliance had a leak repair that required evacuation. It passed the initial verification before charging. The crew proposes counting a second check while it is still out of normal operation as follow-up verification. What is missing?',
+    ['A follow-up test after normal operating characteristics and conditions have returned', 'Another identical initial check before charging, which is enough by itself', 'A new leak-rate estimate in place of the follow-up test', 'A higher charge solely to make the first result more reliable'],
+    'For this covered evacuated repair, the initial test and follow-up serve different purposes. Follow-up verification is tied to return to normal operating conditions, not simply to doing a second test.', verification),
+  typeCase('ii-full-charge-mixed-methods', 'Type II', 'type2-charge', 'Documented versus recovered charge', 'a documented full charge of 180 lb',
+    'A covered appliance has a documented full charge of 180 lb. During service the technician recovers and returns 160 lb, then adds 20 lb to restore the charge. Which number is the denominator when calculating the leak rate?',
+    ['180 lb: the documented full charge', '160 lb: the amount recovered', '20 lb: the amount added', '200 lb: the documented charge plus the top-up'],
+    'Use documented full charge in the denominator. Amount recovered is not the amount the system is designed to hold; the amount added belongs in the numerator for the applicable calculation.', verification),
 ]);

@@ -59,7 +59,7 @@ export default function TypeTwoPt({ T, lens, picked, revealed, onPick }) {
       <section className={`space-y-1.5 rounded-[22px] p-3 ${T.well}`}>
         <h3 ref={result} tabIndex={-1} className="kelvin-type-headline outline-none">The pipe is {sample.difference}°F warmer</h3>
         <p className="kelvin-type-label tabular-nums">{sample.pipe}°F − {sample.temp}°F = {sample.difference}°F superheat</p>
-        <p className={`kelvin-type-caption ${T.sub}`}>Actual suction-line temperature minus the chart’s saturation temperature. That tells you how far above saturation the vapor is, not whether the system needs refrigerant.</p>
+        <p className={`kelvin-type-caption ${T.sub}`}>Actual suction-line temperature minus the chart’s saturation temperature. Use pressure and pipe temperature from the same spot. The result shows how far above saturation the vapor is, not whether it needs more refrigerant.</p>
       </section>
       <TypeTwoAbsoluteExample T={T} />
     </PhasePane>}

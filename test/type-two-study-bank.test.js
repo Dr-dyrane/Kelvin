@@ -11,10 +11,10 @@ test('Type II supplemental choices have unique IDs, sources and real lesson dest
   const study = TYPE_STUDY_PRACTICE[section];
   assert.equal(original.length, 27);
   assert.equal(TYPE_TWO_STUDY_CASES.length, 25);
-  assert.equal(study.length, 67);
+  assert.equal(study.length, 72);
   assert.deepEqual(study.slice(0, 27), original);
-  assert.equal(new Set(study.map(({ id }) => id)).size, 67);
-  assert.equal(new Set(study.map(({ stem }) => stem)).size, 67);
+  assert.equal(new Set(study.map(({ id }) => id)).size, 72);
+  assert.equal(new Set(study.map(({ stem }) => stem)).size, 72);
   for (const q of TYPE_TWO_STUDY_CASES) {
     assert.ok(lessons.has(q.lesson), q.id);
     assert.equal(new Set(q.opts).size, 4, q.id);
