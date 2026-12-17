@@ -534,6 +534,19 @@
   }
   .kelvin-lesson-context[data-centered] .kelvin-lesson-position { justify-content: center; }
   .kelvin-type-lesson-header .kelvin-type-sheet-title { font-size: var(--kelvin-size-row-title); }
+  .kelvin-type-study-sheet .kelvin-native-sheet-head {
+    container: type-lesson-header / inline-size;
+  }
+  /* When text scaling consumes the center column, give the title its own
+     row instead of shrinking the words or the navigation hit targets. */
+  @container type-lesson-header (inline-size < 10em) {
+    .kelvin-type-lesson-header.kelvin-sheet-nav-centered {
+      row-gap: .125rem;
+    }
+    .kelvin-type-lesson-header > :first-child { grid-area: 1 / 1; }
+    .kelvin-type-lesson-header > :last-child { grid-area: 1 / 3; }
+    .kelvin-type-lesson-header > div { grid-area: 2 / 1 / 3 / -1; }
+  }
   @media (width <= 390px) {
     /* Keep the Type lesson controls at their normal visual scale while the
        student's words grow. The check action belongs in the reading pane. */
