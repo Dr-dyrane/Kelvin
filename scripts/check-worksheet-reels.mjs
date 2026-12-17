@@ -34,6 +34,26 @@ try {
       await card.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       await b(card,'Back to reel').tap();
       assert.ok(await b(card,'Share reel').isVisible());
+      const reclaim='reel-same-owner-or-sale';
+      await page.goto(origin+'/?reels=1');
+      if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
+      const reclaimCard=page.locator('[data-reel-id="'+reclaim+'"]');
+      const reclaimArt=reclaimCard.locator('[data-reclaim-verification]');
+      await reclaimCard.scrollIntoViewIfNeeded();
+      assert.deepEqual(await reclaimArt.locator('text').allTextContents(),['Reprocess','Verify purity']);
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await reclaimArt.evaluate(g=>{
+        const artwork=g.closest('svg').getBoundingClientRect();
+        const panels=[...g.querySelectorAll('rect[width="58"]')].map(r=>r.getBoundingClientRect());
+        return panels.length===2 && Math.abs((artwork.left+artwork.right-panels[0].left-panels[1].right)/2)<1 &&
+          [...g.querySelectorAll('text')].every(t=>{
+            const label=t.getBoundingClientRect();
+            return label.left>=artwork.left&&label.right<=artwork.right&&label.bottom<=artwork.bottom;
+          });
+      }),'reclamation diagram is centered and both labels fit');
+      if(narrow) await b(reclaimCard,'Check yourself').press('Enter'); else await b(reclaimCard,'Check yourself').tap();
+      await b(reclaimCard,'Reclaim it to the applicable purity standard').tap();
+      await reclaimCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       const scales='reel-worksheet-temperature-scales';
       await page.goto(origin+'/?reel='+scales);
       await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,scales);

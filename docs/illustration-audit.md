@@ -409,3 +409,13 @@ The [DOE energy-basics lesson](https://www.energy.gov/sites/default/files/2014/0
 supports the friction-to-thermal-energy relationship; the app drawing is original.
 The learner check still uses a brake, and it stays unscored. No other figure or
 share URL has moved.
+
+## Chapter 14 reclamation vignette
+
+The dedicated example no longer relies on an unlabeled flask and check mark.
+It shows two distinct actions, **Reprocess → Verify purity**, in a centered
+composition. The same art serves the Chapter 14 story, review, and the
+Same owner or someone new? Reel. [EPA’s definition of reclamation](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants)
+requires both reprocessing to the applicable specifications and analytical
+verification. The schematic shows neither equipment settings nor a test
+procedure. The separate three-job overview and all check wording are unchanged.

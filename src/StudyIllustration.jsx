@@ -768,6 +768,27 @@ function CheckInPreview() {
   </g>;
 }
 
+function ReclaimVerificationPreview() {
+  return <g data-reclaim-verification="" aria-hidden="true">
+    <g transform="translate(76 43)" stroke={cool}>
+      <rect x="-29" y="-25" width="58" height="50" rx="13" fill={cool} fillOpacity=".11"/>
+      <path d="M-20-18h40M-20 17h40" opacity=".25" strokeWidth="1.25"/>
+      <path d="M-17 5V-7a4 4 0 0 1 4-4h3v-4H1v4h3a4 4 0 0 1 4 4V5a5 5 0 0 1-5 5h-15a5 5 0 0 1-5-5Z"/>
+      <path d="M-16 1h23v4a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4Z" fill={cool} fillOpacity=".38" stroke="none"/>
+      <path d="m15-7 4 4-4 4m0 1 4 4-4 4" strokeWidth="1.5"/>
+    </g>
+    <path d="M113 43h29" stroke={neutral} strokeOpacity=".65" strokeWidth="1.7"/>
+    <path d="m137 38 5 5-5 5" stroke={neutral} strokeOpacity=".65" strokeWidth="1.7"/>
+    <g transform="translate(180 43)" stroke={green}>
+      <rect x="-29" y="-25" width="58" height="50" rx="13" fill={green} fillOpacity=".12"/>
+      <rect x="-12" y="-16" width="24" height="32" rx="5" strokeWidth="1.8"/>
+      <path d="M-6-9H6m-12 5H6m-13 9 4 4 9-9" strokeWidth="1.8"/>
+    </g>
+    <VignetteLabel x={76} y={89} small>Reprocess</VignetteLabel>
+    <VignetteLabel x={180} y={89} small>Verify purity</VignetteLabel>
+  </g>;
+}
+
 function DisposalRecordPreview() {
   const entries = [
     ['Each job', 'Place, date, gas', 'M-5-7h10v14H-5Zm2 5h6m-6 4h4'],
@@ -1001,7 +1022,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'disposalRecord': return <DisposalRecordPreview />;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
     case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
-    case 'reclaim': return <><path d="M76 15h34m-25 0v25l-24 36q-4 7 6 7h56q10 0 6-7l-25-36V15Z" stroke={cool}/><path d="M70 68h47l10 14H62Z" fill={cool} fillOpacity=".18" stroke="none"/><path d="M73 66h45" stroke={cool}/><circle cx="181" cy="49" r="25" stroke={green}/><path d="m168 50 9 8 15-18" stroke={green}/></>;
+    case 'reclaim': return <ReclaimVerificationPreview />;
     case 'odp':
     case 'gwp': return <>
       {kind === 'odp' ? <><path d="m82 18 28 10v20q0 19-28 34-28-15-28-34V28Z" stroke={cool}/><path d="m69 47 9 9 16-18" stroke={cool}/></>

@@ -67,7 +67,7 @@ export const ILLUSTRATIONS = {
   c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
   c15_system_gauge: ['Read the side you mean to measure.', 'A micron gauge is shown on the system side, away from the vacuum pump.', 'vacuumPosition', cool],
   c14_equipment_label: ['Check the machine’s label.', 'A recovery machine with a sample equipment label highlighted.', 'recoveryLabel', cool],
-  c14_reclaim: ['Confirm purity.', 'A laboratory flask sits beside a verified purity check.', 'reclaim', green],
+  c14_reclaim: ['Confirm purity.', 'Recovered refrigerant is reprocessed, then tested to verify it meets the applicable purity specifications.', 'reclaim', green],
   c9_odp: ['Ozone reference.', 'A shield represents ozone protection; an R-11 reference tile is marked 1.', 'odp', cool],
   c9_gwp: ['Warming reference.', 'Heat waves sit beside a CO₂ reference tile marked 1.', 'gwp', warm],
 };
