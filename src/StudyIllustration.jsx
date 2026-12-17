@@ -203,7 +203,7 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states']);
+const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states', 'ozoneUv']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
@@ -290,6 +290,24 @@ function LowLossFittingPreview() {
       <FittingEnd x={right + 5} closed />
     </g>
   </ComparisonDrawing>;
+}
+
+// Schematic, not a scale or measured fraction: the ozone layer absorbs
+// most UV-B, while some still reaches the surface.
+function OzoneUvPreview() {
+  return <g aria-hidden="true" data-ozone-uv-preview="">
+    <text x="128" y="13" textAnchor="middle" fill={neutral} stroke="none" fontSize="11.5" fontWeight="600">UV-B from the sun</text>
+    <g data-reel-object="">
+      <path d="M47 77q81-29 162 0v10H47Z" fill={cool} fillOpacity=".16" stroke="none" />
+      <path d="M47 77q81-29 162 0" stroke={cool} strokeWidth="1.7" />
+      <path d="M50 56q78-29 156 0" stroke={purple} strokeOpacity=".65" strokeWidth="5" />
+      <path d="M85 21v19m-4-5 4 5 4-5m82-14v19m-4-5 4 5 4-5M128 21v22" stroke={gold} strokeWidth="1.8" />
+      <path d="M128 45v17" stroke={gold} strokeWidth="1.5" strokeDasharray="2 3" strokeOpacity=".87" />
+      <path d="m124 58 4 5 4-5" stroke={gold} strokeWidth="1.5" />
+    </g>
+    <text x="211" y="44" textAnchor="middle" fill={neutral} stroke="none" fontSize="10.5">Ozone layer</text>
+    <text x="128" y="96" textAnchor="middle" fill={neutral} stroke="none" fontSize="11.5">Some UV-B reaches Earth</text>
+  </g>;
 }
 
 function ClimateEffectsPreview() {
@@ -967,6 +985,7 @@ function Panel({ kind, tone, compact, reel }) {
       <VignetteLabel x={64} y={42}>{label[0]}</VignetteLabel>
       <VignetteLabel x={192} y={42}>{label[1]}</VignetteLabel>
     </g>);
+    case 'ozoneUv': return <OzoneUvPreview />;
     case 'climate': return <ClimateEffectsPreview />;
     case 'hazards': return <SafetyCodePreview />;
     case 'grill': return <RefrigerantSourcePreview />;

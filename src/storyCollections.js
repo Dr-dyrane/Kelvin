@@ -55,7 +55,7 @@ const COLLECTIONS = [
     label: 'Ozone & warming',
     ring: 'from-[#0066CC] via-[#15803D] to-[#7C3AED]',
     cards: [
-      [9, 'c9_1', ['Earth’s sunscreen', 'High above Earth, ozone absorbs much of the Sun’s harmful UV.'],
+      [9, 'c9_uv', ['Earth’s sunscreen', 'High above Earth, ozone absorbs much of the Sun’s harmful UV.'],
         ['Stratospheric ozone', 'The stratospheric ozone layer absorbs harmful ultraviolet radiation.'],
         { prompt: 'Which layer helps shield the surface from harmful UV?', answer: 'The stratospheric ozone layer.' }],
       [9, 'c9_odp', ['Compare damage to ozone', 'Use R-11 as the reference. Its ozone-damage score is 1.'],
