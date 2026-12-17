@@ -388,3 +388,13 @@ gap, with the Celsius-to-Fahrenheit offset shown only on the reading side.
 This follows [NIST’s temperature and interval conversions](https://www.nist.gov/pml/owm/si-units-temperature).
 The intervals in the preview and the check use different numbers. No interaction
 or motion is needed to read the comparison; the existing learner check is unchanged.
+
+### Worksheet cooling rate vs. heat moved (v564)
+
+The old preview showed the answer to the same 30-minute question. A four-part
+hour now highlights the first 15 minutes; at the stated constant rate of
+12,000 BTU/h, that quarter-hour moves 3,000 BTU. Learners then use the same
+reasoning on the unchanged 30-minute check. The rate is not the total energy.
+The rated conversion follows the [DOE Building America cooling-capacity slide](https://www.energy.gov/sites/default/files/2013/12/f5/webinar_hvac_calculatingloads_20110428.pdf#page=16).
+No click is required to read the worked example and no score, share URL or
+question-bank entry changed.

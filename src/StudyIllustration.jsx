@@ -894,9 +894,22 @@ function TemperatureScalePreview() {
   </g>;
 }
 
+function CoolingRatePreview() {
+  return <g aria-hidden="true" data-cooling-rate-preview="">
+    <VignetteLabel x={128} y={19}>Rated: 12,000 BTU/h</VignetteLabel>
+    <g stroke="none">
+      {[24, 77, 130, 183].map((x, index) => <rect key={x} x={x} y="30" width="49" height="14" rx="5"
+        fill={index === 0 ? warm : neutral} fillOpacity={index === 0 ? .8 : .16} data-elapsed={index === 0 || undefined} />)}
+    </g>
+    <path d="M24 49v5h49v-5" stroke={warm} strokeWidth="1.3" />
+    <VignetteLabel x={48.5} y={69} small>15 min</VignetteLabel>
+    <VignetteLabel x={164} y={69} small>1 hour total</VignetteLabel>
+    <VignetteLabel x={128} y={93}>3,000 BTU moved</VignetteLabel>
+  </g>;
+}
+
 const worksheetPanels = {
   worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
-  worksheetHeatRate: [['12,000 BTU/h', '6,000 BTU'], ['Cooling rate', 'In ½ hour']],
   worksheetR22Absolute: [['84.1 psig', '98.8 psia'], ['R-22 at 50°F', '+14.7 psi']],
   worksheetR22Pair: [['278.0 psig', '68.6 psig'], ['125°F high', '40°F low']],
 };
@@ -915,6 +928,7 @@ function WorksheetPreview({ kind, tone }) {
 
 function Panel({ kind, tone, compact, reel }) {
   if (kind === "worksheetTempScale") return <TemperatureScalePreview />;
+  if (kind === "worksheetHeatRate") return <CoolingRatePreview />;
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
     case 'worksheetVesselLines': return <g aria-hidden="true">

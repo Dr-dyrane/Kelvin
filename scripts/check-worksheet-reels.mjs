@@ -54,6 +54,29 @@ try {
       if (narrow) await b(scalesCard,'Check yourself').press('Enter'); else await b(scalesCard,'Check yourself').tap();
       await b(scalesCard,'18°F').tap();
       await scalesCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
+      const rate='reel-worksheet-heat-quantity';
+      await page.goto(origin+'/?reel='+rate);
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,rate);
+      if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
+      const rateCard=feed.locator('[data-reel-id="'+rate+'"]');
+      const timeBar=rateCard.locator('[data-cooling-rate-preview]');
+      assert.deepEqual(await timeBar.locator('text').allTextContents(),
+        ['Rated: 12,000 BTU/h','15 min','1 hour total','3,000 BTU moved']);
+      assert.equal(await timeBar.locator('rect').count(),4);
+      assert.equal(await timeBar.locator('rect[data-elapsed]').count(),1);
+      assert.equal(await rateCard.getByText('6,000 BTU',{exact:true}).count(),0,'Preview does not reveal the exact check answer');
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await timeBar.evaluate(g=>{
+        const svg=g.closest('svg').getBoundingClientRect(), r=g.getBoundingClientRect();
+        return Math.abs((r.left+r.right)-(svg.left+svg.right))<2 &&
+          [...g.querySelectorAll('text')].every(el=>{
+            const b=el.getBoundingClientRect();
+            return b.left>=svg.left&&b.right<=svg.right&&b.top>=svg.top&&b.bottom<=svg.bottom;
+          });
+      }),'the quarter-hour diagram is centered and unclipped');
+      if(narrow) await b(rateCard,'Check yourself').press('Enter'); else await b(rateCard,'Check yourself').tap();
+      await b(rateCard,'6,000 BTU').tap();
+      await rateCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       const vessel='reel-worksheet-two-vessels';
       await page.goto(origin+'/?reel='+vessel);
       const vesselCard=feed.locator('[data-reel-id="'+vessel+'"]');
