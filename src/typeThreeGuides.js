@@ -48,18 +48,18 @@ export const TYPE_THREE_EXAMPLES = Object.freeze({
   'type3-purge': Object.freeze({
     title: 'When the room pushes in',
     explanation: 'At the shaft seal of this open-drive chiller, the refrigerant pressure is below room pressure. Air enters at the worn seal around the compressor’s drive shaft and collects in the condenser. The purge cools the mixture: refrigerant turns back into liquid, while air stays a gas.',
-    takeaway: 'The purge sends the separated liquid back into the chiller and removes the air. Frequent purging is a clue, not a leak location or a measured leak rate.',
+    takeaway: 'The purge sends the separated liquid back into the chiller and removes the air. Frequent purging can point to air entry, but minutes on the purge log don’t measure pounds of refrigerant lost or locate the opening.',
   }),
   'type3-recover': Object.freeze({
     title: 'Read the absolute scale',
     explanation: 'On a standard recovery job, the liquid is gone but the chiller is still at 35 mm Hg absolute. Zero on this scale means a perfect vacuum, so 35 is above the 25 mm Hg absolute target.',
-    takeaway: 'Recover the remaining vapor and verify the target before opening. Neither a P/T chart nor a reading in psig gives this target.',
+    takeaway: 'Recover the remaining vapor and recheck before opening. If it dips to 24 and then rises to 31 mm Hg absolute, the recheck is above the target.',
     pressure: 35,
   }),
   'type3-freeze': Object.freeze({
     title: 'Where the cold comes from',
     explanation: 'During a shutdown, liquid refrigerant boils around a tube with still water inside. The refrigerant takes heat from the water. If the water freezes, expanding ice can damage the tube.',
-    takeaway: 'Use the maker’s water-side protection instructions. Charging is a different job: starting with vapor rather than liquid helps prevent the same freeze damage.',
+    takeaway: 'Follow the maker’s water-side instructions. If you’re circulating water, verify actual flow: a pump marked “On” doesn’t prove water is moving.',
   }),
   'type3-warm': Object.freeze({
     title: 'Use the chiller’s own limit',

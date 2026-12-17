@@ -66,3 +66,7 @@ Five follow-up Core study drills (core-case-64–68) test the same clues in new 
 ## Type II clue-first batch
 
 Five original Type II study cases distinguish bubble from dew for liquid subcooling, match pressure and temperature by location, identify the suction accumulator by flow path, separate initial verification from follow-up in the specified covered repair, and distinguish documented full charge from the amounts recovered or added. Each case links to its lesson or chapter and primary reference. Feedback quotes an exact phrase from its stem after the answer; none of these items enters a scored bank.
+
+## Type III clue-first batch
+
+Three original study cases compare purge run time to measured refrigerant loss, distinguish a brief recovery reading from the absolute pressure on recheck, and separate a pump run command from evidence of water flow. Each case links back to the worked lesson and a primary source. See [EPA Type III test topics](https://www.epa.gov/section608/test-topics#type3) for purging, pressure rechecks, and protection of tube water; see [40 CFR § 82.156](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156) for the standard low-pressure recovery endpoint. These are study scenarios, not scored or manufacturer service procedures.
