@@ -79,7 +79,7 @@ test('Extra Reels resolve to existing illustrations, and keep stable saves', () 
 });
 
 test('directory and Search keep their own public filters without duplicating data', () => {
-  assert.equal(REFRIGERANTS.length, 26);
+  assert.equal(REFRIGERANTS.length, 27);
   assert.deepEqual(selectRefrigerants('A2L', 'R-717').map(({ ref }) => ref), ['R-717']);
   assert.deepEqual(selectSearchHits('Gases', 'r-454b', true).map(({ title }) => title), ['R-454B']);
   assert.equal(selectSearchHits('Chapters', '', true).some((r) => r.id === 'ch1'), false);

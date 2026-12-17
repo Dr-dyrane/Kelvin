@@ -4,12 +4,12 @@ import { PT_REFERENCE, PT_REFERENCE_COUNT, PT_REFERENCE_GASES, ptReferenceRows }
 import { REFRIGERANTS } from '../src/refrigerants.js';
 
 test('all catalog refrigerants are discoverable without inventing saturation data', () => {
-  assert.equal(REFRIGERANTS.length, 26);
+  assert.equal(REFRIGERANTS.length, 27);
   assert.equal(PT_REFERENCE_COUNT, 18);
-  assert.equal(PT_REFERENCE_GASES.length, 28);
+  assert.equal(PT_REFERENCE_GASES.length, 29);
   assert.ok(REFRIGERANTS.every(({ ref }) => PT_REFERENCE_GASES.includes(ref)));
   assert.deepEqual(PT_REFERENCE_GASES.filter(gas => !PT_REFERENCE[gas]),
-    ['R-11', 'R-502', 'R-454A', 'R-454C', 'R-170', 'R-290', 'R-600', 'R-717', 'R-1336mzz(Z)', 'R-1224yd(Z)']);
+    ['R-11', 'R-502', 'R-422B', 'R-454A', 'R-454C', 'R-170', 'R-290', 'R-600', 'R-717', 'R-1336mzz(Z)', 'R-1224yd(Z)']);
   assert.deepEqual(ptReferenceRows('R-717'), []);
   assert.ok(ptReferenceRows('R-409A').length);
   assert.ok(ptReferenceRows('R-1233zd(E)').length);

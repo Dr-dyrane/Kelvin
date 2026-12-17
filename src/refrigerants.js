@@ -22,6 +22,7 @@ export const REFRIGERANTS = [
   ['R-404A','HFC','R-143a (52%) / R-125 (44%) / R-134a (4%)','0','3920',3920,'High','A1','Med/Low-Temp Commercial','400-series blend with high GWP (3920). Withdraw as liquid and follow the equipment charging instructions.'],
   ['R-407C','HFC','R-32 (23%) / R-125 (25%) / R-134a (52%)','0','1770',1770,'High','A1','Comfort Cooling R-22 Retrofit','400-series zeotrope with high glide; strip mineral oil for POE.'],
   ['R-410A','HFC','R-32 (50%) / R-125 (50%)','0','2088',2088,'High','A1','Comfort Cooling','Near-azeotropic 400-series A1 HFC; high pressure requiring rated gauges.'],
+  ['R-422B','HFC','R-125 (55%) / R-134a (42%) / R-600a (3%)','0','2530',2530,'High','A1','Medium and low-temperature refrigeration','ESCO page 16 reference entry. R-422B and R-422D have different compositions; the table entry does not authorize a retrofit.'],
   ['R-422D','HFC','R-125 (65.1%) / R-134a (31.5%) / R-600a (3.4%)','0','2729',2729,'High','A1','Med/Low-Temp HCFC Retrofit','SNAP retrofit blend; EPA approves ZERO direct drop-in replacements.'],
   ['R-454A','HFC/HFO','R-32 (35%) / R-1234yf (65%)','0','238',238,'High','A2L','Med-Temp Comm./Ind. Refrig.','A2L zeotropic HFC/HFO blend: charge liquid; 1/4" LH cylinder thread.'],
   ['R-454B','HFC/HFO','R-32 (68.9%) / R-1234yf (31.1%)','0','466',466,'High','A2L','Comfort Cooling','A2L blend: charge liquid; Bubble = Subcool, Dew = Superheat, LH thread.'],
@@ -43,8 +44,12 @@ export const REFRIGERANTS = [
 export const COMPARE_PRESETS = [['R-410A','R-454B'],['R-22','R-407C'],['R-134a','R-1234yf'],['R-502','R-404A']];
 
 export const REFRIGERANT_COMPOSITION_NOTES = {
+  'R-422B': {
+    text: 'ESCO 10th edition page 16 names R-422B. ASHRAE lists 55% R-125, 42% R-134a, and 3% R-600a. This is not R-422D.',
+    url: 'https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations',
+  },
   'R-422D': {
-    text: 'The printed page 16 puts the R-422B ratios on the R-422D row. This entry uses the ASHRAE composition for R-422D.',
+    text: 'This is R-422D, a distinct blend. The supplied ESCO 10th edition page 16 lists R-422B instead.',
     url: 'https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations',
   },
 };

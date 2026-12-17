@@ -105,3 +105,10 @@ test('all 25 supplemental Type II cases open their exact study question without 
     assert.ok(!selectSearchHits('Exam Qs', item.stem, true).some(hit => hit.id === item.id));
   }
 });
+
+test('the printed R-422B row resolves separately from R-422D', () => {
+  assert.deepEqual(selectSearchHits('Gases', 'r422b', true).map(hit => hit.title), ['R-422B']);
+  assert.deepEqual(selectSearchHits('Gases', 'r422d', true).map(hit => hit.title), ['R-422D']);
+  assert.match(selectRefrigerants('All', 'r422b')[0].name, /55%.*42%.*3%/);
+  assert.match(selectRefrigerants('All', 'r422d')[0].name, /65\.1%.*31\.5%.*3\.4%/);
+});
