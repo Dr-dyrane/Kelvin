@@ -48,9 +48,9 @@ export default function GuidePtCard({ T, onOpenLab }) {
       onChange={event => setRow(Number(event.target.value))}
       className="block m-0 h-11 w-full min-w-0 accent-[#0066CC]" />
     <p id={id + '-meaning'} className={`kelvin-type-caption ${T.sub}`}>
-      This is the refrigerant’s boiling temperature at that pressure, not the pipe temperature a clamp measures.
+      At saturation, liquid and vapor coexist. This is the temperature where R-32 boils or condenses at that pressure, not the pipe temperature a clamp measures.
     </p>
-    <p className={`kelvin-type-caption ${T.muted}`}>Study chart · ESCO Figure 2</p>
+    <p className={`kelvin-type-caption ${T.muted}`}>Study P/T (T/P) chart · ESCO Figure 2</p>
     <button type="button" onClick={onOpenLab}
       className={`kelvin-choice-press kelvin-type-caption flex min-h-11 w-fit max-w-full items-center gap-1.5 rounded-full px-3 ${T.primary}`}>
       Open full Lab <ArrowRight size={16} className="shrink-0" aria-hidden="true" />

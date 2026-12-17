@@ -95,6 +95,8 @@ const ptCardPrompts = new Set([
   'how do i read the pt chart','how to read a p t chart','how to read a pt chart',
   'make sense of the chart','make sense of the p t chart','make sense of the pt chart',
   'show me the p t chart','show me the pt chart','p t chart','pt chart',
+  't p chart','tp chart','temperature pressure chart','how do i use the t p chart',
+  'how do i read the t p chart','make sense of the t p chart',
   'pressure temperature chart','how do i read the r 32 p t chart','show me the r 32 p t chart',
 ]);
 const prompts = ['Where do I start?','I have five minutes','How do I use the P/T chart?','What should I review?'];

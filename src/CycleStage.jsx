@@ -3,10 +3,30 @@ import { Fan, Gauge } from 'lucide-react';
 import { useIconTurn } from './useIconTurn.js';
 
 const parts = [
-  { name: 'Compressor', x: 85, y: 65, color: '#DC2626', short: 'Squeeze the gas', simple: 'Like a bike pump, squeezing the gas raises its pressure and temperature.', plainState: 'Cool gas → hot gas', state: 'Superheated vapor → hotter superheated vapor', pressure: 'Low → high', rule: 'The compressor takes in low-pressure superheated vapor and discharges high-pressure superheated vapor. It is designed to compress vapor, not liquid.' },
-  { name: 'Condenser', x: 270, y: 65, color: '#F59E0B', short: 'Dump heat outside', simple: 'The outdoor coil dumps heat: hot gas turns to liquid and cools further.', plainState: 'Hot gas → cooler liquid', state: 'Vapor → subcooled liquid', pressure: 'High side', rule: 'High-pressure refrigerant rejects heat. It desuperheats, condenses at saturation, then can leave as subcooled liquid.' },
-  { name: 'Metering device', x: 270, y: 191, color: '#15803D', short: 'Release pressure', simple: 'When pressure drops at the narrow opening, some liquid instantly turns into gas.', plainState: 'Liquid → cold, bubbly mix', state: 'Liquid → liquid + flash vapor', pressure: 'High → low', rule: 'The metering device divides the high and low sides. The pressure drop flashes some liquid into vapor; a cold mixture feeds the evaporator.' },
-  { name: 'Evaporator', x: 85, y: 191, color: '#0066CC', short: 'Pick up room heat', simple: 'The cold mix takes heat from the room, boils, and returns as gas.', plainState: 'Bubbly mix → cool gas', state: 'Mixture → superheated vapor', pressure: 'Low side', rule: 'Low-pressure refrigerant absorbs heat and boils. After the last liquid evaporates, the vapor can pick up additional heat and return superheated.' },
+  {
+    name: 'Compressor', x: 85, y: 65, color: '#DC2626', short: 'Squeeze the gas',
+    simple: 'Like a bike pump, it squeezes cool, low-pressure vapor from the suction line into hot, high-pressure vapor. The refrigerant is superheated at both ends.',
+    state: 'Low side → high side',
+    rule: 'The compressor takes in cool, low-pressure superheated vapor from the suction line. It discharges hotter, high-pressure superheated vapor. It is designed to compress vapor, not liquid.',
+  },
+  {
+    name: 'Condenser', x: 270, y: 65, color: '#F59E0B', short: 'Dump heat outside',
+    simple: 'The outdoor coil sheds heat. The vapor cools first (desuperheating), then condenses into liquid. Cooling the liquid below its saturation temperature is subcooling.',
+    state: 'High side · hot vapor → subcooled liquid',
+    rule: 'High-pressure vapor desuperheats, then condenses at saturation. Further heat rejection cools the liquid below saturation temperature. The outlet sends high-pressure subcooled liquid to the metering device in this example.',
+  },
+  {
+    name: 'Metering device', x: 270, y: 191, color: '#15803D', short: 'Release pressure',
+    simple: 'High-pressure, subcooled liquid enters the narrow opening. When pressure drops, some liquid boils instantly (flash gas). The remaining liquid cools to the new, lower saturation temperature.',
+    state: 'High side → low side · liquid and flash gas leave together',
+    rule: 'The metering device (expansion device) drops the pressure of subcooled liquid. Some flashes into vapor; the liquid left behind cools to the saturation temperature at the lower pressure.',
+  },
+  {
+    name: 'Evaporator', x: 85, y: 191, color: '#0066CC', short: 'Pick up room heat',
+    simple: 'A cold, low-pressure mix of liquid and vapor enters at saturation. It boils as it picks up room heat. Once the last liquid boils, the vapor can warm further (superheat).',
+    state: 'Low side · superheated vapor returns through the suction line',
+    rule: 'A saturated liquid–vapor mixture absorbs heat and boils at low pressure. After evaporation is complete, additional heat superheats the vapor. It leaves through the suction line for the compressor.',
+  },
 ];
 
 const lines = [
@@ -215,10 +235,10 @@ export default function CycleStage({ T, lens = 'simple', sfx, chapter, guide = f
     <div aria-live="polite" className={unframed ? 'kelvin-copy-group' : 'px-3 pb-3 pt-1 space-y-1'}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className={unframed ? 'kelvin-type-reading-title' : 'kelvin-type-label'}>{guideTitle}</h3>
-        {view === 'loop' && exam && <span className={`kelvin-weight-medium px-2 py-1 rounded-full text-[11px] ${T.C.blue.soft}`}>{current.pressure}</span>}
+
       </div>
       <p className={`${unframed ? 'kelvin-type-body' : 'kelvin-type-caption'} ${T.sub}`}>{guideNote}</p>
-      {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{exam ? current.state : current.plainState}</p>}
+      {view === 'loop' && <p className={`kelvin-type-small ${T.muted}`}>{current.state}</p>}
     </div>
   );
   const intro = !fixedView && !exam && <p className={`kelvin-cycle-intro kelvin-type-callout ${T.sub}`}>{view === 'loop'

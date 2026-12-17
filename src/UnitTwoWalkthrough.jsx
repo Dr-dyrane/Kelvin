@@ -13,7 +13,7 @@ import { WALKTHROUGH_CHECKS } from './unitTwoRecallData.js';
 const WORKED_CASE_NOTES = {
   simple: [
     'A room is slow to cool. Follow where the system picks up heat and lets it out.',
-    `The unit label says R‑32. Match ${CASE.pressure} psig in that gas’s column, then read across to its boiling temperature.`,
+    `The unit label says R‑32. Match ${CASE.pressure} psig in that gas’s column, then read across to its saturation temperature, where liquid and vapor coexist.`,
     'On the same unit, the clamp reads the pipe leaving the indoor coil.',
   ],
   exam: [
