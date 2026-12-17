@@ -197,6 +197,19 @@
     .kelvin-type-pair-art > figcaption { grid-template-columns: minmax(0, 1fr); }
   }
 
+  .kelvin-recovery-lookup { container: recovery-lookup / inline-size; min-inline-size: 0; }
+  .kelvin-recovery-cell-charge { display: none; }
+  @container recovery-lookup (inline-size < 16rem) {
+    .kelvin-recovery-grid,
+    .kelvin-recovery-grid :is(caption, tbody, tr, th, td) { display: block; }
+    .kelvin-recovery-grid thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .kelvin-recovery-grid tbody tr + tr { margin-block-start: .5em; }
+    .kelvin-recovery-grid tbody th { font-weight: var(--kelvin-weight-medium); }
+    .kelvin-recovery-cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15em .6em; padding: .3em .45em; text-align: start; }
+    .kelvin-recovery-cell-charge { display: block; flex: 1 1 5em; min-inline-size: 0; }
+    .kelvin-recovery-cell-value { display: flex; align-items: baseline; gap: .3em; }
+  }
+
   .kelvin-sight-glass-diagram { container: sight-glass / inline-size; }
   .kelvin-sight-glass-legend {
     display: grid;

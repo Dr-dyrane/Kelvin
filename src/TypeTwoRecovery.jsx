@@ -98,20 +98,23 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
         <h3 className="kelvin-type-headline">Follow the worked row</h3>
         <p className={`kelvin-type-callout ${T.sub}`}>Use the modern-machine column because the equipment was made in 2020. For a high-pressure unit with 180 lb, read the high-pressure row and the under-200 lb column: 0 in. Hg vacuum. Tap the marked cell to see what zero means.</p>
       </div>
-      <div className={`rounded-[20px] px-2 py-1 ${T.well}`}>
-        <table className="w-full table-fixed text-center kelvin-type-caption tabular-nums">
+      <div className={`kelvin-recovery-lookup rounded-[20px] px-2 py-1 ${T.well}`}>
+        <table role="table" className="kelvin-recovery-grid w-full table-fixed text-center kelvin-type-caption tabular-nums">
           <caption className="py-2 text-start">Standard targets · in. Hg vacuum</caption>
-          <thead><tr>
-            <th className="w-[35%] p-1 text-start" scope="col">Pressure</th>
-            {RECOVERY_COLUMNS.map(name => <th key={name} className="p-1" scope="col">{name}</th>)}
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" className="w-[35%] p-1 text-start" scope="col">Pressure</th>
+            {RECOVERY_COLUMNS.map(name => <th role="columnheader" key={name} className="p-1" scope="col">{name}</th>)}
           </tr></thead>
-          <tbody>{RECOVERY_ROWS.map(({ pressure, cells }) => <tr key={pressure}>
-            <th className="p-1 text-start font-normal" scope="row">{pressure}</th>
-            {cells.map(({ id, vacuum }, i) => <td className="p-0.5" key={id}>
+          <tbody role="rowgroup">{RECOVERY_ROWS.map(({ pressure, cells }) => <tr role="row" key={pressure}>
+            <th role="rowheader" className="p-1 text-start font-normal" scope="row">{pressure}</th>
+            {cells.map(({ id, vacuum }, i) => <td role="cell" className="p-0.5" key={id}>
               <button type="button" aria-label={`${pressure}, ${RECOVERY_COLUMNS[i]}, ${vacuum} inches Hg vacuum`}
-                className={`kelvin-choice-press kelvin-type-label w-full min-h-11 rounded-2xl ${id === RECOVERY_WORKED_CELL ? T.C.amber.soft : T.flatSheet}`}
+                className={`kelvin-recovery-cell kelvin-choice-press kelvin-type-label w-full min-h-11 rounded-2xl ${id === RECOVERY_WORKED_CELL ? T.C.amber.soft : T.flatSheet}`}
                 onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>
-                {vacuum}{id === RECOVERY_WORKED_CELL && <span aria-hidden="true" className="block kelvin-type-caption">Example</span>}
+                <span aria-hidden="true" className="kelvin-recovery-cell-charge">{RECOVERY_COLUMNS[i]}</span>
+                <span className="kelvin-recovery-cell-value">
+                  {vacuum}{id === RECOVERY_WORKED_CELL && <span aria-hidden="true" className="block kelvin-type-caption">Example</span>}
+                </span>
               </button>
             </td>)}
           </tr>)}</tbody>
