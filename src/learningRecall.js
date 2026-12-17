@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // 40 CFR § 82.157(c): compare the annual leak rate to the applicable equipment-use threshold.
+  'type2-leak': [
+    item('An office AC and a grocery display rack each have a calculated annual leak rate of 15%. Both contain 80 lb of R-22 at full charge and are covered by Section 608. Which one exceeds its threshold?',
+      'The office AC only.',
+      'Both, because their annual leak rates are the same.',
+      'The same rate can cross one threshold and not another. For these covered Section 608 appliances, 15% is above 10% for comfort cooling but below 20% for commercial refrigeration. Below the threshold doesn’t mean there is no leak.'),
+  ],
   // EPA evacuation table and WIKA pressure references: an absolute reading does not use local air as zero.
   'type3-recover': [
     item('Two otherwise identical covered low-pressure chillers use the standard recovery rule with no exception. One is at sea level and one is in the mountains. The local vacuum gauges disagree. Does the absolute recovery target change with elevation?',

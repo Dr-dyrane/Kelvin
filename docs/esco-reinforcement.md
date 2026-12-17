@@ -237,3 +237,14 @@ disagree. [EPA’s standard evacuation table](https://www.epa.gov/section608/req
 gives the low-pressure value. [WIKA’s pressure measurement reference](https://www.wika.com/en-en/lp_differential_pressure.WIKA)
 explains why the atmospheric reference can vary by location. Assumes no
 exception; no equipment procedure or protected-bank behavior changed.
+
+### Type II later-day threshold transfer
+
+The original follow-up compares the same 15% calculated annual leak rate on
+two covered 80 lb R-22 appliances with different uses. Unlike recalling
+individual threshold numbers, the task is to decide which rate exceeds the
+threshold after choosing the equipment category. The worked review teaches the
+comparison before the fresh check. It does not imply that a rate below the
+threshold proves there is no leak or that the same numbers apply to HFC-only
+equipment. Source: [40 CFR § 82.157(c)](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.157#p-82.157(c)).
+Existing lesson checks, study drills and scored exams are unchanged.
