@@ -848,16 +848,20 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await lesson.getByText(/Verification checks the repaired leak/).waitFor();
       const ticket=lesson.getByRole('region',{name:'Service ticket',exact:true});
       const choices=lesson.getByRole('group',{name:'Explore how to finish the job'});
+      await ticket.getByRole('heading',{name:'Retail rack: first test passed',exact:true}).waitFor();
       const firstScreen=await choices.evaluate(el=>{
         const scroll=el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect();
-        return [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().bottom <= scroll.bottom);
+        return [...el.querySelectorAll('button')].every(b=>{
+          const box=b.getBoundingClientRect();
+          return box.bottom<=scroll.bottom&&box.top>=scroll.top&&box.width>=44&&box.height>=44;
+        });
       });
       assert.ok(firstScreen,'Both repair choices fit above the footer');
-      await click('Close the ticket after the first test',lesson);
+      await click('Close ticket after the first test',lesson);
       const nudge=lesson.getByRole('status').filter({hasText:/Keep the ticket open/});
       assert.ok(await nudge.getByText('Keep the ticket open.',{exact:true}).evaluate(el=>el.getBoundingClientRect().top < el.closest('[data-kelvin-sheet-scroll]').getBoundingClientRect().bottom), 'Touch reveal brings the answer cue into view');
       await button('Try the ticket again',lesson).press('Enter');
-      await page.waitForFunction(()=>document.activeElement?.textContent==='Service ticket · Retail rack');
+      await page.waitForFunction(()=>document.activeElement?.textContent==='Retail rack: first test passed');
 
       await button('Follow up and record the result',lesson).press('Enter');
       await page.waitForFunction(()=>document.activeElement?.getAttribute('role')==='status');

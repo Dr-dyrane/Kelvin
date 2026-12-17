@@ -31,22 +31,22 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
       <p className="kelvin-type-body">The first test checks the fix. The follow-up checks that it held. Give the owner or operator the results; they keep both records for at least three years.</p>
     </div>}
     <section className="kelvin-copy-group" aria-label="Service ticket">
-      <h4 ref={prompt} tabIndex={-1} className={`kelvin-type-caption ${T.sub}`}>Service ticket · Retail rack</h4>
-      <ol className="kelvin-identity-group kelvin-sheet-directory">
-        {(revealed ? steps : steps.slice(0, 2)).map(({ identity, label, detail }, i) => <li key={label}
+      <h4 ref={prompt} tabIndex={-1} className={`kelvin-type-caption ${T.sub}`}>{revealed ? 'Service ticket · Retail rack' : 'Retail rack: first test passed'}</h4>
+      {revealed && <ol className="kelvin-identity-group kelvin-sheet-directory">
+        {steps.map(({ identity, label, detail }, i) => <li key={label}
           className={`flex min-w-0 items-center gap-2 px-2 py-1 ${i === 2 ? 'kelvin-mission-reveal' : ''}`}>
-          <IdentityOrb T={T} identity={i === 2 ? 'exam' : identity} compact quiet={!revealed} className={!revealed ? '!size-[30px] [&>svg]:!size-[17px]' : ''} />
+          <IdentityOrb T={T} identity={i === 2 ? 'exam' : identity} compact />
           <div className="min-w-0">
-            <p className={revealed ? "kelvin-type-row-title" : "kelvin-type-caption kelvin-weight-medium"}>{!revealed && i === 1 ? 'Test passed before recharge' : label}</p>
-            {revealed && <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>}
+            <p className="kelvin-type-row-title">{label}</p>
+            <p className={`kelvin-type-caption ${T.sub}`}>{detail}</p>
           </div>
         </li>)}
-      </ol>
+      </ol>}
     </section>
     {!revealed ? <div role="group" aria-label="Explore how to finish the job" className="grid gap-1.5 max-[360px]:grid-cols-2">
       {REPAIR_CHOICES.map(({ id, label }) => <button key={id} type="button" aria-label={label}
         className={`kelvin-choice-press min-h-[44px] min-w-0 w-full rounded-full px-2 py-1 kelvin-type-label ${T.chip}`}
-        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{id === 'close' ? 'Close the ticket' : 'Follow up and record'}</button>)}
+        onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{id === 'close' ? 'Close ticket' : 'Follow up'}</button>)}
     </div> : null}
     <p className={`kelvin-type-body ${T.sub}`}>Verification checks the repaired leak. A scheduled inspection looks for leaks across the appliance and can still be due after both tests pass.</p>
     {revealed && <>
