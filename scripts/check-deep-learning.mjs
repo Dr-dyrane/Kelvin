@@ -1314,7 +1314,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       const chartTitle='Read the R-123 chart';
       await button(chartTitle,lesson).press('Enter');
       const sheet=view(chartTitle);
-      await sheet.getByRole('table').getByText('80°F',{exact:true}).waitFor();
+      const chart=sheet.getByRole('table');
+      await chart.getByRole('columnheader',{name:'Temperature',exact:true}).waitFor();
+      for (const text of ['80°F','85°F','1.2 Hg','0.9']) await chart.getByText(text,{exact:true}).waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await chart.evaluate(el=>{
+        const reading=el.closest('.kelvin-choice-sheet-body').getBoundingClientRect();
+        const box=el.getBoundingClientRect();
+        return box.left>=reading.left && box.right<=reading.right+1 &&
+          [...el.querySelectorAll('th,td')].every(cell=>cell.scrollWidth<=cell.clientWidth+1);
+      }), 'R-123 table headings and readings fit the sheet at the current text size');
+      await fit(sheet,'Type III chart before selection');
       await click('0.9 psig',sheet);
       await sheet.getByRole('status').filter({hasText:/Right/}).waitFor();
       assert.equal((await recall())[id],undefined);

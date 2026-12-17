@@ -12,12 +12,12 @@ export default function ChillerPtExample({ T, onExampleMiss }) {
   return <StudyDisclosure T={T} label="Read the R-123 chart">
     <section aria-label="Worked chiller chart example" className="kelvin-study-flow">
       <p className="kelvin-type-body">Find the temperature row, follow it to R-123, then check the unit before reading the number.</p>
-      <table className={`w-full rounded-2xl text-start tabular-nums kelvin-type-caption ${T.well}`}>
+      <table className={`w-full table-fixed rounded-2xl text-start tabular-nums kelvin-type-caption ${T.well}`}>
         <caption className="sr-only">Two R-123 readings from the ESCO 2026 P/T chart</caption>
-        <thead><tr><th scope="col" className="px-3 py-2 text-start">Temperature</th><th scope="col" className="px-3 py-2 text-start">R-123</th></tr></thead>
+        <thead><tr><th scope="col" aria-label="Temperature" className="break-words px-2 py-2 text-start"><abbr title="Temperature" className="no-underline">Temp.</abbr></th><th scope="col" className="break-words px-2 py-2 text-start">R-123</th></tr></thead>
         <tbody>{examples.map(({ temp, readings }) => <tr key={temp}>
-          <th scope="row" className="px-3 py-2 text-start font-normal">{temp}°F</th>
-          <td className="px-3 py-2">{readings[0].raw}</td>
+          <th scope="row" className="break-words px-2 py-2 text-start font-normal">{temp}°F</th>
+          <td className="break-words px-2 py-2">{readings[0].raw}</td>
         </tr>)}</tbody>
       </table>
       <p className={`kelvin-type-callout ${T.sub}`}>At 80°F, the chart shows {vacuum.raw}: {vacuum.reading.label}, below atmospheric pressure. Don’t read it as positive psig. This is a saturation reading, not a recovery target.</p>
