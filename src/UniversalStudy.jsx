@@ -23,7 +23,9 @@ import TypeTwoRecovery from './TypeTwoRecovery.jsx';
 import TypeTwoIsolation from './TypeTwoIsolation.jsx';
 import { TYPE_II_ISOLATION } from './typeTwoIsolation.js';
 import TypeTwoTanks from './TypeTwoTanks.jsx';
-import { TYPE_II_TANKS } from './typeTwoTanks.js';
+import { TYPE_II_TANKS, SIGHT_GLASS_DETAIL, SIGHT_GLASS_TITLE } from './typeTwoTanks.js';
+import { SightGlassWorkedExample } from './TypeTwoSightGlassExample.jsx';
+import ChoiceSheet from './ChoiceSheet.jsx';
 import TypeTwoRepair from './TypeTwoRepair.jsx';
 import { TYPE_II_REPAIR } from './typeTwoRepair.js';
 import TypeTwoCharge from './TypeTwoCharge.jsx';
@@ -51,14 +53,18 @@ const TYPE_VIEWS = {
   [TYPE_II_ISOLATION]: TypeTwoIsolation,
 };
 
-export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, readFirst = false, returnFocusRef, completed, setCompleted, onMiss }) {
+export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onExam, initialSection, initialLesson, initialDetail, readFirst = false, returnFocusRef, completed, setCompleted, onMiss }) {
   const [draft, setDraft] = useState(() => {
     const saved = initialLesson ? readTypeLessonDraft(initialSection, initialLesson) : readTypeTrailDraft(initialSection);
     if (!initialLesson) return saved;
     const existing = openTypeLessonDraft(saved, initialSection, initialLesson);
     return readFirst && existing?.stage === 'check' ? typeLessonStep(existing, 'learn') : existing;
   });
-  const initialDraft = useRef(initialLesson && !readFirst ? draft : null);
+  const sightGlassEntry = initialLesson === TYPE_II_TANKS && initialDetail === SIGHT_GLASS_DETAIL;
+  const initialDraft = useRef(initialLesson && !readFirst && !sightGlassEntry ? draft : null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  // Mount the lesson first, so its heading is the stable focus return target.
+  useEffect(() => { if (sightGlassEntry) setDetailOpen(true); }, [sightGlassEntry]);
   useIso(() => {
     if (initialDraft.current) writeTypeTrailDraft(initialDraft.current.section, initialDraft.current);
   }, []);
@@ -173,7 +179,7 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         }}>{readFirst ? 'Back to practice' : stage === 'learn' ? 'Try a quick check' : 'Finish lesson'}</LessonNextAction></div>;
 
   return (
-    <NativeSheet open defaultFull frost motion showHandle={false} className="kelvin-type-study-sheet" T={T} onClose={onClose}
+    <><NativeSheet open defaultFull frost motion showHandle={false} className="kelvin-type-study-sheet" T={T} onClose={onClose}
       label="Types I–III lessons" contentKey={item ? item.id + stage : finishedItem ? finishedItem.id + ':complete' : section ?? 'types'}
       header={<><SheetHeader title={item ? item.title : finishedLesson ? 'Lesson complete' : section ?? 'Universal study path'}
         titleId={item || finishedLesson ? titleId : undefined} headingRef={navHeading}
@@ -275,5 +281,10 @@ export default function UniversalStudy({ T, sfx, lens, onClose, onPractice, onEx
         {(!guided || active || stage === 'check') && <a className="inline-flex min-h-11 items-center underline kelvin-type-caption" href={item.source} target="_blank" rel="noreferrer">Read more ↗</a>}
       </section>}
     </NativeSheet>
+    {detailOpen && <ChoiceSheet T={T} label={SIGHT_GLASS_TITLE}
+      subtitle="Type II · Two tanks, two jobs" className="kelvin-content-sheet"
+      onClose={() => setDetailOpen(false)} returnFocusRef={navHeading} closeLabel="Back to Two tanks, two jobs">
+      <div className="min-w-0 space-y-3"><SightGlassWorkedExample T={T} onExampleMiss={onMiss} /></div>
+    </ChoiceSheet>}</>
   );
 }

@@ -52,6 +52,11 @@ try {
    await btn(sheet,/^Close/).first().tap();
    await sheet.waitFor({state:'hidden'});
    await p.waitForFunction(()=>document.activeElement?.textContent.trim()==='What do the bubbles mean?');
+   await opener.press('Enter');
+   await legend.getByText('Clear liquid',{exact:true}).waitFor();
+   await legend.getByText('Moisture: wet',{exact:true}).waitFor();
+   await btn(sheet,/^Close/).first().tap();
+   await sheet.waitFor({state:'hidden'});
    console.log('PASS',width,zoom,theme,'readable live labels, independent controls, return focus');
   } finally{await c.close();}
  }

@@ -205,6 +205,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [universal, setUniversal] = useState(null);
   const [typeStudyEntry, setTypeStudyEntry] = useState(null);
   const [typeStudyLesson, setTypeStudyLesson] = useState(null);
+  const [typeStudyDetail, setTypeStudyDetail] = useState(null);
   const [typeEntryFromHandoff, setTypeEntryFromHandoff] = useState(false);
   const typeTrailLaunch = useRef(null);
   const returnToTypeDrill = useRef(false);
@@ -498,6 +499,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setUniversal(null);
     setTypeStudyEntry(null);
     setTypeStudyLesson(null);
+    setTypeStudyDetail(null);
     if (returnToTypeDrill.current) {
       returnToTypeDrill.current = false;
       setExamResume(true);
@@ -512,6 +514,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     setInitialQuestionId(questionId);
     setTypeStudyEntry(questionId ? section : null);
     setTypeStudyLesson(null);
+    setTypeStudyDetail(null);
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which, opener) {
@@ -519,15 +522,17 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (which === 'exam') assessmentLaunch.current = opener ?? studyOptionsLaunch.current ?? assessmentLaunch.current;
     setTypeStudyEntry(null);
     setTypeStudyLesson(null);
+    setTypeStudyDetail(null);
     setTypeEntryFromHandoff(false);
     typeTrailLaunch.current = null;
     sfx.tap(); setUniversal(which);
   }
-  function openTypeTrail(lessonId, opener, section = typeTrail?.section, fromHandoff = false) {
+  function openTypeTrail(lessonId, opener, section = typeTrail?.section, fromHandoff = false, detail = null) {
     if (!section) return;
     typeTrailLaunch.current = opener;
     setTypeStudyEntry(section);
     setTypeStudyLesson(lessonId ?? null);
+    setTypeStudyDetail(detail);
     setTypeEntryFromHandoff(fromHandoff);
     sfx.tap();
     setUniversal('study');
@@ -792,7 +797,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         closeHub(); selectTrail(value); navigateTab('path', { top: true }); return;
       case 'typeLesson':
         if (!UNIVERSAL_LESSONS[action.section]?.lessons.some(lesson => lesson.id === value)) return;
-        closeHub(); openTypeTrail(value, currentTarget, action.section); return;
+        closeHub(); openTypeTrail(value, currentTarget, action.section, false, action.detail); return;
       case 'lesson':
         if (!CORE_PATH.some(ch => ch.id === value)) return;
         sfx.tap(); closeHub(); openPathLesson(value, currentTarget); return;
@@ -1035,7 +1040,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
-          else if (hit.kind === 'typeLesson') openTypeTrail(hit.id, searchLaunch.current, hit.section);
+          else if (hit.kind === 'typeLesson') openTypeTrail(hit.id, searchLaunch.current, hit.section, false, hit.detail);
           else if (hit.kind === 'ref') { gasDetailOpener.current = null; detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
           else if (hit.kind === 'reel') {
             reelSearchJump.current = hit.id;
@@ -1138,7 +1143,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           if (restorePath) requestAnimationFrame(() => pathAction.current?.focus({ preventScroll:true }));
         }}
         onResult={logQuickAnswer} />}
-      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson} readFirst={returnToTypeDrill.current}
+      {universal === 'study'  && <UniversalStudy T={T} sfx={sfx} lens={lens} initialSection={typeStudyEntry} initialLesson={typeStudyLesson} initialDetail={typeStudyDetail} readFirst={returnToTypeDrill.current}
         completed={typeCompleted} setCompleted={setTypeCompleted} onMiss={id => queueLearningMiss(typeRecallId(id))} returnFocusRef={typeEntryFromHandoff ? pathAction : typeTrailLaunch.current ? typeTrailLaunch : studyOptionsLaunch}
         onClose={closeTypeStudy} onPractice={openTypePractice}
         onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}

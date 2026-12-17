@@ -5,6 +5,8 @@ import { TYPE_ONE_CYLINDER_CUE } from './typeOneExamples.js';
 import { TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
 import { CHILLER_MOTHBALL_CUE } from './typeThreeGuides.js';
 
+import { TYPE_II_TANKS, SIGHT_GLASS_DETAIL, SIGHT_GLASS_TITLE, SIGHT_GLASS_CUE } from './typeTwoTanks.js';
+
 const concepts = {
   small: [['small appliance', 'factory sealed', 'hermetically sealed', 'dorm fridge'], 'Charge size alone does not qualify an appliance. It also has to be made, charged, and sealed at the factory.'],
   'small-recover': [['small appliance recovery', 'refrigerator recovery', 'passive recovery', 'system dependent recovery', '4 inches hg vacuum'], 'Distinguish what drives recovery from the target you need to verify. A recovery machine with its own pump does not depend on the appliance compressor.'],
@@ -27,6 +29,12 @@ const concepts = {
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
 const focusedConcepts = {
+  [TYPE_II_TANKS]: {
+    aliases: ['sight glass', 'sightglass', SIGHT_GLASS_TITLE],
+    answer: SIGHT_GLASS_CUE,
+    detail: SIGHT_GLASS_DETAIL,
+    title: SIGHT_GLASS_TITLE,
+  },
   'type3-purge': {
     aliases: ['mothball', 'mothballing', 'mothballing a chiller', 'pause the repair clock'],
     answer: CHILLER_MOTHBALL_CUE,
@@ -62,6 +70,6 @@ export function findTypeLessons(query, { browse = false } = {}) {
     const focus = focusedConcepts[item.id];
     const focusScore = focus ? Math.max(0, ...focus.aliases.map(alias => rank(normalize(alias)))) : 0;
     const score = Math.max(focusScore, ...item.aliases.map(rank));
-    return score ? [{ ...item, ...(focusScore === score && focus ? { answer: focus.answer, focused: true } : {}), score }] : [];
+    return score ? [{ ...item, ...(focusScore === score && focus ? { answer: focus.answer, focused: true, ...(focus.detail ? { detail: focus.detail, title: focus.title } : {}) } : {}), score }] : [];
   }).sort((a,b) => b.score - a.score);
 }

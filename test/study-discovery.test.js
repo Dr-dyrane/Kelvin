@@ -51,3 +51,17 @@ test('equipment phrasing reaches the same repair or chiller lesson through Ask a
     assert.equal(selectSearchHits('Exam Qs', question, true).some(hit => hit.kind === 'typeLesson'), false);
   }
 });
+
+test('sight-glass wording selects the existing worked example, not a different tank lesson', () => {
+  for (const phrase of ['Why are there bubbles in the sight glass?', 'sightglass', 'What do the bubbles mean?']) {
+    for (const scope of ['All', 'Chapters']) {
+      const hit = selectSearchHits(scope, phrase, true)[0];
+      assert.equal(hit.id, 'type2-components');
+      assert.equal(hit.detail, 'sight-glass');
+      assert.equal(hit.title, 'What do the bubbles mean?');
+    }
+    assert.equal(answerKelvinGuide(phrase).actions[0].detail, 'sight-glass');
+    assert.equal(selectSearchHits('Exam Qs', phrase, true).some(hit => hit.kind === 'typeLesson'), false);
+  }
+  assert.equal(answerKelvinGuide('Where is the suction accumulator?').actions[0].detail, undefined);
+});

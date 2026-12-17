@@ -118,7 +118,7 @@ export function selectSearchHits(searchScope, searchQ, human) {
     : [];
   const typeLessons = (searchScope === 'All' || searchScope === 'Chapters')
     ? findTypeLessons(q, { browse: true }).map(item => ({
-      kind: 'typeLesson', id: item.id, section: item.section, badge: item.section, title: item.title, sub: item.answer,
+      kind: 'typeLesson', id: item.id, section: item.section, badge: item.section, title: item.title, sub: item.answer, ...(item.detail ? { detail: item.detail } : {}),
     })) : [];
   return [...reels.filter(hit => hit.exact), ...typeLessons, ...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6), ...reels.filter(hit => !hit.exact)];
 }

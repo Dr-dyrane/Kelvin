@@ -123,7 +123,7 @@ export function answerKelvinGuide(question, context = {}) {
   const byNumber = direct && CHAPTERS.find(ch => ch.num === Number(direct[1]));
   const [specific] = findTypeLessons(raw);
   const typeAnswer = item => ({ kind:'lesson', title:item.title, body:item.answer,
-    source:`Kelvin · ${item.section} lesson`, actions:[{ ...a('typeLesson', `Open “${item.title}”`, 'chapter', item.id), section:item.section }], related });
+    source:`Kelvin · ${item.section} lesson`, actions:[{ ...a('typeLesson', `Open “${item.title}”`, 'chapter', item.id), section:item.section, ...(item.detail ? { detail:item.detail } : {}) }], related });
   if (!byNumber && specific?.focused) return typeAnswer(specific);
   // Only run a direct gas lookup for a refrigerant actually in Kelvin. Never
   // use a lookup to improvise operating pressures or service instructions.
