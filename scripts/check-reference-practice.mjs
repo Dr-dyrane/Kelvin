@@ -24,7 +24,10 @@ const major = process.env.KELVIN_REFERENCE_BATCH === '16';
 const classClues = process.env.KELVIN_REFERENCE_BATCH === '17';
 const typeIIClues = process.env.KELVIN_REFERENCE_BATCH === '18';
 const typeIIIClues = process.env.KELVIN_REFERENCE_BATCH === '19';
-const cases = typeIIIClues
+const typeIClues = process.env.KELVIN_REFERENCE_BATCH === '20';
+const cases = typeIClues
+  ? REFERENCE_TYPE_CASES.filter(q => q.id.startsWith('reference-i-clue-'))
+  : typeIIIClues
   ? REFERENCE_TYPE_CASES.filter(q => q.id.startsWith('reference-iii-clue-'))
   : typeIIClues
   ? ['bubble-liquid-line', 'pressure-clamp-pair', 'empty-receiver-liquid-return', 'verify-two-states', 'full-charge-mixed-methods']
@@ -64,7 +67,7 @@ const cases = typeIIIClues
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = typeIIClues || typeIIIClues
+const phrases = typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -102,7 +105,7 @@ const phrases = typeIIClues || typeIIIClues
 try {
   for (const width of [320,390]) {
     const small = width === 320;
-    if (typeIIIClues) assert.equal(cases.length,3);
+    if (typeIIIClues || typeIClues) assert.equal(cases.length,3);
     const context = await browser.newContext({ viewport:{width,height:small?640:830}, isMobile:true, hasTouch:true,
       colorScheme:small?'light':'dark', reducedMotion:small?'reduce':'no-preference' });
     const page = await context.newPage();
@@ -114,7 +117,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((major || typeIIIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -135,6 +138,28 @@ try {
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (typeIClues) {
+          await button(drills,'Review this lesson').press('Enter');
+          const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const reveal=button(lesson,i===2 ? 'Check the record' : 'Compare a working and stopped compressor');
+          const opener=button(lesson,'Recovery targets');
+          if (i===2) {
+            const worked=lesson.getByText(/It gives the recoverer’s name and address/);
+            if (!await worked.isVisible()) await reveal.tap();
+            await worked.waitFor();
+          } else {
+            await reveal.or(opener).first().waitFor();
+            if (await reveal.isVisible()) await reveal.tap();
+            await opener.press('Enter');
+            const targets=page.getByRole('dialog',{name:'Recovery targets',exact:true});
+            await targets.getByText(i===0 ? /not what the cylinder weighs in total/ : /0 psig is room pressure/).waitFor();
+            await button(targets,/^Close/).first().tap();
+          }
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        }
         if (typeIIIClues) {
           await button(drills,'Review this lesson').press('Enter');
           const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});

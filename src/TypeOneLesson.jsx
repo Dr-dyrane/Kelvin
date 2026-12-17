@@ -192,6 +192,8 @@ function RecoveryTargets({ T }) {
         <dd className="kelvin-identity-value kelvin-type-label tabular-nums">{value}</dd>
       </div>)}
     </dl>
+    <p className={`kelvin-type-body ${T.sub}`}>For the percentage method, use what the cylinder gained, not what the cylinder weighs in total. If it gains 9 oz from a full 10 oz charge, that’s 90% recovered.</p>
+    <p className={`kelvin-type-body ${T.sub}`}>On the vacuum method, 0 psig is room pressure. Look for 4 inches Hg vacuum, below room pressure.</p>
   </StudyDisclosure>;
 }
 

@@ -70,3 +70,7 @@ Five original Type II study cases distinguish bubble from dew for liquid subcool
 ## Type III clue-first batch
 
 Three original study cases compare purge run time to measured refrigerant loss, distinguish a brief recovery reading from the absolute pressure on recheck, and separate a pump run command from evidence of water flow. Each case links back to the worked lesson and a primary source. See [EPA Type III test topics](https://www.epa.gov/section608/test-topics#type3) for purging, pressure rechecks, and protection of tube water; see [40 CFR § 82.156](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156) for the standard low-pressure recovery endpoint. These are study scenarios, not scored or manufacturer service procedures.
+
+## Type I clue-first batch
+
+Three original study cases check net recovered mass against the starting charge, distinguish 0 psig from 4 inches Hg vacuum, and identify a missing address in a signed one-time disposal record. Sources: [40 CFR § 82.156](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156) and [EPA safe disposal requirements](https://www.epa.gov/section608/stationary-refrigeration-safe-disposal-requirements). Scored banks are unchanged.
