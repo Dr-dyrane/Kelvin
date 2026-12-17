@@ -208,8 +208,9 @@ export default function LessonModal({ ch, T, sfx, lens, setLens, draft, readFirs
   } : undefined;
 
   const comparing = guided && step === 0;
-  const next = <LessonFooter T={T} inline={comparing} onBack={back} disabled={!canNext} onClick={advance}>
-    <span>{nextMatch ? 'Next match' : showingKeypad ? 'Continue to exam check' : comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
+  const next = <LessonFooter T={T} inline={comparing} onBack={back} disabled={!canNext} onClick={advance}
+    data-classic-keypad-next={showingKeypad || undefined} aria-label={showingKeypad ? "Continue to exam check" : undefined}>
+    <span>{nextMatch ? 'Next match' : showingKeypad ? 'Exam' : comparing ? 'Spot the clue' : guided && step === 1 ? 'Try a new machine' : step < total - 1 ? 'Continue' : picked !== null && !correct ? 'Finish for now' : guided ? 'Finish mission' : 'Finish lesson'}</span>
     <NavigationGlyph direction={step < total - 1 || showingKeypad ? "next" : "done"} size={16} />
   </LessonFooter>;
   return (

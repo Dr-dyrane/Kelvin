@@ -623,7 +623,17 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
         await click(answer,lesson);await click(i===pairs.length-1?'Continue':'Next match',lesson);
       }
       await fit(lesson,'classic keypad');
-      assert(await aboveLessonFold(button('3',lesson)), 'the first keypad row is visible without scrolling');
+      if (textZoom <= 150) assert(await aboveLessonFold(button('3',lesson)), 'the first keypad row is visible without scrolling');
+      else {
+        const prompt = lesson.getByRole('heading', {name: /top number|highest pressure|red dial/i}).last();
+        assert(await aboveLessonFold(prompt), 'the keypad prompt stays fully readable above the footer at 200%');
+        const keypad = button('3',lesson);
+        await keypad.scrollIntoViewIfNeeded();
+        assert(await keypad.evaluate(el => {
+          const b = el.getBoundingClientRect();
+          return b.width >= 44 && b.height >= 44 && el.contains(document.elementFromPoint(b.left + b.width/2, b.top + b.height/2));
+        }), 'the keypad is reachable by scrolling without shrinking buttons');
+      }
       await click('Hint',lesson);
       assert.equal(await button('Hide hint',lesson).getAttribute('aria-expanded'),'true');
       await click('Hide hint',lesson);
@@ -641,7 +651,15 @@ for (const width of only ? [Number(process.env.KELVIN_DEEP_WIDTH ?? 320)] : [320
       await click('Continue to exam check',lesson);
       const choices=lesson.getByRole('group',{name:'Answer choices'});
       await choices.getByRole('button').first().waitFor();
-      assert(await aboveLessonFold(choices.getByRole('button').first()),'the first exam choice is visible without scrolling');
+      const firstChoice = choices.getByRole('button').first();
+      if (textZoom <= 150) assert(await aboveLessonFold(firstChoice),'the first exam choice is visible without scrolling');
+      else {
+        await firstChoice.scrollIntoViewIfNeeded();
+        assert(await firstChoice.evaluate(el => {
+          const b = el.getBoundingClientRect();
+          return b.height >= 44 && el.contains(document.elementFromPoint(b.left + b.width/2, b.top + b.height/2));
+        }), 'the first exam choice remains reachable with a full touch target');
+      }
       const confidence=lesson.getByRole('group',{name:'Answer confidence'});
       await click('Guessing',confidence);
       const answer=button(CHAPTERS[n-1].qOpts[0],lesson);

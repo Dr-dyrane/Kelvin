@@ -478,6 +478,12 @@
     min-block-size: 44px;
     padding: .375rem 1rem;
   }
+  @media (max-width: 480px) {
+    .kelvin-lesson-next[data-classic-keypad-next] {
+      padding-inline: 8px;
+      gap: 6px;
+    }
+  }
   /* A brief reading ends with an inline action. Multi-step exercises still
      reserve their own safe-area footer outside the scroll port. */
   .kelvin-type-completion { padding-block: var(--kelvin-gap-context) var(--kelvin-gap-related); }
