@@ -1,3 +1,4 @@
+import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { WORKSHEET_REEL_IDS, worksheetReelEntry } from './worksheetReelIds.js';
 import AnswerChoice, { answerOutcome, answerFeedbackSurface } from './AnswerChoice.jsx';
 import { typeReviewTarget } from './typeReviewTargets.js';
@@ -789,6 +790,9 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       case 'trail':
         if (!STUDY_TRAILS.some(([id]) => id === value)) return;
         closeHub(); selectTrail(value); navigateTab('path', { top: true }); return;
+      case 'typeLesson':
+        if (!UNIVERSAL_LESSONS[action.section]?.lessons.some(lesson => lesson.id === value)) return;
+        closeHub(); openTypeTrail(value, currentTarget, action.section); return;
       case 'lesson':
         if (!CORE_PATH.some(ch => ch.id === value)) return;
         sfx.tap(); closeHub(); openPathLesson(value, currentTarget); return;
@@ -1025,10 +1029,13 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
 
       <SearchSheet returnFocusRef={searchLaunch} open={searchOpen} onClose={() => setSearchOpen(false)}
         T={T} sfx={sfx} query={searchQ} setQuery={setSearchQ} scope={searchScope} setScope={setSearchScope} hits={searchHits} human={human}
+        onAsk={() => { setSearchOpen(false); openKelvinGuide({ currentTarget: searchLaunch.current }); }}
+        onBrowse={() => { setSearchOpen(false); navigateTab('path', { top:true }); }}
         onChoose={(hit) => {
           sfx.tap();
           setSearchOpen(false);
           if (hit.kind === 'ch') openPathLesson(hit.id, searchLaunch.current);
+          else if (hit.kind === 'typeLesson') openTypeTrail(hit.id, searchLaunch.current, hit.section);
           else if (hit.kind === 'ref') { gasDetailOpener.current = null; detailFromSearch.current = hit.ref.ref; navigateTab('chart', { top: true }); setDetailRef(hit.ref); }
           else if (hit.kind === 'reel') {
             reelSearchJump.current = hit.id;

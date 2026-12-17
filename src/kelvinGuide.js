@@ -1,3 +1,4 @@
+import { findTypeLessons } from './studyDiscovery.js';
 import { CHAPTERS } from './syllabus.js';
 import { HUMAN_CHAPTERS } from './humanPractice.js';
 import { LESSON_WORDS } from './humanLessons.js';
@@ -137,6 +138,12 @@ export function answerKelvinGuide(question, context = {}) {
     .sort((x,y)=>y.score-x.score)[0];
   const byTopic = CHAPTERS.map(ch=>({ch,score:aliasHits(q,[HUMAN_CHAPTERS[ch.num-1],...(topicAliases[ch.num] ?? [])])}))
     .sort((x,y)=>y.score-x.score)[0];
+  const [specific] = findTypeLessons(raw);
+  const hasTrack = /\btype (i{1,3}|[123]|one|two|three)\b/.test(q);
+  if (!byNumber && specific && (hasTrack || !option.score && !vocab.score && !byTopic.score)) {
+    return { kind:'lesson', title:specific.title, body:specific.answer,
+      source:`Kelvin · ${specific.section} lesson`, actions:[{ ...a('typeLesson', `Open “${specific.title}”`, 'chapter', specific.id), section:specific.section }], related };
+  }
   const about = /\b(what (is|are|does)|define|mean|explain)\b/.test(q);
   const wantsTool = /\b(how (do|can|should) i (use|read|open)|how to (use|read|open)|where (is|are)|open|find)\b/.test(q);
   if (!byNumber && (!wantsTool || !option.score) && vocab.score && (vocab.score >= option.score || about && vocab.score > 3 && ['pt','exam','type1','type2','type3'].indexOf(option.row[0])===-1 && option.score < 7)) {

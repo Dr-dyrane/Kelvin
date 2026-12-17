@@ -45,7 +45,7 @@ function useSearchViewport(open) {
   return open ? viewport : null;
 }
 
-export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, human = true, returnFocusRef }) {
+export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, onAsk, onBrowse, human = true, returnFocusRef }) {
   const viewportStyle = useSearchViewport(open);
   const inputRef = useRef(null);
   function resetLookup() {
@@ -92,6 +92,10 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
       }>
       <p className="sr-only" role="status">{hits.length} {hits.length === 1 ? 'result' : 'results'}</p>
       <PhasePane phase={scope} fadeOnly>
+        {!query.trim() && scope === 'All' && <div className="kelvin-identity-group kelvin-sheet-directory mb-3" role="group" aria-label="Other ways to learn">
+          <IdentityRow T={T} identity="kelvinCoach" title="Ask Kelvin" compact onClick={() => { inputRef.current?.blur(); onAsk(); }} />
+          <IdentityRow T={T} identity="chapter" title="Browse lessons on Path" compact onClick={() => { inputRef.current?.blur(); onBrowse(); }} />
+        </div>}
         {hits.length > 0 ? (
           <ul aria-label="Search results" className="kelvin-identity-group kelvin-sheet-directory">
             {hits.map((hit, index) => (
@@ -107,7 +111,9 @@ export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, sc
             <h2 className="kelvin-type-headline">No matches</h2>
             <button type="button" onClick={resetLookup}
               className={`kelvin-choice-press kelvin-type-label w-fit min-h-[44px] rounded-full px-[6px] ${T.chip}`}>Reset</button>
-            <p className={`kelvin-type-callout ${T.sub}`}>Try a shorter search or another category.</p>
+            <p className={`kelvin-type-callout ${T.sub}`}>Try a topic like “purge unit” or choose another category.</p>
+            <button type="button" className={`kelvin-choice-press kelvin-type-label min-h-11 w-fit rounded-full px-2 ${T.chip}`}
+              onClick={() => { inputRef.current?.blur(); onAsk(); }}>Ask Kelvin</button>
           </div>
         )}
       </PhasePane>

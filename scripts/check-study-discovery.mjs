@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+const { chromium } = await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
+const executablePath=process.env.KELVIN_BROWSER_EXECUTABLE;
+const browser=await chromium.launch(executablePath?{executablePath,args:['--no-sandbox']}: {});
+const origin=process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
+try {
+  for(const width of [320,390]){
+    const context=await browser.newContext({viewport:{width,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    try {
+      const page=await context.newPage();
+      page.setDefaultTimeout(7000);
+      const errors=[]; page.on('pageerror', e=>errors.push(e.message));
+      const b=(scope,name)=>scope.getByRole('button',{name,exact:typeof name==='string'});
+      const search=page.getByRole('dialog',{name:'Search Kelvin',exact:true});
+      const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+      const searchButton=b(page,'Search Kelvin');
+      const heading=lesson.getByRole('heading',{name:'A leak can pull air in',exact:true});
+      await page.goto(origin);
+      await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+      if(width===320){await context.setOffline(true);await page.reload();}
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${width===320?'font-size:200% !important;':''}}`});
+      await searchButton.tap();
+      await search.getByRole('searchbox').fill('How does a purge unit work?');
+      await b(search,/^A leak can pull air in/).tap();
+      await heading.waitFor();
+      await b(lesson,/^Close/).first().tap();
+      await lesson.waitFor({state:'hidden'});
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Search Kelvin');
+      await searchButton.tap();
+      if(await b(search,'Clear search').isVisible()) await b(search,'Clear search').tap();
+      await b(search,'Ask Kelvin').tap();
+      const form=page.getByRole('textbox',{name:'Ask Kelvin'});
+      await form.fill('How does a purge unit work?');
+      await b(page,'Ask question').tap();
+      await page.getByText(/frequent purging doesn’t locate a leak/i).waitFor();
+      await b(page,/^Open “A leak can pull air in”/).tap();
+      await heading.waitFor();
+      await b(lesson,/^Close/).first().tap();
+      await lesson.waitFor({state:'hidden'});
+      await searchButton.tap();
+      if(await b(search,'Clear search').isVisible()) await b(search,'Clear search').tap();
+      await b(search,'Browse lessons on Path').tap();
+      await search.waitFor({state:'hidden'});
+      await b(page.getByRole('navigation',{name:'Kelvin tabs'}),'Path').waitFor();
+      assert.deepEqual(errors,[]);
+      console.log(`PASS ${width}px: Search and Ask open the same lesson; Browse returns to Path`);
+    } finally {await context.close();}
+  }
+} finally {await browser.close();}

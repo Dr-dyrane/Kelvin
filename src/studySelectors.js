@@ -11,6 +11,7 @@ import { matchesRefrigerantQuery, normalizeRefrigerantQuery, REFRIGERANTS } from
 import { HUMAN_BEATS, LESSON_WORDS } from './humanLessons.js';
 import { HUMAN_CHAPTERS } from './humanPractice.js';
 import { STUDY_NOTES } from './studySupplements.js';
+import { findTypeLessons } from './studyDiscovery.js';
 import { lessonStatus, readyForReview } from './lessonProgress.js';
 
 export const STUDY_UNITS = ['u1', 'u2', 'u3', 'u4', 'u5'].map((uId) => {
@@ -115,5 +116,9 @@ export function selectSearchHits(searchScope, searchQ, human) {
       return [{ exact, kind: 'reel', id: beat.id, title: human ? beat.sTitle : beat.eTitle, badge: 'Reel', sub: `Chapter ${beat.num}` }];
     }).sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 4)
     : [];
-  return [...reels.filter(hit => hit.exact), ...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6), ...reels.filter(hit => !hit.exact)];
+  const typeLessons = (searchScope === 'All' || searchScope === 'Chapters')
+    ? findTypeLessons(q, { browse: true }).map(item => ({
+      kind: 'typeLesson', id: item.id, section: item.section, badge: item.section, title: item.title, sub: item.answer,
+    })) : [];
+  return [...reels.filter(hit => hit.exact), ...typeLessons, ...chs.slice(0, 6), ...gases.slice(0, 6), ...qs.slice(0, 6), ...reels.filter(hit => !hit.exact)];
 }

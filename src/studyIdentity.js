@@ -93,5 +93,5 @@ export const SAFETY_CLASSES = Object.freeze({
 export const PRESSURE_BANDS = Object.freeze({ Low: 1, Medium: 2, High: 3, 'Very High': 4 });
 
 export const refrigerantIdentity = family => (Object.hasOwn(FAMILIES, family) ? FAMILIES[family] : 'refrigerant');
-export const searchIdentity = hit => hit.kind === 'ch' ? 'chapter' : hit.kind === 'ref' ? refrigerantIdentity(hit.ref.family) : hit.kind === 'reel' ? 'reelCollection' : 'question';
+export const searchIdentity = hit => hit.kind === 'ch' || hit.kind === 'typeLesson' ? 'chapter' : hit.kind === 'ref' ? refrigerantIdentity(hit.ref.family) : hit.kind === 'reel' ? 'reelCollection' : 'question';
 export const safetyClass = code => SAFETY_CLASSES[code.slice(1)];
