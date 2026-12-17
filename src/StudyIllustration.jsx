@@ -75,21 +75,22 @@ function ChemistryCluster({ x, y, atoms }) {
 
 function PressureLookup({ compact }) {
   const sample = TP_ROWS.find(([fahrenheit]) => fahrenheit === 45);
-  return <>
-    <rect x="21" y="14" width="214" height="70" rx="13" stroke={neutral} opacity=".35" />
-    <path d="M25 37h206M25 62h206M87 18v17m0 29v16m65-62v17m0 29v16" opacity=".22" />
-    <path d="M156 18h66q9 0 9 9v8h-75Zm0 46h75v7q0 9-9 9h-66Z" fill={purple} fillOpacity=".15" stroke="none" />
-    <rect x="25" y="40" width="206" height="19" rx="5" fill="var(--kelvin-amber-solid)" stroke="none" />
-    <path d="M156 49.5h-49" stroke="var(--kelvin-amber-solid-ink)" strokeWidth="2" />
-    <Arrow x={107} y={49.5} turn={180} color="var(--kelvin-amber-solid-ink)" />
+  return <g data-pressure-lookup-preview="">
+    <g data-reel-object="">
+      <rect x="36" y="14" width="184" height="70" rx="13" stroke={neutral} strokeWidth="1.5" opacity=".43" />
+      <path d="M40 37h176M40 62h176M95 18v17m0 29v16m64-62v17m0 29v16" opacity=".24" strokeWidth="1.3" />
+      <path d="M162 18h44q10 0 10 9v8h-54Zm0 46h54v7q0 9-10 9h-44Z" fill={purple} fillOpacity=".15" stroke="none" />
+      <rect x="40" y="40" width="176" height="19" rx="5" fill="var(--kelvin-amber-solid)" stroke="none" />
+      <path d="M152 49.5h-46m10-5-10 5 10 5" stroke="var(--kelvin-amber-solid-ink)" strokeWidth="1.8" />
+    </g>
     {!compact && <>
-      <VignetteLabel x={55} y={31} small>Temp.</VignetteLabel>
-      <VignetteLabel x={193} y={31} small>R-32</VignetteLabel>
-      <VignetteLabel x={55} y={55} color="var(--kelvin-amber-solid-ink)">{sample[0]}°F</VignetteLabel>
-      <VignetteLabel x={194} y={55} color="var(--kelvin-amber-solid-ink)">{sample[3]}</VignetteLabel>
-      <VignetteLabel x={193} y={76} small>psig</VignetteLabel>
+      <VignetteLabel x={65} y={31} small>Temp.</VignetteLabel>
+      <VignetteLabel x={190} y={31} small>R-32</VignetteLabel>
+      <VignetteLabel x={65} y={55} color="var(--kelvin-amber-solid-ink)">{sample[0]}°F</VignetteLabel>
+      <VignetteLabel x={190} y={55} color="var(--kelvin-amber-solid-ink)">{sample[3]}</VignetteLabel>
+      <VignetteLabel x={190} y={76} small>psig</VignetteLabel>
     </>}
-  </>;
+  </g>;
 }
 
 // One thumbnail of the Core clockwise circuit, with equal side gutters
@@ -140,18 +141,20 @@ function CoolingLoopPreview() {
 // continuous liquid band, so the outlet cannot read as all vapor.
 function MeteringPreview() {
   return <g aria-hidden="true" data-metering-preview="">
-    <text x="128" y="17" textAnchor="middle" fill={neutral} stroke="none" fontSize="13" fontWeight="650">Metering device</text>
-    <path d="M128 23v11" stroke={neutral} strokeWidth="1.4" opacity=".7" />
-    <path d="M22 39h192v24H22z" fill={cool} fillOpacity=".08" stroke="none" />
-    <path d="M22 41h103v20H22z" fill={gold} fillOpacity=".27" stroke="none" />
-    <path d="M132 55h82v6H132z" fill={green} fillOpacity=".44" stroke="none" />
-    <path d="M22 39h192m0 24H22" stroke={neutral} strokeWidth="1.7" strokeOpacity=".6" />
-    <path d="M117 37v28l22-28v28z" fill="var(--kelvin-inset)" stroke={neutral} strokeWidth="2" />
-    <path d="M50 51h38m-6-5 6 5-6 5" stroke={gold} strokeWidth="2" />
-    <path d="M172 56h25m-6-5 6 5-6 5" stroke={green} strokeWidth="2" />
-    <g stroke={green} fill={green} fillOpacity=".13" strokeWidth="1.7" data-vapor-bubbles="">
-      <circle cx="154" cy="48" r="3.3" /><circle cx="172" cy="46" r="4.5" />
-      <circle cx="187" cy="45" r="3" /><circle cx="206" cy="49" r="5" />
+    <text x="128" y="17" textAnchor="middle" fill={neutral} stroke="none" fontSize="12" fontWeight="600">Metering device</text>
+    <g data-reel-object="">
+      <path d="M128 23v11" stroke={neutral} strokeWidth="1.4" opacity=".7" />
+      <path d="M36 39h184v24H36z" fill={cool} fillOpacity=".08" stroke="none" />
+      <path d="M36 41h89v20H36z" fill={gold} fillOpacity=".27" stroke="none" />
+      <path d="M132 55h88v6h-88z" fill={green} fillOpacity=".44" stroke="none" />
+      <path d="M36 39h184m0 24H36" stroke={neutral} strokeWidth="1.7" strokeOpacity=".6" />
+      <path d="M117 37v28l22-28v28z" fill="var(--kelvin-inset)" stroke={neutral} strokeWidth="2" />
+      <path d="M54 51h38m-6-5 6 5-6 5" stroke={gold} strokeWidth="2" />
+      <path d="M174 56h32m-6-5 6 5-6 5" stroke={green} strokeWidth="2" />
+      <g stroke={green} fill={green} fillOpacity=".13" strokeWidth="1.7" data-vapor-bubbles="">
+        <circle cx="154" cy="48" r="3.3" /><circle cx="174" cy="46" r="4.5" />
+        <circle cx="192" cy="45" r="3" /><circle cx="210" cy="49" r="5" />
+      </g>
     </g>
     <g fill={neutral} stroke="none" textAnchor="middle" fontSize="13" fontWeight="650">
       <text x="66" y="79">Liquid</text>
@@ -200,7 +203,7 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend']);
+const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
@@ -1015,7 +1018,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
       aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
       {!decorative && <title id={titleId}>{description}</title>}
-      {!COMPARISON_KINDS.has(kind) && <><defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
+      {!UNFRAMED_KINDS.has(kind) && <><defs><radialGradient id={titleId + '-light'} cy=".26" r=".78">
         <stop className="kelvin-vignette-light" stopColor={tone} stopOpacity=".16" />
         <stop offset="1" stopColor={tone} stopOpacity="0" />
       </radialGradient></defs>
