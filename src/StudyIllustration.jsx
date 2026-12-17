@@ -200,15 +200,15 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle']);
-function ComparisonDrawing({ marker, labels, children, captionY = 80 }) {
+const COMPARISON_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend']);
+function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
-    <path d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />
+    {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
     <g data-reel-object="">{children}</g>
-    {labels.map(([title, detail, secondLine], index) => <g key={title} data-comparison-caption=""
+    {labels.map(([title, detail, secondLine, detailSecondLine], index) => <g key={title} data-comparison-caption=""
       fill={neutral} stroke="none" textAnchor="middle">
       <text x={COMPARISON_X[index]} y={captionY} fontSize="10.5" fontWeight="560">{secondLine ? <><tspan x={COMPARISON_X[index]}>{title}{' '}</tspan><tspan x={COMPARISON_X[index]} dy="10">{secondLine}</tspan></> : title}</text>
-      <text x={COMPARISON_X[index]} y={captionY + (secondLine ? 24 : 14)} fontSize="9.5" fontWeight="460">{detail}</text>
+      <text x={COMPARISON_X[index]} y={captionY + (secondLine ? 24 : 14)} fontSize="9.5" fontWeight="460">{detailSecondLine ? <><tspan x={COMPARISON_X[index]}>{detail}{' '}</tspan><tspan x={COMPARISON_X[index]} dy="10">{detailSecondLine}</tspan></> : detail}</text>
     </g>)}
   </g>;
 }
@@ -309,28 +309,19 @@ function ClimateEffectsPreview() {
 }
 
 function SafetyCodePreview() {
-  return <g aria-hidden="true" data-safety-code-preview="">
-    <path d="M126 16v50" stroke={neutral} strokeWidth="1.4" strokeDasharray="3 5" strokeOpacity=".32" />
-    <rect x="25" y="14" width="78" height="49" rx="15" fill={cool} fillOpacity=".13" stroke={cool} strokeOpacity=".55" strokeWidth="1.5" />
-    <rect x="137" y="14" width="78" height="49" rx="15" fill={warm} fillOpacity=".1" stroke={warm} strokeOpacity=".58" strokeWidth="1.5" />
-    <path d="m75 28 10-4 10 4v9c0 6-4 10-10 14-6-4-10-8-10-14Z" stroke={cool} strokeWidth="1.6" fill={cool} fillOpacity=".1" />
-    <path d="M85 32v10m-5-5h10" stroke={cool} strokeWidth="1.6" />
-    <Flame x={198} y={38} size={.72} />
-    <g textAnchor="middle" stroke="none" fill={neutral}>
-      <g fontSize="23" fontWeight="700">
-        <text x="48" y="47">A</text>
-        <text x="163" y="47">2L</text>
-      </g>
-      <g fontSize="11.7" fontWeight="650">
-        <text x="64" y="79">Toxicity</text>
-        <text x="174" y="79">Flammability</text>
-      </g>
-      <g fontSize="10.2" opacity=".88">
-        <text x="64" y="93">Lower toxicity</text>
-        <text x="174" y="93">Slow flame spread</text>
-      </g>
+  const [left, right] = COMPARISON_X;
+  return <ComparisonDrawing marker="data-safety-code-preview" captionY={76}
+    labels={[[ 'Toxicity', 'Lower toxicity' ], [ 'Flammability', 'Slow flame', null, 'spread' ]]}>
+    <rect x={left - 39} y="14" width="78" height="49" rx="15" fill={cool} fillOpacity=".13" stroke={cool} strokeOpacity=".55" strokeWidth="1.5" />
+    <rect x={right - 39} y="14" width="78" height="49" rx="15" fill={warm} fillOpacity=".1" stroke={warm} strokeOpacity=".58" strokeWidth="1.5" />
+    <path d="m75 28 10-4 10 4v9c0 6-4 10-10 14-6-4-10-8-10-14Z" transform={`translate(${left - 64} 0)`} stroke={cool} strokeWidth="1.6" fill={cool} fillOpacity=".1" />
+    <path d="M85 32v10m-5-5h10" transform={`translate(${left - 64} 0)`} stroke={cool} strokeWidth="1.6" />
+    <Flame x={right + 21} y={38} size={.72} />
+    <g textAnchor="middle" stroke="none" fill={neutral} fontSize="23" fontWeight="700">
+      <text x={left - 16} y="47">A</text>
+      <text x={right - 13} y="47">2L</text>
     </g>
-  </g>;
+  </ComparisonDrawing>;
 }
 
 function RefrigerantSourcePreview() {
@@ -389,31 +380,27 @@ function ConvectionPreview() {
 
 function BlendGlidePreview() {
   const gradient = useId();
-  return <g aria-hidden="true" data-blend-glide-preview="">
-    <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="65" y1="60" x2="174" y2="60"><stop offset="0%" stopColor={cool} /><stop offset="100%" stopColor={purple} /></linearGradient></defs>
-    <path d="M65 60h109" stroke={`url(#${gradient})`} strokeWidth="4" />
-    <path d="M65 52v16m109-16v16" stroke={neutral} strokeWidth="1.4" opacity=".62" />
-    <circle cx="65" cy="60" r="3.5" fill={cool} stroke="none" />
-    <circle cx="174" cy="60" r="3.5" fill={purple} stroke="none" />
-    <g fill={cool} fillOpacity=".16" stroke={cool} strokeWidth="1.45">
+  const [left, right] = COMPARISON_X;
+  return <ComparisonDrawing marker="data-blend-glide-preview" captionY={82} divider={false}
+    labels={[[ 'Bubble point', 'First bubble' ], [ 'Dew point', 'Last drop boils off' ]]}>
+    <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1={left} y1="60" x2={right} y2="60">
+      <stop offset="0%" stopColor={cool} /><stop offset="100%" stopColor={purple} />
+    </linearGradient></defs>
+    <path d={`M${left} 60H${right}`} stroke={`url(#${gradient})`} strokeWidth="4" />
+    <path d={`M${left} 52v16M${right} 52v16`} stroke={neutral} strokeWidth="1.4" opacity=".62" />
+    <circle cx={left} cy="60" r="3.5" fill={cool} stroke="none" />
+    <circle cx={right} cy="60" r="3.5" fill={purple} stroke="none" />
+    <g transform={`translate(${left - 63} 0)`} fill={cool} fillOpacity=".16" stroke={cool} strokeWidth="1.45">
       <path d="M49 29v14q0 4 4 4h19q4 0 4-4V29" strokeOpacity=".72" />
       <path d="M49 38q7-2 14 0t13 0" fill="none" />
       <circle cx="63" cy="41" r="2.1" fill={neutral} stroke="none" fillOpacity=".8" />
     </g>
-    <Drop x={174} y={37} color={purple} size={.66} />
+    <Drop x={right} y={37} color={purple} size={.66} />
     <g textAnchor="middle" stroke="none" fill={neutral}>
-      <text x="119.5" y="15" fontSize="11.4" fontWeight="650">At the same pressure</text>
-      <text x="122" y="46" fontSize="10.2" opacity=".88">Temperature glide</text>
-      <g fontSize="11.6" fontWeight="650">
-        <text x="65" y="82">Bubble point</text>
-        <text x="174" y="82">Dew point</text>
-      </g>
-      <g fontSize="10.2" opacity=".88">
-        <text x="65" y="96">First bubble</text>
-        <text x="174" y="96">Last drop boils off</text>
-      </g>
+      <text x="128" y="15" fontSize="11.4" fontWeight="560">At the same pressure</text>
+      <text x="128" y="51" fontSize="10.2" fontWeight="460">Temperature glide</text>
     </g>
-  </g>;
+  </ComparisonDrawing>;
 }
 
 function BlendColumnPreview() {
@@ -1023,7 +1010,7 @@ export default function StudyIllustration({ id, chapter, compact = false, decora
   if (kind === 'stripe') return <ServiceMarkArtwork step={0} vignette compact={compact} dark={dark} contrast={contrast} decorative={decorative} />;
   if (kind === 'recoveryLabel') return <RecoveryStudyArtwork step={1} machineOnly reel={reel} dark={dark} contrast={contrast} decorative={decorative} />;
   return (
-    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox={kind === 'cycle' || kind === 'climate' ? '0 -4 256 108' : '0 -4 256 104'}
+    <svg className={`kelvin-scroll-ink kelvin-study-vignette ${compact ? 'kelvin-study-vignette--compact' : ''}`} viewBox={kind === 'cycle' || kind === 'climate' || kind === 'hazards' ? '0 -4 256 108' : '0 -4 256 104'}
       role={decorative ? undefined : 'img'} aria-labelledby={decorative ? undefined : titleId}
       aria-hidden={decorative || undefined} focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5"
       strokeLinecap="round" strokeLinejoin="round">
