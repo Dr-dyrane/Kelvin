@@ -10,7 +10,7 @@ Use physical PDF page, printed page, nonblank `pdftotext -layout` line numbers o
 | --- | --- | --- |
 | 6 L1, L36 | Running furniture | Reference-only; no lesson needed. |
 | 6 L2 / Fig. 1 | Loop, direction, pressure-side boundaries, heat in/out | Refrigeration Basics → Cycle and Sides; Lab → How cooling works (`CycleStage`). |
-| 6 Fig. 1 accessory labels | Receiver, sight glass, accumulator | Core Chapter 5 and individual Type II explanations. **Discovery gap:** the simplified Basics loop does not point directly to all three optional follow-ons. |
+| 6 Fig. 1 accessory labels | Receiver, sight glass, accumulator | Basics → first cooling model → Optional parts of the cooling loop. The receiver and accumulator reuse established Type II pipe routes and cutaways; the sight glass opens the same interactive worked example as Type II. This optional view does not advance Basics or modify the Type II trail. Also taught in Core Chapter 5 and Type II. |
 | 6 L3–6 | Compression, inlet and outlet states | Cycle → Compressor. |
 | 6 L6–9 | Desuperheat, condensation, subcooling, high-side liquid | Cycle → Condenser. |
 | 6 L9–12 | Metering pressure drop, flash vapor, evaporator feed | Cycle → Metering device. |

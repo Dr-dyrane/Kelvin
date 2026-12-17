@@ -9,6 +9,7 @@ import LearningStepList from './LearningStepList.jsx';
 import { useIso } from './appHooks.js';
 import { CoolingCapacityExample, HeatAndRefrigeration, HeatClassReference, HeatWorkedExample, RefrigerationFoundation } from './RefrigerationFoundations.jsx';
 import RefrigerationVisual from './RefrigerationVisual.jsx';
+import BasicsLoopAccessories from './BasicsLoopAccessories.jsx';
 import { ChartSourceCue, GaugeOrClamp, PressureBoundaries, RecoveryOrDrying, WorkedSubcooling, WorkedSuperheat } from './BasicsConcepts.jsx';
 import { HEAT_LEARNING, lastHeatPage, restoreHeatPage } from './heatLearning.js';
 import { advanceBasics, BASICS_FOCUS, BASICS_ROUTE as ROUTE, BASICS_TITLE, firstBasicsMiss, nextBasicsIndex } from './refrigerationBasics.js';
@@ -204,6 +205,7 @@ export default function RefrigerationBasics({ T, lens, sfx, onClose, returnFocus
             {showCoolingModel && <>
               <p className={`kelvin-type-callout ${T.sub}`}>{lens === 'exam' ? topic.note : topic.learnNote ?? topic.note}</p>
               <RefrigerationFoundation T={T} topic="transfer" />
+              <BasicsLoopAccessories T={T} />
             </>}
             {heat && heatSection.id === 'change' && <HeatAndRefrigeration T={T} sfx={sfx} heading={false} />}
             {heat && heatSection.id === 'math' && <HeatWorkedExample T={T} />}
