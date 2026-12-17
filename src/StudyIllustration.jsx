@@ -768,6 +768,35 @@ function CheckInPreview() {
   </g>;
 }
 
+function RecyclingPreview() {
+  return <g data-recycling-preview="" aria-hidden="true">
+    <g transform="translate(53 42)" stroke={cool}>
+      <rect data-recycling-panel="" x="-25" y="-25" width="50" height="50" rx="12" fill={cool} fillOpacity=".10"/>
+      <path d="M-11-15h22v24l-6 6H-5l-6-6Z" fill={cool} fillOpacity=".14" strokeWidth="1.8"/>
+      <path d="M-10 4H10v5l-5 5H-5l-5-5Z" fill={gold} fillOpacity=".47" stroke="none"/>
+      <path d="M-10 4H10" stroke={gold} strokeWidth="1.8"/>
+      <path d="M-4-8h8" opacity=".6" strokeWidth="1.5"/>
+    </g>
+    <g transform="translate(128 42)" stroke={cool}>
+      <rect data-recycling-panel="" x="-25" y="-25" width="50" height="50" rx="12" fill={cool} fillOpacity=".10"/>
+      <rect x="-15" y="-8" width="30" height="16" rx="7" fill={cool} fillOpacity=".16" strokeWidth="1.8"/>
+      <path d="M-20 0h5m30 0h5M-6-4l3 8m1-8 3 8m1-8 3 8" strokeWidth="1.55"/>
+    </g>
+    <g transform="translate(203 42)" stroke={green}>
+      <rect data-recycling-panel="" x="-25" y="-25" width="50" height="50" rx="12" fill={green} fillOpacity=".12"/>
+      <circle cy="-7" r="5" fill={green} fillOpacity=".12" strokeWidth="1.8"/>
+      <path d="M-11 12V9a11 11 0 0 1 22 0v3Z" fill={green} fillOpacity=".12" strokeWidth="1.8"/>
+    </g>
+    <path d="M83 42h15m-5-4 5 4-5 4m65-4h15m-5-4 5 4-5 4" stroke={neutral} strokeOpacity=".64" strokeWidth="1.65"/>
+    <VignetteLabel x={53} y={78} small>Remove</VignetteLabel>
+    <VignetteLabel x={53} y={94} small>oil</VignetteLabel>
+    <VignetteLabel x={128} y={78} small>Filter</VignetteLabel>
+    <VignetteLabel x={128} y={94} small>&amp; dry</VignetteLabel>
+    <VignetteLabel x={203} y={78} small>Same</VignetteLabel>
+    <VignetteLabel x={203} y={94} small>owner</VignetteLabel>
+  </g>;
+}
+
 function ReclaimVerificationPreview() {
   return <g data-reclaim-verification="" aria-hidden="true">
     <g transform="translate(76 43)" stroke={cool}>
@@ -1021,7 +1050,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'vent': return <VentingMixPreview />;
     case 'disposalRecord': return <DisposalRecordPreview />;
     case 'receipt': return <><path d="M75 12h65v70l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-9 5Z" stroke={green} fill={green} fillOpacity=".08"/><path d="M88 29h38M88 41h38M88 53h24" opacity=".65"/><path d="m160 48 12 12 24-27" stroke={green}/></>;
-    case 'recycle': return <><Drop x={54} y={37} color={warm} size={.72}/><Drop x={75} y={60} color={gold} size={.55}/><Arrow x={99} y={48} color={green}/><path d="M111 22h53l-20 30v24h-13V52Z" stroke={cool}/><path d="M115 37h45" stroke={cool} opacity=".5"/><Arrow x={185} y={48} color={green}/><Drop x={204} y={48} color={cool} size={.8}/></>;
+    case 'recycle': return <RecyclingPreview />;
     case 'reclaim': return <ReclaimVerificationPreview />;
     case 'odp':
     case 'gwp': return <>

@@ -124,3 +124,16 @@
 
 .kelvin-story-ring > .kelvin-identity-orb { inline-size: 100%; block-size: 100%; }
 .kelvin-story-ring > .kelvin-identity-orb svg { inline-size: 1.25rem; block-size: 1.25rem; }
+
+/* Keep the illustration viewport usable when text grows on a narrow phone.
+   Icon-only controls keep their full touch target without scaling with text. */
+@media (max-width: 375px) {
+  .kelvin-story {
+    padding-inline: calc(16px + var(--safe-left)) calc(16px + var(--safe-right));
+    gap: 12px;
+  }
+  .kelvin-story-toolbar, .kelvin-story-footer { gap: 8px; }
+  .kelvin-story-control { min-height: 44px; padding-block: 6px; padding-inline: 10px; }
+  .kelvin-story-orb { flex-basis: 44px; padding-inline: 0; }
+  .kelvin-story-open { text-wrap: balance; }
+}

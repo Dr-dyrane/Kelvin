@@ -419,3 +419,21 @@ Same owner or someone new? Reel. [EPA’s definition of reclamation](https://www
 requires both reprocessing to the applicable specifications and analytical
 verification. The schematic shows neither equipment settings nor a test
 procedure. The separate three-job overview and all check wording are unchanged.
+
+## Chapter 14 recycling vignette
+
+The Three R’s story previously used an unlabeled funnel and drops, which did
+not distinguish oil separation from filtering, or identify who could reuse
+the refrigerant. The centered three-step schematic now shows **Remove oil →
+Filter & dry → Same owner**. [EPA’s definition of recycling](https://www.epa.gov/section608/recovering-recycling-and-reclaiming-refrigerants)
+describes these common cleaning stages and distinguishes recycling from
+verified reclamation. The drawing is conceptual, not a service hookup or
+claim that filtration guarantees purity. The existing story check and
+Chapter 14 lesson are unchanged.
+
+A real Story-player screenshot at simulated 320px and 200% text exposed just
+23px of reading space: the header and footer's icon controls expanded with
+text. Narrow Story controls stay at a 44px minimum, retain enlarged text and
+wrap the chapter action. The full 136px illustration then fits in the 238px
+initial reading viewport. The text can still scroll, and all controls remain
+available, including keyboard and Reduce Motion.

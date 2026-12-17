@@ -64,7 +64,7 @@ export const ILLUSTRATIONS = {
   c16_1: ['Leave expansion room. Check with a scale.', 'The same amount of refrigerant takes up more room when warmer, leaving less space above the liquid in the recovery cylinder.', 'tank', cool],
   c16_2: ['Left-hand threads tighten in the opposite direction.', 'Looking into the fittings: right-hand threads tighten clockwise; left-hand threads tighten counterclockwise. Check the cylinder label for its contents.', 'threads', warm],
   c14_recover: ['Collect before cleaning.', recoveryFlow, 'recovery', green],
-  c14_recycle: ['Clean for reuse.', 'Oil and debris enter a filter; cleaner refrigerant flows out.', 'recycle', green],
+  c14_recycle: ['Clean for reuse.', 'A typical recycling process separates oil and uses a filter-drier to reduce moisture and particles. The cleaned refrigerant is for reuse in the same owner’s equipment.', 'recycle', green],
   c15_system_gauge: ['Read the side you mean to measure.', 'A micron gauge is shown on the system side, away from the vacuum pump.', 'vacuumPosition', cool],
   c14_equipment_label: ['Check the machine’s label.', 'A recovery machine with a sample equipment label highlighted.', 'recoveryLabel', cool],
   c14_reclaim: ['Confirm purity.', 'Recovered refrigerant is reprocessed, then tested to verify it meets the applicable purity specifications.', 'reclaim', green],
