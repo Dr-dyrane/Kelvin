@@ -203,7 +203,7 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states', 'ozoneUv']);
+const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states', 'ozoneUv', 'disposalRecord']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
@@ -750,13 +750,12 @@ function DisposalRecordPreview() {
     ['Transfers', 'Who, when, amount', 'M-7 0H7M3-4l4 4-4 4'],
   ];
   return <g data-disposal-record-preview="">
-    <rect x="23" y="0" width="186" height="98" rx="13" fill={green} fillOpacity=".09" stroke="none"/>
     {entries.map(([title, detail, icon], i) => <g key={title} transform={`translate(0 ${i * 32})`}>
-      <rect x="32" y="10" width="22" height="21" rx="5" fill={green} fillOpacity=".16" stroke="none"/>
-      <path d={icon} transform="translate(43 20.5)" stroke={green} strokeWidth="1.5"/>
-      <VignetteLabel x={64} y={14} align="start" small>{title}</VignetteLabel>
-      <VignetteLabel x={64} y={29} align="start" small>{detail}</VignetteLabel>
-      {i < entries.length - 1 && <path d="M65 33h129" stroke={green} strokeOpacity=".28" strokeWidth=".7"/>}
+      <rect x="51" y="4" width="27" height="25" rx="7" fill={green} fillOpacity=".12" stroke="none" />
+      <path d={icon} transform="translate(64.5 16.5)" stroke={green} strokeWidth="1.65" />
+      <text x="91" y="12" fill={neutral} stroke="none" fontSize="11.75" fontWeight="600">{title}</text>
+      <text x="91" y="25" fill={neutral} stroke="none" fontSize="11.5">{detail}</text>
+      {i < entries.length - 1 && <path d="M51 32h154" stroke={green} strokeOpacity=".24" strokeWidth=".65" />}
     </g>)}
   </g>;
 }
