@@ -35,6 +35,11 @@ const CORE_SEARCH_TOPICS = {
   'core-case-42': ['saturation pressure', 'amount of liquid', 'liquid vapor equilibrium'],
   'core-case-43': ['gas law', 'fixed volume', 'constant volume', 'absolute temperature', 'pressure law'],
   'core-case-44': ['sensible and latent cooling', 'coil dehumidification', 'moisture removal'],
+  'core-case-64': ['vapor pump', 'compressor suction'],
+  'core-case-65': ['scroll compressor', 'screw compressor', 'compressor rotors'],
+  'core-case-66': ['fixed orifice', 'metering device', 'fixed bore'],
+  'core-case-67': ['heat intensity', 'temperature vs heat'],
+  'core-case-68': ['cubic feet', 'volume vs pressure'],
   'core-case-45': ['cooling capacity over time', 'btu per hour vs btu', 'heat removed over time'],
 };
 

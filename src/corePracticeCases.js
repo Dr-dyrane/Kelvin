@@ -28,6 +28,9 @@ const SOURCES = {
   classroomPt: ['https://forane.arkema.com/files/live/sites/fluorogases_forane_arkema/files/downloads/literature/forane-refrigerants-pressure-temperature-chart.pdf', 'Arkema: R-22 saturation chart'],
   cooling: ['https://media.defense.gov/2014/Jun/20/2002655943/-1/-1/1/140620-N-ZZ182-6584.pdf#page=226', 'Navy Refrigeration, Chapter 12'],
   transfer: ['https://www.energy.gov/ehss/articles/doe-hdbk-10122-92', 'DOE: Heat transfer fundamentals'],
+  scroll: ['https://www.copeland.com/en-us/products-solutions/compression-technologies-systems/scroll-compressors', 'Copeland: Scroll compression'],
+  fixedBore: ['https://handbook.ashrae.org/handbooks/R26/IP/r26_ch11/r26_ch11_ip.aspx', 'ASHRAE: Refrigerant control devices'],
+  quantityUnits: ['https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors', 'NIST: Volume and pressure units'],
   trappedLiquid: ['https://www.copeland.com/en-us/news/co2-as-a-refrigerant-five-potential-hazards-of-r-744', 'Copeland · Trapped liquid CO₂'],
   sds: ['https://www.osha.gov/sites/default/files/publications/OSHA3514.pdf#page=4', 'OSHA · Safety Data Sheets, Section 8'],
   equipmentTest: ['https://www.carrier.com/commercial/en/ae/media/10224_IOM_05_2018_30XB_250_1700_tcm478-51331.pdf#page=6', 'Carrier · Equipment test-pressure limits'],
@@ -234,6 +237,22 @@ const cases = [
     ['It can rise sharply as the trapped liquid warms.', 'It must fall because the compressor is off.', 'It cannot change unless more refrigerant enters.', 'It must equal the saturation pressure on the chart.'],
     'The isolated section is liquid-full. As the liquid warms and tries to expand, the fixed space can make pressure rise sharply without any pumping or added refrigerant. A saturation chart describes liquid and vapor in equilibrium, not this condition.', 'trappedLiquid', 'completely full of liquid'),
 
+  // Classroom terminology: identify the deciding clue, then explain the close distractor.
+  item(5, 'Cycle & Gauges', 'On a blank cooling-loop diagram, one part draws vapor from the indoor coil and sends it to the outdoor coil at higher pressure. Which part belongs there?',
+    ['The compressor.', 'The condenser.', 'The liquid receiver.', 'The metering device.'],
+    'The compressor is the vapor pump: it raises suction vapor to discharge pressure. The condenser receives that vapor and rejects heat; it does not pump it.', 'cooling', 'sends it to the outdoor coil at higher pressure'),
+  item(5, 'Cycle & Gauges', 'Two training cutaways look similar. Unit A has two rotating helical rotors. Unit B has an orbiting spiral paired with a stationary spiral. Which label belongs on Unit B?',
+    ['Scroll compressor.', 'Twin-screw compressor.', 'Reciprocating compressor.', 'Centrifugal compressor.'],
+    'The orbiting and stationary spirals identify a scroll. Unit A is the twin-screw; its two helical rotors rotate. A piston would point to a reciprocating compressor.', 'scroll', 'an orbiting spiral paired with a stationary spiral'),
+  item(5, 'Cycle & Gauges', 'A parts diagram shows a short insert in the liquid line. It meters flow through one calibrated bore that stays the same size. What is the most specific name?',
+    ['Fixed orifice.', 'Thermostatic expansion valve.', 'Electronic expansion valve.', 'Liquid receiver.'],
+    'A fixed bore points to a fixed orifice. A thermostatic or electronic expansion valve can change its effective opening. All three meter flow; only the fixed orifice fits this clue.', 'fixedBore', 'one calibrated bore that stays the same size'),
+  item(5, 'PT & Math', 'A cup and a bucket of water both read 80°F. The bucket took more BTUs to warm from the same starting temperature. Which quantity is equal now?',
+    ['The temperature, sometimes called heat intensity in class.', 'The thermal energy transferred to each container.', 'The volume of water in each container.', 'The total heat capacity of each amount of water.'],
+    'The thermometer reads temperature, not energy transferred. More water needs more energy for the same temperature rise. An equal temperature does not mean equal BTUs.', 'sensible', 'both read 80°F'),
+  item(6, 'PT & Math', 'A training vessel is marked 2 ft³ and its gauge reads 50 psig. Which number describes how much space is inside the vessel?',
+    ['2 ft³.', '50 psig.', '52 psig.', '50 ft³.'],
+    'Cubic feet describe volume, the space inside the vessel. Psig describes pressure relative to the surrounding air. A changed gauge reading does not resize a rigid vessel.', 'quantityUnits', 'how much space is inside'),
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

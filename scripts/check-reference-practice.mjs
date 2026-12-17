@@ -21,7 +21,10 @@ const shaft = process.env.KELVIN_REFERENCE_BATCH === '13';
 const chargeRange = process.env.KELVIN_REFERENCE_BATCH === '14';
 const leakDirection = process.env.KELVIN_REFERENCE_BATCH === '15';
 const major = process.env.KELVIN_REFERENCE_BATCH === '16';
-const cases = major
+const classClues = process.env.KELVIN_REFERENCE_BATCH === '17';
+const cases = classClues
+  ? CORE_CASES.slice(63,68)
+  : major
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-ii-major-opening-time')]
   : leakDirection
   ? [REFERENCE_TYPE_CASES.find(q => q.id === 'reference-iii-local-leak-direction')]
@@ -54,7 +57,9 @@ const cases = major
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = major
+const phrases = classClues
+  ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
+  : major
   ? ['5 square inches of flow area']
   : leakDirection
   ? ['pressure at each opening']

@@ -4,16 +4,16 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 63 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 63);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 63);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 63);
+test('new Core practice has 68 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 68);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 68);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 68);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
     assert.equal(new Set(item.opts).size, 4);
     assert.equal(shuffleDet(item.opts, item.id).find(x => x.ok).item, item.opts[0]);
-    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com', 'www.carrier.com', 'www.osha.gov', 'www.copeland.com'].includes(new URL(item.source.url).hostname));
+    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'handbook.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com', 'www.carrier.com', 'www.osha.gov', 'www.copeland.com'].includes(new URL(item.source.url).hostname));
   }
 });
 
@@ -59,4 +59,15 @@ test('fixed-volume gas practice uses absolute temperature and pressure', () => {
   const answer = Math.round(100 * (40 + 273.15) / (20 + 273.15));
   assert.equal(q.opts[0], `About ${answer} kPa.`);
   assert.match(q.trap, /temperature in kelvins, not °C/);
+});
+
+test('classroom clues are searchable and quoted from original practice stems', () => {
+  const topics = ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet'];
+  for (const [i, term] of topics.entries()) {
+    const id = `core-case-${64 + i}`;
+    const q = CORE_CASES.find(item => item.id === id);
+    assert.ok(q.stem.includes(q.cue));
+    assert.ok(selectSearchHits('Exam Qs', term, true).some(hit => hit.id === id));
+    assert.ok(!EXAM_BANK.some(item => item.id === id));
+  }
 });
