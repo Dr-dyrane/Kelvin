@@ -19,12 +19,21 @@ try {
         const hits=labels.filter(e=>{const t=e.getBoundingClientRect();return t.height>0&&actions.some(i=>i.height>0&&t.right+1>i.left&&i.right>t.left&&t.bottom>i.top&&i.bottom>t.top)}).map(e=>e.textContent);
         return {id:a.dataset.reelId,count:labels.length,hits};
       }));
-      const expected={'c8_1':4,'reel-gauge-side':4,'reel-melting-plateau':3,'reel-two-certifications':2,'reel-same-owner-or-sale':2,'reel-worksheet-two-pressure-zeros':5,'reel-worksheet-heat-transfer':3,'reel-worksheet-compression-and-boiling':2,'reel-worksheet-two-vessels':4,'reel-worksheet-temperature-scales':6,'reel-worksheet-heat-quantity':4,'reel-worksheet-heat-motion':2};
+      const expected={'c3_2':4,'c8_1':4,'reel-gauge-side':4,'reel-melting-plateau':3,'reel-two-certifications':2,'reel-same-owner-or-sale':2,'reel-worksheet-two-pressure-zeros':5,'reel-worksheet-heat-transfer':3,'reel-worksheet-compression-and-boiling':2,'reel-worksheet-two-vessels':4,'reel-worksheet-temperature-scales':6,'reel-worksheet-heat-quantity':4,'reel-worksheet-heat-motion':2};
       for(const [id,count] of Object.entries(expected)) {
         const actual=out.find(r=>r.id===id);
         assert.equal(actual?.count,count,id);
         assert.deepEqual(actual.hits,[],id+' must clear the rail at '+w+'/'+zoom);
         const art=p.locator(`[data-reel-id="${id}"] .kelvin-study-vignette`).first();
+        if(id==='c3_2') {
+          assert.deepEqual(await art.locator('text').allTextContents(),['Core','Type II','Type II','card']);
+          assert(await art.evaluate(svg=>{
+            const outer=svg.getBoundingClientRect();
+            const panels=[...svg.querySelectorAll('[data-certification-panel]')].map(x=>x.getBoundingClientRect());
+            return Math.abs((outer.left+outer.right-panels[0].left-panels[2].right)/2)<1 &&
+              [...svg.querySelectorAll('text')].every(x=>{const r=x.getBoundingClientRect();return r.left>=outer.left&&r.right<=outer.right&&r.bottom<=outer.bottom;});
+          }), 'Credential diagram stays centered and labels fit');
+        }
         if(id==='reel-same-owner-or-sale') assert.deepEqual(await art.locator('text').allTextContents(),['Reprocess','Verify purity']);
         assert(await art.evaluate(svg=>{
           const labels=[...svg.querySelectorAll('text')].map(el=>el.getBoundingClientRect());

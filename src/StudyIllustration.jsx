@@ -904,6 +904,27 @@ function RefrigerantWeightPreview() {
   </g>;
 }
 
+function CertificationPairPreview() {
+  return <g data-certification-pair="" aria-hidden="true">
+    {[{ x:64, label:'Core', color:cool },{ x:128, label:'Type II', color:gold }].map(({x,label,color})=>
+      <g key={label} transform={`translate(${x} 36)`} stroke={color}>
+        <rect data-certification-panel="" x="-24" y="-25" width="48" height="50" rx="12" fill={color} fillOpacity=".13"/>
+        <path d="M-8-13H5l5 5v20H-8Z" strokeWidth="1.7"/>
+        <path d="m-4 3 3 3 6-7" strokeWidth="1.9"/>
+      </g>)}
+    <path d="M92 36h8m-4-4v8m60-4h8m-4-4 4 4-4 4" stroke={neutral} strokeOpacity=".70" strokeWidth="1.7"/>
+    <g transform="translate(192 36)" stroke={green}>
+      <rect data-certification-panel="" x="-24" y="-25" width="48" height="50" rx="12" fill={green} fillOpacity=".13"/>
+      <rect x="-14" y="-9" width="28" height="18" rx="4" strokeWidth="1.65"/>
+      <path d="m-8 0 3 3 5-6m3 1h6m-6 4h6" strokeWidth="1.65"/>
+    </g>
+    <VignetteLabel x={64} y={86} small>Core</VignetteLabel>
+    <VignetteLabel x={128} y={86} small>Type II</VignetteLabel>
+    <VignetteLabel x={192} y={76} small>Type II</VignetteLabel>
+    <VignetteLabel x={192} y={94} small>card</VignetteLabel>
+  </g>;
+}
+
 function SectionScorePreview({ tone }) {
   return <g data-section-score-preview="" aria-hidden="true">
     <VignetteLabel x={128} y={18}>Pass each section</VignetteLabel>
@@ -1086,7 +1107,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'threads': return <ThreadDirectionPreview />;
     case 'equipment': return <EquipmentCertificationPreview />;
     case 'scores': return <SectionScorePreview tone={tone} />;
-    case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;
+    case 'key': return <CertificationPairPreview />;
     case 'pack': return <CheckInPreview />;
     case 'supervision': return <SupervisionPreview />;
     case 'badge': return <><Card x={70} y={19} color={cool}/><circle cx="158" cy="61" r="19" stroke={green} fill={green} fillOpacity=".1"/><path d="m150 61 6 6 10-12" stroke={green}/></>;

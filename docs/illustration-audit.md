@@ -447,3 +447,12 @@ connections or settings. [EPA’s certification requirements](https://www.epa.go
 distinguish close and continual supervision from certification itself.
 Proof of identity retains its original photo ID artwork. Neither review's
 question, answer, progress, nor scoring changed.
+
+## Chapter 3 certification pair
+
+The standalone example replaces the unlabeled key and door with two passed
+sections followed by a clearly labeled Type II card. It shows an example
+rather than implying the Type II result alone earns a credential. The
+chapter’s separate four-score visual, existing explanation, and check
+remain unchanged. [ESCO’s certification FAQ](https://www.escogroup.org/Training/Epa608Faq.aspx#certification-types)
+describes the Core and the equipment-specific exam sections.
