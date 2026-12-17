@@ -8,15 +8,16 @@ import { LeakHistoryArt } from './TypeTwoLeak.jsx';
 import { ChargeComparisonPreview } from './TypeTwoCharge.jsx';
 import { IsolationCircuitArt } from './TypeTwoIsolation.jsx';
 import RecoveryLookupArt from './RecoveryLookupArt.jsx';
+import TypeRecordPreview from './TypeRecordPreview.jsx';
 import AccessFittingArt from './AccessFittingArt.jsx';
 import TypeVisual, { TypeOneNameplatePreview } from './TypeVisual.jsx';
 import { MISSION_ILLUSTRATION } from './illustrationCatalog.js';
 import { IdentityOrb } from './StudyIdentity.jsx';
 
 const TYPE_PREVIEW_ART = {
-  small: 'c2_2', 'small-disposal': 'c14_paperwork',
+  small: 'c2_2',
   'type2-class': 'c2_2',
-  'type2-paper': 'c14_paperwork', 'type2-components': 'worksheet_vessel_lines', 'type2-pt': 'type2_pt',
+  'type2-components': 'worksheet_vessel_lines', 'type2-pt': 'type2_pt',
 };
 
 export function PathChapterArt({ T, chapter, type = false }) {
@@ -25,6 +26,7 @@ export function PathChapterArt({ T, chapter, type = false }) {
   return <span className="kelvin-path-story-art" aria-hidden="true">
     {type && chapter.id === 'small-recover' ? <TypeVisual domain="type1" variant="recovery" preview />
       : type && chapter.id === 'small-safety' ? <TypeOneNameplatePreview />
+      : type && (chapter.id === 'small-disposal' || chapter.id === 'type2-paper') ? <TypeRecordPreview disposal={chapter.id === 'small-disposal'} />
       : type && chapter.id === 'type2-recover' ? <RecoveryLookupArt />
       : type && chapter.id === 'type2-snap' ? <SnapOrdersPreview />
       : type && chapter.id === 'type2-leak' ? <LeakHistoryArt preview />
