@@ -10,7 +10,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed page 4 (PDF 7), Figures 3–4: covered in v616. Run `scripts/check-page4-terms.mjs` passed at 320/200% offline and 390/100%; confirm live v616 or newer before continuing.
 - Printed pages 5–6 (PDF 8–9): v618; browser checks cover Chapter 9 and 10, the Lab reaction/safety controls, Learn and Exam, and 200% text offline. Confirm live worker/assets before continuing.
 - Printed pages 7–8 (PDF 10–11): v619. Added optional refrigerant-family and blend comparisons in Chapters 10–11. Both lesson routes and the Figure 6 entry passed at 320/200% offline in Exam and at 390/100% in Learn.
-- Next after verified v619: printed page 9 (PDF 12).
+- Printed pages 9–10 (PDF 12–13): v620. Oil, pressure groups, credential scope and venting routes tested at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v620: printed page 11 (PDF 14).
 
 ## Printed page 4 (PDF 7)
 
@@ -175,3 +176,74 @@ From the Core Path, tap **Chapter 11 → Open lesson → Why mixes change**. The
 | Figure 6 | R-454B, °F and two psig columns across 10 rows | Manual notes / Lab P/T Math. Previously cross-checked all 20 entries; worked readings are separately labeled practice examples. |
 
 Primary checks: [ASHRAE refrigerant designations and tables](https://handbook.ashrae.org/Handbooks/F25/IP/f25_Ch29/f25_Ch29_ip.aspx), [Copeland blend fundamentals](https://www.copeland.com/documents/fundamentals-of-refrigeration-en-us-5399996.pdf#page=13), [EPA R-22 and SNAP retrofit guidance](https://www.epa.gov/ods-phaseout/homeowners-and-consumers-frequently-asked-questions).
+
+## Printed page 9 (PDF 12)
+
+From **Path → Core → Chapter 12 → Open lesson**, use **Oil and moisture → Choose the specified oil** or **Pressure groups → Compare all four pressure groups**. Both disclosures precede the practice. For law, go to **Chapter 13 → Open lesson → Nitrogen mix → When Section 608 applies**.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Four pressure groups at 104°F help organize service requirements | Chapter 12 → Pressure groups. Use liquid saturation, not operating gauge pressure. |
+| 2 | Low-pressure band | Worked example contrasts the rounded ≤30 psig study cue with the federal below-45-psia definition. |
+| 3 | Medium-pressure band | Compare all four pressure groups: 45–170 psia; about 30–155 psig in the manual. |
+| 4 | High-pressure band | Same disclosure: 170–355 psia; about 155–340 psig in the manual. |
+| 5 | Very-high-pressure band | Same disclosure: above 355 psia at 104°F or critical temperature below 104°F. |
+| Examples | Refrigerants by group | Chart directory + chapter comparison. The printed p. 9 R-32 example conflicts with the p. 16 master table; Kelvin preserves the discrepancy, not a silent reclassification. R-744 qualifies by critical temperature, not a liquid P/T reading at 104°F. |
+| 6 | Compressor lubrication | Choose the specified oil, opening sentence. |
+| 7 | Lubricant/refrigerant mix compatibility | Same disclosure connects compatibility to oil return; manufacturer's range governs. |
+| 8 | Meaning of miscible | Same disclosure defines the term. |
+| 9 | Mineral, AB, POE, PVE and PAG | Same disclosure names all five. |
+| 10 | AB is used in many HCFC blends | Same disclosure gives the association without inferring oil from number of ingredients. |
+| 11 | POE common in HFC equipment and retrofits | Same disclosure, with equipment-specific qualification. |
+| 12 | Don't substitute or mix oils blindly | Same disclosure; not a blanket chemical immiscibility claim. |
+| 13 | Remove enough legacy oil to meet retrofit requirement | Same disclosure directs to the approved residual-oil limit; no universal percentage. |
+| 14 | Ester oil takes up moisture | Oil and moisture, immediately visible. Storage and container compatibility are maker-specific. |
+| 15 | Check oil for acid after a burnout | Choose the specified oil, last sentence. |
+| 16 | Montreal Protocol applies internationally | Chapter 13 → When Section 608 applies. |
+| 17 | U.S. ODS phaseout addresses ozone damage | Chapter 13 phaseout disclosure and Chapter 9 → Why ozone matters. |
+| 18 | U.S. Section 608 governs handling | Chapter 13 disclosure, first item. |
+| 19 | Certification relates to regulated equipment and refrigerant work | Same disclosure and Chapter 1 orientation. The credential's scope matters. |
+| 20 | Seller verifies eligibility | Same disclosure contrasts sales with handling and notes the qualifying MVAC small-can exception. |
+| 21 | HCFC production/import dates 2020 and 2030 | Same disclosure, second item. |
+| 22 | Service supplies can include reclaimed refrigerant | Same item adds the lawful previously-produced supply omitted by the printed shorthand. |
+| 23 | Existing CFC/HCFC equipment can still be serviced | Same item uses R-22; Chart directory and Type II → New unit or retrofit distinguish continued service from conversion. |
+| 24 | SNAP reviews substitutes for overall risk | Chapter 10 → A vs. B → Read a SNAP listing. |
+| 25 | Check acceptable retrofit use for the particular appliance | Same disclosure and Type II → New unit or retrofit. |
+
+## Printed page 10 (PDF 13)
+
+From **Path → Core → Chapter 13 → Open lesson**, use **Nitrogen mix → When Section 608 applies** for credentials and repair scope. The next two steps are **Trace release** and **Exempt uses**. Disposal proof and verified purity are taught separately.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Circuit work requires applicable certification and recovery equipment | Chapter 13 scope disclosure; Chapter 14 → Equipment label distinguishes the two credentials. |
+| 2 | Knowingly releasing covered refrigerant is prohibited | Chapter 13 → Nitrogen mix, immediately visible. |
+| 3 | Recover regulated charge | Chapter 14 → Compare the jobs and Type I/II/III recovery lessons. |
+| 4 | Cutting into a charged line is not an exception | Chapter 13 scope disclosure and Chapter 14 recovery explanation. |
+| 5 | No deliberate final release from recovery cylinder or machine | Chapter 13 → Trace release and unscored recall. |
+| 6 | Certification card example | Chapter 13 scope disclosure: practical carry advice versus federal copy retention. |
+| 7 | Replacement from original certifier | Same disclosure; EPA's replacement decision tree is useful if the certifier closes. |
+| 8 | External wiring does not require a 608 credential solely for that work | Same disclosure contrasts gauge/circuit work with external wiring. |
+| 9 | Service existing R-22/R-410A with lawful supplies | Same disclosure; existing service is not a retrofit. |
+| 10 | Don't top off R-22 with R-410A | Same disclosure: no cross-refrigerant top-off. |
+| 11 | Don't top off R-410A with R-454B or R-32 | Same rule, plus Type II → New unit or retrofit. |
+| 12 | Mixing can damage equipment and cause injury | Type II retrofit lesson and Chapter 10 nameplate. Warranty terms are equipment-specific; no mixed-charge procedure. |
+| 13 | Meet required recovery level before opening or disposal | Type I/II/III recovery lessons; Chapter 14 → Compare the jobs distinguishes evacuation and recovery. |
+| 14 | Final disposer must ensure refrigerant is removed | Type I → Empty isn’t proof: signed recovery statement rather than a sticker alone. |
+| 15 | Recover remaining charge before scrapping disposable cylinder | Chapter 16 → Cylinder and scale / Manual notes; route cylinder to approved processor and follow instructions, not a field destruction demo. |
+| 16 | Exempt end uses and limited incidental traces are different | Chapter 13 → Trace release and Exempt uses. Adding nitrogen does not itself authorize deliberate release; current federal rule controls. |
+| 17 | Environmental exemption depends on the rule | Exempt uses links the exact list. |
+| 18 | No releasing nitrogen added to a fully charged system | Nitrogen mix worked example. |
+| 19 | An exemption does not require release | Exempt uses; if recovering, use compatible equipment and follow applicable procedure. |
+| 20 | Some refrigerants have end-use exemptions | Exempt uses cites §82.154(a)(1). |
+| 21 | R-600a household freezer example | Exempt uses uses household refrigeration; not a general permission for all R-600a charges. |
+| 22 | CO₂, ammonia and HCs are not one blanket exemption | Exempt uses links current end-use conditions; CO₂ differs from ammonia/HCs. |
+| 23 | Exempt-use sales differ from restricted sales | When Section 608 applies and EPA sales link below; verify the intended use and seller eligibility. |
+| 24 | Per-day civil penalties can apply | Chapter 13 → Manual notes; nominal printed amount is historical/reference-only, not a fixed current penalty. |
+| 25 | Violations can lead to certification sanctions | Federal certification rule linked from the Chapter 13 scope disclosure. |
+| 26 | Technician must keep up with rules | Source links are provided beside the examples; not a static list of future obligations. |
+| 27 | State/local requirements can be stricter | Reference-only jurisdiction reminder; course does not certify local compliance. |
+| 28 | Reclaimed refrigerant must meet verified purity before covered resale | Chapter 14 → Compare the jobs; applicable Appendix A specifications are based on AHRI 700. |
+| Figure 7 | Sample technician credential | Chapter 13 app-original credential illustration; sample photo, issuing marks and identifiers are reference-only. |
+
+Primary checks: [federal definitions](https://www.ecfr.gov/current/title-40/section-82.152), [certification](https://www.ecfr.gov/current/title-40/section-82.161), [venting and sales rules](https://www.ecfr.gov/current/title-40/section-82.154), [EPA sales guidance](https://www.epa.gov/section608/refrigerant-sales-restriction), [HCFC phaseout](https://www.epa.gov/ods-phaseout/phaseout-class-ii-ozone-depleting-substances), [R-22 service supplies](https://www.epa.gov/ods-phaseout/purchasing-and-repairing-home-air-conditioners-or-heat-pumps), [lost card help](https://www.epa.gov/section608/steps-replacing-lost-section-608-technician-certification-card), [safe disposal](https://www.epa.gov/section608/stationary-refrigeration-safe-disposal-requirements), and [verified reclaim](https://www.epa.gov/section608/stationary-refrigeration-refrigerant-reclamation-requirements).

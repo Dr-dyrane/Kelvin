@@ -227,6 +227,16 @@ export function FocusedVentingExample({ T, lens, page }) {
   return <section aria-labelledby={id} className="kelvin-copy-group min-w-0">
     <h2 id={id} className="kelvin-type-headline">{lead}</h2>
     <p className={`kelvin-type-callout ${T.sub}`}>{context}</p>
+    {page === 1 && <StudyDisclosure T={T} side="bottom" label="When Section 608 applies">
+      <ul className="grid gap-2 kelvin-type-body">
+        <li>The Montreal Protocol addresses ozone-depleting substances internationally. Section 608 of the U.S. Clean Air Act governs refrigerant handling.</li>
+        <li>The U.S. ended most HCFC production and import in 2020, with the remaining phaseout set for 2030. Existing R-22 equipment can still be serviced with lawful supplies, including reclaimed or previously produced R-22. Do not mix refrigerants to top off R-22 or R-410A systems.</li>
+        <li>Connecting gauges or opening a charged circuit calls for the appropriate credential and recovery practices. Rewiring an external circuit without disturbing refrigerant components does not. Registered apprentices working under close, continual supervision are an exception.</li>
+        <li>Carry your certification card as a practical precaution. The federal rule requires keeping a copy at your place of business and retaining it for three years after you stop working as a technician. Contact your issuing organization for a replacement.</li>
+        <li>Sellers generally verify eligible purchasers for restricted refrigerants. Sales and service are different rules: for example, qualifying self-sealing small cans for vehicle A/C have a sales exception.</li>
+      </ul>
+      <a href="https://www.ecfr.gov/current/title-40/section-82.161" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">Federal certification rule</a>
+    </StudyDisclosure>}
     {page === 3 && <>
       {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>Exempt substitutes: 40 CFR §82.154(a)(1).</p>}
       <a href="https://www.ecfr.gov/current/title-40/section-82.154#p-82.154(a)" target="_blank" rel="noreferrer"
@@ -252,6 +262,10 @@ export function FocusedOilExample({ T, lens }) {
     <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
       ? 'POE oil is hygroscopic: it can absorb moisture from air even with no spill.'
       : 'Hygroscopic means it takes up moisture from air, even with no spill.'}</p>
+    <StudyDisclosure T={T} side="bottom" label="Choose the specified oil">
+      <p className="kelvin-type-body">Oil lubricates the compressor. Miscible means two substances can mix fully under the relevant conditions; refrigerant and oil compatibility helps the oil return. Common oils: mineral, alkylbenzene (AB), polyol ester (POE), polyvinyl ether (PVE) and polyalkylene glycol (PAG).</p>
+      <p className="kelvin-type-body">AB is common in some HCFC blends and POE in many HFC systems. Neither is a universal substitution. Don't mix oils by guesswork: the approved retrofit procedure specifies the oil and any residual limit. After a compressor burnout, check for acid and follow the prescribed cleanup.</p>
+    </StudyDisclosure>
     <a href="https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1396#page=15"
       target="_blank" rel="noreferrer" className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Copeland · Oil and moisture</a>
   </section>;
@@ -267,6 +281,15 @@ export function PressureGroupExample({ T, lens }) {
       ? 'For a low-pressure appliance, liquid-phase saturation pressure at 104°F is below 45 psia.'
       : 'The absolute reading must be below 45 psia at 104°F (liquid saturation).'}</p>
     <p className={`kelvin-type-caption ${T.sub}`}>This example meets the definition even though it’s above 30 psig. The manual’s gauge rule is a shortcut, not the federal cutoff.</p>
+    <StudyDisclosure T={T} side="bottom" label="Compare all four pressure groups">
+      <ul className="grid gap-2 kelvin-type-body tabular-nums">
+        <li><strong>Low:</strong> Below 45 psia. Example: R-123.</li>
+        <li><strong>Medium:</strong> Between 45 and 170 psia. Example: R-134a.</li>
+        <li><strong>High:</strong> Between 170 and 355 psia. Example: R-410A.</li>
+        <li><strong>Very high:</strong> Above 355 psia at 104°F, or a critical temperature below 104°F. R-744 meets the critical-temperature criterion; it does not have a liquid saturation reading at 104°F.</li>
+      </ul>
+      <p className="kelvin-type-caption">Use liquid saturation at 104°F, not an operating gauge reading. The printed guide's thresholds of about 30, 155 and 340 psig are study shortcuts.</p>
+    </StudyDisclosure>
     <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer"
       className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Federal appliance definitions</a>
   </section>;
