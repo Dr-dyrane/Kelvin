@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // EPA Section 608 Type III topics: distinguish air leaking in from refrigerant leaking out.
+  'type3-purge': [
+    item('At the same opening on a low-pressure chiller, the pressure inside is below room pressure in the morning and above room pressure in the afternoon. When can that pressure difference push room air in?',
+      'Only in the morning.',
+      'Both times, because it’s a low-pressure chiller.',
+      'Compare the pressures at the opening, not the equipment label. Room air can enter when the chiller pressure there is lower. If the pressure inside is higher, refrigerant can flow out instead.'),
+  ],
   // EPA Section 608 test topics, Type III: freeze prevention during evacuation.
   'type3-freeze': [
     item('The chiller’s compressor is off during refrigerant recovery, and water is still standing in the tubes. A coworker says the water is safe because the chiller isn’t running. Are they right?',

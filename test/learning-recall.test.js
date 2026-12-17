@@ -168,3 +168,22 @@ test('Type III freezing follow-up checks the compressor-off misconception on a l
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
   assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type III'),null);
 });
+
+
+test('Type III purge follow-up compares direction through the same opening on a later day', () => {
+  const id = typeRecallId('type3-purge');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const [first, later] = recallCasesFor(id);
+  assert.equal(first.right, 'Inward');
+  assert.match(later.prompt, /below room pressure in the morning and above room pressure in the afternoon/);
+  assert.equal(later.right, 'Only in the morning.');
+  assert.match(later.why, /refrigerant can flow out instead/);
+  const before = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(before, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type III'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type III');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Type II'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
+  assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type III'),null);
+});

@@ -200,3 +200,15 @@ The combined Type II practice lane now has 52 questions, up from 27. The 25 newl
 ### Core Reel · choose dew for superheat (v408)
 
 Chapter 11 → Reels → **Which number goes with vapor?** pairs the reviewed bubble/dew artwork with a single worked choice. Chapter 7’s vapor Reel supplies the saturation temperature; this Reel asks learners to select it from the two blend columns. The cue is the pipe phase: choose dew for vapor, then subtract 38°F from 47°F. A fresh unscored check uses 46°F on the pipe and 40°F dew; taking the 35°F bubble value instead gives 11°F without introducing a made-up equipment target or an entry in the P/T tables. [Schneider Electric’s P/T guidance](https://www.se.com/us/en/faqs/FA168444/) confirms the column choice. No new feed gate, assessment item, or score change.
+
+### Type III later-day review · same opening, two pressures (v563)
+
+**A leak can pull air in** already asks about below-room-pressure operation; an
+existing practice question already treats frequent purging as a clue. The new
+unscored follow-up uses the same opening in two conditions and asks when room
+air can enter. This trains comparing the local inside pressure to room pressure,
+rather than treating “low-pressure chiller” as a permanent flow direction.
+[The EPA Type III test topics](https://www.epa.gov/section608/test-topics#type-3-low-pressure)
+identify inward leakage as a study concept. No operating procedure, exam item,
+new drill-bank entry, or scoring change. The existing lesson remains the review
+destination.
