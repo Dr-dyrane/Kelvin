@@ -398,3 +398,14 @@ reasoning on the unchanged 30-minute check. The rate is not the total energy.
 The rated conversion follows the [DOE Building America cooling-capacity slide](https://www.energy.gov/sites/default/files/2013/12/f5/webinar_hvac_calculatingloads_20110428.pdf#page=16).
 No click is required to read the worked example and no score, share URL or
 question-bank entry changed.
+
+### Worksheet friction and warming (v566)
+
+The former preview was two text tiles that repeated the brake check. The draw-over
+uses a pushed block, one motion arrow, and a warm contact band to show where rubbing
+warms the surfaces. The accessible explanation distinguishes mechanical work
+warming the surfaces from heat then transferring to cooler surroundings.
+The [DOE energy-basics lesson](https://www.energy.gov/sites/default/files/2014/06/f16/Student%20Edition_2.pdf#page=10)
+supports the friction-to-thermal-energy relationship; the app drawing is original.
+The learner check still uses a brake, and it stays unscored. No other figure or
+share URL has moved.

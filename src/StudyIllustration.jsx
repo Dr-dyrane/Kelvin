@@ -908,8 +908,25 @@ function CoolingRatePreview() {
   </g>;
 }
 
+function FrictionWorkPreview() {
+  const glint = useId();
+  return <g aria-hidden="true" data-friction-work-preview="">
+    <defs><linearGradient id={glint} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stopColor={warm} stopOpacity=".4" />
+      <stop offset="1" stopColor={warm} stopOpacity=".06" />
+    </linearGradient></defs>
+    <VignetteLabel x={128} y={18}>Slide a block</VignetteLabel>
+    <path d="M90 31h67m-6-5 6 5-6 5" stroke={cool} strokeWidth="1.8" />
+    <path d="M74 47l10-7h65l-10 7z" fill={cool} fillOpacity=".28" stroke={cool} strokeWidth="1.1" />
+    <path d="M74 47h65v16H74z" fill={cool} fillOpacity=".12" stroke={cool} strokeWidth="1.1" />
+    <path d="M139 47l10-7v16l-10 7z" fill={cool} fillOpacity=".22" stroke={cool} strokeWidth="1.1" />
+    <rect x="51" y="63" width="154" height="14" rx="5" fill={`url(#${glint})`} stroke={warm} strokeOpacity=".56" strokeWidth="1.15" />
+    <path d="M76 63h61" stroke={warm} strokeWidth="2.8" />
+    <VignetteLabel x={128} y={94} small>Rubbing warms the surfaces</VignetteLabel>
+  </g>;
+}
+
 const worksheetPanels = {
-  worksheetHeatMotion: [['Friction', 'Brake warms'], ['Work in', 'Thermal energy']],
   worksheetR22Absolute: [['84.1 psig', '98.8 psia'], ['R-22 at 50°F', '+14.7 psi']],
   worksheetR22Pair: [['278.0 psig', '68.6 psig'], ['125°F high', '40°F low']],
 };
@@ -929,6 +946,7 @@ function WorksheetPreview({ kind, tone }) {
 function Panel({ kind, tone, compact, reel }) {
   if (kind === "worksheetTempScale") return <TemperatureScalePreview />;
   if (kind === "worksheetHeatRate") return <CoolingRatePreview />;
+  if (kind === "worksheetHeatMotion") return <FrictionWorkPreview />;
   if (Object.hasOwn(worksheetPanels, kind)) return <WorksheetPreview kind={kind} tone={tone} />;
   switch (kind) {
     case 'worksheetVesselLines': return <g aria-hidden="true">

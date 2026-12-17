@@ -77,6 +77,26 @@ try {
       if(narrow) await b(rateCard,'Check yourself').press('Enter'); else await b(rateCard,'Check yourself').tap();
       await b(rateCard,'6,000 BTU').tap();
       await rateCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
+      const friction='reel-worksheet-heat-motion';
+      await page.goto(origin+'/?reel='+friction);
+      await page.waitForFunction(id=>document.activeElement?.dataset.reelId===id,friction);
+      if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
+      const frictionCard=feed.locator('[data-reel-id="'+friction+'"]');
+      const frictionArt=frictionCard.locator('[data-friction-work-preview]');
+      assert.deepEqual(await frictionArt.locator('text').allTextContents(),['Slide a block','Rubbing warms the surfaces']);
+      assert.match(await frictionCard.locator('svg.kelvin-study-vignette title').textContent(),/Friction converts some of that mechanical work/);
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await frictionArt.evaluate(g=>{
+        const svg=g.closest('svg').getBoundingClientRect(), r=g.getBoundingClientRect();
+        return Math.abs((r.left+r.right)-(svg.left+svg.right))<2 &&
+          [...g.querySelectorAll('text')].every(el=>{
+            const b=el.getBoundingClientRect();
+            return b.left>=svg.left&&b.right<=svg.right&&b.top>=svg.top&&b.bottom<=svg.bottom;
+          });
+      }));
+      if(narrow) await b(frictionCard,'Check yourself').press('Enter'); else await b(frictionCard,'Check yourself').tap();
+      await b(frictionCard,'Mechanical work').tap();
+      await frictionCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       const vessel='reel-worksheet-two-vessels';
       await page.goto(origin+'/?reel='+vessel);
       const vesselCard=feed.locator('[data-reel-id="'+vessel+'"]');
