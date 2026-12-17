@@ -42,11 +42,16 @@ export function IsolationCircuitArt({ split, preview = false }) {
 }
 
 function Circuit({ split, T }) {
-  return <figure className="kelvin-mission-preview kelvin-core-bench grid justify-items-center rounded-[23px] px-2 py-2">
+  return <figure className="kelvin-isolation-art kelvin-mission-preview kelvin-core-bench grid justify-items-center rounded-[23px] px-2 py-2">
     <IsolationCircuitArt split={split} />
-    <figcaption className="grid w-full max-w-[23rem] grid-cols-2 gap-2 text-center">
-      <div className="min-w-0"><span className="block kelvin-type-label">Leaking part</span>{split && <span className={`block kelvin-type-caption ${T.sub}`}>Exception applies</span>}</div>
-      <div className="min-w-0"><span className="block kelvin-type-label">Nonleaking part</span>{split && <span className={`block kelvin-type-caption ${T.sub}`}>Normal target</span>}</div>
+    <figcaption className="kelvin-isolation-labels grid w-full max-w-[23rem]">
+      {[
+        ['Left', 'Leaking part', 'Exception applies'],
+        ['Right', 'Nonleaking part', 'Normal target'],
+      ].map(([side, label, result]) => <div key={side} className="min-w-0">
+        <span className="block kelvin-type-label"><span className={`kelvin-isolation-side ${T.sub}`}>{side}: </span><span>{label}</span></span>
+        {split && <span className={`block kelvin-type-caption ${T.sub}`}>{result}</span>}
+      </div>)}
     </figcaption>
   </figure>;
 }

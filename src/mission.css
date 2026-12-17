@@ -197,6 +197,19 @@
     .kelvin-type-pair-art > figcaption { grid-template-columns: minmax(0, 1fr); }
   }
 
+  .kelvin-isolation-art { container: isolation-art / inline-size; min-inline-size: 0; }
+  .kelvin-isolation-labels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: center; }
+  .kelvin-isolation-side { display: none; }
+  @container isolation-art (inline-size < 9.75rem) {
+    .kelvin-isolation-labels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .35em;
+      padding-inline: 8px;
+      text-align: start;
+    }
+    .kelvin-isolation-side { display: inline; }
+  }
+
   .kelvin-recovery-lookup { container: recovery-lookup / inline-size; min-inline-size: 0; }
   .kelvin-recovery-cell-charge { display: none; }
   @container recovery-lookup (inline-size < 16rem) {
