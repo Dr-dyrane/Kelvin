@@ -203,7 +203,7 @@ function PipeClampDrawing({ transform }) {
 // Each side lives in the same coordinate system on Path, in lessons,
 // and in Reels. Do not shift the artwork to make room for the Reel rail.
 const COMPARISON_X = [72, 184];
-const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states', 'ozoneUv', 'disposalRecord']);
+const UNFRAMED_KINDS = new Set(['clamp', 'fine', 'fitting', 'climate', 'cycle', 'hazards', 'blend', 'flash', 'table', 'manifold', 'states', 'ozoneUv', 'disposalRecord', 'compressorTypes']);
 function ComparisonDrawing({ marker, labels, children, captionY = 80, divider = true }) {
   return <g aria-hidden="true" data-study-comparison="" data-reel-centered-drawing="" {...{ [marker]: '' }}>
     {divider && <path data-comparison-divider="" d="M128 16v52" stroke={neutral} strokeWidth="1.2" strokeOpacity=".24" />}
@@ -938,6 +938,30 @@ function WorksheetPreview({ kind, tone }) {
   </g>;
 }
 
+const scrollSpiral = Array.from({ length: 81 }, (_, i) => {
+  const angle = i * Math.PI * 3.7 / 80;
+  const radius = 5 + i * .38;
+  return `${i ? 'L' : 'M'}${(radius * Math.cos(angle)).toFixed(2)} ${(radius * Math.sin(angle)).toFixed(2)}`;
+}).join(' ');
+
+function CompressorTypesPreview() {
+  return <>
+    <g transform="translate(64 46)">
+      <circle r="40" fill={cool} fillOpacity=".09" stroke="none" />
+      <path d={scrollSpiral} stroke={cool} strokeWidth="3" />
+      <path d={scrollSpiral} transform="rotate(180)" stroke={gold} strokeWidth="3" />
+    </g>
+    <path d="M128 19v54" stroke="currentColor" opacity=".24" strokeWidth="1" />
+    <g transform="translate(153 26)">
+      {[0, 23].map((y, i) => <g key={y} transform={`translate(0 ${y})`} stroke={i ? gold : cool}>
+        <path d="M-6 10h8m68 0h8" />
+        <rect x="2" y="0" width="68" height="20" rx="9" fill="currentColor" fillOpacity=".05" />
+        {[10, 24, 38, 52].map(x => <path key={x} d={i ? `M${x} 2q4 10 13 16` : `M${x} 18q4 -10 13 -16`} />)}
+      </g>)}
+    </g>
+  </>;
+}
+
 function Panel({ kind, tone, compact, reel }) {
   if (kind === "worksheetTempScale") return <TemperatureScalePreview />;
   if (kind === "worksheetHeatRate") return <CoolingRatePreview />;
@@ -1007,6 +1031,7 @@ function Panel({ kind, tone, compact, reel }) {
       <text x="168" y="64" textAnchor="middle" fill={tone} stroke="none" fontSize="17" fontWeight="650">1</text>
     </>;
     case 'three': return <ThreeRefrigerantJobsPreview />;
+    case 'compressorTypes': return <CompressorTypesPreview />;
     case 'vacuum': return <StandingVacuumPreview />;
     case 'tank': return <CylinderExpansionPreview />;
     case 'threads': return <ThreadDirectionPreview />;

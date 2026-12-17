@@ -54,3 +54,9 @@ ESCO 608PM10 (083126), printed page 28 / PDF page 31, has the same 40 temperatur
 ## Printed low- and medium-pressure reverse vs. online reference
 
 The unnumbered reverse is PDF page 32, the final physical page of the supplied ESCO 608PM10 (083126) file. Across 40 temperatures and 10 pressure columns, 399 pressure cells matched the online reference transcription in Kelvin, including availability markers. The bound R-124 cell at −25°F is 11.8 in. Hg vacuum; ESCO's online TP Chart 091026 displays 17.8 in. Hg vacuum. The check used cell positions, both printed temperature columns, and the actual blue numeral color for inches of mercury. Values are kept source-specific. The Kelvin note is study-only and appears for R-124.
+
+## Dec. 16 class terminology and compressor recognition
+
+Student notes supplied the five clues; the Kelvin explanations and the scroll-versus-screw Reel check are original study material, not a transcription of an exam item. “Heat intensity” is classroom language for how hot or cold something is, not a measure of energy transferred. Cubic feet are an example of volume units, not the only unit; PSI measures pressure.
+
+Technical references: [Copeland scroll compression](https://www.copeland.com/en-us/products-solutions/compression-technologies-systems/scroll-compressors) for the stationary and orbiting scrolls; [BITZER compressor fundamentals](https://www.bitzer.de/shared_media/html/au-100/Resources/pdf/81064793612641803.pdf#page=38) for the two screw rotors; [ASHRAE Refrigerant Control Devices](https://handbook.ashrae.org/handbooks/R26/IP/r26_ch11/r26_ch11_ip.aspx) for fixed restrictions and valve metering; [NIST unit conversions](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors) for volume and pressure. The companion artwork is a schematic silhouette, not a service or motion diagram. Existing scored questions and saved study keys are unchanged.

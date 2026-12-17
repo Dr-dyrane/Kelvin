@@ -5,8 +5,8 @@ import { WORKSHEET_REEL_TUPLES } from './worksheetReels.js';
 // These are Reel checks only; they are not part of the assessment bank.
 const lessons = [
   ['compressor-inlet',5,'c5_1',
-    'What goes in the compressor?', 'The indoor coil boils the refrigerant. The compressor takes in vapor, not liquid.',
-    'Compressor suction', 'The compressor draws in low-pressure superheated vapor from the evaporator.',
+    'What goes in the compressor?', 'The compressor is a vapor pump. It takes in vapor from the indoor coil, not liquid.',
+    'Compressor suction', 'The compressor (vapor pump) draws in low-pressure superheated vapor from the evaporator.',
     'What should enter the compressor from the indoor coil?', ['Low-pressure vapor','High-pressure liquid','A mix straight from the metering device'],
     'By the time refrigerant leaves the evaporator, it should be vapor. The compressor raises that vapor’s pressure.'],
   ['heat-uphill',5,'c5_1',
@@ -15,8 +15,8 @@ const lessons = [
     'Why must the refrigerant in the outdoor coil be hotter than the air around it?', ['So heat moves from refrigerant to the air','So heat moves from the air into refrigerant','So the outdoor air condenses'],
     'Heat moves from warmer refrigerant to cooler outdoor air. That is how the heat gets outside.'],
   ['pressure-side',5,'c5_2',
-    'Where pressure falls', 'The compressor raises pressure. The narrow opening drops it before the indoor coil.',
-    'High- and low-side boundaries', 'The compressor raises pressure; the metering device drops pressure before the evaporator.',
+    'Where pressure falls', 'The metering device drops pressure before the indoor coil. A fixed orifice is one kind: its bore stays the same size.',
+    'High- and low-side boundaries', 'A fixed-orifice metering device has a fixed bore. An expansion valve can vary its opening. Both meter flow into the evaporator.',
     'Which part separates the high-pressure liquid line from the low-pressure evaporator inlet?', ['Metering device','Compressor','Suction line'],
     'The metering device is where the liquid-side pressure drops. The compressor sits at the other boundary and raises pressure.'],
   ['which-column',6,'c6_2',

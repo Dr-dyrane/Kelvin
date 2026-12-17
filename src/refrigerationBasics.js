@@ -73,7 +73,7 @@ export const BASICS_ROUTE = Object.freeze([
   },
   {
     id: 'sides', short: 'Find high and low', identity: 'pressure', page: '3', title: 'Where does pressure change?',
-    learnNote: 'Find the two parts where the pressure changes. The other two move heat.',
+    learnNote: 'The compressor is the vapor pump. The metering device is where pressure drops. Find both on the loop.',
     note: 'The compressor raises vapor pressure. The metering device drops liquid pressure; some liquid flashes into vapor. These two parts divide the high and low sides.',
     ...check('You follow the liquid line from the condenser. Which part is next to drop the pressure?',
       ['Evaporator', 'Compressor', 'Metering device'], 2,

@@ -208,11 +208,20 @@ try {
       await chapterButton.tap();
       await button(page.locator('dialog[open]').last(), /^(Open|Continue|Review) lesson$/).tap();
       const cooling = page.getByRole('dialog', { name: /^Chapter 5:/ });
+      await cooling.getByText(/The compressor is the vapor pump/).waitFor();
+      const compare = button(cooling, 'Scroll or screw?');
+      await compare.press('Enter');
+      const compareDialog = page.getByRole('dialog', { name: 'Scroll or screw?', exact: true });
+      await compareDialog.getByText('Scroll: two flat spirals', { exact: true }).waitFor();
+      await compareDialog.getByText('Screw: rotating helical rotors', { exact: true }).waitFor();
+      await button(compareDialog, 'Close Scroll or screw?').tap();
+      await compareDialog.waitFor({ state: 'hidden' });
+      assert(await compare.evaluate(el => el === document.activeElement));
       const heatTrigger = button(cooling, 'Explore warming and melting');
       await button(cooling, 'Save and close').focus();
       await heatTrigger.evaluate(el => el.click()); // touch browsers may not focus the tapped button
       const coreSheet = page.getByRole('dialog', { name: 'Explore warming and melting', exact: true });
-      const coreHeat = coreSheet.getByRole('region', { name: 'Heat can change two things' });
+      const coreHeat = coreSheet.getByRole('region', { name: 'Compare warming and melting' });
       await button(coreHeat, 'Melt the ice').tap();
       await coreHeat.getByRole('status').getByText(/144 BTU/).waitFor();
       await button(coreSheet, 'Close Explore warming and melting').tap();

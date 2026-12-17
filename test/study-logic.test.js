@@ -52,7 +52,7 @@ test('Lab belongs to Path without adding a fourth primary tab', () => {
 test('Reels retain the teaching order and put quick checks after every fourth reel', () => {
   const feed = selectReelFeed('All', []);
   assert.equal(feed[0].beat.num, 2);
-  assert.equal(feed.filter((x) => x.type === 'beat').length, 69);
+  assert.equal(feed.filter((x) => x.type === 'beat').length, 70);
   assert.equal(feed.filter((x) => x.type === 'gate').length, 13);
   for (let i = 4; i < 67; i += 5) assert.equal(feed[i].type, 'gate');
   assert.equal(selectReelFeed('Saved', [feed[0].beat.id])[0].beat.id, feed[0].beat.id);
@@ -98,9 +98,9 @@ test('Proctor uses unique questions and deterministic shuffling while preserving
   }
 });
 
-test('Worksheet filter contains all 15 ordered cards with original checks and no generic gates', () => {
+test('Worksheet filter contains all 16 ordered cards with original checks and no generic gates', () => {
   const worksheet = selectReelFeed('Worksheet', []);
-  assert.equal(worksheet.length, 15);
+  assert.equal(worksheet.length, 16);
   assert.deepEqual(worksheet.map(entry => entry.beat.id), WORKSHEET_REEL_IDS);
   assert(worksheet.every(entry => entry.type === 'beat' && entry.beat.qOpts.length === 3));
 });

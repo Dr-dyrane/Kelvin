@@ -14,10 +14,10 @@ export function PressureBoundaries({ T, lens }) {
   const exam = lens === 'exam';
   return <div className={`${inset} ${T.well}`} role="group" aria-label="Where the pressure changes">
     <Cue T={T} identity="pressure" title="Compressor">
-      {exam ? 'Low → high pressure. It compresses vapor.' : 'Squeezes the gas, raising the pressure.'}
+      {exam ? 'Vapor pump: raises the pressure of refrigerant vapor.' : 'Think vapor pump. It takes in vapor and raises its pressure.'}
     </Cue>
     <Cue T={T} identity="pt" title="Metering device">
-      {exam ? 'High → low pressure. Some liquid flashes to vapor.' : 'Drops the pressure. Some of the liquid turns to gas.'}
+      The pressure drops here. A fixed orifice has a bore (opening) that stays the same size. It is one kind of metering device; an expansion valve can vary its opening.
     </Cue>
   </div>;
 }

@@ -34,6 +34,18 @@ try {
       await card.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       await b(card,'Back to reel').tap();
       assert.ok(await b(card,'Share reel').isVisible());
+      const scrollId='reel-worksheet-scroll-or-screw';
+      await page.goto(origin+'/?reel='+scrollId);
+      if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
+      const scrollCard=feed.locator('[data-reel-id="'+scrollId+'"]');
+      await scrollCard.getByRole('heading',{name:'Scroll or screw?',exact:true}).waitFor();
+      await scrollCard.getByText(/Left: scroll.*Right: twin-screw/).waitFor();
+      assert.equal(await scrollCard.getByRole('img',{name:/two interleaved flat spirals/}).count(),1);
+      await b(scrollCard,'Share reel').press('Enter');
+      assert.equal(await page.evaluate(()=>window.sharedReel.url),origin+'/?reel='+scrollId);
+      await b(scrollCard,'Check yourself').tap();
+      await b(scrollCard,'Scroll compressor').press('Enter');
+      await scrollCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       const reclaim='reel-same-owner-or-sale';
       await page.goto(origin+'/?reels=1');
       if(narrow) await page.addStyleTag({content:'html:root{font-size:200% !important;--safe-top:47px;--safe-bottom:34px}'});
@@ -244,7 +256,7 @@ try {
       await b(compressionCard,'Lowers it').tap();
       await compressionCard.getByRole('status').filter({hasText:'That’s right.'}).waitFor();
       if(narrow) await context.setOffline(false);
-      console.log('PASS',width,'15-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
+      console.log('PASS',width,'16-card set, direct share landing, answer feedback',narrow?'after offline reopening':'from saved Reels tab');
     } finally {await context.close();}
   }
 } finally {await browser.close();}
