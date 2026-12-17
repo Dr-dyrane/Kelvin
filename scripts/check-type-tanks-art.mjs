@@ -4,7 +4,7 @@ const executablePath=process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath?{executablePath,args:['--no-sandbox']}:{});
 const origin=process.env.KELVIN_TEST_URL??'http://localhost:4173';
 try {
- for(const [width,height,zoom,theme,lens] of [[320,640,200,'tinted','simple'],[320,640,100,'light','exam'],[390,830,100,'dark','simple']]){
+ for(const [width,height,zoom,theme,lens] of [[320,640,200,'tinted','simple'],[320,640,100,'light','exam'],[320,640,150,'dark','simple'],[390,830,150,'dark','simple'],[390,830,200,'dark','simple'],[390,830,100,'dark','simple']]){
   const c=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,colorScheme:theme==='light'?'light':'dark',reducedMotion:'reduce'});
   try{
    await c.addInitScript(({theme,lens})=>{localStorage.setItem('kelvin_theme_v41',JSON.stringify(theme));localStorage.setItem('kelvin_lens_v41',JSON.stringify(lens));},{theme,lens});
@@ -21,10 +21,11 @@ try {
    const pairs=sheet.getByRole('group',{name:'Two parts of the cooling loop'});
    const routes=['Condenser → metering device','Evaporator → compressor'];
    async function inspect(phase){
-    const result=await pairs.evaluate((el,{zoom})=>{
+    const result=await pairs.evaluate(el=>{
      const sc=el.closest('[data-kelvin-sheet-scroll]');
      const rows=[...el.children].map(row=>{
       const a=row.getBoundingClientRect(),art=row.querySelector('svg').getBoundingClientRect();
+      const copy=row.lastElementChild.getBoundingClientRect(),stacked=copy.top>=art.bottom+6;
       const words=[...row.querySelectorAll('span.block')].flatMap(node=>{
        const txt=node.firstChild;if(!txt||txt.nodeType!==Node.TEXT_NODE)return [];
        return [...txt.data.matchAll(/[\p{L}]{3,}/gu)].filter(m=>{
@@ -33,14 +34,14 @@ try {
        }).map(m=>m[0]);
       });
       return {hit:a.height>=44,contained:art.left>=a.left-.5&&art.right<=a.right+.5,
-       centered:zoom!==200||Math.abs((art.left+art.right-a.left-a.right)/2)<1.5,
+       stacked, aligned:stacked?Math.abs((art.left+art.right-a.left-a.right)/2)<1.5:copy.left>=art.right+6,
        artWidth:Math.round(art.width),words};
      });
      return {scroll:sc.scrollWidth-sc.clientWidth,rows};
-    },{zoom});
+    });
     if(process.env.KELVIN_TANKS_BASE){console.log('BASE',width,theme,phase,JSON.stringify(result));}
     else {
-     assert(result.scroll<=1 && result.rows.length===2 && result.rows.every(r=>r.hit&&r.contained&&r.centered&&r.artWidth>=72&&!r.words.length), JSON.stringify({width,theme,phase,result}));
+     assert(result.scroll<=1 && result.rows.length===2 && result.rows.every(r=>r.hit&&r.contained&&r.aligned&&r.stacked===(zoom===200)&&r.artWidth>=72&&!r.words.length), JSON.stringify({width,theme,phase,result}));
     }
     if(process.env.KELVIN_CAPTURE_TANKS){
      const shot=pairs.locator(':scope > *').first();await shot.scrollIntoViewIfNeeded();

@@ -21,10 +21,10 @@ const resultLead = {
   'type3-oil': 'Oil can release refrigerant.',
 };
 
-function ChillerStepArt({ T, lessonId, shown, pressure }) {
+function ChillerStepArt({ lessonId, shown, pressure }) {
   const warm = ['type3-freeze', 'type3-warm', 'type3-oil'].includes(lessonId);
   return <div data-study-art-light data-illustration-light={warm ? 'warm' : 'cool'}
-    className={`min-w-0 rounded-[20px] p-2 ${T.well}`}>
+    className="min-w-0 rounded-[20px] p-2">
     <TypeThreeArt {...{ lessonId, shown, pressure }} />
   </div>;
 }
@@ -57,14 +57,14 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
     </div>}
     {example && !showAnswer && <section aria-labelledby={exampleId} className="kelvin-study-flow">
       <h3 id={exampleId} className="kelvin-type-reading-title">{example.title}</h3>
-      <ChillerStepArt T={T} lessonId={item.id} pressure={example.pressure} shown />
+      <ChillerStepArt lessonId={item.id} pressure={example.pressure} shown />
       <div className="kelvin-copy-group">
         <p className="kelvin-type-body">{example.explanation}</p>
         <p className={`kelvin-type-caption ${T.sub}`}>{example.takeaway}</p>
         {item.id === 'type3-purge' && <p className={`kelvin-type-caption ${T.sub}`}>{CHILLER_LEAK_DIRECTION}</p>}
       </div>
     </section>}
-    {(!example || showAnswer) && <ChillerStepArt T={T} lessonId={item.id} shown={showAnswer} />}
+    {(!example || showAnswer) && <ChillerStepArt lessonId={item.id} shown={showAnswer} />}
     {!showAnswer ? <>
       <p className={`kelvin-type-body ${T.sub}`}>{guide.setup}</p>
       <p id={promptId} ref={prompt} tabIndex={-1} className="kelvin-type-body outline-none">{guide.prompt}</p>
