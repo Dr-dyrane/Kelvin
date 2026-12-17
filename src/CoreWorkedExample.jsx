@@ -291,7 +291,7 @@ export function FocusedOzoneComparison({ T, lens }) {
         <span className="kelvin-weight-medium">{gas}</span>{' · '}<span>{ozone}</span>. <span>{warming}</span>.
       </li>)}
     </ul>
-    {lens === 'exam' && <p className={`kelvin-type-caption ${T.sub}`}>ODP measures ozone depletion potential. GWP measures global warming potential.</p>}
+    <p className={`kelvin-type-caption ${T.sub}`}>Ozone depletion potential (ODP) compares ozone damage with R-11 (1). Global warming potential (GWP) compares warming for the same mass with carbon dioxide (1) over a set time. Compare values from the same assessment and time horizon.</p>
     <a className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}
       href={example.source} target="_blank" rel="noreferrer">{example.sourceName}</a>
   </section>;
@@ -313,6 +313,7 @@ export function FocusedSafetyComparison({ T, lens, page }) {
     <p className={`kelvin-type-caption ${T.sub}`}>{lens === 'exam'
       ? 'The letter is the toxicity class. The number or number-and-letter group is the flammability class.'
       : sameLetter ? 'Both are in the same toxicity class.' : 'Both are in the same flammability class.'}</p>
+    {sameLetter && <p className={`kelvin-type-caption ${T.sub}`}>In ASHRAE Standard 34, 2L is a class 2 subgroup with a maximum burning velocity of 10 cm/s under specified conditions. It is not the same as class 1.</p>}
     {page === 2 && <>
       <p className={`kelvin-type-caption ${T.sub}`}>Use the nameplate to identify which refrigerant the equipment takes.</p>
       <StudyDisclosure T={T} side="bottom" label="Read a SNAP listing">

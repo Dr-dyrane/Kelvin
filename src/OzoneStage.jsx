@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 const STEPS = [
   { short: 'Split', humanTitle: 'Sunlight frees chlorine', label: 'UV splits CFC', simple: 'High above us, strong sunlight breaks a bond in a CFC and releases chlorine.', exam: 'UV photolysis of CFC-11 releases a chlorine radical (Cl).', equation: 'CCl₃F + UV → CCl₂F· + Cl·' },
-  { short: 'Take', humanTitle: 'Chlorine takes one oxygen', label: 'Chlorine hits ozone', simple: 'Ozone is three oxygen atoms. Chlorine takes one, leaving an ordinary oxygen pair.', exam: 'A chlorine radical reacts with ozone to form chlorine monoxide and molecular oxygen.', equation: 'Cl + O₃ → ClO + O₂' },
+  { short: 'Take', humanTitle: 'Chlorine takes one oxygen', label: 'Chlorine hits ozone', simple: 'Ozone is three oxygen atoms. Chlorine takes one, forming chlorine monoxide (ClO) and leaving an oxygen pair (O₂).', exam: 'A chlorine radical reacts with ozone to form chlorine monoxide and molecular oxygen.', equation: 'Cl + O₃ → ClO + O₂' },
   { short: 'Free', humanTitle: 'Chlorine goes free again', label: 'Chlorine released', simple: 'A free oxygen atom takes that oxygen back, forming a pair and freeing chlorine.', exam: 'An oxygen atom reacts with chlorine monoxide, regenerating the chlorine radical.', equation: 'ClO + O → Cl + O₂' },
   { short: 'Repeat', humanTitle: 'One atom can keep going', label: 'Cycle repeats', simple: 'The same chlorine atom is free to take oxygen from another ozone molecule.', exam: 'Regenerated chlorine can react again. Net reaction: atomic oxygen plus ozone produces two oxygen molecules.', equation: 'O + O₃ → 2 O₂' },
 ];
@@ -259,7 +259,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter, surface }
         </div>
         <StudyDisclosure T={T} label={exam ? 'ODP vs. GWP' : 'Ozone loss vs. climate warming'}>
           <div className="kelvin-weight-medium space-y-2 pb-2 text-xs leading-relaxed">
-            <p>EPA: one chlorine atom can destroy over 100,000 ozone molecules before removal. Stable CFCs persist low in the atmosphere and reach the stratosphere.</p>
+            <p>Stable CFCs can reach the stratosphere, where UV light releases chlorine. The same chlorine atom can act many times; there is no fixed reaction count or lifetime.</p>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CFC-11 (R-11) • ODP 1</strong><br />Ozone depletion benchmark.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#0066CC]" /></div>
             <div className={'rounded-[14px] p-2 ' + T.sheetCard}><strong className="tabular-nums">CO₂ (R-744) • GWP 1</strong><br />Global warming benchmark. GWP is not an ozone rating.<div aria-hidden="true" className="mt-1.5 h-1.5 w-full rounded-full bg-[#15803D]" /></div>
           </div>
@@ -287,7 +287,7 @@ export default function OzoneStage({ T, lens = 'simple', sfx, chapter, surface }
             ? toxicity + '. Flame illustration is qualitative; classifications use standardized tests.'
             : level === 0 ? 'The flame does not spread under the test conditions.' : level === 1 ? 'If it ignites, the flame spreads more slowly.' : 'The flame can spread. Higher classes mean greater flammability hazards.'}</p>
         </div>
-        {!exam && <p className={`kelvin-type-caption ${T.sub}`}>Two cylinders can look alike. The letter tells you the toxicity group; the number tells you how readily flame spreads.</p>}
+        <p className={`kelvin-type-caption ${T.sub}`}>ASHRAE Standard 34: read toxicity from the letter and flammability from the number and any suffix.{level === 1 && ' The L means lower burning velocity: at most 10 cm/s at 23°C and 101.3 kPa. A 2L refrigerant can still ignite.'}</p>
         <ChemistryCues T={T} exam={exam} />
       </>}
     </section>
