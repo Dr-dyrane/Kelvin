@@ -6,7 +6,7 @@ import { StudyDisclosure } from './StudyControls.jsx';
 import TypeTwoExtensionExample from './TypeTwoExtensionExample.jsx';
 import TypeTwoInspectionExample from './TypeTwoInspectionExample.jsx';
 import TypeTwoRecordsExample from './TypeTwoRecordsExample.jsx';
-import { REPAIR_CHOICES } from './typeTwoRepair.js';
+import { REPAIR_CHOICES, TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
 
 const steps = [
   { identity: 'equipment', label: 'Leak repaired', detail: 'Record what was repaired.' },
@@ -51,6 +51,7 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
     <p className={`kelvin-type-body ${T.sub}`}>Verification checks the repaired leak. A scheduled inspection looks for leaks across the appliance and can still be due after both tests pass.</p>
     {revealed && <>
       <StudyDisclosure T={T} label={lens === 'exam' ? 'Section 608 timing' : 'Two deadlines to know'}>
+        <p className={`kelvin-type-body ${T.sub}`}>{TYPE_II_VERIFICATION_SCOPE}</p>
         <dl className="kelvin-identity-group kelvin-sheet-directory">
           <div className="kelvin-identity-fact flex-col items-start">
             <dt className="kelvin-identity-row-label kelvin-type-label">Repair window</dt>

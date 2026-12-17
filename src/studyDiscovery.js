@@ -2,6 +2,7 @@
 // manual prose or question-bank text. Longer aliases beat broad trade terms.
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { TYPE_ONE_CYLINDER_CUE } from './typeOneExamples.js';
+import { TYPE_II_VERIFICATION_SCOPE } from './typeTwoRepair.js';
 
 const concepts = {
   small: [['small appliance', 'factory sealed', 'hermetically sealed', 'dorm fridge'], 'Charge size alone does not qualify an appliance. It also has to be made, charged, and sealed at the factory.'],
@@ -18,13 +19,17 @@ const concepts = {
   'type2-exceptions': [['leaking component exception', 'major repair', 'isolate the leak'], 'A leaking component and a sound one don’t automatically get the same recovery target. Start by separating the two cases.'],
   'type2-pt': [['matching gauge and clamp', 'outlet superheat', 'suction superheat', 'pressure and clamp'], 'Use pressure and pipe temperature from the same place and operating condition. The lesson shows how they work together.'],
   'type2-snap': [['retrofit', 'snap listing', 'new equipment or retrofit'], 'A listing for new equipment does not automatically cover a retrofit. Check the end use and the listing conditions.'],
-  'type3-purge': [['purge unit', 'purging', 'noncondensables', 'non condensables', 'air infiltration'], 'A low-pressure chiller can draw room air in. The purge removes air and other noncondensables; frequent purging doesn’t locate a leak or measure refrigerant loss.'],
+  'type3-purge': [['purge unit', 'chiller purge', 'purging', 'noncondensables', 'non condensables', 'air infiltration'], 'A low-pressure chiller can draw room air in. The purge removes air and other noncondensables; frequent purging doesn’t locate a leak or measure refrigerant loss.'],
   'type3-recover': [['25 mm hg', 'low pressure recovery', 'chiller recovery', 'absolute recovery target'], 'Read the recovery target in the specified absolute units. The same number on a gauge marked in inches of vacuum does not mean the same pressure.'],
-  'type3-freeze': [['freeze protection', 'freeze risk', 'water tubes freeze', 'chiller freezing', 'freeze guard'], 'Boiling refrigerant can take heat from water in the tubes, even if the chiller’s compressor is off. A running indicator does not prove water is moving.'],
+  'type3-freeze': [['freeze protection', 'freeze risk', 'water tubes freeze', 'chiller freezing', 'freeze guard', 'pump is on but no flow', 'pump says on but no flow', 'pump on but no water flow'], 'Boiling refrigerant can take heat from water in the tubes, even if the chiller’s compressor is off. A running indicator does not prove water is moving.'],
   'type3-warm': [['chiller leak test', 'chiller test pressure', 'shop air'], 'Use the manufacturer’s procedure and limits for the exact machine. Don’t borrow a test pressure from other equipment.'],
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
 const focusedConcepts = {
+  'type2-paper': {
+    aliases: ['follow up verification', 'initial verification test', '35 percent leak rate', '35 leak rate', '200 lb follow up', '200 pounds follow up'],
+    answer: TYPE_II_VERIFICATION_SCOPE,
+  },
   'small-recover': {
     aliases: ['recovery cylinder pressure', 'cylinder pressure and temperature', 'air in a recovery cylinder', 'contaminated refrigerant', 'contaminated recovery cylinder', 'r-134a cylinder', 'r134a cylinder'],
     answer: TYPE_ONE_CYLINDER_CUE,

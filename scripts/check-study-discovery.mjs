@@ -61,6 +61,38 @@ try {
       await b(lesson,'Compare a working and stopped compressor').tap();
       await b(lesson,'When pressure doesn’t match').tap();
       await page.getByRole('dialog',{name:'When pressure doesn’t match',exact:true}).getByText(/If no liquid remains/).waitFor();
+      await b(page.getByRole('dialog',{name:'When pressure doesn’t match',exact:true}),/^Back|^Close/).first().tap();
+      await b(lesson,/^Close/).first().tap();
+      await lesson.waitFor({state:'hidden'});
+      for (const [phrase,title,body] of [
+        ['Do I need follow-up verification below 200 lb?', 'Make the repair count', /Neither 200 lb nor a 35% leak rate/],
+        ['Chiller purge', 'A leak can pull air in', /frequent purging doesn’t locate a leak/],
+        ['Pump says On but no flow', 'Cold enough to freeze', /does not prove water is moving/],
+      ]) {
+        await searchButton.tap();
+        await search.getByRole('searchbox').fill(phrase);
+        await b(search,new RegExp('^'+title)).tap();
+        await lesson.getByRole('heading',{name:title,exact:true}).waitFor();
+        await b(lesson,/^Close/).first().tap();
+        await lesson.waitFor({state:'hidden'});
+        await searchButton.tap();
+        if(await b(search,'Clear search').isVisible()) await b(search,'Clear search').tap();
+        await b(search,'Ask Kelvin').tap();
+        await form.fill(phrase);
+        await b(page,'Ask question').tap();
+        await page.getByText(body).waitFor();
+        await b(page,'Open “'+title+'”').tap();
+        await lesson.getByRole('heading',{name:title,exact:true}).waitFor();
+        if (title === 'Make the repair count') {
+          await b(lesson,'Follow up and record the result').tap();
+          await b(lesson,'Two deadlines to know').tap();
+          const deadline=page.getByRole('dialog',{name:'Two deadlines to know',exact:true});
+          await deadline.getByText(body).waitFor();
+          await b(deadline,/^Back|^Close/).first().tap();
+        }
+        await b(lesson,/^Close/).first().tap();
+        await lesson.waitFor({state:'hidden'});
+      }
       assert.deepEqual(errors,[]);
       console.log(`PASS ${width}px: Search and Ask open the same lesson; Browse returns to Path`);
     } finally {await context.close();}

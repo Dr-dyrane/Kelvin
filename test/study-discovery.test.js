@@ -36,3 +36,17 @@ test('a cylinder-contamination question reaches Type I, not the chiller purge le
   assert.match(findTypeLessons(question)[0].answer, /liquid and vapor both present/);
   assert.equal(findTypeLessons('How does a purge unit work?')[0].id, 'type3-purge');
 });
+
+test('equipment phrasing reaches the same repair or chiller lesson through Ask and Search', () => {
+  for (const [question, id, cue] of [
+    ['Do I need follow-up verification below 200 lb?', 'type2-paper', /Neither 200 lb nor a 35% leak rate/],
+    ['Chiller purge', 'type3-purge', /doesn’t locate a leak/],
+    ['Pump says On but no flow', 'type3-freeze', /does not prove water is moving/],
+  ]) {
+    assert.equal(selectSearchHits('All', question, true)[0]?.id, id);
+    const guide = answerKelvinGuide(question);
+    assert.equal(guide.actions[0].value, id);
+    assert.match(guide.body, cue);
+    assert.equal(selectSearchHits('Exam Qs', question, true).some(hit => hit.kind === 'typeLesson'), false);
+  }
+});
