@@ -156,9 +156,10 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
           <dt className={`kelvin-type-label ${T.sub}`}>{simple ? 'Tank and liquid on the scale' : 'Demo scale · gross weight'}</dt>
           <dd className="kelvin-type-reading-title tabular-nums">{(TARE + DEMO_CAPACITY * fill / 100).toFixed(1)} lb</dd>
         </dl>
-        <p className={`kelvin-type-caption ${T.muted}`}>Simulation only. Use a scale and the approved limit for the actual cylinder and refrigerant. Never rely on recovery-machine pitch.</p>
+        <p className={`kelvin-type-caption ${T.muted}`}>The percentage is simulated liquid volume. The scale shows gross weight, including the empty cylinder. Use the supplier’s approved fill weight for the actual cylinder and refrigerant; never rely on pump sound or the training float alone.</p>
         <StudyDisclosure T={T} label="Cylinder testing and reuse">
-          <p className={`kelvin-type-caption mb-2 mt-3 ${T.sub}`}><strong>ESCO cue: 5-year hydro (&gt;15 psig).</strong> For actual service, verify the cylinder’s DOT marking and requalification interval.</p>
+          <p className={`kelvin-type-caption mb-2 mt-3 ${T.sub}`}>There is no single five-year rule for every cylinder. Match the DOT specification or special permit, service, and marked test date to the applicable requalification rule.</p>
+          <a href="https://www.ecfr.gov/current/title-49/section-180.209" target="_blank" rel="noreferrer" className="underline kelvin-type-caption">DOT specification cylinder rules</a>
           <div role="group" aria-label="Choose a refrigerant reuse path" className="grid min-w-0 grid-cols-2 gap-2">
             <button type="button" aria-pressed={route === 'recycle'} className={`${BUTTON} ${route === 'recycle' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('recycle'); }}>740 · Recycle</button>
             <button type="button" aria-pressed={route === 'reclaim'} className={`${BUTTON} ${route === 'reclaim' ? T.chipOn : T.card}`} onClick={() => { sfx?.tap?.(); setRoute('reclaim'); }}>700 · Reclaim</button>
@@ -179,7 +180,7 @@ export default function TankStage({ T, lens = 'Simple', chapter, sfx }) {
         </div>
         <div className="kelvin-copy-group">
           <h3 className="kelvin-type-reading-title">{simple ? 'Same shape, different turn' : 'Disposable cylinder fittings'}</h3>
-          <p className={`kelvin-type-body ${T.sub}`}>{a2l ? (simple ? 'The red stripe flags a different tank: a spring relieves pressure and the fitting tightens to the left.' : 'A2L: red stripe, spring-loaded pressure relief, and typically a ¼-inch left-hand fitting.') : (simple ? 'Like a jar lid, the regular fitting tightens to the right. The disc can burst to relieve pressure.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
+          <p className={`kelvin-type-body ${T.sub}`}>{a2l ? (simple ? 'In this example, the stripe is a cue, a spring relieves pressure, and the fitting tightens to the left. Check the actual cylinder markings and fitting.' : 'This A2L example has a stripe, spring-loaded pressure relief, and a ¼-inch left-hand fitting. The drawing does not identify every cylinder or its transport class.') : (simple ? 'Like a jar lid, the regular fitting tightens to the right. The disc can burst to relieve pressure.' : 'Typical A1 disposable: rupture disc and right-hand threads.')}</p>
         </div>
 
         <p className={`kelvin-type-caption ${T.muted}`}><strong>Scrap cue: 0 psig after proper recovery.</strong> Never vent the residual refrigerant or use a disposable cylinder for recovery.</p>

@@ -32,10 +32,19 @@ export function selectStudyProgress({ mastery, drafts, nowMs, reviewId }) {
 }
 
 export function selectStories(dueList, missedIds, human) {
-  const focus = dueList.slice(0, 3).map((c) => [`Recall Ch ${c.num}`, c.trap, c.num]);
-  missedIds.slice(0, 3).forEach((qid) => { const q = EXAM_BANK.find((x) => x.id === qid); if (q) focus.push([q.dom, q.trap, q.chNum]); });
+  const qualifiedCue = {
+    9: 'Chlorine can be freed by a reaction and break down more ozone.',
+    10: 'The 2L criterion is no more than 10 cm/s under specified tests. A1 does not mean risk-free.',
+    12: 'POE readily absorbs moisture. Check lubricant compatibility for the equipment.',
+    13: 'Adding nitrogen does not exempt a release of regulated refrigerant.',
+    14: 'AHRI 740 tests equipment. Reclamation requires verified purity under the applicable specifications.',
+    15: 'A standing vacuum trend is a clue, not proof. Verify materials against the equipment guidance.',
+    16: 'The fill example shows volume, not weight. Check the markings, fill limit and requalification date for the actual cylinder.',
+  };
+  const focus = dueList.slice(0, 3).map((c) => [`Recall Ch ${c.num}`, qualifiedCue[c.num] ?? c.trap, c.num]);
+  missedIds.slice(0, 3).forEach((qid) => { const q = EXAM_BANK.find((x) => x.id === qid); if (q) focus.push([q.dom, qualifiedCue[q.chNum] ?? q.trap, q.chNum]); });
   const items = focus.length ? focus.slice(0, 5) : [
-    ['No Silicone w/ HFO','Silicone elastomer gaskets fail with HFOs — check SDS!',15],['Pitch ≠ 80% Fill','Recovery pitch NEVER controls cylinder fill — use scale/float.',16],
+    ['Check seal compatibility',qualifiedCue[15],15],['Pitch ≠ 80% Fill','Recovery pitch NEVER controls cylinder fill — use scale/float.',16],
     ['Disposal records','For this rule, the full charge is more than 5 lb and less than 50 lb. Model and serial numbers aren’t required.',14],['Lost 608 Card','Request replacement cards from your certifying org — NOT EPA.',13]
   ];
   const decks = [...STORY_DECKS, { id: 'focus', label: 'Focus', ring: 'from-[#0A84FF] via-[#E11D48] to-[#F59E0B]', items }];

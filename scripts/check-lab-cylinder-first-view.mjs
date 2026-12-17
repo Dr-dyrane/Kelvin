@@ -48,6 +48,11 @@ try{
    await simulator.getByRole('status').filter({hasText:'Counterclockwise'}).waitFor();
    await b(simulator,'Refillable tank').tap();
    assert.equal(await slider.inputValue(),'81','Switching the artwork preserves the fill');
+   await simulator.getByText(/percentage is simulated liquid volume/).waitFor();
+   await b(simulator,'Cylinder testing and reuse').press('Enter');
+   await page.getByRole('dialog',{name:'Cylinder testing and reuse'}).getByText(/no single five-year rule/).waitFor();
+   await page.keyboard.press('Escape');
+   await page.getByRole('dialog',{name:'Cylinder testing and reuse'}).waitFor({state:'hidden'});
    console.log('PASS',width,zoom+'%',metrics.cutaway,metrics.slider,'touch, keyboard, switching cylinders and preserved fill');
   }finally{await context.close();}
  }

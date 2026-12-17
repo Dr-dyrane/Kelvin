@@ -153,15 +153,15 @@ const CHAPTER_TUPLES = [
     'ESCO Trap: Plateau = Moisture; Steady = Leak; no silicone w/ HFOs; alcohol spray on sight glass.',
     'Use the equipment manufacturer’s target, hold time, and approved testing methods. A pressure rise after isolation can have more than one cause. Consult the SDS and equipment guidance; verify material compatibility and the equipment’s markings.'],
   ['u5','Unit 5: Vacuum & Tanks','blue',16,'pp. 15–16','A2L Tanks','tank',
-    ['Yellow/Gray 80%','Recovery tank = yellow top/gray body, ≤80% weight (never pitch!), 5-yr hydro.','Recovery Tanks (Fig. 13)','Control ≤80% via float, electronic shut-off, or scale; reusable >15 psig hydro-tested every 5 yrs.'],
-    ['A2L LH + DOT 2.2','Disposables: scrap @ 0 psig; A2L = spring valve + 1/4" LH thread + red stripe!','A2L Disposables & DOT 2.2','Never refill disposables; A2L uses spring relief (vs A1 rupture disc); log DOT Class 2.2 counts.'],
-    [['Recovery Tank','Yellow Top / Gray Body'],['Safe Tank Fill','≤ 80% Weight (No Pitch)'],['A2L Disposable','Spring Relief + 1/4" LH'],['DOT Class 2.2','Log Cylinder Count']],
+    ['Leave room to expand','The example uses 80% liquid volume. A scale reads weight, not volume.','Recovery Cylinders (Fig. 13)','Use an approved fill weight for the exact refrigerant and cylinder. Requalification follows its DOT specification or special permit, service and test marking.'],
+    ['Check the cylinder markings','Some A2L cylinders have a red stripe or left-hand fitting. These examples do not identify the contents by themselves.','Disposable Examples & Transport Classification','Never refill a non-refillable cylinder. Read its markings and verify the refrigerant and applicable DOT hazard classification before shipping.'],
+    [['Recovery Cylinder','Check markings and condition'],['Fill','Liquid volume ≠ scale weight'],['Disposable','Non-refillable'],['Transport','Verify applicable hazard class']],
     ['Maximum safe fill percentage by weight for any refrigerant recovery cylinder?','80','% max capacity',100,'Never fill a recovery cylinder past 80% capacity by weight.'],
-    '91C Bay Cue: A2L jugs (R-454B / R-32) turn COUNTER-CLOCKWISE (1/4" left-hand thread) — grab your LH adapter.',
+    'Check the cylinder and fitting markings rather than assuming thread direction from the refrigerant label or stripe.',
     'How do disposable A2L cylinders differ from disposable A1 cylinders?',
     ['A2L disposables use spring-loaded relief valves (vs. rupture discs), 1/4-inch left-hand threads, and a red stripe','A2L disposables can be refilled to 80% every 5 years','A2L disposables use rupture discs and right-hand threads','A2L disposables have yellow tops and gray bodies'],
     'ESCO 2026 Trap: A2L = spring relief + 1/4" LH thread + red stripe; pitch NEVER controls 80% fill.',
-    'Recovery cylinders (Fig. 13): yellow tops/gray bodies, ≤80% weight via float, electronic shut-off, or scale (pitch does NOT control fill); >15 psig hydro-tested every 5 yrs. Disposables: scrap @ 0 psig; A2L uses spring relief (Fig. 14), 1/4" LH thread & red stripe (Fig. 15). DOT Class 2.2 logs cylinder count.']
+    'The training float shows why liquid needs room to expand. Determine the actual permitted fill by the cylinder and refrigerant supplier’s instructions, not cylinder color or pump sound. Check the DOT specification or permit, service, and requalification marking. The closure, fitting, and stripe in the disposable examples do not establish the transport hazard class.']
 ];
 
 export const CHAPTERS = CHAPTER_TUPLES.map(([uId, uTitle, tone, num, page, label, stage, b1, b2, pairs, numGate, bayCue, qStem, qOpts, trap, source, aimNote]) => ({
@@ -196,11 +196,11 @@ export const STORY_DECKS = [
   { id: 'nums', label: 'Numbers', ring: 'from-[#0066CC] via-[#15803D] to-[#0A84FF]', items: [
     ['18 / 25 Pass','70% minimum score required on each 25-question section.',3,'c3_1'],['Chlorine can act again','A reaction can free chlorine to break down more ozone. The exact count is not a universal constant.',9],
     ['AHRI 700 Resale','Covered resale requires reclamation and verified purity.',14,'c14_2'],['500 Microns','A plateau can suggest moisture; a continuing rise can suggest a leak. Neither trend is proof on its own.',15,'c15_1'],
-    ['80% • 5 Years','Max recovery cylinder weight fill & hydro-test (>15 psig).',16,'c16_1']
+    ['Volume, weight and test date','The simulator shows liquid volume. Check the actual fill weight and applicable cylinder requalification date separately.',16,'c16_1']
   ]},
   { id: 'a2l', label: 'A2L & A3', ring: 'from-[#F59E0B] via-[#DC2626] to-[#B45309]', items: [
     ['2L burning velocity','Class 2L mildly flammable velocity: R-32, 454B, 1234yf.',10,'c10_1'],['No Grill Tank','Grilling propane impurities ruin R-290 refrigeration gear.',10,'c10_2'],
-    ['1" Red Band','Flammable process tubes require ≥1" red mark both ways.',15,'c15_2'],['A2L Left-Hand','Spring relief valve + 1/4" LH thread + red cylinder stripe.',16,'c16_2']
+    ['1" Red Band','Flammable process tubes require ≥1" red mark both ways.',15,'c15_2'],['Check the cylinder','The pictured fitting and stripe are examples. Verify the cylinder, connection and transport label.',16,'c16_2']
   ]},
   { id: 'glide', label: 'Glide & Oils', ring: 'from-[#15803D] via-[#0066CC] to-[#16A34A]', items: [
     ['400 = Liquid','Withdraw the blend from its cylinder as liquid; follow the equipment’s charging instructions.',11,'c11_1'],['Zero Drop-Ins','EPA approves SNAP retrofits — never direct drop-ins.',11],

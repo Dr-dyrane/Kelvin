@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { REFRIGERANTS } from "../src/refrigerants.js";
 const {chromium}=await import(process.env.KELVIN_PLAYWRIGHT_MODULE ?? 'playwright');
 const executablePath=process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath ? {executablePath,args:['--no-sandbox']} : {});
@@ -44,7 +45,10 @@ try {
       await b(chart,'Reset search and filter').tap();
       assert.equal(await field.inputValue(),'');
       assert(await field.evaluate(e=>document.activeElement===e),'Empty-state recovery returns focus');
-      assert.equal(await chart.getByRole('list',{name:'Refrigerant results'}).getByRole('listitem').count(),26);
+      assert.equal(await chart.getByRole('list',{name:'Refrigerant results'}).getByRole('listitem').count(),REFRIGERANTS.length);
+      await field.fill('r448a');
+      await b(chart,/^Details for R-448A,/).tap();
+      await page.getByRole('dialog',{name:'R-448A',exact:true}).waitFor();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       console.log('PASS',width,zoom+'%','live edits, Clear, R-22 sheet return, and no-result recovery',narrow?'offline':'online');
     } finally {await context.close();}

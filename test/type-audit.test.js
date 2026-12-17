@@ -10,10 +10,10 @@ test('the study table matches § 82.156 Table 1 in both equipment-date columns',
 });
 
 test('refrigerant names missing from the official P/T chart have no invented readings', () => {
-  assert.equal(REFRIGERANTS.length,27);
+  assert.equal(REFRIGERANTS.length,28);
   assert.equal(PT_REFERENCE_COUNT,18);
-  assert.equal(PT_REFERENCE_GASES.length,29);
-  assert.equal(REFRIGERANTS.filter(({ref})=>!Object.hasOwn(PT_REFERENCE,ref)).length,11);
+  assert.equal(PT_REFERENCE_GASES.length,30);
+  assert.equal(REFRIGERANTS.filter(({ref})=>!Object.hasOwn(PT_REFERENCE,ref)).length,12);
   assert.deepEqual(ptReferenceRows('R-11'),[]);
   assert(ptReferenceRows('R-123').some(({readings})=>readings.some(({reading})=>reading?.label.includes('in Hg vacuum'))));
 });
