@@ -10,12 +10,12 @@ import { NavigationButton } from './SheetNavigation.jsx';
 import { CoreRefrigerationBridge } from './RefrigerationFoundations.jsx';
 import { LessonNextAction } from './LessonNextAction.jsx';
 
-export function LessonReading({ chapter, beat, lens, T, visual = true, bridge = true, leadTitle, leadHook, leadDetail }) {
+export function LessonReading({ chapter, beat, lens, T, visual = true, illustrationId = beat.id, bridge = true, leadTitle, leadHook, leadDetail }) {
   const [title, hook] = beatCopy(beat, lens);
   const narration = coreNarrationId(beat.id, lens);
   return <section className="kelvin-reading-beat kelvin-study-flow">
     <ReadingLead key={narration} title={leadTitle ?? title} compact={Boolean(leadTitle)} hook={leadHook ?? hook} hookFirst={Boolean(leadHook)} detail={leadDetail} chapter={chapter} narration={narration} T={T}>
-      {visual && <div className="kelvin-reading-figure"><StudyIllustration id={beat.id} chapter={chapter.num} /></div>}
+      {visual && <div className="kelvin-reading-figure"><StudyIllustration id={illustrationId} chapter={chapter.num} /></div>}
     </ReadingLead>
     {bridge && <CoreRefrigerationBridge beatId={beat.id} T={T} />}
   </section>;
