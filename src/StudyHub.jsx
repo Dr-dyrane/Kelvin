@@ -7,6 +7,7 @@ import { CalendarDays, Check, UserRound, X } from 'lucide-react';
 import StudyReminders from './studyReminders.jsx';
 import OfflineAudioSettings from './OfflineAudioSettings.jsx';
 import KelvinGuide from './KelvinGuide.jsx';
+import useStudyViewport from './useStudyViewport.js';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationGlyph, SheetHeader } from './SheetNavigation.jsx';
 import { IdentityOrb, IdentityRow } from './StudyIdentity.jsx';
@@ -317,6 +318,10 @@ function StudyBackup({ T, backup, setBackup }) {
 
 export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, onBack, backLabel, onChoose, ...props }) {
   const body = useRef(null);
+  const [guideThread, setGuideThread] = useState(false);
+  const [guideComposer, setGuideComposer] = useState(null);
+  const guideReset = useRef(null);
+  const guideViewport = useStudyViewport(page === 'guide' && !wide);
   const [backup, setBackup] = useState(null);
   const [focusedReview, setFocusedReview] = useState(null);
   const returnByPage = useRef(new Map());
@@ -337,6 +342,9 @@ export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, o
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
   const titles = { menu: 'Study menu', study: 'My Study', targetedReview: 'Review topic', guide: 'Kelvin Guide', reminders: 'Reminders',
     appearance: 'Appearance', offlineAudio: 'Offline audio', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
+  const thread = page === 'guide' && guideThread;
+  const sheetBack = thread ? () => guideReset.current?.() : back;
+  const sheetBackLabel = thread ? 'Back to suggestions' : activeBackLabel;
   const title = titles[page] ?? 'Settings';
   useEffect(() => {
     const el = body.current;
@@ -355,11 +363,12 @@ export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, o
     else el?.closest('dialog')?.querySelector('header h2')?.focus({ preventScroll: true });
   }, [page, wide, returnTo]);
   const content = <div ref={body} className="space-y-3 min-w-0">
-    {wide && <SheetHeader title={title} heading="h1" onBack={back} backLabel={activeBackLabel}
+    {wide && <SheetHeader title={title} heading="h1" onBack={sheetBack} backLabel={sheetBackLabel}
       onClose={onClose} closeLabel="Close study panel" />}
     <PhasePane phase={page} fadeOnly>
     {(page === 'guide' || props.showGuideHistory) && <div hidden={page !== 'guide'} className="min-w-0">
-      <KelvinGuide T={T} visible={page === 'guide'} guideContext={props.guideContext} onAction={props.onGuideAction} />
+      <KelvinGuide T={T} visible={page === 'guide'} guideContext={props.guideContext} onAction={props.onGuideAction} sfx={props.sfx}
+        resetRef={guideReset} onThreadChange={setGuideThread} composerTarget={guideComposer} />
     </div>}
     {page === 'menu' ? <HubNavigation T={T} onChoose={(next, event) => enter(next, event, onChoose)} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
@@ -378,6 +387,6 @@ export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, o
     </PhasePane>
   </div>;
   const compact = ['menu', 'progressSettings', 'resetProgress'].includes(page);
-  if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}</main>;
-  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={!compact} material={page === 'resetProgress' || page === 'targetedReview' ? undefined : 'clear'} className={page === 'menu' ? 'kelvin-study-menu' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={back} backLabel={activeBackLabel} onEscape={back}>{content}</ChoiceSheet>;
+  if (wide) return <main className="kelvin-study-hub mx-auto w-full max-w-xl min-w-0 space-y-3 p-5">{content}{thread && <div ref={setGuideComposer} className="sticky bottom-0 min-w-0 py-2" />}</main>;
+  return <ChoiceSheet T={T} label={title} side="bottom" studyHeight={page === 'guide' ? thread : !compact} viewportStyle={guideViewport} footer={thread ? <div ref={setGuideComposer} /> : undefined} material={page === 'resetProgress' || page === 'targetedReview' ? undefined : 'clear'} className={page === 'guide' ? 'kelvin-guide-sheet' : page === 'menu' ? 'kelvin-study-menu' : compact ? 'kelvin-content-sheet' : ''} containPageScroll returnFocusRef={opener} onClose={onClose} onBack={sheetBack} backLabel={sheetBackLabel} onEscape={back}>{content}</ChoiceSheet>;
 }

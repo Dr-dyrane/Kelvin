@@ -2,9 +2,9 @@
    Safari's keyboard. At page zoom normal document panning stays in charge. */
 @media (width < 48rem) {
   .kelvin-choice-sheet.kelvin-search-sheet[data-side] {
-    --kelvin-search-visible-height: var(--kelvin-search-height, 100dvh);
+    --kelvin-search-visible-height: var(--kelvin-study-visible-height, 100dvh);
     --kelvin-search-sheet-size: min(var(--kelvin-phone-sheet-max), max(0px, calc(var(--kelvin-search-visible-height) - var(--safe-top))));
-    inset-block-start: calc(var(--kelvin-search-offset, 0px) + var(--kelvin-search-visible-height) - var(--kelvin-search-sheet-size));
+    inset-block-start: calc(var(--kelvin-study-visible-offset, 0px) + var(--kelvin-search-visible-height) - var(--kelvin-search-sheet-size));
     inset-block-end: auto;
     margin-block: 0;
     block-size: var(--kelvin-search-sheet-size);
@@ -58,5 +58,22 @@
   .kelvin-choice-sheet.kelvin-search-sheet[data-study-height] > .kelvin-choice-sheet-custom {
     max-block-size: 64%;
     padding-block: 6px 8px;
+  }
+}
+
+/* Ask keeps its established sheet shell; only the conversation grows. */
+@media (width < 48rem) {
+  .kelvin-choice-sheet.kelvin-guide-sheet[data-side] {
+    --guide-visible: var(--kelvin-study-visible-height, 100dvh);
+    --guide-limit: max(0px, calc(var(--guide-visible) - var(--safe-top)));
+    --guide-size: min(var(--kelvin-phone-sheet-max), var(--guide-limit));
+    inset-block-start: auto;
+    inset-block-end: max(0px, calc(100dvh - var(--guide-visible) - var(--kelvin-study-visible-offset, 0px)));
+    max-block-size: var(--guide-size);
+  }
+  .kelvin-choice-sheet.kelvin-guide-sheet[data-study-height][data-side] { block-size: var(--guide-size); }
+  .kelvin-guide-sheet > .kelvin-choice-sheet-footer {
+    padding-block-end: max(.375rem, var(--safe-bottom));
+    max-block-size: none;
   }
 }

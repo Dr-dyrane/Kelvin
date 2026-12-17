@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import useStudyViewport from './useStudyViewport.js';
 import ChoiceSheet from './ChoiceSheet.jsx';
 import { NavigationButton } from './SheetNavigation.jsx';
 import { Search, X } from 'lucide-react';
@@ -9,44 +10,9 @@ import { searchIdentity } from './studyIdentity.js';
 const scopes = ['All', 'Chapters', 'Gases', 'Exam Qs'];
 const focusStyle = 'focus-visible:outline-2 focus-visible:outline-offset-2';
 
-function useSearchViewport(open) {
-  const [viewport, setViewport] = useState(null);
-  useLayoutEffect(() => {
-    const visual = window.visualViewport;
-    if (!open || !visual) return undefined;
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      // A smaller visible viewport at normal scale is browser chrome or a
-      // keyboard. At zoomed scale, let the browser handle its own panning.
-      const { height, offsetTop, scale } = visual;
-      const next = Math.abs(scale - 1) < 0.015 && Number.isFinite(height) && height > 0
-        && Number.isFinite(offsetTop)
-        ? {
-          '--kelvin-search-height': Math.floor(height) + 'px',
-          '--kelvin-search-offset': Math.max(0, Math.round(offsetTop)) + 'px',
-        }
-        : null;
-      setViewport((prior) => prior?.['--kelvin-search-height'] === next?.['--kelvin-search-height']
-        && prior?.['--kelvin-search-offset'] === next?.['--kelvin-search-offset'] ? prior : next);
-    };
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(read); };
-    read();
-    visual.addEventListener('resize', schedule);
-    visual.addEventListener('scroll', schedule);
-    window.addEventListener('resize', schedule);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      visual.removeEventListener('resize', schedule);
-      visual.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, [open]);
-  return open ? viewport : null;
-}
 
 export default function SearchSheet({ open, onClose, T, sfx, query, setQuery, scope, setScope, hits, onChoose, onAsk, onBrowse, human = true, returnFocusRef }) {
-  const viewportStyle = useSearchViewport(open);
+  const viewportStyle = useStudyViewport(open);
   const inputRef = useRef(null);
   function resetLookup() {
     setQuery('');

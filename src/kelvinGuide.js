@@ -191,6 +191,9 @@ export function answerKelvinGuide(question, context = {}) {
       ? `My Study shows ${due} ${due === 1 ? 'item' : 'items'} ready to review. Start there to revisit an older lesson or retry a missed question.`
       : 'My Study shows your progress, recent practice scores, and anything ready to review. If nothing is due, try a few questions in Drills.';
     const narration = { short: 'guide-quick', pt: 'guide-chart' }[id];
+    if (id === 'short' && context.inlineSprint) return {kind:'sprint',title:'Five-minute Core sprint',
+      body:'Try three Core questions, one at a time. After each, see the clue that matters. This won’t change your study progress.',
+      actions:[],related,narration:'guide-quick'};
     return {kind:'navigation',title,body:id==='review'?reviewCopy:body,actions,related,...(narration ? { narration } : {})};
   }
   return {kind:'fallback',title:'I don’t have a reliable answer for that',

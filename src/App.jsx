@@ -936,7 +936,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, basicsPrimary, basicsStarted: basicsProgress.phase !== 'overview', online,
-            nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
+            coreChapter: missionTarget.num, nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
           onFeedback={sfx.tap} onReplayBasics={replayFirstVisit} onContinue={continueFromHub} onReview={reviewFromHub} onMemory={event => openMemoryDirectory("study", event)} onMissed={missedFromHub} onSaved={() => chooseHub('saved')}
           onBadges={() => { closeHub(); openUniversal('badges', hubOpener.current); }} />}
         <div className={wide && hubPage ? 'hidden' : 'contents'}>
