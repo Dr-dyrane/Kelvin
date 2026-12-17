@@ -23,6 +23,11 @@ export function BlendCompositionExample({ T, lens }) {
       ? 'In a zeotropic blend, liquid and vapor can have different compositions. Removing only vapor can change the mix left behind.'
       : 'One ingredient can enter the vapor more easily than another. Removing only vapor can change the mix left behind.'}</p>
     <p className={`kelvin-type-caption ${T.sub}`}>That’s fractionation. A zeotropic blend is normally drawn from the cylinder as liquid, following the manufacturer’s instructions.</p>
+    <StudyDisclosure T={T} side="bottom" label="Compare 400 and 500 series">
+      <p className="kelvin-type-body"><strong>500 series (azeotropic):</strong> Acts much like one refrigerant, with essentially one saturation temperature at the same pressure near its azeotropic condition. That does not make topping off universally appropriate; follow equipment guidance.</p>
+      <p className="kelvin-type-body"><strong>400 series (zeotropic):</strong> The difference between the bubble and dew temperatures at the same pressure is temperature glide. It varies by blend; R-410A has much less glide than R-407C. The blend comes from the supplier. Do not mix it in the field.</p>
+      <p className="kelvin-type-body">Withdrawing liquid from the cylinder preserves composition. It does not mean sending unmetered liquid to a compressor. Use the equipment maker’s approved charging procedure and check the exact EPA SNAP listing before retrofitting.</p>
+    </StudyDisclosure>
     <a href="https://www.copeland.com/documents/fundamentals-of-refrigeration-en-us-5399996.pdf#page=13" target="_blank" rel="noreferrer"
       className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>Copeland · Blend behavior</a>
   </section>;

@@ -9,7 +9,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed page 3 (PDF 6), Figures 1–2: sentence table delivered to Alexander in chat; verified live in v615. Cycle guide teaches component states in Learn; Ask P/T defines saturation and routes to Lab; full Figure 2 remains in Cycle guide. The supplied chart used in the question governs its values.
 - Printed page 4 (PDF 7), Figures 3–4: covered in v616. Run `scripts/check-page4-terms.mjs` passed at 320/200% offline and 390/100%; confirm live v616 or newer before continuing.
 - Printed pages 5–6 (PDF 8–9): v618; browser checks cover Chapter 9 and 10, the Lab reaction/safety controls, Learn and Exam, and 200% text offline. Confirm live worker/assets before continuing.
-- Next after verified v618: printed page 7 (PDF 10).
+- Printed pages 7–8 (PDF 10–11): v619. Added optional refrigerant-family and blend comparisons in Chapters 10–11. Both lesson routes and the Figure 6 entry passed at 320/200% offline in Exam and at 390/100% in Learn.
+- Next after verified v619: printed page 9 (PDF 12).
 
 ## Printed page 4 (PDF 7)
 
@@ -101,3 +102,76 @@ Route from a fresh Core Path: **Cycle guide → P/T** or **Cycle guide → Gauge
 | Boiling point table | CFC examples and R-500/R-502 blends | Chart Guide → Normal boiling points. R-113/R-114 accessible there; R-500 has no individual directory card. Blend rows are not pure-fluid curves. |
 
 Primary checks: [EPA ozone effects](https://www.epa.gov/ozone-layer-protection/health-and-environmental-effects-ozone-layer-depletion), [UNEP/WMO ozone chemistry](https://ozone.unep.org/20-questions-and-answers), [EPA GWP](https://www.epa.gov/ghgemissions/understanding-global-warming-potentials), [EPA AR4/AR5 examples](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-revision-history), [ASHRAE Handbook Ch. 29](https://handbook.ashrae.org/Handbooks/F25/SI/F25_Ch29/F25_Ch29_si.aspx).
+
+## Printed page 7 (PDF 10)
+
+From the Core Path, tap **Chapter 10 → Open lesson → Compare codes → A vs. B → Compare refrigerant families**. It is a secondary reference before the question, not a prerequisite. From **Chart**, search a refrigerant by number for composition and safety; open the chart guide's **Normal boiling points** to compare values.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | HCFC elemental composition | Chapter 10 → Compare refrigerant families → HCFC. |
+| 2 | HCFCs are generally less ozone-depleting than CFCs | Same row. The takeaway is comparative ODP, not that hydrogen alone proves safety. |
+| 3 | R-22 and R-123 have positive ODP below 1 | Chapter 10 gives both examples; Chart shows each value against the R-11 baseline. |
+| 4 | Saturated HFC elements and single bonds | Chapter 10 → Compare refrigerant families → HFC. |
+| 5 | Zero ODP does not rule out warming | Same row; Chapter 9 → Compare two gases explains ODP vs. GWP. |
+| 6 | HFCs contain no chlorine | Chapter 10 family reference gives this explicitly. |
+| 7 | R-134a and HFC-based blend examples | Chart search for R-134a, R-410A, R-404A, R-407C or R-422B. R-422B includes a small HC component; its composition is separate from R-422D. |
+| 8 | An HFO contains a carbon–carbon double bond | Chapter 10 → Compare refrigerant families → HFO; contrasts with HFC. |
+| 9 | HFO ozone and warming effects | Chart separates ODP from GWP. Do not transfer chlorine-free HFO's zero ODP to chlorinated HCFO examples, which can have small nonzero values. |
+| 10 | Many HFOs are A2L; this is not universal | Chapter 10 family reference compares R-1234yf with A1 R-1336mzz(Z); Lab safety has the 2L cutoff. |
+| 11 | Fluorination can reduce flammability compared with hydrocarbons | Compare HFO and HC rows plus Chart safety classes. Do not infer a gas's class from fluorine alone. |
+| 12 | Three A1 examples, including chlorinated ones | Chapter 10 lists all three; Chart identifies which are HCFOs. A1 means no flame propagation under test conditions, not risk-free. |
+| 13 | HFO and POE compatibility | Chapter 10 family reference and Chapter 12 → Oil and moisture. Match refrigerant and equipment to the specified lubricant; don't treat a family match as blanket approval. |
+| 14 | R-1234yf applications and role in blends | Chart → R-1234yf and R-454B. Automotive use and a blend example are visible; exact chiller listing is application-specific and remains a SNAP/reference lookup. |
+| 15 | HC contains only hydrogen and carbon | Chapter 10 → Compare refrigerant families → HC. |
+| 16 | Low ozone/climate effects can coexist with high flammability | Chapter 10 and Chart → R-290 / R-600a. Avoid an absolute environmental-safety ranking. |
+| 17 | HC examples have zero ODP and low GWP | Same route; use the assessment stated by the values. |
+| 18 | R-600a is isobutane; R-290 is propane | Same route. |
+| 19 | Hydrocarbons can be described as natural refrigerants | Chart entry for R-170; the label is not a handling exemption. |
+| Note | Grill propane is not rated refrigerant-grade R-290 | Chapter 10 → Compare refrigerant families → HC and Chart → R-290. |
+| HCFC table | Two names and atmospheric boiling points | Chart lookup + Normal boiling points. |
+| HFC table | Single fluid and blends | Chart details show ingredients; preserve a blend value's phase/source rather than treating it as a pure-fluid boiling point. |
+| HFO/HCFO table | Names and boiling points | Chart lookup + Normal boiling points. The guide's unsuffixed R-1234ze value is reference-only; distinguish R-1234ze(E) and other isomers. |
+| HC table | Propane, butane, isobutane and R-441A | Normal boiling points for pure fluids; Chart → R-441A for its ingredients. Its source-specific blend value isn't a pure-fluid boiling point. |
+
+## Printed page 8 (PDF 11)
+
+From the Core Path, tap **Chapter 11 → Open lesson → Why mixes change**. The **Compare 400 and 500 series** sheet is optional before **Bubble point → Dew point → Try it**. The instructional Figure 6 is also in the chapter's **Manual notes** and in Lab P/T Math, separate from the exam table.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Blends have at least two components and distinct behaviors | Chapter 11 → Compare 400 and 500 series; Chart has composition examples. |
+| 2 | Blend is manufactured, not mixed by a field tech | Same sheet. |
+| 3 | An azeotrope is still a mixture | Same sheet → 500 series; Chart → R-502. |
+| 4 | Essentially one saturation temperature at a given pressure near the azeotropic condition | Chapter 11 → Compare 400 and 500 series. |
+| 5 | Azeotrope behaves much like a single fluid | Same row; not an unconditional claim at every condition. |
+| 6 | One practical P/T reading; limited separation | Same row. ASHRAE notes possible segregation away from azeotropic conditions, so avoid a universal no-fractionation promise. |
+| 7 | Topping off | Same row. Not permission based solely on the series; follow equipment guidance. |
+| 8 | Repeated single-fluid behavior | Same row, taught once. |
+| 9 | R-500 and R-502 are 500-series examples | Chapter 11 teaches the series; Chart has R-502 and the boiling reference includes R-500. |
+| 10 | 400-series components have different boiling behavior | Chapter 11 → Why mixes change, then comparison sheet. |
+| 11 | This is a blend | Same route, no duplicate card. |
+| 12 | Zeotropic blends exhibit glide | Comparison sheet and worked Bubble/Dew steps. |
+| 13 | The difference can be described at fixed pressure or fixed temperature | Comparison sheet teaches fixed-pressure temperature difference; Figure 6 shows fixed-temperature pressure differences. |
+| 14 | Glide can be small or substantial | Comparison sheet contrasts R-410A and R-407C; chart governs numerical values, not a universal ceiling. |
+| 15 | Component behavior affects glide | Same steps. Use actual blend composition and P/T data rather than infer a numerical glide from pure-fluid boiling points. |
+| 16 | Dew/vapor and bubble/liquid values | Bubble point and Dew point worked steps show each column. |
+| 17 | Fractionation changes blend composition | Why mixes change, immediately visible. It need not separate completely back into pure substances. |
+| 18 | The parts can be lost at different rates | Same worked example; the unscored recall checks this. |
+| 19 | A changed ratio can impair performance | Chapter 11 teaches the changed ratio; Chart → R-407C provides the service context. |
+| 20 | Withdraw liquid to preserve the ratio | Why mixes change and comparison sheet. |
+| 21 | Low-side addition must follow approved metering procedure | Comparison sheet distinguishes cylinder withdrawal from equipment application. No generic instruction to feed unmetered liquid to a compressor. |
+| 22 | R-404A, R-410A and R-407C are 400-series blends | Comparison sheet teaches the series; each is searchable in Chart. |
+| 23 | Bubble/dew label the ends of the phase change | Bubble point and Dew point worked steps. |
+| 24 | Bubble for condenser subcooling | Bubble point worked step compares saturation and measured pipe temperatures. |
+| 25 | Dew for suction/evaporator superheat | Dew point worked step compares saturation and measured pipe temperatures. |
+| 26 | Same temperature can show different phase pressures | Figure 6 displays both pressures; worked steps show temperature glide at fixed pressure. |
+| 27 | Unequal vapor pressures can change the mixture remaining after a leak | Why mixes change. Do not label every 400-series blend near-azeotropic; glide varies. |
+| 28 | A blend leak can fractionate the remaining charge | Why mixes change and recall. |
+| 29 | R-407C is a higher-glide example | Compare 400 and 500 series; Chart → R-407C. |
+| 30 | A similar P/T reading does not prove interchangeability | Chapter 11 → Manual notes; Type II → New unit or retrofit. |
+| 31 | Verify EPA SNAP for the actual retrofit use | Comparison sheet, Chapter 10 → Read a SNAP listing, and Type II retrofit lesson. |
+| 32 | No direct drop-in replacement for R-22 | Chapter 11 → Manual notes and Type II retrofit lesson; EPA's rule is about approved specific uses, not a universal replacement. |
+| Figure 6 | R-454B, °F and two psig columns across 10 rows | Manual notes / Lab P/T Math. Previously cross-checked all 20 entries; worked readings are separately labeled practice examples. |
+
+Primary checks: [ASHRAE refrigerant designations and tables](https://handbook.ashrae.org/Handbooks/F25/IP/f25_Ch29/f25_Ch29_ip.aspx), [Copeland blend fundamentals](https://www.copeland.com/documents/fundamentals-of-refrigeration-en-us-5399996.pdf#page=13), [EPA R-22 and SNAP retrofit guidance](https://www.epa.gov/ods-phaseout/homeowners-and-consumers-frequently-asked-questions).

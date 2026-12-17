@@ -316,6 +316,14 @@ export function FocusedSafetyComparison({ T, lens, page }) {
     {sameLetter && <p className={`kelvin-type-caption ${T.sub}`}>In ASHRAE Standard 34, 2L is a class 2 subgroup with a maximum burning velocity of 10 cm/s under specified conditions. It is not the same as class 1.</p>}
     {page === 2 && <>
       <p className={`kelvin-type-caption ${T.sub}`}>Use the nameplate to identify which refrigerant the equipment takes.</p>
+      <StudyDisclosure T={T} side="bottom" label="Compare refrigerant families">
+        <ul className="grid gap-2 kelvin-type-body">
+          <li><strong>HCFC:</strong> Hydrogen, chlorine, fluorine and carbon. R-22 and R-123 have lower ozone depletion potential than typical CFCs, but it is not zero.</li>
+          <li><strong>HFC:</strong> Hydrogen, fluorine and carbon, without chlorine. Saturated HFCs have single bonds. R-134a and HFC-based blends such as R-410A have zero ODP; zero ODP does not mean zero GWP.</li>
+          <li><strong>HFO:</strong> Look for a carbon–carbon double bond. R-1234yf is A2L; R-1336mzz(Z) is A1. R-1224yd(Z) and R-1233zd(E) are A1 too, but they contain chlorine (HCFO) and have small, nonzero ODP. Match the lubricant to the equipment, not just the family.</li>
+          <li><strong>HC:</strong> Hydrogen and carbon only. Propane (R-290) and isobutane (R-600a) have zero ODP and low GWP but higher flammability (A3). Grill propane is not refrigerant-grade R-290.</li>
+        </ul>
+      </StudyDisclosure>
       <StudyDisclosure T={T} side="bottom" label="Read a SNAP listing">
         <p className="kelvin-type-body">EPA’s Significant New Alternatives Policy (SNAP) evaluates refrigerant substitutes for specific uses. A listing can distinguish new equipment from retrofits and can set conditions.</p>
         <p className={`kelvin-type-callout rounded-xl p-3 ${T.well}`}>Example: A substitute listed for a new stand-alone cooler isn’t automatically acceptable for a different use, like an ice machine. Check the entry for the actual use and equipment.</p>
