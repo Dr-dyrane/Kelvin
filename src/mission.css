@@ -186,3 +186,19 @@
     .kelvin-first-mission .kelvin-lesson-next { padding-inline: 12px; gap: 8px; }
   }
 }
+
+@layer components {
+  .kelvin-type-tank-routes { container: tank-routes / inline-size; min-inline-size: 0; }
+  .kelvin-type-tank-route { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: start; }
+  .kelvin-type-tank-art { display: block; inline-size: clamp(72px, 25%, 96px); max-inline-size: 100%; }
+  @container tank-routes (inline-size < 12rem) {
+    .kelvin-type-tank-route {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kelvin-type-tank-art { inline-size: min(120px, 100%); justify-self: center; }
+  }
+}

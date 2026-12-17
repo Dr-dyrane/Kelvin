@@ -15,11 +15,11 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset,
 
   return <>
     {!revealed && <p ref={prompt} tabIndex={-1} className="kelvin-type-body">Follow the pipe. A receiver, when fitted, stores liquid after the condenser. The suction accumulator catches returning liquid before the compressor. Tap either route to see the difference.</p>}
-    <div role="group" aria-label="Two parts of the cooling loop" className="grid gap-2">
+    <div role="group" aria-label="Two parts of the cooling loop" className="kelvin-type-tank-routes grid gap-2">
       {TANK_LOCATIONS.map(({ id, route, name, job }) => {
         const suction = id === 'suction-line';
         const visual = <>
-          <span className="w-[4.5rem] shrink-0"><VesselCutaway suction={suction} revealed={revealed} /></span>
+          <span className="kelvin-type-tank-art shrink-0"><VesselCutaway suction={suction} revealed={revealed} /></span>
           <span className="min-w-0">
             <span className={`block ${revealed ? 'kelvin-type-caption ' + T.sub : 'kelvin-type-label'}`}>{route}</span>
             {revealed && <>
@@ -28,7 +28,7 @@ export default function TypeTwoTanks({ item, revealed, T, lens, onPick, onReset,
             </>}
           </span>
         </>;
-        const classes = `min-w-0 min-h-11 w-full flex items-center gap-2 rounded-[20px] p-2 text-start ${T.sheetCard}`;
+        const classes = `kelvin-type-tank-route min-w-0 min-h-11 w-full rounded-[20px] ${T.sheetCard}`;
         return revealed ? <div key={id} className={classes}>{visual}</div>
           : <button key={id} type="button" className={`kelvin-choice-press ${classes}`}
             onClick={event => { moveFocus.current = event.detail === 0; onPick(id); }}>{visual}</button>;
