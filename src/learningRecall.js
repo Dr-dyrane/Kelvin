@@ -15,6 +15,18 @@ export const BASICS_DELAYED = {
   units: item('A technician has already recovered the refrigerant and is dehydrating the circuit. Which reading can resolve a deep vacuum?', 'A micron reading', 'A regular psig reading', 'Use a micron gauge for a deep vacuum. Recovery and dehydration are different jobs.'),
 };
 const BASICS_DELAYED_FOLLOW_UPS = {
+  cycle: [
+    item('On a cooling-only system running normally, the outdoor fan blows air warmer than the air it draws in. Does that mean the system stopped cooling the room?',
+      'No. That is where the system releases heat.',
+      'Yes. A cooling system should cool the outdoor air too.',
+      'The indoor coil absorbs heat from the room. The outdoor coil rejects that heat, so warmer air leaving the outdoor coil is expected during cooling.'),
+  ],
+  units: [
+    item('One work order records the end of refrigerant recovery. Another needs proof of a deep vacuum after repair. Can the recovery log replace the second reading?',
+      'No. Use a separate micron reading for dehydration.',
+      'Yes. Any completed recovery proves the circuit is dry.',
+      'Recovery captures refrigerant. Dehydration removes air and moisture after service. Those are different jobs; a recovery endpoint does not verify a deep dehydration vacuum.'),
+  ],
   gauges: [
     item('A worksheet uses the pipe temperature at the evaporator outlet. Its chart temperature comes from pressure farther down the suction line, after a known pressure drop. Can the difference be called outlet superheat?',
       'No. The pressure has to match the point where the temperature was read.',
@@ -45,6 +57,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // 40 CFR § 82.156(b): alternative endpoints for covered small appliances.
+  'small-recover': [
+    item('Two covered small appliances are ready to open. One met its applicable recovery percentage. The other never went on a scale, but certified equipment achieved and verified 4 inches Hg vacuum. Which record can satisfy the recovery requirement?',
+      'Either record, if its stated endpoint was met.',
+      'Only the weighed job; the vacuum method also needs a percentage.',
+      'For covered small appliances, the percentage method and 4 inches Hg vacuum are alternatives. Verify the endpoint for the method used; you do not need to meet both.'),
+  ],
   // 40 CFR § 82.157(c): compare the annual leak rate to the applicable equipment-use threshold.
   'type2-leak': [
     item('An office AC and a grocery display rack each have a calculated annual leak rate of 15%. Both contain 80 lb of R-22 at full charge and are covered by Section 608. Which one exceeds its threshold?',

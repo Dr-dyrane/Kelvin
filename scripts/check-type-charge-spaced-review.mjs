@@ -8,7 +8,7 @@ const executablePath = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(executablePath ? { executablePath, args:['--no-sandbox'] } : {});
 const origin = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 const subject = process.env.KELVIN_SPACED_TOPIC ?? 'type2-charge';
-assert.ok(['type2-charge','type2-exceptions','type2-components','basics-gauges','small-disposal','type3-oil','type3-freeze','type3-purge','type2-pt','type3-recover','type2-leak'].includes(subject));
+assert.ok(['type2-charge','type2-exceptions','type2-components','basics-gauges','small-disposal','type3-oil','type3-freeze','type3-purge','type2-pt','type3-recover','type2-leak','small-recover','basics-cycle','basics-units'].includes(subject));
 const id = subject.startsWith('basics-') ? subject : 'type-lesson:' + subject;
 const day = n => new Date(2026, 11, n, 15).getTime();
 
@@ -85,6 +85,7 @@ try {
       if (subject === 'type3-freeze') await check.getByRole('status').getByText(/compressor switch is not proof/).waitFor();
       if (subject === 'type2-pt') await check.getByRole('status').getByText(/same spot still need to describe/).waitFor();
       if (subject === 'type2-components') await check.getByRole('status').getByText(/Follow the pipes/).waitFor();
+      assert.ok(await check.getByRole('status').getByText(second.why,{exact:true}).isVisible());
       assert.equal((await record()).used,2);
       assert.equal((await record()).remembered,true);
       assert.equal(await get(SCORES_KEY),scores);

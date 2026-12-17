@@ -243,3 +243,19 @@ test('Type II leak-rate follow-up applies two equipment-use thresholds to the sa
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type II'),id);
   assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type II'),null);
 });
+
+test('new Basics and Type I questions are fresh on a later day, including for old misses', () => {
+  for (const [id, phrase] of [['basics-cycle', /outdoor coil rejects/], ['basics-units', /recovery endpoint does not verify/], [typeRecallId('small-recover'), /are alternatives/]]) {
+    const firstDay = new Date(2026,11,15,15).getTime();
+    const tomorrow = new Date(2026,11,16,15).getTime();
+    const start = recordRecallMiss({},id,firstDay - 86400000);
+    const missed = recordRecallAnswer(start,{id,variant:0},false,firstDay);
+    assert.equal(dueRecall(missed,firstDay),null);
+    const next = dueRecall(restoreRecall(JSON.parse(JSON.stringify(missed))),tomorrow);
+    assert.deepEqual(next,{id,variant:1},id);
+    const versions = recallCasesFor(id);
+    assert.notEqual(versions[0].prompt,versions[1].prompt);
+    assert.match(versions[1].why,phrase);
+    assert.equal(dueRecall(recordRecallAnswer(missed,next,true,tomorrow),tomorrow),null);
+  }
+});
