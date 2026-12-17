@@ -437,3 +437,13 @@ text. Narrow Story controls stay at a 44px minimum, retain enlarged text and
 wrap the chapter action. The full 136px illustration then fits in the 238px
 initial reading viewport. The text can still scroll, and all controls remain
 available, including keyboard and Reduce Motion.
+
+## Close supervision review
+
+The missed-apprenticeship review showed the same photo ID as the separate
+check-in review. It now shows a certified technician and apprentice at one
+work station, labeled **Active supervision**, without depicting service
+connections or settings. [EPA’s certification requirements](https://www.epa.gov/section608/section-608-technician-certification-requirements)
+distinguish close and continual supervision from certification itself.
+Proof of identity retains its original photo ID artwork. Neither review's
+question, answer, progress, nor scoring changed.

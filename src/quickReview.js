@@ -4,7 +4,7 @@ const review = (title, art, clue, prompt, options, answer, why) =>
   ({ title, art, clue, prompt, options, answer, why });
 
 export const QUICK_REVIEW = {
-  1: review('Close supervision', 'c4_2', 'An apprentice exemption calls for close, continual supervision, not a technician on standby.',
+  1: review('Close supervision', 'c1_supervision', 'An apprentice exemption calls for close, continual supervision, not a technician on standby.',
     'The certified technician leaves the site but stays on the phone. Is that enough supervision?', ['Yes, the phone stays connected.', 'No, a phone call isn’t close, continual supervision.'], 1,
     'Staying reachable remotely is not the same as closely supervising the work.'),
   2: review('The five-pound limit', 'c2_2', 'Start with how the unit was built. Then check whether it holds five pounds or less.',

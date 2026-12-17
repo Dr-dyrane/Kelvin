@@ -88,6 +88,7 @@
     pointer-events: none;
   }
   .kelvin-study-vignette--compact { block-size: 3.75rem; }
+  .kelvin-study-vignette:has([data-supervision-preview]) { min-block-size: 112px; }
   @media (min-width: 40rem) {
     .kelvin-study-vignette:not(.kelvin-study-vignette--compact) { block-size: 7rem; }
   }

@@ -7,7 +7,9 @@ const path = process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser = await chromium.launch(path ? { executablePath: path, args: ['--no-sandbox'] } : {});
 const url = process.env.KELVIN_TEST_URL ?? 'http://localhost:4173';
 try {
-  for (const [width,id] of [[320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7'], [320,'core-case-40'], [390,'core-case-40'], [320,'core-case-42'], [390,'core-case-42'], [320,'core-case-44'], [390,'core-case-44'], [320,'core-case-45'], [390,'core-case-45']]) {
+  const cases = [[320,'core-case-1'], [390,'core-case-1'], [320,'core-case-4'], [390,'core-case-4'], [320,'core-case-13'], [390,'q_ex6'], [375,'q_ch7'], [320,'core-case-40'], [390,'core-case-40'], [320,'core-case-42'], [390,'core-case-42'], [320,'core-case-44'], [390,'core-case-44'], [320,'core-case-45'], [390,'core-case-45']];
+  for (const [width,id] of cases) {
+    if(process.env.KELVIN_TARGETED_ID && id!==process.env.KELVIN_TARGETED_ID) continue;
     const example=selectTargetedReview([id]).item;
     const context = await browser.newContext({ viewport: { width, height: 680 }, hasTouch: true,
       isMobile: true, colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
@@ -23,7 +25,7 @@ try {
     }, id);
     await context.setOffline(true);
     await page.reload();
-    if (width === 320) await page.addStyleTag({ content: 'html:root{font-size:150% !important}' });
+    if (width === 320) await page.addStyleTag({ content: `html:root{font-size:${['core-case-1','core-case-4'].includes(id)?200:150}% !important}` });
     const dialog = name => page.getByRole('dialog', { name, exact: true });
     const tap = (target, name) => target.getByRole('button', { name, exact: true }).tap();
     const misses = () => page.evaluate(() => JSON.parse(localStorage.getItem('kelvin_missed_v41')));
@@ -49,6 +51,26 @@ try {
     await study.getByText(example.title, { exact: true }).waitFor();
     await tap(study, 'Review this topic');
     await review.getByText(example.clue, { exact: true }).waitFor();
+    if (id === 'core-case-1') {
+      const drawing=review.getByRole('img',{name:/certified technician stays with the apprentice/});
+      await drawing.waitFor();
+      assert((await drawing.boundingBox()).height>=112);
+      assert.deepEqual(await drawing.locator('text').allTextContents(),['Active supervision','Certified tech','Apprentice']);
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await drawing.evaluate(svg=>{
+        const frame=svg.querySelector('[data-supervision-frame]').getBoundingClientRect();
+        const art=svg.getBoundingClientRect();
+        const labels=[...svg.querySelectorAll('text')].map(el=>el.getBoundingClientRect());
+        return Math.abs((art.left+art.right-frame.left-frame.right)/2)<1 &&
+          labels.every((t,i)=>t.left>=frame.left&&t.right<=frame.right&&t.top>=frame.top&&t.bottom<=art.bottom&&
+            labels.slice(i+1).every(a=>a.left>=t.right||a.right<=t.left||a.top>=t.bottom||a.bottom<=t.top));
+      }), 'Supervision labels fit the centered diagram');
+      if(process.env.ART_CAPTURE) await drawing.screenshot({path:`/tmp/kelvin-supervision-${width}.png`});
+    }
+    if (id === 'core-case-4') {
+      await review.getByRole('img',{name:/checked badge has a profile portrait/}).waitFor();
+      assert.equal(await review.locator('[data-supervision-preview]').count(),0);
+    }
     if (id === 'core-case-42') {
       const drawing = review.getByRole('img',{name:/A lab vessel weighs 12 pounds total/});
       await drawing.getByText('12 − 8 = 4 lb',{exact:true}).waitFor();

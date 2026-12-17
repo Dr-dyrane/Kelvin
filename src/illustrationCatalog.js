@@ -16,6 +16,7 @@ const recoveryFlow = 'Recovery flow: refrigerant leaves the appliance, moves thr
 
 // Captions bridge the picture to the idea, without replacing exam wording.
 export const ILLUSTRATIONS = {
+  c1_supervision: ['Close supervision.', 'A certified technician stays with the apprentice and supervises the work as it happens.', 'supervision', cool],
   c2_2: ['Different machines, different certifications.', 'Two example air conditioners each hold four pounds. The window unit’s circuit is sealed at the factory. The split system’s circuit is connected on site.', 'equipment', cool],
   c3_1: ['Aim for 18 right in each section you take.', 'Four separate closed-book sections: Core, Type I, Type II, and Type III. The first passing score is 18 out of 25 for each section taken.', 'scores', purple],
   c3_2: ['Core opens the door. Each Type goes further.', 'A key sits next to a door and its keyhole.', 'key', gold],

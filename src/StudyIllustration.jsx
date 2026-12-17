@@ -768,6 +768,26 @@ function CheckInPreview() {
   </g>;
 }
 
+function SupervisionPreview() {
+  return <g data-supervision-preview="" aria-hidden="true">
+    <rect data-supervision-frame="" x="27" y="7" width="202" height="87" rx="16" fill={cool} fillOpacity=".08" stroke={cool} strokeOpacity=".22" strokeWidth="1.2"/>
+    <VignetteLabel x={128} y={24} small>Active supervision</VignetteLabel>
+    {[{ x:73, color:cool }, { x:183, color:green }].map(({x,color})=>
+      <g key={x} transform={`translate(${x} 54)`} stroke={color} strokeWidth="1.6">
+        <circle cy="-9" r="7" fill={color} fillOpacity=".22"/>
+        <path d="M-14 16v-5a14 14 0 0 1 28 0v5Z" fill={color} fillOpacity=".18"/>
+      </g>)}
+    <path d="M91 66h16m42 0h16" stroke={neutral} strokeOpacity=".56" strokeWidth="1.5"/>
+    <g stroke={neutral} strokeOpacity=".75" strokeWidth="1.6">
+      <rect x="108" y="48" width="40" height="25" rx="5" fill={neutral} fillOpacity=".08"/>
+      <circle cx="121" cy="60.5" r="5" />
+      <path d="M121 58v2.5l2-1.5m8-1h10m-10 6h8" />
+    </g>
+    <VignetteLabel x={73} y={89} small>Certified tech</VignetteLabel>
+    <VignetteLabel x={183} y={89} small>Apprentice</VignetteLabel>
+  </g>;
+}
+
 function RecyclingPreview() {
   return <g data-recycling-preview="" aria-hidden="true">
     <g transform="translate(53 42)" stroke={cool}>
@@ -1068,6 +1088,7 @@ function Panel({ kind, tone, compact, reel }) {
     case 'scores': return <SectionScorePreview tone={tone} />;
     case 'key': return <><path d="M139 81V12h64v69m-13-40a4 4 0 1 0-6 3l-2 8h8l-2-8a4 4 0 0 0 2-3Z" stroke={tone}/><path d="M80 50h46v7h-8v7h-9v-7H79" stroke={tone}/><circle cx="67" cy="52" r="13" stroke={tone}/></>;
     case 'pack': return <CheckInPreview />;
+    case 'supervision': return <SupervisionPreview />;
     case 'badge': return <><Card x={70} y={19} color={cool}/><circle cx="158" cy="61" r="19" stroke={green} fill={green} fillOpacity=".1"/><path d="m150 61 6 6 10-12" stroke={green}/></>;
     default: return null;
   }
