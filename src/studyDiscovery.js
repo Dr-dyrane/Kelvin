@@ -1,6 +1,7 @@
 // One offline catalog for lesson discovery. Use stable lesson IDs, not copied
 // manual prose or question-bank text. Longer aliases beat broad trade terms.
 import { UNIVERSAL_LESSONS } from './universalLessons.js';
+import { TYPE_ONE_CYLINDER_CUE } from './typeOneExamples.js';
 
 const concepts = {
   small: [['small appliance', 'factory sealed', 'hermetically sealed', 'dorm fridge'], 'Charge size alone does not qualify an appliance. It also has to be made, charged, and sealed at the factory.'],
@@ -23,6 +24,12 @@ const concepts = {
   'type3-warm': [['chiller leak test', 'chiller test pressure', 'shop air'], 'Use the manufacturer’s procedure and limits for the exact machine. Don’t borrow a test pressure from other equipment.'],
   'type3-oil': [['chiller oil', 'oil service', 'oil change limit', 'refrigerant in oil'], 'Refrigerant can stay dissolved in oil and come out again as conditions change. The oil-service limit and the standard recovery target answer different questions.'],
 };
+const focusedConcepts = {
+  'small-recover': {
+    aliases: ['recovery cylinder pressure', 'cylinder pressure and temperature', 'air in a recovery cylinder', 'contaminated refrigerant', 'contaminated recovery cylinder', 'r-134a cylinder', 'r134a cylinder'],
+    answer: TYPE_ONE_CYLINDER_CUE,
+  },
+};
 const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase()
   .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
   .replace(/\btype (3|three)\b/g, 'type iii').replace(/\btype (2|two)\b/g, 'type ii').replace(/\btype (1|one)\b/g, 'type i');
@@ -41,8 +48,10 @@ export function findTypeLessons(query, { browse = false } = {}) {
   if (!topic) return browse ? rows : [];
   const full = ' ' + topic + ' ';
   return rows.flatMap(item => {
-    const score = Math.max(0, ...item.aliases.map(alias =>
-      alias === topic ? 100 + alias.length : full.includes(' ' + alias + ' ') ? alias.length : 0));
-    return score ? [{ ...item, score }] : [];
+    const rank = alias => alias === topic ? 100 + alias.length : full.includes(' ' + alias + ' ') ? alias.length : 0;
+    const focus = focusedConcepts[item.id];
+    const focusScore = focus ? Math.max(0, ...focus.aliases.map(alias => rank(normalize(alias)))) : 0;
+    const score = Math.max(focusScore, ...item.aliases.map(rank));
+    return score ? [{ ...item, ...(focusScore === score && focus ? { answer: focus.answer, focused: true } : {}), score }] : [];
   }).sort((a,b) => b.score - a.score);
 }

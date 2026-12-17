@@ -2,6 +2,7 @@ import { ESCO_PT_TABLES, ESCO_PT_URL } from './escoPt2026.js';
 
 const gas = 'R-134a';
 const temperature = 80;
+export const TYPE_ONE_CYLINDER_CUE = 'Compare settled pressure and temperature with the chart for the known refrigerant, with liquid and vapor both present. A mismatch is a clue to contamination, not proof of what is inside.';
 const measured = 101; // Fictional classroom reading, not a service target.
 const table = ESCO_PT_TABLES.find(({ columns }) => columns.includes(gas));
 const chartPressure = table.rows.find(([temp]) => temp === temperature)[table.columns.indexOf(gas) + 1];
@@ -18,7 +19,7 @@ export const TYPE_ONE_STATIC_EXAMPLE = Object.freeze({
     ['Chart', `${chartPressure} psig`],
     ['Gauge', `${measured} psig`],
   ],
-  detail: 'The mismatch can be a clue that air or another contaminant is present, not proof of what’s inside. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
+  detail: TYPE_ONE_CYLINDER_CUE + ' If no liquid remains, the saturation chart is not a valid comparison. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
   source: `${ESCO_PT_URL}#page=1`,
   sourceName: 'ESCO pressure–temperature chart',
 });

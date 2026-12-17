@@ -42,6 +42,25 @@ try {
       await b(search,'Browse lessons on Path').tap();
       await search.waitFor({state:'hidden'});
       await b(page.getByRole('navigation',{name:'Kelvin tabs'}),'Path').waitFor();
+      const question='Can air in a recovery cylinder raise its pressure?';
+      const recoveryHeading=lesson.getByRole('heading',{name:'Where does the gas go?',exact:true});
+      await searchButton.tap();
+      await search.getByRole('searchbox').fill(question);
+      await b(search,/^Where does the gas go/).tap();
+      await recoveryHeading.waitFor();
+      await b(lesson,/^Close/).first().tap();
+      await lesson.waitFor({state:'hidden'});
+      await searchButton.tap();
+      if(await b(search,'Clear search').isVisible()) await b(search,'Clear search').tap();
+      await b(search,'Ask Kelvin').tap();
+      await form.fill(question);
+      await b(page,'Ask question').tap();
+      await page.getByText(/with liquid and vapor both present/).waitFor();
+      await b(page,/^Open “Where does the gas go/).tap();
+      await recoveryHeading.waitFor();
+      await b(lesson,'Compare a working and stopped compressor').tap();
+      await b(lesson,'When pressure doesn’t match').tap();
+      await page.getByRole('dialog',{name:'When pressure doesn’t match',exact:true}).getByText(/If no liquid remains/).waitFor();
       assert.deepEqual(errors,[]);
       console.log(`PASS ${width}px: Search and Ask open the same lesson; Browse returns to Path`);
     } finally {await context.close();}

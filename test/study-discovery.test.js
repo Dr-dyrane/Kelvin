@@ -27,3 +27,12 @@ test('browsing a Type lists its own lessons in trail order and does not invent a
   assert.deepEqual(findTypeLessons('Type I purge unit'), []);
   assert.deepEqual(findTypeLessons('What time is it?'), []);
 });
+
+test('a cylinder-contamination question reaches Type I, not the chiller purge lesson', () => {
+  const question = 'Can air in a recovery cylinder raise its pressure?';
+  const result = selectSearchHits('All', question, true)[0];
+  assert.equal(result.id, 'small-recover');
+  assert.equal(answerKelvinGuide(question).actions[0].value, 'small-recover');
+  assert.match(findTypeLessons(question)[0].answer, /liquid and vapor both present/);
+  assert.equal(findTypeLessons('How does a purge unit work?')[0].id, 'type3-purge');
+});

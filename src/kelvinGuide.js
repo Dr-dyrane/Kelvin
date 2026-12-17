@@ -119,6 +119,12 @@ export function answerKelvinGuide(question, context = {}) {
   const q = normalize(raw);
   if (!q) return null;
   const related = prompts.filter(p => normalize(p) !== q).slice(0,2);
+  const direct = q.match(/\bchapter (\d{1,2})\b/);
+  const byNumber = direct && CHAPTERS.find(ch => ch.num === Number(direct[1]));
+  const [specific] = findTypeLessons(raw);
+  const typeAnswer = item => ({ kind:'lesson', title:item.title, body:item.answer,
+    source:`Kelvin · ${item.section} lesson`, actions:[{ ...a('typeLesson', `Open “${item.title}”`, 'chapter', item.id), section:item.section }], related });
+  if (!byNumber && specific?.focused) return typeAnswer(specific);
   // Only run a direct gas lookup for a refrigerant actually in Kelvin. Never
   // use a lookup to improvise operating pressures or service instructions.
   const gases = Array.from(raw.toLowerCase().matchAll(/\br[\s\-‐‑–—]*(\d{2,4}(?:[a-z]{1,2})?(?:\(z\))?)(?![a-z0-9])/g), m => lookup.get('r'+m[1].replace(/[^a-z0-9]/g,''))).filter(Boolean);
@@ -131,18 +137,14 @@ export function answerKelvinGuide(question, context = {}) {
   if (unique.length) return {kind:'navigation',title:'Look it up before drawing a conclusion',
     body:'Use Kelvin’s chart to check the refrigerant and its safety class. For pressure and temperature, open the worked P/T walkthrough; the Guide doesn’t guess readings or recommend substitutions.',
     actions:[nav.chart,nav.pt],related};
-  const direct = q.match(/^chapter (\d{1,2})(?:\b|$)/) ?? q.match(/\bchapter (\d{1,2})\b/);
-  const byNumber = direct && CHAPTERS.find(ch => ch.num === Number(direct[1]));
   const option = rows.map(row=>({row,score:aliasHits(q,row[1])})).sort((x,y)=>y.score-x.score)[0];
   const vocab = glossary.map(item=>({item,score:aliasHits(q,[item.term,...(item.term==='PT chart' ? ['p t chart'] : [])])}))
     .sort((x,y)=>y.score-x.score)[0];
   const byTopic = CHAPTERS.map(ch=>({ch,score:aliasHits(q,[HUMAN_CHAPTERS[ch.num-1],...(topicAliases[ch.num] ?? [])])}))
     .sort((x,y)=>y.score-x.score)[0];
-  const [specific] = findTypeLessons(raw);
   const hasTrack = /\btype (i{1,3}|[123]|one|two|three)\b/.test(q);
   if (!byNumber && specific && (hasTrack || !option.score && !vocab.score && !byTopic.score)) {
-    return { kind:'lesson', title:specific.title, body:specific.answer,
-      source:`Kelvin · ${specific.section} lesson`, actions:[{ ...a('typeLesson', `Open “${specific.title}”`, 'chapter', specific.id), section:specific.section }], related };
+    return typeAnswer(specific);
   }
   const about = /\b(what (is|are|does)|define|mean|explain)\b/.test(q);
   const wantsTool = /\b(how (do|can|should) i (use|read|open)|how to (use|read|open)|where (is|are)|open|find)\b/.test(q);
