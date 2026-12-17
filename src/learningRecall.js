@@ -45,6 +45,13 @@ export const TYPE_DELAYED = {
 };
 
 const TYPE_DELAYED_FOLLOW_UPS = {
+  // Fieldpiece SM480V manual: suction-line temperature minus vapor saturation; use stabilized conditions.
+  'type2-pt': [
+    item('A worksheet pairs a suction-pipe temperature from startup with a chart temperature found from pressure after the system settled. Both came from the same spot. Can that pair show superheat after the system settled?',
+      'No. Pair the pipe temperature and pressure from the settled run.',
+      'Yes. Taking both readings at the same spot is enough.',
+      'Superheat compares the actual suction-pipe temperature with the vapor saturation temperature at its matching pressure. Readings from the same spot still need to describe the same operating condition.'),
+  ],
   // EPA Section 608 Type III topics: distinguish air leaking in from refrigerant leaking out.
   'type3-purge': [
     item('At the same opening on a low-pressure chiller, the pressure inside is below room pressure in the morning and above room pressure in the afternoon. When can that pressure difference push room air in?',

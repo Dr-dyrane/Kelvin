@@ -187,3 +187,22 @@ test('Type III purge follow-up compares direction through the same opening on a 
   assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type III'),id);
   assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type III'),null);
 });
+
+
+test('Type II superheat follow-up checks whether readings share an operating condition', () => {
+  const id = typeRecallId('type2-pt');
+  const day = date => new Date(2026, 11, date, 12).getTime();
+  const [first, later] = recallCasesFor(id);
+  assert.equal(first.right, '9°F');
+  assert.match(later.prompt, /temperature from startup.*pressure after the system settled/);
+  assert.match(later.right, /temperature and pressure from the settled run/);
+  assert.match(later.why, /same operating condition/);
+  const before = recordRecallMiss({}, id, day(14));
+  const missed = recordRecallAnswer(before, {id,variant:0}, false, day(15));
+  assert.equal(dueRecall(restoreRecall(missed),day(15)+3600000,'Type II'),null);
+  const retry = dueRecall(restoreRecall(missed),day(16),'Type II');
+  assert.deepEqual(retry,{id,variant:1});
+  assert.equal(dueRecall(missed,day(16),'Type III'),null);
+  assert.equal(latestRemembered(recordRecallAnswer(missed,retry,true,day(16)),'Type II'),id);
+  assert.equal(dueRecall(recordRecallAnswer(before,{id,variant:0},true,day(15)),day(16),'Type II'),null);
+});

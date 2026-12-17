@@ -212,3 +212,16 @@ rather than treating “low-pressure chiller” as a permanent flow direction.
 identify inward leakage as a study concept. No operating procedure, exam item,
 new drill-bank entry, or scoring change. The existing lesson remains the review
 destination.
+
+### Type II later-day review · same location, different conditions (v565)
+
+**Gauge, chart, or thermometer?** already teaches subtracting vapor saturation
+from actual suction-line temperature. Basics has a separate follow-up about
+pressure loss between different measurement locations; that question is not
+duplicated. This unscored Type II follow-up holds location constant and asks
+whether a startup temperature can be reused with settled-run pressure. The
+review sheet first explains why the two readings must describe the same operating
+condition. The [Fieldpiece SM480V manual](https://www.fieldpiece.com/wp-content/uploads/2020/11/Opman_SM480V_v17.pdf)
+describes the subtraction and calls for stabilization before using readings to
+assess charge. No charging decision, scored assessment, drill-bank entry or
+exam rule changed.
