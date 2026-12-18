@@ -25,7 +25,10 @@ const classClues = process.env.KELVIN_REFERENCE_BATCH === '17';
 const typeIIClues = process.env.KELVIN_REFERENCE_BATCH === '18';
 const typeIIIClues = process.env.KELVIN_REFERENCE_BATCH === '19';
 const typeIClues = process.env.KELVIN_REFERENCE_BATCH === '20';
-const cases = typeIClues
+const finishII = process.env.KELVIN_REFERENCE_BATCH === '21';
+const cases = finishII
+  ? REFERENCE_TYPE_CASES.slice(-8)
+  : typeIClues
   ? REFERENCE_TYPE_CASES.filter(q => q.id.startsWith('reference-i-clue-'))
   : typeIIIClues
   ? REFERENCE_TYPE_CASES.filter(q => q.id.startsWith('reference-iii-clue-'))
@@ -67,7 +70,7 @@ const cases = typeIClues
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = typeIIClues || typeIIIClues || typeIClues
+const phrases = finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -117,7 +120,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -138,6 +141,20 @@ try {
         await feedback.getByText('“'+cue+'”',{exact:true}).waitFor();
         assert.equal(await feedback.getByRole('link').getAttribute('href'),source.url);
         assert.ok(await drills.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        if (finishII) {
+          assert.equal(cases.length,8);
+          const opener=button(drills,'Review this lesson');
+          if (i===0 || i===1 || i===2 || i===4 || i===7) {
+            await opener.press('Enter');
+            const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+            const titles={0:'A top-up isn’t a fix',1:'Know what full means',2:'Make the repair count',4:'Find the right row',7:'Two tanks, two jobs'};
+            await lesson.getByRole('heading',{name:titles[i],exact:true}).waitFor();
+            await button(lesson,'Back to practice').last().tap();
+            await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+            assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+            await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+          }
+        }
         if (typeIClues) {
           await button(drills,'Review this lesson').press('Enter');
           const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
