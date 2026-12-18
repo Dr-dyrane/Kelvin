@@ -87,6 +87,11 @@ export default function TypeThreeLesson({ item, picked, revealed, T, lens, onPic
         <a href={OPEN_DRIVE_SEAL_SOURCE} target="_blank" rel="noreferrer"
           className={`kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4 ${T.sub}`}>YORK YT manual: Drive shaft seal</a>
       </StudyDisclosure>}
+      {item.id === 'type3-purge' && <StudyDisclosure T={T} side="bottom" label="Follow the purge path">
+        <p className="kelvin-type-body">Air can enter through a leak when the chiller is below room pressure. In the manual’s example, the purge draws from the condenser, separates noncondensables and returns recovered refrigerant to the chiller. The example returns it to the evaporator; the actual piping depends on the machine.</p>
+        <p className="kelvin-type-body">Frequent purging or higher condensing pressure can suggest air entering the system, not where it enters or how much refrigerant was lost. More efficient purge equipment limits refrigerant carried out with the air. Unusual moisture can also point to a tube leak; confirm with the manufacturer’s approved test rather than assuming the source.</p>
+        <a href="https://www.trane.com/getyourliterature/downLoad.aspx?LON=PRGD-SVX01F-EN&amp;OID=1661058#page=7" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">Trane · Purge system overview</a>
+      </StudyDisclosure>}
       {item.id === 'type3-purge' && <ChillerClassificationExample T={T} />}
       {item.id === 'type3-purge' && <StudyDisclosure T={T} side="bottom" label="Which job does the chiller serve?">
         <section className="kelvin-copy-group" aria-label="Mixed-use chiller worked example">

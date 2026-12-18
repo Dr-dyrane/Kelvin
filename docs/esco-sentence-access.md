@@ -1,6 +1,6 @@
 # ESCO 608PM10: sentence and learner-access pass
 
-Source: Alexander's supplied 10th-edition 608PM10 (083126). Printed page numbers are three less than the PDF position; the unnumbered reverse chart is physical page 32. Compare the actual page, not a generic Section 608 syllabus. The earlier [line and figure ledger](./esco-line-coverage.md) provides source locators but does not by itself verify access.
+Source: Alexander's supplied 10th-edition 608PM10 (083126). Numbered text pages are three less than the PDF position. The two-sided back chart occupies physical pages 31–32 (the preceding working ledger calls the first chart side page 28). Compare the actual page, not a generic Section 608 syllabus. The earlier [line and figure ledger](./esco-line-coverage.md) provides source locators but does not by itself verify access.
 
 Use one row per sentence or independent figure/table feature: source anchor (short paraphrase), exact first route, and status. Preserve technical terms, values, conditions, and exceptions; don't reprint the manual, publisher photos or the bank. Mark intentional reference-only material. Keep Learn explanations ahead of unscored transfer questions; leave the scored exams untouched. Only mark a page verified after the learner route and any edits are tested. Continue in printed order through page 28 and physical page 32.
 
@@ -18,7 +18,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 19–20 (PDF 22–23): v625. Verified Type I warning locations and Type II dual-use classification at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 21–22 (PDF 24–25): v626. Type II failed repairs, chronic leak reporting and recovery preparation checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 23–24 (PDF 26–27): v627. Checked Type II recovery rebound, receiver and service valves, and freeze protection at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v627: printed page 25 (PDF 28).
+- Printed pages 25–26 (PDF 28–29): v628. Verified Type III purge, recovery and freeze-protection routes at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v628: printed page 27 (PDF 30), then both sides of the back chart (PDF 31–32).
 
 ## Printed page 4 (PDF 7)
 
@@ -691,3 +692,76 @@ Open **Type II → Two tanks, two jobs**, then tap either pipe route. Use **Serv
 | 27 | Ammonia ventilation exception in handbook | Edition-dependent reference only. Recent ASHRAE scope points ammonia installations to IIAR 2; don't treat continuous ventilation as blanket permission to omit detection. Verify locally adopted rules for the actual installation. |
 
 Primary checks: [Part 82 evacuation table and exceptions](https://www.ecfr.gov/current/title-40/section-82.156), [EPA test topics](https://www.epa.gov/section608/test-topics), [Copeland component and service valve guidance](https://media.copeland.com/d77c4664-49aa-4b08-b0fb-b16d00375c17/AE102-Refrigeration%20System%20Components.pdf#page=32), and [ASHRAE amendment on ammonia scope](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=3).
+
+
+## Printed page 25 (PDF 28)
+
+Use **Path → Type III → A leak can pull air in → See where the air goes**. The purge, classification and leak clues follow the initial demonstration. The separate **Make the repair count** lesson under Type II covers the same Section 608 repair workflow.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Type III or Universal for covered low-pressure work | Type III Path orientation and Core getting-started certification chart. |
+| 2 | Comfort cooling is common, with lower trigger | A leak can pull air in → Which job does the chiller serve? Select by actual use, not the word chiller. |
+| 3 | Air and moisture can enter below atmospheric pressure | See where the air goes, pressure-direction illustration. |
+| 4 | Idled unit pressure affects ingress | Same pressure-direction clue; do not prescribe keeping an idled machine pressurized. Follow the exact equipment procedure. |
+| 5 | Purge removes air in low-pressure chillers | Purge illustration; shown as a functional example, not a claim every chiller has the identical design. |
+| 6 | Primary purge job removes noncondensables | Purge lesson opening and worked check. |
+| 7 | Condenser pickup where noncondensables gather | Purge-path explanation; exact connection remains model-specific. |
+| 8 | Separated refrigerant returned | Purge-path explanation; exact return piping depends on equipment. |
+| 9 | High head may indicate air or ineffective purge | Purge clues, checked against other causes; high pressure alone does not identify a leak. |
+| 10 | Excessive purging suggests air ingress | Same lesson and original transfer; not a direct refrigerant-loss measurement. |
+| 11 | Separated air discharged | Purge-path explanation; follow evacuation and applicable release requirements. |
+| 12 | Some designs also lose small amounts of refrigerant | Same explanation; purge run time cannot quantify refrigerant emissions. |
+| 13 | Higher-efficiency purge reduces refrigerant loss | Same explanation, not a statement that all discharge is refrigerant-free. |
+| Figure 20 | Purge path | Original below-atmosphere/purge training illustration; photo and exact hardware reference-only. |
+| 14 | Test kit for suspected tube leak | Chiller leak clue; approved kit and method are manufacturer-specific. |
+| 15 | Manual nitrogen-test pressure example | Core 15 → Locate the leak → Check safety before testing: verify exact model limit; no universal 10-psig setting. |
+| 16 | Rupture disc can fail if overpressurized | Same safety route. Printed disc rating is an example, not an operating target. |
+| 17 | Maker-approved warming may change leak direction | Purge pressure-direction illustration; heating method is equipment-specific reference only. |
+| 18 | Positive pressure can aid detection | Same illustration contrasts pressure inside vs. outside; locate with an approved method, not pressure alone. |
+| 19 | Repair the leak to reduce purge losses | Purge clue paired with repair/verification. R-1233zd(E) does not remove the obligation to check the applicable rule. |
+| 20 | Repeated moisture can point to waterside leak | Purge-path explanation; inspect fittings, gaskets and tubes as appropriate, rather than condemn one part from one clue. |
+| 21 | Gaskets and fittings can admit moisture | A leak can pull air in and purge-path explanation. |
+| 22 | Check for refrigerant on waterside | Cold enough to freeze and service-manual reference; exact detector port and preparation depend on machine. |
+| 23 | Suspected tube leak changes water-side preparation | Cold enough to freeze distinguishes circulation from approved draining. |
+| 24 | Example vacuum-rise limit | Core 15 Vacuum trends: rising is a clue. Printed 1 to >2.5 mm Hg guideline is reference-only, not a universal leak threshold or recovery endpoint. |
+| 25 | Leak repair scope and 50 lb threshold | Which job does the chiller serve? plus Type II A top-up isn’t a fix: §82.157 for covered ODS, not all regulated refrigerants. |
+| 26 | Repair to bring rate down or follow retrofit/retirement route | Type III Plan to retrofit or retire and Type II When repair doesn’t hold. |
+| Threshold rows | 10% comfort, 20% commercial, 30% industrial process | Type II A top-up isn’t a fix for covered Part 82 work; Part 84 has separate scope. |
+| 27 | Common comfort-cooling use | Which job does the chiller serve? Use the site’s actual job. |
+| 28 | Mixed-use classification and Fig. 21 handoff | Type III classification example; for IPR use ≥50% of operating capacity, not a generic largest-percent rule. |
+
+## Printed page 26 (PDF 29)
+
+Open **Type III → A leak can pull air in** for classification and repair planning, **Cold enough to freeze** for water-side protection, and the **Twenty-five on which scale?** lesson for absolute pressure. The Type II repair ticket supplies the verification and record details.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | 55% manufacturing and 45% offices | Type III Which job does the chiller serve? and Type II Classify a dual-use system. |
+| 2 | Full charge and nameplate | Type II Know what full means → worked nameplate and documented methods. |
+| 3 | Leak-rate calculation after loss-related addition | Type II A top-up isn’t a fix. Check rule scope before applying the calculation. |
+| Figure 21 | Equipment/charge identification | Original nameplate and classification examples; manufacturer and identifying fields from the photo remain reference-only. |
+| 4 | 18-month qualifying retirement | Plan to retrofit or retire; applies to retirement with qualifying exempt-refrigerant replacement, not a generic retrofit deadline. |
+| 5 | Standard 30-day repair and initial verification | Type II Make the repair count → timing; 120 days can apply for industrial shutdown. |
+| 6 | Follow-up normally within 10 days | Same ticket, not conditional on 200 lb; start event depends on evacuation for repair. |
+| 7 | Technician unavailability is not automatic extension | Type II repair extension example. |
+| 8 | Mothballing does not mean warehouse storage | Type III Plan to retrofit or retire → Shutdown isn’t enough. |
+| 9 | Records to owner/operator | Type II Who keeps the repair records? Do not teach the manual’s blanket omission: §82.157(l) includes full charge and method where applicable and leak rate/method with stated exceptions. |
+| 10 | Owner/operator keeps inspection and test records three years | Same record detail. |
+| 11 | Example cut-out setting | Reference-only example. Recovery controls and limits are machine-specific; don't change a cut-out or infer a setting from this page. |
+| 12 | Liquid then remaining vapor in approved recovery process | Type II Before starting recovery and Type III recovery phase explanation. |
+| 13 | 0 psig is not empty even after liquid is gone | Type III recovery phase explanation; printed 350-ton/R-123/100-lb case is not a general formula. |
+| 14 | Some moisture procedures call for approved nitrogen break | Core 15 Check safety before testing; no generic procedure to follow from the study cue. |
+| 15 | Approved nitrogen break can help dehydration | Same scope. Nitrogen is not left in the charged system afterward. |
+| 16 | Protect water side to prevent freezing | Cold enough to freeze verifies the objective, not the same choice for every chiller. |
+| 17 | Circulation and recovery sequence depend on unit and work | Same lesson; verify actual flow when required, not only a pump command. |
+| 18 | Warmer conditions can favor transfer | Type III heating/recovery cue; warming equipment or room is manufacturer-specific reference, no generic heater operation. |
+| 19 | Warm oil releases dissolved refrigerant | Type III oil lesson. Printed 130°F is not a universal service temperature. |
+| 20 | Relief device limits and heating hazard | Type III recovery safety and Core 16. Printed 15-psig relief example is not a working limit. |
+| 21 | Watch for rebound after recovery reaches target | Type III recovery endpoint example; charging and deep evacuation are separate work. |
+| 22 | Leak makes prescribed level unattainable | Type II Separate the leak. Apply §82.156(a)(2) only when its conditions are met; do not make “do not proceed” a blanket stop or release rule. |
+| 23 | Disposal: 25 mm Hg absolute standard | Type III recovery endpoint worked comparison; use correct absolute units and check scope/exceptions. |
+| Figure 22 | Rupture disc / associated equipment | Figure's exact device is reference-only; pressure relief function and no universal setting are taught. |
+| Continues | Next page continues recovery requirements | Count following sentence with printed page 27. |
+
+Primary checks: [Trane purge overview](https://www.trane.com/getyourliterature/downLoad.aspx?LON=PRGD-SVX01F-EN&OID=1661058#page=7), [EPA Type III test topics](https://www.epa.gov/section608/test-topics#type-3-low-pressure), [Part 82 evacuation](https://www.ecfr.gov/current/title-40/section-82.156), [Part 82 repair and records](https://www.ecfr.gov/current/title-40/section-82.157), and [YORK system pressure and waterbox test guidance](https://docs.johnsoncontrols.com/chillers/r/YORK/en-US/YVAM-with-OptiView-Control-Center/625/Maintenance/System-pressure-test).
