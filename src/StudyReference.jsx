@@ -101,7 +101,7 @@ export function OfficialPtChart({ T }) {
             className={'kelvin-type-label min-h-11 min-w-0 rounded-full px-2 py-1 focus-visible:underline ' + (group === i ? T.C.blue.solid : '')}>{label}</button>
         ))}
       </div>
-      <p className="kelvin-type-row-detail">Swipe for more columns. Tap a temperature to place the straightedge. Values are psig unless marked Hg; Hg means inches of mercury. * means no value given.</p>
+      <p className="kelvin-type-row-detail">ESCO’s online 2026 chart. Swipe for more columns or tap a temperature to place the straightedge. Values are psig unless marked Hg (inches of mercury vacuum). An asterisk means no value given.</p>
       <StudyPtTable key={group} rows={table.rows} columnLabels={['°F', ...table.columns]}
         caption={'ESCO 2026 P/T chart: ' + table.label} T={T} surface="sheet" />
     </section>

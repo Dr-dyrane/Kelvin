@@ -20,7 +20,7 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 23–24 (PDF 26–27): v627. Checked Type II recovery rebound, receiver and service valves, and freeze protection at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 25–26 (PDF 28–29): v628. Verified Type III purge, recovery and freeze-protection routes at 320/200% offline in Exam and 390/100% in Learn.
 - Printed page 27 (PDF 30): v629. Verified disposal records, vapor charging and machinery-room alarm routes at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v629: both sides of the back chart (PDF 31–32).
+- Final back chart (PDF 31–32): v630. Compared all 960 cells against both sources; verified Study and Proctor access, the return to the question, and the separate Figure 2 and Figure 6 routes at 320/200% offline and 390/100%. 246 unit tests passed. Sentence-and-access pass from printed page 3 through the last page is complete; physical iPhone sign-off remains separate.
 
 ## Printed page 4 (PDF 7)
 
@@ -801,3 +801,20 @@ Search **25 mm hg**, **chiller freezing**, or **purge unit**. Each opens the cor
 | 25 | Gloves and eye protection for liquid refrigerant | Room alarm detail and Core Chapter 15 → Find chemical safety information for the exact SDS. |
 
 Primary checks: [EPA disposal and recovery](https://www.ecfr.gov/current/title-40/section-82.156), [definitions](https://www.ecfr.gov/current/title-40/section-82.152), [EPA study topics](https://www.epa.gov/section608/test-topics#type-3-low-pressure), [Copeland cleanup and dehydration](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1105#page=6), [ASHRAE detection/ventilation](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=6), and [Trane relief example](https://aem-prd-www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/Duplex/cdhf-svx01f-en_03312015.pdf#page=28).
+
+## Final back chart (PDF 31–32)
+
+The manual’s two-sided chart starts immediately after printed page 27 (the ledger formerly used “page 28” for the first side). It is distinct from Figure 2, Figure 6 and the separately published [ESCO 2026 P/T chart](https://escostrapifiles.blob.core.windows.net/uploads/TP_Chart_091026_ce050d44c5.pdf). Verified all 960 body cells (80 temperature rows total, including 104°F): value, pressure/vacuum marking and gap. The official app data matches the separately published PDF in every cell. The supplied manual differs in both R-441A columns and one R-124 cell. No table values were changed.
+
+**Reach it:** Chart → Read the P/T chart → refrigerant picker → Table or Curve (one more tap for the selector); selected R-124 and R-441A explain the source difference. In a scored exam use **PT Chart → pressure group** and return to the same question; the source label distinguishes the online exam chart without giving study hints. **Core Path → Cycle, chart & gauges → P/T → Open full P/T table** retains Figure 2; **Core Chapter 11 → Manual notes** retains Figure 6. Use the table supplied with each question, not a different source with the same refrigerant.
+
+| Physical page | Columns / chart feature | Destination and disposition |
+|---|---|---|
+| 31 | R-22, R-32, R-410A, R-744 | High & very high pressure, or each gas by picker. Both back charts show 133.0 psig for R-32 at 45°F; the distinct Figure 2 shows 133.1. R-744 has no numeric entry at 90°F and above on either back chart. |
+| 31 | R-404A, R-407C, R-422D, R-454B bubble and dew | Same group. Paired columns are preserved. Some cold dew entries are vacuum, not psig. The published chart is a question reference, not a field service specification. |
+| 31 | R-441A bubble and dew | Same group, with source note in refrigerant picker view. The printed and online values differ across both columns; printed 150°F gaps are not gaps in the online version. No alternate array mixed into the exam. |
+| 32 | R-123, R-1233zd(E) | Low & medium pressure, or gas picker. Preserve vacuum-to-gauge transition and early R-123 blanks. |
+| 32 | R-12, R-124, R-134a, R-600a, R-1234yf, R-1234ze(E) | Same group, labels by gas. R-124 at −25°F: printed 11.8 in. Hg vacuum, online 17.8 in. Hg vacuum; clearly labeled in Study. |
+| 32 | R-409A bubble and dew | Same group; both phases preserved, including vacuum/gauge change and the 0 reading. |
+| Both | Temperature, color key, missing cells and reading a row | Exam caption and horizontal scroll/row straightedge; Study spells out vacuum units and never fills gaps by interpolation. Gauge pressure is not absolute recovery pressure. |
+| Both | Group bands, family, safety class, GWP and ISBN/tear-out note | Pressure-group bands are chart context, not the legally defined equipment category. Separate Chart refrigerant directory carries family, safety and sourced GWP. Keep edition/rounding differences (including R-454B) separate; physical tear-out and ISBN are publication-only, not instructions for the app or a promise about exam-day materials. |
