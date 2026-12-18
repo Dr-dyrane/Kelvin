@@ -160,6 +160,10 @@ function RefrigerantNameplates({ T }) {
       <p className={`kelvin-type-body ${T.sub}`}>Grams tell you how much refrigerant is in a circuit. GWP compares climate impact. Check the appliance nameplate for its intended charge, not either regulatory limit.</p>
       <a href="https://www.epa.gov/snap/rule-22-final-rule-notice" className="underline kelvin-type-caption">EPA SNAP Rule 22</a>
     </StudyDisclosure>
+    <StudyDisclosure T={T} label="Find the flammability warnings">
+      <p className="kelvin-type-body">On the household appliance example, look for permanent warnings near exposed tubing, the evaporator, the machine compartment and the exterior. Red warns of flammability; the nameplate identifies the refrigerant. A household allowance does not authorize the same refrigerant in a split system.</p>
+      <p className="kelvin-type-body">Follow the appliance procedure and SDS for eye and hand protection. Use the specified regulator and relief protection with nitrogen. If a large release happens in an enclosed space, leave and follow the site emergency plan. Don't re-enter to investigate.</p>
+    </StudyDisclosure>
     <StudyDisclosure T={T} label="Check a refrigerant swap">
       <LessonTransferCheck T={T}
         prompt="A household freezer’s label says R-134a. A coworker suggests switching it to R-600a because a new freezer nearby uses it. Is that allowed?"

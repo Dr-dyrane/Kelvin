@@ -43,6 +43,11 @@ export default function TypeTwoWorkOrder({ item, revealed, lens, T, onPick, onRe
         {lens === 'exam' ? item.exam : 'Four pounds meets the weight limit, but the split AC’s lines were joined on site. Weight alone isn’t enough.'}
       </p>
       {lens !== 'exam' && <StudyDisclosure T={T} label="Exam wording"><p className="kelvin-type-callout">{item.exam}</p></StudyDisclosure>}
+      <StudyDisclosure T={T} label="Classify a dual-use system">
+        <p className="kelvin-type-body">Comfort cooling controls heat or humidity in occupied space. Commercial refrigeration preserves products, such as food in retail or cold storage. Industrial process refrigeration is tied to an industrial process.</p>
+        <p className="kelvin-type-body">Under Section 608, an appliance is industrial process refrigeration if that use takes 50% or more of its operating capacity. A system serving a manufacturing line with 55% of its capacity and offices with 45% is therefore industrial process refrigeration. Use operating capacity, not floor area or the biggest threshold.</p>
+        <a href="https://www.ecfr.gov/current/title-40/section-82.152" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">Federal appliance definitions</a>
+      </StudyDisclosure>
       <TypeTwoSafetyExample T={T} example={TYPE_II_IDENTIFICATION_EXAMPLE} />
       <button type="button" className={`kelvin-type-caption min-h-11 px-2 ${T.sub}`}
         onClick={event => { focusAfterChange.current = event.detail === 0; onReset(); }}>Reset comparison</button>

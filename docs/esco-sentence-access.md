@@ -15,7 +15,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 13–14 (PDF 16–17): v622. Gauging, vacuum hold, refrigerant safety and red marking verified at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 15–16 (PDF 18–19): v623. Cylinder fill, shipping labels and all 26 reference entries checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 17–18 (PDF 20–21): v624. Verified Type I credential scope, access and settled cylinder P/T routes at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v624: printed page 19 (PDF 22).
+- Printed pages 19–20 (PDF 22–23): v625. Verified Type I warning locations and Type II dual-use classification at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v625: printed page 21 (PDF 24).
 
 ## Printed page 4 (PDF 7)
 
@@ -502,3 +503,60 @@ Open **Type I → Where does the gas go? → Compare a working and stopped compr
 | 18 | Pure nitrogen is distinct from nitrogen mixed with refrigerant | Core Chapter 13 → Nitrogen mix / Trace release; only the applicable exception controls. |
 
 Primary checks: [EPA stationary service requirements](https://www.epa.gov/section608/stationary-refrigeration-service-practice-requirements), [recovery equipment certification](https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification), [Part 82 certification](https://www.ecfr.gov/current/title-40/section-82.161), [recovery and evacuation](https://www.ecfr.gov/current/title-40/section-82.156), and [EPA venting and sales](https://www.ecfr.gov/current/title-40/section-82.154).
+
+## Printed page 19 (PDF 22)
+
+Open **Path → Type I → Read the label first → Compare the nameplates**. Use **150 grams or 150 GWP?**, **Find the flammability warnings**, and **Check a refrigerant swap** in the worked example, before practice.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Qualifying household appliances may use HCs | Nameplate examples show qualifying new uses, not permission for all small appliances. |
+| 2 | Listed HC examples are A3 | Nameplate warning and Chart safety class. |
+| 3 | Not acceptable for retrofitting existing household fridges/freezers | Check a refrigerant swap, an original unscored case. |
+| 4 | R-290, R-441A and R-600a in qualifying factory-new fridges | Compare the nameplates, scope note. |
+| 5 | SNAP rule and 150 g charge limit | 150 grams or 150 GWP? Scope is the cited Rule 22 household use conditions and charge per separate circuit. |
+| Table | UL standard/date, three gases and 150 g ≈ 5.3 oz | Same disclosure and EPA rule link. Not a universal A3 limit, full charge of an arbitrary appliance or the GWP threshold. |
+| 6 | New equipment must be designed for the named gas | Compare the nameplates and swap check; verify the exact end use. |
+| 7 | Sealed household system and red flammability markings | What counts as small? explains factory sealing; Find the flammability warnings distinguishes warning from identity. |
+| 8 | Household listing doesn't cover split systems | Find the flammability warnings. Scope to this listing, not every jurisdiction or refrigerant use. |
+| 9 | Permanent warnings at exposed circuit points, compartment and exterior | Same disclosure, first paragraph. Check appliance and applicable listing for exact markings. |
+| Figure 18 | Household flammability-warning locations | Original nameplate warning plus text mapping. Publisher artwork and exact label placement by model are reference-only. |
+| 10 | Appropriate eyewear and gloves for hose handling | Same disclosure directs to PPE for the product and instructions. Glove material is SDS-specific, not a universal assumption. |
+| 11 | Specified regulator with nitrogen | Same disclosure and Core Chapter 15 → Check safety before testing. |
+| 12 | Don't mix refrigerants | Check a refrigerant swap and Core Chapter 14 → What each process proves. |
+| 13 | Large release can displace oxygen | Find the flammability warnings and Chapter 15 safety. Avoid asserting that every refrigerant has the same vapor density in every condition. |
+| 14 | Leave confined release; trained emergency response only | Safety disclosure. No untrained re-entry or improvised ventilation operation. |
+| 15 | High heat can decompose some refrigerants into hazardous products | Chapter 15 → Check safety before testing / Find chemical safety information; the product-specific decomposition list is SDS reference-only. |
+
+## Printed page 20 (PDF 23)
+
+Go to **Path → Type II → Read the work order** and tap either appliance before **Classify a dual-use system**. **Know what full means** and **Make the repair count** are separate lessons; the former compares the charge amounts, the latter opens the verification timing behind **Follow up**.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Type II or Universal for covered medium/high/very-high-pressure appliance work | Read the work order. Small appliances and motor-vehicle scopes are separate, including MVAC-like. |
+| 2 | Comfort cooling controls occupied-space heat/humidity | Classify a dual-use system. |
+| 3 | Residential, office and commercial building examples | Same disclosure; category is determined by use, not who owns the building. |
+| 4 | Commercial refrigeration preserves products | Same disclosure, retail and cold-storage examples. |
+| 5 | Mixed-use classification by capacity | Same disclosure teaches the federal IPR boundary, 50% or more of operating capacity, not a generic choice of biggest threshold. |
+| 6 | 55% process/45% offices is IPR | Same worked example. |
+| 7 | Nameplate charge for packaged unit | Know what full means → tap Full charge → Exam wording / How full charge is determined. Use an applicable documented method. |
+| 8 | Field piping adds to packaged factory charge | Same disclosure notes piping/components and the separate calculation route. |
+| 9 | Calculate applicable leak rate after addition to covered ≥50 lb ODS equipment | A top-up isn’t a fix, Part 82 scope. The refill share in Know what full means is not itself the annual rate. |
+| 10 | Nameplate identifies refrigerant | Know what full means → illustrative nameplate. |
+| 11 | Nameplate documents factory/full charge as applicable | Same illustration; exact equipment configuration matters. |
+| 12 | 80 lb liquid charge by weight example | Source scenario is equipment-specific. Kelvin teaches measured mass and following the approved charging procedure rather than a universal valve or charging method. |
+| Figure 19 | Rooftop equipment identification and charge | Original example nameplate in Know what full means; publisher photo and exact 80 lb setup are reference-only. |
+| 13 | Leak repair scope | A top-up isn’t a fix separates ≥50 lb ODS under §82.157 from applicable AIM rules; not all regulated refrigerants have the same threshold or charge basis. |
+| 14 | Exceedance triggers corrective action | A top-up isn’t a fix and Make the repair count. |
+| 15 | Retrofit or retire if not repaired under applicable rule | Make the repair count and Type II repair/extension examples; time and exceptions from the rule. |
+| Note | Leak rules apply by refrigerant, charge and use, not credential type | A top-up isn’t a fix; applicable rules can cover Type II and III. Recovery targets still differ. |
+| 16 | Comfort cooling 10% | A top-up isn’t a fix, within covered §82.157 case. |
+| 17 | Commercial refrigeration 20% | Same comparison; not a universal limit. |
+| 18 | Covered R-22 commercial example exceeds 20% | Same comparison; threshold charge is 50 lb or more, not strictly above 50. |
+| 19 | Industrial process refrigeration 30% | Same comparison; connect to dual-use operating capacity. |
+| 20 | Repair and initial verification normally within 30 days | Make the repair count → Follow up → Section 608 timing (Learn: Two deadlines to know); 120 days when an industrial process shutdown is needed. |
+| 21 | Follow-up verification normally within 10 days | Same timing sheet. Under §82.157 the follow-up isn't restricted to 200 lb or more; count from return to normal conditions when the appliance or isolated part was evacuated for repair. |
+| 22 | Lack of a technician is not an automatic extension | Make the repair count → extension example and current rule. |
+
+Primary checks: [EPA SNAP Rule 22](https://www.epa.gov/snap/rule-22-final-rule-notice), [Part 82 appliance definitions](https://www.ecfr.gov/current/title-40/section-82.152), [certification](https://www.ecfr.gov/current/title-40/section-82.161), [Section 608 leak repair](https://www.ecfr.gov/current/title-40/section-82.157), and [AIM Part 84 leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106).
