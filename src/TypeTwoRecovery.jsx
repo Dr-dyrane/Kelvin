@@ -132,6 +132,10 @@ export default function TypeTwoRecovery({ picked, revealed, T, lens, onPick, onR
       <StudyDisclosure T={T} fadeEdges label="When the needle moves back">
         <RecoveryFinishExample T={T} />
       </StudyDisclosure>
+      <StudyDisclosure T={T} label="Before starting recovery">
+        <p className="kelvin-type-body">Check the full charge, required cylinder capacity and refrigerant identity. If a machine was used for a different refrigerant, follow its approved clearing procedure: R-410A is not interchangeable with R-32 just because the blend contains it. Use compatible low-loss hoses and verify the approved cylinder is ready before transfer.</p>
+        <p className="kelvin-type-body">An approved filter-drier can help protect the recovery machine from contaminants. Confirm the part of the system you are recovering is properly isolated. Liquid recovery is often faster; vapor recovery can reduce oil carryover. Use only a recovery path approved for the unit and recover the remaining vapor as required.</p>
+      </StudyDisclosure>
       <TypeTwoSafetyExample T={T} example={PASSIVE_RECOVERY_EXAMPLE} />
       <TypeTwoSafetyExample T={T} example={TYPE_II_COMPRESSOR_EXAMPLE} />
       <TypeTwoSafetyExample T={T} example={TYPE_II_CRANKCASE_EXAMPLE} />

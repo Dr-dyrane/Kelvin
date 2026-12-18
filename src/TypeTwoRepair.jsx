@@ -64,6 +64,12 @@ export default function TypeTwoRepair({ picked, revealed, T, lens, onPick, onRes
         </dl>
         <p className={`kelvin-type-caption ${T.sub}`}>These clocks apply to covered repairs. Check the rule for exceptions and extensions.</p>
       </StudyDisclosure>
+      <StudyDisclosure T={T} label="When repair doesn’t hold">
+        <p className="kelvin-type-body">A failed test does not start a new 30-day clock. Make any further repairs allowed within the applicable repair window, or meet the requirement for a written retrofit or retirement plan. For a covered case, the normal one-year completion window is not permission to ignore a leak for a year.</p>
+        <p className="kelvin-type-body">Mothballing means a temporary shutdown with refrigerant evacuated to at least atmospheric pressure from the appliance or isolated section. It can suspend applicable deadlines. The automatic 18-month allowance is for retirement with a qualifying exempt-refrigerant replacement, not any retrofit.</p>
+        <p className="kelvin-type-body">For a covered appliance with a full charge of at least 50 lb, losing 125% or more of full charge in one calendar year triggers a report by March 1 of the following year. That report does not replace corrective action.</p>
+        <a href="https://www.ecfr.gov/current/title-40/section-82.157" target="_blank" rel="noreferrer" className="kelvin-type-caption inline-flex min-h-11 items-center underline underline-offset-4">Section 608 leak repair rule</a>
+      </StudyDisclosure>
       <TypeTwoInspectionExample T={T} />
       <TypeTwoRecordsExample T={T} />
       <TypeTwoExtensionExample T={T} />

@@ -16,7 +16,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 15–16 (PDF 18–19): v623. Cylinder fill, shipping labels and all 26 reference entries checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 17–18 (PDF 20–21): v624. Verified Type I credential scope, access and settled cylinder P/T routes at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 19–20 (PDF 22–23): v625. Verified Type I warning locations and Type II dual-use classification at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v625: printed page 21 (PDF 24).
+- Printed pages 21–22 (PDF 24–25): v626. Type II failed repairs, chronic leak reporting and recovery preparation checked at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v626: printed page 23 (PDF 26).
 
 ## Printed page 4 (PDF 7)
 
@@ -560,3 +561,66 @@ Go to **Path → Type II → Read the work order** and tap either appliance befo
 | 22 | Lack of a technician is not an automatic extension | Make the repair count → extension example and current rule. |
 
 Primary checks: [EPA SNAP Rule 22](https://www.epa.gov/snap/rule-22-final-rule-notice), [Part 82 appliance definitions](https://www.ecfr.gov/current/title-40/section-82.152), [certification](https://www.ecfr.gov/current/title-40/section-82.161), [Section 608 leak repair](https://www.ecfr.gov/current/title-40/section-82.157), and [AIM Part 84 leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106).
+
+## Printed page 21 (PDF 24)
+
+From **Path → Type II → Make the repair count**, choose **Follow up** to reach **When repair doesn’t hold**, **Section 608 timing** (Learn: **Two deadlines to know**), **Put the next inspection on the calendar**, and the record/extension examples. Search Kelvin for **mothballing** or a named lesson to jump there.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Failed initial test, further repair or documented plan | When repair doesn’t hold. A failed test doesn't restart the applicable clock. |
+| 2 | One-year retrofit/retirement completion | Same disclosure distinguishes the normal completion window from the requirement for a timely written plan. No blanket twelve months of unaddressed operation. |
+| 3 | Chronic leak reporting | Same disclosure: covered full charge ≥50 lb and loss ≥125% in one calendar year; report by March 1 next year. The printed strict “exceeds” does not exclude exactly 125%. |
+| 4 | Reporting does not replace corrective action | Same disclosure and Type III chronic-report example. |
+| Note 1 | Leaking equipment need not always be permanently removed | When repair doesn’t hold contrasts shutdown and retirement. |
+| Note 2 | Mothballing pauses applicable deadlines | Same disclosure; storage at a facility alone does not establish mothballing. |
+| Note 3 | Temporary shutdown and recovery to at least atmospheric pressure | Same disclosure; definition allows whole appliance or isolated affected section. |
+| 5 | Eighteen-month provision | Same disclosure: automatic allowance is for retirement when the replacement uses a substitute exempt under §82.154(a), not every retrofit. |
+| 6 | Chart introduction | Reference-only heading; original interactive inspection calendar provides the learner route. |
+| 7 | Inspection schedule applies after covered exceedance | Put the next inspection on the calendar. |
+| 8 | Inspect visible/accessible components by suitable methods | Same example, subject to regulatory exceptions. |
+| Table: ≥500 lb commercial/IPR | Quarterly until four consecutive quarters at/below limit | Calendar example uses exactly 500 lb to show the inclusive boundary; the print “more than 500” omits it. |
+| Table: 50 to under 500 lb commercial/IPR | Once per calendar year until one year at/below limit | Same calendar, separate row. |
+| Table: ≥50 lb comfort cooling | Once per calendar year until one year at/below limit | Same calendar; the unscored transfer uses 620 lb to show the commercial cutoff does not apply. |
+| 9 | Both initial and follow-up verification | Section 608 timing and visible worked ticket. |
+| 10 | Checks establish whether the repair held | Follow up, before the inspection calendar. |
+| 11 | Manual’s 35% example is not the verification trigger | Section 608 timing specifies the *applicable* trigger and flags 35% and 200 lb as not prerequisites. |
+| 12 | Initial check before adding refrigerant | Worked service ticket; rule contains context for appliances not evacuated. |
+| 13 | Follow-up checks under operating conditions | Section 608 timing uses the ten-day limit and the separate restart condition after evacuation. |
+| 14 | Provide invoices and verification/inspection results | Make the repair count → record example. |
+
+## Printed page 22 (PDF 25)
+
+Open **Type II → Make the repair count** for records, **Find the right row → tap the worked recovery cell → Before starting recovery** for preparation, and **Core Chapter 15 → Locate the leak → Test before evacuation** for leak location and safe test scope. **Type II → Read the work order → Before you recharge** covers approved repair/test practices.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | 1,000 lb HFO example is not automatically a Part 82 quarterly case | Inspection calendar is scoped to covered ODS (e.g., R-22). Evaluate HFO/AIM under Part 84 for applicable refrigerant, full charge, effective date and exclusions. Do not choose a rule from charge alone. |
+| 2 | 1,000 lb R-22 commercial exceedance | Calendar and When repair doesn’t hold distinguish corrective action from ongoing inspections and report triggers. |
+| 3 | Keep applicable leak and verification records for three years | Make the repair count → record example. Not a blanket rule for every regulated refrigerant. |
+| 4 | Owner/operator maintains records | Record example contrasts technician's documentation with owner's retention. |
+| 5 | Inert gas and approved test for a new field-piped system | Core 15 Test before evacuation; exact test settings are manufacturer-specific. |
+| 6 | Trace refrigerant only if method calls for it | Same disclosure; no automatic venting permission. |
+| 7 | R-407C example uses matching trace identity | Equipment-specific example, reference-only. Use approved gas and recovery procedure, not a universal recipe. |
+| 8 | Oil staining as a leak clue | Chapter 15 Locate the leak distinguishes a clue from verification. Oil-stain locations are reference-only in this lesson. |
+| 9 | Belt-driven shaft seal can be a likely location | The open-drive shaft-seal drill is in Type III and illustrates the opening; the specific Type II outward oil-trace example remains reference-only. |
+| 10 | Bubbles help pinpoint a location | Chapter 15 Locate the leak worked fitting example. |
+| 11 | Excessive superheat can suggest low charge/leak in capillary system | Type II P/T lesson and trap explanation: confirm airflow, readings and leak evidence; high superheat alone isn't proof. |
+| 12 | Active recovery availability vs purchase reporting | Find the right row covers suitable certified equipment and the 15 lb boundary. Distinguish having access from a blanket ownership requirement; a purchase isn't a leak report. |
+| 13 | Establish charge before recovery | Before starting recovery, first paragraph. |
+| 14 | Verify cylinder capacity | Same paragraph plus Chapter 16 → Before filling a recovery cylinder. |
+| 15 | Follow machine clearing procedure if previous gas differs | Before starting recovery; manufacturer method governs. |
+| 16 | R-410A isn't R-32 | Same paragraph supplies the exact blend-versus-component contrast. |
+| 17 | Recovered gas may have oil, moisture or acid | Same disclosure and Chapter 14 → What each process proves. |
+| 18 | Approved filter-drier can protect recovery machine | Before starting recovery, second paragraph. |
+| 19 | Open equalizer can defeat circuit isolation | Before starting recovery teaches verify isolation; maker-specific piping arrangement remains reference-only. |
+| 20 | Isolate the part being recovered | Same disclosure; no universal valve sequence. |
+| 21 | Low-loss/self-sealing or manual closure minimizes releases | Same disclosure and Type I → A tiny door into the system. |
+| 22 | Prepare the empty receiving cylinder | Before starting recovery and Core 16. Verify readiness and follow approved instructions; no alternate container setup. |
+| 23 | Liquid recovery often faster when approved | Before starting recovery; condenser/receiver hookup is equipment-specific and reference-only. |
+| 24 | Remaining vapor still needs recovery | Same paragraph. Verify applicable endpoint. |
+| 25 | Vapor recovery can reduce oil carryover | Same paragraph; not universal or a reason to ignore permitted recovery steps. |
+| 26 | Same-owner reuse after repair | Core 14 → Compare the jobs. Verify condition and compatibility; this isn't permission to resell unreclaimed gas. |
+| 27 | Three-year disposal records for strict charge band | Core 14 → Disposal record: greater than 5 and less than 50 lb full charge. Do not confuse with repair logs. |
+
+Primary checks: [Part 82 definitions](https://www.ecfr.gov/current/title-40/section-82.152), [recovery and disposal records](https://www.ecfr.gov/current/title-40/section-82.156), [Section 608 leak repair, inspections and reporting](https://www.ecfr.gov/current/title-40/section-82.157), and [AIM leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106).
