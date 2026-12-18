@@ -17,7 +17,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 17–18 (PDF 20–21): v624. Verified Type I credential scope, access and settled cylinder P/T routes at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 19–20 (PDF 22–23): v625. Verified Type I warning locations and Type II dual-use classification at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 21–22 (PDF 24–25): v626. Type II failed repairs, chronic leak reporting and recovery preparation checked at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v626: printed page 23 (PDF 26).
+- Printed pages 23–24 (PDF 26–27): v627. Checked Type II recovery rebound, receiver and service valves, and freeze protection at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v627: printed page 25 (PDF 28).
 
 ## Printed page 4 (PDF 7)
 
@@ -624,3 +625,69 @@ Open **Type II → Make the repair count** for records, **Find the right row →
 | 27 | Three-year disposal records for strict charge band | Core 14 → Disposal record: greater than 5 and less than 50 lb full charge. Do not confuse with repair logs. |
 
 Primary checks: [Part 82 definitions](https://www.ecfr.gov/current/title-40/section-82.152), [recovery and disposal records](https://www.ecfr.gov/current/title-40/section-82.156), [Section 608 leak repair, inspections and reporting](https://www.ecfr.gov/current/title-40/section-82.157), and [AIM leak repair](https://www.ecfr.gov/current/title-40/part-84/section-84.106).
+
+## Printed page 23 (PDF 26)
+
+From **Path → Type II → Find the right row**, tap the highlighted **High pressure, Under 200 lb** example. The recovery reference, rebound example and compressor cases are under that result. Use **Separate the leak** for the distinct leaking-appliance treatment.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | A cooler receiving cylinder can reduce pressure | Recovery preparation and cylinder-temperature concepts from Core 16. Any active cooling method requires manufacturer guidance; no generic setup. |
+| 2 | Pressure difference affects transfer | Find the right row explains recovery separately from the pressure target. Warming equipment is manufacturer-specific and not a universal recommendation. |
+| 3 | Monitor compressor conditions during recovery | Find the right row → recovery-machine and compressor examples; use machine limits and do not bypass protection. |
+| 4 | Deep vacuum can damage an energized hermetic compressor | Find the right row → compressor example. Use approved external equipment, not the appliance compressor as a vacuum pump. |
+| 5 | Crankcase heater helps keep refrigerant out of oil | Find the right row → Why warm the oil? Cold oil can accumulate refrigerant. |
+| 6 | Sample oil for acid after burnout | Core 12 → Oil and moisture → Choose the specified oil. |
+| 7 | Compressor, condenser, evaporator or auxiliary heat exchanger removal is major | Type II major repair example; the legal definition also covers specified flow-area openings for longer than 15 minutes. |
+| 8 | Overpressure relief protects the system | Core 15 → Check safety before testing applies the pressure/relief concept. Valve location and design remain equipment-specific. |
+| 9 | Multiple relief valves not in series | Core 15 notes refer to approved relief protection. Exact multi-valve layout is code/equipment reference, not hookup instructions. |
+| 10 | Recovery table introduction | Find the right row presents the app’s interactive modern-machine table. |
+| Table scope | Type II equipment and recovery equipment date | Table notes: on or after Nov 15, 1993 inclusive; small appliances, MVACs and MVAC-like excluded. Older equipment in Compare recovery machine dates. |
+| Table row 1 | Very high: 0 in. Hg vacuum | Find the right row table. |
+| Table row 2 | High, under 200 lb: 0 | Highlighted worked example. Zero is still a recovery endpoint. |
+| Table row 3 | High, 200 lb or more: 10 | Same table; exactly 200 lb belongs here. |
+| Table row 4 | Medium, under 200 lb: 10 | Same table. |
+| Table row 5 | Medium, 200 lb or more: 15 | Same table. |
+| Example 1 | Major high-pressure R-410A ≥200 lb: 10 in. Hg vacuum | Find the right row and its transfer question. |
+| Example 2 | Wait after reaching target; pressure rebound can indicate retained refrigerant | When the needle moves back. A rebound is a clue, not independent proof of refrigerant in the oil. |
+| Example 3 | Leaking unit cannot reach chart target | Separate the leak: isolate where possible; the nonleaking part follows the usual target. Recover leaking sections to the lowest level attainable without substantial contamination and no higher than 0 psig. |
+| Note 1 | Exam may call recovery endpoint evacuation level | Find the right row → Table notes; Core 8 recovery vs. dehydration. |
+| Note 2 | Recovery endpoints use psig or specified Hg units | Recovery table uses in. Hg vacuum; Type III uses mm Hg absolute. Do not confuse gauge and absolute. |
+| Note 3 | Deep vacuum with pump uses microns | Core 15 → Vacuum trends and Lab Vacuum, distinct from recovery. |
+
+## Printed page 24 (PDF 27)
+
+Open **Type II → Two tanks, two jobs**, then tap either pipe route. Use **Service valves and pump-down**, the sight-glass example, **High pressure is a clue**, or **Why refrigerant pressure can freeze water**. Related vacuum work is in Core Chapter 15 and Type III **Cold enough to freeze**.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Receiver downstream of condenser on equipped liquid-line systems | Two tanks, two jobs → condenser route. A TXV alone is not proof of a receiver. |
+| 2 | Liquid leaves receiver at high pressure | Same route and Basics cooling-loop high-side map. |
+| 3 | Approved pump-down can isolate liquid in receiver | Service valves and pump-down. Verify receiving capacity, isolation and applicable recovery before opening. |
+| 4 | Sight glass often downstream of liquid-line filter-drier | Sight-glass example; match actual model piping. |
+| 5 | Replace filter-drier when opened as required | Core 15 → Test before evacuation. Follow service instructions, not a universal part replacement rule. |
+| 6 | Drier removes moisture | Sight-glass example and recovery preparation. |
+| 7 | Suction accumulator downstream of evaporator | Two tanks, two jobs → evaporator route. |
+| 8 | Accumulator before compressor | Same diagram labels both endpoints. |
+| 9 | Catches returning liquid and protects compressor | Worked comparison and original practice. |
+| 10 | Traditional suction service valve back-seated in normal operation | Service valves and pump-down explains the valve-specific term. |
+| 11 | Back-seated closes the gauge port and leaves main line open | Same note. Follow approved low-loss disconnect; do not infer that every service port operates this way. |
+| 12 | Discharge service valve is on high side | Same note and Basics high-side map. |
+| 13 | Traditional discharge valve normally back-seated as designed | Same note defines the main flow path versus service port. |
+| 14 | Do not close discharge path on running compressor | Same note, before the practice. |
+| 15 | Closed discharge presents pressure, damage and injury hazards | Same note and Core 15 overpressure safety. |
+| 16 | Evacuate before charging when the circuit was opened and service calls for it | Core 15 → Test before evacuation. Not an instruction to evacuate precharged systems without reference to the manufacturer. |
+| 17 | Deep vacuum measured in microns | Why refrigerant pressure can freeze water and Core 15 Vacuum trends. |
+| 18 | Manual uses 500-micron example | Core 15 → Where to read the vacuum emphasizes specified target and hold. A single reading does not ensure moisture-free. |
+| 19 | Nitrogen break in some wet-system procedures | Core 15 approved test/safety notes; multiple-evacuation procedure is equipment-specific reference, not a generic prescription. |
+| 20 | Noncondensables can raise discharge pressure | High pressure is a clue contrasts airflow outside the coil with gas inside the circuit. |
+| Note | Dry nitrogen regulator for a vacuum break | Core 15 → Check safety before testing covers regulator and relief protection. Exact use during dehydration follows the approved procedure. |
+| 21 | Initial charging with water circuit under vacuum: freeze risk | Why refrigerant pressure can freeze water and Type III Cold enough to freeze teach the mechanism. |
+| 22 | Transition from vapor to liquid in approved method | Same disclosure: use exact unit procedure and relevant phase chart; no universal transition pressure. |
+| 23 | R-454B around 40°F / 110 psig example | Source-specific illustrative estimate; correct chart, phase column and equipment govern. Do not make this a target across blends or equipment. |
+| 24 | R-1234yf around 40°F / 40 psig example | Same disposition; Chart → R-1234yf for identity and approved chart for pressure, not a field setpoint. |
+| 25 | R-32 around 40°F / 120 psig example | Chart P/T shows the R-32 row for instruction; the printed example is approximate, not a charging authorization. |
+| 26 | Machinery-room detector can announce refrigerant presence | Type II → A top-up isn’t a fix → room alarm example; detector is not a leak-location tool. |
+| 27 | Ammonia ventilation exception in handbook | Edition-dependent reference only. Recent ASHRAE scope points ammonia installations to IIAR 2; don't treat continuous ventilation as blanket permission to omit detection. Verify locally adopted rules for the actual installation. |
+
+Primary checks: [Part 82 evacuation table and exceptions](https://www.ecfr.gov/current/title-40/section-82.156), [EPA test topics](https://www.epa.gov/section608/test-topics), [Copeland component and service valve guidance](https://media.copeland.com/d77c4664-49aa-4b08-b0fb-b16d00375c17/AE102-Refrigeration%20System%20Components.pdf#page=32), and [ASHRAE amendment on ammonia scope](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=3).
