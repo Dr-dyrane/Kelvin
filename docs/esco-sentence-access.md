@@ -19,7 +19,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 21–22 (PDF 24–25): v626. Type II failed repairs, chronic leak reporting and recovery preparation checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 23–24 (PDF 26–27): v627. Checked Type II recovery rebound, receiver and service valves, and freeze protection at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 25–26 (PDF 28–29): v628. Verified Type III purge, recovery and freeze-protection routes at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v628: printed page 27 (PDF 30), then both sides of the back chart (PDF 31–32).
+- Printed page 27 (PDF 30): v629. Verified disposal records, vapor charging and machinery-room alarm routes at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v629: both sides of the back chart (PDF 31–32).
 
 ## Printed page 4 (PDF 7)
 
@@ -765,3 +766,38 @@ Open **Type III → A leak can pull air in** for classification and repair plann
 | Continues | Next page continues recovery requirements | Count following sentence with printed page 27. |
 
 Primary checks: [Trane purge overview](https://www.trane.com/getyourliterature/downLoad.aspx?LON=PRGD-SVX01F-EN&OID=1661058#page=7), [EPA Type III test topics](https://www.epa.gov/section608/test-topics#type-3-low-pressure), [Part 82 evacuation](https://www.ecfr.gov/current/title-40/section-82.156), [Part 82 repair and records](https://www.ecfr.gov/current/title-40/section-82.157), and [YORK system pressure and waterbox test guidance](https://docs.johnsoncontrols.com/chillers/r/YORK/en-US/YVAM-with-OptiView-Control-Center/625/Maintenance/System-pressure-test).
+
+## Printed page 27 (PDF 30)
+
+Search **25 mm hg**, **chiller freezing**, or **purge unit**. Each opens the corresponding Type III lesson. Answer the unscored prediction, then open **Which rule fits this job?**, **Where the charge goes**, or **What the room alarm means** respectively. Immediate feedback stays ahead of the optional detail.
+
+| Anchor | Source cue (paraphrased) | Kelvin destination or disposition |
+|---|---|---|
+| 1 (from p. 26) | Three years of disposal recovery records | Which rule fits this job? Exact federal endpoints: full charge >5 and <50 lb. Core Chapter 14 → Disposal record has the job, month and transfer fields. |
+| 2 | Compressor, condenser or evaporator work as major repair | Which rule fits this job? compares coil replacement with the limited non-major exception. Apply §82.152’s definition and §82.156, not the name of a small part. |
+| 3 | Approved warming can bring a charged low-pressure appliance out of vacuum | Same comparison: 0 psig ceiling only for qualifying non-major work not followed by evacuation to atmosphere. Warming method is model-specific, not standalone instructions. |
+| 4 | Exam uses evacuation level to mean the recovery endpoint | Which rule fits this job? names that ambiguity. |
+| 5 | Recovery pressure can be expressed as gauge or Hg with specified reference | Same detail and recovery example; standard low-pressure target is 25 mm Hg absolute. |
+| 6 | Vacuum pump dehydration uses microns | Same detail; Core Chapter 15 gives the vacuum test context. |
+| 7 | Check oil after compressor burnout | Where the charge goes: possible contamination; approved safe sampling and cleanup, not a blanket instruction to open a charged system. |
+| 8 | Dry nitrogen between evacuation stages on a wet system | Same detail; recognize staged/triple evacuation when specified, not a default recovery procedure. |
+| 9 | Breaking deep vacuum can reduce freezing of residual moisture | Same detail; distinguish moisture on the refrigerant side from water in chiller tubes. |
+| 10 | Vapor first under vacuum; approximate 40°F example | Where the charge goes. |
+| 11 | Protect heat-exchanger water from freezing | Cold enough to freeze and its worked example. |
+| 12 | Saturation temperature must be above water’s freezing point in the training comparison | Where the charge goes; follow manufacturer threshold in field. |
+| 13 | R-1233zd vacuum/freezing scenario | Same detail: 14 in. Hg is not a general cutoff. The exam table has 14.7 in. at 35°F and 12.8 in. at 40°F. Do not infer that every reading above 14 in. means frozen water. |
+| 14 | R-1233zd at about 13 in. Hg vacuum is near 40°F | Same detail: exact exam entry 12.8 in. Hg vacuum at 40°F. |
+| 15 | Finish vapor-first phase before liquid | Same detail. Follow the manufacturer’s limit; not the printed 14-in. shortcut. |
+| 16 | Evaporator charging valve is the diagram’s low access point | Same detail identifies location; actual port and height are machine-specific. |
+| 17 | Exposure limit, alarm, ventilation | What the room alarm means. Retains TLV-TWA wording and explains applicable ASHRAE setpoint rules. |
+| 18 | Room refrigerant detection | Same detail; avoid a single blanket configuration for every group and installation. |
+| Figure 23 | Room detector | Same detector/occupant-response example; product photo reference-only. |
+| 19 | R-123 is B1; R-1233zd(E) is A1 | Same example uses relative toxicity and no flame propagation under the test conditions. |
+| 20 | Even low-toxicity releases can displace oxygen | Same example. Placement depends on where refrigerant can concentrate, not a universal heavier-than-air rule. |
+| 21 | Evaporator rupture disc and 15-psig example | Same detail; recognition only, not a service limit. |
+| 22 | Route relief discharge outdoors, not into the room | Same detail; approved termination and piping for model/site. |
+| 23 | Independent relief-valve paths versus series | Same detail; don't reinterpret approved combined assemblies or redesign piping. |
+| 24 | Evaporator charging point and overpressure caution | Where the charge goes and room alarm detail; charging procedure/limit from manufacturer. |
+| 25 | Gloves and eye protection for liquid refrigerant | Room alarm detail and Core Chapter 15 → Find chemical safety information for the exact SDS. |
+
+Primary checks: [EPA disposal and recovery](https://www.ecfr.gov/current/title-40/section-82.156), [definitions](https://www.ecfr.gov/current/title-40/section-82.152), [EPA study topics](https://www.epa.gov/section608/test-topics#type-3-low-pressure), [Copeland cleanup and dehydration](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1105#page=6), [ASHRAE detection/ventilation](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/15_2022_q_20240930.pdf#page=6), and [Trane relief example](https://aem-prd-www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/Duplex/cdhf-svx01f-en_03312015.pdf#page=28).

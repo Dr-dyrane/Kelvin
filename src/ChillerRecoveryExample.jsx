@@ -19,6 +19,8 @@ export default function ChillerRecoveryExample({ T }) {
         </div>)}
       </dl>
       <p className={`kelvin-type-callout ${T.sub}`}>For that narrow non-major exception, a refrigerant boiling at 82°F at standard atmospheric pressure is on the 85°F-or-below side of the rule. A pressurization method that requires purging afterward isn’t allowed in that case.</p>
+      <p className="kelvin-type-body">In exam wording, an evacuation level can mean the legal refrigerant recovery endpoint (psig, inches Hg vacuum, or mm Hg absolute, as specified). A vacuum pump’s dehydration target is measured in microns. Read the job and its units before choosing a number.</p>
+      <p className={`kelvin-type-caption ${T.sub}`}>For covered disposal jobs, technicians keep recovery records for three years when the appliance’s full charge is more than 5 lb and less than 50 lb. Neither endpoint is included.</p>
       <LessonTransferCheck T={T}
         prompt="A different covered low-pressure chiller is being scrapped. No exception applies. Which reading is the target?"
         options={[[false,'0 psig'],[true,'25 mm Hg absolute']]}
