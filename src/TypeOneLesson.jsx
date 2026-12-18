@@ -242,6 +242,12 @@ export default function TypeOneLesson({ item, cue, active, lens, T, onReveal }) 
       : <>
         {!recovery && <p ref={feedback} tabIndex={-1} role="status" className={`kelvin-mission-reveal kelvin-type-callout rounded-2xl p-3 ${T.C.blue.soft}`}>{lens === 'exam' ? item.exam : item.learn}</p>}
         {TYPE_ONE_CASES[item.id] && <TypeOneWorkedCase T={T} example={TYPE_ONE_CASES[item.id]} />}
+        {item.id === 'small' && <StudyDisclosure T={T} label="Which credential covers this job?">
+          <p className="kelvin-type-body">For covered small-appliance service involving the refrigerant circuit, use Type I or Universal certification. A field-connected split system does not qualify just because its charge is small. Passenger-vehicle A/C follows Section 609; an MVAC-like system follows its separate route. Disposal and regulated refrigerant sales have their own rules.</p>
+        </StudyDisclosure>}
+        {item.id === 'small-access' && <StudyDisclosure T={T} label="What does zero gauge pressure prove?">
+          <p className="kelvin-type-body">0 psig means pressure equals the surrounding air at the measurement point. It is not 4 inches Hg vacuum, and a blocked metering device can isolate a charge elsewhere. Verify access and the recovery requirement for this appliance; follow its service instructions instead of guessing from one gauge.</p>
+        </StudyDisclosure>}
         {item.id === 'small' && <StudyDisclosure T={T} label="What about an off-road cab?">
           <section aria-label="Worked MVAC-like classification example" className="kelvin-study-flow">
             <p className="kelvin-type-body">An off-road excavator’s open-drive air conditioner has a 4 lb full charge of R-134a and cools the operator’s cab. A dorm fridge also holds 4 lb. Only the factory-sealed fridge is a small appliance here.</p>

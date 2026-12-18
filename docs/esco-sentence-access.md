@@ -14,7 +14,8 @@ Use one row per sentence or independent figure/table feature: source anchor (sho
 - Printed pages 11–12 (PDF 14–15): v621. Recovery, labels, disposal records and leak procedures checked at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 13–14 (PDF 16–17): v622. Gauging, vacuum hold, refrigerant safety and red marking verified at 320/200% offline in Exam and 390/100% in Learn.
 - Printed pages 15–16 (PDF 18–19): v623. Cylinder fill, shipping labels and all 26 reference entries checked at 320/200% offline in Exam and 390/100% in Learn.
-- Next after verified v623: printed page 17 (PDF 20).
+- Printed pages 17–18 (PDF 20–21): v624. Verified Type I credential scope, access and settled cylinder P/T routes at 320/200% offline in Exam and 390/100% in Learn.
+- Next after verified v624: printed page 19 (PDF 22).
 
 ## Printed page 4 (PDF 7)
 
@@ -442,3 +443,62 @@ Open **Chart → Find a cooling gas → select the matching refrigerant**. The d
 | Notes | Source table is for lookup, not full memorization. Chart guide explains 100-year GWP and assessment specificity; Chapter 9 compares equal mass and separate ODP and GWP baselines; Chapter 10 explains ASHRAE class. |
 
 Primary checks: [EPA test topics](https://www.epa.gov/section608/test-topics), [DOT filling](https://www.ecfr.gov/current/title-49/section-173.304a), [DOT requalification](https://www.ecfr.gov/current/title-49/section-180.209), [shipping descriptions](https://www.ecfr.gov/current/title-49/section-172.202), [EPA Technology Transitions GWP values](https://www.epa.gov/hfcs/technology-transitions-gwp-reference-table), and [ASHRAE designations](https://handbook.ashrae.org/Handbooks/F25/IP/f25_Ch29/f25_Ch29_ip.aspx).
+
+## Printed page 17 (PDF 20)
+
+Choose **Path → Type I**, or use **Search Kelvin** for the named lesson. The illustrated comparisons are in **What counts as small?**, **Where does the gas go?**, **A tiny door into the system**, and **Read the label first**. Open the example before its detail sheets.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Type I or Universal for covered service; MVAC separate | What counts as small? → Compare the two units → Which credential covers this job? |
+| 2 | Factory manufactured, charged, hermetically sealed and at most 5 lb | What counts as small? opening explanation and comparison. |
+| 3 | Field-connected split isn't Type I | Same worked pair shows same weight, different assembly. |
+| 4 | Restricted refrigerant sales | Chapter 13 → When Section 608 applies; seller eligibility and small MVAC can exceptions handled separately. |
+| 5 | MVAC-like isn't Type I regardless of weight | What counts as small? → What about an off-road cab? Four-pound example and separate certification route. |
+| 6 | Retrofit must match SNAP use | Read the label first → Check a refrigerant swap; Chapter 10 shows how to read a listing. |
+| 7 | No direct drop-in substitution | Same swap check and Type II → New unit or retrofit. |
+| 8 | Use equipment certified for small appliance recovery | Where does the gas go? → Check which tool to use; Chapter 14 → Equipment label. |
+| 9 | 80% stopped / 90% working | Where does the gas go? → Compare a working and stopped compressor. Modern-equipment date condition, older 80% and alternative 4 in Hg vacuum are explicit. |
+| 10 | Scale/float monitors fill | Core Chapter 16 → Before filling a recovery cylinder. Don't equate 80% volume with arbitrary gross weight. |
+| 11 | Self-contained recovery equipment available for covered work | Where does the gas go? → Check which tool to use. Distinguish being equipped to do the job from which approved method may be used. |
+| 12 | Exception for small-appliance-only work | Same repair-scope example, with the appropriate certified method and full-charge boundary. |
+| 13 | Active/self-contained versus passive/system-dependent | Main Type I recovery comparison. |
+| 14 | Compatible passive device can capture into non-pressurized container | Check which tool to use; non-pressurized examples are equipment-specific, not authorization for an improvised vessel. |
+| 15 | 15 lb full-charge boundary | Check which tool to use. Above 15 lb, system-dependent equipment may only be used as a permanently attached pump-out unit; the Type I appliance limit is still 5 lb. |
+| 16 | Manual and automatic low-loss closure | A tiny door into the system → worked fitting illustration. |
+| 17 | Minimize release at gauge connections | Same illustration; closure is not charge recovery. |
+| 18 | Vacuum pump and compatible passive-device example | Where does the gas go? → Check which tool to use. Manufacturer-dependent historical arrangement is reference-only; a standalone vacuum pump does not recover charge. |
+| 19 | No standard vacuum pump for pressurized recovery | Same unscored tool-choice question and explanation. |
+| 20 | Leak-repair threshold does not authorize venting | Where does the gas go? → Does a small leak allow venting? distinguishes repair mandates, best practice, and venting. |
+| 21 | Identify gas before recovery | Read the label first → Compare the nameplates. |
+| 22 | Do not mix refrigerants | Core Chapter 14 → What each process proves; Type I label lesson. |
+| 23 | Label contents of the selected recovery cylinder | Chapter 16 → Shipping label; contents, not hazard label, identifies R-410A or another gas. |
+| 24 | CO₂ is very high pressure and exempt under Part 82 | Where does the gas go? → Does a small leak allow venting? and Chart → R-744. Not permission to discharge indoors. |
+
+## Printed page 18 (PDF 21)
+
+Open **Type I → Where does the gas go? → Compare a working and stopped compressor → When pressure doesn’t match**. Access/low-loss fitting navigation is **Type I → A tiny door into the system → worked example → What does zero gauge pressure prove?**.
+
+| Sentence | Source anchor | Kelvin location and access |
+|---|---|---|
+| 1 | Suspect cylinder: compare measured temperature and pressure to correct chart | When pressure doesn’t match, immediately visible. |
+| 2 | Mismatch means investigate; send suspect gas to a certified reclaimer | Worked example separates possible contamination from identification. |
+| 3 | Both readings must be known and stable | Example plus cold-cylinder transfer question. |
+| 4 | Stabilize known refrigerant before checking for noncondensables | Same example; liquid and vapor must be present for saturation comparison. Room temperature is a classroom condition, not a special universal calibration point. |
+| 5 | Process stub provides service access | A tiny door into the system → A door and a shutoff. |
+| 6 | Leak-check the installed fitting first | Same worked explanation, not a piercing or installation tutorial. |
+| 7 | Temporary solderless fitting not a permanent repair | Worked fitting detail: restore the seal per equipment instructions. |
+| Figures 16–17 | Process tube and temporary access fitting | Original Type I fitting illustration shows their purpose; publisher photos and specific piercing hardware are reference-only. |
+| 8 | Both sides can help access trapped refrigerant | Where does the gas go? uses two-port working/stopped examples. Exact ports depend on appliance and approved method; not a universal instruction to add fittings. |
+| 9 | Defrost heat can boil trapped liquid in the example | Manufacturer-dependent heater procedure remains reference-only; choose approved recovery methods for the exact appliance. |
+| 10 | A restricted metering device can isolate charge | A tiny door into the system → What does zero gauge pressure prove? Specific one-port setup is manufacturer reference, not a generalized prescription. |
+| 11 | 0 psig at one access point is not proof of recovery | Same disclosure contrasts gauge equality with 4 in Hg vacuum and warns about isolated charge. |
+| 12 | Noncondensables may raise recovery outlet/cylinder pressure | Where does the gas go? → Recovery machine shuts off; don’t bypass protection. |
+| 13 | P/T lookup can flag a mismatch | When pressure doesn’t match, linked chart and original check. |
+| 14 | R-134a at 80°F: approximately 87 psig | Worked example shows 86.7 psig in the exam chart and explains rounding. 101 psig is explicitly a fictional comparison reading. |
+| 15 | Saturation match assumes known gas at equilibrium with liquid and vapor | Same worked example. A match is not a laboratory purity certificate. |
+| 16 | Burnout can contaminate oil/refrigerant; odor is not a test to perform | Core Chapter 12 → Choose the specified oil; avoid deliberate sniffing. |
+| 17 | Check for acid/contamination and follow approved cleanup | Same disclosure. Flushing is equipment- and contamination-specific, not automatically required for every burnout. |
+| 18 | Pure nitrogen is distinct from nitrogen mixed with refrigerant | Core Chapter 13 → Nitrogen mix / Trace release; only the applicable exception controls. |
+
+Primary checks: [EPA stationary service requirements](https://www.epa.gov/section608/stationary-refrigeration-service-practice-requirements), [recovery equipment certification](https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification), [Part 82 certification](https://www.ecfr.gov/current/title-40/section-82.161), [recovery and evacuation](https://www.ecfr.gov/current/title-40/section-82.156), and [EPA venting and sales](https://www.ecfr.gov/current/title-40/section-82.154).

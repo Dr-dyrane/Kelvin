@@ -26,7 +26,7 @@ export const TYPE_ONE_STATIC_EXAMPLE = Object.freeze({
     ['Chart', `${chartPressure} psig`],
     ['Gauge', `${measured} psig`],
   ],
-  detail: TYPE_ONE_CYLINDER_CUE + ' If no liquid remains, the saturation chart is not a valid comparison. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
+  detail: TYPE_ONE_CYLINDER_CUE + ' At 80°F, the manual rounds the chart’s 86.7 psig to about 87 psig. Air or another noncondensable can raise pressure, but this test cannot identify the contaminant. If no liquid remains, the saturation chart is not a valid comparison. Keep suspect refrigerant separate and send it to a certified reclaimer rather than mixing or reusing it.',
   source: `${ESCO_PT_URL}#page=1`,
   sourceName: 'ESCO pressure–temperature chart',
 });
