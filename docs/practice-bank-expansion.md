@@ -28,3 +28,21 @@ Cross-checked against the EPA [test topics](https://www.epa.gov/section608/test-
 - Stable old IDs/answers, separate closed-book inputs and no added Quick Round items without compact tested copy.
 - Unique normalized stems and IDs **across** all four practice tracks, individual exact search routes, valid section/lesson links, four unique options and deterministic correct answer.
 - Future increments prioritize new technical and diagnostic decisions (Type I recovery/access and Type III refrigeration and safety), not a new number attached to an already covered decision. Audit blueprint and current statutes before writing; keep original questions honest about their provenance.
+
+## Second audited increment (December 22, 2026; v634)
+
+| Track | v633 | Added | v634 |
+|---|---:|---:|---:|
+| Core | 122 | 0 | 122 |
+| Type I | 42 | 24 | 66 |
+| Type II | 87 | 0 | 87 |
+| Type III | 48 | 24 | 72 |
+| **Total** | **299** | **48** | **347** |
+
+The initial lightweight recognition questions now have deeper, independently authored equipment and diagnostic transfer practice. Type I additions cover appliance/circuit boundaries, certification and safe-disposal distinctions, actual measurement evidence, hermetic compressor starting and application, capillary restrictions, drier handling, charge precision, and flammable-service suitability. Type III additions cover pressure conversion and instrument choice, the exact non-major-repair boundary, isolation and oil-service evidence, purge design and interpretation, water-side heat transfer, centrifugal capacity/lift/stability, and scoped verification duties. Those equipment-focused exercises are supporting technical study, not a claim that each is a protected exam item. No numeric pressure limit for a particular machine is inferred from the exam outline.
+
+Regulatory questions cross-check [§82.155](https://www.ecfr.gov/current/title-40/section-82.155), [§82.156](https://www.ecfr.gov/current/title-40/section-82.156), [§82.157](https://www.ecfr.gov/current/title-40/section-82.157), EPA's [test topics](https://www.epa.gov/section608/test-topics), [definitions](https://www.epa.gov/section608/definitions-section-608-terms), [equipment certification](https://www.epa.gov/section608/refrigerant-recovery-and-recycling-equipment-certification) and [venting](https://www.epa.gov/section608/stationary-refrigeration-prohibition-venting-refrigerants) as of Dec. 22, 2026. Technical questions use individual page-specific citations including [Secop's hermetic systems guide](https://www.secop.com/fileadmin/user_upload/technical-literature/guidelines/repair_of_hermetic_refrigeration_systems_05-2018_desg620a202.pdf), [Copeland diagnostic manual](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEM&PDF=AE-105#page=58), and [Trane's purge operating explanation](https://www.trane.com/Resources/Partners/8e07959d-b210-40aa-85ef-22b2cc8f9e0c/documents/CDHH-SVX001J-EN_03142020.pdf#page=104). Study examples are not substitute field procedures.
+
+All new cases have exact searchable cues, stable IDs, a related lesson or source, four distinct choices and individually written feedback. The 44 Core and 27-per-Type Universal legacy inputs remain unmodified; Type II study order remains intact. Practice banks now build into separate statically preloaded, content-hashed chunks to keep the growing inventory from bloating the shared runtime, while preserving offline installation.
+
+**Remaining: 653 distinct practice entries toward 1,000.** The next increments should continue concept review and diagnostic breadth, not manufacture duplicates merely by changing numerical values.

@@ -39,6 +39,12 @@ export default defineConfig({
         if (/\/src\/(PtReferenceBrowser\.jsx|ptReferenceSeries\.js)$/.test(id)) return 'reference-explorer';
         if (/\/src\/(CoreBenchScenes\.jsx|coreBenchScenes\.js)$/.test(id)) return 'core-art';
         if (/\/src\/(StudyHub|studyReminders)\.jsx$/.test(id)) return 'study-hub';
+        // Keep authored banks as static, content-hashed modules so the growing
+        // question inventory doesn't inflate the shared runtime or the first
+        // entry chunk. Each module is still preloaded and installed offline.
+        if (/\/src\/corePracticeCases\.js$/.test(id)) return 'core-practice';
+        if (/\/src\/(referencePracticeCases|typePracticeBank|typeTwoStudyCases|universalScenarios|typeThreeGuides)\.js$/.test(id)) return 'type-practice';
+        if (/\/src\/typeDepthCases\.js$/.test(id)) return 'type-depth-cases';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
         // The guided equipment lessons use ordinary static imports. Splitting
         // their illustrations out keeps the entry less crowded while retaining

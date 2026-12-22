@@ -1,5 +1,6 @@
 // Original transfer cases. Third-party practice sources informed topic selection only.
 import { CHILLER_LEAK_DIRECTION_SOURCE, OPEN_DRIVE_SEAL_SOURCE } from './typeThreeGuides.js';
+import { TYPE_DEPTH_CASES } from './typeDepthCases.js';
 
 const epa = 'https://www.epa.gov/section608/';
 const cfr = 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/';
@@ -321,4 +322,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     ['No. The low-pressure row remains 25 mm Hg absolute for both.', 'Yes. Every chiller over 200 lb uses 10 inches Hg vacuum.', 'Yes. Every chiller under 200 lb uses 0 psig.', 'No. Because only system-dependent equipment may be used.'],
     'Unlike particular high- and medium-pressure rows, Table 1 has a single low-pressure endpoint. The charge split is not a new low-pressure row.', recovery),
 
+  ...TYPE_DEPTH_CASES,
 ]);
