@@ -1,6 +1,7 @@
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Award, Calculator, Flag, List, Thermometer, X } from 'lucide-react';
+import { universalAssessmentEvidence } from './examReadiness.js';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { OfficialPtChart } from './StudyReference.jsx';
 import ChoiceSheet from './ChoiceSheet.jsx';
@@ -85,7 +86,7 @@ export default function UniversalExam({ open = true, onClose, T, sfx, typeBanks,
   };
   const submit = () => {
     setPanel(null);
-    onComplete?.(attempt.seed, scoreUniversal(pools, attempt.answers).reduce((sum, section) => sum + section.correct, 0));
+    onComplete?.(attempt.seed, scoreUniversal(pools, attempt.answers).reduce((sum, section) => sum + section.correct, 0), universalAssessmentEvidence(pools, attempt.answers));
     update({ ...attempt, submitted: true });
     sfx?.tap();
   };

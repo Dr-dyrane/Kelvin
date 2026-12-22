@@ -37,6 +37,10 @@ const SOURCES = {
   signs: ['https://www.danfoss.com/en-gb/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/', 'Danfoss: Refrigeration fault diagnosis'],
   snap: ['https://www.epa.gov/snap/about-snap-review', 'EPA · How SNAP listings work'],
   safety: ['https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations', 'ASHRAE refrigerant designations'],
+  sales: [EPA + 'refrigerant-sales-restriction', 'EPA: Refrigerant sales restriction'],
+  phaseout: ['https://www.epa.gov/ods-phaseout/homeowners-and-consumers-frequently-asked-questions', 'EPA: R-22 phaseout and existing equipment'],
+  equipmentCertification: [CFR + 'section-82.158', '40 CFR § 82.158 · Equipment certification'],
+  reuse: [CFR + 'section-82.156#p-82.156(h)', '40 CFR § 82.156(h) · Refrigerant reuse'],
 };
 const item = (chNum, dom, stem, opts, trap, ref, cue) => ({ chNum, dom, stem, opts, trap, ref, ...(cue ? { cue } : {}) });
 const cases = [
@@ -253,6 +257,38 @@ const cases = [
   item(6, 'PT & Math', 'A training vessel is marked 2 ft³ and its gauge reads 50 psig. Which number describes how much space is inside the vessel?',
     ['2 ft³.', '50 psig.', '52 psig.', '50 ft³.'],
     'Cubic feet describe volume, the space inside the vessel. Psig describes pressure relative to the surrounding air. A changed gauge reading does not resize a rigid vessel.', 'quantityUnits', 'how much space is inside'),
+  // Independent transfer cases: December 22, 2026. Append only; existing IDs are saved on devices.
+  item(1, 'Rules & Certs', 'A technician earned Section 608 Type II certification years ago and has kept the card. Must they renew the EPA certification solely because of its age?',
+    ['No. EPA Section 608 credentials do not expire.', 'Yes. They expire every year.', 'Yes. They expire when an employer changes.', 'Yes. Every card expires once a refrigerant is phased out.'],
+    'Section 608 credentials stay valid; other licensing, employer requirements and training are separate matters.', 'certification', 'solely because of its age'),
+  item(3, 'Rules & Certs', 'A learner passed an open-book Core test and later passes all three proctored specialty tests. What still prevents the learner from earning Universal?',
+    ['The Core result must come from a proctored exam.', 'Type I exams are never part of Universal.', 'The learner must retake exactly one specialty with an open book.', 'Universal requires an arithmetic average across the four scores.'],
+    'An open-book Core result cannot qualify for Universal certification. The Core must be proctored as well.', 'certification', 'passed an open-book Core test'),
+  item(13, 'Law & 3 R’s', 'A homeowner buys a factory-charged window air conditioner from a retailer. Does this sale alone fall under the federal restriction on buying refrigerant cylinders?',
+    ['No. That sales restriction does not cover the sale of equipment containing refrigerant.', 'Yes. Only certified technicians may buy a charged appliance.', 'Yes. Only a Section 609 card qualifies.', 'No. Because all window air conditioners contain no refrigerant.'],
+    'The sale of a charged appliance is different from the sale of the refrigerant in a cylinder. Service and disposal still have their own rules.', 'sales', 'a factory-charged window air conditioner from a retailer'),
+  item(13, 'Law & 3 R’s', 'A noncertified purchasing clerk orders a bulk stationary refrigerant cylinder for a company that employs certified technicians. What supports the company’s purchase under the EPA sales restriction?',
+    ['Written evidence that the company employs an appropriately certified technician, and authorization for the buyer.', 'The clerk’s promise to use half the cylinder.', 'A vehicle registration document.', 'The cylinder’s manufacturing date.'],
+    'An employer or its authorized representative can qualify through written evidence of appropriate certified staff. A buyer cannot merely claim that a technician will use the refrigerant.', 'sales', 'a noncertified purchasing clerk'),
+  item(13, 'Law & 3 R’s', 'After the R-22 production and import phaseout, an owner is told that an undamaged installed R-22 air conditioner must immediately be discarded. What is the distinction?',
+    ['The phaseout does not itself require removing an existing unit; permitted reclaimed or previously produced R-22 can support service.', 'The phaseout requires every installed R-22 unit to be discarded.', 'Any hydrocarbon may now be charged into the unit.', 'The phaseout repealed recovery requirements for existing units.'],
+    'EPA distinguishes the supply phaseout from operating existing equipment. Service still requires appropriate refrigerant, certification and recovery practices.', 'phaseout', 'an undamaged installed R-22 air conditioner'),
+  item(14, 'Law & 3 R’s', 'A shop recovers a known refrigerant from one stationary appliance, and the same owner wants to use it in another compatible stationary appliance. Does the move alone require reclamation before reuse?',
+    ['No. The same-owner allowance under §82.156(h) permits this under its stated conditions.', 'Yes. Every transfer between appliances requires reclamation.', 'No. All used refrigerant can be sold to any owner without reclamation.', 'Yes. A shared refrigerant type is never relevant.'],
+    'The same-owner rule is not permission to transfer incompatible or unsuitable refrigerant. It is distinct from resale to a new owner.', 'reuse', 'another compatible stationary appliance'),
+  item(14, 'Law & 3 R’s', 'An equipment maker modifies the design of an already certified recovery machine in a way that affects its ability to meet certification criteria. Can it rely on the previous certification of the unmodified design?',
+    ['No. The altered design must be retested and shown to meet the certification criteria.', 'Yes. The original label certifies every later design.', 'Yes. A technician’s EPA card certifies changed machine designs.', 'No. Because no recovery equipment can ever be certified again.'],
+    'Certification applies to the tested design. A design modification that affects its conformity requires new certification testing.', 'equipmentCertification', 'modifies the design of an already certified recovery machine'),
+  item(9, 'Ozone & ASHRAE', 'A learner explains that loss of the stratospheric ozone shield means people receive less ultraviolet radiation. Which consequence reverses that mistake?',
+    ['More harmful UV reaches the surface, increasing skin and eye risks.', 'Less UV reaches the surface, reducing the need for protection.', 'Ozone depletion changes only cylinder pressure.', 'Ozone depletion directly blocks all sunlight.'],
+    'The stratospheric ozone layer absorbs much of the harmful ultraviolet radiation. Losing that shield increases exposure; it does not protect the surface.', 'ozone', 'loss of the stratospheric ozone shield'),
+  item(5, 'PT & Math', 'A classroom refrigerator moves 9,000 BTU of heat out of a cabinet while consuming 3,000 BTU of work over the same period. What is its coefficient of performance for cooling?',
+    ['3, because heat removed divided by work input is 9,000 ÷ 3,000.', '4, because the heat rejected divided by work is 12,000 ÷ 3,000.', '0.33, because work input is divided by heat removed.', '6, because the heat removed is counted twice.'],
+    'Cooling COP compares useful cooling to required work, in the same energy units. The condenser heat rejection is not the cooling numerator.', 'heatBalance', 'coefficient of performance for cooling'),
+  item(6, 'PT & Math', 'One ideal-gas demo uses a fixed-volume vessel and another uses a freely moving piston at constant pressure. Both have the same initial state and warm by the same amount. What distinguishes the piston demo?',
+    ['The gas expands rather than increasing pressure at fixed volume.', 'Both pressure and volume must remain fixed.', 'The gas must shrink because it is warmer.', 'The piston’s pressure must rise while its volume stays fixed.'],
+    'For a fixed amount of ideal gas at constant absolute pressure, volume increases with absolute temperature. Fixed volume is a different condition.', 'gasLaw', 'a freely moving piston at constant pressure'),
+
 ];
 
 export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({

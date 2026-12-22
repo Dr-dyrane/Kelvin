@@ -4,10 +4,10 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 68 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 68);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 68);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 68);
+test('new Core practice has 78 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 78);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 78);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 78);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
@@ -41,7 +41,7 @@ test('lesson topic terms find original practice without the question wording', (
   const topics = new Map([
     ['gauge zero', ['core-case-41']],
     ['heat rejection', ['core-case-40']],
-    ['saturation pressure', ['core-case-59', 'core-case-42', 't2-study-overlap-retrofit']],
+    ['saturation pressure', ['core-case-59', 'core-case-42', 'reference-iii-refrigerant-class-boundary', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-31', 'core-case-39']],
     ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof']],

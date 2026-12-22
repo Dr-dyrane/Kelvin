@@ -1,4 +1,5 @@
 import TargetedReview from './TargetedReview.jsx';
+import ExamReadiness from './ExamReadiness.jsx';
 import { canVibrate } from './practiceFeedback.js';
 import PracticeProgress from './PracticeProgress.jsx';
 import { PRACTICE_TARGET } from './dailyPractice.js';
@@ -137,7 +138,7 @@ function TrackProgress({ id, title, done, total, T }) {
   </div>;
 }
 
-function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress }) {
+function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, primaryLabel, savedCount, onContinue, onReview, onMemory, onMissed, onBadges, onSaved, onSettings, onProgress, onReadiness }) {
   const date = readableDate(profile.examDate);
   const finished = tracks.reduce((sum, track) => sum + track.done, 0);
   return <div className="kelvin-my-study">
@@ -158,6 +159,7 @@ function MyStudy({ T, profile, tracks, review, targetReview, onTargetReview, pri
       {review.questions.length > 0 && <IdentityRow T={T} identity="lessonReview" title="Retry missed questions" actionId="missedQuestions" value={review.questions.length} onClick={onMissed} />}
     </section>}
     <nav className="kelvin-identity-group" aria-label="Study shortcuts">
+      <IdentityRow T={T} identity="exam" title="Exam readiness" actionId="readiness" detail="Find topics to revisit" onClick={onReadiness} />
       <IdentityRow T={T} identity="chapter" title="Progress" actionId="progress" valueNote={`${finished} finished`} onClick={onProgress} />
       <IdentityRow T={T} identity="saved" title="Saved reels" value={savedCount || undefined} onClick={onSaved} />
       <IdentityRow T={T} identity="badge" title="Practice badges" onClick={onBadges} />
@@ -340,7 +342,7 @@ export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, o
     onBack();
   } : undefined;
   const activeBackLabel = confirmingBackup ? 'Back to backup options' : backLabel;
-  const titles = { menu: 'Study menu', study: 'My Study', targetedReview: 'Review topic', guide: 'Kelvin Guide', reminders: 'Reminders',
+  const titles = { menu: 'Study menu', study: 'My Study', targetedReview: 'Review topic', guide: 'Kelvin Guide', readiness: 'Exam readiness', reminders: 'Reminders',
     appearance: 'Appearance', offlineAudio: 'Offline audio', progress: 'Progress', progressSettings: 'Study progress', resetProgress: 'Reset study progress?', backup: 'Study backup' };
   const thread = page === 'guide' && guideThread;
   const sheetBack = thread ? () => guideReset.current?.() : back;
@@ -373,7 +375,8 @@ export function StudyHub({ T, page, wide, opener, returnTo, onClose, onChange, o
     {page === 'menu' ? <HubNavigation T={T} onChoose={(next, event) => enter(next, event, onChoose)} themeMode={props.themeMode} /> :
       page === 'guide' ? null :
       page === 'study' ? <MyStudy T={T} {...props}
-        onTargetReview={(target, event) => { setFocusedReview(target); props.onFeedback(); enter('targetedReview', event); }} onSettings={event => enter('settings', event)} onProgress={event => enter('progress', event)} /> :
+        onTargetReview={(target, event) => { setFocusedReview(target); props.onFeedback(); enter('targetedReview', event); }} onSettings={event => enter('settings', event)} onProgress={event => enter('progress', event)} onReadiness={event => enter('readiness', event)} /> :
+      page === 'readiness' ? <ExamReadiness T={T} readiness={props.readiness} onAction={props.onReadinessAction} onExam={props.onReadinessExam} /> :
       page === 'targetedReview' && focusedReview ? <TargetedReview key={focusedReview.id} T={T} target={focusedReview}
         onAnswer={props.onTargetedAnswer} onMemoryAnswer={props.onMemoryAnswer} onDone={back} sfx={props.sfx} lens={props.lens} /> :
       page === 'settings' ? <SettingsContent T={T} {...props} openAppearance={event => enter('appearance', event)} openReminders={event => enter('reminders', event)} openBackup={event => enter('backup', event)} openProgressSettings={event => enter('progressSettings', event)} openOfflineAudio={event => enter('offlineAudio', event)} /> :

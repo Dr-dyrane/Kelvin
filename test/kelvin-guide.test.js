@@ -54,3 +54,50 @@ test('while Basics is next, a cooling question points to its diagram without ove
   assert.equal(answerKelvinGuide('Chapter 5', context).actions[0].value, 'ch5');
   assert.equal(answerKelvinGuide('Where does heat go?').actions[0].value, 'ch5');
 });
+
+test('contextual help uses the current stable lesson and not the last unrelated view', () => {
+  const core = {currentView:'path',activeTrail:'core',coreChapter:9,nextTitle:'Earth’s shield'};
+  const x = answerKelvinGuide('Explain this topic',core);
+  assert.equal(x.actions[0].value,'ch9');
+  assert.match(x.body,/ozone/i);
+  const typed = answerKelvinGuide('What is superheat?',core);
+  assert.equal(typed.actions[0].value,'ch7');
+  const specialization = {currentView:'path',activeTrail:'type2',nextTypeLesson:'type2-leak',coreChapter:9};
+  assert.equal(answerKelvinGuide('Explain this topic',specialization).actions[0].value,'type2-leak');
+  assert.equal(answerKelvinGuide('Explain this topic',specialization).actions[0].section,'Type II');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'lab',labTool:'vac'}).actions[0].value,'ch15');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'lab',labTool:'figures',labFigure:11}).actions[0].value,'ch11');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'chart'}).actions[0].id,'chart');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'reel'}).actions[0].id,'reel');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'path',activeTrail:'type3',nextTypeLesson:'bad-id'}).kind,'fallback');
+  assert.equal(answerKelvinGuide('Explain this topic',{currentView:'path',activeTrail:'core',coreChapter:16}).kind,'fallback');
+});
+
+test('a follow-up uses an actual prior concept and opens a matching example', () => {
+  const context = {currentView:'path',activeTrail:'core',coreChapter:9,nextTitle:'Earth’s shield'};
+  const prev = answerKelvinGuide('What is superheat?',context);
+  const follow = answerKelvinGuide('Show me an example',{...context,previousAnswer:prev});
+  assert.equal(follow.title,'Superheat');
+  assert.equal(follow.actions[0].value,'pt');
+  assert.equal(follow.actions[1].value,'ch7');
+  const type = answerKelvinGuide('Type III freeze risk');
+  const related = answerKelvinGuide('Tell me more',{...context,previousAnswer:type});
+  assert.equal(related.actions[0].value,'type3-freeze');
+  const sight = answerKelvinGuide('sight glass');
+  const sightMore = answerKelvinGuide('Tell me more',{previousAnswer:sight});
+  assert.equal(sightMore.actions[0].detail,'sight-glass');
+  assert.match(sightMore.body,/don’t prove a low charge/);
+  const gas = answerKelvinGuide('R-454B');
+  assert.equal(answerKelvinGuide('Tell me more',{previousAnswer:gas}).title,'R-454B');
+  assert.equal(answerKelvinGuide('Explain this',{previousAnswer:{kind:'lesson',actions:[{id:'typeLesson',section:'fake',value:'fake'}]}}).kind,'fallback');
+});
+
+test('the Guide cannot provide contextual help in a proctored mode or supply answer keys', () => {
+  const context = {currentView:'path',activeTrail:'core',coreChapter:9,nextTitle:'Earth’s shield', assessmentLocked:true};
+  const locked = answerKelvinGuide('What is superheat?', context);
+  assert.equal(locked.kind,'fallback');
+  assert.deepEqual(locked.actions,[]);
+  assert.match(locked.body,/closed-book/);
+  assert.equal(answerKelvinGuide('What is the answer to exam question?').kind,'fallback');
+  assert.equal(answerKelvinGuide('What is the weather in New York?', {...context, assessmentLocked:false}).kind,'fallback');
+});

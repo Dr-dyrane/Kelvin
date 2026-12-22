@@ -1,4 +1,5 @@
 import { findTypeLessons } from './studyDiscovery.js';
+import { UNIVERSAL_LESSONS } from './universalLessons.js';
 import { CHAPTERS } from './syllabus.js';
 import { HUMAN_CHAPTERS } from './humanPractice.js';
 import { LESSON_WORDS } from './humanLessons.js';
@@ -107,6 +108,113 @@ export const GUIDE_STARTERS = Object.freeze([
 ]);
 export const GUIDE_EXAMPLES = Object.freeze(['What is superheat?', 'What is Lab?', 'Can I study offline?']);
 
+// The Guide can explain the learner's actual study location without reading
+// assessment questions or treating the previous text as a new instruction.
+// Only stable catalog identifiers are used; all answers remain local.
+const labTopics = { pt:6, cycle:5, vac:15, ozone:9, tank:16, rules:2 };
+const chapterDiagrams = {2:'machines',5:'cycle',6:'pt',7:'gauges',9:'ozone',10:'safety',11:'blend',14:'recovery',15:'vacuum',16:'cylinders'};
+const contextualPrompts = new Set([
+  'what am i studying', 'explain this', 'explain this topic', 'explain this lesson',
+  'what is this about', 'what does this mean', 'tell me about this', 'whats this',
+  'tell me more', 'explain more', 'can you explain more', 'why',
+  'can you explain that', 'explain that', 'tell me more about that',
+  'what does that mean', 'how does that work', 'simplify that',
+  'show me an example', 'show me a diagram', 'can you show me an example',
+  'open this lesson', 'open the lesson', 'show me the lesson',
+]);
+const examplePrompts = new Set(['show me an example','show me a diagram','can you show me an example']);
+const lockedPrompts = /\b(?:correct answer|answer key|which option|which choice|whats the answer|what is the answer|give me the answer|solve this exam|exam answer|proctor answer)\b/;
+
+function typeTopic(section, id, detail) {
+  const lesson = UNIVERSAL_LESSONS[section]?.lessons.find(item => item.id === id);
+  if (!lesson) return null;
+  return { kind:'typeLesson', section, lesson, detail };
+}
+function coreTopic(id) {
+  const chapter = CHAPTERS.find(ch => ch.id === id || ch.num === id);
+  return chapter ? { kind:'lesson', chapter } : null;
+}
+function previousTopic(answer) {
+  const action = answer?.actions?.find(item => item.id === 'lesson' || item.id === 'typeLesson');
+  if (answer?.kind === 'term') {
+    const item = glossary.find(row => row.term === answer.title && (action?.value === row.ch.id || row.ch.num === 1));
+    if (item) return {kind:'term',...item};
+  }
+  if (action?.id === 'lesson') return coreTopic(action.value);
+  if (action?.id === 'typeLesson') return typeTopic(action.section, action.value, action.detail);
+  if (answer?.kind === 'ptCard') return coreTopic(6);
+  if (answer?.kind === 'gas') {
+    const ref = answer.actions?.find(item => item.id === 'search')?.value;
+    const gas = ref && lookup.get(normalize(ref).replace(/ /g,''));
+    if (gas) return { kind:'gas', gas };
+  }
+  return null;
+}
+function screenTopic(context) {
+  if (context.currentView === 'path') {
+    if (context.basicsPrimary) return { kind:'basics' };
+    if (context.activeTrail === 'core') return context.nextTitle ? coreTopic(context.coreChapter) : null;
+    return typeTopic(label[context.activeTrail], context.nextTypeLesson);
+  }
+  if (context.currentView === 'lab') {
+    if (context.labTool === 'compare') return { kind:'chart' };
+    return coreTopic(context.labTool === 'figures' ? context.labFigure : labTopics[context.labTool]);
+  }
+  if (context.currentView === 'chart') return { kind:'chart' };
+  if (context.currentView === 'reel') return { kind:'reel' };
+  return null;
+}
+export function getKelvinContextStarter(context = {}) {
+  if (context.assessmentLocked) return null;
+  const topic = screenTopic(context);
+  if (!topic) return null;
+  const labels = {basics:'Heat & refrigeration basics', chart:'Refrigerant chart', reel:'Reels', gas:'Refrigerant'};
+  const title = topic.chapter ? HUMAN_CHAPTERS[topic.chapter.num-1] : topic.lesson?.title ?? labels[topic.kind];
+  return { title:'Explain this topic', detail:title, prompt:'Explain this topic', identity:topic.kind === 'chart' ? 'ptTable' : topic.kind === 'reel' ? 'reelCollection' : 'chapter' };
+}
+function contextualAnswer(topic, q, related) {
+  if (!topic) return null;
+  switch (topic.kind) {
+    case 'term': {
+      const {ch,term,meaning} = topic;
+      const lessonAction = ch.num === 1 ? a('search','Find this in Kelvin','chapter',term) : goLesson(ch);
+      const diagram = ['Superheat','Subcooling','Saturation temperature','PT chart'].includes(term) ? 'pt' : chapterDiagrams[ch.num];
+      const actions = diagram && examplePrompts.has(q)
+        ? [a('diagram','Open the worked visual','diagrams',diagram),lessonAction] : [lessonAction];
+      return {kind:'term',title:term,body:meaning,source:sourceFor(ch),actions,related};
+    }
+    case 'lesson': {
+      const ch = topic.chapter;
+      const title = HUMAN_CHAPTERS[ch.num-1];
+      const lessonAction = ch.num === 1 ? a('search','Find this in Kelvin','chapter','Section 608') : goLesson(ch);
+      const diagram = chapterDiagrams[ch.num];
+      const actions = diagram && examplePrompts.has(q)
+        ? [a('diagram','Open the worked visual','diagrams',diagram),lessonAction] : [lessonAction];
+      return {kind:'lesson',title,body:[ch.beats[0].sHook,ch.beats[1].sHook].join(' '),source:sourceFor(ch),actions,related};
+    }
+    case 'typeLesson': {
+      const {section,lesson,detail} = topic;
+      // Use the reviewed lesson's teaching fields, not its question/options/reason.
+      const focus = detail && findTypeLessons(detail).find(item=>item.id === lesson.id && item.detail === detail);
+      return {kind:'lesson',title:focus?.title ?? lesson.title,
+        body:focus?.answer ?? lesson.exam,source:`Kelvin · ${section} lesson`,
+        actions:[{...a('typeLesson',`Open “${focus?.title ?? lesson.title}”`,'chapter',lesson.id),section,...(detail ? {detail} : {})}],related};
+    }
+    case 'gas': {
+      const {gas} = topic;
+      return {kind:'gas',title:gas.ref,body:`Kelvin lists this refrigerant in the ${gas.family} family, with safety class ${gas.ashrae}. Check the chart entry for its classification and uses; that label does not establish safe substitution or operating pressures.`,
+        source:'Kelvin refrigerant chart',actions:[a('search',`Find ${gas.ref} in Kelvin`,'refrigerant',gas.ref),nav.chart],related};
+    }
+    case 'basics':
+      return {kind:'navigation',title:'How heat moves',body:'The evaporator absorbs heat and the condenser releases it. Follow the loop in Refrigeration Basics, then try the check at each step.',source:'Kelvin · Refrigeration Basics',actions:[nav.basics],related};
+    case 'chart':
+      return {kind:'navigation',title:'How to use this chart',body:'Choose a refrigerant to see its reference entry, safety class and use. For a pressure or saturation-temperature reading, select the matching refrigerant in the P/T walkthrough.',actions:[nav.chart,nav.pt],related};
+    case 'reel':
+      return {kind:'navigation',title:'How to study with Reels',body:'Reels give you a short visual refresh. Swipe to the next card or try the quick check; open Path for a full lesson. Ask for a specific Reel topic if you want its explanation.',actions:[nav.reel,nav.path],related};
+    default: return null;
+  }
+}
+
 // Choose one next action using the same progress and destinations as Path.
 export function getKelvinGreeting(context = {}) {
   if (context.basicsPrimary) {
@@ -128,6 +236,17 @@ export function answerKelvinGuide(question, context = {}) {
   const q = normalize(raw);
   if (!q) return null;
   const related = prompts.filter(p => normalize(p) !== q).slice(0,2);
+  if (context.assessmentLocked || lockedPrompts.test(q)) return {
+    kind:'fallback', title:'Keep the test closed-book',
+    body:'Finish your closed-book practice before asking for lesson explanations. The Guide does not look up answer choices or give an answer key.',
+    actions:context.assessmentLocked ? [] : [nav.path], related:[],
+  };
+  if (contextualPrompts.has(q)) {
+    const topic = previousTopic(context.previousAnswer) ?? screenTopic(context);
+    const reply = contextualAnswer(topic, q, related);
+    if (reply) return reply;
+    return {kind:'fallback',title:'Which topic do you mean?',body:'Tell me a topic or lesson name so I can point you to the exact explanation.',actions:[nav.path],related};
+  }
   if (context.inlinePt && ptCardPrompts.has(q)) return {
     kind:'ptCard', title:'Read a pressure–temperature chart',
     body:'Start with the refrigerant name. For R-32, raise the gauge pressure and watch the saturation temperature rise.',
@@ -177,7 +296,7 @@ export function answerKelvinGuide(question, context = {}) {
       actions: [{ ...nav.basics, label: context.basicsStarted ? 'Continue Refrigeration Basics' : 'Open Refrigeration Basics' }],
       related,
     };
-    return {kind:'lesson',title:HUMAN_CHAPTERS[ch.num-1],body:ch.beats[0].sHook,
+    return {kind:'lesson',title:HUMAN_CHAPTERS[ch.num-1],body:[ch.beats[0].sHook,ch.beats[1].sHook].join(' '),
       source:sourceFor(ch),actions:[ch.num===1?a('search','Find the introduction','chapter','Section 608'):goLesson(ch)],related};
   }
   if (option.score) {

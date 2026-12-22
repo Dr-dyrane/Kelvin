@@ -3,6 +3,7 @@ import { SuccessMark } from './StudySuccess.jsx';
 import { NavigationGlyph } from './SheetNavigation.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { Award, BookOpen, Calculator, Flag, Thermometer, X } from 'lucide-react';
+import { coreAssessmentEvidence } from './examReadiness.js';
 import { EXAM_BANK, shuffleDet } from './examBank.js';
 import { answeredIncorrectCoreIds, corePracticePool, findCoreDrillLaunch } from './coreDrills.js';
 import { renderStem } from './questionText.jsx';
@@ -362,7 +363,7 @@ export default function ExamSheet({ open, resumePractice, initialMode, initialDo
           <div className="flex gap-2">
             <button type="button" aria-label="Previous question" onClick={() => { sfx.tap(); setIdx(Math.max(0, idx - 1)); }} className={`w-12 h-11 rounded-full flex items-center justify-center ${T.orb}`}><NavigationGlyph direction="previous" size={20} /></button>
             <button type="button" onClick={() => {
-              if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); onComplete?.(`${startedAt.current}-${seed}`, rightCount); if (rightCount > bestProctor) setBestProctor(rightCount); }
+              if (idx < 24) { sfx.tap(); setIdx(idx + 1); } else { sfx.ok(); setSubmitted(true); onComplete?.(`${startedAt.current}-${seed}`, rightCount, coreAssessmentEvidence(pool, ans, seed)); if (rightCount > bestProctor) setBestProctor(rightCount); }
             }} className={`flex-1 h-11 rounded-full kelvin-type-label ${idx < 24 ? T.C.blue.solid : T.C.emerald.solid}`}>
               {idx < 24 ? 'Next Question' : `Submit Proctor Exam (${Object.keys(ans).length}/25)`}
             </button>

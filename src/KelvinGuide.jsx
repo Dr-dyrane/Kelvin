@@ -7,7 +7,7 @@ import StudyNarration from './StudyNarration.jsx';
 import GuidePtCard from './GuidePtCard.jsx';
 import GuideSprint from './GuideSprint.jsx';
 import { guideSprintQuestions } from './guideSprint.js';
-import { answerKelvinGuide, getKelvinGreeting, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
+import { answerKelvinGuide, getKelvinGreeting, getKelvinContextStarter, GUIDE_EXAMPLES, GUIDE_STARTERS } from './kelvinGuide.js';
 
 const glass = 'kelvin-glass-clear kelvin-canvas-control';
 
@@ -43,7 +43,7 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
   }, [showExamples, thread]);
 
   function ask(prompt, fromSuggestion = false) {
-    const answer = answerKelvinGuide(prompt, { ...guideContext, inlineSprint:true, inlinePt:true });
+    const answer = answerKelvinGuide(prompt, { ...guideContext, inlineSprint:true, inlinePt:true, previousAnswer:turns.at(-1)?.answer });
     if (!answer) return;
     if (!thread) suggestionReturn.current = fromSuggestion ? prompt : 'composer';
     const items = answer.kind === 'sprint' ? guideSprintQuestions(guideContext) : null;
@@ -66,9 +66,11 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
 
   const greeting = getKelvinGreeting(guideContext);
   const initial = !thread && !showExamples;
-  const suggestions = showExamples
+  const contextStarter = getKelvinContextStarter(guideContext);
+  const baseSuggestions = showExamples
     ? [...GUIDE_STARTERS, ...GUIDE_EXAMPLES.map(prompt => ({ title:prompt, prompt, identity:'guide' }))]
     : GUIDE_STARTERS.filter(({ identity }) => !(identity === 'chapter' && (guideContext?.basicsPrimary || greeting.action.id === 'continue')));
+  const suggestions = contextStarter ? [contextStarter, ...baseSuggestions] : baseSuggestions;
   const composer = <form className="min-w-0" onSubmit={event=>{event.preventDefault();ask(query);}}>
     <label htmlFor={`${promptLabel}-ask`} className="sr-only">Ask Kelvin</label>
     <div className={`flex min-w-0 items-center gap-1.5 rounded-full p-0.5 pl-3 focus-within:outline-2 focus-within:outline-offset-2 ${glass}`}>
@@ -98,8 +100,8 @@ export default function KelvinGuide({ T, onAction, guideContext, visible, sfx, r
       {!thread ? <section className="kelvin-copy-group" aria-labelledby={suggestionsId}>
         <h2 id={suggestionsId} className={`kelvin-type-label px-1 ${T.sub}`}>Suggested questions</h2>
         <ul ref={suggestionList} className="kelvin-identity-group kelvin-sheet-directory">
-          {suggestions.map(({ title, prompt, identity }) =>
-            <li key={prompt} data-guide-prompt={prompt}><IdentityRow T={T} identity={identity} title={title} compact onClick={()=>ask(prompt, true)} /></li>
+          {suggestions.map(({ title, prompt, identity, detail }) =>
+            <li key={prompt} data-guide-prompt={prompt}><IdentityRow T={T} identity={identity} title={title} detail={prompt === 'Explain this topic' ? detail : undefined} compact onClick={()=>ask(prompt, true)} /></li>
           )}
         </ul>
       </section> : <ol className="space-y-4 min-w-0" aria-label="Kelvin conversation">

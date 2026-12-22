@@ -26,8 +26,12 @@ const typeIIClues = process.env.KELVIN_REFERENCE_BATCH === '18';
 const typeIIIClues = process.env.KELVIN_REFERENCE_BATCH === '19';
 const typeIClues = process.env.KELVIN_REFERENCE_BATCH === '20';
 const finishII = process.env.KELVIN_REFERENCE_BATCH === '21';
-const cases = finishII
-  ? REFERENCE_TYPE_CASES.slice(-8)
+const expansion = process.env.KELVIN_REFERENCE_BATCH === '22';
+const cases = expansion ? [
+  CORE_CASES.find(q => q.id === 'core-case-69'),
+  ...['i-delivery-notice','ii-component-charge-row','iii-refrigerant-class-boundary'].map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key)),
+] : finishII
+  ? ['locates-vs-shows','rolling-after-verified','chronic-exact','trigger-exact','recovery-switch','table-exact-date','records-after-retirement','valve-isolated-gauge'].map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))
   : typeIClues
   ? REFERENCE_TYPE_CASES.filter(q => q.id.startsWith('reference-i-clue-'))
   : typeIIIClues
@@ -70,7 +74,7 @@ const cases = finishII
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = finishII || typeIIClues || typeIIIClues || typeIClues
+const phrases = expansion || finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -120,7 +124,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});

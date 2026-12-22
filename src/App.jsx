@@ -17,7 +17,10 @@ import ExamSheet from './ExamSheet.jsx';
 import UniversalStudy from './UniversalStudy.jsx';
 import UniversalExam from './UniversalExam.jsx';
 import { UniversalBadgesSheet } from './UniversalRewards.jsx';
-import { ALL_TYPE_PRACTICE } from './allTypePractice.js';
+import { ALL_TYPE_PRACTICE, TYPE_STUDY_PRACTICE } from './allTypePractice.js';
+import { CORE_DRILLS } from './coreDrills.js';
+import { selectExamReadiness } from './examReadiness.js';
+import { UNIVERSAL_KEY } from './universalExam.js';
 import { STUDY_TRAILS, TYPE_TRAILS, typeTrailStatus, nextStudyTrack } from './typeTrails.js';
 import { listTypeLessonDrafts } from './typeLessonDraft.js';
 import LessonModal from './LessonPlayer.jsx';
@@ -76,7 +79,7 @@ const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','g
 function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
   const online = useOnlineStatus();
   const [scores, setScores] = useStore(SCORES_KEY, []);
-  const logScore = (kind, id, score) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now() }));
+  const logScore = (kind, id, score, evidence) => setScores(previous => addStudyScore(previous, { kind, id: String(id), score, at: Date.now(), ...(evidence ? { evidence } : {}) }));
   const [profile, setProfile] = useStore(PROFILE_KEY, { name: '', examDate: '' });
   const [hubPage, setHubPage] = useState(null);
   const [hubParents, setHubParents] = useState([]);
@@ -162,6 +165,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const searchLaunch = useRef(null);
   const assessmentLaunch = useRef(null);
   const assessmentStudyReturn = useRef(null);
+  const universalStudyReturn = useRef(null);
   const studyOptionsLaunch = useRef(null);
   const quickRoundLaunch = useRef(null);
   const [searchQ, setSearchQ] = useState('');
@@ -518,6 +522,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     sfx.tap(); setUniversal(null); setExamMode('practice'); setExamDom(section); setExamOpen(true);
   }
   function openUniversal(which, opener) {
+    universalStudyReturn.current = null;
     returnToTypeDrill.current = false;
     if (which === 'exam') assessmentLaunch.current = opener ?? studyOptionsLaunch.current ?? assessmentLaunch.current;
     setTypeStudyEntry(null);
@@ -556,7 +561,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function captureStudyReturn(event, action) {
     const scroll = event?.currentTarget?.closest('[data-kelvin-sheet-scroll]');
-    return { page: 'study', parents: hubParents, action, top: scroll?.scrollTop, fallbackToPrimary: true };
+    return { page: hubPage ?? 'study', parents: hubParents, action, top: scroll?.scrollTop, fallbackToPrimary: true };
   }
   function restoreStudyReturn(returnTo) {
     hubReviewReturn.current = returnTo;
@@ -754,6 +759,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   }
   function goBackInHub() {
     sfx.tap();
+    if (hubPage === 'readiness' && hubParent === 'study') hubReviewReturn.current = { page: 'study', action: 'readiness' };
     setHubParents(stack => stack.slice(0, -1));
     setHubPage(hubParent === 'menu' ? null : hubParent);
     if (hubParent === 'menu') setStudyMenuOpen(true);
@@ -844,6 +850,32 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     const returnTo = captureStudyReturn(event, 'missedQuestions');
     closeHub();
     openDrills(event, 'Focus', returnTo);
+  }
+  function readinessAction(action, event) {
+    const returnTo = captureStudyReturn(event, event.currentTarget.dataset.identityAction);
+    if (action.kind === 'memory') {
+      const item = memoryItems.find(item => item.id === action.id);
+      if (!item) return;
+      memoryOpener.current = null;
+      closeHub();
+      sfx.tap();
+      setMemoryCheck({ item, studyReturn: returnTo, fromDrills: false });
+      return;
+    }
+    if (action.kind !== 'drill') return;
+    const bank = action.section === 'Core' ? CORE_DRILLS : TYPE_STUDY_PRACTICE[action.section];
+    const question = bank?.find(q => q.id === action.id);
+    if (!question) return;
+    closeHub();
+    setTypeStudyEntry(null);
+    openDrills(event, action.section === 'Core' ? question.dom : action.section, returnTo);
+    setInitialQuestionId(question.id);
+  }
+  function readinessExam(event) {
+    const returnTo = captureStudyReturn(event, event.currentTarget.dataset.identityAction);
+    closeHub();
+    openUniversal('exam', hubOpener.current);
+    universalStudyReturn.current = returnTo;
   }
   const tracks = [{ id: 'core', title: 'Core', done: doneCount, total: CORE_PATH.length },
     ...Object.entries(TYPE_TRAILS).map(([id, track]) => ({ id, title: track.section,
@@ -940,7 +972,11 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           profile={profile ?? { name: '', examDate: '' }} setProfile={setProfile} themeMode={themeMode} baseMode={baseMode} sysDark={sysDark} changeBase={changeBase} toggleContrast={toggleContrast}
           muted={muted} setMuted={setMuted} reminders={reminders} tracks={tracks} scores={scores} week={week} best={bestProctor} review={reviewQueue} targetReview={selectTargetedReview(reviewQueue.questions, memoryItems)} onTargetedAnswer={logQuickAnswer}
           onMemoryAnswer={answerMemoryCheck} sfx={sfx} lens={lens} savedCount={savedBeats.length}
+          readiness={hubPage === 'readiness' ? selectExamReadiness({ tracks, review: reviewQueue, scores, typeAnswers: db.get('kelvin_type_practice_v41', {}), savedUniversal: db.get(UNIVERSAL_KEY, null) }) : null}
+          onReadinessAction={readinessAction} onReadinessExam={readinessExam}
           primaryLabel={hubPrimaryLabel} showGuideHistory={hubParents.includes('guide')} onGuideAction={followGuide} guideContext={{ activeTrail, doneCount,
+            currentView: tab, labTool: labTab, labFigure, nextTypeLesson: trailProgress?.next,
+            assessmentLocked: (examOpen && examMode === 'proctor') || universal === 'exam',
             completed: activeTrail === 'core' ? doneCount : trailProgress.finished, dueCount: dueBadge,
             hasReview: dueBadge > 0, primaryLabel: hubPrimaryLabel, basicsPrimary, basicsStarted: basicsProgress.phase !== 'overview', online,
             coreChapter: missionTarget.num, nextTitle: typeTrail?.lessons.find(lesson => lesson.id === trailProgress?.next)?.title ?? (!typeTrail && doneCount < CORE_PATH.length ? missionLabel : undefined) }}
@@ -1155,8 +1191,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
         onClose={closeTypeStudy} onPractice={openTypePractice}
         onExam={() => openUniversal('exam', typeEntryFromHandoff ? pathAction.current : typeTrailLaunch.current)} />}
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
-      {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE} onComplete={(id, score) => logScore('universal', id, score)}
-        onClose={() => setUniversal(null)} />}
+      {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE} onComplete={(id, score, evidence) => logScore('universal', id, score, evidence)}
+        onClose={() => { setUniversal(null); const returnTo = universalStudyReturn.current; universalStudyReturn.current = null; if (returnTo) restoreStudyReturn(returnTo); }} />}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} resumePractice={examResume} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}
@@ -1170,7 +1206,7 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
           else if (typeStudyEntry && typeStudyEntry === examDom && initialQuestionId) setUniversal('study');
           setInitialQuestionId(null);
         }} T={T} sfx={sfx}
-        onComplete={(id, score) => logScore('core', id, score)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
+        onComplete={(id, score, evidence) => logScore('core', id, score, evidence)} missedIds={reviewQueue.questions} setMissedIds={setMissedIds} bestProctor={bestProctor} setBestProctor={setBestProctor}
         onTypeMiss={id => { const target = typeReviewTarget(id); if (target) queueLearningMiss(target); }}
         onJumpCh={openDrillChapter} onJumpType={openTypeReviewFromDrills} onNextType={() => openUniversal('study')} />
     </div>
