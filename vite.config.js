@@ -43,6 +43,8 @@ export default defineConfig({
         // question inventory doesn't inflate the shared runtime or the first
         // entry chunk. Each module is still preloaded and installed offline.
         if (/\/src\/corePracticeCases\.js$/.test(id)) return 'core-practice';
+        if (/\/src\/coreDepthCases\.js$/.test(id)) return 'core-depth-cases';
+        if (/\/src\/typeTwoDepthCases\.js$/.test(id)) return 'type-two-depth-cases';
         if (/\/src\/(referencePracticeCases|typePracticeBank|typeTwoStudyCases|universalScenarios|typeThreeGuides)\.js$/.test(id)) return 'type-practice';
         if (/\/src\/typeDepthCases\.js$/.test(id)) return 'type-depth-cases';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';

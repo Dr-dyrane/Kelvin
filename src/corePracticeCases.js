@@ -1,3 +1,4 @@
+import { CORE_DEPTH_CASES } from './coreDepthCases.js';
 // Original scenarios, not transcriptions of external practice or exam items.
 // Every case stays within Kelvin's Intro/Core chapters 1–16.
 const EPA = 'https://www.epa.gov/section608/';
@@ -291,7 +292,7 @@ const cases = [
 
 ];
 
-export const CORE_CASES = Object.freeze(cases.map(({ ref, ...q }, index) => ({
+export const CORE_CASES = Object.freeze([...cases.map(({ ref, ...q }, index) => ({
   ...q, id: `core-case-${index + 1}`,
   source: { url: SOURCES[ref][0], label: SOURCES[ref][1] },
-})));
+})), ...CORE_DEPTH_CASES]);

@@ -28,7 +28,11 @@ const typeIClues = process.env.KELVIN_REFERENCE_BATCH === '20';
 const finishII = process.env.KELVIN_REFERENCE_BATCH === '21';
 const expansion = process.env.KELVIN_REFERENCE_BATCH === '22';
 const depth = process.env.KELVIN_REFERENCE_BATCH === '23';
-const cases = depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-tool','iii-absolute-conversion','iii-purge-separate-loop','iii-pressure-lift'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-depth-'+key)) : expansion ? [
+const coreTypeDepth = process.env.KELVIN_REFERENCE_BATCH === '24';
+const cases = coreTypeDepth ? [
+  ...['core-case-84','core-case-98','core-case-107','core-case-114'].map(key=>CORE_CASES.find(q=>q.id===key)),
+  ...['bulb-force','ratio-absolute','very-high-critical','parts-cap','monitor-loss-limit'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-ii-depth-'+key)),
+] : depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-tool','iii-absolute-conversion','iii-purge-separate-loop','iii-pressure-lift'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-depth-'+key)) : expansion ? [
   CORE_CASES.find(q => q.id === 'core-case-69'),
   ...['i-delivery-notice','ii-component-charge-row','iii-refrigerant-class-boundary'].map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key)),
 ] : finishII
@@ -75,7 +79,7 @@ const cases = depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
+const phrases = coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -125,7 +129,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -153,6 +157,16 @@ try {
           await button(lesson,'Back to practice').last().tap();
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+        }
+        if (coreTypeDepth && (i === 4 || i === 6 || i === 7)) {
+          await button(drills,'Review this lesson').tap();
+          const lesson = page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const titles={4:'Two tanks, two jobs',6:'Read the work order',7:'Make the repair count'};
+          await lesson.getByRole('heading',{name:titles[i],exact:true}).waitFor();
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (finishII) {
           assert.equal(cases.length,8);

@@ -1,3 +1,4 @@
+import { TYPE_TWO_DEPTH_CASES } from './typeTwoDepthCases.js';
 // Original transfer cases. Third-party practice sources informed topic selection only.
 import { CHILLER_LEAK_DIRECTION_SOURCE, OPEN_DRIVE_SEAL_SOURCE } from './typeThreeGuides.js';
 import { TYPE_DEPTH_CASES } from './typeDepthCases.js';
@@ -323,4 +324,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
     'Unlike particular high- and medium-pressure rows, Table 1 has a single low-pressure endpoint. The charge split is not a new low-pressure row.', recovery),
 
   ...TYPE_DEPTH_CASES,
+  ...TYPE_TWO_DEPTH_CASES,
 ]);

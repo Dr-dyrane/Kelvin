@@ -4,16 +4,16 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 78 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 78);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 78);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 78);
+test('new Core practice has 114 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 114);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 114);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 114);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
     assert.equal(new Set(item.opts).size, 4);
     assert.equal(shuffleDet(item.opts, item.id).find(x => x.ok).item, item.opts[0]);
-    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'handbook.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com', 'www.carrier.com', 'www.osha.gov', 'www.copeland.com'].includes(new URL(item.source.url).hostname));
+    assert.ok(['www.epa.gov', 'www.ecfr.gov', 'www.ashrae.org', 'handbook.ashrae.org', 'terminology.ashrae.org', 'www.se.com', 'openstax.org', 'media.defense.gov', 'www.energy.gov', 'www1.eere.energy.gov', 'www.nist.gov', 'resources.fieldpiece.com', 'www.parker.com', 'www.navsea.navy.mil', 'www.trane.com', 'forane.arkema.com', 'www.danfoss.com', 'www.carrier.com', 'www.osha.gov', 'www.copeland.com', 'escostrapifiles.blob.core.windows.net'].includes(new URL(item.source.url).hostname));
   }
 });
 
@@ -43,9 +43,9 @@ test('lesson topic terms find original practice without the question wording', (
     ['heat rejection', ['core-case-40']],
     ['saturation pressure', ['core-case-59', 'core-case-42', 'reference-iii-refrigerant-class-boundary', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
-    ['specific heat', ['core-case-31', 'core-case-39']],
+    ['specific heat', ['core-case-98', 'core-case-31', 'core-case-39']],
     ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof', 'reference-depth-iii-waterside-delta']],
-    ['absolute temperature', ['core-case-43']],
+    ['absolute temperature', ['core-case-101', 'core-case-43']],
     ['coil dehumidification', ['core-case-44']],
     ['cooling capacity over time', ['core-case-45']],
   ]);

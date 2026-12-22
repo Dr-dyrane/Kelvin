@@ -46,3 +46,17 @@ Regulatory questions cross-check [§82.155](https://www.ecfr.gov/current/title-4
 All new cases have exact searchable cues, stable IDs, a related lesson or source, four distinct choices and individually written feedback. The 44 Core and 27-per-Type Universal legacy inputs remain unmodified; Type II study order remains intact. Practice banks now build into separate statically preloaded, content-hashed chunks to keep the growing inventory from bloating the shared runtime, while preserving offline installation.
 
 **Remaining: 653 distinct practice entries toward 1,000.** The next increments should continue concept review and diagnostic breadth, not manufacture duplicates merely by changing numerical values.
+
+## Third audited increment (December 22, 2026; v635 candidate)
+
+| Track | v634 | Added | v635 |
+|---|---:|---:|---:|
+| Core | 122 | 36 | 158 |
+| Type I | 66 | 0 | 66 |
+| Type II | 87 | 32 | 119 |
+| Type III | 72 | 0 | 72 |
+| **Total** | **347** | **68** | **415** |
+
+The Core increment adds atmospheric chemistry and safety distinctions, blend designations and properties, energy balance and unit exercises, gauge and absolute/vacuum relationships, interpretation of published ESCO chart columns and unavailable values, equipment certification versus reclamation, capacity and SDS reactivity. It preserves IDs 1–78 and appends 79–114. The new Type II set reinforces TXV forces/sensing and stability, correct measurement point, compressor return and pressure ratio, contamination evidence, component selection, pressure control, equipment classification, and scoped leak-repair and record decisions. Each case has newly written options and feedback under the linked original source. The technical references include [Parker Sporlan](https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-010/10-9.pdf#page=4), [Danfoss cold-room troubleshooting](https://www.danfoss.com/en-us/industries/food-and-beverage/dcs/cold-rooms/system-design-component-selection/application-vertical-market-sizing/troubleshooting-fault-diagnosis/), [Copeland refrigeration fundamentals](https://e360blog.copeland.com/refrigeration-basics-troubleshooting-fundamentals/), [Danfoss EPR design](https://assets.danfoss.com/documents/latest/405841/AI249086497299en-001101.pdf#page=1), and current eCFR [§82.152](https://www.ecfr.gov/current/title-40/section-82.152), [§82.156](https://www.ecfr.gov/current/title-40/section-82.156), [§82.157](https://www.ecfr.gov/current/title-40/section-82.157), [§82.158](https://www.ecfr.gov/current/title-40/section-82.158). Equipment work remains subject to model instructions and applicable legal and safety requirements. Technical breadth supplements the public exam outline; it is not copied past-exam material.
+
+Tests check exact search and return, four distinct choices and stable legacy inputs, published chart cell agreement, and the new arithmetic/threshold examples. Both depth modules are statically preloaded with the offline shell. **585 entries remain toward 1,000.** No payment, new AI service, native redesign or exam-scoring change is required.
