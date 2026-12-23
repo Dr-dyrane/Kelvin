@@ -44,7 +44,7 @@ test('lesson topic terms find original practice without the question wording', (
     ['saturation pressure', ['core-case-59', 'core-case-42', 'reference-iii-refrigerant-class-boundary', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-98', 'core-case-31', 'core-case-39']],
-    ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof', 'reference-depth-iii-waterside-delta']],
+    ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof', 'reference-depth-iii-waterside-delta', 'reference-transfer-iii-evap-approach']],
     ['absolute temperature', ['core-case-101', 'core-case-43']],
     ['coil dehumidification', ['core-case-44']],
     ['cooling capacity over time', ['core-case-45']],

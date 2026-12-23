@@ -29,7 +29,8 @@ const finishII = process.env.KELVIN_REFERENCE_BATCH === '21';
 const expansion = process.env.KELVIN_REFERENCE_BATCH === '22';
 const depth = process.env.KELVIN_REFERENCE_BATCH === '23';
 const coreTypeDepth = process.env.KELVIN_REFERENCE_BATCH === '24';
-const cases = coreTypeDepth ? [
+const transfer = process.env.KELVIN_REFERENCE_BATCH === '25';
+const cases = transfer ? ['i-certificate-retention','i-disposal-oil','i-winding-baseline','i-vacuum-insulation','i-controller-compatibility','iii-condenser-approach','iii-minimum-lift','iii-heat-recovery','iii-leak-body-local','iii-major-compressor','i-low-supply-voltage','i-start-winding-duty'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-transfer-'+key)) : coreTypeDepth ? [
   ...['core-case-84','core-case-98','core-case-107','core-case-114'].map(key=>CORE_CASES.find(q=>q.id===key)),
   ...['bulb-force','ratio-absolute','very-high-critical','parts-cap','monitor-loss-limit'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-ii-depth-'+key)),
 ] : depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-tool','iii-absolute-conversion','iii-purge-separate-loop','iii-pressure-lift'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-depth-'+key)) : expansion ? [
@@ -79,7 +80,7 @@ const cases = coreTypeDepth ? [
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
+const phrases = transfer || coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -129,7 +130,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((transfer || coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -157,6 +158,16 @@ try {
           await button(lesson,'Back to practice').last().tap();
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+        }
+        if (transfer && (i===0 || i===3 || i===5 || i===6 || i===9)) {
+          await button(drills,'Review this lesson').tap();
+          const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const titles={0:'What counts as small?',3:'Read the label first',5:'A leak can pull air in',6:'Twenty-five on which scale?',9:'Twenty-five on which scale?'};
+          await lesson.getByRole('heading',{name:titles[i],exact:true}).waitFor();
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
         if (coreTypeDepth && (i === 4 || i === 6 || i === 7)) {
           await button(drills,'Review this lesson').tap();
