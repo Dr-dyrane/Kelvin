@@ -4,10 +4,10 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 158 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 158);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 158);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 158);
+test('new Core practice has 170 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 170);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 170);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 170);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
