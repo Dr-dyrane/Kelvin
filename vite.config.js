@@ -64,6 +64,7 @@ export default defineConfig({
         if (/\/src\/airsideHeatPumpCases\.js$/.test(id)) return 'airside-heat-pump-cases';
         if (/\/src\/specialtyControlCases\.js$/.test(id)) return 'specialty-control-cases';
         if (/\/src\/reclaimRecoveryCases\.js$/.test(id)) return 'reclaim-recovery-cases';
+        if (/\/src\/aimScrollCases\.js$/.test(id)) return 'aim-scroll-cases';
         if (/\/src\/specialtyCircuitCases\.js$/.test(id)) return 'specialty-circuit-cases';
         if (/\/src\/specialtyMaintenanceCases\.js$/.test(id)) return 'specialty-maintenance-cases';
         if (/\/src\/specialtyFieldCases\.js$/.test(id)) return 'specialty-field-cases';

@@ -1,3 +1,4 @@
+import { TYPE_TWO_AIM_SCROLL_CASES } from './aimScrollCases.js';
 import { SPECIALTY_CIRCUIT_CASES } from './specialtyCircuitCases.js';
 import { TYPE_TWO_RECLAIM_CASES } from './reclaimRecoveryCases.js';
 import { SPECIALTY_MAINTENANCE_CASES } from './specialtyMaintenanceCases.js';
@@ -343,4 +344,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...SPECIALTY_MAINTENANCE_CASES,
   ...TYPE_TWO_RECLAIM_CASES,
   ...SPECIALTY_CIRCUIT_CASES,
+  ...TYPE_TWO_AIM_SCROLL_CASES,
 ]);
