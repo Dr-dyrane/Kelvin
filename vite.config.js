@@ -66,6 +66,7 @@ export default defineConfig({
         if (/\/src\/reclaimRecoveryCases\.js$/.test(id)) return 'reclaim-recovery-cases';
         if (/\/src\/equipmentAssuranceCases\.js$/.test(id)) return 'equipment-assurance-cases';
         if (/\/src\/certValveCases\.js$/.test(id)) return 'cert-valve-cases';
+        if (/\/src\/lockoutDehumidifierCases\.js$/.test(id)) return 'lockout-dehumidifier-cases';
         if (/\/src\/safetyDigitalCases\.js$/.test(id)) return 'safety-digital-cases';
         if (/\/src\/iceChillerCases\.js$/.test(id)) return 'ice-chiller-cases';
         if (/\/src\/aimScrollCases\.js$/.test(id)) return 'aim-scroll-cases';

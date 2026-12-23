@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v652';
+const CACHE_NAME = 'kelvin-v41-cache-v653';
 const SHELL_PREFIX = 'kelvin-v41-cache-v';
 const isRecentShell = key => key !== CACHE_NAME && /^kelvin-v41-cache-v\d+$/.test(key) && Number(key.slice(SHELL_PREFIX.length)) >= 644;
 const AUDIO_CACHE = 'kelvin-narration-edition-1';

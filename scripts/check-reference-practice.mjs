@@ -33,6 +33,7 @@ const transfer = process.env.KELVIN_REFERENCE_BATCH === '25';
 const field = process.env.KELVIN_REFERENCE_BATCH === '26';
 const specialty = process.env.KELVIN_REFERENCE_BATCH === '27';
 const bench = process.env.KELVIN_REFERENCE_BATCH === '28';
+const lockoutDehumidifier = process.env.KELVIN_REFERENCE_BATCH === '39';
 const safetyDigital = process.env.KELVIN_REFERENCE_BATCH === '38';
 const assurance = process.env.KELVIN_REFERENCE_BATCH === '37';
 const certValve = process.env.KELVIN_REFERENCE_BATCH === '36';
@@ -43,7 +44,7 @@ const reclaim = process.env.KELVIN_REFERENCE_BATCH === '32';
 const maintenance = process.env.KELVIN_REFERENCE_BATCH === '31';
 const airside = process.env.KELVIN_REFERENCE_BATCH === '30';
 const control = process.env.KELVIN_REFERENCE_BATCH === '29';
-const cases = safetyDigital ? [...CORE_CASES.slice(194,206), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-safety-digital-'))] : assurance ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-assurance-')) : certValve ? [...CORE_CASES.slice(182,194), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-cert-valve-'))] : iceChiller ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ice-chiller-')) : aim ? [...CORE_CASES.slice(170,182), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-aim-scroll-'))] : circuit ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-circuit-')) : reclaim ? [...CORE_CASES.slice(158,170), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-reclaim-'))] : maintenance ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-maintenance-')) : airside ? [...CORE_CASES.slice(146,158), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-airside-'))] : control ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-control-')) : bench ? [...CORE_CASES.slice(130,146), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-bench-'))] : specialty ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-specialty-')) : field ? [...CORE_CASES.slice(114,130), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-field-'))] : transfer ? ['i-certificate-retention','i-disposal-oil','i-winding-baseline','i-vacuum-insulation','i-controller-compatibility','iii-condenser-approach','iii-minimum-lift','iii-heat-recovery','iii-leak-body-local','iii-major-compressor','i-low-supply-voltage','i-start-winding-duty'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-transfer-'+key)) : coreTypeDepth ? [
+const cases = lockoutDehumidifier ? [...CORE_CASES.slice(206,218), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-i-dehumidifier-'))] : safetyDigital ? [...CORE_CASES.slice(194,206), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-safety-digital-'))] : assurance ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-assurance-')) : certValve ? [...CORE_CASES.slice(182,194), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-cert-valve-'))] : iceChiller ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ice-chiller-')) : aim ? [...CORE_CASES.slice(170,182), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-aim-scroll-'))] : circuit ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-circuit-')) : reclaim ? [...CORE_CASES.slice(158,170), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-reclaim-'))] : maintenance ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-maintenance-')) : airside ? [...CORE_CASES.slice(146,158), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-airside-'))] : control ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-control-')) : bench ? [...CORE_CASES.slice(130,146), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-bench-'))] : specialty ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-specialty-')) : field ? [...CORE_CASES.slice(114,130), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-field-'))] : transfer ? ['i-certificate-retention','i-disposal-oil','i-winding-baseline','i-vacuum-insulation','i-controller-compatibility','iii-condenser-approach','iii-minimum-lift','iii-heat-recovery','iii-leak-body-local','iii-major-compressor','i-low-supply-voltage','i-start-winding-duty'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-transfer-'+key)) : coreTypeDepth ? [
   ...['core-case-84','core-case-98','core-case-107','core-case-114'].map(key=>CORE_CASES.find(q=>q.id===key)),
   ...['bulb-force','ratio-absolute','very-high-critical','parts-cap','monitor-loss-limit'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-ii-depth-'+key)),
 ] : depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-tool','iii-absolute-conversion','iii-purge-separate-loop','iii-pressure-lift'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-depth-'+key)) : expansion ? [
@@ -93,7 +94,7 @@ const cases = safetyDigital ? [...CORE_CASES.slice(194,206), ...REFERENCE_TYPE_C
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = safetyDigital || assurance || certValve || iceChiller || aim || circuit || reclaim || maintenance || airside || control || bench || specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
+const phrases = lockoutDehumidifier || safetyDigital || assurance || certValve || iceChiller || aim || circuit || reclaim || maintenance || airside || control || bench || specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -143,7 +144,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((safetyDigital || assurance || certValve || iceChiller || aim || circuit || reclaim || maintenance || airside || control || bench || specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((lockoutDehumidifier || safetyDigital || assurance || certValve || iceChiller || aim || circuit || reclaim || maintenance || airside || control || bench || specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -192,10 +193,10 @@ try {
           assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
           await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
         }
-        if ((certValve || safetyDigital) && [12,14,16,18,20,23].includes(i)) {
+        if ((lockoutDehumidifier || certValve || safetyDigital) && [12,14,16,18,20,23].includes(i)) {
           await button(drills,'Review this lesson').tap();
           const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
-          await lesson.getByRole('heading',{name:'Two tanks, two jobs',exact:true}).waitFor();
+          await lesson.getByRole('heading',{name:lockoutDehumidifier?'A tiny door into the system':'Two tanks, two jobs',exact:true}).waitFor();
           await button(lesson,'Back to practice').last().tap();
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
