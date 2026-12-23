@@ -4,10 +4,10 @@ import { EXAM_BANK, shuffleDet } from '../src/examBank.js';
 import { CORE_CASES } from '../src/corePracticeCases.js';
 import { selectSearchHits } from '../src/studySelectors.js';
 
-test('new Core practice has 114 unique original cases across chapters 1–16', () => {
-  assert.equal(CORE_CASES.length, 114);
-  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 114);
-  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 114);
+test('new Core practice has 130 unique original cases across chapters 1–16', () => {
+  assert.equal(CORE_CASES.length, 130);
+  assert.equal(new Set(CORE_CASES.map(q => q.id)).size, 130);
+  assert.equal(new Set(CORE_CASES.map(q => q.stem)).size, 130);
   assert.deepEqual([...new Set(CORE_CASES.map(q => q.chNum))].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
   for (const item of CORE_CASES) {
     assert.equal(item.opts.length, 4);
@@ -44,8 +44,8 @@ test('lesson topic terms find original practice without the question wording', (
     ['saturation pressure', ['core-case-59', 'core-case-42', 'reference-iii-refrigerant-class-boundary', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-98', 'core-case-31', 'core-case-39']],
-    ['temperature difference', ['core-case-54', 'core-case-34', 'reference-ii-feed-visual-proof', 'reference-depth-iii-waterside-delta', 'reference-transfer-iii-evap-approach']],
-    ['absolute temperature', ['core-case-101', 'core-case-43']],
+    ['temperature difference', ['core-case-54', 'core-case-116', 'core-case-117', 'core-case-34', 'reference-ii-feed-visual-proof', 'reference-depth-iii-waterside-delta']],
+    ['absolute temperature', ['core-case-101', 'core-case-124', 'core-case-43']],
     ['coil dehumidification', ['core-case-44']],
     ['cooling capacity over time', ['core-case-45']],
   ]);

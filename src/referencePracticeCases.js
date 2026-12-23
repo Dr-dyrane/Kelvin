@@ -1,3 +1,4 @@
+import { TYPE_TWO_FIELD_CASES } from './typeTwoFieldCases.js';
 import { TYPE_TRANSFER_CASES } from './typeTransferCases.js';
 import { TYPE_TWO_DEPTH_CASES } from './typeTwoDepthCases.js';
 // Original transfer cases. Third-party practice sources informed topic selection only.
@@ -327,4 +328,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...TYPE_DEPTH_CASES,
   ...TYPE_TWO_DEPTH_CASES,
   ...TYPE_TRANSFER_CASES,
+  ...TYPE_TWO_FIELD_CASES,
 ]);

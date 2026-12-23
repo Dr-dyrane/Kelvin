@@ -10,8 +10,8 @@ import { ESCO_PT_TABLES } from '../src/escoPt2026.js';
 test('the third batch appends original cases and their exact cues are searchable',()=>{
   assert.equal(CORE_DEPTH_CASES.length,36);
   assert.equal(TYPE_TWO_DEPTH_CASES.length,32);
-  assert.deepEqual(CORE_CASES.slice(78),CORE_DEPTH_CASES);
-  assert.deepEqual(TYPE_STUDY_PRACTICE['Type II'].slice(87),TYPE_TWO_DEPTH_CASES);
+  assert.deepEqual(CORE_CASES.slice(78,114),CORE_DEPTH_CASES);
+  assert.deepEqual(TYPE_STUDY_PRACTICE['Type II'].slice(87,119),TYPE_TWO_DEPTH_CASES);
   for (const item of [...CORE_DEPTH_CASES,...TYPE_TWO_DEPTH_CASES]) {
     assert.ok(item.stem.toLowerCase().includes(item.cue.toLowerCase()),item.id);
     assert.ok(selectSearchHits('Exam Qs',item.cue,true).some(q=>q.id===item.id),item.id);
