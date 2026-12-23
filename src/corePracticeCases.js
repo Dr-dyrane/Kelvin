@@ -1,3 +1,4 @@
+import { CORE_CERT_VALVE_CASES } from './certValveCases.js';
 import { CORE_AIM_CASES } from './aimScrollCases.js';
 import { CORE_RECLAIM_CASES } from './reclaimRecoveryCases.js';
 import { CORE_AIRSIDE_CASES } from './airsideHeatPumpCases.js';
@@ -300,4 +301,4 @@ const cases = [
 export const CORE_CASES = Object.freeze([...cases.map(({ ref, ...q }, index) => ({
   ...q, id: `core-case-${index + 1}`,
   source: { url: SOURCES[ref][0], label: SOURCES[ref][1] },
-})), ...CORE_DEPTH_CASES, ...CORE_FIELD_CASES, ...CORE_BENCH_TRANSFER, ...CORE_AIRSIDE_CASES, ...CORE_RECLAIM_CASES, ...CORE_AIM_CASES]);
+})), ...CORE_DEPTH_CASES, ...CORE_FIELD_CASES, ...CORE_BENCH_TRANSFER, ...CORE_AIRSIDE_CASES, ...CORE_RECLAIM_CASES, ...CORE_AIM_CASES, ...CORE_CERT_VALVE_CASES]);
