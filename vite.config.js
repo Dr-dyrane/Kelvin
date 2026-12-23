@@ -49,6 +49,7 @@ export default defineConfig({
         if (/\/src\/typeDepthCases\.js$/.test(id)) return 'type-depth-cases';
         if (/\/src\/(coreFieldCases|typeTwoFieldCases)\.js$/.test(id)) return 'field-practice-cases';
         if (/\/src\/benchTransferCases\.js$/.test(id)) return 'bench-transfer-cases';
+        if (/\/src\/specialtyControlCases\.js$/.test(id)) return 'specialty-control-cases';
         if (/\/src\/specialtyFieldCases\.js$/.test(id)) return 'specialty-field-cases';
         if (/\/src\/typeTransferCases\.js$/.test(id)) return 'type-transfer-cases';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';

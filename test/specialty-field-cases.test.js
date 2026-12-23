@@ -9,7 +9,7 @@ test('32 specialty cases retain original order, exact search and valid review ro
   for(const [section,start] of [['Type I',82],['Type III',88]]){
     const batch=SPECIALTY_FIELD_CASES.filter(q=>q.section===section);
     assert.equal(batch.length,16);
-    assert.deepEqual(TYPE_STUDY_PRACTICE[section].slice(start),batch);
+    assert.deepEqual(TYPE_STUDY_PRACTICE[section].slice(start,start+16),batch);
     for (const q of batch){
       assert.ok(q.stem.toLowerCase().includes(q.cue.toLowerCase()),q.id);
       assert.ok(selectSearchHits('Exam Qs',q.cue,true).some(hit=>hit.id===q.id),q.id);
