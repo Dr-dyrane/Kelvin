@@ -180,3 +180,19 @@ Core returns to reclamation, sales and safety: batch-specific lab verification, 
 Primary sources checked December 22, 2026: [40 CFR §82.164](https://www.ecfr.gov/current/title-40/section-82.164), [EPA retailer records](https://www.epa.gov/section608/recordkeeping-requirements-refrigerant-retailers), [OSHA SDS Appendix D](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200AppD), [Appion G5Twin manual](https://appiontools.com/content/Manual%20-%20G5Twin.pdf#page=12) and [flow guidance](https://appiontools.com/FullFlow), [Fieldpiece MR45 manual](https://www.fieldpiece.com/wp-content/uploads/2020/11/Opman_MR45_v19.pdf). Follow the actual equipment manual, applicable law and authorized safety procedures.
 
 All 615 existing objects and closed-book inputs are unchanged. Exact cue and stem searches lead to the new cases, with a separate static offline-preloaded chunk. **361 remain toward 1,000.**
+
+## Twelfth audited increment (December 22, 2026; v645 candidate)
+
+| Track | v644 | Added | v645 |
+|---|---:|---:|---:|
+| Core | 214 | 0 | 214 |
+| Type I | 122 | 12 | 134 |
+| Type II | 175 | 0 | 175 |
+| Type III | 128 | 12 | 140 |
+| **Total** | **639** | **24** | **663** |
+
+Type I covers small-appliance airflow architectures, damper versus thermostat, temperature stabilization, infiltration moisture load, frame anti-condensation heating, condenser heat reuse, natural vs forced air, and compressor crank/valve/oil mechanisms. Type III adds water-side protective plumbing (entering strainer, independent flow proof, paddle placement/clearance/direction and air interference, baffle differential rating and designated waterbox connections) plus model-specific oil heating, separation, eductor oil recovery and motor cooling. These supporting technician decisions are independently authored, not previous exam transcriptions. Actual equipment selection and maintenance must use the approved model instructions.
+
+Primary sources checked December 22: GE Appliances [compartment air circulation](https://products.geappliances.com/appliance/gea-support-search-content?contentId=18270), [temperature controls](https://products.geappliances.com/appliance/gea-support-search-content?contentId=21291), [stabilization](https://products.geappliances.com/appliance/gea-support-search-content?contentId=19217), [door seals](https://repair.geappliances.com/resources/faq/article/how-do-i-tell-if-a-refrigerator-door-seal-is-bad), [exterior moisture](https://products.geappliances.com/appliance/gea-support-search-content?contentId=17962), [energy saver](https://products.geappliances.com/appliance/gea-support-search-content?contentId=16780), [condenser types](https://products.geappliances.com/appliance/gea-support-search-content?contentId=22735), [Secop hermetic compressor construction](https://www.secop.com/products/hermetic-compressors-basics), Trane [CVHE/CVHF/CVHG water piping](https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/earthwise-ctv-simplex/CVHE-SVX02P-EN_10172019.pdf#page=31) and [oil/motor cooling](https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/earthwise-ctv-simplex/CVHE-SVX02P-EN_10172019.pdf#page=74), and [CVHM waterboxes](https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/equipment/chillers/water-cooled/centrifugal-liquid/Series%20S/CVHM-SVX001E-EN_04152020.pdf#page=27).
+
+All 639 existing complete question objects and closed-book assessment inputs are unchanged. The Service Call game's code and storage remain unchanged; offline game precaching is retained. The new question chunk is statically preloaded. **337 remain toward 1,000.**
