@@ -1,3 +1,4 @@
+import { TYPE_TWO_AIRSIDE_CASES } from './airsideHeatPumpCases.js';
 import { SPECIALTY_CONTROL_CASES } from './specialtyControlCases.js';
 import { TYPE_TWO_BENCH_TRANSFER } from './benchTransferCases.js';
 import { SPECIALTY_FIELD_CASES } from './specialtyFieldCases.js';
@@ -335,4 +336,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...SPECIALTY_FIELD_CASES,
   ...TYPE_TWO_BENCH_TRANSFER,
   ...SPECIALTY_CONTROL_CASES,
+  ...TYPE_TWO_AIRSIDE_CASES,
 ]);
