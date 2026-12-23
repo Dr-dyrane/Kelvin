@@ -1,3 +1,4 @@
+import { EQUIPMENT_ASSURANCE_CASES } from './equipmentAssuranceCases.js';
 import { TYPE_TWO_CERT_VALVE_CASES } from './certValveCases.js';
 import { ICE_CHILLER_CASES } from './iceChillerCases.js';
 import { TYPE_TWO_AIM_SCROLL_CASES } from './aimScrollCases.js';
@@ -349,4 +350,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...TYPE_TWO_AIM_SCROLL_CASES,
   ...ICE_CHILLER_CASES,
   ...TYPE_TWO_CERT_VALVE_CASES,
+  ...EQUIPMENT_ASSURANCE_CASES,
 ]);
