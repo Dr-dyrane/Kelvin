@@ -48,6 +48,7 @@ export default defineConfig({
         if (/\/src\/(referencePracticeCases|typePracticeBank|typeTwoStudyCases|universalScenarios|typeThreeGuides)\.js$/.test(id)) return 'type-practice';
         if (/\/src\/typeDepthCases\.js$/.test(id)) return 'type-depth-cases';
         if (/\/src\/(coreFieldCases|typeTwoFieldCases)\.js$/.test(id)) return 'field-practice-cases';
+        if (/\/src\/specialtyFieldCases\.js$/.test(id)) return 'specialty-field-cases';
         if (/\/src\/typeTransferCases\.js$/.test(id)) return 'type-transfer-cases';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
         // The guided equipment lessons use ordinary static imports. Splitting

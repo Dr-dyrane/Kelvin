@@ -1,3 +1,4 @@
+import { SPECIALTY_FIELD_CASES } from './specialtyFieldCases.js';
 import { TYPE_TWO_FIELD_CASES } from './typeTwoFieldCases.js';
 import { TYPE_TRANSFER_CASES } from './typeTransferCases.js';
 import { TYPE_TWO_DEPTH_CASES } from './typeTwoDepthCases.js';
@@ -329,4 +330,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...TYPE_TWO_DEPTH_CASES,
   ...TYPE_TRANSFER_CASES,
   ...TYPE_TWO_FIELD_CASES,
+  ...SPECIALTY_FIELD_CASES,
 ]);

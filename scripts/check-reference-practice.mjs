@@ -31,7 +31,8 @@ const depth = process.env.KELVIN_REFERENCE_BATCH === '23';
 const coreTypeDepth = process.env.KELVIN_REFERENCE_BATCH === '24';
 const transfer = process.env.KELVIN_REFERENCE_BATCH === '25';
 const field = process.env.KELVIN_REFERENCE_BATCH === '26';
-const cases = field ? [...CORE_CASES.slice(114,130), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-field-'))] : transfer ? ['i-certificate-retention','i-disposal-oil','i-winding-baseline','i-vacuum-insulation','i-controller-compatibility','iii-condenser-approach','iii-minimum-lift','iii-heat-recovery','iii-leak-body-local','iii-major-compressor','i-low-supply-voltage','i-start-winding-duty'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-transfer-'+key)) : coreTypeDepth ? [
+const specialty = process.env.KELVIN_REFERENCE_BATCH === '27';
+const cases = specialty ? REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-specialty-')) : field ? [...CORE_CASES.slice(114,130), ...REFERENCE_TYPE_CASES.filter(q=>q.id.startsWith('reference-ii-field-'))] : transfer ? ['i-certificate-retention','i-disposal-oil','i-winding-baseline','i-vacuum-insulation','i-controller-compatibility','iii-condenser-approach','iii-minimum-lift','iii-heat-recovery','iii-leak-body-local','iii-major-compressor','i-low-supply-voltage','i-start-winding-duty'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-transfer-'+key)) : coreTypeDepth ? [
   ...['core-case-84','core-case-98','core-case-107','core-case-114'].map(key=>CORE_CASES.find(q=>q.id===key)),
   ...['bulb-force','ratio-absolute','very-high-critical','parts-cap','monitor-loss-limit'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-ii-depth-'+key)),
 ] : depth ? ['i-independent-loops','i-capillary-block','i-hydrocarbon-tool','iii-absolute-conversion','iii-purge-separate-loop','iii-pressure-lift'].map(key=>REFERENCE_TYPE_CASES.find(q=>q.id==='reference-depth-'+key)) : expansion ? [
@@ -81,7 +82,7 @@ const cases = field ? [...CORE_CASES.slice(114,130), ...REFERENCE_TYPE_CASES.fil
   ? [CORE_CASES.find(q => q.id === 'core-case-50'), ...['i-static-cold-cylinder', 'ii-suction-air-or-feed', 'iii-purge-return']
     .map(key => REFERENCE_TYPE_CASES.find(q => q.id === 'reference-' + key))]
   : [CORE_CASES.find(q => q.id === 'core-case-46'), REFERENCE_TYPE_CASES[0], REFERENCE_TYPE_CASES[4], REFERENCE_TYPE_CASES[5]];
-const phrases = field || transfer || coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
+const phrases = specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || typeIIClues || typeIIIClues || typeIClues
   ? cases.map(q=>q.cue)
   : classClues
   ? ['vapor pump', 'scroll compressor', 'fixed orifice', 'heat intensity', 'cubic feet']
@@ -131,7 +132,7 @@ try {
       await page.goto(origin);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       if (small) { await context.setOffline(true); await page.reload(); }
-      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((field || transfer || coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
+      await page.addStyleTag({content:`html:root{--safe-top:47px;--safe-bottom:34px;${small?((specialty || field || transfer || coreTypeDepth || depth || expansion || finishII || major || typeIIIClues || typeIClues)?'font-size:200% !important;':'font-size:150% !important;'):''}}`});
       const button = (scope, name) => scope.getByRole('button', {name,exact:typeof name === 'string'});
       const search = page.getByRole('dialog',{name:'Search Kelvin',exact:true});
       const drills = page.getByRole('dialog',{name:'Practice drills',exact:true});
@@ -165,6 +166,16 @@ try {
           const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
           const titles={0:'What counts as small?',3:'Read the label first',5:'A leak can pull air in',6:'Twenty-five on which scale?',9:'Twenty-five on which scale?'};
           await lesson.getByRole('heading',{name:titles[i],exact:true}).waitFor();
+          await button(lesson,'Back to practice').last().tap();
+          await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
+          assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');
+          await page.waitForFunction(()=>document.activeElement?.textContent.trim()==='Review this lesson');
+        }
+        if (specialty && [0,4,14,16,24,28,31].includes(i)) {
+          await button(drills,'Review this lesson').tap();
+          const lesson=page.getByRole('dialog',{name:'Types I–III lessons',exact:true});
+          const title=i===14?'Empty isn’t proof':i===0||i===4?'A tiny door into the system':i===24?'Cold enough to freeze':'A leak can pull air in';
+          await lesson.getByRole('heading',{name:title,exact:true}).waitFor();
           await button(lesson,'Back to practice').last().tap();
           await drills.getByRole('heading',{name:stem,exact:true}).waitFor();
           assert.equal(await button(drills,opts[i % 2]).getAttribute('aria-pressed'),'true');

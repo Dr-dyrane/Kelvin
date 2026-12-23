@@ -10,8 +10,8 @@ test('all reachable practice cases count once across sections and have distinct 
   const types = Object.values(TYPE_STUDY_PRACTICE).flat();
   const bank = [...CORE_DRILLS, ...types];
   assert.equal(CORE_DRILLS.length, 174);
-  assert.deepEqual(Object.values(TYPE_STUDY_PRACTICE).map(bank => bank.length), [82, 135, 88]);
-  assert.equal(bank.length, 479);
+  assert.deepEqual(Object.values(TYPE_STUDY_PRACTICE).map(bank => bank.length), [98, 135, 104]);
+  assert.equal(bank.length, 511);
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length);
   assert.equal(new Set(bank.map(q => normalize(q.stem))).size, bank.length);
   for (const q of bank) {

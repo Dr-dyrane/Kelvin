@@ -10,7 +10,7 @@ test('all 32 new transfer cases append to their existing track and retain exact 
   for(const [section,start] of [['Type I',66],['Type III',72]]){
     const batch=TYPE_TRANSFER_CASES.filter(q=>q.section===section);
     assert.equal(batch.length,16);
-    assert.deepEqual(TYPE_STUDY_PRACTICE[section].slice(start),batch);
+    assert.deepEqual(TYPE_STUDY_PRACTICE[section].slice(start,start+16),batch);
     for(const q of batch){
       assert.ok(q.stem.toLowerCase().includes(q.cue.toLowerCase()),q.id);
       assert.ok(selectSearchHits('Exam Qs',q.cue,true).some(h=>h.id===q.id),q.id);
