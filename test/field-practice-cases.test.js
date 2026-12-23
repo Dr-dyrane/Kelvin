@@ -10,8 +10,8 @@ import {UNIVERSAL_LESSONS} from '../src/universalLessons.js';
 test('the fifth increment appends 32 independently searchable cases without changing earlier positions',()=>{
   assert.equal(CORE_FIELD_CASES.length,16);
   assert.equal(TYPE_TWO_FIELD_CASES.length,16);
-  assert.deepEqual(CORE_CASES.slice(114),CORE_FIELD_CASES);
-  assert.deepEqual(TYPE_STUDY_PRACTICE['Type II'].slice(119),TYPE_TWO_FIELD_CASES);
+  assert.deepEqual(CORE_CASES.slice(114,130),CORE_FIELD_CASES);
+  assert.deepEqual(TYPE_STUDY_PRACTICE['Type II'].slice(119,135),TYPE_TWO_FIELD_CASES);
   for (const q of [...CORE_FIELD_CASES,...TYPE_TWO_FIELD_CASES]) {
     assert.ok(q.stem.toLowerCase().includes(q.cue.toLowerCase()),q.id);
     assert.ok(selectSearchHits('Exam Qs',q.cue,true).some(hit=>hit.id===q.id),q.id);

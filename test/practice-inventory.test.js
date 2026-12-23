@@ -9,9 +9,9 @@ const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 test('all reachable practice cases count once across sections and have distinct IDs and stems', () => {
   const types = Object.values(TYPE_STUDY_PRACTICE).flat();
   const bank = [...CORE_DRILLS, ...types];
-  assert.equal(CORE_DRILLS.length, 174);
-  assert.deepEqual(Object.values(TYPE_STUDY_PRACTICE).map(bank => bank.length), [98, 135, 104]);
-  assert.equal(bank.length, 511);
+  assert.equal(CORE_DRILLS.length, 190);
+  assert.deepEqual(Object.values(TYPE_STUDY_PRACTICE).map(bank => bank.length), [98, 151, 104]);
+  assert.equal(bank.length, 543);
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length);
   assert.equal(new Set(bank.map(q => normalize(q.stem))).size, bank.length);
   for (const q of bank) {
