@@ -252,3 +252,17 @@ Sources checked December 23: [40 CFR §82.161](https://www.ecfr.gov/current/titl
 Type I adds equipment assurance: captured mass and qualified intermediate retention, aggregate recovery calculation, correction for oil, separate test compressor architectures, controlled ambient, external condensation, representative valves, post-2017 flammable test route, label fields, continuing model checks, classroom versus field certification and cards issued during a program’s approved period. Type III adds oil-level state, sensor reference, nondestructive tube inspection, wear analysis, designated sampling, condition-based oil service, acidic oil and ingress, water-contaminated bearings, recovery/recycling equipment purge test, measured phase-specific rates and separate low-pressure residue and acid criteria. These are original source-backed decisions; Appendix C laboratory conditions are NOT field-service instructions. The §82.158 recycling tests are distinct from refrigerant reclamation purity and legal venting rules.
 
 Sources checked Dec 23: [40 CFR Part 82 Appendix C](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/appendix-Appendix%20C%20to%20Subpart%20F%20of%20Part%2082), [§82.158](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.158), EPA [certified technician questions](https://www.epa.gov/section608/epas-refrigerant-management-program-questions-and-answers-section-608-certified) and [sales FAQs](https://www.epa.gov/section608/questions-and-answers-about-refrigerant-sales-restriction), Trane [CVHE/CVHF/CVHG maintenance and oil analysis](https://www.trane.com/getyourliterature/downLoad.aspx?LON=CVHE-SVX02G-EN&OID=1714753&creditjobNbr=L370194#page=69). Prior 735 complete objects, assessments and progress remain unchanged. **241 remain toward 1,000.**
+
+## Seventeenth audited increment (December 23, 2026; v652 candidate)
+
+| Track | v651 | Added | v652 |
+|---|---:|---:|---:|
+| Core | 238 | 12 | 250 |
+| Type I | 158 | 0 | 158 |
+| Type II | 199 | 12 | 211 |
+| Type III | 164 | 0 | 164 |
+| **Total** | **759** | **24** | **783** |
+
+Core practices distinct workplace hazard decisions: immediate-use exception, incoming labels, electronic SDS access, mobile emergencies, new-hazard training, sealed-container leak training, SDS sections 1/6/11/16, cylinder inspections and maintained pressure relief. Type II adds model-specific digital scroll compression, cycle capacity arithmetic, loaded solenoid state, operating range, temperature protection, suction pressure regulation, and conceptual industrial hot-gas defrost hazards and energy effects. These are original supporting practice decisions, not copied exam items, field settings or operating sequences.
+
+Sources checked Dec 23: [OSHA §1910.1200](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200), [Appendix D](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200AppD), [§1910.101](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.101), [Copeland AE4-1383 R20](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=AEB&PDF=1383#page=9), [Copeland LOCU](https://media.copeland.com/7abf09ed-8315-4860-825c-b16b0107a71f/AGL_Unit_LOCU_EN_Rev02_FULL.pdf#page=25), [Danfoss industrial handbook](https://assets.danfoss.com/documents/latest/470491/AB137786416217en-000801.pdf#page=78), pp. 77–82. Existing case objects, closed-book assessments, game and study progress unchanged. **217 remain toward 1,000.**

@@ -20,7 +20,7 @@ test('reference cases have exact search routes, valid review destinations, and a
     assert.equal(TYPE_STUDY_PRACTICE[item.section][exactTypePracticeIndex(item.section, item.id)], item);
     assert.ok(!ALL_TYPE_PRACTICE[item.section].some(q => q.id === item.id));
   }
-  for (const [section, count] of [['Type I', 158], ['Type II', 199], ['Type III', 164]]) {
+  for (const [section, count] of [['Type I', 158], ['Type II', 211], ['Type III', 164]]) {
     const study = TYPE_STUDY_PRACTICE[section];
     assert.deepEqual(study.slice(0, 27), ALL_TYPE_PRACTICE[section]);
     assert.equal(new Set(study.map(q => q.id)).size, count);
