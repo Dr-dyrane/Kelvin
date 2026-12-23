@@ -1,4 +1,6 @@
-const CACHE_NAME = 'kelvin-v41-cache-v650';
+const CACHE_NAME = 'kelvin-v41-cache-v651';
+const SHELL_PREFIX = 'kelvin-v41-cache-v';
+const isRecentShell = key => key !== CACHE_NAME && /^kelvin-v41-cache-v\d+$/.test(key) && Number(key.slice(SHELL_PREFIX.length)) >= 644;
 const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
@@ -89,7 +91,12 @@ self.addEventListener('activate', (event) => {
         }));
       } catch {}
     }
-    await Promise.all(keys.filter((key) => key.startsWith('kelvin-') && key !== CACHE_NAME && key !== AUDIO_CACHE).map((key) => caches.delete(key)));
+    // Existing tabs can still execute the older build after activation. Keep
+    // two previous releases' hashed assets for their lazy imports, without
+    // serving an old HTML shell to newly opened tabs. Bound storage growth.
+    const prior = keys.filter(isRecentShell)
+      .sort((a,b) => Number(b.slice(SHELL_PREFIX.length)) - Number(a.slice(SHELL_PREFIX.length))).slice(0,2);
+    await Promise.all(keys.filter(key => key.startsWith('kelvin-') && key !== CACHE_NAME && key !== AUDIO_CACHE && !prior.includes(key)).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -133,6 +140,14 @@ self.addEventListener('fetch', (event) => {
     if (asset && !navigation) {
       const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
+      // Exact content-hashed URL only. Never fall back to a different build's
+      // HTML or a similarly named asset.
+      const prior = (await caches.keys()).filter(isRecentShell)
+        .sort((a,b) => Number(b.slice(SHELL_PREFIX.length)) - Number(a.slice(SHELL_PREFIX.length))).slice(0,2);
+      for (const key of prior) {
+        const older = await (await caches.open(key)).match(request, {ignoreVary:true});
+        if (older && older.ok && !/^text\/html/i.test(older.headers.get('Content-Type') || '')) return older;
+      }
     }
 
     const appNavigation = navigation && APP_PATHS.has(pathname);

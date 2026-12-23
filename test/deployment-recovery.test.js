@@ -8,7 +8,7 @@ const vercel = JSON.parse(readFileSync(new URL('vercel.json', root)));
 const source = readFileSync(new URL('public/sw.js', root), 'utf8');
 const missingPage = readFileSync(new URL('public/404.html', root), 'utf8');
 
-function serviceWorker(network) {
+function serviceWorker(network, previous = new Map()) {
   const listeners = new Map();
   const cached = new Map();
   const origin = 'https://kelvin.test';
@@ -27,7 +27,7 @@ function serviceWorker(network) {
   };
   runInNewContext(source, {
     Response, URL, fetch,
-    caches: { open: async () => cache },
+    caches: { keys: async () => [...previous.keys()], open: async name => previous.has(name) ? {match: async input => previous.get(name).get(key(input))?.clone()} : cache },
     self: { addEventListener(name, fn) { listeners.set(name, fn); }, skipWaiting() {}, location: { origin } },
   });
   const invoke = (name, details) => {
@@ -91,4 +91,14 @@ test('a missing asset or HTML response is not cached as an app chunk', async () 
   assert.equal((await worker.fetchAsset('/assets/missing.js')).status, 404);
   assert.equal((await worker.fetchAsset('/assets/html-instead.js')).status, 200);
   assert.equal(worker.cached.size, 0);
+});
+
+test('old live tabs can fetch their exact lazy assets after a deployment, not a stale shell', async () => {
+  const previous = new Map([
+    ['kelvin-v41-cache-v650', new Map([['/assets/old-game.js',new Response('old game',{headers:{'Content-Type':'text/javascript'}})],['/index.html',new Response('old shell')],['/assets/bad.js',new Response('wrong type',{headers:{'Content-Type':'text/html'}})]])],
+  ]);
+  const worker=serviceWorker(path=>new Response(path==='/'||path==='/index.html'?'new shell':'not found',{status:path==='/'||path==='/index.html'?200:404}),previous);
+  assert.equal(await (await worker.fetchAsset('/assets/old-game.js')).text(),'old game');
+  assert.equal((await worker.fetchAsset('/assets/bad.js')).status,404);
+  assert.equal(await (await worker.navigate('/')).text(),'new shell');
 });

@@ -86,13 +86,14 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [hubPage, setHubPage] = useState(null);
   const [hubParents, setHubParents] = useState([]);
   const [studyMenuOpen, setStudyMenuOpen] = useState(false);
-  const [serviceCallOpen,setServiceCallOpen] = useState(false);
+  const [serviceCallOpen,setServiceCallOpen] = useState(() => new URLSearchParams(window.location.search).get('fieldLab') === '1');
   const serviceCallOpener = useRef(null);
   const [incomingReview, setIncomingReview] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('review') : null);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has('review')) {
+    if (new URLSearchParams(window.location.search).has('review') || new URLSearchParams(window.location.search).has('fieldLab')) {
       const url = new URL(window.location.href);
       url.searchParams.delete('review');
+      url.searchParams.delete('fieldLab');
       window.history.replaceState(window.history.state, '', url);
     }
     const accept = event => { if (event.data?.type === 'kelvin-review') setIncomingReview(event.data.target || 'study'); };

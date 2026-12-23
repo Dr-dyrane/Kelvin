@@ -62,6 +62,9 @@ try {
   const question = await drills.getByRole('heading',{level:3}).allTextContents();
   assert(question.length>0);
   const marker = await page.evaluate(()=>window.upgradeTest = self.crypto.randomUUID());
+  const coldPage = capture(await context.newPage());
+  await coldPage.goto(url);
+  await footer(coldPage,before);
   deployed = target;
   await page.evaluate(async()=>{
     navigator.serviceWorker.addEventListener('controllerchange',()=>{ window.upgradeNewController=true; },{once:true});
@@ -72,13 +75,25 @@ try {
   for (let i = 0; i < 80 && !activated; i++) {
     activated = await page.evaluate(async ({ old, current }) => window.upgradeNewController === true &&
       Boolean(await (await caches.open('kelvin-v41-cache-v'+current)).match('/index.html')) &&
-      !(await caches.has('kelvin-v41-cache-v'+old)), {old:before,current:after});
+      (await caches.has('kelvin-v41-cache-v'+old)) === (Number(old)>=644), {old:before,current:after});
     if (!activated) await new Promise(resolve=>setTimeout(resolve,250));
   }
   assert(activated, 'New worker must control the drill before testing offline reopen');
   assert.equal(await page.evaluate(()=>window.upgradeTest),marker, 'worker activation must not reload the open drill');
   assert.deepEqual(await drills.getByRole('heading',{level:3}).allTextContents(),question);
   assert.equal(await drills.getByRole('button',{name:'Guessing',exact:true}).getAttribute('aria-pressed'),'true');
+  if(Number(before)>=644){
+    // A different, still-open tab has never imported the game. It must be
+    // able to launch its exact old lazy assets after a new worker takes over.
+    await context.setOffline(true);
+    await tap(coldPage,'Study menu');await tap(coldPage,'Service Call');
+    const oldGame=dialog(coldPage,'Kelvin Service Call');
+    await oldGame.waitFor();
+    await tap(oldGame,'Back to Kelvin');
+    await oldGame.waitFor({state:'hidden'});
+    console.log('PASS cold old tab opens its own lazy Service Call after activation, offline');
+  }
+  await coldPage.close();
   await page.close();
   await context.setOffline(true);
   page = capture(await context.newPage());
