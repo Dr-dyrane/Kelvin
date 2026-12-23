@@ -51,6 +51,7 @@ export default defineConfig({
         if (/\/src\/benchTransferCases\.js$/.test(id)) return 'bench-transfer-cases';
         if (/\/src\/airsideHeatPumpCases\.js$/.test(id)) return 'airside-heat-pump-cases';
         if (/\/src\/specialtyControlCases\.js$/.test(id)) return 'specialty-control-cases';
+        if (/\/src\/specialtyMaintenanceCases\.js$/.test(id)) return 'specialty-maintenance-cases';
         if (/\/src\/specialtyFieldCases\.js$/.test(id)) return 'specialty-field-cases';
         if (/\/src\/typeTransferCases\.js$/.test(id)) return 'type-transfer-cases';
         if (/\/src\/(StoryPlayer|ReelIllustration)\.jsx$/.test(id)) return 'stories';
