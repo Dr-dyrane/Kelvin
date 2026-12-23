@@ -40,7 +40,7 @@ test('new cases are searchable without adding them to the closed-book Proctor ba
 test('lesson topic terms find original practice without the question wording', () => {
   const topics = new Map([
     ['gauge zero', ['core-case-41']],
-    ['heat rejection', ['core-case-40', 'reference-circuit-i-forced-draft']],
+    ['heat rejection', ['core-case-40', 'reference-circuit-i-forced-draft', 'reference-ii-condenser-reclaim-dry-excluded']],
     ['saturation pressure', ['core-case-59', 'core-case-42', 'reference-iii-refrigerant-class-boundary', 't2-study-overlap-retrofit']],
     ['latent heat of fusion', ['core-case-33', 'core-case-36']],
     ['specific heat', ['core-case-98', 'core-case-152', 'core-case-31', 'core-case-39']],

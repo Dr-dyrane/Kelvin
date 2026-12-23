@@ -184,7 +184,7 @@ export default function Bench({selected,focusSerial,arriving,onSelect,onConnect,
   function approach(id){const p=model.groups[id]?.position;targetX=p?.x??0;targetZ=p?Math.max(3.4,p.z+2.9):state.current.arriving?6.4:4.8;targetY=id==='drier'||id==='control'?1.30:1.95;targetLookY=id==='drier'||id==='control' ? .43:.85;dirty=true;}
   function fit(){const w=el.clientWidth||1,h=el.clientHeight||1;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();pose();dirty=true;}
   resize=new ResizeObserver(fit);resize.observe(el);fit();visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;dirty=true;});visibility.observe(el);
-  function animate(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  function animate(now){if(disposed)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
    if(!document.hidden&&visible){const s=state.current;
     if(s.running&&!m.matches&&!qualityLowered){slowFrames=dt>.023?slowFrames+1:Math.max(0,slowFrames-1);if(slowFrames>16){qualityLowered=true;renderer.setPixelRatio(.78);fit();}}
     const changed=!previousState||s.selected!==previousState.selected||s.running!==previousState.running||s.healthy!==previousState.healthy||s.fault!==previousState.fault||s.readings!==previousState.readings||s.arriving!==previousState.arriving;
@@ -196,7 +196,7 @@ export default function Bench({selected,focusSerial,arriving,onSelect,onConnect,
     model.hoses.visible=Boolean(s.readings);model.needles.forEach((needle,i)=>{const val=i?s.readings?.high:s.readings?.low;needle.rotation.z=val==null?2:-((val/100)*4-2);});
     if(!m.matches&&s.running)elapsed+=dt;
     for(const {id,rot} of model.fans)if(s.running&&!m.matches&&!(id==='evaporator'&&s.fanStopped&&!s.healthy))rot.rotation.z-=dt*9;
-    for(const d of model.dots){d.dot.visible=s.running&&Boolean(s.selected);d.dot.position.copy(d.curve.getPoint((elapsed*.24+d.offset)%1));}
+    for(const d of model.dots){d.dot.visible=s.running&&Boolean(s.selected);if(d.dot.visible)d.dot.position.copy(d.curve.getPoint((elapsed*.24+d.offset)%1));}
     for(const [id,b] of Object.entries(model.obstructions))b.visible=!s.healthy&&s.fault===id;
     model.ring.visible=Boolean(model.groups[s.selected]);if(model.ring.visible){const p=model.groups[s.selected].position;model.ring.position.set(p.x,.115,p.z);}
     renderer.render(scene,camera);

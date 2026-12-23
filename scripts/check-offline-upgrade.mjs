@@ -22,7 +22,7 @@ const url = 'http://127.0.0.1:'+server.address().port;
 const context = await browser.newContext({viewport:{width:390,height:740},hasTouch:true,isMobile:true});
 const clip = '/lesson-audio/overview.mp3';
 const errors = [];
-const capture = page => (page.on('pageerror',err=>errors.push(err.message)),page);
+const capture = page => (page.on('pageerror',err=>errors.push(err.stack)),page);
 const tap = (scope,name)=>scope.getByRole('button',{name,exact:true}).tap();
 const dialog=(page,name)=>page.getByRole('dialog',{name,exact:true});
 async function footer(page, release) {

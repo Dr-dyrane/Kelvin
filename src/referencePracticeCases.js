@@ -1,3 +1,4 @@
+import { TYPE_TWO_CONDENSER_RECLAIM_CASES } from './condenserReclaimCases.js';
 import { TYPE_I_DEHUMIDIFIER_CASES } from './lockoutDehumidifierCases.js';
 import { TYPE_TWO_SAFETY_DIGITAL_CASES } from './safetyDigitalCases.js';
 import { EQUIPMENT_ASSURANCE_CASES } from './equipmentAssuranceCases.js';
@@ -355,4 +356,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...EQUIPMENT_ASSURANCE_CASES,
   ...TYPE_TWO_SAFETY_DIGITAL_CASES,
   ...TYPE_I_DEHUMIDIFIER_CASES,
+  ...TYPE_TWO_CONDENSER_RECLAIM_CASES,
 ]);
