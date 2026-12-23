@@ -102,3 +102,57 @@
 
 :root[data-kelvin-appearance="contrast"] .sc-console,:root[data-kelvin-appearance="contrast"] .sc-instruments,:root[data-kelvin-appearance="contrast"] .sc-choice{background:#050b13;border:1px solid #a7cce0}
 :root[data-kelvin-appearance="contrast"] .sc-dialog p,:root[data-kelvin-appearance="contrast"] .sc-eyebrow{color:#dfeeff!important}
+
+/* Service location: the scene is the primary interface, the console supports it. */
+.sc-shell{background:radial-gradient(ellipse at 45% 2%,#243942 0,#101c23 36%,#080e13 75%);}
+.sc-layout{max-width:1440px;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:20px}
+.sc-top{max-width:1440px;background:linear-gradient(180deg,#101c23f5,#101c23b0 78%,#101c2300)}
+.sc-location{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:650;letter-spacing:.025em;color:#b5c8ce;line-height:1.35}
+.sc-location svg{flex:none;color:#8fd4e5}
+.sc-stage h1{font-size:clamp(1.8rem,3.6vw,3.2rem);letter-spacing:-.045em;line-height:1.04;margin:6px 0}
+.sc-scene{border:0;border-radius:22px;background:#17242c;box-shadow:0 12px 42px #0007}
+.sc-bench-canvas,.sc-fallback{height:clamp(340px,62dvh,660px)}
+.sc-world-hud{position:absolute;bottom:48px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.sc-world-location{color:#f5fbff;font-size:.73rem;font-weight:650;letter-spacing:.015em;background:#101a21db;padding:8px 12px;border-radius:10px;max-width:70%;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
+.sc-recenter{pointer-events:auto;background:#111c24e0;border:1px solid #a0c4d12a}
+.sc-scene-caption{background:#101c23;min-height:36px;color:#c4d4dc;padding:8px 12px}
+.sc-components{margin:10px 0 0}
+.sc-components button{background:#17262e}
+.sc-radio{display:flex;align-items:flex-start;gap:11px;background:#ffffff09;padding:13px;border-radius:14px;margin:13px 0}
+.sc-radio-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#34535f;color:#def4fc;display:grid;place-items:center;font-weight:760}
+.sc-radio>div{min-width:0}
+.sc-radio strong{color:#e5f4fa;font-size:.78rem}
+.sc-radio p{margin:3px 0 0;color:#c8d9e3}
+.sc-dispatch{margin:-4px 0 12px;background:#ffffff08;padding:0 12px;border-radius:12px;color:#bed6e1}
+.sc-dispatch summary{min-height:44px;padding:11px 0;cursor:pointer;font-size:.8rem;font-weight:650}
+.sc-dispatch p{padding-bottom:12px}
+.sc-console{background:linear-gradient(160deg,#192b34,#10191f 70%);border:0}
+@media(max-width:760px){
+ .sc-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sc-shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .sc-stage-head{padding:2px 3px 10px}
+ .sc-stage h1{font-size:1.85rem}
+ .sc-scene{border-radius:19px;margin-inline:-4px}
+ .sc-bench-canvas,.sc-fallback{height:clamp(310px,52dvh,500px)}
+ .sc-world-hud{bottom:53px}
+ .sc-scene-caption{gap:6px 10px}
+}
+@media(max-height:550px) and (min-width:600px){.sc-bench-canvas,.sc-fallback{height:245px}.sc-layout{grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr)}}
+@media(max-width:360px){.sc-world-hud{bottom:auto;top:52px;align-items:start}.sc-world-location{font-size:.68rem;padding:7px 9px}.sc-bench-canvas,.sc-fallback{height:clamp(300px,47dvh,400px)}}
+.sc-field-tool{margin-top:10px;background:#203c48;color:#d7f2fa}
+.sc-observation{background:#1b3640;color:#e4f4f6;margin-top:8px}
+@media(max-width:760px){
+ .sc-layout:has(.sc-intro) .sc-console{grid-row:1}
+ .sc-intro{padding:0}
+ .sc-intro .sc-start-stats{margin:14px 0}
+ .sc-intro .sc-small{margin-top:8px}
+ .sc-layout:has(.sc-intro) .sc-stage-head{padding-top:6px}
+}
+.sc-service-action{margin-top:10px;background:#162b34;padding:12px;border-radius:14px}
+.sc-service-action .sc-primary{margin-top:8px}
+.sc-service-action .sc-small{margin-top:6px}
+.sc-world-readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;background:#0e1c23;border-radius:12px;padding:9px}
+.sc-world-readout>span{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#bcd0d8;font-size:.72rem;min-width:0}
+.sc-world-readout b{margin-left:auto;color:#f1fbff;font-size:.91rem;font-variant-numeric:tabular-nums}
+.sc-world-readout small{font-size:.61rem;color:#c3d5da;font-weight:500}
+@media(max-width:360px){.sc-world-readout{grid-template-columns:1fr}}

@@ -1,7 +1,7 @@
 import {useState,useEffect,useRef,useCallback} from 'react';
-import {ArrowLeft,ArrowRight,Check,ChevronRight,Clock3,Gauge,HelpCircle,RotateCcw,ScanLine,Snowflake,Volume2,VolumeX,Wrench} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Check,ChevronRight,Clock3,MapPin,Crosshair,Gauge,HelpCircle,RotateCcw,ScanLine,Snowflake,Volume2,VolumeX,Wrench} from 'lucide-react';
 import Bench from './Bench.jsx';
-import {CASES,COMPONENTS,GAME_KEY,dayKey,dailyCase,fresh,restore,restoreHistory,transition,canDiagnose,score,recordResult,HEALTHY} from './model.js';
+import {CASES,CALL_CONTEXT,COMPONENTS,GAME_KEY,dayKey,dailyCase,fresh,restore,restoreHistory,transition,canDiagnose,score,recordResult,HEALTHY} from './model.js';
 import './serviceCall.css';
 
 function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
@@ -50,12 +50,14 @@ export default function ServiceCall({onClose}){
  const [started,setStarted]=useState(()=>{const raw=read(GAME_KEY);return Boolean(raw&&restore(raw).id===raw.id&&raw.day===dayKey());});
  const [selected,setSelected]=useState(null),[guess,setGuess]=useState(null),[sound,setSound]=useState(()=>read(GAME_KEY+'_sound')===true);
  const [sheet,setSheet]=useState(false);
- const diagnosisOpener=useRef(null),phaseHeading=useRef(null),lastPhase=useRef(null);
+ const [focusSerial,setFocusSerial]=useState(0);
+ const diagnosisOpener=useRef(null),phaseHeading=useRef(null),fieldAction=useRef(null),lastPhase=useRef(null);
  const current=CASES.find(c=>c.id===game.id),fixed=['verify','done'].includes(game.phase),running=fixed||current.id!=='control';
+ const ticket=CALL_CONTEXT[current.id];
  const live=game.gauges?fixed?HEALTHY:current.values:null;
  const activePhase=game.phase;
  useMachineAudio(sound,running&&started&&game.phase!=='done');
- useEffect(()=>{if(lastPhase.current&&lastPhase.current!==activePhase)phaseHeading.current?.focus();lastPhase.current=activePhase;},[activePhase]);
+ useEffect(()=>{if(lastPhase.current&&lastPhase.current!==activePhase){if(activePhase==='repair'||activePhase==='verify'){fieldAction.current?.focus();if(activePhase==='repair'){setSelected(current.component);setFocusSerial(n=>n+1);}}else phaseHeading.current?.focus();}lastPhase.current=activePhase;},[activePhase]);
  function closeDiagnosis(){setSheet(false);setGuess(null);requestAnimationFrame(()=>diagnosisOpener.current?.focus({preventScroll:true}));}
  useEffect(()=>{dialog.current?.showModal();initial.current?.focus();return()=>dialog.current?.close();},[]);
  useEffect(()=>{if(started)save(GAME_KEY,game);if(game.finished){setHistory(old=>recordResult(old,game));}},[game,started]);
@@ -63,11 +65,11 @@ export default function ServiceCall({onClose}){
  useEffect(()=>{save(GAME_KEY+'_sound',sound);},[sound]);
  useEffect(()=>{if(!started||game.phase==='done')return;const timer=setInterval(()=>{if(!document.hidden)setGame(g=>transition(g,{type:'tick'}));},1000);return()=>clearInterval(timer);},[started,game.phase]);
  const action=useCallback((type,id)=>{setGame(g=>transition(g,{type,id}));playTone(sound,type==='verify');},[sound]);
- function inspect(id){setSelected(id);if(activePhase==='inspect')action('inspect',id);}
- function restart(id,mode){setGame(fresh(dayKey(),id,mode));setSelected(null);setGuess(null);setStarted(true);setSheet(false);panel.current?.scrollTo?.(0,0);}
+ function inspect(id){setSelected(id);setFocusSerial(n=>n+1);if(activePhase==='inspect')action('inspect',id);}
+ function restart(id,mode){setGame(fresh(dayKey(),id,mode));setSelected(null);setFocusSerial(n=>n+1);setGuess(null);setStarted(true);setSheet(false);panel.current?.scrollTo?.(0,0);}
  const today=history.find(x=>x.day===dayKey());
  const phaseName={inspect:'Diagnose',repair:'Repair',verify:'Verify',done:'Complete'}[game.phase];
- const start=()=>{setStarted(true);playTone(sound);};
+ const start=()=>{setStarted(true);panel.current?.scrollTo?.(0,0);playTone(sound);};
  const close=()=>onClose();
  return <dialog ref={dialog} className="sc-dialog" aria-label="Kelvin Service Call" onCancel={e=>{if(e.target!==e.currentTarget)return;e.preventDefault();close();}}><div className="sc-shell" ref={panel}>
  <header className="sc-top">
@@ -77,18 +79,25 @@ export default function ServiceCall({onClose}){
  </header>
  <main className="sc-layout">
  <section className="sc-stage" aria-label="Virtual refrigeration bench">
- <div className="sc-stage-head"><div><span className="sc-eyebrow"><i/> {started?(game.mode==='daily'?'DAILY SERVICE CALL':'PRACTICE CALL'):'THE FIELD LAB'}</span><h1>{started?(fixed?'Cooling restored.':'The room is warm.'):'Make it cold.'}</h1><p>{started?(fixed?'The system is recovering toward its target.':'Cabinet 48°F · target 38°F'):'One fault. One machine. Your move.'}</p></div>
+ <div className="sc-stage-head"><div><span className="sc-location"><MapPin size={14}/>{ticket.location}</span><h1>{started?(fixed?'Cooling restored.':'Cold room 01'):'You’re on call.'}</h1><p>{started?(fixed?'Cabinet recovering · target 38°F':'Cabinet 48°F · target 38°F'):'Dispatch received · refrigeration service'}</p></div>
  {started&&<div className="sc-time"><Clock3 size={14}/><span>{time(game.seconds)}</span></div>}</div>
  <div className="sc-scene" data-phase={game.phase}><div className="sc-scene-tag"><span className="sc-led" data-good={fixed}/>{fixed?'ONLINE':running&&started?'RUNNING':'STANDBY'}</div>
- <Bench selected={selected} onSelect={started?inspect:()=>{}} running={running&&started} healthy={fixed} fanStopped={current.id==='fan'} fault={current.id}/>
- <div className="sc-scene-caption"><span><i className="sc-low-dot"/> Low side</span><span><i className="sc-high-dot"/> High side</span><span className="sc-orbit">Drag to orbit · tap to inspect</span></div></div>
- {started&&<div className="sc-components" aria-label="Inspect a component">{COMPONENTS.map(c=><button key={c.id} aria-pressed={selected===c.id} className={selected===c.id?'selected':''} onClick={()=>inspect(c.id)}>{game.inspected.includes(c.id)?<Check size={14}/>:<ScanLine size={14}/>}<span>{c.name}</span></button>)}</div>}
+ <Bench selected={selected} focusSerial={focusSerial} arriving={!started} onSelect={started?inspect:()=>{}} onConnect={started&&game.phase==='inspect'?()=>action('gauge'):undefined} readings={live} running={running&&started} healthy={fixed} fanStopped={current.id==='fan'} fault={started?current.id:null}/>
+ <div className="sc-world-hud"><span className="sc-world-location">{started?(selected?COMPONENTS.find(c=>c.id===selected)?.name:'At the service bench'):'NORTH MARKET / 01'}</span>{started&&<button className="sc-icon sc-recenter" aria-label="Return to room view" onClick={()=>{setSelected(null);setFocusSerial(n=>n+1);}}><Crosshair size={20}/></button>}</div>
+ <div className="sc-scene-caption"><span><i className="sc-low-dot"/> Low side</span><span><i className="sc-high-dot"/> High side</span><span className="sc-orbit">Drag to walk · tap equipment</span></div></div>
+ {started&&live&&<div className="sc-world-readout" aria-label="Connected manifold readings"><span><i className="sc-low-dot"/> Suction <b>{live.low}<small>/100</small></b></span><span><i className="sc-high-dot"/> Discharge <b>{live.high}<small>/100</small></b></span></div>}
  {started&&selected&&<div className="sc-observation" role="status"><span className="sc-eyebrow">{COMPONENTS.find(c=>c.id===selected)?.name} · OBSERVATION</span><p>{fixed?'Simulated inspection after authorized repair: condition normal.':current.readings[selected]}</p></div>}
- <div className="sc-stage-footer"><span>Training rig 01</span><span>Refrigeration circuit</span></div>
+ {started&&<div className="sc-components" aria-label="Inspect a component">{COMPONENTS.map(c=><button key={c.id} aria-pressed={selected===c.id} className={selected===c.id?'selected':''} onClick={()=>inspect(c.id)}>{game.inspected.includes(c.id)?<Check size={14}/>:<ScanLine size={14}/>}<span>{c.name}</span></button>)}</div>}
+
+ {started&&game.phase==='inspect'&&!game.gauges&&<button className="sc-tool sc-field-tool" onClick={()=>action('gauge')}><Gauge size={18}/> Connect virtual gauges <ChevronRight size={17}/></button>}
+ {started&&game.phase==='repair'&&<div className="sc-service-action"><span className="sc-eyebrow">AUTHORIZED COMPONENT · {COMPONENTS.find(c=>c.id===current.component)?.name}</span><button className="sc-primary" ref={fieldAction} onClick={()=>{setSelected(current.component);setFocusSerial(n=>n+1);action('repair');}}><Wrench size={19}/>{current.fix}</button><p className="sc-small">Simulated correction only.</p></div>}
+ {started&&game.phase==='verify'&&<div className="sc-service-action"><div className="sc-cooling"><Snowflake/><div><strong>38°F</strong><span>Target restored in the training model</span></div><Check size={22}/></div><button className="sc-primary" ref={fieldAction} onClick={()=>action('verify')}>Verify and finish <Check size={20}/></button></div>}
+ <div className="sc-stage-footer"><span>Service location 01</span><span>First-person view</span></div>
  </section>
  <section className="sc-console" aria-label="Service console">
  {!started?<div className="sc-intro">
- <span className="sc-eyebrow">YOUR SHIFT</span><h2>Think like a technician.</h2><p>Observe the rig. Take a reading. Diagnose the fault and bring the temperature back down.</p>
+ <span className="sc-eyebrow">DISPATCH · {ticket.ticket}</span><h2>Cold room service call</h2>
+ <div className="sc-radio"><span className="sc-radio-avatar">{ticket.contact[0]}</span><div><strong>{ticket.contact}</strong><p>“{ticket.report}”</p></div></div><p>Step up to the equipment, gather evidence, and restore cooling.</p>
  <div className="sc-start-stats"><div><strong>{CASES.length}</strong><span>Faults</span></div><div><strong>2–5 min</strong><span>One call</span></div><div><strong>{today?today.score+'/100':'Daily'}</strong><span>{today?'Today’s best':'Challenge'}</span></div></div>
  <button className="sc-primary" onClick={start}>Start service call <ArrowRight size={20}/></button>
  <p className="sc-small">A simulated trainer, not real service instructions. No timer penalty.</p>
@@ -96,24 +105,25 @@ export default function ServiceCall({onClose}){
  <div className="sc-progress" aria-label={'Current stage: '+phaseName}>{['Diagnose','Repair','Verify','Complete'].map((p,i)=><div key={p} data-current={p===phaseName} data-complete={i<['inspect','repair','verify','done'].indexOf(game.phase)}><i>{i<['inspect','repair','verify','done'].indexOf(game.phase)?<Check size={12}/>:i+1}</i><span>{p}</span></div>)}</div>
  {game.phase==='done'?<div className="sc-result">
  <div className="sc-result-mark"><Check size={30}/></div><span className="sc-eyebrow">CALL COMPLETE</span><h2 tabIndex={-1} ref={phaseHeading}>Good work, technician.</h2><div className="sc-score"><strong>{score(game)}</strong><span>/ 100</span></div><div className="sc-result-row"><span>Time <b>{time(game.seconds)}</b></span><span>Evidence <b>{game.inspected.length}/5</b></span><span>Attempts <b>{game.attempts+1}</b></span></div>
- <div className="sc-info"><strong>{current.title}</strong><p>{current.reason}</p><a href={current.ref} target="_blank" rel="noreferrer">Read the technical reference ↗</a></div>
+ <div className="sc-radio"><span className="sc-radio-avatar">{ticket.contact[0]}</span><div><strong>{ticket.contact}</strong><p>“{ticket.close}”</p></div></div><div className="sc-info"><strong>{current.title}</strong><p>{current.reason}</p><a href={current.ref} target="_blank" rel="noreferrer">Read the technical reference ↗</a></div>
  <button className="sc-primary" onClick={()=>restart(CASES[(CASES.findIndex(c=>c.id===game.id)+1)%CASES.length].id,'practice')}>Another fault <ArrowRight size={20}/></button>
  <button className="sc-secondary" onClick={()=>restart(dailyCase(dayKey()).id,'daily')}><RotateCcw size={17}/> Replay today's call</button>
  <button className="sc-secondary" onClick={close}>Return to Kelvin</button>
  </div>:<>
- <div className="sc-console-title"><span className="sc-eyebrow">WORK ORDER 01</span><h2 tabIndex={-1} ref={phaseHeading}>{game.phase==='inspect'?'Find the fault.':game.phase==='repair'?'Authorize the repair.':'Check the result.'}</h2><p>{game.phase==='inspect'?'Build your evidence before making a diagnosis.':game.phase==='repair'?current.reason:'Compare the post-repair readings and confirm normal cooling.'}</p></div>
+ <div className="sc-console-title"><span className="sc-eyebrow">WORK ORDER · {ticket.ticket}</span><h2 tabIndex={-1} ref={phaseHeading}>{game.phase==='inspect'?'Find the fault.':game.phase==='repair'?'Authorize the repair.':'Check the result.'}</h2><p>{game.phase==='inspect'?'Inspect the actual equipment or use the station controls. Gather evidence before making a diagnosis.':game.phase==='repair'?current.reason:'Compare the post-repair readings and confirm normal cooling.'}</p></div>
+ {game.phase==='inspect'&&<details className="sc-dispatch"><summary>Dispatch report</summary><p>{ticket.contact}: “{ticket.report}”</p></details>}
  <div className="sc-instruments">
  <div className="sc-sectionhead"><div><Gauge size={17}/><strong>Instruments</strong></div><span>{game.gauges?'Connected':'Disconnected'}</span></div>
  <div className="sc-meters"><Meter label="Suction index" value={live?.low??null}/><Meter label="Discharge index" value={live?.high??null} kind="high"/></div>
- {live?<><div className="sc-readouts"><div><span>Superheat</span><b>{live.heat===null?'—':live.heat+'°F'}</b></div><div><span>Subcooling</span><b>{live.sub===null?'—':live.sub+'°F'}</b></div><div><span>Indoor airflow</span><b>{live.air}%</b></div><div><span>Outdoor airflow</span><b>{live.outdoorAir}%</b></div></div><p className="sc-small">{fixed?'Both pressure indices are back in the normal band.':current.clue} Teaching model; not service targets.</p></>:<button className="sc-tool" onClick={()=>action('gauge')}><Gauge size={18}/> Connect virtual gauges <ChevronRight size={17}/></button>}
+ {live?<><div className="sc-readouts"><div><span>Superheat</span><b>{live.heat===null?'—':live.heat+'°F'}</b></div><div><span>Subcooling</span><b>{live.sub===null?'—':live.sub+'°F'}</b></div><div><span>Indoor airflow</span><b>{live.air}%</b></div><div><span>Outdoor airflow</span><b>{live.outdoorAir}%</b></div></div><p className="sc-small">{fixed?'Both pressure indices are back in the normal band.':current.clue} Teaching model; not service targets.</p></>:<p className="sc-small">Connect the manifold at the bench to get readings.</p>}
  </div>
  {game.phase==='inspect'&&<><div className="sc-evidence"><span><ScanLine size={17}/> Evidence collected</span><strong>{game.inspected.length}/5</strong><div className="sc-evidence-track"><i style={{width:game.inspected.length/5*100+'%'}}/></div></div>
  {game.notice&&<p className="sc-feedback" role="status">{game.notice}</p>}
  <button className="sc-primary" disabled={!canDiagnose(game)} ref={diagnosisOpener} onClick={()=>setSheet(true)}> {canDiagnose(game)?'Diagnose fault':'Inspect two components and connect gauges'} <ArrowRight size={19}/></button>
  <button className="sc-secondary" onClick={()=>action('hint')}><HelpCircle size={17}/> Give me a clue</button>
  </>}
- {game.phase==='repair'&&<><div className="sc-info"><span className="sc-eyebrow">CONFIRMED DIAGNOSIS</span><strong>{current.title}</strong></div><button className="sc-primary" onClick={()=>action('repair')}><Wrench size={19}/>{current.fix}</button><p className="sc-small">This authorizes a simulated correction only.</p></>}
- {game.phase==='verify'&&<><div className="sc-cooling"><Snowflake/><div><strong>38°F</strong><span>Target restored in the training model</span></div><Check size={22}/></div><button className="sc-primary" onClick={()=>action('verify')}>Verify and finish <Check size={20}/></button></>}
+ {game.phase==='repair'&&<><div className="sc-info"><span className="sc-eyebrow">CONFIRMED DIAGNOSIS</span><strong>{current.title}</strong></div><p className="sc-small">Perform the simulated correction at the equipment above.</p></>}
+ {game.phase==='verify'&&<><p className="sc-small">Check the restored readings at the equipment before finishing.</p></>}
  </>}
  </>}
  </section></main>

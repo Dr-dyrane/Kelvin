@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {CASES,fresh,dayKey,GAME_KEY,COMPONENTS} from '../src/serviceCall/model.js';
+import {PerspectiveCamera,Vector3} from 'three';
+import {CASES,CALL_CONTEXT,fresh,dayKey,GAME_KEY,COMPONENTS} from '../src/serviceCall/model.js';
 const {chromium}=await import(process.env.KELVIN_PLAYWRIGHT_MODULE??'playwright');
 const executablePath=process.env.KELVIN_BROWSER_EXECUTABLE;
 const browser=await chromium.launch(executablePath?{executablePath,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',...(process.env.KELVIN_GAME_FALLBACK?['--disable-webgl']:[])]}:{});
@@ -32,7 +33,14 @@ try{
   if(w===390){
    await page.screenshot({path:'/tmp/service-first-'+w+'.png'});
    const canvas=game.locator('canvas');
-   if(await canvas.count()){const r=await canvas.boundingBox();await canvas.tap({position:{x:r.width*.50,y:r.height*.57}});await game.locator('.sc-observation').waitFor();console.log('Direct 3D component selection exercised');await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2+50,r.y+r.height/2,{steps:7});await page.mouse.up();await page.waitForTimeout(2200);console.log('3D canvas drag exercised');}
+   if(await canvas.count()){const r=await canvas.boundingBox();await canvas.tap({position:{x:r.width*.50,y:r.height*.57}});await game.locator('.sc-observation').waitFor();console.log('Direct 3D component selection exercised');await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2+50,r.y+r.height/2,{steps:7});await page.mouse.up();await page.waitForTimeout(2200);console.log('3D canvas drag exercised');
+    // Restore the camera and tap the physical manifold, not the DOM alternative.
+    await act(button(game,'Return to room view'));await canvas.scrollIntoViewIfNeeded();await page.waitForTimeout(1200);
+    const rect=await canvas.boundingBox();const camera=new PerspectiveCamera(61,rect.width/rect.height,.05,45);camera.position.set(0,1.95,4.8);camera.lookAt(0,.85,.45);camera.updateMatrixWorld();
+    const hit=new Vector3(.79,.64,1.69).project(camera);
+    await canvas.tap({position:{x:(hit.x+1)*rect.width/2,y:(1-hit.y)*rect.height/2}});
+    await game.getByLabel('Connected manifold readings',{exact:true}).waitFor();console.log('Physical manifold connected in the room');
+   }
    else {await game.locator('.sc-fallback').waitFor();console.log('WebGL unavailable; fallback schematic exercised');}
    const frames=await page.evaluate(()=>new Promise(resolve=>{let xs=[],prev=performance.now();const f=t=>{xs.push(t-prev);prev=t;if(xs.length<60)requestAnimationFrame(f);else resolve(xs.slice(1).sort((a,b)=>a-b));};requestAnimationFrame(f);}));
    console.log('Emulated frame interval median/p95 ms',frames[29].toFixed(1),frames[55].toFixed(1));
@@ -42,7 +50,11 @@ try{
   // A full daily call, then every alternate case on the normal phone.
   for(let round=0;round<rounds;round++){
    const c=CASES.find(x=>x.id===current.id);
-   await act(button(game,'Connect virtual gauges'));await act(button(game,COMPONENTS.find(x=>x.id===c.component).name));
+   await game.getByText('WORK ORDER · '+CALL_CONTEXT[c.id].ticket,{exact:true}).waitFor();
+   await game.locator('.sc-dispatch summary').click();await game.getByText(CALL_CONTEXT[c.id].contact+': “'+CALL_CONTEXT[c.id].report+'”',{exact:true}).waitFor();await game.locator('.sc-dispatch summary').click();
+   if(!current.gauges)await act(button(game,'Connect virtual gauges'));await game.getByLabel('Connected manifold readings',{exact:true}).waitFor();await act(button(game,COMPONENTS.find(x=>x.id===c.component).name));
+   assert.equal(await game.locator('.sc-world-location').textContent(),COMPONENTS.find(x=>x.id===c.component).name);
+   if(w===390&&round===0){await game.locator('.sc-scene').scrollIntoViewIfNeeded();await page.waitForTimeout(600);await page.screenshot({path:'/tmp/service-closeup-390.png'});await act(button(game,'Return to room view'));assert.equal(await game.locator('.sc-world-location').textContent(),'At the service bench');}
    await act(button(game,COMPONENTS.find(x=>x.id!==c.component).name));
    await act(button(game,'Diagnose fault'));
    let choice=page.getByRole('dialog',{name:'Choose a diagnosis',exact:true});await choice.waitFor();
@@ -55,8 +67,10 @@ try{
    await act(button(choice,c.title));await act(button(choice,'Confirm diagnosis'));await button(game,c.fix).waitFor();
    await check(game);
    await act(button(game,c.fix));await button(game,'Verify and finish').waitFor();
+   assert.match(await game.getByLabel('Connected manifold readings',{exact:true}).textContent(),/Suction 50\/100.*Discharge 50\/100/);
    if(w===390&&round===0)await page.screenshot({path:'/tmp/service-verify-'+w+'.png'});
    await act(button(game,'Verify and finish'));await game.getByRole('heading',{name:'Good work, technician.'}).waitFor();
+   await game.getByText('“'+CALL_CONTEXT[c.id].close+'”',{exact:true}).waitFor();
    assert.equal((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),GAME_KEY)).phase,'done');
    if(round===0){await act(button(game,'Back to Kelvin'));await game.waitFor({state:'hidden'});
     // Reopen from the exact original destination, including automatic mobile menu return.
