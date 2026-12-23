@@ -1,3 +1,4 @@
+import { ICE_CHILLER_CASES } from './iceChillerCases.js';
 import { TYPE_TWO_AIM_SCROLL_CASES } from './aimScrollCases.js';
 import { SPECIALTY_CIRCUIT_CASES } from './specialtyCircuitCases.js';
 import { TYPE_TWO_RECLAIM_CASES } from './reclaimRecoveryCases.js';
@@ -345,4 +346,5 @@ export const REFERENCE_TYPE_CASES = Object.freeze([
   ...TYPE_TWO_RECLAIM_CASES,
   ...SPECIALTY_CIRCUIT_CASES,
   ...TYPE_TWO_AIM_SCROLL_CASES,
+  ...ICE_CHILLER_CASES,
 ]);
