@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelvin-v41-cache-v643';
+const CACHE_NAME = 'kelvin-v41-cache-v644';
 const AUDIO_CACHE = 'kelvin-narration-edition-1';
 const APP_PATHS = new Set(['/', '/index.html']);
 const PUBLIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest', '/404.html']);
@@ -48,13 +48,15 @@ self.addEventListener('install', (event) => {
     const shell = await fetch('/index.html', { cache: 'reload' });
     if (!shell.ok) throw new Error('Kelvin shell unavailable');
     const html = await shell.clone().text();
+    const gameAssets = Array.from(html.matchAll(/<link\b[^>]*href="(\/assets\/[^"]+)"[^>]*data-kelvin-game-asset[^>]*>/g),m=>m[1]);
     const assets = Array.from(new Set(
       Array.from(html.matchAll(/(?:src|href)=(["'])(\/assets\/[^"']+)\1/g), (m) => m[2])
     ));
     // A font fetch must not turn a readable app into an install failure.
     const fonts = assets.filter(path => path.endsWith('.woff2'));
-    await cache.addAll([...PUBLIC_FILES, ...assets.filter(path => !fonts.includes(path))]);
+    await cache.addAll([...PUBLIC_FILES, ...assets.filter(path => !fonts.includes(path) && !gameAssets.includes(path))]);
     await Promise.allSettled(fonts.map(path => cache.add(path)));
+    await Promise.allSettled(gameAssets.map(path => cache.add(path)));
     // An unavailable clip must never prevent the written lesson from installing.
     const audio = await caches.open(AUDIO_CACHE).catch(() => null);
     if (audio) await Promise.allSettled([...NARRATION].map(async path => {

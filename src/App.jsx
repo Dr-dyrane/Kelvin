@@ -74,6 +74,8 @@ import { HUMAN_CHAPTERS, HUMAN_UNITS } from './humanPractice.js';
 import { BoilingPointTable } from './StudyReference.jsx';
 import { BOILING_POINT_REFERENCE } from './studySupplements.js';
 
+import ServiceCallGate from './serviceCall/ServiceCallGate.jsx';
+
 const ASSISTANT_DIAGRAMS = new Set(['index','pages34','machines','cycle','pt','gauges','ozone','safety','blend','recovery','vacuum','cylinders']);
 
 function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T }) {
@@ -84,6 +86,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
   const [hubPage, setHubPage] = useState(null);
   const [hubParents, setHubParents] = useState([]);
   const [studyMenuOpen, setStudyMenuOpen] = useState(false);
+  const [serviceCallOpen,setServiceCallOpen] = useState(false);
+  const serviceCallOpener = useRef(null);
   const [incomingReview, setIncomingReview] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('review') : null);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('review')) {
@@ -765,6 +769,10 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
     if (hubParent === 'menu') setStudyMenuOpen(true);
   }
   function chooseHub(page, event) {
+    if(page==='serviceCall'){
+      serviceCallOpener.current=event?.currentTarget;
+      setStudyMenuOpen(false);setServiceCallOpen(true);sfx.tap();return;
+    }
     setStudyMenuOpen(false);
     sfx.tap();
     if (wide && event?.currentTarget) hubOpener.current = event.currentTarget;
@@ -1193,6 +1201,8 @@ function KelvinApp({ themeMode, baseMode, sysDark, changeBase, toggleContrast, T
       {universal === 'badges' && <UniversalBadgesSheet T={T} onClose={() => setUniversal(null)} />}
       {universal === 'exam' && <UniversalExam open returnFocusRef={assessmentLaunch} T={T} sfx={sfx} typeBanks={ALL_TYPE_PRACTICE} onComplete={(id, score, evidence) => logScore('universal', id, score, evidence)}
         onClose={() => { setUniversal(null); const returnTo = universalStudyReturn.current; universalStudyReturn.current = null; if (returnTo) restoreStudyReturn(returnTo); }} />}
+
+      {serviceCallOpen && <ServiceCallGate onClose={()=>{setServiceCallOpen(false);if(!wide)setStudyMenuOpen(true);requestAnimationFrame(()=>{const target=serviceCallOpener.current?.isConnected?serviceCallOpener.current:hubOpener.current;target?.focus({preventScroll:true});});}}/>}
 
       {/* 8. Drills & 25-Q Closed-Book Proctor Sheet */}
       <ExamSheet open={examOpen} resumePractice={examResume} returnFocusRef={assessmentLaunch} initialMode={examMode} initialDomain={examDom} initialQuestionId={initialQuestionId}

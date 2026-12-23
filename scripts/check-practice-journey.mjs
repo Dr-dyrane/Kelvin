@@ -15,7 +15,7 @@ const issues = [];
 const recallId = 'core-case-5';
 
 try {
-for (const width of only ? [320] : [320,390]) {
+for (const width of only ? [Number(process.env.KELVIN_PRACTICE_WIDTH ?? 320)] : [320,390]) {
   const narrow = width === 320;
   const context = await browser.newContext({ viewport:{width,height:narrow?640:830}, isMobile:true, hasTouch:true,
     colorScheme:narrow?'light':'dark', reducedMotion:narrow?'reduce':'no-preference' });
@@ -266,7 +266,7 @@ for (const width of only ? [320] : [320,390]) {
         assert.equal(await prompt.textContent(),stem);
         await page.waitForFunction(()=>document.activeElement?.dataset.identityAction === 'drill-lesson-recall');
         await refresh.tap();
-        await lessonRecall.getByRole('button',{name:/sealed and already filled/}).tap();
+        await lessonRecall.getByRole('button',{name:/sealed and already filled|fully manufactured, charged, and hermetically sealed at the factory/}).tap();
         await tap('Done',lessonRecall);
         await prompt.waitFor();
         assert.equal(await refresh.count(),0);

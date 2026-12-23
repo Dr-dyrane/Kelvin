@@ -11,7 +11,19 @@ const nonBlockingAppStyles = {
     order: 'post',
     handler(html, ctx) {
       if (!ctx.bundle) return html;
-      return html.replace(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/assets\/[^"]+\.css")[^>]*>/g, (link) =>
+      const game = Object.values(ctx.bundle).find(x=>x.type==='chunk' && x.facadeModuleId?.endsWith('/serviceCall/ServiceCall.jsx'));
+      const offlineGameAssets=new Set();
+      const visit=(file)=>{
+        if(offlineGameAssets.has(file))return;offlineGameAssets.add(file);
+        const chunk=ctx.bundle[file];
+        if(chunk?.type==='chunk'){
+          for(const dep of chunk.imports)visit(dep);
+          for(const css of chunk.viteMetadata?.importedCss??[])offlineGameAssets.add(css);
+        }
+      };
+      if(game)visit(game.fileName);
+      const prefetch=[...offlineGameAssets].filter(f=>!html.includes('/'+f)).map(f=>'<link rel="prefetch" href="/'+f+'" data-kelvin-game-asset>').join('');
+      return html.replace('</head>',prefetch+'</head>').replace(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/assets\/[^"]+\.css")[^>]*>/g, (link) =>
         link.replace(/>$/, ' media="print" data-kelvin-app-style onload="this.media=\'all\'" onerror="this.dataset.failed=\'true\'">'));
     },
   },

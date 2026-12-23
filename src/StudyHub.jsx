@@ -19,6 +19,7 @@ export const HUB_NAV = [
   ['study', 'My Study', 'profile'],
   ['guide', 'Kelvin Guide', 'kelvinCoach'],
   ['saved', 'Saved', 'saved'],
+  ['serviceCall', 'Service Call', 'shopNotes'],
   ['settings', 'Settings', 'settings'],
 ];
 const layout = 'kelvin-type-label kelvin-choice-press flex min-h-11 min-w-0 items-center gap-2 rounded-2xl px-3 py-2 text-left';
